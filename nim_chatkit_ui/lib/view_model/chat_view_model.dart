@@ -703,7 +703,7 @@ class ChatViewModel extends ChangeNotifier {
             !_isFilterMessage(element);
       }).toList();
       if (list.isNotEmpty) {
-        _handleSensitiveAlerts(list);
+        // _handleSensitiveAlerts(list);
         var res = await ChatMessageRepo.fillUserInfo(list);
         //用户数据填充完成后再更新过滤
         //解决非常罕见的在填充数据时，消息状态更新回调，导致消息多一条的问题

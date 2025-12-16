@@ -824,6 +824,60 @@ abstract class ChatKitClientLocalizations {
   /// **'Group members'**
   String get messageSearchEntryMember;
 
+  /// Quick entry for jumping to messages of a specific day
+  ///
+  /// In en, this message translates to:
+  /// **'By date'**
+  String get messageSearchEntryDate;
+
+  /// Quick entry for browsing images and videos
+  ///
+  /// In en, this message translates to:
+  /// **'Images & videos'**
+  String get messageSearchEntryMedia;
+
+  /// Quick entry for viewing shared user cards
+  ///
+  /// In en, this message translates to:
+  /// **'Business cards'**
+  String get messageSearchEntryUserCard;
+
+  /// Quick entry for viewing sticker messages
+  ///
+  /// In en, this message translates to:
+  /// **'Stickers'**
+  String get messageSearchEntrySticker;
+
+  /// Title for the message list when searching by group member
+  ///
+  /// In en, this message translates to:
+  /// **'Find by member'**
+  String get messageSearchResultMember;
+
+  /// Title for the message list when filtering by a specific date
+  ///
+  /// In en, this message translates to:
+  /// **'Find by date'**
+  String get messageSearchResultDate;
+
+  /// Title for the message list when browsing image and video messages
+  ///
+  /// In en, this message translates to:
+  /// **'Find image/video messages'**
+  String get messageSearchResultMedia;
+
+  /// Title for the message list when browsing business card messages
+  ///
+  /// In en, this message translates to:
+  /// **'Find business card messages'**
+  String get messageSearchResultUserCard;
+
+  /// Title for the message list when browsing sticker messages
+  ///
+  /// In en, this message translates to:
+  /// **'Find sticker messages'**
+  String get messageSearchResultSticker;
+
   /// No description provided for @messageForwardToP2p.
   ///
   /// In en, this message translates to:

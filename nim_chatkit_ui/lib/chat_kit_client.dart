@@ -290,7 +290,9 @@ class ChatKitClient {
     IMKitRouter.instance.registerRouter(
         RouterConstants.PATH_CHAT_SEARCH_PAGE,
         (context) => ChatSearchPage(
-            IMKitRouter.getArgumentFormMap<String>(context, 'teamId')!));
+            IMKitRouter.getArgumentFormMap<String>(context, 'teamId')!,
+            IMKitRouter.getArgumentFormMap<bool>(context, 'searchInCloud') ??
+                false));
 
     IMKitRouter.instance.registerRouter(
         RouterConstants.PATH_CHAT_PIN_PAGE,

@@ -336,6 +336,20 @@ class _TeamSettingCustomPageState extends State<TeamSettingCustomPage> {
           goToTeamChatHistoryPage(context, widget.teamId);
         },
       ),
+      if (getIt<IMLoginService>().userInfo?.gender == 1)
+        _buildArrowRow(
+          context,
+          title: appStrings.teamSettingSearchCloudHistory,
+          onTap: () {
+            NavigationHelper.pushNamed(
+                context, RouterConstants.PATH_CHAT_SEARCH_PAGE,
+                arguments: {
+                  'teamId': widget.teamId,
+                  'searchInCloud': true,
+                });
+            return;
+          },
+        ),
       SizedBox(
         height: 8,
       ),

@@ -6,6 +6,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:common/common.dart';
 import 'package:common/error_code.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
@@ -352,9 +353,6 @@ class _SplashState extends State<SplashPage> {
           _sdkReady = true;
           _checkingAutoLogin = credentials != null;
         });
-        // await Future.delayed(const Duration(seconds: 3));
-        // await _tryAutoLogin(
-        //     AutoLoginCredentials(account: 'tt888888', password: 'Aa333333'));
         if (credentials != null) {
           await _tryAutoLogin(credentials);
         }
@@ -419,10 +417,11 @@ class _SplashState extends State<SplashPage> {
     if (!mounted) {
       return;
     }
-    if (!result.success && _checkingAutoLogin) {
+    if (!result.success) {
       setState(() {
         _checkingAutoLogin = false;
       });
+      ChatToast.toast(result.message ?? '登录失败');
     }
   }
 

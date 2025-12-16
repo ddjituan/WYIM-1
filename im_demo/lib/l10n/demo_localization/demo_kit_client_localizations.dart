@@ -1777,6 +1777,12 @@ abstract class DemoKitClientLocalizations {
   /// **'Search chat history'**
   String get teamSettingSearchHistory;
 
+  /// No description provided for @teamSettingSearchCloudHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'查找云端聊天内容'**
+  String get teamSettingSearchCloudHistory;
+
   /// No description provided for @teamSettingMyNickname.
   ///
   /// In en, this message translates to:

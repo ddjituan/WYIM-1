@@ -458,6 +458,33 @@ class ChatKitClientLocalizationsEn extends ChatKitClientLocalizations {
   String get messageSearchEntryMember => 'Group members';
 
   @override
+  String get messageSearchEntryDate => 'By date';
+
+  @override
+  String get messageSearchEntryMedia => 'Images & videos';
+
+  @override
+  String get messageSearchEntryUserCard => 'Business cards';
+
+  @override
+  String get messageSearchEntrySticker => 'Stickers';
+
+  @override
+  String get messageSearchResultMember => 'Find by member';
+
+  @override
+  String get messageSearchResultDate => 'Find by date';
+
+  @override
+  String get messageSearchResultMedia => 'Find image/video messages';
+
+  @override
+  String get messageSearchResultUserCard => 'Find business card messages';
+
+  @override
+  String get messageSearchResultSticker => 'Find sticker messages';
+
+  @override
   String get messageForwardToP2p => 'Forward to person';
 
   @override

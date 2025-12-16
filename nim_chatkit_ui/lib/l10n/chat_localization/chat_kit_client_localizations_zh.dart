@@ -455,6 +455,33 @@ class ChatKitClientLocalizationsZh extends ChatKitClientLocalizations {
   String get messageSearchEntryMember => '群成员';
 
   @override
+  String get messageSearchEntryDate => '日期';
+
+  @override
+  String get messageSearchEntryMedia => '图片与视频';
+
+  @override
+  String get messageSearchEntryUserCard => '名片';
+
+  @override
+  String get messageSearchEntrySticker => '贴纸表情';
+
+  @override
+  String get messageSearchResultMember => '按群成员查找';
+
+  @override
+  String get messageSearchResultDate => '按日期查找';
+
+  @override
+  String get messageSearchResultMedia => '查找图片/视频消息';
+
+  @override
+  String get messageSearchResultUserCard => '查找名片消息';
+
+  @override
+  String get messageSearchResultSticker => '查找贴纸表情消息';
+
+  @override
   String get messageForwardToP2p => '转发到个人';
 
   @override

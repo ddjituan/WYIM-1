@@ -1,45 +1,12 @@
 import 'package:flutter/material.dart';
 
-class LicensePreviewPage extends StatefulWidget {
+class LicensePreviewPage extends StatelessWidget {
   const LicensePreviewPage({Key? key}) : super(key: key);
 
-  @override
-  State<LicensePreviewPage> createState() => _LicensePreviewPageState();
-}
-
-class _LicensePreviewPageState extends State<LicensePreviewPage>
-    with SingleTickerProviderStateMixin {
-  late final TransformationController _controller;
-  double _currentScale = 1.0;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = TransformationController();
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  void _handleDoubleTap(TapDownDetails details) {
-    // Toggle between base scale and a closer look.
-    const double zoomInScale = 2.5;
-    final bool zoomedIn = _currentScale > 1.0;
-    final double nextScale = zoomedIn ? 1.0 : zoomInScale;
-
-    final RenderBox box = context.findRenderObject() as RenderBox;
-    final Offset tapPos = box.globalToLocal(details.globalPosition);
-    final Matrix4 matrix = Matrix4.identity()
-      ..translate(-tapPos.dx * (nextScale - 1), -tapPos.dy * (nextScale - 1))
-      ..scale(nextScale);
-
-    setState(() {
-      _currentScale = nextScale;
-      _controller.value = matrix;
-    });
+  void _openImagePreview(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => const LicenseImagePreviewPage()),
+    );
   }
 
   @override
@@ -74,22 +41,14 @@ class _LicensePreviewPageState extends State<LicensePreviewPage>
       ),
       backgroundColor: Colors.white,
       body: GestureDetector(
-        onTapDown: _handleDoubleTap,
+        onTap: () => _openImagePreview(context),
         child: Column(
           children: [
-            InteractiveViewer(
-              transformationController: _controller,
-              panEnabled: true,
-              minScale: 1.0,
-              maxScale: 4.0,
-              child: Image.asset(
-                'assets/license/license.jpeg',
-                fit: BoxFit.contain,
-              ),
+            Image.asset(
+              'assets/license/license.jpeg',
+              fit: BoxFit.contain,
             ),
-            SizedBox(
-              height: 20,
-            ),
+            const SizedBox(height: 20),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Text(
@@ -101,6 +60,54 @@ class _LicensePreviewPageState extends State<LicensePreviewPage>
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class LicenseImagePreviewPage extends StatefulWidget {
+  const LicenseImagePreviewPage({Key? key}) : super(key: key);
+
+  @override
+  State<LicenseImagePreviewPage> createState() =>
+      _LicenseImagePreviewPageState();
+}
+
+class _LicenseImagePreviewPageState extends State<LicenseImagePreviewPage> {
+  late final TransformationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TransformationController();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.black,
+      body: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => Navigator.of(context).pop(),
+        child: Center(
+          child: InteractiveViewer(
+            transformationController: _controller,
+            scaleEnabled: true,
+            panEnabled: true,
+            minScale: 1.0,
+            maxScale: 4.0,
+            child: Image.asset(
+              'assets/license/license.jpeg',
+              fit: BoxFit.cover,
+            ),
+          ),
         ),
       ),
     );

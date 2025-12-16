@@ -589,16 +589,19 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
 
     String? location;
     try {
-      if (user.sign != null && user.sign!.isNotEmpty) {
-        final Map<String, dynamic> signMap = jsonDecode(user.sign!);
+      final rawSign = user.sign;
+      if (rawSign != null && rawSign.isNotEmpty) {
+        final decodedBytes = base64.decode(rawSign);
+        final decodedJson = utf8.decode(decodedBytes);
+        final Map<String, dynamic> signMap = jsonDecode(decodedJson);
         final ip = signMap['ip'];
         final loc = signMap['loc'];
-        if (ip != null && loc != null) {
+        if (ip is String && loc is String && ip.isNotEmpty && loc.isNotEmpty) {
           location = "$ip-$loc";
         }
       }
-    } catch (e) {
-      // ignore
+    } catch (_) {
+      location = null;
     }
 
     if (location == null) return null;

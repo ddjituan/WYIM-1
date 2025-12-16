@@ -17,10 +17,10 @@ class AuthValidators {
   static String? validatePassword(String? value, {bool allowEmpty = false}) {
     final text = value ?? '';
     if (text.isEmpty) {
-      return allowEmpty ? null : '*密码为8-20位,须包含字母及数字';
+      return allowEmpty ? null : '*密码为8-20位,须包含字母与数字';
     }
     if (!_passwordPattern.hasMatch(text)) {
-      return '*密码为8-20位,须包含字母及数字';
+      return '*密码为8-20位,须包含字母与数字';
     }
     return null;
   }

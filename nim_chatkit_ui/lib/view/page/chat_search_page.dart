@@ -3,14 +3,14 @@
 // found in the LICENSE file.
 
 import 'package:azlistview_plus/azlistview_plus.dart';
+import 'package:nim_chatkit/services/login/im_login_service.dart';
 import 'package:nim_teamkit_ui/widgets/team_az_list_view.dart';
 import 'package:common/common.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:fluttertoast/fluttertoast.dart';
 import 'package:lpinyin/lpinyin.dart';
 import 'package:netease_common_ui/extension.dart';
-import 'package:common/avatar.dart';
 import 'package:netease_common_ui/utils/color_utils.dart';
 import 'package:netease_common_ui/utils/text_search.dart';
 import 'package:netease_common_ui/widgets/search_page.dart';
@@ -25,15 +25,21 @@ import 'package:nim_chatkit_ui/helper/chat_message_helper.dart';
 import 'package:nim_chatkit_ui/helper/chat_message_user_helper.dart';
 import 'package:nim_chatkit_ui/helper/desktop_navigation_helper.dart';
 import 'package:nim_chatkit_ui/helper/navigation_helper.dart';
+import 'package:nim_chatkit_ui/view/chat_kit_message_list/widgets/chat_thumb_view.dart';
+import 'package:nim_chatkit_ui/model/sticker_attachment.dart';
+import 'package:nim_chatkit_ui/model/user_card_attachment.dart';
+import 'package:lottie/lottie.dart';
 import 'package:nim_core_v2/nim_core.dart';
 
 import '../../chat_kit_client.dart';
 import '../../l10n/S.dart';
 
 class ChatSearchPage extends StatefulWidget {
-  const ChatSearchPage(this.teamId, {Key? key}) : super(key: key);
+  const ChatSearchPage(this.teamId, this.searchInCloud, {Key? key})
+      : super(key: key);
 
   final String teamId;
+  final bool searchInCloud;
 
   @override
   State<ChatSearchPage> createState() => _ChatSearchPageState();
@@ -147,7 +153,7 @@ class _ChatSearchPageState extends State<ChatSearchPage> {
   bool _isSelectingMember = false;
 
   Widget _buildQuickEntry(BuildContext context) {
-    final bool disabled = _isSelectingMember;
+    final bool memberDisabled = _isSelectingMember;
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 48),
@@ -158,32 +164,73 @@ class _ChatSearchPageState extends State<ChatSearchPage> {
           style: TextStyle(fontSize: 14, color: '#8A93A3'.toColor()),
         ),
         const SizedBox(height: 12),
-        GestureDetector(
-          onTap: disabled ? null : () => _openMemberSearch(context),
-          child: Center(
-            child: Text(
-              S.of(context).messageSearchEntryMember,
+        Wrap(
+          alignment: WrapAlignment.center,
+          spacing: 12,
+          runSpacing: 12,
+          children: [
+            _quickEntryButton(
+              label: S.of(context).messageSearchEntryMember,
+              onTap: memberDisabled ? null : () => _openMemberSearch(context),
+              busy: memberDisabled,
+            ),
+            _quickEntryButton(
+              label: S.of(context).messageSearchEntryDate,
+              onTap: () => _openDateSearch(context),
+            ),
+            _quickEntryButton(
+              label: S.of(context).messageSearchEntryMedia,
+              onTap: () => _openMediaSearch(context),
+            ),
+            _quickEntryButton(
+              label: S.of(context).messageSearchEntryUserCard,
+              onTap: () => _openUserCardSearch(context),
+            ),
+            _quickEntryButton(
+              label: S.of(context).messageSearchEntrySticker,
+              onTap: () => _openStickerSearch(context),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _quickEntryButton(
+      {required String label,
+      required VoidCallback? onTap,
+      bool busy = false}) {
+    return InkWell(
+      onTap: busy ? null : onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        decoration: BoxDecoration(
+          color: Colors.transparent,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              label,
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w500,
-                color:
-                    disabled ? CommonColors.color_b3b7bc : '#337EFF'.toColor(),
+                color: '#337EFF'.toColor(),
               ),
             ),
-          ),
-        ),
-        if (disabled)
-          const Padding(
-            padding: EdgeInsets.only(top: 12),
-            child: Center(
-              child: SizedBox(
-                width: 18,
-                height: 18,
+            if (busy) ...[
+              const SizedBox(width: 8),
+              const SizedBox(
+                width: 16,
+                height: 16,
                 child: CircularProgressIndicator(strokeWidth: 2),
-              ),
-            ),
-          ),
-      ],
+              )
+            ],
+          ],
+        ),
+      ),
     );
   }
 
@@ -221,6 +268,181 @@ class _ChatSearchPageState extends State<ChatSearchPage> {
     }
   }
 
+  Future<void> _openDateSearch(BuildContext context) async {
+    final now = DateTime.now();
+    final DateTime? picked = await _showCupertinoDatePicker(context,
+        initial: now, min: DateTime(now.year - 5), max: now);
+    if (picked == null || !mounted) {
+      return;
+    }
+    final DateTime utcStart =
+        DateTime.utc(picked.year, picked.month, picked.day, 0, 0, 0, 0, 0);
+    final int startOfDay = utcStart.millisecondsSinceEpoch;
+    // 覆盖整天，searchStartTime 为“起点”，searchTimePeriod 向前回溯。
+    final int searchPeriod = const Duration(days: 1).inMilliseconds;
+    final int searchStartTime = startOfDay + searchPeriod; // 当天结束时刻作为起点，回溯一天
+
+    await _openCategorySearch(
+      context,
+      title: S.of(context).messageSearchResultDate,
+      filter: (message) => true,
+      searchStartTime: searchStartTime,
+      searchTimePeriod: searchPeriod,
+      stopBeforeTime: startOfDay,
+      messageTypes: const [
+        NIMMessageType.custom,
+        NIMMessageType.audio,
+        NIMMessageType.image,
+        NIMMessageType.text,
+        NIMMessageType.video,
+      ],
+    );
+  }
+
+  Future<DateTime?> _showCupertinoDatePicker(BuildContext context,
+      {required DateTime initial,
+      required DateTime min,
+      required DateTime max}) {
+    DateTime temp = initial;
+    return showCupertinoModalPopup<DateTime>(
+      context: context,
+      builder: (_) {
+        return Container(
+          height: 320,
+          color: Colors.white,
+          child: Column(
+            children: [
+              Container(
+                height: 48,
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                alignment: Alignment.centerRight,
+                child: TextButton(
+                  onPressed: () => Navigator.of(context).pop(temp),
+                  child: Text(
+                    '确定',
+                    style:
+                        const TextStyle(fontSize: 16, color: Color(0xFF337EFF)),
+                  ),
+                ),
+              ),
+              const Divider(height: 1),
+              Expanded(
+                child: CupertinoDatePicker(
+                  mode: CupertinoDatePickerMode.date,
+                  minimumDate: min,
+                  maximumDate: max,
+                  initialDateTime: initial,
+                  onDateTimeChanged: (date) {
+                    temp = date;
+                  },
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _openMediaSearch(BuildContext context) {
+    return _openCategorySearch(
+      context,
+      title: S.of(context).messageSearchResultMedia,
+      messageTypes: const [NIMMessageType.image, NIMMessageType.video],
+      filter: (message) {
+        final type = message.nimMessage.messageType;
+        return type == NIMMessageType.image || type == NIMMessageType.video;
+      },
+    );
+  }
+
+  Future<void> _openUserCardSearch(BuildContext context) {
+    return _openCategorySearch(
+      context,
+      title: S.of(context).messageSearchResultUserCard,
+      messageTypes: const [NIMMessageType.custom],
+      filter: (message) =>
+          UserCardAttachment.fromMessage(message.nimMessage) != null,
+    );
+  }
+
+  Future<void> _openStickerSearch(BuildContext context) {
+    return _openCategorySearch(
+      context,
+      title: S.of(context).messageSearchResultSticker,
+      messageTypes: const [NIMMessageType.custom],
+      filter: (message) =>
+          StickerAttachment.fromMessage(message.nimMessage) != null,
+    );
+  }
+
+  Future<void> _openCategorySearch(
+    BuildContext context, {
+    required String title,
+    required bool Function(ChatMessage) filter,
+    List<NIMMessageType>? messageTypes,
+    int? searchStartTime,
+    int? searchTimePeriod,
+    int? stopBeforeTime,
+  }) {
+    return NavigationHelper.pushPage(
+      context,
+      (_) => TeamCategoryMessageSearchPage(
+        teamId: widget.teamId,
+        title: title,
+        filter: filter,
+        messageTypes: messageTypes,
+        searchStartTime: searchStartTime,
+        searchTimePeriod: searchTimePeriod,
+        searchInCloud: widget.searchInCloud,
+        stopBeforeTime: stopBeforeTime,
+      ),
+    );
+  }
+
+  Future<List<ChatMessage>?> searchMessage(String keyWord, String sessionId,
+      NIMConversationType conversationType) async {
+    NIMMessageSearchParams params = NIMMessageSearchParams(
+        keyword: keyWord, sortOrder: NIMSortOrder.sortOrderDesc);
+
+    if (conversationType == NIMConversationType.team) {
+      params.teamIds = [sessionId];
+    } else if (conversationType == NIMConversationType.p2p) {
+      params.p2pAccountIds = [sessionId];
+    }
+    NIMResult<List<NIMMessage>> res;
+    if (widget.searchInCloud) {
+      res = await NimCore.instance.messageService
+          .searchCloudMessages(params: params);
+    } else {
+      final myId = getIt<IMLoginService>().userInfo?.accountId ?? '';
+      final localParams = NIMMessageSearchExParams(
+          keywordList: [keyWord], conversationId: '$myId|2|$sessionId');
+      final result = await NimCore.instance.messageService
+          .searchLocalMessages(localParams);
+      final List<NIMMessage>? messages =
+          result.data?.items?.firstOrNull?.messages;
+      res = NIMResult(result.code, messages, result.errorDetails);
+    }
+    if (res.isSuccess && res.data != null) {
+      List<ChatMessage> tmp = await fillUserInfo(res.data!);
+      return tmp.toList();
+    }
+    return null;
+  }
+
+  Future<List<ChatMessage>> fillUserInfo(List<NIMMessage> list) async {
+    List<ChatMessage> result = [];
+    for (var element in list) {
+      ChatMessage message = ChatMessage(element);
+      var contact = await getIt<ContactProvider>()
+          .getContact(element.senderId!, needFriend: false);
+      message.fromUser = contact?.user;
+      result.add(message);
+    }
+    return result;
+  }
+
   @override
   Widget build(BuildContext context) {
     return SearchPage(
@@ -232,10 +454,11 @@ class _ChatSearchPageState extends State<ChatSearchPage> {
           return _buildQuickEntry(context);
         } else {
           return FutureBuilder<List<ChatMessage>?>(
-              future: ChatMessageRepo.searchMessage(
-                  Encrypt.shared.encrypt(keyword),
-                  widget.teamId,
-                  NIMConversationType.team),
+              future: searchMessage(
+                Encrypt.shared.encrypt(keyword),
+                widget.teamId,
+                NIMConversationType.team,
+              ),
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.done) {
                   return ChatSearchResult(
@@ -294,6 +517,121 @@ class SearchItem extends StatelessWidget {
     return ChatMessageHelper.getMessageBrief(message.nimMessage);
   }
 
+  Widget _buildPreview(BuildContext context) {
+    final nimMessage = message.nimMessage;
+    final attachment = nimMessage.attachment;
+    if (nimMessage.messageType == NIMMessageType.image &&
+        attachment is NIMMessageImageAttachment) {
+      return _mediaThumb(isVideo: false);
+    }
+    if (nimMessage.messageType == NIMMessageType.video &&
+        attachment is NIMMessageVideoAttachment) {
+      return _mediaThumb(isVideo: true);
+    }
+    final userCard = UserCardAttachment.fromMessage(nimMessage);
+    if (userCard != null) {
+      return _userCardPreview(userCard);
+    }
+    final sticker = StickerAttachment.fromMessage(nimMessage);
+    if (sticker != null && sticker.path.isNotEmpty) {
+      return _stickerPreview(sticker);
+    }
+    final digest = _buildDigestText(context);
+    return _hitWidget(digest);
+  }
+
+  Widget _mediaThumb({required bool isVideo}) {
+    final radius = BorderRadius.circular(0);
+    final thumb = ChatThumbView(
+      message: message.nimMessage,
+      radius: radius,
+      size: const Size(72, 56),
+      thumbFromRemote: true,
+    );
+    if (!isVideo) {
+      return thumb;
+    }
+    return Stack(
+      alignment: Alignment.center,
+      children: [
+        thumb,
+        Container(
+          width: 24,
+          height: 24,
+          decoration: BoxDecoration(
+            color: Colors.black54,
+            shape: BoxShape.circle,
+          ),
+          child: const Icon(
+            Icons.play_arrow,
+            color: Colors.white,
+            size: 16,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _userCardPreview(UserCardAttachment userCard) {
+    return Container(
+      padding: const EdgeInsets.all(8),
+      decoration: BoxDecoration(
+        color: '#F5F8FC'.toColor(),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: '#E1E5EB'.toColor()),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          CustomAvatar(
+            avatar: userCard.avatar,
+            name: userCard.name,
+            width: 32,
+            height: 32,
+            radius: 16,
+            bgCode: CustomAvatarColor.avatarColor(content: userCard.id),
+          ),
+          const SizedBox(width: 8),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                userCard.name,
+                style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                    color: CommonColors.color_333333),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              Text(
+                'ID: ${userCard.id}',
+                style: const TextStyle(
+                    fontSize: 12, color: CommonColors.color_999999),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _stickerPreview(StickerAttachment sticker) {
+    return SizedBox(
+      width: 60,
+      height: 60,
+      child: Lottie.asset(
+        sticker.path,
+        package: 'nim_chatkit_ui',
+        fit: BoxFit.contain,
+        decoder: LottieComposition.decodeGZip,
+      ),
+    );
+  }
+
   String _messageName() {
     final senderId = message.nimMessage.senderId;
     if (senderId == null || senderId.isEmpty) {
@@ -330,9 +668,8 @@ class SearchItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final digest = _buildDigestText(context);
     return Container(
-      height: 62,
+      height: 86,
       padding: const EdgeInsets.symmetric(horizontal: 20),
       alignment: Alignment.centerLeft,
       child: Stack(
@@ -350,7 +687,7 @@ class SearchItem extends StatelessWidget {
             ),
           ),
           Positioned(
-            left: 74,
+            left: 54,
             top: 10,
             right: 0,
             child: Column(
@@ -373,7 +710,7 @@ class SearchItem extends StatelessWidget {
                 const SizedBox(
                   height: 6,
                 ),
-                _hitWidget(digest),
+                _buildPreview(context),
               ],
             ),
           ),
@@ -821,6 +1158,9 @@ class _TeamMemberMessageSearchPageState
           _messageKeys.add(key);
           filtered.add(msg);
         }
+        final String? nextToken = result.data!.nextPageToken;
+        final bool hasMore =
+            result.data!.hasMore && nextToken != null && nextToken.isNotEmpty;
         setState(() {
           if (reset) {
             _messages
@@ -829,8 +1169,8 @@ class _TeamMemberMessageSearchPageState
           } else {
             _messages.addAll(filtered);
           }
-          _nextPageToken = result.data!.nextPageToken;
-          _hasMore = result.data!.hasMore;
+          _nextPageToken = hasMore ? nextToken : null;
+          _hasMore = hasMore;
         });
       } else if (reset) {
         setState(() {
@@ -840,7 +1180,7 @@ class _TeamMemberMessageSearchPageState
         });
       }
     } catch (error) {
-      Fluttertoast.showToast(msg: error.toString());
+      ChatToast.toast(error.toString());
     } finally {
       if (!mounted) {
         return;
@@ -910,23 +1250,20 @@ class _TeamMemberMessageSearchPageState
 
   Widget _buildMessageList() {
     final itemCount = _messages.length + (_hasMore ? 1 : 0);
-    return RefreshIndicator(
-      onRefresh: () => _fetchMessages(reset: true),
-      child: ListView.builder(
-        controller: _scrollController,
-        physics: const AlwaysScrollableScrollPhysics(),
-        itemCount: itemCount,
-        itemBuilder: (context, index) {
-          if (index < _messages.length) {
-            final item = _messages[index];
-            return InkWell(
-              onTap: () => _jumpToMessage(item),
-              child: SearchItem(item, '', teamId: widget.teamId),
-            );
-          }
-          return _buildLoadingTile();
-        },
-      ),
+    return ListView.builder(
+      controller: _scrollController,
+      physics: const AlwaysScrollableScrollPhysics(),
+      itemCount: itemCount,
+      itemBuilder: (context, index) {
+        if (index < _messages.length) {
+          final item = _messages[index];
+          return InkWell(
+            onTap: () => _jumpToMessage(item),
+            child: SearchItem(item, '', teamId: widget.teamId),
+          );
+        }
+        return _buildLoadingTile();
+      },
     );
   }
 
@@ -934,19 +1271,337 @@ class _TeamMemberMessageSearchPageState
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(S.of(context).messageSearchEntryMember),
+        title: Text(S.of(context).messageSearchResultMember),
       ),
       body: _initialLoading
           ? const Center(child: CircularProgressIndicator())
           : _messages.isEmpty
-              ? RefreshIndicator(
-                  onRefresh: () => _fetchMessages(reset: true),
-                  child: ListView(
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    children: [
-                      _buildEmptyView(),
-                    ],
-                  ),
+              ? ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  children: [
+                    _buildEmptyView(),
+                  ],
+                )
+              : _buildMessageList(),
+    );
+  }
+}
+
+typedef ChatMessageFilter = bool Function(ChatMessage message);
+
+class TeamCategoryMessageSearchPage extends StatefulWidget {
+  const TeamCategoryMessageSearchPage({
+    Key? key,
+    required this.teamId,
+    required this.title,
+    required this.filter,
+    required this.searchInCloud,
+    this.messageTypes,
+    this.searchStartTime,
+    this.searchTimePeriod,
+    this.stopBeforeTime,
+  }) : super(key: key);
+
+  final String teamId;
+  final String title;
+  final ChatMessageFilter filter;
+  final bool searchInCloud;
+  final List<NIMMessageType>? messageTypes;
+  final int? searchStartTime;
+  final int? searchTimePeriod;
+  final int? stopBeforeTime;
+
+  @override
+  State<TeamCategoryMessageSearchPage> createState() =>
+      _TeamCategoryMessageSearchPageState();
+}
+
+class _TeamCategoryMessageSearchPageState
+    extends State<TeamCategoryMessageSearchPage> {
+  final List<ChatMessage> _messages = [];
+  final Set<String> _messageKeys = <String>{};
+  final ScrollController _scrollController = ScrollController();
+
+  bool _initialLoading = true;
+  bool _isLoadingMore = false;
+  bool _hasMore = true;
+  String? _nextPageToken;
+  String? _conversationId;
+
+  @override
+  void initState() {
+    super.initState();
+    _scrollController.addListener(_handleScroll);
+    _fetchMessages(reset: true);
+  }
+
+  @override
+  void dispose() {
+    _scrollController.removeListener(_handleScroll);
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  void _handleScroll() {
+    if (!_hasMore || _isLoadingMore || _initialLoading) {
+      return;
+    }
+    if (_scrollController.position.pixels >=
+        _scrollController.position.maxScrollExtent - 80) {
+      _fetchMessages();
+    }
+  }
+
+  Future<void> _ensureConversationId() async {
+    if (_conversationId != null) {
+      return;
+    }
+    final result = await NimCore.instance.conversationIdUtil
+        .teamConversationId(widget.teamId);
+    if (result.data != null) {
+      _conversationId = result.data;
+    }
+  }
+
+  Future<void> _fetchMessages({bool reset = false}) async {
+    await _ensureConversationId();
+    if (_conversationId == null) {
+      if (mounted) {
+        setState(() {
+          _initialLoading = false;
+          _hasMore = false;
+        });
+      }
+      return;
+    }
+
+    if (!mounted) {
+      return;
+    }
+
+    if (!reset && (_isLoadingMore || !_hasMore)) {
+      return;
+    }
+
+    if (reset) {
+      setState(() {
+        _initialLoading = true;
+        _nextPageToken = null;
+        _hasMore = true;
+        _messageKeys.clear();
+      });
+    } else {
+      setState(() {
+        _isLoadingMore = true;
+      });
+    }
+
+    try {
+      String? localPageToken = reset ? null : _nextPageToken;
+      bool localHasMore = true;
+      final List<ChatMessage> filteredMessages = [];
+      int loopGuard = 0;
+
+      while (mounted && localHasMore) {
+        final params = NIMMessageSearchExParams(
+          conversationId: _conversationId,
+          limit: 30,
+          pageToken: localPageToken,
+          direction: NIMSearchDirection.V2NIM_SEARCH_DIRECTION_BACKWARD,
+          strategy: NIMSearchStrategy.V2NIM_SEARCH_STRATEGY_FTS,
+          messageTypes: widget.messageTypes,
+          searchStartTime: widget.searchStartTime,
+          searchTimePeriod: widget.searchTimePeriod,
+        );
+
+        final result = widget.searchInCloud
+            ? await NimCore.instance.messageService
+                .searchCloudMessagesEx(params)
+            : await NimCore.instance.messageService.searchLocalMessages(params);
+        if (!mounted) {
+          return;
+        }
+
+        final nimMessages = <NIMMessage>[];
+        for (final item
+            in result.data?.items ?? const <NIMMessageSearchItem>[]) {
+          if (item.messages != null) {
+            nimMessages.addAll(item.messages!);
+          }
+        }
+
+        final int? earliestTime = nimMessages.isEmpty
+            ? null
+            : nimMessages
+                .map((e) => e.createTime ?? 0)
+                .reduce((a, b) => a < b ? a : b);
+
+        final converted = await ChatMessageRepo.fillUserInfo(nimMessages);
+        converted.sort((a, b) => (b.nimMessage.createTime ?? 0)
+            .compareTo(a.nimMessage.createTime ?? 0));
+
+        final newOnes = <ChatMessage>[];
+        for (final msg in converted) {
+          if (msg.nimMessage.messageType == NIMMessageType.notification) {
+            continue;
+          }
+          final key = _messageKey(msg.nimMessage);
+          if (key == null || _messageKeys.contains(key)) {
+            continue;
+          }
+          if (!widget.filter(msg)) {
+            continue;
+          }
+          _messageKeys.add(key);
+          newOnes.add(msg);
+        }
+        filteredMessages.addAll(newOnes);
+        final bool stopDueToTime = widget.stopBeforeTime != null &&
+            earliestTime != null &&
+            earliestTime < widget.stopBeforeTime!;
+
+        localPageToken = result.data?.nextPageToken;
+        localHasMore = (result.data?.hasMore ?? false) &&
+            (localPageToken != null && localPageToken!.isNotEmpty);
+        if (stopDueToTime) {
+          localHasMore = false;
+        }
+
+        final bool reachedEnd =
+            !localHasMore || stopDueToTime || nimMessages.isEmpty;
+        if (newOnes.isNotEmpty || reachedEnd) {
+          break;
+        }
+
+        loopGuard++;
+        if (loopGuard >= 3) {
+          break;
+        }
+      }
+
+      setState(() {
+        final String? nextToken = localHasMore ? localPageToken : null;
+        final bool hasMore =
+            localHasMore && nextToken != null && nextToken.isNotEmpty;
+        if (reset) {
+          _messages
+            ..clear()
+            ..addAll(filteredMessages);
+        } else {
+          _messages.addAll(filteredMessages);
+        }
+        _nextPageToken = nextToken;
+        _hasMore = hasMore;
+      });
+    } catch (error) {
+      ChatToast.toast(error.toString());
+      if (mounted && reset) {
+        setState(() {
+          _messages.clear();
+          _nextPageToken = null;
+          _hasMore = false;
+        });
+      }
+    } finally {
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        if (reset) {
+          _initialLoading = false;
+        } else {
+          _isLoadingMore = false;
+        }
+      });
+    }
+  }
+
+  String? _messageKey(NIMMessage message) {
+    if (message.messageServerId != null &&
+        message.messageServerId!.isNotEmpty &&
+        message.messageServerId != '-1') {
+      return message.messageServerId;
+    }
+    return message.messageClientId;
+  }
+
+  Future<void> _jumpToMessage(ChatMessage item) async {
+    if (_conversationId == null) {
+      return;
+    }
+    await _popAndNavigateToChat(
+      context,
+      conversationId: _conversationId!,
+      conversationType: NIMConversationType.team,
+      anchor: item.nimMessage,
+      teamId: widget.teamId,
+      popCount: 2,
+    );
+  }
+
+  Widget _buildLoadingTile() {
+    if (!_hasMore) {
+      return const SizedBox.shrink();
+    }
+    return const Padding(
+      padding: EdgeInsets.symmetric(vertical: 16),
+      child: Center(
+        child: SizedBox(
+          width: 20,
+          height: 20,
+          child: CircularProgressIndicator(strokeWidth: 2),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildEmptyView() {
+    return Column(
+      children: [
+        const SizedBox(height: 120),
+        SvgPicture.asset('images/ic_list_empty.svg', package: kPackage),
+        const SizedBox(height: 18),
+        Text(
+          S.of(context).messageSearchEmpty,
+          style: const TextStyle(color: Color(0xffb3b7bc), fontSize: 14),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildMessageList() {
+    final itemCount = _messages.length + (_hasMore ? 1 : 0);
+    return ListView.builder(
+      controller: _scrollController,
+      physics: const AlwaysScrollableScrollPhysics(),
+      itemCount: itemCount,
+      itemBuilder: (context, index) {
+        if (index < _messages.length) {
+          final item = _messages[index];
+          return InkWell(
+            onTap: () => _jumpToMessage(item),
+            child: SearchItem(item, '', teamId: widget.teamId),
+          );
+        }
+        return _buildLoadingTile();
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(widget.title),
+      ),
+      body: _initialLoading
+          ? const Center(child: CircularProgressIndicator())
+          : _messages.isEmpty
+              ? ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  children: [
+                    _buildEmptyView(),
+                  ],
                 )
               : _buildMessageList(),
     );

@@ -422,6 +422,42 @@
   "@messageSearchEntryMember": {
     "description": "快速入口中跳转至群成员选择的标签"
   },
+  "messageSearchEntryDate": "日期",
+  "@messageSearchEntryDate": {
+    "description": "快速入口：按日期查看聊天记录"
+  },
+  "messageSearchEntryMedia": "图片与视频",
+  "@messageSearchEntryMedia": {
+    "description": "快速入口：查看图片与视频消息"
+  },
+  "messageSearchEntryUserCard": "名片",
+  "@messageSearchEntryUserCard": {
+    "description": "快速入口：查看群内分享的名片"
+  },
+  "messageSearchEntrySticker": "贴纸表情",
+  "@messageSearchEntrySticker": {
+    "description": "快速入口：查看贴纸/表情消息"
+  },
+  "messageSearchResultMember": "按群成员查找",
+  "@messageSearchResultMember": {
+    "description": "按群成员筛选后的消息列表标题"
+  },
+  "messageSearchResultDate": "按日期查找",
+  "@messageSearchResultDate": {
+    "description": "按日期筛选后的消息列表标题"
+  },
+  "messageSearchResultMedia": "查找图片与视频消息",
+  "@messageSearchResultMedia": {
+    "description": "按图片/视频筛选后的消息列表标题"
+  },
+  "messageSearchResultUserCard": "查找名片消息",
+  "@messageSearchResultUserCard": {
+    "description": "按名片消息筛选后的消息列表标题"
+  },
+  "messageSearchResultSticker": "查找贴纸表情消息",
+  "@messageSearchResultSticker": {
+    "description": "按贴纸表情筛选后的消息列表标题"
+  },
   "messageForwardToP2p": "转发到个人",
   "messageForwardToTeam": "转发到群组",
   "messageForwardTo": "发送给",

@@ -418,10 +418,46 @@
   "messageSearchHint": "Search chat content",
   "searchTeamMember": "搜索群成员",
   "messageSearchEmpty": "No chat history",
-    "messageSearchEntryMember": "Group members",
-    "@messageSearchEntryMember": {
-      "description": "Label for the quick entry that opens the team member selector"
-    },
+  "messageSearchEntryMember": "Group members",
+  "@messageSearchEntryMember": {
+    "description": "Label for the quick entry that opens the team member selector"
+  },
+  "messageSearchEntryDate": "By date",
+  "@messageSearchEntryDate": {
+    "description": "Quick entry for jumping to messages of a specific day"
+  },
+  "messageSearchEntryMedia": "Images & videos",
+  "@messageSearchEntryMedia": {
+    "description": "Quick entry for browsing images and videos"
+  },
+  "messageSearchEntryUserCard": "Business cards",
+  "@messageSearchEntryUserCard": {
+    "description": "Quick entry for viewing shared user cards"
+  },
+  "messageSearchEntrySticker": "Stickers",
+  "@messageSearchEntrySticker": {
+    "description": "Quick entry for viewing sticker messages"
+  },
+  "messageSearchResultMember": "Find by member",
+  "@messageSearchResultMember": {
+    "description": "Title for the message list when searching by group member"
+  },
+  "messageSearchResultDate": "Find by date",
+  "@messageSearchResultDate": {
+    "description": "Title for the message list when filtering by a specific date"
+  },
+  "messageSearchResultMedia": "Find image/video messages",
+  "@messageSearchResultMedia": {
+    "description": "Title for the message list when browsing image and video messages"
+  },
+  "messageSearchResultUserCard": "Find business card messages",
+  "@messageSearchResultUserCard": {
+    "description": "Title for the message list when browsing business card messages"
+  },
+  "messageSearchResultSticker": "Find sticker messages",
+  "@messageSearchResultSticker": {
+    "description": "Title for the message list when browsing sticker messages"
+  },
   "messageForwardToP2p": "Forward to person",
   "messageForwardToTeam": "Forward to team",
   "messageForwardTo": "Send to",

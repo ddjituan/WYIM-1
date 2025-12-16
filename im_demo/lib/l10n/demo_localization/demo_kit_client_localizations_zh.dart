@@ -657,10 +657,10 @@ class DemoKitClientLocalizationsZh extends DemoKitClientLocalizations {
   }
 
   @override
-  String get resetPasswordLengthRule => '密码为8-20位,须包含字母及数字';
+  String get resetPasswordLengthRule => '密码为8-20位,须包含字母与数字';
 
   @override
-  String get resetPasswordFormatRule => '新密码格式不正确，需8-20位且包含字母及数字';
+  String get resetPasswordFormatRule => '新密码格式不正确，需8-20位且包含字母与数字';
 
   @override
   String get commonServiceExceptionShort => '服务异常';
@@ -675,10 +675,10 @@ class DemoKitClientLocalizationsZh extends DemoKitClientLocalizations {
   String get registerAccountExists => '账号已存在';
 
   @override
-  String get registerPasswordLengthRule => '登录密码需8-20位,须包含字母及数字';
+  String get registerPasswordLengthRule => '登录密码需8-20位,须包含字母与数字';
 
   @override
-  String get registerPasswordFormatRule => '登录密码格式不正确，需8-20位且包含字母及数字';
+  String get registerPasswordFormatRule => '登录密码格式不正确，需8-20位且包含字母与数字';
 
   @override
   String get registerSafePasswordDigitsRule => '安全密码必须是8位数字';
@@ -870,6 +870,9 @@ class DemoKitClientLocalizationsZh extends DemoKitClientLocalizations {
 
   @override
   String get teamSettingSearchHistory => '查找聊天内容';
+
+  @override
+  String get teamSettingSearchCloudHistory => '查找云端聊天内容';
 
   @override
   String get teamSettingMyNickname => '我的群昵称';

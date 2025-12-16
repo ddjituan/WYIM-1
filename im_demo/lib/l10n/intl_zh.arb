@@ -309,6 +309,7 @@
   "teamSettingMuteNotifications": "消息免打扰",
   "teamSettingPinChat": "置顶聊天",
   "teamSettingSearchHistory": "查找聊天内容",
+  "teamSettingSearchCloudHistory": "查找云端聊天内容",
   "teamSettingMyNickname": "我的群昵称",
   "teamSettingAddMember": "添加群成员",
   "teamSettingRemoveMember": "移除群成员",
@@ -346,14 +347,14 @@
       }
     }
   },
-  "resetPasswordLengthRule": "密码为8-20位,须包含字母及数字",
-  "resetPasswordFormatRule": "新密码格式不正确，需8-20位且包含字母及数字",
+  "resetPasswordLengthRule": "密码为8-20位,须包含字母与数字",
+  "resetPasswordFormatRule": "新密码格式不正确，需8-20位且包含字母与数字",
   "commonServiceExceptionShort": "服务异常",
   "registerAccountLengthRule": "账号必须6-20位",
   "registerAccountFormatRule": "账号格式不正确",
   "registerAccountExists": "账号已存在",
-  "registerPasswordLengthRule": "登录密码需8-20位,须包含字母及数字",
-  "registerPasswordFormatRule": "登录密码格式不正确，需8-20位且包含字母及数字",
+  "registerPasswordLengthRule": "登录密码需8-20位,须包含字母与数字",
+  "registerPasswordFormatRule": "登录密码格式不正确，需8-20位且包含字母与数字",
   "registerSafePasswordDigitsRule": "安全密码必须是8位数字",
   "registerSafePasswordDuplicateRule": "安全密码不能是相同数字",
   "registerSafePasswordSequenceRule": "安全密码不能是连续数字"

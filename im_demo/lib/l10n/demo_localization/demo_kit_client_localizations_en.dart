@@ -894,6 +894,9 @@ class DemoKitClientLocalizationsEn extends DemoKitClientLocalizations {
   String get teamSettingSearchHistory => 'Search chat history';
 
   @override
+  String get teamSettingSearchCloudHistory => '查找云端聊天内容';
+
+  @override
   String get teamSettingMyNickname => 'My group nickname';
 
   @override

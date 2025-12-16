@@ -216,41 +216,39 @@ class _EnterpriseInfoPageState extends State<EnterpriseInfoPage> {
   }
 
   Widget _buildSection({required String title, required List<Widget> items}) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          child: Text(
-            title,
-            style: const TextStyle(
-              fontSize: 14,
-              color: Color(0xff666666),
-              fontWeight: FontWeight.w600,
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            height: 12,
+          ),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+            child: Text(
+              title,
+              style: const TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
-        ),
-        Container(
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Column(
-            children: [
-              for (int i = 0; i < items.length; i++) ...[
-                items[i],
-                if (i != items.length - 1)
-                  const Divider(
-                    height: 1,
-                    indent: 16,
-                    endIndent: 16,
-                    color: Color(0xFFEFF1F4),
-                  ),
-              ],
-            ],
-          ),
-        ),
-      ],
+          for (int i = 0; i < items.length; i++) ...[
+            items[i],
+            if (i != items.length - 1)
+              const Divider(
+                height: 1,
+                indent: 16,
+                endIndent: 16,
+                color: Color(0xFFEFF1F4),
+              ),
+          ],
+        ],
+      ),
     );
   }
 }
@@ -276,7 +274,7 @@ class _InfoRow extends StatelessWidget {
     final valueStyle = const TextStyle(
       fontSize: 15,
       color: Colors.black,
-      fontWeight: FontWeight.w400,
+      fontWeight: FontWeight.w500,
     );
 
     return Padding(
