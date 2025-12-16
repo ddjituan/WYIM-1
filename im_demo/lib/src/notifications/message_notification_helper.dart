@@ -1,0 +1,385 @@
+import 'dart:io';
+
+import 'package:common/encrypt.dart';
+import 'package:flutter_cache_manager/flutter_cache_manager.dart';
+import 'package:nim_chatkit/model/contact_info.dart';
+import 'package:nim_chatkit/service_locator.dart';
+import 'package:nim_chatkit/services/contact/contact_provider.dart';
+import 'package:nim_chatkit_ui/helper/chat_message_user_helper.dart';
+import 'package:nim_core_v2/nim_core.dart';
+
+class MessageNotificationHelper {
+  MessageNotificationHelper._();
+
+  static const String defaultNotifierAvatarAsset = 'assets/app_logo.png';
+  static final BaseCacheManager _avatarCacheManager = DefaultCacheManager();
+  static final UserInfoProviderAvatarInfo fallbackAvatarInfo =
+      UserInfoProviderAvatarInfo(
+          AvatarPathType.asset, defaultNotifierAvatarAsset);
+
+  static Future<String?> buildNotifyContent(
+      String? nick, NIMMessage? message) async {
+    if (message == null) {
+      return null;
+    }
+
+    String? displayText;
+    if (message.messageType == NIMMessageType.text) {
+      final raw = message.text ?? '';
+      if (raw.isEmpty) {
+        return null;
+      }
+      try {
+        displayText = Encrypt.shared.decrypt(raw);
+      } catch (_) {
+        displayText = raw;
+      }
+    }
+
+    if (displayText == null) {
+      return null;
+    }
+
+    if (nick?.isNotEmpty == true &&
+        message.conversationType != NIMConversationType.p2p) {
+      return '$nick: $displayText';
+    }
+    return displayText;
+  }
+
+  static Future<UserInfoProviderAvatarInfo?> buildAvatarForMessageNotifier(
+      NIMSessionType? sessionType, String? sessionId) async {
+    if (sessionId?.isNotEmpty != true) {
+      return fallbackAvatarInfo;
+    }
+    final normalizedSessionId = sessionId!;
+    final url = await _resolveAvatarUrl(sessionType, normalizedSessionId);
+    if (url?.isNotEmpty == true) {
+      final file = await _downloadAvatarToLocal(url!);
+      if (file != null) {
+        return UserInfoProviderAvatarInfo(AvatarPathType.file, file.path);
+      }
+    }
+    return fallbackAvatarInfo;
+  }
+
+  static Future<String?> buildDisplayNameForMessageNotifier(
+      String? account, String? sessionId, NIMSessionType? sessionType) async {
+    if (account?.isNotEmpty == true) {
+      switch (sessionType) {
+        case NIMSessionType.team:
+        case NIMSessionType.superTeam:
+          if (sessionId?.isNotEmpty == true) {
+            try {
+              return await getUserNickInTeam(sessionId!, account!);
+            } catch (_) {}
+          }
+          break;
+        case NIMSessionType.p2p:
+          return await _getP2PDisplayName(account!);
+        default:
+          break;
+      }
+      return await _getP2PDisplayName(account!);
+    }
+    return null;
+  }
+
+  static Future<String?> buildTitleForMessageNotifier(
+      NIMMessage? message) async {
+    if (message == null) {
+      return null;
+    }
+    final conversationType = message.conversationType;
+    final targetId = await resolveConversationTargetId(message.conversationId);
+    if (targetId == null) {
+      return null;
+    }
+
+    if (conversationType == NIMConversationType.team ||
+        conversationType == NIMConversationType.superTeam) {
+      return await _getTeamName(targetId, conversationType) ?? targetId;
+    }
+
+    if (conversationType == NIMConversationType.p2p) {
+      return await _getP2PDisplayName(targetId) ?? targetId;
+    }
+    return null;
+  }
+
+  static Future<MessageNotificationData?> buildLocalNotificationData(
+      NIMMessage message) async {
+    final conversationType = message.conversationType;
+    final senderId = message.senderId;
+    if (conversationType == null || senderId == null) {
+      return null;
+    }
+
+    final sessionId = await resolveConversationTargetId(message.conversationId);
+    if (sessionId == null) {
+      return null;
+    }
+
+    final sessionType = mapConversationTypeToSessionType(conversationType);
+    final displayName = sessionType != null
+        ? await buildDisplayNameForMessageNotifier(
+            senderId, sessionId, sessionType)
+        : senderId;
+
+    final body = await buildNotifyContent(displayName, message) ??
+        _fallbackBody(message);
+
+    if (body.trim().isEmpty) {
+      return null;
+    }
+
+    final title = await buildTitleForMessageNotifier(message) ?? sessionId;
+
+    final subtitle = (conversationType == NIMConversationType.team ||
+            conversationType == NIMConversationType.superTeam)
+        ? displayName
+        : null;
+
+    return MessageNotificationData(
+      sessionId: sessionId,
+      conversationType: conversationType,
+      sessionType: sessionType,
+      title: title,
+      body: body,
+      senderId: senderId,
+      displayName: displayName,
+      subtitle: subtitle,
+    );
+  }
+
+  static Future<String?> resolveAvatarUrlForMessage(NIMMessage message) async {
+    final conversationType = message.conversationType;
+    if (conversationType == null) {
+      return null;
+    }
+
+    final sessionId = await resolveConversationTargetId(message.conversationId);
+    if (sessionId == null) {
+      return null;
+    }
+
+    final sessionType = mapConversationTypeToSessionType(conversationType);
+    if (sessionType == null) {
+      return null;
+    }
+
+    return _resolveAvatarUrl(sessionType, sessionId);
+  }
+
+  static String _fallbackBody(NIMMessage message) {
+    final type = message.messageType;
+    if (type == NIMMessageType.text) {
+      final text = message.text;
+      if (text != null && text.trim().isNotEmpty) {
+        return text;
+      }
+    }
+    if (type == null) {
+      return '[消息]';
+    }
+    return '[${_messageTypeLabel(type)}]';
+  }
+
+  static NIMSessionType? mapConversationTypeToSessionType(
+      NIMConversationType? conversationType) {
+    switch (conversationType) {
+      case NIMConversationType.p2p:
+        return NIMSessionType.p2p;
+      case NIMConversationType.team:
+        return NIMSessionType.team;
+      case NIMConversationType.superTeam:
+        return NIMSessionType.superTeam;
+      default:
+        return null;
+    }
+  }
+
+  static Future<String?> resolveConversationTargetId(
+      String? conversationId) async {
+    if (conversationId?.isNotEmpty == true) {
+      try {
+        final result = await NimCore.instance.conversationIdUtil
+            .conversationTargetId(conversationId!);
+        if (result.isSuccess && result.data?.isNotEmpty == true) {
+          return result.data;
+        }
+      } catch (_) {
+        return conversationId;
+      }
+    }
+    return conversationId;
+  }
+
+  static Future<String?> _resolveAvatarUrl(
+      NIMSessionType? sessionType, String sessionId) async {
+    try {
+      if (sessionType == NIMSessionType.team ||
+          sessionType == NIMSessionType.superTeam) {
+        final teamType = sessionType == NIMSessionType.superTeam
+            ? NIMTeamType.typeSuper
+            : NIMTeamType.typeNormal;
+        final teamResult =
+            await NimCore.instance.teamService.getTeamInfo(sessionId, teamType);
+        if (teamResult.isSuccess) {
+          final avatar = teamResult.data?.avatar;
+          if (avatar?.isNotEmpty == true) {
+            return avatar;
+          }
+        }
+      } else if (sessionType == NIMSessionType.p2p) {
+        final contact = await _getContact(sessionId);
+        final avatar = contact?.user.avatar;
+        if (avatar?.isNotEmpty == true) {
+          return avatar;
+        }
+        final userResult =
+            await NimCore.instance.userService.getUserList([sessionId]);
+        if (userResult.isSuccess && userResult.data?.isNotEmpty == true) {
+          final info = userResult.data!.firstWhere(
+              (element) => element.accountId == sessionId,
+              orElse: () => userResult.data!.first);
+          if (info.avatar?.isNotEmpty == true) {
+            return info.avatar;
+          }
+        }
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  static Future<File?> _downloadAvatarToLocal(String url) async {
+    try {
+      final cached = await _avatarCacheManager.getFileFromCache(url);
+      if (cached?.file != null && await cached!.file.exists()) {
+        return cached.file;
+      }
+      final file = await _avatarCacheManager.getSingleFile(url);
+      if (await file.exists()) {
+        return file;
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  static Future<String?> _getP2PDisplayName(String accountId) async {
+    try {
+      final contact = await _getContact(accountId);
+      if (contact != null) {
+        return contact.getName();
+      }
+    } catch (_) {}
+    try {
+      final result =
+          await NimCore.instance.userService.getUserList([accountId]);
+      if (result.isSuccess && result.data?.isNotEmpty == true) {
+        final info = result.data!.firstWhere(
+            (element) => element.accountId == accountId,
+            orElse: () => result.data!.first);
+        if (info.name?.isNotEmpty == true) {
+          return info.name;
+        }
+      }
+    } catch (_) {}
+    return accountId;
+  }
+
+  static Future<String?> _getTeamName(
+      String teamId, NIMConversationType? conversationType) async {
+    final teamType = conversationType == NIMConversationType.superTeam
+        ? NIMTeamType.typeSuper
+        : NIMTeamType.typeNormal;
+    try {
+      final result =
+          await NimCore.instance.teamService.getTeamInfo(teamId, teamType);
+      if (result.isSuccess && result.data != null) {
+        final name = result.data!.name;
+        if (name.isNotEmpty) {
+          return name;
+        }
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  static Future<ContactInfo?> _getContact(String accountId) async {
+    if (!getIt.isRegistered<ContactProvider>()) {
+      return null;
+    }
+    try {
+      return await getIt<ContactProvider>()
+          .getContact(accountId, needFriend: false);
+    } catch (_) {
+      return null;
+    }
+  }
+}
+
+String _messageTypeLabel(NIMMessageType type) {
+  String msg;
+  switch (type) {
+    case NIMMessageType.text:
+      msg = '文本';
+      break;
+    case NIMMessageType.image:
+      msg = '图片';
+      break;
+    case NIMMessageType.video:
+      msg = '视频';
+      break;
+    case NIMMessageType.audio:
+      msg = '语音';
+      break;
+    case NIMMessageType.location:
+      msg = '位置';
+      break;
+    case NIMMessageType.file:
+      msg = '文件';
+      break;
+    case NIMMessageType.custom:
+      msg = '自定义消息';
+      break;
+    case NIMMessageType.notification:
+      msg = '通知消息';
+      break;
+    case NIMMessageType.tip:
+      msg = '提示消息';
+      break;
+    default:
+      msg = '消息';
+      break;
+  }
+  return msg;
+  // final raw = type.toString();
+  // final dotIndex = raw.indexOf('.');
+  // if (dotIndex >= 0 && dotIndex + 1 < raw.length) {
+  //   return raw.substring(dotIndex + 1);
+  // }
+  // return raw;
+}
+
+class MessageNotificationData {
+  MessageNotificationData({
+    required this.sessionId,
+    required this.conversationType,
+    required this.sessionType,
+    required this.title,
+    required this.body,
+    required this.senderId,
+    this.displayName,
+    this.subtitle,
+  });
+
+  final String sessionId;
+  final NIMConversationType conversationType;
+  final NIMSessionType? sessionType;
+  final String title;
+  final String body;
+  final String senderId;
+  final String? displayName;
+  final String? subtitle;
+}

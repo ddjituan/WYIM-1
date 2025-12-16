@@ -1,0 +1,24 @@
+# ninja log v6
+2	50	7863083517680512	nuget-populate-prefix/src/nuget-populate-stamp/nuget-populate-mkdir	f999176ef8e8b1a9
+5017	5060	7863083567780883	nuget-populate-prefix/src/nuget-populate-stamp/nuget-populate-update	df031452d23a698c
+5017	5060	7863083567780883	E:/projects/nim-flutter/im_demo/windows/out/build/x64-Debug/_deps/nuget-subbuild/nuget-populate-prefix/src/nuget-populate-stamp/nuget-populate-update	df031452d23a698c
+2	50	7863083517680512	E:/projects/nim-flutter/im_demo/windows/out/build/x64-Debug/_deps/nuget-subbuild/nuget-populate-prefix/src/nuget-populate-stamp/nuget-populate-mkdir	f999176ef8e8b1a9
+50	5016	7863083567353013	nuget-populate-prefix/src/nuget-populate-stamp/nuget-populate-download	6e5650028665aeae
+50	5016	7863083567353013	E:/projects/nim-flutter/im_demo/windows/out/build/x64-Debug/_deps/nuget-subbuild/nuget-populate-prefix/src/nuget-populate-stamp/nuget-populate-download	6e5650028665aeae
+5060	5104	7863083568218256	E:/projects/nim-flutter/im_demo/windows/out/build/x64-Debug/_deps/nuget-subbuild/nuget-populate-prefix/src/nuget-populate-stamp/nuget-populate-patch	7364c4bba9b4bff8
+5060	5104	7863083568218256	nuget-populate-prefix/src/nuget-populate-stamp/nuget-populate-patch	7364c4bba9b4bff8
+5104	5162	7863083568813458	nuget-populate-prefix/src/nuget-populate-stamp/nuget-populate-copyfile	19780fe89c391755
+5250	5293	7863083570122177	E:/projects/nim-flutter/im_demo/windows/out/build/x64-Debug/_deps/nuget-subbuild/nuget-populate-prefix/src/nuget-populate-stamp/nuget-populate-install	bf6f1cfd8b21c5a5
+5104	5162	7863083568813458	E:/projects/nim-flutter/im_demo/windows/out/build/x64-Debug/_deps/nuget-src/nuget.exe	19780fe89c391755
+5104	5162	7863083568813458	E:/projects/nim-flutter/im_demo/windows/out/build/x64-Debug/_deps/nuget-subbuild/nuget-populate-prefix/src/nuget-populate-stamp/nuget-populate-copyfile	19780fe89c391755
+5163	5206	7863083569235630	nuget-populate-prefix/src/nuget-populate-stamp/nuget-populate-configure	4f734f75655a6121
+5163	5206	7863083569235630	E:/projects/nim-flutter/im_demo/windows/out/build/x64-Debug/_deps/nuget-subbuild/nuget-populate-prefix/src/nuget-populate-stamp/nuget-populate-configure	4f734f75655a6121
+5293	5337	7863083570553532	nuget-populate-prefix/src/nuget-populate-stamp/nuget-populate-test	9fa968bb2e83948f
+5206	5250	7863083569677582	nuget-populate-prefix/src/nuget-populate-stamp/nuget-populate-build	b33c673d7989b0c6
+5206	5250	7863083569677582	E:/projects/nim-flutter/im_demo/windows/out/build/x64-Debug/_deps/nuget-subbuild/nuget-populate-prefix/src/nuget-populate-stamp/nuget-populate-build	b33c673d7989b0c6
+5250	5293	7863083570122177	nuget-populate-prefix/src/nuget-populate-stamp/nuget-populate-install	bf6f1cfd8b21c5a5
+5293	5337	7863083570553532	E:/projects/nim-flutter/im_demo/windows/out/build/x64-Debug/_deps/nuget-subbuild/nuget-populate-prefix/src/nuget-populate-stamp/nuget-populate-test	9fa968bb2e83948f
+5337	5399	7863083571178302	CMakeFiles/nuget-populate-complete	2eeb6d7d996fd0e0
+5337	5399	7863083571178302	nuget-populate-prefix/src/nuget-populate-stamp/nuget-populate-done	2eeb6d7d996fd0e0
+5337	5399	7863083571178302	E:/projects/nim-flutter/im_demo/windows/out/build/x64-Debug/_deps/nuget-subbuild/CMakeFiles/nuget-populate-complete	2eeb6d7d996fd0e0
+5337	5399	7863083571178302	E:/projects/nim-flutter/im_demo/windows/out/build/x64-Debug/_deps/nuget-subbuild/nuget-populate-prefix/src/nuget-populate-stamp/nuget-populate-done	2eeb6d7d996fd0e0

@@ -1,0 +1,134 @@
+import 'dart:convert';
+
+import 'package:common/error_code.dart';
+import 'package:flutter/widgets.dart';
+import 'package:nim_core_v2/nim_core.dart';
+
+import 'package:im_demo/l10n/S.dart';
+
+import 'auth_models.dart';
+
+Future<AuthResult> registerAccount(
+  BuildContext context,
+  String account,
+  String password, [
+  String? safePassword,
+  String? nickname,
+]) async {
+  final s = S.of(context);
+  NimCore.instance.loginService.loginExtensionProvider = (String _) async {
+    final payload = <String, String>{
+      'action': 'register',
+      'username': account,
+      'password': password,
+      'safe_pwd': safePassword!,
+      'nickname': nickname!,
+    };
+    return jsonEncode(payload);
+  };
+
+  final result = await NimCore.instance.loginService.login(
+    'register',
+    'register',
+    NIMLoginOption(
+      authType: NIMLoginAuthType.authTypeThirdParty,
+      retryCount: 0,
+    ),
+  );
+
+  NimCore.instance.loginService.loginExtensionProvider = null;
+
+  String msg;
+  switch (result.code) {
+    case 20001:
+      msg = s.registerAccountLengthRule;
+      break;
+    case 20002:
+      msg = s.registerAccountFormatRule;
+      break;
+    case 20003:
+      msg = s.registerAccountExists;
+      break;
+    case 20004:
+      msg = s.registerPasswordLengthRule;
+      break;
+    case 20005:
+      msg = s.registerPasswordFormatRule;
+      break;
+    case 20006:
+      msg = s.registerSafePasswordDigitsRule;
+      break;
+    case 20007:
+      msg = s.registerSafePasswordDuplicateRule;
+      break;
+    case 20008:
+      msg = s.registerSafePasswordSequenceRule;
+      break;
+    case 20099:
+      msg = s.commonServiceExceptionShort;
+      break;
+    default:
+      msg = ErrorCode.message(result.code);
+  }
+
+  return AuthResult(
+    success: result.code == 20000,
+    message: msg,
+  );
+}
+
+Future<AuthResult> resetPassword(
+  BuildContext context,
+  String account,
+  String password, [
+  String? safePassword,
+  String? nickname,
+]) async {
+  final s = S.of(context);
+  NimCore.instance.loginService.loginExtensionProvider = (String _) async {
+    final payload = <String, String>{
+      'action': 'forget_pwd',
+      'username': account,
+      'safe_pwd': safePassword!,
+      'new_pwd': password,
+    };
+    return jsonEncode(payload);
+  };
+
+  final result = await NimCore.instance.loginService.login(
+    'register',
+    'register',
+    NIMLoginOption(
+      authType: NIMLoginAuthType.authTypeThirdParty,
+      retryCount: 0,
+    ),
+  );
+
+  NimCore.instance.loginService.loginExtensionProvider = null;
+
+  String msg;
+  switch (result.code) {
+    case 20001:
+      msg = s.verifyErrorUserNotExist;
+      break;
+    case 20002:
+      msg = s.verifyErrorSafePasswordIncorrect;
+      break;
+    case 20003:
+      msg = s.resetPasswordLengthRule;
+      break;
+    case 20004:
+      msg = s.resetPasswordFormatRule;
+      break;
+    case 20099:
+      msg = s.commonServiceExceptionShort;
+      break;
+    default:
+      msg = ErrorCode.message(result.code);
+  }
+
+  return AuthResult(
+    success: result.code == 20000,
+    message: msg,
+  );
+}

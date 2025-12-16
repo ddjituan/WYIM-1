@@ -1,0 +1,12 @@
+{
+  "@@locale": "zh",
+  "searchSearch": "搜索",
+  "searchSearchHit": "请输入你要搜索的关键字",
+  "searchSearchFriend": "好友",
+  "searchSearchNormalTeam": "讨论组",
+  "searchSearchAdvanceTeam": "高级群",
+  "searchEmptyTips": "该用户不存在",
+    "searchTeamLeave": "离开群组",
+    "searchTeamDismissOrLeave": "您已被移除群组或群组已解散",
+    "searchSupportHint": "支持搜索联系人备注、昵称、群组名称、完整聊天记录"
+}

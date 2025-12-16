@@ -1,0 +1,37 @@
+name: common
+description: "A new Flutter project."
+version: 0.0.1
+homepage:
+
+environment:
+  sdk: ^3.8.1
+  flutter: ">=1.17.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  crypto: ^3.0.6
+  convert: ^3.1.2
+  encrypt: ^5.0.3
+  pointycastle: ^3.9.1
+  cached_network_image: ^3.3.1
+  netease_common_ui:
+        ">=10.0.0  <11.0.0"
+  webview_flutter: ^4.7.0
+  fluttertoast: ^8.2.12
+  path_provider: ^2.1.5
+dependency_overrides:
+  intl: 0.19.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+# For information on the generic Dart part of this file, see the
+# following page: https://dart.dev/tools/pub/pubspec
+
+# The following section is specific to Flutter packages.
+flutter:
+  assets:
+    - assets/error_codes.json

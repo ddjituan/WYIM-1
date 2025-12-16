@@ -1,0 +1,1609 @@
+// Copyright (c) 2022 NetEase, Inc. All rights reserved.
+// Use of this source code is governed by a MIT license that can be
+// found in the LICENSE file.
+
+import 'dart:async';
+
+import 'package:common/common.dart';
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:netease_common_ui/utils/color_utils.dart';
+import 'package:netease_common_ui/utils/connectivity_checker.dart';
+import 'package:netease_common_ui/widgets/transparent_scaffold.dart';
+import 'package:nim_chatkit/model/team_models.dart';
+import 'package:nim_chatkit/repo/team_repo.dart';
+import 'package:nim_chatkit/service_locator.dart';
+import 'package:nim_chatkit/services/message/nim_chat_cache.dart';
+import 'package:nim_chatkit/services/team/team_provider.dart';
+import 'package:nim_core_v2/nim_core.dart';
+import 'package:nim_teamkit_ui/l10n/S.dart';
+import 'package:nim_teamkit_ui/utils/team_extension_utils.dart';
+import 'package:nim_teamkit_ui/helper/navigation_helper.dart';
+
+import 'team_kit_manager_list_page.dart';
+import 'team_kit_member_list_page.dart';
+import 'team_kit_sensitive_words_page.dart';
+
+class TeamKitManageV2Page extends StatefulWidget {
+  const TeamKitManageV2Page({Key? key, required this.team}) : super(key: key);
+
+  final NIMTeam team;
+
+  @override
+  State<TeamKitManageV2Page> createState() => _TeamKitManageV2PageState();
+}
+
+class _TeamKitManageV2PageState extends State<TeamKitManageV2Page> {
+  static const List<int> _speakIntervalOptions = <int>[
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    20,
+    30,
+    40,
+    50,
+    60,
+  ];
+
+  bool _forbidMemberRecall = false;
+  bool _forbidMemberAddFriend = false;
+  bool _textOnlyMode = false;
+  bool _announcePopupRemind = false;
+  bool _muteAll = false;
+  int _speakIntervalSeconds = 0;
+  late NIMTeam _team;
+  late NIMTeamJoinMode _joinMode;
+  late NIMTeamAgreeMode _agreeMode;
+  late NIMTeamInviteMode _inviteMode;
+  late NIMTeamUpdateInfoMode _updateInfoMode;
+  late String _sensitiveWords;
+  String _aitPrivilege = aitPrivilegeAll;
+  StreamSubscription<NIMTeam>? _teamInfoSubscription;
+  bool _updatingJoinMode = false;
+  bool _updatingInviteAgree = false;
+  bool _updatingInviteMode = false;
+  bool _updatingUpdateInfo = false;
+  bool _updatingAitPrivilege = false;
+  bool _updatingSpeakInterval = false;
+  bool _updatingForbidRecall = false;
+  bool _updatingForbidAddFriend = false;
+  bool _updatingTextOnlyMode = false;
+  bool _updatingAnnouncePopup = false;
+  bool _updatingMuteAll = false;
+  String? _serverExtensionCache;
+  int? _announcePopupTimestamp;
+  List<UserInfoWithTeam> _mutedMembers = <UserInfoWithTeam>[];
+  bool _loadingMutedMembers = false;
+  bool _addingMutedMembers = false;
+  final Set<String> _pendingUnmuteAccounts = <String>{};
+
+  @override
+  void initState() {
+    super.initState();
+    _team = widget.team;
+    _joinMode = _team.joinMode;
+    _agreeMode = _team.agreeMode;
+    _inviteMode = _team.inviteMode;
+    _updateInfoMode = _team.updateInfoMode;
+    _sensitiveWords = _team.intro ?? '';
+    _applyServerExtension(_team.serverExtension);
+    _muteAll = _isTeamMuted(_team);
+    _teamInfoSubscription =
+        NIMChatCache.instance.teamInfoNotifier.listen((teamInfo) {
+      if (teamInfo.teamId == _team.teamId && mounted) {
+        setState(() {
+          _team = teamInfo;
+          _joinMode = teamInfo.joinMode;
+          _agreeMode = teamInfo.agreeMode;
+          _inviteMode = teamInfo.inviteMode;
+          _updateInfoMode = teamInfo.updateInfoMode;
+          _sensitiveWords = teamInfo.intro ?? _sensitiveWords;
+          _applyServerExtension(teamInfo.serverExtension);
+          _muteAll = _isTeamMuted(teamInfo);
+        });
+      }
+    });
+    _fetchMutedMembers();
+    _refreshTeamInfo();
+  }
+
+  @override
+  void dispose() {
+    _teamInfoSubscription?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _refreshTeamInfo() async {
+    final latest = await TeamRepo.getTeamInfo(_team.teamId, _team.teamType);
+    if (latest != null && mounted) {
+      setState(() {
+        _team = latest;
+        _joinMode = latest.joinMode;
+        _agreeMode = latest.agreeMode;
+        _inviteMode = latest.inviteMode;
+        _updateInfoMode = latest.updateInfoMode;
+        _sensitiveWords = latest.intro ?? _sensitiveWords;
+        _applyServerExtension(latest.serverExtension);
+        _muteAll = _isTeamMuted(latest);
+      });
+    }
+  }
+
+  Future<void> _fetchMutedMembers() async {
+    setState(() {
+      _loadingMutedMembers = true;
+    });
+
+    final List<UserInfoWithTeam> collected = <UserInfoWithTeam>[];
+    String? nextToken;
+    bool finished = false;
+
+    try {
+      do {
+        final option = NIMTeamMemberQueryOption(
+          roleQueryType: NIMTeamMemberRoleQueryType.memberRoleQueryTypeAll,
+          onlyChatBanned: true,
+          limit: 100,
+        );
+        option.nextToken = nextToken;
+
+        final result = await getIt<TeamProvider>().queryMemberList(
+          _team.teamId,
+          _team.teamType,
+          option: option,
+        );
+
+        if (!result.isSuccess || result.data == null) {
+          throw Exception('query mute member failed');
+        }
+
+        collected.addAll(result.data!.memberList);
+        finished = result.data!.finished;
+        nextToken = result.data!.nextToken;
+      } while (!finished && (nextToken?.isNotEmpty ?? false));
+    } catch (_) {
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _loadingMutedMembers = false;
+        _mutedMembers = <UserInfoWithTeam>[];
+      });
+      ChatToast.toast(S.of(context).teamManageMutedLoadFailed);
+      return;
+    }
+
+    if (!mounted) {
+      return;
+    }
+
+    setState(() {
+      _loadingMutedMembers = false;
+      _mutedMembers = sortList(collected) ?? <UserInfoWithTeam>[];
+    });
+  }
+
+  Future<void> _openMuteMemberSelector() async {
+    if (_addingMutedMembers) {
+      return;
+    }
+    if (!_hasManagePrivilege) {
+      ChatToast.toast(S.of(context).teamNoOperatePermission);
+      return;
+    }
+
+    final myRole = NIMChatCache.instance.myTeamRole();
+    final bool canPickManager = myRole == NIMTeamMemberRole.memberRoleOwner;
+
+    final result = await NavigationHelper.pushPage<List<String>?>(
+      context,
+      (_) => TeamKitMemberListPage(
+        tId: _team.teamId,
+        showOwnerAndManager: canPickManager,
+        hideOwner: true,
+        isSelectModel: true,
+        showAIMember: false,
+      ),
+    );
+
+    if (!mounted || result == null || result.isEmpty) {
+      return;
+    }
+
+    final filteredResult = result.where((account) {
+      final member = NIMChatCache.instance.getTeamMember(account, _team.teamId);
+      if (member == null) {
+        return false;
+      }
+      if (myRole == NIMTeamMemberRole.memberRoleOwner) {
+        return member.teamInfo.memberRole != NIMTeamMemberRole.memberRoleOwner;
+      }
+      return member.teamInfo.memberRole == NIMTeamMemberRole.memberRoleNormal;
+    }).toList();
+
+    if (filteredResult.isEmpty) {
+      ChatToast.toast(S.of(context).teamManageNoOperableMember);
+      return;
+    }
+
+    final existing =
+        _mutedMembers.map((member) => member.teamInfo.accountId).toSet();
+    final targets =
+        filteredResult.where((account) => !existing.contains(account)).toList();
+
+    if (targets.isEmpty) {
+      ChatToast.toast(S.of(context).teamManageMutedAlready);
+      return;
+    }
+    if (!await haveConnectivity()) {
+      return;
+    }
+
+    setState(() {
+      _addingMutedMembers = true;
+    });
+
+    final List<String> failures = <String>[];
+
+    for (final account in targets) {
+      final muteResult =
+          await NimCore.instance.teamService.setTeamMemberChatBannedStatus(
+        _team.teamId,
+        _team.teamType,
+        account,
+        true,
+      );
+      if (!muteResult.isSuccess) {
+        failures.add(account);
+      }
+    }
+
+    if (!mounted) {
+      return;
+    }
+
+    setState(() {
+      _addingMutedMembers = false;
+    });
+
+    if (failures.isEmpty) {
+      ChatToast.toast(S.of(context).teamManageMutedSuccess);
+    } else if (failures.length == targets.length) {
+      ChatToast.toast(S.of(context).teamManageMutedFailed);
+    } else {
+      ChatToast.toast(S.of(context).teamManageMutedPartialFailed);
+    }
+
+    await _fetchMutedMembers();
+  }
+
+  Future<bool> _handleUnmuteMember(UserInfoWithTeam member) async {
+    final accountId = member.teamInfo.accountId;
+    if (_pendingUnmuteAccounts.contains(accountId)) {
+      return false;
+    }
+    if (!_hasManagePrivilege) {
+      ChatToast.toast(S.of(context).teamNoOperatePermission);
+      return false;
+    }
+    if (!await haveConnectivity()) {
+      return false;
+    }
+
+    setState(() {
+      _pendingUnmuteAccounts.add(accountId);
+    });
+
+    final result =
+        await NimCore.instance.teamService.setTeamMemberChatBannedStatus(
+      _team.teamId,
+      _team.teamType,
+      accountId,
+      false,
+    );
+
+    if (!mounted) {
+      return false;
+    }
+
+    setState(() {
+      _pendingUnmuteAccounts.remove(accountId);
+    });
+
+    if (!result.isSuccess) {
+      ChatToast.toast(S.of(context).teamManageUnmuteFailed);
+      return false;
+    }
+
+    setState(() {
+      _mutedMembers
+          .removeWhere((element) => element.teamInfo.accountId == accountId);
+    });
+    ChatToast.toast(S.of(context).teamManageUnmuteSuccess);
+    return true;
+  }
+
+  Widget _buildMutedMembersSection() {
+    if (_loadingMutedMembers) {
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Row(
+          children: [
+            const SizedBox(
+              width: 18,
+              height: 18,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                S.of(context).teamManageMutedLoading,
+                style: const TextStyle(
+                  fontSize: 14,
+                  color: Color(0xFF8F9399),
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    if (_mutedMembers.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    final List<Widget> mutedTiles = <Widget>[];
+    for (var i = 0; i < _mutedMembers.length; i++) {
+      mutedTiles.add(_buildMutedMemberItem(_mutedMembers[i]));
+      if (i != _mutedMembers.length - 1) {
+        mutedTiles.add(const Divider(
+          height: 1,
+          indent: 72,
+          color: Color(0xFFE5E6EB),
+        ));
+      }
+    }
+
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        color: Colors.white,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: mutedTiles,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildMutedMemberItem(UserInfoWithTeam member) {
+    final accountId = member.teamInfo.accountId;
+    final processing = _pendingUnmuteAccounts.contains(accountId);
+    final role = member.teamInfo.memberRole;
+    final bool isPrivileged = role == NIMTeamMemberRole.memberRoleOwner ||
+        role == NIMTeamMemberRole.memberRoleManager;
+    final Color nameColor =
+        isPrivileged ? const Color(0xFFE6605C) : CommonColors.color_333333;
+    String? roleLabel;
+    if (role == NIMTeamMemberRole.memberRoleOwner) {
+      roleLabel = S.of(context).teamOwner;
+    } else if (role == NIMTeamMemberRole.memberRoleManager) {
+      roleLabel = S.of(context).teamManager;
+    }
+
+    final content = Container(
+      color: Colors.white,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      child: Row(
+        children: [
+          CustomAvatar(
+            width: 42,
+            height: 42,
+            avatar: member.getAvatar(),
+            name: member.getName(needAlias: false, needTeamNick: false),
+            bgCode: CustomAvatarColor.avatarColor(content: accountId),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  member.getName(),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 16,
+                    color: nameColor,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  accountId,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: Color(0xFF8F9399),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (roleLabel != null)
+            Container(
+              margin: const EdgeInsets.only(left: 12),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+              decoration: BoxDecoration(
+                color: const Color(0x14337EFF),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Text(
+                roleLabel,
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: CommonColors.color_337eff,
+                ),
+              ),
+            ),
+          if (processing)
+            const SizedBox(
+              width: 18,
+              height: 18,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
+        ],
+      ),
+    );
+
+    return Dismissible(
+      key: ValueKey('muted-$accountId'),
+      direction: _hasManagePrivilege
+          ? DismissDirection.endToStart
+          : DismissDirection.none,
+      confirmDismiss: (direction) => _handleUnmuteMember(member),
+      background: Container(
+        alignment: Alignment.centerRight,
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        color: const Color(0xFFE6605C),
+        child: Text(
+          S.of(context).teamManageUnmuteAction,
+          style: const TextStyle(
+            fontSize: 14,
+            color: Colors.white,
+          ),
+        ),
+      ),
+      child: content,
+    );
+  }
+
+  void _applyServerExtension(String? extension) {
+    _serverExtensionCache = extension;
+    _forbidMemberRecall =
+        readTeamExtensionFlag(extension, kTeamExtensionForbidRecall);
+    _forbidMemberAddFriend =
+        readTeamExtensionFlag(extension, kTeamExtensionForbidAddFriend);
+    _textOnlyMode =
+        readTeamExtensionFlag(extension, kTeamExtensionTextOnlyMode);
+    _announcePopupRemind =
+        readTeamExtensionFlag(extension, kTeamExtensionAnnouncePopupRemind);
+    _announcePopupTimestamp =
+        readTeamExtensionInt(extension, kTeamExtensionAnnounceTimestamp);
+    _speakIntervalSeconds =
+        readTeamExtensionInt(extension, kTeamExtensionSpeakInterval) ?? 0;
+    _aitPrivilege =
+        readTeamExtensionString(extension, aitPrivilegeKey) ?? aitPrivilegeAll;
+  }
+
+  bool get _hasManagePrivilege {
+    final role = NIMChatCache.instance.myTeamRole();
+    return role == NIMTeamMemberRole.memberRoleOwner ||
+        role == NIMTeamMemberRole.memberRoleManager;
+  }
+
+  bool _isTeamMuted(NIMTeam team) {
+    final mode = team.chatBannedMode;
+    return mode == NIMTeamChatBannedMode.chatBannedModeBannedNormal ||
+        mode == NIMTeamChatBannedMode.chatBannedModeBannedAll;
+  }
+
+  String get _joinModeLabel {
+    final strings = S.of(context);
+    switch (_joinMode) {
+      case NIMTeamJoinMode.joinModeApply:
+        return strings.teamManageOptionAdminReview;
+      case NIMTeamJoinMode.joinModeInvite:
+        return strings.teamManageOptionRejectJoin;
+      case NIMTeamJoinMode.joinModeFree:
+      default:
+        return strings.teamManageOptionAutoApprove;
+    }
+  }
+
+  String get _inviteModelLabel {
+    final strings = S.of(context);
+    switch (_inviteMode) {
+      case NIMTeamInviteMode.inviteModeManager:
+        return strings.teamManageOptionOnlyManagers;
+      case NIMTeamInviteMode.inviteModeAll:
+      case NIMTeamInviteMode.unknown:
+        return strings.teamManageOptionAllInvite;
+    }
+  }
+
+  String get _speakIntervalLabel {
+    final strings = S.of(context);
+    if (_speakIntervalSeconds <= 0) {
+      return strings.teamManageSpeakIntervalOff;
+    }
+    return strings.teamManageSpeakIntervalValue(_speakIntervalSeconds);
+  }
+
+  List<int> get _resolvedSpeakIntervalOptions {
+    if (_speakIntervalOptions.contains(_speakIntervalSeconds)) {
+      return _speakIntervalOptions;
+    }
+    final List<int> resolved = List<int>.from(_speakIntervalOptions);
+    resolved.add(_speakIntervalSeconds);
+    resolved.sort();
+    return resolved;
+  }
+
+  String get _inviteAgreeLabel {
+    final strings = S.of(context);
+    switch (_agreeMode) {
+      case NIMTeamAgreeMode.agreeModeAuth:
+        return strings.teamManageOptionNeedInviteeAgree;
+      case NIMTeamAgreeMode.agreeModeNoAuth:
+      default:
+        return strings.teamManageOptionNoInviteeAgree;
+    }
+  }
+
+  String get _updateInfoLabel {
+    final strings = S.of(context);
+    return _updateInfoMode == NIMTeamUpdateInfoMode.updateInfoModeAll
+        ? strings.teamAllMember
+        : strings.teamManageOptionOnlyManagers;
+  }
+
+  String get _aitPrivilegeLabel {
+    final strings = S.of(context);
+    return _aitPrivilege == aitPrivilegeAll
+        ? strings.teamAllMember
+        : strings.teamManageOptionOnlyManagers;
+  }
+
+  Future<void> _onSelectJoinMode() async {
+    if (_updatingJoinMode) {
+      return;
+    }
+    final strings = S.of(context);
+    final selected = await _showOptionSheet(
+      options: [
+        strings.teamManageOptionAutoApprove,
+        strings.teamManageOptionAdminReview,
+        strings.teamManageOptionRejectJoin,
+      ],
+      currentIndex: _joinMode == NIMTeamJoinMode.joinModeInvite
+          ? 2
+          : _joinMode == NIMTeamJoinMode.joinModeApply
+              ? 1
+              : 0,
+    );
+    if (selected == null) {
+      return;
+    }
+
+    final targetMode = {
+      0: NIMTeamJoinMode.joinModeFree,
+      1: NIMTeamJoinMode.joinModeApply,
+      2: NIMTeamJoinMode.joinModeInvite,
+    }[selected]!;
+    if (_joinMode == targetMode) {
+      return;
+    }
+
+    if (!_hasManagePrivilege) {
+      ChatToast.toast(S.of(context).teamNoOperatePermission);
+      return;
+    }
+    if (!await haveConnectivity()) {
+      return;
+    }
+
+    setState(() {
+      _updatingJoinMode = true;
+    });
+
+    final params = NIMUpdateTeamInfoParams()..joinMode = targetMode;
+    final result = await NimCore.instance.teamService.updateTeamInfo(
+        _team.teamId, _team.teamType, params, NIMAntispamConfig());
+    final bool success = result.isSuccess;
+
+    if (!mounted) {
+      return;
+    }
+
+    if (!success) {
+      setState(() {
+        _updatingJoinMode = false;
+      });
+      ChatToast.toast(S.of(context).teamSettingFailed);
+      return;
+    }
+
+    setState(() {
+      _updatingJoinMode = false;
+      _joinMode = targetMode;
+    });
+
+    _refreshTeamInfo();
+  }
+
+  Future<void> _onSelectInviteMode() async {
+    if (_updatingInviteMode) {
+      return;
+    }
+    final strings = S.of(context);
+
+    final selected = await _showOptionSheet(
+      options: [
+        strings.teamManageOptionAllInvite,
+        strings.teamManageOptionOnlyManagers,
+      ],
+      currentIndex: _inviteMode == NIMTeamInviteMode.inviteModeManager ? 1 : 0,
+    );
+    if (selected == null) {
+      return;
+    }
+
+    final targetMode = selected == 1
+        ? NIMTeamInviteMode.inviteModeManager
+        : NIMTeamInviteMode.inviteModeAll;
+    if (_inviteMode == targetMode) {
+      return;
+    }
+
+    if (!_hasManagePrivilege) {
+      ChatToast.toast(S.of(context).teamNoOperatePermission);
+      return;
+    }
+    if (!await haveConnectivity()) {
+      return;
+    }
+
+    setState(() {
+      _updatingInviteMode = true;
+    });
+
+    final success = await TeamRepo.updateInviteMode(
+      _team.teamId,
+      _team.teamType,
+      targetMode,
+    );
+
+    if (!mounted) {
+      return;
+    }
+
+    if (!success) {
+      setState(() {
+        _updatingInviteMode = false;
+      });
+      ChatToast.toast(S.of(context).teamSettingFailed);
+      return;
+    }
+
+    setState(() {
+      _updatingInviteMode = false;
+      _inviteMode = targetMode;
+    });
+
+    _refreshTeamInfo();
+  }
+
+  Future<void> _applySpeakIntervalUpdate(int targetSeconds) async {
+    if (_updatingSpeakInterval || targetSeconds == _speakIntervalSeconds) {
+      return;
+    }
+    final strings = S.of(context);
+    if (!_hasManagePrivilege) {
+      ChatToast.toast(strings.teamNoOperatePermission);
+      return;
+    }
+    if (!await haveConnectivity()) {
+      return;
+    }
+
+    setState(() {
+      _updatingSpeakInterval = true;
+    });
+
+    final extension = writeTeamExtensionValue(
+      _serverExtensionCache,
+      kTeamExtensionSpeakInterval,
+      targetSeconds == 0 ? null : targetSeconds,
+    );
+    final success = await TeamRepo.updateTeamExtension(
+      _team.teamId,
+      _team.teamType,
+      extension,
+    );
+
+    if (!mounted) {
+      return;
+    }
+
+    if (!success) {
+      setState(() {
+        _updatingSpeakInterval = false;
+      });
+      ChatToast.toast(strings.teamSettingFailed);
+      return;
+    }
+
+    setState(() {
+      _updatingSpeakInterval = false;
+      _speakIntervalSeconds = targetSeconds;
+    });
+    _serverExtensionCache = extension;
+    _refreshTeamInfo();
+  }
+
+  Future<void> _onSelectUpdateInfoMode() async {
+    if (_updatingUpdateInfo) {
+      return;
+    }
+    final strings = S.of(context);
+
+    final selected = await _showOptionSheet(
+      options: [
+        strings.teamManageOptionAllEdit,
+        strings.teamManageOptionOnlyManagers,
+      ],
+      currentIndex:
+          _updateInfoMode == NIMTeamUpdateInfoMode.updateInfoModeAll ? 0 : 1,
+    );
+    if (selected == null) {
+      return;
+    }
+
+    final targetMode = selected == 0
+        ? NIMTeamUpdateInfoMode.updateInfoModeAll
+        : NIMTeamUpdateInfoMode.updateInfoModeManager;
+    if (_updateInfoMode == targetMode) {
+      return;
+    }
+
+    if (!_hasManagePrivilege) {
+      ChatToast.toast(S.of(context).teamNoOperatePermission);
+      return;
+    }
+    if (!await haveConnectivity()) {
+      return;
+    }
+
+    setState(() {
+      _updatingUpdateInfo = true;
+    });
+
+    final success = await TeamRepo.updateTeamInfoPrivilege(
+      _team.teamId,
+      _team.teamType,
+      targetMode,
+    );
+
+    if (!mounted) {
+      return;
+    }
+
+    if (!success) {
+      setState(() {
+        _updatingUpdateInfo = false;
+      });
+      ChatToast.toast(S.of(context).teamSettingFailed);
+      return;
+    }
+
+    setState(() {
+      _updatingUpdateInfo = false;
+      _updateInfoMode = targetMode;
+    });
+
+    _refreshTeamInfo();
+  }
+
+  Future<void> _onSelectAitPrivilege() async {
+    if (_updatingAitPrivilege) {
+      return;
+    }
+    final strings = S.of(context);
+
+    final selected = await _showOptionSheet(
+      options: [
+        strings.teamManageOptionAllMention,
+        strings.teamManageOptionOnlyManagersMention,
+      ],
+      currentIndex: _aitPrivilege == aitPrivilegeAll ? 0 : 1,
+    );
+    if (selected == null) {
+      return;
+    }
+
+    final targetPrivilege =
+        selected == 0 ? aitPrivilegeAll : aitPrivilegeManager;
+    if (_aitPrivilege == targetPrivilege) {
+      return;
+    }
+
+    if (!_hasManagePrivilege) {
+      ChatToast.toast(S.of(context).teamNoOperatePermission);
+      return;
+    }
+    if (!await haveConnectivity()) {
+      return;
+    }
+
+    setState(() {
+      _updatingAitPrivilege = true;
+    });
+
+    final extension = writeTeamExtensionValue(
+        _serverExtensionCache, aitPrivilegeKey, targetPrivilege);
+    final success = await TeamRepo.updateTeamExtension(
+      _team.teamId,
+      _team.teamType,
+      extension,
+    );
+
+    if (!mounted) {
+      return;
+    }
+
+    if (!success) {
+      setState(() {
+        _updatingAitPrivilege = false;
+      });
+      ChatToast.toast(S.of(context).teamSettingFailed);
+      return;
+    }
+
+    setState(() {
+      _updatingAitPrivilege = false;
+      _aitPrivilege = targetPrivilege;
+      _serverExtensionCache = extension;
+    });
+
+    _refreshTeamInfo();
+  }
+
+  Future<void> _handleForbidRecallToggle(bool value) async {
+    if (_updatingForbidRecall) {
+      return;
+    }
+    if (!_hasManagePrivilege) {
+      ChatToast.toast(S.of(context).teamNoOperatePermission);
+      return;
+    }
+    if (!await haveConnectivity()) {
+      return;
+    }
+
+    final previous = _forbidMemberRecall;
+
+    setState(() {
+      _updatingForbidRecall = true;
+      _forbidMemberRecall = value;
+    });
+
+    final extension = writeTeamExtensionFlag(
+      _serverExtensionCache,
+      kTeamExtensionForbidRecall,
+      value,
+    );
+
+    final success = await TeamRepo.updateTeamExtension(
+      _team.teamId,
+      _team.teamType,
+      extension,
+    );
+
+    if (!mounted) {
+      return;
+    }
+
+    if (!success) {
+      setState(() {
+        _updatingForbidRecall = false;
+        _forbidMemberRecall = previous;
+      });
+      ChatToast.toast(S.of(context).teamSettingFailed);
+      return;
+    }
+
+    setState(() {
+      _updatingForbidRecall = false;
+    });
+
+    _serverExtensionCache = extension;
+
+    _refreshTeamInfo();
+  }
+
+  Future<void> _handleForbidAddFriendToggle(bool value) async {
+    if (_updatingForbidAddFriend) {
+      return;
+    }
+    if (!_hasManagePrivilege) {
+      ChatToast.toast(S.of(context).teamNoOperatePermission);
+      return;
+    }
+    if (!await haveConnectivity()) {
+      return;
+    }
+
+    final previous = _forbidMemberAddFriend;
+
+    setState(() {
+      _updatingForbidAddFriend = true;
+      _forbidMemberAddFriend = value;
+    });
+
+    final extension = writeTeamExtensionFlag(
+      _serverExtensionCache,
+      kTeamExtensionForbidAddFriend,
+      value,
+    );
+
+    final success = await TeamRepo.updateTeamExtension(
+      _team.teamId,
+      _team.teamType,
+      extension,
+    );
+
+    if (!mounted) {
+      return;
+    }
+
+    if (!success) {
+      setState(() {
+        _updatingForbidAddFriend = false;
+        _forbidMemberAddFriend = previous;
+      });
+      ChatToast.toast(S.of(context).teamSettingFailed);
+      return;
+    }
+
+    setState(() {
+      _updatingForbidAddFriend = false;
+    });
+
+    _serverExtensionCache = extension;
+
+    _refreshTeamInfo();
+  }
+
+  Future<void> _handleAnnouncePopupToggle(bool value) async {
+    if (_updatingAnnouncePopup) {
+      return;
+    }
+    if (!_hasManagePrivilege) {
+      ChatToast.toast(S.of(context).teamNoOperatePermission);
+      return;
+    }
+    if (!await haveConnectivity()) {
+      return;
+    }
+
+    final previousEnabled = _announcePopupRemind;
+    final previousTimestamp = _announcePopupTimestamp;
+
+    setState(() {
+      _updatingAnnouncePopup = true;
+      _announcePopupRemind = value;
+    });
+
+    final int timestampToPersist = _announcePopupTimestamp ?? 0;
+
+    var extension = writeTeamExtensionValue(
+      _serverExtensionCache,
+      kTeamExtensionAnnounceTimestamp,
+      timestampToPersist,
+    );
+
+    extension = writeTeamExtensionFlag(
+      extension,
+      kTeamExtensionAnnouncePopupRemind,
+      value,
+    );
+
+    final success = await TeamRepo.updateTeamExtension(
+      _team.teamId,
+      _team.teamType,
+      extension,
+    );
+
+    if (!mounted) {
+      return;
+    }
+
+    if (!success) {
+      setState(() {
+        _updatingAnnouncePopup = false;
+        _announcePopupRemind = previousEnabled;
+        _announcePopupTimestamp = previousTimestamp;
+      });
+      ChatToast.toast(S.of(context).teamSettingFailed);
+      return;
+    }
+
+    setState(() {
+      _updatingAnnouncePopup = false;
+      _announcePopupTimestamp = timestampToPersist;
+    });
+
+    _serverExtensionCache = extension;
+
+    _refreshTeamInfo();
+  }
+
+  Future<void> _handleTextOnlyModeToggle(bool value) async {
+    if (_updatingTextOnlyMode) {
+      return;
+    }
+    if (!_hasManagePrivilege) {
+      ChatToast.toast(S.of(context).teamNoOperatePermission);
+      return;
+    }
+    if (!await haveConnectivity()) {
+      return;
+    }
+
+    final previous = _textOnlyMode;
+
+    setState(() {
+      _updatingTextOnlyMode = true;
+      _textOnlyMode = value;
+    });
+
+    final extension = writeTeamExtensionFlag(
+      _serverExtensionCache,
+      kTeamExtensionTextOnlyMode,
+      value,
+    );
+
+    final success = await TeamRepo.updateTeamExtension(
+      _team.teamId,
+      _team.teamType,
+      extension,
+    );
+
+    if (!mounted) {
+      return;
+    }
+
+    if (!success) {
+      setState(() {
+        _updatingTextOnlyMode = false;
+        _textOnlyMode = previous;
+      });
+      ChatToast.toast(S.of(context).teamSettingFailed);
+      return;
+    }
+
+    setState(() {
+      _updatingTextOnlyMode = false;
+    });
+
+    _serverExtensionCache = extension;
+
+    _refreshTeamInfo();
+  }
+
+  Future<void> _handleMuteAllToggle(bool value) async {
+    if (_updatingMuteAll) {
+      return;
+    }
+    if (!_hasManagePrivilege) {
+      ChatToast.toast(S.of(context).teamNoOperatePermission);
+      return;
+    }
+    if (!await haveConnectivity()) {
+      return;
+    }
+
+    final previous = _muteAll;
+    setState(() {
+      _updatingMuteAll = true;
+      _muteAll = value;
+    });
+
+    final success = await TeamRepo.muteAllMembers(_team.teamId, value);
+
+    if (!mounted) {
+      return;
+    }
+
+    if (!success) {
+      setState(() {
+        _updatingMuteAll = false;
+        _muteAll = previous;
+      });
+      ChatToast.toast(S.of(context).teamSettingFailed);
+      return;
+    }
+
+    setState(() {
+      _updatingMuteAll = false;
+    });
+
+    _refreshTeamInfo();
+  }
+
+  Future<void> _onSelectInviteAgree() async {
+    if (_updatingInviteAgree) {
+      return;
+    }
+    final strings = S.of(context);
+    final selected = await _showOptionSheet(
+      options: [
+        strings.teamManageOptionAutoPass,
+        strings.teamManageOptionNeedMemberAgree,
+      ],
+      currentIndex: _agreeMode == NIMTeamAgreeMode.agreeModeAuth ? 1 : 0,
+    );
+    if (selected == null) {
+      return;
+    }
+
+    final needAgree = selected == 1;
+    final targetMode = needAgree
+        ? NIMTeamAgreeMode.agreeModeAuth
+        : NIMTeamAgreeMode.agreeModeNoAuth;
+    if (_agreeMode == targetMode) {
+      return;
+    }
+
+    if (!_hasManagePrivilege) {
+      ChatToast.toast(S.of(context).teamNoOperatePermission);
+      return;
+    }
+    if (!await haveConnectivity()) {
+      return;
+    }
+
+    setState(() {
+      _updatingInviteAgree = true;
+    });
+
+    final bool success = await TeamRepo.updateBeInviteMode(
+      _team.teamId,
+      _team.teamType,
+      needAgree,
+    );
+
+    if (!mounted) {
+      return;
+    }
+
+    if (!success) {
+      setState(() {
+        _updatingInviteAgree = false;
+      });
+      ChatToast.toast(S.of(context).teamSettingFailed);
+      return;
+    }
+
+    setState(() {
+      _updatingInviteAgree = false;
+      _agreeMode = targetMode;
+    });
+
+    _refreshTeamInfo();
+  }
+
+  Future<int?> _showOptionSheet({
+    required List<String> options,
+    int? currentIndex,
+  }) {
+    const style = TextStyle(fontSize: 16, color: CommonColors.color_333333);
+    return showCupertinoModalPopup<int>(
+      context: context,
+      builder: (_) => CupertinoActionSheet(
+        actions: [
+          for (var i = 0; i < options.length; i++)
+            CupertinoActionSheetAction(
+              isDefaultAction: currentIndex == i,
+              onPressed: () => Navigator.of(context).pop(i),
+              child: Text(options[i], style: style),
+            ),
+        ],
+        cancelButton: CupertinoActionSheetAction(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(S.of(context).teamCancel),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = S.of(context);
+    return TransparentScaffold(
+      title: strings.teamManage,
+      body: Container(
+        color: const Color(0xFFF5F6FA),
+        child: ListView(
+          padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 12),
+          children: [
+            _buildCard([
+              _buildNavTile(
+                title: strings.teamManageSetManager,
+                onTap: () {
+                  NavigationHelper.pushPage(
+                    context,
+                    (_) => TeamKitManagerListPage(
+                      tId: _team.teamId,
+                    ),
+                  );
+                },
+              ),
+              _buildDivider(),
+              _buildNavTile(
+                title: strings.teamManageSensitiveWords,
+                value: '',
+                onTap: () {
+                  NavigationHelper.pushPage<Map<String, dynamic>?>(
+                    context,
+                    (_) => TeamKitSensitiveWordsPage(
+                      team: _team,
+                    ),
+                  ).then((value) {
+                    if (value != null) {
+                      setState(() {
+                        final NIMTeam? refreshed = value['team'] as NIMTeam?;
+                        final String? intro = value['intro'] as String?;
+                        if (refreshed != null) {
+                          _team = refreshed;
+                          _applyServerExtension(refreshed.serverExtension);
+                        }
+                        if (intro != null) {
+                          _sensitiveWords = intro;
+                        } else if (refreshed != null) {
+                          _sensitiveWords = refreshed.intro ?? '';
+                        }
+                      });
+                    }
+                  });
+                },
+              ),
+              _buildDivider(),
+              _buildNavTile(
+                title: strings.teamManageJoinVerify,
+                value: _joinModeLabel,
+                onTap: _onSelectJoinMode,
+              ),
+              _buildDivider(),
+              _buildNavTile(
+                title: strings.teamManageInviteMembers,
+                value: _inviteModelLabel,
+                onTap: _onSelectInviteMode,
+              ),
+              _buildDivider(),
+              _buildNavTile(
+                title: strings.teamManageBeInvitedVerify,
+                value: _inviteAgreeLabel,
+                onTap: _onSelectInviteAgree,
+              ),
+              _buildDivider(),
+              _buildNavTile(
+                title: strings.teamAitPermission,
+                value: _updatingAitPrivilege
+                    ? strings.teamManageUpdating
+                    : _aitPrivilegeLabel,
+                onTap: _onSelectAitPrivilege,
+              ),
+              _buildDivider(),
+              _buildNavTile(
+                title: strings.teamManageUpdateProfilePermission,
+                value: _updatingUpdateInfo
+                    ? strings.teamManageUpdating
+                    : _updateInfoLabel,
+                onTap: _onSelectUpdateInfoMode,
+              ),
+            ]),
+            const SizedBox(height: 16),
+            _buildCard([
+              _buildSpeakIntervalTile(),
+              _buildDivider(),
+              _buildSwitchTile(
+                title: strings.teamManageForbidRecall,
+                value: _forbidMemberRecall,
+                onChanged: (value) {
+                  if (_updatingForbidRecall) {
+                    return;
+                  }
+                  _handleForbidRecallToggle(value);
+                },
+              ),
+              _buildDivider(),
+              _buildSwitchTile(
+                title: strings.teamManageForbidAddFriend,
+                value: _forbidMemberAddFriend,
+                onChanged: (value) {
+                  if (_updatingForbidAddFriend) {
+                    return;
+                  }
+                  _handleForbidAddFriendToggle(value);
+                },
+              ),
+              _buildDivider(),
+              _buildSwitchTile(
+                title: strings.teamManageTextOnly,
+                value: _textOnlyMode,
+                onChanged: (value) {
+                  if (_updatingTextOnlyMode) {
+                    return;
+                  }
+                  _handleTextOnlyModeToggle(value);
+                },
+              ),
+              _buildDivider(),
+              _buildSwitchTile(
+                title: strings.teamManageAnnouncePopup,
+                value: _announcePopupRemind,
+                onChanged: (value) {
+                  if (_updatingAnnouncePopup) {
+                    return;
+                  }
+                  _handleAnnouncePopupToggle(value);
+                },
+              ),
+              _buildDivider(),
+              _buildSwitchTile(
+                title: strings.teamManageMuteAll,
+                value: _muteAll,
+                onChanged: (value) {
+                  if (_updatingMuteAll) {
+                    return;
+                  }
+                  _handleMuteAllToggle(value);
+                },
+              ),
+            ]),
+            const SizedBox(height: 8),
+            Center(
+              child: Text(
+                strings.teamManageMuteAllHint,
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: Color(0xFF8F9399),
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Container(
+              height: 50,
+              decoration: BoxDecoration(
+                color: Colors.white,
+              ),
+              child: InkWell(
+                onTap: _openMuteMemberSelector,
+                child: Row(
+                  children: [
+                    const SizedBox(width: 16),
+                    const Icon(Icons.add_circle_outline,
+                        color: Color(0xFF337EFF), size: 20),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        strings.teamManageAddMuted,
+                        style: const TextStyle(
+                          fontSize: 14,
+                          color: Color(0xFF337EFF),
+                        ),
+                      ),
+                    ),
+                    if (_addingMutedMembers)
+                      const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    else
+                      const Icon(Icons.chevron_right, color: Color(0xFFCACDD4)),
+                    const SizedBox(width: 8),
+                  ],
+                ),
+              ),
+            ),
+            if (_loadingMutedMembers || _mutedMembers.isNotEmpty)
+              const SizedBox(height: 12),
+            _buildMutedMembersSection(),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCard(List<Widget> children) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+      ),
+      child: Column(children: children),
+    );
+  }
+
+  Widget _buildDivider() {
+    return const Divider(height: 1, indent: 16, color: Color(0xFFE5E6EB));
+  }
+
+  Widget _buildNavTile({
+    required String title,
+    String? value,
+    VoidCallback? onTap,
+  }) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(12),
+      onTap: onTap,
+      child: SizedBox(
+        height: 52,
+        child: Row(
+          children: [
+            const SizedBox(width: 16),
+            Expanded(
+              child: Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 16,
+                  color: CommonColors.color_333333,
+                ),
+              ),
+            ),
+            if (value != null)
+              Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: Text(
+                  value,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    color: Color(0xFF8F9399),
+                  ),
+                ),
+              ),
+            const Icon(Icons.chevron_right, color: Color(0xFFCACDD4)),
+            const SizedBox(width: 8),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSwitchTile({
+    required String title,
+    required bool value,
+    required ValueChanged<bool> onChanged,
+  }) {
+    return SizedBox(
+      height: 52,
+      child: Row(
+        children: [
+          const SizedBox(width: 16),
+          Expanded(
+            child: Text(
+              title,
+              style: const TextStyle(
+                fontSize: 16,
+                color: CommonColors.color_333333,
+              ),
+            ),
+          ),
+          CupertinoSwitch(
+            value: value,
+            activeColor: CommonColors.color_337eff,
+            onChanged: onChanged,
+          ),
+          const SizedBox(width: 12),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSpeakIntervalTile() {
+    final strings = S.of(context);
+    final List<int> options = _resolvedSpeakIntervalOptions;
+    final bool menuEnabled = _hasManagePrivilege && !_updatingSpeakInterval;
+
+    return SizedBox(
+      height: 52,
+      child: Row(
+        children: [
+          const SizedBox(width: 16),
+          Expanded(
+            child: Text(
+              strings.teamManageSpeakInterval,
+              style: const TextStyle(
+                fontSize: 16,
+                color: CommonColors.color_333333,
+              ),
+            ),
+          ),
+          PopupMenuButton<int>(
+            enabled: menuEnabled,
+            tooltip: '',
+            position: PopupMenuPosition.under,
+            constraints: const BoxConstraints(maxHeight: 200),
+            clipBehavior: Clip.hardEdge,
+            onSelected: (value) {
+              _applySpeakIntervalUpdate(value);
+            },
+            itemBuilder: (_) => [
+              for (final seconds in options)
+                PopupMenuItem<int>(
+                  value: seconds,
+                  child: Text(seconds == 0
+                      ? strings.teamManageSpeakIntervalOff
+                      : strings.teamManageSpeakIntervalValue(seconds)),
+                ),
+            ],
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              decoration: BoxDecoration(
+                color: Colors.transparent,
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 200),
+                    child: _updatingSpeakInterval
+                        ? const SizedBox(
+                            key: ValueKey('speak-interval-loading'),
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : Text(
+                            _speakIntervalLabel,
+                            key: ValueKey(
+                                'speak-interval-$_speakIntervalSeconds'),
+                            style: const TextStyle(
+                              fontSize: 14,
+                              color: Color(0xFF8F9399),
+                            ),
+                          ),
+                  ),
+                  const SizedBox(width: 4),
+                  Icon(
+                    Icons.arrow_drop_down,
+                    size: 20,
+                    color: menuEnabled
+                        ? const Color(0xFF8F9399)
+                        : const Color(0xFFBDC1C9),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
+        ],
+      ),
+    );
+  }
+}

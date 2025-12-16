@@ -1,0 +1,12 @@
+{
+  "@@locale": "en",
+  "searchSearch": "Search",
+  "searchSearchHit": "Please input your key word",
+  "searchSearchFriend": "Friend",
+  "searchSearchNormalTeam": "Normal team",
+  "searchSearchAdvanceTeam": "Advance Team",
+  "searchEmptyTips": "This user not exist",
+  "searchTeamLeave": "Leave Team",
+  "searchTeamDismissOrLeave": "Dismiss or leave team",
+  "searchSupportHint": "You can search contact notes, nicknames, team names, and full chat history."
+}

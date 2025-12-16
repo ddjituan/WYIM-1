@@ -1,0 +1,405 @@
+// Copyright (c) 2022 NetEase, Inc. All rights reserved.
+// Use of this source code is governed by a MIT license that can be
+// found in the LICENSE file.
+
+import 'dart:async';
+import 'dart:io';
+
+import 'package:bitsdojo_window/bitsdojo_window.dart';
+import 'package:bot_toast/bot_toast.dart';
+import 'package:common/common.dart';
+import 'package:common/error_code.dart';
+import 'package:desktop_multi_window/desktop_multi_window.dart';
+import 'package:flutter/gestures.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:im_demo/l10n/S.dart';
+import 'package:im_demo/desktop/desktop_navigation.dart';
+import 'package:im_demo/desktop/native_toast.dart';
+import 'package:im_demo/desktop/notification_window.dart';
+import 'package:im_demo/src/home/home_page.dart';
+import 'package:im_demo/src/home/splash_page.dart';
+import 'package:im_demo/src/mine/user_info_page.dart';
+import 'package:im_demo/src/mine/device_managment/device_management.dart';
+import 'package:im_demo/src/mine/security/security_settings_page.dart';
+import 'package:im_demo/src/contact/contact_detail_custom_page.dart';
+import 'package:im_demo/src/team/team_setting_custom_page.dart';
+import 'package:im_demo/src/mine/data_and_storage_settings.dart';
+import 'package:netease_common_ui/common_ui.dart';
+import 'package:netease_common_ui/utils/color_utils.dart';
+import 'package:nim_chatkit/im_kit_client.dart';
+import 'package:nim_chatkit/router/imkit_router.dart';
+import 'package:nim_chatkit/router/imkit_router_constants.dart';
+// import 'package:nim_chatkit_location/chat_kit_location.dart';
+import 'package:nim_chatkit_ui/chat_kit_client.dart';
+import 'package:nim_chatkit_ui/router/chat_route_names.dart';
+import 'package:nim_contactkit_ui/contact_kit_client.dart';
+import 'package:nim_conversationkit_ui/conversation_kit_client.dart';
+import 'package:nim_searchkit_ui/search_kit_client.dart';
+import 'package:nim_teamkit_ui/team_kit_client.dart';
+import 'package:nim_chatkit/manager/ai_user_manager.dart';
+import 'package:nim_core_v2/nim_core.dart';
+import 'package:netease_common_ui/base/default_language.dart';
+import 'package:nim_chatkit/repo/config_repo.dart';
+import 'package:netease_callkit_ui/ne_callkit_ui.dart';
+import 'package:nim_chatkit_ui/services/media_settings_service.dart';
+import 'package:tray_manager/tray_manager.dart';
+import 'package:sentry_flutter/sentry_flutter.dart';
+
+void main(List<String> args) async {
+  WidgetsFlutterBinding.ensureInitialized();
+  SystemChrome.setSystemUIOverlayStyle(
+      const SystemUiOverlayStyle(statusBarColor: Colors.transparent));
+
+  if (args.isNotEmpty && args.first == 'multi_window') {
+    await SentryFlutter.init(
+      (options) {
+        options.dsn =
+            'https://4349aeaddb686c1877f4849670322b81@o4510505426157568.ingest.us.sentry.io/4510505428385792';
+        // Adds request headers and IP for users, for more info visit:
+        // https://docs.sentry.io/platforms/dart/guides/flutter/data-management/data-collected/
+        options.sendDefaultPii = true;
+        options.enableLogs = true;
+        // Set tracesSampleRate to 1.0 to capture 100% of transactions for tracing.
+        // We recommend adjusting this value in production.
+        options.tracesSampleRate = 1.0;
+        // The sampling rate for profiling is relative to tracesSampleRate
+        // Setting to 1.0 will profile 100% of sampled transactions:
+        options.profilesSampleRate = 1.0;
+        // Configure Session Replay
+        options.replay.sessionSampleRate = 0.1;
+        options.replay.onErrorSampleRate = 1.0;
+      },
+      appRunner: () => runApp(
+          SentryWidget(child: DesktopNotificationWindow.fromLaunchArgs(args))),
+    );
+    return;
+  }
+
+  await SentryFlutter.init(
+    (options) {
+      options.dsn =
+          'https://4349aeaddb686c1877f4849670322b81@o4510505426157568.ingest.us.sentry.io/4510505428385792';
+      // Adds request headers and IP for users, for more info visit:
+      // https://docs.sentry.io/platforms/dart/guides/flutter/data-management/data-collected/
+      options.sendDefaultPii = true;
+      options.enableLogs = true;
+      // Set tracesSampleRate to 1.0 to capture 100% of transactions for tracing.
+      // We recommend adjusting this value in production.
+      options.tracesSampleRate = 1.0;
+      // The sampling rate for profiling is relative to tracesSampleRate
+      // Setting to 1.0 will profile 100% of sampled transactions:
+      options.profilesSampleRate = 1.0;
+      // Configure Session Replay
+      options.replay.sessionSampleRate = 0.1;
+      options.replay.onErrorSampleRate = 1.0;
+    },
+    appRunner: () => runApp(SentryWidget(child: const MainApp())),
+  );
+
+  if (Platform.isMacOS || Platform.isWindows) {
+    try {
+      doWhenWindowReady(() {
+        const initialSize = Size(1300, 820);
+        appWindow.minSize = const Size(1100, 700);
+        appWindow.size = initialSize;
+        appWindow.alignment = Alignment.center;
+        if (Platform.isWindows) {
+          appWindow.title = '来财IM';
+        }
+        appWindow.show();
+      });
+    } catch (_) {}
+  }
+}
+
+class MainApp extends StatefulWidget {
+  const MainApp({Key? key}) : super(key: key);
+
+  @override
+  State<MainApp> createState() => _MainAppState();
+}
+
+class _MainAppState extends State<MainApp> with TrayListener {
+  // AI搜索数字人账号
+  final String AI_SEARCH_USER_ACCOUNT = "search";
+
+  // AI翻译数字人账号
+  final String AI_TRANSLATION_USER_ACCOUNT = "translation";
+
+  bool get _isDesktop => !kIsWeb && (Platform.isWindows || Platform.isMacOS);
+
+  Future<void> _showAndFocusMainWindow() async {
+    if (kIsWeb) {
+      return;
+    }
+    try {
+      appWindow.show();
+      if (Platform.isWindows) {
+        appWindow.title = '来财IM';
+      }
+    } catch (_) {}
+    if (Platform.isWindows) {
+      const MethodChannel channel = MethodChannel('app.window/control');
+      try {
+        await channel.invokeMethod('activateAndFocus');
+      } catch (_) {}
+    }
+  }
+
+  Future<void> _initTray() async {
+    await trayManager.setIcon('assets/app_logo.ico');
+    await trayManager.setToolTip('来财IM');
+    final menu = Menu(
+      items: [
+        MenuItem(key: 'show', label: '显示应用'),
+        MenuItem.separator(),
+        MenuItem(key: 'exit', label: '退出'),
+      ],
+    );
+    await trayManager.setContextMenu(menu);
+  }
+
+  initMessageFilter() {
+    NimCore.instance.messageService.setMessageFilter(_messageFilter);
+  }
+
+  Future<bool> _messageFilter(NIMMessage message) async {
+    if (message.messageType == NIMMessageType.notification) {
+      if (message.attachment is NIMMessageNotificationAttachment) {
+        NIMMessageNotificationAttachment attachment =
+            message.attachment as NIMMessageNotificationAttachment;
+        if (attachment.type == NIMMessageNotificationType.teamUpdateTInfo) {
+          if (attachment.updatedTeamInfo?.serverExtension?.isNotEmpty == true) {
+            return true;
+          }
+        }
+      }
+    }
+    return false;
+  }
+
+  ///init all plugin here
+  void _initPlugins() {
+    LogUtils.instance.init();
+    ChatKitClient.init();
+    TeamKitClient.init();
+    ConversationKitClient.init();
+    ContactKitClient.init();
+    SearchKitClient.init();
+    initMessageFilter();
+
+    IMKitRouter.instance.registerRouter(
+        RouterConstants.PATH_MINE_INFO_PAGE, (context) => UserInfoPage());
+    IMKitRouter.instance.registerRouter(
+      RouterConstants.PATH_TEAM_SETTING_PAGE,
+      (context) => TeamSettingCustomPage(
+        teamId: IMKitRouter.getArgumentFormMap<String>(context, 'teamId')!,
+      ),
+      cover: true,
+    );
+    IMKitRouter.instance.registerRouter(
+      RouterConstants.PATH_USER_INFO_PAGE,
+      (context) => ContactDetailCustomPage(
+        accId: IMKitRouter.getArgumentFormMap<String>(context, 'accId')!,
+        fromP2PChat:
+            IMKitRouter.getArgumentFormMap<bool>(context, 'fromP2PChat') ??
+                false,
+      ),
+      cover: true,
+    );
+    IMKitRouter.instance.registerRouter(
+      ChatRouteNames.securitySettings,
+      (context) => const SecuritySettingsPage(),
+    );
+    IMKitRouter.instance.registerRouter(
+      ChatRouteNames.deviceManagement,
+      (context) => const DeviceManagementPage(),
+    );
+  }
+
+  ///初始化AI数字人相关配置
+  void _initAIUser() {
+    AIUserManager.instance.init();
+    AIUserManager.instance.aiSearchUserProvider = (List<NIMAIUser> users) {
+      for (var user in users) {
+        if (user.accountId == AI_SEARCH_USER_ACCOUNT) {
+          return user;
+        }
+      }
+      return null;
+    };
+    AIUserManager.instance.aiTranslateUserProvider = (List<NIMAIUser> users) {
+      for (var user in users) {
+        if (user.accountId == AI_TRANSLATION_USER_ACCOUNT) {
+          return user;
+        }
+      }
+      return null;
+    };
+    AIUserManager.instance.aiTranslateLanguagesProvider =
+        (List<NIMAIUser> users) {
+      return ["英语", "日语", "韩语", "俄语", "法语", "德语"];
+    };
+  }
+
+  Uint8List? _deviceToken;
+
+  void _updateTokenIOS() {
+    if (Platform.isIOS) {
+      MethodChannel(channelName).setMethodCallHandler((call) async {
+        if (call.method == 'updateAPNsToken') {
+          setState(() {
+            _deviceToken = call.arguments as Uint8List;
+          });
+        }
+        return null;
+      });
+    }
+  }
+
+  ///设置默认的语言，不设置则根据系统语言
+  void _setDefaultLanguage() async {
+    CommonUIDefaultLanguage.commonDefaultLanguage =
+        await ConfigRepo.getLanguage();
+  }
+
+  void _initDataAndStorageSettings() {
+    DataAndStorageSettingsStore.load().then((config) {
+      MediaSettingsService.instance.update(MediaSettings(
+        autoDownload: config.autoDownload,
+        autoPrecache: config.autoPrecache,
+        autoPlayGif: config.autoPlayGif,
+        autoPlayVideo: config.autoPlayVideo,
+      ));
+    });
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _setDefaultLanguage();
+    _updateTokenIOS();
+    _initPlugins();
+    _initAIUser();
+    _initDataAndStorageSettings();
+    unawaited(ErrorCode.load());
+    GestureBinding.instance.resamplingEnabled = true;
+    if (_isDesktop) {
+      NativeToast.setOnClickHandler((userID, groupID) async {
+        unawaited(_handleDesktopNotificationClick(userID, groupID));
+      });
+      DesktopMultiWindow.setMethodHandler((call, fromWindowId) async {
+        if (call.method == 'openChat') {
+          final args = call.arguments as Map?;
+          await DesktopNavigatorRegistry.instance.navigator?.navigateToChat(
+            userID: args?['userID'] as String?,
+            groupID: args?['groupID'] as String?,
+          );
+        }
+        return null;
+      });
+      trayManager.addListener(this);
+      unawaited(_initTray());
+    }
+  }
+
+  Future<void> _handleDesktopNotificationClick(
+      String? userID, String? groupID) async {
+    if (!_isDesktop) {
+      return;
+    }
+    // 列队到下一个事件循环，避免和 NativeToast 的 MethodChannel 调用产生递归 re-entrancy。
+    await Future<void>.delayed(Duration.zero);
+    await _showAndFocusMainWindow();
+    await DesktopNavigatorRegistry.instance.navigator?.navigateToChat(
+      userID: userID,
+      groupID: groupID,
+    );
+  }
+
+  @override
+  void dispose() {
+    if (_isDesktop) {
+      trayManager.removeListener(this);
+    }
+    super.dispose();
+  }
+
+  @override
+  void onTrayIconMouseDown() {
+    unawaited(_showAndFocusMainWindow());
+  }
+
+  @override
+  void onTrayIconRightMouseDown() {
+    trayManager.popUpContextMenu(bringAppToFront: true);
+  }
+
+  @override
+  void onTrayMenuItemClick(MenuItem menuItem) {
+    if (menuItem.key == 'exit') {
+      appWindow.close();
+    } else if (menuItem.key == 'show') {
+      unawaited(_showAndFocusMainWindow());
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ScreenUtilInit(
+      designSize: const Size(375, 812),
+      minTextAdapt: true,
+      useInheritedMediaQuery: true,
+      builder: (context, child) {
+        final botToastBuilder = BotToastInit();
+        final theme = ThemeData(
+            primaryColor: CommonColors.color_337eff,
+            fontFamily: Platform.isWindows ? 'Microsoft YaHei' : null,
+            pageTransitionsTheme: const PageTransitionsTheme(builders: {
+              TargetPlatform.android: CupertinoPageTransitionsBuilder(),
+              TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+            }),
+            appBarTheme: const AppBarTheme(
+                backgroundColor: Colors.white,
+                elevation: 1,
+                iconTheme: IconThemeData(color: CommonColors.color_333333),
+                titleTextStyle:
+                    TextStyle(fontSize: 16, color: CommonColors.color_333333),
+                systemOverlayStyle: SystemUiOverlayStyle.dark),
+            useMaterial3: false);
+        return MaterialApp(
+          onGenerateTitle: (BuildContext context) => S.of(context).appName,
+          navigatorKey: ChatNavigation.navigatorKey,
+          localizationsDelegates: [
+            S.delegate,
+            CommonUILocalizations.delegate,
+            ConversationKitClient.delegate,
+            ChatKitClient.delegate,
+            ContactKitClient.delegate,
+            TeamKitClient.delegate,
+            SearchKitClient.delegate,
+            NECallKitUI.delegate,
+            ...GlobalMaterialLocalizations.delegates,
+          ],
+          builder: (context, child) => botToastBuilder(context, child),
+          navigatorObservers: [
+            BotToastNavigatorObserver(),
+            IMKitRouter.instance.routeObserver,
+            NECallKitUI.navigatorObserver
+          ],
+          supportedLocales: IMKitClient.supportedLocales,
+          theme: theme,
+          routes: IMKitRouter.instance.routes,
+          home: child,
+        );
+      },
+      child: SplashPage(
+        deviceToken: _deviceToken,
+      ),
+    );
+  }
+}

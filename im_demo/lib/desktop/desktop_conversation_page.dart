@@ -1,0 +1,699 @@
+import 'dart:io';
+
+import 'package:common/utils/toast.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:nim_conversationkit_ui/widgets/conversation_pop_menu_button.dart';
+import 'package:provider/provider.dart';
+import 'package:nim_core_v2/nim_core.dart';
+
+import 'package:nim_chatkit/repo/chat_message_repo.dart';
+import 'package:nim_chatkit/repo/contact_repo.dart';
+import 'package:nim_chatkit/repo/conversation_repo.dart';
+import 'package:nim_chatkit/repo/team_repo.dart';
+import 'package:nim_conversationkit_ui/conversation_kit_client.dart';
+import 'package:nim_conversationkit_ui/l10n/S.dart';
+import 'package:nim_conversationkit_ui/model/conversation_info.dart';
+import 'package:nim_conversationkit_ui/view_model/conversation_view_model.dart';
+import 'package:nim_conversationkit_ui/widgets/conversation_item.dart';
+import 'package:nim_conversationkit_ui/widgets/conversation_list.dart';
+import 'package:nim_chatkit_ui/view/page/chat_page.dart';
+import 'package:netease_common_ui/utils/color_utils.dart';
+import 'package:netease_common_ui/utils/connectivity_checker.dart';
+
+class DesktopConversationPage extends StatefulWidget {
+  const DesktopConversationPage({
+    Key? key,
+    this.onUnreadCountChanged,
+    this.topWidget,
+    this.titleListenable,
+  }) : super(key: key);
+
+  final ValueChanged<int>? onUnreadCountChanged;
+  final Widget? topWidget;
+  final ValueListenable<String>? titleListenable;
+
+  @override
+  DesktopConversationPageState createState() => DesktopConversationPageState();
+}
+
+class DesktopConversationPageState extends State<DesktopConversationPage> {
+  final ScrollController _scrollController = ScrollController();
+  ConversationInfo? _selectedConversation;
+  String? _pendingTargetId;
+  NIMConversationType? _pendingType;
+  String? _pendingConversationId;
+  NIMMessage? _pendingAnchor;
+  NIMMessage? _selectedAnchor;
+  late final ConversationUIConfig _baseConfig;
+  late final ConversationItemConfig _desktopItemConfig;
+  static const Color _selectedBackgroundColor = Color(0xFFE0E0E0);
+
+  @override
+  void initState() {
+    super.initState();
+    _baseConfig = ConversationKitClient.instance.conversationUIConfig;
+    final baseItem = _baseConfig.itemConfig;
+    _desktopItemConfig = ConversationItemConfig(
+      itemTitleColor: baseItem.itemTitleColor,
+      itemTitleSize: baseItem.itemTitleSize,
+      itemContentColor: baseItem.itemContentColor,
+      itemContentSize: baseItem.itemContentSize,
+      itemDateColor: baseItem.itemDateColor,
+      itemDateSize: baseItem.itemDateSize,
+      itemAitTextColor: baseItem.itemAitTextColor,
+      avatarCornerRadius: baseItem.avatarCornerRadius,
+      itemClick: (info, index) {
+        _handleSelect(info);
+        final original = baseItem.itemClick;
+        if (original != null) {
+          original(info, index);
+        }
+        return true;
+      },
+      itemLongClick: baseItem.itemLongClick,
+      avatarClick: (info, index) {
+        _handleSelect(info);
+        final original = baseItem.avatarClick;
+        if (original != null) {
+          original(info, index);
+        }
+        return true;
+      },
+      avatarLongClick: baseItem.avatarLongClick,
+      conversationComparator: baseItem.conversationComparator,
+      customItemBuilder: (info, index) =>
+          _buildDesktopItem(baseItem, info, index),
+      lastMessageContentBuilder: baseItem.lastMessageContentBuilder,
+      clearMessageWhenDeleteSession: baseItem.clearMessageWhenDeleteSession,
+    );
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  Future<void> openConversation({
+    String? userID,
+    String? groupID,
+    String? conversationId,
+    NIMConversationType? conversationType,
+    NIMMessage? anchor,
+  }) async {
+    if (!mounted) {
+      return;
+    }
+    String? target = userID ?? groupID;
+    NIMConversationType type = conversationType ??
+        (userID != null ? NIMConversationType.p2p : NIMConversationType.team);
+    String? pendingConversationId;
+
+    if (conversationId?.isNotEmpty == true) {
+      final cid = conversationId!;
+      final inferredType = _inferConversationType(cid, conversationType);
+      final inferredTarget = _extractConversationTarget(cid);
+      pendingConversationId = cid;
+      if (inferredTarget != null) {
+        target = inferredTarget;
+        type = inferredType;
+      }
+    } else if (userID?.isNotEmpty == true) {
+      pendingConversationId = 'p2p|${userID!}';
+    } else if (groupID?.isNotEmpty == true) {
+      final inferred = conversationType ?? NIMConversationType.team;
+      final prefix =
+          inferred == NIMConversationType.superTeam ? 'superTeam' : 'team';
+      pendingConversationId = '$prefix|${groupID!}';
+    }
+
+    if (target == null) {
+      return;
+    }
+    setState(() {
+      _pendingTargetId = target;
+      _pendingType = type;
+      _pendingAnchor = anchor;
+      _pendingConversationId = pendingConversationId;
+    });
+    final viewModel = context.read<ConversationViewModel?>();
+    if (viewModel != null) {
+      _tryResolvePending(viewModel);
+    }
+  }
+
+  void _tryResolvePending(ConversationViewModel viewModel) {
+    final pendingAnchor = _pendingAnchor;
+    ConversationInfo? matchedInfo;
+
+    if (_pendingConversationId?.isNotEmpty == true) {
+      for (final info in viewModel.conversationList) {
+        if (info.getConversationId() == _pendingConversationId) {
+          matchedInfo = info;
+          break;
+        }
+      }
+    }
+
+    if (matchedInfo == null &&
+        _pendingTargetId != null &&
+        _pendingType != null) {
+      for (final info in viewModel.conversationList) {
+        if (info.getConversationType() == _pendingType &&
+            info.targetId == _pendingTargetId) {
+          matchedInfo = info;
+          break;
+        }
+      }
+    }
+
+    if (matchedInfo == null) {
+      return;
+    }
+
+    _pendingTargetId = null;
+    _pendingType = null;
+    _pendingAnchor = null;
+    _pendingConversationId = null;
+    final ConversationInfo selectedInfo = matchedInfo;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        _selectConversation(selectedInfo, anchor: pendingAnchor);
+      }
+    });
+  }
+
+  void _syncSelectedConversationState(ConversationViewModel viewModel) {
+    final selectedId = _selectedConversation?.getConversationId();
+    if (selectedId == null) {
+      return;
+    }
+    ConversationInfo? latest;
+    for (final info in viewModel.conversationList) {
+      if (info.getConversationId() == selectedId) {
+        latest = info;
+        break;
+      }
+    }
+    if (latest == null) {
+      return;
+    }
+    if (!identical(_selectedConversation, latest)) {
+      _selectedConversation = latest;
+    }
+    if (latest.getUnreadCount() > 0 || latest.haveBeenAit) {
+      viewModel.clearUnreadForConversation(selectedId);
+    }
+  }
+
+  void _handleSelect(ConversationInfo info) {
+    _pendingAnchor = null;
+    _pendingConversationId = null;
+    _selectConversation(info);
+  }
+
+  void _selectConversation(ConversationInfo info, {NIMMessage? anchor}) {
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _selectedConversation = info;
+      _selectedAnchor = anchor;
+    });
+  }
+
+  Widget _buildDesktopItem(
+    ConversationItemConfig baseConfig,
+    ConversationInfo info,
+    int index,
+  ) {
+    final bool isSelected =
+        _selectedConversation?.getConversationId() == info.getConversationId();
+    return Builder(
+      builder: (itemContext) => GestureDetector(
+        behavior: HitTestBehavior.translucent,
+        onSecondaryTapDown: (details) {
+          _handleSelect(info);
+          _showContextMenu(itemContext, info, details.globalPosition);
+        },
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          decoration: BoxDecoration(
+            color: Colors.transparent,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: ConversationItem(
+              conversationInfo: info,
+              config: ConversationItemConfig(
+                itemTitleColor: baseConfig.itemTitleColor,
+                itemTitleSize: baseConfig.itemTitleSize,
+                itemContentColor: baseConfig.itemContentColor,
+                itemContentSize: baseConfig.itemContentSize,
+                itemDateColor: baseConfig.itemDateColor,
+                itemDateSize: baseConfig.itemDateSize,
+                itemAitTextColor: baseConfig.itemAitTextColor,
+                avatarCornerRadius: baseConfig.avatarCornerRadius,
+                itemClick: (info, index) {
+                  _handleSelect(info);
+                  final original = baseConfig.itemClick;
+                  if (original != null) {
+                    original(info, index);
+                  }
+                  return true;
+                },
+                itemLongClick: baseConfig.itemLongClick,
+                avatarClick: (info, index) {
+                  _handleSelect(info);
+                  final original = baseConfig.avatarClick;
+                  if (original != null) {
+                    original(info, index);
+                  }
+                  return true;
+                },
+                avatarLongClick: baseConfig.avatarLongClick,
+                conversationComparator: baseConfig.conversationComparator,
+                lastMessageContentBuilder: baseConfig.lastMessageContentBuilder,
+                clearMessageWhenDeleteSession:
+                    baseConfig.clearMessageWhenDeleteSession,
+              ),
+              index: index,
+              backgroundColor: isSelected ? _selectedBackgroundColor : null,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _showContextMenu(BuildContext menuContext, ConversationInfo info,
+      Offset globalPosition) async {
+    final viewModel = menuContext.read<ConversationViewModel>();
+    final bool isPinned = info.isStickTop();
+    final bool isMuted = info.isMute();
+    final bool isP2P = info.getConversationType() == NIMConversationType.p2p;
+    final bool isTeamConversation =
+        info.getConversationType() == NIMConversationType.team ||
+            info.getConversationType() == NIMConversationType.superTeam;
+
+    final action = await showMenu<_DesktopConversationMenuAction>(
+      context: menuContext,
+      position: RelativeRect.fromLTRB(
+        globalPosition.dx,
+        globalPosition.dy,
+        globalPosition.dx,
+        globalPosition.dy,
+      ),
+      items: [
+        PopupMenuItem<_DesktopConversationMenuAction>(
+          value: _DesktopConversationMenuAction.togglePin,
+          child: Text(isPinned ? '取消置顶' : '置顶聊天'),
+        ),
+        if (isP2P)
+          PopupMenuItem<_DesktopConversationMenuAction>(
+            enabled: isP2P,
+            value: _DesktopConversationMenuAction.editRemark,
+            child: const Text('修改备注'),
+          ),
+        PopupMenuItem<_DesktopConversationMenuAction>(
+          enabled: isP2P || isTeamConversation,
+          value: _DesktopConversationMenuAction.toggleMute,
+          child: Text(isMuted ? '取消免打扰' : '消息免打扰'),
+        ),
+        PopupMenuItem<_DesktopConversationMenuAction>(
+          value: _DesktopConversationMenuAction.delete,
+          child: Text(S.of(context).deleteTitle),
+        ),
+      ],
+    );
+
+    if (!mounted || action == null) {
+      return;
+    }
+
+    switch (action) {
+      case _DesktopConversationMenuAction.togglePin:
+        if (info.isStickTop()) {
+          viewModel.removeStick(info);
+        } else {
+          viewModel.addStickTop(info);
+        }
+        break;
+      case _DesktopConversationMenuAction.editRemark:
+        await _modifyRemark(info, viewModel);
+        break;
+      case _DesktopConversationMenuAction.toggleMute:
+        await _toggleDoNotDisturb(info);
+        break;
+      case _DesktopConversationMenuAction.delete:
+        await _confirmAndDelete(viewModel, info);
+        break;
+    }
+  }
+
+  Future<void> _modifyRemark(
+      ConversationInfo info, ConversationViewModel viewModel) async {
+    if (info.getConversationType() != NIMConversationType.p2p) {
+      return;
+    }
+    final alias = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => _RemarkEditDialog(
+        initialValue: info.getName(),
+      ),
+    );
+
+    if (!mounted || alias == null) {
+      return;
+    }
+
+    final trimmed = alias.trim();
+    if (!await haveConnectivity()) {
+      _showSnack('当前网络不可用');
+      return;
+    }
+
+    final result = await ContactRepo.updateAlias(info.targetId, trimmed);
+    if (!mounted) {
+      return;
+    }
+
+    if (result.isSuccess) {
+      viewModel.fetchUserInfo([info.targetId]);
+      final String? newAlias = trimmed.isEmpty ? null : trimmed;
+      if (mounted) {
+        setState(() {
+          info.setNickName(newAlias);
+          info.conversation.name = newAlias;
+        });
+      } else {
+        info.setNickName(newAlias);
+        info.conversation.name = newAlias;
+      }
+      viewModel.queryConversationList();
+      _showSnack(trimmed.isEmpty ? '备注已清除' : '备注修改成功');
+    } else {
+      _showSnack('修改失败 (${result.code})');
+    }
+  }
+
+  Future<void> _toggleDoNotDisturb(ConversationInfo info) async {
+    if (!await haveConnectivity()) {
+      _showSnack('当前网络不可用');
+      return;
+    }
+    final bool nextMute = !info.isMute();
+    final conversationType = info.getConversationType();
+    bool success = false;
+
+    if (conversationType == NIMConversationType.p2p) {
+      final result = await ChatMessageRepo.setNotify(info.targetId, !nextMute);
+      success = result.isSuccess;
+    } else if (conversationType == NIMConversationType.team ||
+        conversationType == NIMConversationType.superTeam) {
+      success = await TeamRepo.updateTeamNotify(info.targetId, nextMute);
+    }
+
+    if (!mounted) {
+      return;
+    }
+
+    if (success) {
+      await _refreshConversationInfo(info);
+      _showSnack(nextMute ? '已开启消息免打扰' : '已关闭消息免打扰');
+    } else {
+      _showSnack('设置失败，请稍后重试');
+    }
+  }
+
+  Future<void> _refreshConversationInfo(ConversationInfo info) async {
+    final result = await ConversationRepo.getConversation(
+      info.getConversationId(),
+    );
+    if (!mounted) {
+      return;
+    }
+    final updated = result.data;
+    if (updated != null) {
+      setState(() {
+        info.conversation = updated;
+      });
+    }
+  }
+
+  void _showSnack(String message) {
+    if (!mounted) {
+      return;
+    }
+    ChatToast.toast(message);
+  }
+
+  Future<void> _confirmAndDelete(
+      ConversationViewModel viewModel, ConversationInfo info) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        content: const Text('确认删除消息？'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('取消'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('确定'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true) {
+      return;
+    }
+
+    viewModel.deleteConversation(info);
+
+    if (!mounted) {
+      return;
+    }
+
+    if (_selectedConversation?.getConversationId() ==
+        info.getConversationId()) {
+      setState(() {
+        _selectedConversation = null;
+        _selectedAnchor = null;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ChangeNotifierProvider(
+      create: (_) => ConversationViewModel(
+        widget.onUnreadCountChanged,
+        _desktopItemConfig.conversationComparator,
+        _desktopItemConfig.prioritySessionIds,
+      ),
+      builder: (context, child) {
+        final viewModel = context.watch<ConversationViewModel>();
+        _tryResolvePending(viewModel);
+        if (_selectedConversation != null &&
+            !viewModel.conversationList.any((info) =>
+                info.getConversationId() ==
+                _selectedConversation!.getConversationId())) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) {
+              setState(() {
+                _selectedConversation = null;
+              });
+            }
+          });
+        }
+        _syncSelectedConversationState(viewModel);
+        return Row(
+          children: [
+            Container(
+              width: 320,
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                border: Border(
+                  right: BorderSide(color: Color(0xFFE4E6EB), width: 1),
+                ),
+              ),
+              child: Scaffold(
+                appBar: AppBar(
+                  elevation: 1,
+                  centerTitle: false,
+                  title: _buildSidebarTitle(),
+                  actions: [
+                    ConversationPopMenuButton(),
+                  ],
+                ),
+                body: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (widget.topWidget != null)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(0, 8, 0, 0),
+                        child: widget.topWidget!,
+                      ),
+                    Expanded(
+                      child: PrimaryScrollController(
+                        controller: _scrollController,
+                        child: Scrollbar(
+                          controller: _scrollController,
+                          thumbVisibility: Platform.isMacOS,
+                          child: ConversationList(
+                            config: _desktopItemConfig,
+                            onUnreadCountChanged: widget.onUnreadCountChanged,
+                            scrollController: _scrollController,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const VerticalDivider(
+                width: 1, thickness: 1, color: Color(0xFFE4E6EB)),
+            Expanded(
+              child: Container(
+                color: Colors.white,
+                child: _selectedConversation == null
+                    ? _buildPlaceholder()
+                    : ChatPage(
+                        key: ValueKey<String>(
+                            '${_selectedConversation!.getConversationId()}#${_anchorKey(_selectedAnchor)}'),
+                        conversationId:
+                            _selectedConversation!.getConversationId(),
+                        conversationType:
+                            _selectedConversation!.getConversationType(),
+                        anchor: _selectedAnchor,
+                      ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _buildSidebarTitle() {
+    const textStyle = TextStyle(
+      fontSize: 20,
+      fontWeight: FontWeight.bold,
+    );
+    final listenable = widget.titleListenable;
+    if (listenable == null) {
+      return const Text('消息', style: textStyle);
+    }
+    return ValueListenableBuilder<String>(
+      valueListenable: listenable,
+      builder: (context, value, _) => Text(
+        value,
+        style: textStyle,
+      ),
+    );
+  }
+
+  Widget _buildPlaceholder() {
+    return Center(
+      child: Text(
+        '请选择一个会话开始聊天',
+        style: TextStyle(
+          fontSize: 16,
+          color: '#B0B4BC'.toColor(),
+        ),
+      ),
+    );
+  }
+
+  NIMConversationType _inferConversationType(
+      String conversationId, NIMConversationType? hint) {
+    if (hint != null && hint != NIMConversationType.unknown) {
+      return hint;
+    }
+    if (conversationId.startsWith('team|')) {
+      return NIMConversationType.team;
+    }
+    if (conversationId.startsWith('superTeam|')) {
+      return NIMConversationType.superTeam;
+    }
+    return NIMConversationType.p2p;
+  }
+
+  String? _extractConversationTarget(String conversationId) {
+    final parts = conversationId.split('|');
+    if (parts.length >= 2) {
+      return parts[1];
+    }
+    return conversationId;
+  }
+
+  String _anchorKey(NIMMessage? anchor) {
+    if (anchor == null) {
+      return '';
+    }
+    return anchor.messageClientId ??
+        anchor.messageServerId ??
+        anchor.hashCode.toString();
+  }
+}
+
+enum _DesktopConversationMenuAction {
+  togglePin,
+  editRemark,
+  toggleMute,
+  delete
+}
+
+class _RemarkEditDialog extends StatefulWidget {
+  const _RemarkEditDialog({required this.initialValue});
+
+  final String initialValue;
+
+  @override
+  State<_RemarkEditDialog> createState() => _RemarkEditDialogState();
+}
+
+class _RemarkEditDialogState extends State<_RemarkEditDialog> {
+  late final TextEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.initialValue);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('修改备注'),
+      content: TextField(
+        controller: _controller,
+        autofocus: true,
+        decoration: const InputDecoration(hintText: '请输入备注'),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('取消'),
+        ),
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(_controller.text),
+          child: const Text('确定'),
+        ),
+      ],
+    );
+  }
+}

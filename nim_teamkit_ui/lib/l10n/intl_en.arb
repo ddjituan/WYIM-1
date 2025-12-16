@@ -1,0 +1,182 @@
+{
+  "@@locale": "en",
+  "teamSettingTitle": "Setting",
+  "teamInfoTitle": "Team info",
+  "teamGroupInfoTitle": "Team Group info",
+  "teamNameTitle": "Team name",
+  "teamGroupNameTitle": "Team Group name",
+  "teamMemberTitle": "Team member",
+  "teamGroupMemberTitle": "Team Group member",
+  "teamIconTitle": "Team icon",
+  "teamGroupIconTitle": "Team Group icon",
+  "teamIntroduceTitle": "Team introduce",
+  "teamMyNicknameTitle": "My nickname in Team",
+  "teamMark": "Mark",
+  "teamHistory": "History",
+  "teamMessageTip": "Open message notice",
+  "teamSessionPin": "Set session top",
+  "teamMute": "Mute",
+  "teamInviteOtherPermission": "Invite others permission",
+  "teamUpdateInfoPermission": "Permission to modify Team info",
+  "teamNeedAgreedWhenBeInvitedPermission": "Whether the invitee's consent is required",
+  "teamAdvancedDismiss": "Disband the Team chat",
+  "teamAdvancedQuit": "Exit Team chat",
+  "teamGroupQuit": "Exit Team Group chat",
+  "teamDefaultIcon": "Choose default icon",
+  "teamAllMember": "All member",
+  "teamOwner": "Owner",
+  "teamUpdateIcon": "Modify avatar",
+  "teamCancel": "cancel",
+  "teamConfirm": "confirm",
+  "teamQuitAdvancedTeamQuery": "Do you want to leave the Team chat?",
+  "teamQuitGroupTeamQuery": "Do you want to leave the Team Group chat?",
+  "teamDismissAdvancedTeamQuery": "Disband the Team chat?",
+  "teamSave": "Save",
+  "teamSearchMember": "Search Member",
+  "teamNoPermission": "No Permission",
+  "teamNameMustNotEmpty": "Team name must not empty",
+  "teamManage": "Team Manage",
+  "teamAitPermission": "Who can @all",
+  "teamManager": "Admin",
+  "teamAddManagers": "Add Managers",
+  "teamOwnerManager": "Owner Add Manager",
+  "teamMemberRemove": "Remove",
+  "teamRemoveConfirm": "Sure to remove",
+  "teamRemoveConfirmContent": "This Member will lost Manager Promise after remove",
+  "teamSettingFailed": "Setting failed",
+  "teamMsgAitAllPrivilegeIsAll": "@All privilege update to all",
+  "teamMsgAitAllPrivilegeIsOwner": "@All privilege update to owner and manager",
+  "teamManagers": "Managers",
+  "teamSelectMembers": "Select members",
+  "teamManagerLimit": "The number of managers cannot exceed {number}",
+  "@teamManagerLimit": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "teamNoOperatePermission": "No operate permission",
+  "teamManagerEmpty": "No manager",
+  "teamMemberRemoveContent": "This member will leave this team after remove",
+  "teamMemberRemoveFailed": "Remove failed",
+  "teamManagerManagers": "Manager managers",
+  "teamMemberSelect": "Select member",
+  "teamPermissionDeny": "you have no permission",
+  "teamManagerRemoveFailed": "Remove failed",
+  "teamMemberEmpty": "No member",
+  "teamEnterManager": "Enter Manage",
+  "teamManageJoinNeedAccept": "Invitation acceptance requirement ",
+  "teamManageJoinNeedAcceptDetail": "When enabled, inviting someone to join the team requires the invitee's approval before they can successfully join.",
+  "teamManageApplyNeedAccept": "Require verification to join",
+  "teamManageApplyNeedAcceptDetail": "When enabled, members must obtain approval from the team owner or administrators before joining the team.",
+  "teamManageMutedLoadFailed": "Failed to load muted members",
+  "teamManageNoOperableMember": "No members available for this action",
+  "teamManageMutedAlready": "Selected members are already muted",
+  "teamManageMutedSuccess": "Selected members muted",
+  "teamManageMutedFailed": "Failed to mute members",
+  "teamManageMutedPartialFailed": "Some members failed to mute",
+  "teamManageUnmuteFailed": "Failed to unmute",
+  "teamManageUnmuteSuccess": "Unmuted successfully",
+  "teamManageMutedLoading": "Loading muted members...",
+  "teamManageUnmuteAction": "Unmute",
+  "teamManageSetManager": "Manage admins",
+  "teamManageSensitiveWords": "Manage sensitive words",
+  "teamManageJoinVerify": "Join request verification",
+  "teamManageInviteMembers": "Invite members",
+  "teamManageBeInvitedVerify": "Invitation approval",
+  "teamManageUpdateProfilePermission": "Who can edit team profile",
+  "teamManageUpdating": "Updating...",
+  "teamManageForbidRecall": "Disable member recall",
+  "teamManageForbidAddFriend": "Disable members adding each other",
+  "teamManageTextOnly": "Text-only mode",
+  "teamManageAnnouncePopup": "Announcement popup reminder",
+  "teamManageMuteAll": "Enable mute all",
+  "teamManageSpeakInterval": "Message interval limit (s)",
+  "teamManageSpeakIntervalOff": "Off",
+  "teamManageSpeakIntervalValue": "{seconds}s",
+  "@teamManageSpeakIntervalValue": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "teamManageMuteAllHint": "Only owners and managers can send messages after enabling.",
+  "teamManageAddMuted": "Add muted members",
+  "teamManageOptionAutoApprove": "Auto approve",
+  "teamManageOptionAdminReview": "Admin approval",
+  "teamManageOptionRejectJoin": "Disable joining",
+  "teamManageOptionAllInvite": "Anyone can invite",
+  "teamManageOptionAllEdit": "Anyone can edit",
+  "teamManageOptionOnlyManagers": "Owners and managers only",
+  "teamManageOptionNeedInviteeAgree": "Invitee approval required",
+  "teamManageOptionNoInviteeAgree": "Invitee approval not required",
+  "teamManageOptionAllMention": "Anyone can @all",
+  "teamManageOptionOnlyManagersMention": "Only owners and managers",
+  "teamManageOptionAutoPass": "Auto pass",
+  "teamManageOptionNeedMemberAgree": "Member approval required",
+  "teamManageEditButton": "Edit",
+  "teamId": "Team ID：{teamId}",
+  "@teamId": {
+    "placeholders": {
+      "teamId": {
+        "type": "String"
+      }
+    }
+  },
+  "teamOwnerName": "Team Owner：{userName}",
+  "@teamOwnerName": {
+    "placeholders": {
+      "userName": {
+        "type": "String"
+      }
+    }
+  },
+  "teamIntro": "Team Intro：{intro}",
+  "@teamIntro": {
+    "placeholders": {
+      "intro": {
+        "type": "String"
+      }
+    }
+  },
+  "teamJoinApply": "Join Team",
+  "teamChat": "Chat",
+  "teamJoinApplicationHaveSent": "Application Have Sent",
+  "teamJoinApplicationSendError": "Application send error",
+  "teamMemberProfileTitle": "Member Info",
+  "teamMemberProfileSendMessage": "Send Message",
+  "teamMemberProfileTeamNick": "Group Nickname",
+  "teamMemberProfileAccount": "ID",
+  "teamMemberProfileJoinTime": "Join Time",
+  "teamMemberProfileRole": "Role",
+  "teamMemberProfileRoleMember": "Member",
+  "teamMemberProfileMuteMember": "Mute",
+  "teamMemberProfileNicknameUnset": "Not set",
+  "teamMemberProfileManagerSet": "Set as Admin",
+  "teamMemberProfileManagerUnset": "Remove Admin",
+  "teamMemberProfileNickname": "Nickname",
+  "teamMemberProfileSignature": "Bio",
+  "teamMemberProfileRemoveFromTeam": "Remove from group chat",
+  "teamMemberProfileStickTop": "Pin chat",
+  "teamMemberProfileBlockUser": "Block user",
+  "teamMemberProfileClearHistory": "Clear chat history",
+  "teamMemberProfileClearHistoryConfirm": "Clear this conversation's history?",
+  "teamMemberProfileClearHistorySuccess": "Chat history cleared",
+  "teamMemberProfileClearHistoryFailed": "Failed to clear chat history",
+  "teamMemberProfileDeleteFriend": "Delete friend",
+  "teamMemberProfileDeleteFriendConfirm": "Remove {name} from your contacts?",
+  "@teamMemberProfileDeleteFriendConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "teamMemberProfileDeleteFriendSuccess": "Friend removed",
+  "teamMemberProfileNoConversation": "Conversation unavailable",
+  "teamMemberProfileAddFriend": "Add Friend",
+  "teamMemberProfileRequestSent": "Request Sent",
+  "teamMemberProfileFriendRequestSent": "Friend request sent"
+}

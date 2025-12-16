@@ -1,0 +1,549 @@
+// Copyright (c) 2022 NetEase, Inc. All rights reserved.
+// Use of this source code is governed by a MIT license that can be
+// found in the LICENSE file.
+
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:common/error_code.dart';
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:im_demo/l10n/S.dart';
+import 'package:im_demo/src/auth/auth_flow_actions.dart';
+import 'package:im_demo/src/auth/auth_models.dart';
+import 'package:im_demo/src/auth/auto_login_storage.dart';
+import 'package:im_demo/src/auth/login_page.dart';
+import 'package:im_demo/src/auth/verify_way_page.dart';
+import 'package:im_demo/src/config.dart';
+import 'package:im_demo/src/home/home_page.dart';
+import 'package:im_demo/src/mine/switch_account/quick_account_model.dart';
+import 'package:im_demo/src/mine/switch_account/quick_account_storage.dart';
+import 'package:nim_chatkit/im_kit_client.dart';
+import 'package:nim_chatkit/service_locator.dart';
+import 'package:nim_chatkit/services/login/im_login_service.dart';
+import 'package:nim_chatkit_ui/chat_kit_client.dart';
+import 'package:nim_core_v2/nim_core.dart';
+import 'package:yunxin_alog/yunxin_alog.dart';
+
+class SplashPage extends StatefulWidget {
+  final Uint8List? deviceToken;
+
+  const SplashPage({Key? key, this.deviceToken}) : super(key: key);
+
+  @override
+  State<StatefulWidget> createState() => _SplashState();
+}
+
+class _SplashState extends State<SplashPage> {
+  IMLoginService? get _loginServiceOrNull {
+    if (getIt.isRegistered<IMLoginService>()) {
+      return getIt<IMLoginService>();
+    }
+    return null;
+  }
+
+  bool haveLogin = false;
+  bool _sdkReady = false;
+  bool _initFailed = false;
+  String? _initError;
+  bool _isLoggingIn = false;
+  bool _checkingAutoLogin = false;
+  bool _forceNextLogin = false;
+  // ignore: unused_field
+  bool _notificationPermissionRequested = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = S.of(context);
+    if (haveLogin) {
+      return const HomePage();
+    }
+
+    if (!_sdkReady) {
+      if (_initFailed) {
+        return Scaffold(
+          body: Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  _initError ?? s.splashInitErrorDescription,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontSize: 14, color: Colors.black54),
+                ),
+                const SizedBox(height: 16),
+                ElevatedButton(
+                  onPressed: () {
+                    setState(() {
+                      _initFailed = false;
+                      _initError = null;
+                    });
+                    _doInit(IMDemoConfig.AppKey);
+                  },
+                  child: Text(s.splashRetryButton),
+                ),
+              ],
+            ),
+          ),
+        );
+      }
+      return _buildLogoLoading();
+    }
+
+    if (_checkingAutoLogin) {
+      return _buildLogoLoading();
+    }
+
+    return LoginPage(
+      onSubmit: _handleLogin,
+      onRegister: _handleRegister,
+      onResetPassword: _handleResetPassword,
+    );
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    //init IM SDK
+    // unawaited(_requestAndroidNotificationPermission());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _doInit(IMDemoConfig.AppKey);
+    });
+  }
+
+  void updateAPNsToken() async {
+    if (NimCore.instance.isInitialized &&
+        Platform.isIOS &&
+        widget.deviceToken != null) {
+      NimCore.instance.apnsService.updateApnsToken(widget.deviceToken!);
+      String str = widget.deviceToken!
+          .map((byte) => byte.toRadixString(16).padLeft(2, '0'))
+          .join();
+      print('ddd==$str');
+    }
+  }
+
+  // Future<void> _requestAndroidNotificationPermission() async {
+  //   if (!Platform.isAndroid || _notificationPermissionRequested) {
+  //     return;
+  //   }
+  //   _notificationPermissionRequested = true;
+  //   try {
+  //     final status = await Permission.notification.status;
+  //     if (status == PermissionStatus.granted ||
+  //         status == PermissionStatus.provisional) {
+  //       return;
+  //     }
+  //     await Permission.notification.request();
+  //   } catch (error) {
+  //     Alog.w(
+  //       tag: 'SplashPage',
+  //       content: 'Failed to request notification permission: $error',
+  //     );
+  //     setState(() {
+  //       _initFailed = true;
+  //       _initError = '权限请求失败：$error';
+  //     });
+  //   }
+  // }
+
+  Widget _buildLogoLoading() {
+    return Scaffold(
+      body: Center(
+        child: Image.asset(
+          'assets/app_logo.png',
+          width: 120,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _handleLoginSuccess(String account, String password) async {
+    updateAPNsToken();
+    await AutoLoginStorage.save(account, password);
+    await _updateQuickAccountCache(account, password);
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      haveLogin = true;
+      _checkingAutoLogin = false;
+    });
+  }
+
+  Future<void> _updateQuickAccountCache(
+    String account,
+    String password,
+  ) async {
+    NIMUserInfo? info;
+    try {
+      final loginService = _loginServiceOrNull;
+      info = loginService != null ? await loginService.getUserInfo() : null;
+    } catch (_) {
+      info = null;
+    }
+
+    QuickAccount? existing;
+    try {
+      final cached = await QuickAccountStorage.loadAccounts();
+      for (final item in cached) {
+        if (item.account == account) {
+          existing = item;
+          break;
+        }
+      }
+    } catch (_) {
+      existing = null;
+    }
+
+    final snapshot = QuickAccount(
+      account: account,
+      password: password,
+      nickname: info?.name ?? existing?.nickname,
+      avatar: info?.avatar ?? existing?.avatar,
+      groupId: existing?.groupId,
+      remark: existing?.remark,
+      lastLoginMs: existing?.lastLoginMs,
+    );
+    await QuickAccountStorage.upsertAccount(
+      snapshot,
+      moveToTop: existing == null,
+    );
+  }
+
+  Future<NIMResult<void>> _loginWithVerification(
+    String account,
+    String password, {
+    required String verifyWay,
+    String? code,
+    String? safePassword,
+  }) async {
+    NimCore.instance.loginService.loginExtensionProvider = (String _) async {
+      final payload = <String, String>{
+        'verify_way': verifyWay,
+      };
+      if (code != null) {
+        payload['code'] = code;
+      }
+      if (safePassword != null) {
+        payload['safe_pwd'] = safePassword;
+      }
+      return jsonEncode(payload);
+    };
+
+    try {
+      final result = await IMKitClient.loginIMWithResult(
+        account,
+        password,
+        option: NIMLoginOption(
+          syncLevel: NIMDataSyncLevel.dataSyncLevelBasic,
+          authType: NIMLoginAuthType.authTypeDefault,
+          retryCount: 0,
+        ),
+      );
+      return result;
+    } finally {
+      NimCore.instance.loginService.loginExtensionProvider = null;
+    }
+  }
+
+  Future<bool> _startVerificationFlow(
+    String account,
+    String password, {
+    required bool isAutoLogin,
+  }) async {
+    if (!mounted) {
+      return false;
+    }
+
+    final success = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => VerifyWayPage(
+          account: account,
+          onSendDeviceCode: () => _loginWithVerification(
+            account,
+            password,
+            verifyWay: '1',
+            code: '',
+          ),
+          onVerifyDeviceCode: (code) => _loginWithVerification(
+            account,
+            password,
+            verifyWay: '1',
+            code: code,
+          ),
+          onVerifySafePassword: (safePassword) => _loginWithVerification(
+            account,
+            password,
+            verifyWay: '2',
+            safePassword: safePassword,
+          ),
+        ),
+      ),
+    );
+
+    if (success == true) {
+      await _handleLoginSuccess(account, password);
+      return true;
+    }
+
+    if (isAutoLogin && mounted) {
+      setState(() {
+        _checkingAutoLogin = false;
+      });
+    }
+    return false;
+  }
+
+  String _mapLoginErrorMessage(int code, String? details) {
+    final s = S.of();
+    switch (code) {
+      case 20001:
+        return s.verifyErrorUserNotExist;
+      case 20002:
+        return s.verifyErrorPasswordIncorrect;
+      case 20004:
+        return s.verifyErrorIllegalMethod;
+      case 20005:
+        return s.verifyErrorCodeSent;
+      case 20006:
+        return s.verifyErrorCodeIncorrect;
+      case 20007:
+        return s.verifyErrorCodeFrequent;
+      case 20008:
+        return s.verifyErrorSafePasswordIncorrect;
+      case 20009:
+        return s.loginErrorClientTypeDisabled;
+      case 20090:
+        return s.loginErrorDeviceDisabled;
+      case 20091:
+        return s.loginErrorIpDisabled;
+      case 20092:
+        return s.loginErrorClientTypeDisabled;
+      case 20093:
+        return s.loginErrorInternalIpRequired;
+      case 20099:
+        return s.commonServiceExceptionShort;
+      default:
+        if (details != null && details.isNotEmpty) {
+          return details;
+        }
+        return s.loginErrorFallback(code);
+    }
+  }
+
+  /// init depends package for app
+  Future<void> _doInit(String appKey) async {
+    final s = S.of(context);
+    try {
+      var options = await NIMSDKOptionsConfig.getSDKOptions(appKey);
+      final success = await IMKitClient.init(appKey, options);
+      if (!mounted) {
+        return;
+      }
+      if (success) {
+        final credentials = await AutoLoginStorage.load();
+        if (!mounted) {
+          return;
+        }
+        setState(() {
+          _sdkReady = true;
+          _checkingAutoLogin = credentials != null;
+        });
+        // await Future.delayed(const Duration(seconds: 3));
+        // await _tryAutoLogin(
+        //     AutoLoginCredentials(account: 'tt888888', password: 'Aa333333'));
+        if (credentials != null) {
+          await _tryAutoLogin(credentials);
+        }
+      } else {
+        setState(() {
+          _initFailed = true;
+          _initError = s.splashInitFailedMessage;
+        });
+      }
+    } catch (e) {
+      Alog.d(content: 'im init failed with error ${e.toString()}');
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _initFailed = true;
+        _initError = s.splashInitException(e.toString());
+      });
+    }
+  }
+
+  Future<AuthResult> _handleResetPassword(
+    String account,
+    String password, [
+    String? safePassword,
+    String? _nickname,
+  ]) async {
+    return resetPassword(
+      context,
+      account,
+      password,
+      safePassword,
+      _nickname,
+    );
+  }
+
+  Future<AuthResult> _handleLogin(
+    String account,
+    String password, [
+    String? _safePassword,
+    String? _nickname,
+  ]) async {
+    await _doInit(IMDemoConfig.AppKey);
+    return _loginWithCredentials(account, password);
+  }
+
+  Future<void> _tryAutoLogin(AutoLoginCredentials credentials) async {
+    if (!mounted || haveLogin || Platform.isMacOS || Platform.isWindows) {
+      if (mounted && _checkingAutoLogin) {
+        setState(() {
+          _checkingAutoLogin = false;
+        });
+      }
+      return;
+    }
+    final result = await _loginWithCredentials(
+      credentials.account,
+      credentials.password,
+      isAutoLogin: true,
+    );
+
+    if (!mounted) {
+      return;
+    }
+    if (!result.success && _checkingAutoLogin) {
+      setState(() {
+        _checkingAutoLogin = false;
+      });
+    }
+  }
+
+  Future<AuthResult> _loginWithCredentials(
+    String account,
+    String password, {
+    bool isAutoLogin = false,
+  }) async {
+    final s = S.of(context);
+    if (_isLoggingIn) {
+      return isAutoLogin
+          ? const AuthResult(success: false)
+          : AuthResult(success: false, message: s.loginInProgress);
+    }
+
+    setState(() {
+      _isLoggingIn = true;
+    });
+
+    final bool shouldForceLogin = _forceNextLogin;
+    if (_forceNextLogin) {
+      _forceNextLogin = false;
+    }
+
+    final result = await IMKitClient.loginIMWithResult(
+      account,
+      password,
+      option: NIMLoginOption(
+        syncLevel: NIMDataSyncLevel.dataSyncLevelBasic,
+        authType: NIMLoginAuthType.authTypeDefault,
+        retryCount: 0,
+        forceMode: shouldForceLogin || Platform.isWindows || Platform.isMacOS,
+      ),
+    );
+
+    if (!mounted) {
+      return const AuthResult(success: false);
+    }
+
+    setState(() {
+      _isLoggingIn = false;
+    });
+
+    if (result.code == 417) {
+      if (isAutoLogin) {
+        _forceNextLogin = true;
+        await AutoLoginStorage.clear();
+        if (mounted) {
+          setState(() {
+            _checkingAutoLogin = false;
+          });
+          await showCupertinoDialog<void>(
+            context: context,
+            barrierDismissible: false,
+            builder: (dialogContext) => CupertinoAlertDialog(
+              content: Text(s.loginForceDialogContent),
+              actions: [
+                CupertinoDialogAction(
+                  onPressed: () => Navigator.of(dialogContext).pop(),
+                  child: Text(s.commonConfirm),
+                ),
+              ],
+            ),
+          );
+        }
+        return AuthResult(
+          success: false,
+          message: s.loginForceDialogContent,
+        );
+      }
+    }
+
+    if (result.isSuccess) {
+      await _handleLoginSuccess(account, password);
+      return const AuthResult(success: true);
+    }
+
+    if (result.code == 20003) {
+      final verified = await _startVerificationFlow(
+        account,
+        password,
+        isAutoLogin: isAutoLogin,
+      );
+      if (verified) {
+        return const AuthResult(success: true);
+      }
+      if (isAutoLogin) {
+        await AutoLoginStorage.clear();
+      }
+      return AuthResult(success: false, message: s.loginVerificationIncomplete);
+    }
+
+    if (isAutoLogin) {
+      await AutoLoginStorage.clear();
+      if (mounted) {
+        setState(() {
+          _checkingAutoLogin = false;
+        });
+      }
+    }
+
+    final message = _mapLoginErrorMessage(
+      result.code,
+      ErrorCode.message(result.code),
+    );
+    return AuthResult.failure(message);
+  }
+
+  Future<AuthResult> _handleRegister(
+    String account,
+    String password, [
+    String? safePassword,
+    String? nickname,
+  ]) async {
+    Alog.d(content: 'register request account=$account');
+    return registerAccount(
+      context,
+      account,
+      password,
+      safePassword,
+      nickname,
+    );
+  }
+}

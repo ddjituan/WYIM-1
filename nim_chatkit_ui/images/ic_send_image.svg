@@ -1,0 +1,13 @@
+<!--
+  - Copyright (c) 2022 NetEase, Inc. All rights reserved.
+  - Use of this source code is governed by a MIT license that can be
+  - found in the LICENSE file.
+  -->
+
+<svg width="16" height="14" viewBox="0 0 16 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g opacity="0.795169">
+<circle cx="5.5" cy="4.5" r="1" stroke="#232832"/>
+<rect x="0.5" y="0.5" width="15" height="13" rx="1.75" stroke="#232832"/>
+<path d="M3 11L5.42403 8.9433C5.50934 8.87092 5.63487 8.87221 5.71867 8.94633L7.88124 10.8592C7.97058 10.9382 8.10606 10.9338 8.19006 10.8491L13 6" stroke="#232832" stroke-linecap="round"/>
+</g>
+</svg>

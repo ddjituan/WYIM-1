@@ -1,0 +1,488 @@
+// Copyright (c) 2022 NetEase, Inc. All rights reserved.
+// Use of this source code is governed by a MIT license that can be
+// found in the LICENSE file.
+
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:common/common.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_svg/svg.dart';
+import 'package:netease_common_ui/utils/color_utils.dart';
+import 'package:netease_common_ui/widgets/unread_message.dart';
+import 'package:nim_chatkit/model/custom_type_constant.dart';
+import 'package:nim_chatkit/router/imkit_router_constants.dart';
+import 'package:nim_chatkit/services/login/im_login_service.dart';
+import 'package:nim_chatkit/services/message/chat_message.dart';
+import 'package:nim_chatkit/router/imkit_router_factory.dart';
+import 'package:nim_chatkit/im_kit_client.dart';
+import 'package:nim_chatkit/service_locator.dart';
+import 'package:nim_chatkit/services/contact/contact_provider.dart';
+import 'package:nim_chatkit_ui/helper/chat_navigation_cache.dart';
+import 'package:netease_plugin_core_kit/netease_plugin_core_kit.dart';
+import 'package:nim_chatkit_ui/helper/chat_message_helper.dart';
+import 'package:nim_chatkit_ui/helper/chat_message_user_helper.dart';
+import 'package:nim_chatkit_ui/l10n/S.dart' as chat_l10n;
+import 'package:nim_chatkit_ui/model/revoke_custom_message.dart';
+import 'package:nim_conversationkit_ui/conversation_kit_client.dart';
+import 'package:nim_conversationkit_ui/l10n/S.dart';
+import 'package:nim_core_v2/nim_core.dart';
+import 'package:nim_chatkit/message/message_helper.dart';
+
+import '../model/conversation_info.dart';
+
+bool isSupportMessageType(NIMMessageType? type) {
+  return type == NIMMessageType.text ||
+      type == NIMMessageType.audio ||
+      type == NIMMessageType.image ||
+      type == NIMMessageType.video ||
+      type == NIMMessageType.notification ||
+      type == NIMMessageType.tip ||
+      type == NIMMessageType.file ||
+      type == NIMMessageType.location;
+}
+
+/// 会话列表Item的高度，设置到ListView中的itemExtent，提高性能
+final double conversationItemHeight = 70;
+
+class _LastMessageInfo {
+  const _LastMessageInfo(
+      {required this.content, this.senderName, this.isSystemAccount = false});
+
+  final String content;
+  final String? senderName;
+  final bool isSystemAccount;
+}
+
+class ConversationItem extends StatelessWidget {
+  const ConversationItem(
+      {Key? key,
+      required this.conversationInfo,
+      required this.config,
+      required this.index,
+      this.backgroundColor})
+      : super(key: key);
+
+  final ConversationInfo conversationInfo;
+  final ConversationItemConfig config;
+  final int index;
+  final Color? backgroundColor;
+
+  bool get _isGroupConversation =>
+      conversationInfo.getConversationType() == NIMConversationType.team ||
+      conversationInfo.getConversationType() == NIMConversationType.superTeam;
+
+  Future<_LastMessageInfo> _getLastMessageInfo(BuildContext context) async {
+    final content = await _getLastMessageContent(context);
+    String? senderName;
+    if (_isGroupConversation) {
+      final senderId =
+          conversationInfo.getLastMessage()?.messageRefer?.senderId;
+      if (senderId?.isNotEmpty == true) {
+        try {
+          senderName = await NotifyHelper.getTeamMemberDisplayName(
+              conversationInfo.targetId, senderId!);
+        } catch (_) {
+          try {
+            senderName = await senderId!.getUserName(needAlias: false);
+          } catch (_) {
+            senderName = senderId;
+          }
+        }
+      }
+    }
+    bool isSystemAccount = false;
+    if (!_isGroupConversation && getIt.isRegistered<ContactProvider>()) {
+      try {
+        final contact = await getIt<ContactProvider>()
+            .getContact(conversationInfo.targetId);
+        isSystemAccount = contact?.user.gender == 0;
+      } catch (_) {}
+    }
+    return _LastMessageInfo(
+        content: content,
+        senderName: senderName,
+        isSystemAccount: isSystemAccount);
+  }
+
+  Future<String> _getLastMessageContent(BuildContext context) async {
+    var configMessageContent =
+        config.lastMessageContentBuilder?.call(context, conversationInfo);
+    if (configMessageContent?.isNotEmpty == true) {
+      return configMessageContent!;
+    }
+    switch (conversationInfo.getLastMessage()?.messageType) {
+      case NIMMessageType.text:
+        return Encrypt.shared
+            .decrypt(conversationInfo.getLastMessage()?.text ?? '');
+      case NIMMessageType.tip:
+        var remoteExtension = null;
+        final msg = conversationInfo.getLastMessage();
+        if (msg == null) {
+          return S.of(context).tipMessageType;
+        }
+        if (msg.serverExtension?.isNotEmpty == true) {
+          try {
+            remoteExtension = jsonDecode(msg.serverExtension!);
+          } catch (e) {}
+        }
+        if (remoteExtension != null &&
+            remoteExtension[RouterConstants.keyTeamCreatedTip] != null) {
+          return remoteExtension[RouterConstants.keyTeamCreatedTip];
+        }
+        final text = Encrypt.shared
+            .decrypt(conversationInfo.getLastMessage()?.text ?? '');
+        return text.or(S.of(context).tipMessageType);
+      case NIMMessageType.audio:
+        return S.of(context).audioMessageType;
+      case NIMMessageType.image:
+        return S.of(context).imageMessageType;
+      case NIMMessageType.video:
+        return S.of(context).videoMessageType;
+      case NIMMessageType.notification:
+        final msgResult = await NimCore.instance.messageService
+            .getMessageListByIds(messageClientIds: [
+          conversationInfo.getLastMessage()!.messageRefer?.messageClientId ?? ''
+        ]);
+        if (msgResult.isSuccess &&
+            msgResult.data != null &&
+            msgResult.data!.isNotEmpty) {
+          return NotifyHelper.getNotificationText(msgResult.data!.first);
+        }
+        return S.of(context).notificationMessageType;
+      case NIMMessageType.file:
+        return S.of(context).fileMessageType;
+      case NIMMessageType.location:
+        return S.of(context).locationMessageType;
+      case NIMMessageType.call:
+        final attachment = conversationInfo.getLastMessage()?.attachment
+            as NIMMessageCallAttachment;
+        if (attachment.type == BillMessage.videoBill) {
+          return S.of(context).chatMessageBriefVideoCall;
+        } else if (attachment.type == BillMessage.voiceBill) {
+          return S.of(context).chatMessageBriefAudioCall;
+        } else {
+          return S.of(context).chatMessageNonsupportType;
+        }
+      case NIMMessageType.custom:
+        var customLastMessageContent =
+            _getCustomLastMessageBrief(context, conversationInfo);
+        if (customLastMessageContent?.isNotEmpty == true) {
+          return customLastMessageContent!;
+        }
+        //插件消息
+        var pluginLastContent = NimPluginCoreKit()
+            .conversationPool
+            .buildConversationLastText(conversationInfo.conversation);
+        if (pluginLastContent != null) {
+          return pluginLastContent;
+        }
+        return conversationInfo.getLastMessage()?.text ??
+            S.of(context).chatMessageNonsupportType;
+      default:
+        return conversationInfo.getLastMessage()?.text ??
+            S.of(context).chatMessageNonsupportType;
+    }
+  }
+
+  String? _getCustomLastMessageBrief(
+      BuildContext context, ConversationInfo conversationInfo) {
+    final lastMessage = conversationInfo.getLastMessage();
+    if (lastMessage == null) {
+      return null;
+    }
+    if (lastMessage.text != null && lastMessage.text!.isNotEmpty) {
+      final customKey = lastMessage.text!;
+      if (customKey == kCustomMessageStickerKey) {
+        return S.of(context).stickerMessageType;
+      } else if (customKey == kCustomMessageNamecardKey) {
+        return S.of(context).nameCardMessageType;
+      }
+    }
+    final attachment = lastMessage.attachment;
+    if (attachment is NIMMessageAttachment && attachment.raw != null) {
+      final decoded = json.decode(attachment.raw!);
+      if (decoded is Map<String, dynamic>) {
+        final revokeMessage = RevokeCustomMessageData.fromPayloadMap(decoded);
+        if (revokeMessage != null) {
+          return revokeMessage.buildDisplayText(
+              i18n: chat_l10n.S.of(context),
+              viewerAccountId: IMKitClient.account());
+        }
+
+        if (decoded[CustomMessageKey.type] ==
+            CustomMessageType.customMergeMessageType) {
+          return S.of(context).chatHistoryBrief;
+        }
+        if (decoded[CustomMessageKey.type] ==
+            CustomMessageType.customMultiLineMessageType) {
+          var dataMap = decoded[CustomMessageKey.data] as Map?;
+          var title = dataMap?[ChatMessage.keyMultiLineTitle] as String?;
+          if (title != null) {
+            return title;
+          }
+        }
+      }
+    }
+    return null;
+  }
+
+  final avatarSize = 50.0;
+
+  @override
+  Widget build(BuildContext context) {
+    String? avatar = conversationInfo.getAvatar();
+    return FutureBuilder<_LastMessageInfo>(
+        future: _getLastMessageInfo(context),
+        builder: (context, asyncSnapshot) {
+          final messageInfo = asyncSnapshot.data ??
+              const _LastMessageInfo(content: '', isSystemAccount: false);
+          final showSystemBadge =
+              !_isGroupConversation && messageInfo.isSystemAccount;
+          bool isNormalAccount = getIt<IMLoginService>().userInfo?.gender == 2;
+          return Container(
+            height: conversationItemHeight,
+            padding: const EdgeInsets.only(
+              left: 10,
+            ),
+            color: backgroundColor ??
+                (conversationInfo.isStickTop()
+                    ? Theme.of(context).primaryColor.withOpacity(.1)
+                    : Colors.white),
+            alignment: Alignment.centerLeft,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                Align(
+                  alignment: Alignment.centerLeft,
+                  widthFactor: avatarSize,
+                  heightFactor: avatarSize,
+                  child: InkWell(
+                    child: Stack(
+                      children: [
+                        CustomAvatar(
+                          avatar: avatar,
+                          name: conversationInfo.getName(),
+                          bgCode: CustomAvatarColor.avatarColor(
+                              content: conversationInfo.targetId),
+                          height: avatarSize,
+                          width: avatarSize,
+                          radius: avatarSize / 2,
+                        ),
+                        if (conversationInfo.conversation.type ==
+                                NIMConversationType.p2p &&
+                            conversationInfo.isOnline == true &&
+                            !isNormalAccount)
+                          Positioned(
+                            bottom: 1,
+                            right: 2,
+                            child: Container(
+                              width: 10,
+                              height: 10,
+                              decoration: BoxDecoration(
+                                color: '#84ED85'.toColor(),
+                                shape: BoxShape.circle,
+                                border:
+                                    Border.all(color: Colors.white, width: 2),
+                              ),
+                            ),
+                          )
+                      ],
+                    ),
+                    onTap: () {
+                      if (config.avatarClick != null &&
+                          config.avatarClick!(conversationInfo, index)) {
+                        return;
+                      }
+                      ChatNavigationCache.setPendingInitialUnread(
+                          conversationInfo.getUnreadCount());
+                      goToChatPage(
+                        context,
+                        conversationInfo.getConversationId(),
+                        conversationInfo.getConversationType(),
+                      );
+                    },
+                    onLongPress: () {
+                      if (config.avatarLongClick != null &&
+                          config.avatarLongClick!(conversationInfo, index)) {
+                        return;
+                      }
+                    },
+                  ),
+                ),
+                Positioned(
+                  left: 55,
+                  top: 5,
+                  right: 0,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Padding(
+                          padding: EdgeInsets.only(
+                            right: 10,
+                          ),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Flexible(
+                                      child: Text(
+                                        conversationInfo.getName(),
+                                        overflow: TextOverflow.ellipsis,
+                                        maxLines: 1,
+                                        style: TextStyle(
+                                          fontSize: config.itemTitleSize,
+                                          color: showSystemBadge
+                                              ? const Color(0xFFE6605C)
+                                              : config.itemTitleColor,
+                                          fontWeight: FontWeight.bold,
+                                          height: 1.3,
+                                        ),
+                                      ),
+                                    ),
+                                    if (showSystemBadge) ...[
+                                      const SizedBox(width: 4),
+                                      Text(
+                                        '@京东',
+                                        style: TextStyle(
+                                          fontSize: 14,
+                                          color: const Color(0xfff29b4d),
+                                        ),
+                                      ),
+                                    ],
+                                  ],
+                                ),
+                              ),
+                              Text(
+                                conversationInfo.getFormatTime(),
+                                style: TextStyle(
+                                    fontSize: config.itemDateSize,
+                                    color: config.itemDateColor),
+                              )
+                            ],
+                          )),
+                      if (_isGroupConversation &&
+                          (messageInfo.senderName?.isNotEmpty == true))
+                        Padding(
+                          padding: const EdgeInsets.only(right: 70),
+                          child: Text(
+                            messageInfo.senderName!,
+                            overflow: TextOverflow.ellipsis,
+                            maxLines: 1,
+                            style: TextStyle(
+                              fontSize: config.itemContentSize,
+                              color: config.itemTitleColor,
+                              fontWeight: FontWeight.w500,
+                              height: 1.3,
+                            ),
+                          ),
+                        ),
+                      Padding(
+                        padding: EdgeInsets.only(
+                            right: (Platform.isWindows || Platform.isMacOS)
+                                ? 50
+                                : 0),
+                        child: Text.rich(
+                          TextSpan(children: [
+                            if (conversationInfo.haveBeenAit &&
+                                (conversationInfo.conversation.unreadCount ??
+                                        0) >
+                                    0)
+                              TextSpan(
+                                text: S.of(context).somebodyAitMe,
+                                style: TextStyle(
+                                  fontSize: config.itemContentSize,
+                                  color: config.itemAitTextColor,
+                                  height: 1.3,
+                                ),
+                              ),
+                            TextSpan(
+                              text: messageInfo.content,
+                              style: TextStyle(
+                                fontSize: config.itemContentSize,
+                                color: config.itemContentColor,
+                                height: 1.3,
+                              ),
+                            )
+                          ]),
+                          overflow: TextOverflow.ellipsis,
+                          maxLines: 1,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                // Positioned(
+                //     right: 0,
+                //     top: 10,
+                //     child: Text(
+                //       conversationInfo.getFormatTime(),
+                //       style: TextStyle(
+                //           fontSize: config.itemDateSize,
+                //           color: config.itemDateColor),
+                //     )),
+                if (conversationInfo.isMute())
+                  Positioned(
+                    right: (conversationInfo.conversation.unreadCount ?? 0) > 0
+                        ? 30
+                        : 10,
+                    bottom: 11,
+                    child: SvgPicture.asset(
+                      'images/ic_mute.svg',
+                      package: kPackage,
+                    ),
+                  ),
+                if (conversationInfo.isMute())
+                  Positioned(
+                    right: 10,
+                    bottom: 10,
+                    child: MuteUnreadMessage(
+                      count: conversationInfo.conversation.unreadCount ?? 0,
+                    ),
+                  ),
+                if (!conversationInfo.isMute())
+                  Positioned(
+                    right: 10,
+                    bottom: 10,
+                    child: UnreadMessage(
+                      count: conversationInfo.conversation.unreadCount ?? 0,
+                    ),
+                  ),
+              ],
+            ),
+          );
+        });
+  }
+}
+
+class MuteUnreadMessage extends StatelessWidget {
+  const MuteUnreadMessage(
+      {Key? key, required this.count, this.width = 18, this.height = 18})
+      : super(key: key);
+
+  final int count;
+  final double width;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    final String sCount = count > 99 ? '99+' : count.toString();
+    double _w = width + (sCount.length - 1) * 4;
+    return count > 0
+        ? Container(
+            width: _w,
+            height: height,
+            alignment: Alignment.center,
+            decoration: const BoxDecoration(
+                color: Color(0xffd5d8dc),
+                borderRadius: BorderRadius.all(Radius.circular(9))),
+            child: Text(
+              sCount,
+              style: const TextStyle(fontSize: 12, color: Colors.white),
+            ),
+          )
+        : Container();
+  }
+}

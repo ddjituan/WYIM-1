@@ -1,0 +1,804 @@
+import 'dart:async';
+
+import 'package:common/common.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:webview_flutter/webview_flutter.dart';
+import 'package:webview_windows/webview_windows.dart' as windows_webview;
+import 'package:nim_chatkit/router/imkit_router.dart';
+import 'package:im_demo/l10n/S.dart';
+
+const _discoverUrlKey = 'discover_page_url';
+// W7QkT7mlS/aLWo9eShw+KV==京东多快好省
+
+class DiscoverPage extends StatefulWidget {
+  const DiscoverPage({Key? key, this.onBindingCanceled}) : super(key: key);
+
+  final VoidCallback? onBindingCanceled;
+
+  @override
+  DiscoverPageState createState() => DiscoverPageState();
+}
+
+class DiscoverPageState extends State<DiscoverPage> with RouteAware {
+  static const double _floatingWidth = 108;
+  static const double _floatingHeight = 30;
+  static const double _floatingMargin = 16;
+  static const Radius _segmentRadius = Radius.circular(_floatingHeight / 2);
+  static const BorderRadius _leftSegmentRadius = BorderRadius.only(
+    topLeft: _segmentRadius,
+    bottomLeft: _segmentRadius,
+  );
+  static const BorderRadius _rightSegmentRadius = BorderRadius.only(
+    topRight: _segmentRadius,
+    bottomRight: _segmentRadius,
+  );
+
+  late final bool _isWindows =
+      !kIsWeb && defaultTargetPlatform == TargetPlatform.windows;
+  WebViewController? _webViewController;
+  windows_webview.WebviewController? _windowsWebViewController;
+  StreamSubscription<windows_webview.LoadingState>? _windowsLoadingSubscription;
+  bool _windowsInitialized = false;
+  String? _currentUrl;
+  String? _currentCode;
+  bool _isLoading = false;
+  bool _isPrompting = false;
+  String? _lastWebError;
+  late final TextEditingController _urlController;
+  Offset? _floatingOffset;
+  Offset? _dragStartOffset;
+  Size _layoutSize = Size.zero;
+  Offset _lastEffectiveOffset = Offset.zero;
+  bool _isDragging = false;
+  Future<void>? _restoreFuture;
+
+  String get _invalidActivationMessage =>
+      S.of(context).discoverInvalidActivationMessage;
+
+  @override
+  void initState() {
+    super.initState();
+    _urlController = TextEditingController();
+    _restoreFuture = _restoreCachedUrl();
+    Future.microtask(() {
+      final route = ModalRoute.of(context);
+      if (route != null) {
+        IMKitRouter.instance.routeObserver.subscribe(this, route);
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    IMKitRouter.instance.routeObserver.unsubscribe(this);
+    _windowsLoadingSubscription?.cancel();
+    _windowsWebViewController?.dispose();
+    _urlController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _restoreCachedUrl() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) {
+      return;
+    }
+    final cachedUrl = prefs.getString(_discoverUrlKey);
+    if (cachedUrl?.isNotEmpty == true) {
+      String? encodedToUse;
+      final decoded = _decodeActivationCode(cachedUrl!);
+      if (decoded != null && _isValidActivationUrl(decoded)) {
+        encodedToUse = cachedUrl;
+      } else if (_isValidActivationUrl(cachedUrl)) {
+        final normalized = _normalizeUrl(cachedUrl);
+        final upgradedCode = StringOffset.encode(normalized);
+        await prefs.setString(_discoverUrlKey, upgradedCode);
+        if (!mounted) {
+          return;
+        }
+        encodedToUse = upgradedCode;
+      }
+      if (encodedToUse != null) {
+        setState(() {
+          _currentCode = encodedToUse;
+        });
+      }
+    }
+  }
+
+  WebViewController _createConfiguredController() {
+    return WebViewController()
+      ..setJavaScriptMode(JavaScriptMode.unrestricted)
+      ..setNavigationDelegate(
+        NavigationDelegate(
+          onPageStarted: (_) {
+            if (mounted) {
+              setState(() {
+                _isLoading = true;
+                _lastWebError = null;
+              });
+            }
+          },
+          onPageFinished: (_) {
+            if (mounted) {
+              setState(() {
+                _isLoading = false;
+              });
+            }
+          },
+          onWebResourceError: _handleWebError,
+          onHttpError: _handleHttpError,
+        ),
+      );
+  }
+
+  Future<bool> _promptForUrl({bool force = false, String? initialValue}) async {
+    if (!mounted || _isPrompting) {
+      return false;
+    }
+    _isPrompting = true;
+    final s = S.of(context);
+
+    var candidate = initialValue ?? _currentCode ?? '';
+    var success = false;
+
+    try {
+      while (mounted) {
+        _urlController
+          ..text = candidate
+          ..selection = TextSelection.fromPosition(
+            TextPosition(offset: candidate.length),
+          );
+
+        final newUrl = await _showUrlDialog(force: force);
+
+        final trimmed = newUrl?.trim() ?? '';
+        if (trimmed.isEmpty) {
+          if (force && (_currentUrl?.isEmpty ?? true)) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (mounted) {
+                widget.onBindingCanceled?.call();
+              }
+            });
+          }
+          success = false;
+          break;
+        }
+
+        final decoded = _decodeActivationCode(trimmed);
+        if (decoded == null || !_isValidActivationUrl(decoded)) {
+          if (mounted) {
+            ChatToast.toast(s.discoverActivationErrorToast);
+          }
+          candidate = trimmed;
+          continue;
+        }
+
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setString(_discoverUrlKey, trimmed);
+        if (mounted) {
+          _applyBinding(encodedCode: trimmed, decodedUrl: decoded);
+        }
+        success = true;
+        break;
+      }
+    } finally {
+      _isPrompting = false;
+    }
+
+    return success;
+  }
+
+  Future<String?> _showUrlDialog({required bool force}) {
+    final s = S.of(context);
+    return showDialog<String>(
+      context: context,
+      barrierDismissible: !force,
+      builder: (context) {
+        return AlertDialog(
+          title: Text(s.discoverBindDialogTitle),
+          content: TextField(
+            controller: _urlController,
+            decoration: InputDecoration(hintText: s.discoverBindHint),
+            keyboardType: TextInputType.url,
+            textInputAction: TextInputAction.done,
+            onSubmitted: (value) => Navigator.of(context).pop(value.trim()),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: Text(s.discoverDialogCancel),
+            ),
+            TextButton(
+              onPressed: () =>
+                  Navigator.of(context).pop(_urlController.text.trim()),
+              child: Text(s.discoverDialogConfirm),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Future<bool> ensureUrlBinding() async {
+    await (_restoreFuture ?? Future.value());
+    if (_currentUrl?.isNotEmpty == true && _hasActiveWebView) {
+      return true;
+    }
+    if (_loadBoundUrlIfNeeded()) {
+      return true;
+    }
+    return await _promptForUrl(force: true);
+  }
+
+  bool _loadBoundUrlIfNeeded({bool forceReload = false}) {
+    final encoded = _currentCode;
+    if (encoded?.isNotEmpty != true) {
+      return false;
+    }
+    final decoded = _decodeActivationCode(encoded!);
+    if (decoded == null || !_isValidActivationUrl(decoded)) {
+      return false;
+    }
+    final normalized = _normalizeUrl(decoded);
+    if (!forceReload &&
+        _currentUrl == normalized &&
+        _webViewController != null) {
+      return true;
+    }
+    _applyBinding(encodedCode: encoded, decodedUrl: normalized);
+    return true;
+  }
+
+  String _normalizeUrl(String url) {
+    final trimmed = url.trim();
+    if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
+      return trimmed;
+    }
+    return 'https://$trimmed';
+  }
+
+  void _refresh() {
+    _loadBoundUrlIfNeeded(forceReload: true);
+  }
+
+  Future<void> _changeUrl() async {
+    await _promptForUrl(force: true, initialValue: _currentCode);
+  }
+
+  Future<void> _deleteUrl() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_discoverUrlKey);
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _currentUrl = null;
+      _currentCode = null;
+      _webViewController = null;
+      _windowsLoadingSubscription?.cancel();
+      _windowsLoadingSubscription = null;
+      _windowsWebViewController?.dispose();
+      _windowsWebViewController = null;
+      _windowsInitialized = false;
+      _isLoading = false;
+      _lastWebError = null;
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _promptForUrl(force: true);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = S.of(context);
+    final hasUrl = _currentUrl?.isNotEmpty == true;
+    final webViewReady = hasUrl && _hasActiveWebView;
+    return Scaffold(
+      body: SafeArea(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            _layoutSize = Size(constraints.maxWidth, constraints.maxHeight);
+
+            final defaultLeft =
+                constraints.maxWidth - _floatingWidth - _floatingMargin;
+            final effectiveDefaultLeft = defaultLeft >= 0 ? defaultLeft : 0.0;
+            final defaultOffset = Offset(effectiveDefaultLeft, _floatingMargin);
+
+            final candidateOffset = _floatingOffset ?? defaultOffset;
+            final effectiveOffset = _clampOffset(candidateOffset);
+            _lastEffectiveOffset = effectiveOffset;
+
+            return Stack(
+              children: [
+                if (hasUrl)
+                  Positioned.fill(
+                    child: _buildWebViewContent(),
+                  )
+                else
+                  Center(
+                    child: ElevatedButton(
+                      onPressed: () => _promptForUrl(force: true),
+                      child: Text(s.discoverBindDialogTitle),
+                    ),
+                  ),
+                if (hasUrl && _isLoading)
+                  const Positioned(
+                    left: 0,
+                    right: 0,
+                    top: 0,
+                    child: LinearProgressIndicator(
+                      minHeight: 2,
+                    ),
+                  ),
+                if (hasUrl && _lastWebError != null)
+                  Positioned.fill(
+                    child: _buildErrorOverlay(),
+                  ),
+                Positioned(
+                  left: effectiveOffset.dx,
+                  top: effectiveOffset.dy,
+                  child: _buildFloatingControls(webViewReady),
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _buildFloatingControls(bool hasUrl) {
+    return GestureDetector(
+      behavior: HitTestBehavior.translucent,
+      onLongPressStart: _handleLongPressStart,
+      onLongPressMoveUpdate: _handleLongPressMoveUpdate,
+      onLongPressEnd: _handleLongPressEnd,
+      onPanUpdate: _handlePanUpdate,
+      onPanEnd: _handlePanEnd,
+      onPanCancel: _handlePanCancel,
+      child: Material(
+        elevation: 6,
+        shadowColor: Colors.black26,
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(_floatingHeight / 2),
+        clipBehavior: Clip.antiAlias,
+        child: SizedBox(
+          width: _floatingWidth,
+          height: _floatingHeight,
+          child: Row(
+            children: [
+              Expanded(
+                child: _buildSegment(
+                  icon: Icons.refresh,
+                  borderRadius: _leftSegmentRadius,
+                  onTap: hasUrl ? _refresh : null,
+                ),
+              ),
+              Container(
+                width: 1,
+                // margin: const EdgeInsets.symmetric(vertical: 10),
+                color: Colors.black12,
+              ),
+              Expanded(
+                child: Builder(
+                  builder: (buttonContext) => _buildSegment(
+                    icon: Icons.more_horiz,
+                    borderRadius: _rightSegmentRadius,
+                    onTap: () => _showMoreMenu(buttonContext),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSegment({
+    required IconData icon,
+    required BorderRadius borderRadius,
+    VoidCallback? onTap,
+  }) {
+    final isEnabled = onTap != null;
+    return InkWell(
+      onTap: onTap,
+      borderRadius: borderRadius,
+      child: SizedBox(
+        height: _floatingHeight,
+        child: Center(
+          child: Icon(
+            icon,
+            size: 20,
+            color: isEnabled ? Colors.black87 : Colors.black26,
+          ),
+        ),
+      ),
+    );
+  }
+
+  bool get _hasActiveWebView {
+    if (_isWindows) {
+      final controller = _windowsWebViewController;
+      if (controller == null) {
+        return false;
+      }
+      return controller.value.isInitialized;
+    }
+    return _webViewController != null;
+  }
+
+  Widget _buildWebViewContent() {
+    if (_isWindows) {
+      final controller = _windowsWebViewController;
+      if (controller == null || !controller.value.isInitialized) {
+        return const Center(child: CircularProgressIndicator());
+      }
+      return windows_webview.Webview(
+        controller,
+        permissionRequested: _handleWindowsPermissionRequested,
+      );
+    }
+    final controller = _webViewController;
+    if (controller == null) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    return WebViewWidget(controller: controller);
+  }
+
+  Future<void> _loadWindowsUrl(String url) async {
+    final controller = await _ensureWindowsWebViewController();
+    if (controller == null || !mounted) {
+      return;
+    }
+    try {
+      await controller.loadUrl(url);
+    } on PlatformException catch (e) {
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _isLoading = false;
+        _lastWebError = e.message ?? _invalidActivationMessage;
+      });
+    }
+  }
+
+  Future<windows_webview.WebviewController?>
+      _ensureWindowsWebViewController() async {
+    if (!_isWindows) {
+      return null;
+    }
+    _windowsWebViewController ??= windows_webview.WebviewController();
+    final controller = _windowsWebViewController!;
+    _windowsLoadingSubscription ??=
+        controller.loadingState.listen(_handleWindowsLoadingState);
+    if (_windowsInitialized) {
+      return controller;
+    }
+    try {
+      await controller.initialize();
+      await controller.setBackgroundColor(Colors.transparent);
+      await controller.setPopupWindowPolicy(
+        windows_webview.WebviewPopupWindowPolicy.deny,
+      );
+      if (!mounted) {
+        return controller;
+      }
+      setState(() {
+        _windowsInitialized = true;
+      });
+    } on PlatformException catch (e) {
+      if (!mounted) {
+        return controller;
+      }
+      setState(() {
+        _windowsInitialized = false;
+        _isLoading = false;
+        _lastWebError = e.message ?? _invalidActivationMessage;
+      });
+    }
+    return controller;
+  }
+
+  void _handleWindowsLoadingState(windows_webview.LoadingState state) {
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _isLoading = state == windows_webview.LoadingState.loading;
+    });
+  }
+
+  Future<windows_webview.WebviewPermissionDecision>
+      _handleWindowsPermissionRequested(
+    String url,
+    windows_webview.WebviewPermissionKind kind,
+    bool isUserInitiated,
+  ) async {
+    return windows_webview.WebviewPermissionDecision.allow;
+  }
+
+  void _handleLongPressStart(LongPressStartDetails details) {
+    _floatingOffset ??= _lastEffectiveOffset;
+    _dragStartOffset = _lastEffectiveOffset;
+    _isDragging = true;
+  }
+
+  void _handleLongPressMoveUpdate(LongPressMoveUpdateDetails details) {
+    if (_dragStartOffset == null) {
+      return;
+    }
+    final updatedOffset = _dragStartOffset! + details.offsetFromOrigin;
+    setState(() {
+      _floatingOffset = _clampOffset(updatedOffset);
+    });
+  }
+
+  void _handleLongPressEnd(LongPressEndDetails details) {
+    _dragStartOffset = null;
+    _isDragging = false;
+  }
+
+  void _handlePanUpdate(DragUpdateDetails details) {
+    if (!_isDragging) {
+      return;
+    }
+    final start = _floatingOffset ?? _dragStartOffset ?? _lastEffectiveOffset;
+    setState(() {
+      _floatingOffset = _clampOffset(start + details.delta);
+      _dragStartOffset = _floatingOffset;
+    });
+  }
+
+  void _handlePanEnd(DragEndDetails details) {
+    _isDragging = false;
+  }
+
+  void _handlePanCancel() {
+    _isDragging = false;
+  }
+
+  void resetFloatingPosition() {
+    if (!mounted) {
+      return;
+    }
+    final shouldReset =
+        _floatingOffset != null || _dragStartOffset != null || _isDragging;
+    if (!shouldReset) {
+      return;
+    }
+    setState(() {
+      _floatingOffset = null;
+      _dragStartOffset = null;
+      _isDragging = false;
+      _lastEffectiveOffset = Offset.zero;
+    });
+  }
+
+  @override
+  void didPush() {
+    resetFloatingPosition();
+    super.didPush();
+  }
+
+  @override
+  void didPopNext() {
+    resetFloatingPosition();
+    super.didPopNext();
+  }
+
+  Offset _clampOffset(Offset offset) {
+    if (_layoutSize == Size.zero) {
+      return offset;
+    }
+    final maxDx = (_layoutSize.width - _floatingWidth)
+        .clamp(0.0, double.infinity)
+        .toDouble();
+    final maxDy = (_layoutSize.height - _floatingHeight)
+        .clamp(0.0, double.infinity)
+        .toDouble();
+    final dx = offset.dx.clamp(0.0, maxDx).toDouble();
+    final dy = offset.dy.clamp(0.0, maxDy).toDouble() - 15;
+    return Offset(dx, dy);
+  }
+
+  void _applyBinding(
+      {required String encodedCode, required String decodedUrl}) {
+    final normalizedUrl = _normalizeUrl(decodedUrl);
+    if (_isWindows) {
+      setState(() {
+        _currentCode = encodedCode;
+        _currentUrl = normalizedUrl;
+        _isLoading = true;
+        _lastWebError = null;
+      });
+      unawaited(_loadWindowsUrl(normalizedUrl));
+      return;
+    }
+    final controller = _webViewController ?? _createConfiguredController();
+    setState(() {
+      _currentCode = encodedCode;
+      _currentUrl = normalizedUrl;
+      _isLoading = true;
+      _webViewController = controller;
+      _lastWebError = null;
+    });
+    controller.loadRequest(Uri.parse(normalizedUrl));
+  }
+
+  String? _decodeActivationCode(String code) {
+    try {
+      if (!_hasRequiredChineseMarkers(code)) {
+        return null;
+      }
+      final decoded = StringOffset.decode(code);
+      if (decoded.isEmpty) {
+        return null;
+      }
+      return decoded.trim();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  bool _hasRequiredChineseMarkers(String input) {
+    return true;
+    final matches = RegExp(r'[\u4e00-\u9fff]').allMatches(input);
+    if (matches.isEmpty) {
+      return false;
+    }
+    final extracted = matches.map((match) => match.group(0) ?? '').join();
+    return extracted == '京东多快好省';
+  }
+
+  bool _isValidActivationUrl(String url) {
+    final trimmed = url.trim();
+    if (trimmed.isEmpty) {
+      return false;
+    }
+    final lower = trimmed.toLowerCase();
+    if (!lower.startsWith('http://') && !lower.startsWith('https://')) {
+      return false;
+    }
+    final parsed = Uri.tryParse(trimmed);
+    if (parsed == null) {
+      return false;
+    }
+    final scheme = parsed.scheme.toLowerCase();
+    if (scheme != 'http' && scheme != 'https') {
+      return false;
+    }
+    final host = parsed.host.toLowerCase();
+    if (host.isEmpty) {
+      return false;
+    }
+    return true;
+  }
+
+  Future<void> _showMoreMenu(BuildContext buttonContext) async {
+    final s = S.of(context);
+    final renderBox = buttonContext.findRenderObject() as RenderBox?;
+    final overlayState = Overlay.maybeOf(context);
+    final overlay = overlayState?.context.findRenderObject() as RenderBox?;
+    if (renderBox == null || overlay == null) {
+      await _changeUrl();
+      return;
+    }
+    final position = RelativeRect.fromRect(
+      Rect.fromPoints(
+        renderBox.localToGlobal(Offset.zero, ancestor: overlay),
+        renderBox.localToGlobal(
+          renderBox.size.bottomRight(Offset.zero),
+          ancestor: overlay,
+        ),
+      ),
+      Offset.zero & overlay.size,
+    );
+
+    final action = await showMenu<_DiscoverMenuAction>(
+      context: context,
+      position: position,
+      items: [
+        PopupMenuItem<_DiscoverMenuAction>(
+          value: _DiscoverMenuAction.change,
+          child: Text(s.discoverChangeCode),
+        ),
+        PopupMenuItem<_DiscoverMenuAction>(
+          value: _DiscoverMenuAction.delete,
+          child: Text(s.discoverUnbindCode),
+        ),
+      ],
+    );
+
+    switch (action) {
+      case _DiscoverMenuAction.change:
+        await _changeUrl();
+        break;
+      case _DiscoverMenuAction.delete:
+        await _deleteUrl();
+        break;
+      default:
+        break;
+    }
+  }
+
+  void _handleWebError(WebResourceError error) {
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _isLoading = false;
+      _lastWebError = _invalidActivationMessage;
+    });
+  }
+
+  void _handleHttpError(HttpResponseError error) {
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _isLoading = false;
+      _lastWebError = _invalidActivationMessage;
+    });
+  }
+
+  Widget _buildErrorOverlay() {
+    final s = S.of(context);
+    final message = _lastWebError ?? s.discoverInvalidActivationMessage;
+    return Container(
+      color: Colors.white,
+      padding: const EdgeInsets.symmetric(horizontal: 24),
+      child: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(
+              Icons.error_outline,
+              size: 48,
+              color: Color(0xFFE6605C),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              s.discoverUnableToOpenTitle,
+              style: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                color: Color(0xFF333333),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 14,
+                color: Color(0xFF6B7280),
+              ),
+            ),
+            const SizedBox(height: 20),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ElevatedButton(
+                  onPressed: _refresh,
+                  child: Text(s.discoverRetryButton),
+                ),
+                const SizedBox(width: 12),
+                OutlinedButton(
+                  onPressed: _changeUrl,
+                  child: Text(s.discoverChangeCode),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+enum _DiscoverMenuAction { change, delete }

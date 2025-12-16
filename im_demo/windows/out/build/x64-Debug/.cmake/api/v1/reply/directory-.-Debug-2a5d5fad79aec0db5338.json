@@ -1,0 +1,150 @@
+{
+	"backtraceGraph" : 
+	{
+		"commands" : 
+		[
+			"install"
+		],
+		"files" : 
+		[
+			"CMakeLists.txt"
+		],
+		"nodes" : 
+		[
+			{
+				"file" : 0
+			},
+			{
+				"command" : 0,
+				"file" : 0,
+				"line" : 82,
+				"parent" : 0
+			},
+			{
+				"command" : 0,
+				"file" : 0,
+				"line" : 85,
+				"parent" : 0
+			},
+			{
+				"command" : 0,
+				"file" : 0,
+				"line" : 88,
+				"parent" : 0
+			},
+			{
+				"command" : 0,
+				"file" : 0,
+				"line" : 92,
+				"parent" : 0
+			},
+			{
+				"command" : 0,
+				"file" : 0,
+				"line" : 99,
+				"parent" : 0
+			},
+			{
+				"command" : 0,
+				"file" : 0,
+				"line" : 106,
+				"parent" : 0
+			},
+			{
+				"command" : 0,
+				"file" : 0,
+				"line" : 109,
+				"parent" : 0
+			}
+		]
+	},
+	"installers" : 
+	[
+		{
+			"backtrace" : 1,
+			"component" : "Runtime",
+			"destination" : "E:/projects/nim-flutter/im_demo/windows/out/install/x64-Debug",
+			"paths" : 
+			[
+				"runner/im_demo.exe"
+			],
+			"targetId" : "im_demo::@056c4f61b0156d1d9b06",
+			"targetIndex" : 9,
+			"type" : "target"
+		},
+		{
+			"backtrace" : 2,
+			"component" : "Runtime",
+			"destination" : "E:/projects/nim-flutter/im_demo/windows/out/install/x64-Debug/data",
+			"paths" : 
+			[
+				"flutter/ephemeral/icudtl.dat"
+			],
+			"type" : "file"
+		},
+		{
+			"backtrace" : 3,
+			"component" : "Runtime",
+			"destination" : "E:/projects/nim-flutter/im_demo/windows/out/install/x64-Debug",
+			"paths" : 
+			[
+				"flutter/ephemeral/flutter_windows.dll"
+			],
+			"type" : "file"
+		},
+		{
+			"backtrace" : 4,
+			"component" : "Runtime",
+			"destination" : "E:/projects/nim-flutter/im_demo/windows/out/install/x64-Debug",
+			"paths" : 
+			[
+				"out/build/x64-Debug/plugins/alog_windows/alog_windows_plugin.dll",
+				"flutter/ephemeral/.plugin_symlinks/alog_windows/windows/bin/",
+				"out/build/x64-Debug/plugins/audioplayers_windows/audioplayers_windows_plugin.dll",
+				"out/build/x64-Debug/plugins/bitsdojo_window_windows/bitsdojo_window_windows_plugin.lib",
+				"out/build/x64-Debug/plugins/connectivity_plus/connectivity_plus_plugin.dll",
+				"out/build/x64-Debug/plugins/desktop_multi_window/desktop_multi_window_plugin.dll",
+				"out/build/x64-Debug/plugins/file_selector_windows/file_selector_windows_plugin.dll",
+				"out/build/x64-Debug/plugins/flutter_sound/taudio_plugin.dll",
+				"out/build/x64-Debug/plugins/nim_core_v2_windows/nim_core_v2_windows_plugin.dll",
+				"out/build/x64-Debug/plugins/permission_handler_windows/permission_handler_windows_plugin.dll",
+				"out/build/x64-Debug/plugins/tray_manager/tray_manager_plugin.dll",
+				"out/build/x64-Debug/plugins/url_launcher_windows/url_launcher_windows_plugin.dll"
+			],
+			"type" : "file"
+		},
+		{
+			"backtrace" : 5,
+			"component" : "Runtime",
+			"destination" : "E:/projects/nim-flutter/im_demo/windows/out/install/x64-Debug",
+			"paths" : 
+			[
+				{
+					"from" : "E:/projects/nim-flutter/im_demo/build/native_assets/windows",
+					"to" : "."
+				}
+			],
+			"type" : "directory"
+		},
+		{
+			"backtrace" : 6,
+			"component" : "Runtime",
+			"type" : "code"
+		},
+		{
+			"backtrace" : 7,
+			"component" : "Runtime",
+			"destination" : "E:/projects/nim-flutter/im_demo/windows/out/install/x64-Debug/data",
+			"paths" : 
+			[
+				"E:/projects/nim-flutter/im_demo/build//flutter_assets"
+			],
+			"type" : "directory"
+		}
+	],
+	"paths" : 
+	{
+		"build" : ".",
+		"source" : "."
+	}
+}

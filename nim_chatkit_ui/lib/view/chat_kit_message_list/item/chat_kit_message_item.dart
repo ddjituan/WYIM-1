@@ -1,0 +1,2027 @@
+// Copyright (c) 2022 NetEase, Inc. All rights reserved.
+// Use of this source code is governed by a MIT license that can be
+// found in the LICENSE file.
+
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+import 'dart:math' as math;
+
+import 'package:common/common.dart';
+import 'package:common/error_code.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_svg/svg.dart';
+import 'package:fluttertoast/fluttertoast.dart';
+import 'package:intl/intl.dart' as Intl;
+import 'package:netease_common_ui/ui/dialog.dart';
+import 'package:netease_common_ui/ui/progress_ring.dart';
+import 'package:netease_common_ui/utils/color_utils.dart';
+import 'package:netease_common_ui/utils/string_utils.dart';
+import 'package:netease_common_ui/widgets/radio_button.dart';
+import 'package:nim_chatkit/im_kit_client.dart';
+import 'package:nim_chatkit/repo/config_repo.dart';
+import 'package:nim_chatkit/service_locator.dart';
+import 'package:nim_chatkit/services/contact/contact_provider.dart';
+import 'package:nim_chatkit/services/login/im_login_service.dart';
+import 'package:nim_chatkit/services/message/chat_message.dart';
+import 'package:nim_chatkit/services/message/nim_chat_cache.dart';
+import 'package:nim_chatkit/services/team/team_provider.dart';
+import 'package:netease_plugin_core_kit/netease_plugin_core_kit.dart';
+import 'package:nim_chatkit/extension.dart';
+import 'package:nim_chatkit/manager/ai_user_manager.dart';
+import 'package:nim_chatkit/message/message_helper.dart';
+import 'package:nim_chatkit/message/message_reply_info.dart';
+import 'package:nim_chatkit/message/message_revoke_info.dart';
+import 'package:nim_chatkit/repo/chat_message_repo.dart';
+import 'package:nim_chatkit/repo/team_repo.dart';
+import 'package:nim_chatkit_ui/chat_kit_client.dart';
+import 'package:nim_chatkit_ui/helper/chat_message_helper.dart';
+import 'package:nim_chatkit_ui/helper/chat_message_user_helper.dart';
+import 'package:nim_chatkit_ui/helper/desktop_layout_preferences.dart';
+import 'package:nim_chatkit_ui/helper/navigation_helper.dart';
+import 'package:nim_chatkit_ui/l10n/S.dart';
+import 'package:nim_chatkit_ui/model/revoke_custom_message.dart';
+import 'package:nim_chatkit_ui/view/chat_kit_message_list/item/chat_kit_message_audio_item.dart';
+import 'package:nim_chatkit_ui/view/chat_kit_message_list/item/chat_kit_message_file_item.dart';
+import 'package:nim_chatkit_ui/view/chat_kit_message_list/item/chat_kit_message_image_item.dart';
+import 'package:nim_chatkit_ui/view/chat_kit_message_list/item/chat_kit_message_merged_item.dart';
+import 'package:nim_chatkit_ui/view/chat_kit_message_list/item/chat_kit_message_nonsupport_item.dart';
+import 'package:nim_chatkit_ui/view/chat_kit_message_list/pop_menu/chat_kit_message_pop_menu.dart';
+import 'package:nim_chatkit_ui/view/chat_kit_message_list/item/chat_kit_message_notify_item.dart';
+import 'package:nim_chatkit_ui/view/chat_kit_message_list/item/chat_kit_message_tips_item.dart';
+import 'package:nim_chatkit_ui/view/chat_kit_message_list/item/chat_kit_message_video_item.dart';
+import 'package:nim_chatkit_ui/view/chat_kit_message_list/pop_menu/chat_kit_pop_actions.dart';
+import 'package:nim_chatkit_ui/view/page/chat_message_ack_page.dart';
+import 'package:nim_chatkit_ui/view/page/chat_search_page.dart';
+import 'package:nim_chatkit_ui/view_model/chat_view_model.dart';
+import 'package:nim_core_v2/nim_core.dart';
+import 'package:provider/provider.dart';
+import 'package:visibility_detector/visibility_detector.dart';
+
+import '../../../helper/merge_message_helper.dart';
+import 'chat_kit_message_avChat_item.dart';
+import 'chat_kit_message_multi_line_text_item.dart';
+import 'chat_kit_message_text_item.dart';
+import 'chat_kit_message_sticker_item.dart';
+import 'package:nim_chatkit_ui/model/sticker_attachment.dart';
+import 'package:nim_chatkit_ui/model/user_card_attachment.dart';
+import 'package:nim_chatkit_ui/view/chat_kit_message_list/item/chat_kit_message_user_card_item.dart';
+
+typedef ChatMessageItemBuilder = Widget Function(NIMMessage message);
+
+class ChatKitMessageBuilder {
+  ChatMessageItemBuilder? textMessageBuilder;
+  ChatMessageItemBuilder? audioMessageBuilder;
+  ChatMessageItemBuilder? imageMessageBuilder;
+  ChatMessageItemBuilder? videoMessageBuilder;
+  ChatMessageItemBuilder? notifyMessageBuilder;
+  ChatMessageItemBuilder? tipsMessageBuilder;
+  ChatMessageItemBuilder? fileMessageBuilder;
+  ChatMessageItemBuilder? avChatMessageBuilder;
+  ChatMessageItemBuilder? locationMessageBuilder;
+  ChatMessageItemBuilder? mergedMessageBuilder;
+  Map<NIMMessageType, ChatMessageItemBuilder?>? extendBuilder;
+}
+
+class ChatKitMessageItem extends StatefulWidget {
+  final ChatMessage chatMessage;
+
+  final ChatMessage? lastMessage;
+
+  final NIMTeam? teamInfo;
+
+  final ChatKitMessageBuilder? messageBuilder;
+
+  final bool Function(ChatMessage message)? onMessageItemClick;
+
+  final bool Function(ChatMessage message)? onMessageItemLongClick;
+
+  final bool Function(String? userID, {bool isSelf})? onTapAvatar;
+
+  final bool Function(String? userID, {bool isSelf})? onAvatarLongPress;
+
+  final void Function(ChatMessage message)? onTapFailedMessage;
+
+  final Function(String messageId) scrollToIndex;
+
+  final PopMenuAction? popMenuAction;
+
+  final bool showReadAck;
+
+  final ChatUIConfig? chatUIConfig;
+  final void Function(ChatMessage message)? onMessageVisible;
+
+  ChatKitMessageItem(
+      {Key? key,
+      required this.chatMessage,
+      required this.lastMessage,
+      this.messageBuilder,
+      this.showReadAck = true,
+      this.onTapAvatar,
+      this.popMenuAction,
+      this.onTapFailedMessage,
+      required this.scrollToIndex,
+      this.teamInfo,
+      this.chatUIConfig,
+      this.onMessageItemClick,
+      this.onAvatarLongPress,
+      this.onMessageItemLongClick,
+      this.onMessageVisible})
+      : super(key: key);
+
+  @override
+  State<StatefulWidget> createState() => ChatKitMessageItemState();
+}
+
+class _SenderInfo {
+  const _SenderInfo({required this.avatarInfo, this.roleLabel, this.nameColor});
+
+  final UserAvatarInfo avatarInfo;
+  final String? roleLabel;
+  final Color? nameColor;
+}
+
+enum _AvatarMenuAction { at, mute, viewHistory, remove }
+
+class _AvatarMenuPermissions {
+  const _AvatarMenuPermissions({
+    required this.teamId,
+    required this.canMute,
+    required this.canRemove,
+    required this.isMuted,
+  });
+
+  final String teamId;
+  final bool canMute;
+  final bool canRemove;
+  final bool isMuted;
+}
+
+class _AvatarMenuTargetState {
+  const _AvatarMenuTargetState({required this.role, required this.isMuted});
+
+  final NIMTeamMemberRole? role;
+  final bool isMuted;
+}
+
+class ChatKitMessageItemState extends State<ChatKitMessageItem>
+    with AutomaticKeepAliveClientMixin<ChatKitMessageItem> {
+  int showTimeInterval = ChatKitClient.instance.chatUIConfig.showTimeInterval;
+
+  static const maxReceiptNum = 100;
+
+  static const errorCodeAIRegenNone = 107404;
+
+  // Require most of the bubble to be visible before sending read receipts.
+  static const double _minVisibleFractionForRead = 0.75;
+
+  final subscriptions = <StreamSubscription>[];
+
+  //重新编辑展示时间
+  static const reeditTime = 2 * 60 * 1000;
+
+  late UserAvatarInfo _userAvatarInfo = widget.chatMessage.nimMessage.senderId!
+      .getCacheAvatar(widget.chatMessage.nimMessage.senderId!);
+
+  MessageItemConfig _getMessageItemConfig(NIMMessage message) {
+    if (message.messageType == NIMMessageType.image ||
+        message.messageType == NIMMessageType.video ||
+        message.messageType == NIMMessageType.location) {
+      return MessageItemConfig(showMsgCommonBg: false);
+    } else if (message.messageType == NIMMessageType.file) {
+      return MessageItemConfig(
+          showMsgCommonBg: false, showMsgLoadingState: true);
+    }
+    return MessageItemConfig();
+  }
+
+  bool isSelf() {
+    if (ChatMessageHelper.isReceivedMessageFromAi(
+        widget.chatMessage.nimMessage)) {
+      return false;
+    }
+    return widget.chatMessage.nimMessage.isSelf == true;
+  }
+
+  ChatKitMessagePopMenu? _popMenu;
+
+  final bool _isDesktopPlatform =
+      Platform.isWindows || Platform.isMacOS || Platform.isLinux;
+  final DesktopLayoutPreferences _desktopLayoutPreferences =
+      DesktopLayoutPreferences.instance;
+  bool _desktopQuickPanelExpanded =
+      DesktopLayoutPreferences.instance.quickAccountPanelExpanded;
+  bool _reportedVisible = false;
+  bool _childKeepAlive = false;
+
+  void _handleInlineVideoKeepAlive(bool keepAlive) {
+    if (_childKeepAlive == keepAlive) {
+      return;
+    }
+    _childKeepAlive = keepAlive;
+    updateKeepAlive();
+  }
+
+  bool isTeam() {
+    final type = widget.chatMessage.nimMessage.conversationType;
+    return type == NIMConversationType.team ||
+        type == NIMConversationType.superTeam;
+  }
+
+  bool _showMsgAck(ChatMessage message) {
+    if (message.nimMessage.conversationType == NIMConversationType.p2p &&
+        widget.chatUIConfig?.showP2pMessageStatus == false) {
+      return false;
+    }
+    if (message.nimMessage.conversationType == NIMConversationType.team &&
+        widget.chatUIConfig?.showTeamMessageStatus == false) {
+      return false;
+    }
+    return message.nimMessage.messageConfig?.readReceiptEnabled == true &&
+        (widget.teamInfo?.memberCount ?? 0) < maxReceiptNum;
+  }
+
+  int _getProcess(ChatMessage message) {
+    if (widget.chatMessage.nimMessage.conversationType ==
+        NIMConversationType.p2p) {
+      int receiptTime = context.watch<ChatViewModel>().receiptTime;
+      if (receiptTime >= message.nimMessage.createTime!) {
+        return 1;
+      } else {
+        return 0;
+      }
+    }
+    if (message.ackCount != null) {
+      return message.ackCount! >= 1 ? 1 : 0;
+    }
+    return 0;
+  }
+
+  int _getAllAck(ChatMessage message) {
+    if (message.nimMessage.conversationType == NIMConversationType.p2p) {
+      return 1;
+    }
+    if (message.ackCount != null && message.unAckCount != null) {
+      return 1;
+      // return message.ackCount! + message.unAckCount!;
+    }
+    return 0;
+  }
+
+  double getMaxWidth(bool isSelect, {double? availableWidth}) {
+    final double baseWidth;
+    if (availableWidth != null) {
+      baseWidth = availableWidth;
+    } else if (_isDesktopPlatform) {
+      final double widthFactor = _desktopQuickPanelExpanded ? 0.45 : 0.65;
+      baseWidth = MediaQuery.of(context).size.width * widthFactor;
+    } else {
+      baseWidth = MediaQuery.of(context).size.width;
+    }
+    final double deduction = (isSelect ? 135 : 110) +
+        (ChatMessageHelper.isReceivedMessageFromAi(
+                widget.chatMessage.nimMessage)
+            ? 7
+            : 0);
+    final double width = baseWidth - deduction;
+    if (width <= 0) {
+      return baseWidth;
+    }
+    return math.min(width, baseWidth);
+  }
+
+  bool showNickname() {
+    return isTeam() && !isSelf();
+  }
+
+  _onLongPress(BuildContext context, {Offset? triggerPosition}) async {
+    //如果是正在流式消息，Stream 或者PlaceHolder 长按无反应
+    if (ChatMessageHelper.isReceivedMessageFromAi(
+            widget.chatMessage.nimMessage) &&
+        (widget.chatMessage.nimMessage.aiConfig?.aiStreamStatus ==
+                V2NIMMessageAIStreamStatus
+                    .V2NIM_MESSAGE_AI_STREAM_STATUS_STREAMING ||
+            widget.chatMessage.nimMessage.aiConfig?.aiStreamStatus ==
+                V2NIMMessageAIStreamStatus
+                    .V2NIM_MESSAGE_AI_STREAM_STATUS_PLACEHOLDER)) {
+      return;
+    }
+    _popMenu?.clean();
+    _popMenu = null;
+    int v = await ConfigRepo.getAudioPlayModel();
+    bool voiceFromSpeaker = v == ConfigRepo.audioPlayOutside;
+    Rect? anchorRect;
+    if (NavigationHelper.isDesktop && triggerPosition != null) {
+      anchorRect =
+          Rect.fromCenter(center: triggerPosition, width: 2, height: 2);
+    }
+    _popMenu = ChatKitMessagePopMenu(
+      widget.chatMessage,
+      voiceFromSpeaker,
+      context,
+      popMenuAction: widget.popMenuAction,
+      chatUIConfig: widget.chatUIConfig,
+      desktopMenuYOffset: NavigationHelper.isDesktop ? 0 : null,
+      initialRect: anchorRect,
+    );
+    _popMenu!.show();
+  }
+
+  bool _showReeditText(RevokedMessageInfo? revokedMessageInfo) {
+    var message = widget.chatMessage;
+    return isSelf() &&
+        revokedMessageInfo != null &&
+        DateTime.now().millisecondsSinceEpoch -
+                (revokedMessageInfo.revokeTime ??
+                    message.nimMessage.createTime!) <
+            reeditTime;
+  }
+
+  Widget _buildRevokedMessage(ChatMessage message) {
+    return Container();
+    // ignore: dead_code
+    RevokedMessageInfo? revokedMessageInfo;
+    Map<String, dynamic>? localExtension;
+    if (message.nimMessage.localExtension?.isNotEmpty == true) {
+      final decoded = jsonDecode(message.nimMessage.localExtension!);
+      if (decoded is Map) {
+        localExtension = <String, dynamic>{};
+        decoded.forEach((key, value) {
+          localExtension![key.toString()] = value;
+        });
+      }
+    }
+    Map<String, dynamic>? revokeContent;
+    if ((localExtension?[ChatMessage.keyRevokeMsgContent] is Map) &&
+        (localExtension?[ChatMessage.keyRevokeMsgContent] as Map?)
+                ?.isNotEmpty ==
+            true) {
+      final rawRevokeContent =
+          (localExtension![ChatMessage.keyRevokeMsgContent] as Map);
+      revokeContent = <String, dynamic>{};
+      rawRevokeContent.forEach((key, value) {
+        revokeContent![key.toString()] = value;
+      });
+      revokedMessageInfo =
+          RevokedMessageInfo.fromMap(revokeContent.cast<String, dynamic>());
+    }
+    final displayText = S.of().chatMessageHaveBeenRevoked;
+    final canReedit = _showReeditText(revokedMessageInfo);
+    final baseStyle = TextStyle(fontSize: 12, color: '#999999'.toColor());
+    final children = <Widget>[
+      Text(displayText, style: baseStyle),
+    ];
+    if (canReedit) {
+      children.add(GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () {
+          context.read<ChatViewModel>().reeditMessage = revokedMessageInfo;
+        },
+        child: Text(S.of().chatMessageReedit,
+            style: baseStyle.copyWith(color: '#1861DF'.toColor())),
+      ));
+    }
+    return Align(
+      alignment: Alignment.center,
+      child: Container(
+        padding: const EdgeInsets.only(left: 16, top: 12, right: 16, bottom: 8),
+        child: Wrap(
+          alignment: WrapAlignment.center,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 8,
+          runSpacing: 4,
+          children: children,
+        ),
+      ),
+    );
+  }
+
+  NIMMessageRefer? _getReplyMessageRefer(ChatMessage message) {
+    if (message.nimMessage.threadReply != null &&
+        message.nimMessage.threadReply?.messageClientId?.isNotEmpty == true) {
+      return message.nimMessage.threadReply;
+    }
+    var remoteExtension = null;
+    if (message.nimMessage.serverExtension?.isNotEmpty == true) {
+      remoteExtension = jsonDecode(message.nimMessage.serverExtension!);
+    }
+    var replyMessageInfoMap =
+        remoteExtension?[ChatMessage.keyReplyMsgKey] as Map?;
+    if (replyMessageInfoMap != null) {
+      final info =
+          ReplyMessageInfo.fromMap(replyMessageInfoMap.cast<String, dynamic>());
+
+      return NIMMessageRefer(
+          senderId: info.from,
+          conversationId: info.to,
+          receiverId: info.receiverId,
+          messageClientId: info.idClient,
+          messageServerId: info.idServer,
+          conversationType: ConversationTypeEx.getTypeFromValue(info.scene),
+          createTime: info.time);
+    }
+    return null;
+  }
+
+  bool _showReplyMessage(ChatMessage message) {
+    return _getReplyMessageRefer(message)?.messageClientId?.isNotEmpty == true;
+  }
+
+  Widget _buildMessageReply(ChatMessage message) {
+    NIMMessageRefer? messageRefer = _getReplyMessageRefer(message);
+    return Container(
+        padding: const EdgeInsets.only(left: 16, top: 12, right: 16),
+        child: GestureDetector(
+          child: FutureBuilder<String>(
+            future: ChatMessageHelper.getReplayMessageText(
+                context, messageRefer!, message.nimMessage.conversationId!),
+            builder: (context, snapshot) {
+              return Text(
+                '| ${snapshot.data}',
+                textWidthBasis: TextWidthBasis.parent,
+                overflow: TextOverflow.ellipsis,
+                maxLines: 1,
+                style: TextStyle(fontSize: 13, color: '#929299'.toColor()),
+              );
+            },
+          ),
+          onTap: () {
+            widget.scrollToIndex(messageRefer.messageClientId!);
+          },
+        ));
+  }
+
+  Widget _buildMessage(ChatMessage message) {
+    var messageItemBuilder = widget.messageBuilder;
+    switch (message.nimMessage.messageType) {
+      case NIMMessageType.text:
+        if (messageItemBuilder?.textMessageBuilder != null) {
+          return messageItemBuilder!.textMessageBuilder!(message.nimMessage);
+        }
+        return ChatKitMessageTextItem(
+            message: message.nimMessage, chatUIConfig: widget.chatUIConfig);
+      case NIMMessageType.audio:
+        if (messageItemBuilder?.audioMessageBuilder != null) {
+          return messageItemBuilder!.audioMessageBuilder!(message.nimMessage);
+        }
+        return ChatKitMessageAudioItem(message: message.nimMessage);
+      case NIMMessageType.image:
+        if (messageItemBuilder?.imageMessageBuilder != null) {
+          return messageItemBuilder!.imageMessageBuilder!(message.nimMessage);
+        }
+        return ChatKitMessageImageItem(message: message.nimMessage);
+      case NIMMessageType.video:
+        if (messageItemBuilder?.videoMessageBuilder != null) {
+          return messageItemBuilder!.videoMessageBuilder!(message.nimMessage);
+        }
+        return ChatKitMessageVideoItem(
+          message: message.nimMessage,
+          keepAliveChanged: _handleInlineVideoKeepAlive,
+        );
+      case NIMMessageType.notification:
+        //如果被过滤，则返回空Widget
+        if (!_filterNotification(message.nimMessage)) {
+          return Container();
+        }
+        if (messageItemBuilder?.notifyMessageBuilder != null) {
+          return messageItemBuilder!.notifyMessageBuilder!(message.nimMessage);
+        }
+        return ChatKitMessageNotificationItem(message: message.nimMessage);
+      case NIMMessageType.tip:
+        if (messageItemBuilder?.tipsMessageBuilder != null) {
+          return messageItemBuilder!.tipsMessageBuilder!(message.nimMessage);
+        }
+        return ChatKitMessageTipsItem(message: message.nimMessage);
+      case NIMMessageType.file:
+        if (messageItemBuilder?.fileMessageBuilder != null) {
+          return messageItemBuilder!.fileMessageBuilder!(message.nimMessage);
+        }
+        return ChatKitMessageFileItem(message: message.nimMessage);
+
+      case NIMMessageType.call:
+        if (messageItemBuilder?.avChatMessageBuilder != null) {
+          return messageItemBuilder!.avChatMessageBuilder!
+              .call(message.nimMessage);
+        }
+        return ChatKitMessageAvChatItem(message: message.nimMessage);
+
+      case NIMMessageType.location:
+      default:
+        if (message.nimMessage.messageType == NIMMessageType.location &&
+            messageItemBuilder?.locationMessageBuilder != null) {
+          return messageItemBuilder!.locationMessageBuilder!
+              .call(message.nimMessage);
+        }
+        if (message.nimMessage.messageType == NIMMessageType.custom) {
+          final userCard = UserCardAttachment.fromMessage(message.nimMessage);
+          if (userCard != null) {
+            return ChatKitMessageUserCardItem(
+                message: message.nimMessage, userCard: userCard);
+          }
+          final sticker = StickerAttachment.fromMessage(message.nimMessage);
+          if (sticker != null) {
+            return ChatKitMessageStickerItem(
+                message: message.nimMessage, sticker: sticker);
+          }
+          var mergedMessage =
+              MergeMessageHelper.parseMergeMessage(message.nimMessage);
+          var multiLineMap =
+              MessageHelper.parseMultiLineMessage(message.nimMessage);
+          var multiLineTitle = multiLineMap?[ChatMessage.keyMultiLineTitle];
+          var multiLineBody = multiLineMap?[ChatMessage.keyMultiLineBody];
+          if (mergedMessage != null) {
+            if (messageItemBuilder?.mergedMessageBuilder != null) {
+              return messageItemBuilder!.mergedMessageBuilder!
+                  .call(message.nimMessage);
+            }
+            return ChatKitMessageMergedItem(
+                message: message.nimMessage,
+                mergedMessage: mergedMessage,
+                chatUIConfig: widget.chatUIConfig);
+          } else if (multiLineTitle != null) {
+            return ChatKitMessageMultiLineItem(
+              message: message.nimMessage,
+              chatUIConfig: widget.chatUIConfig,
+              title: multiLineTitle,
+              body: multiLineBody,
+            );
+          }
+          final revokeMessage =
+              RevokeCustomMessageData.fromMessage(message.nimMessage);
+          if (revokeMessage != null) {
+            return ChatKitMessageTipsItem(message: message.nimMessage);
+          }
+        }
+
+        ///插件消息
+        Widget? pluginBuilder = NimPluginCoreKit()
+            .messageBuilderPool
+            .buildMessageContent(context, message.nimMessage);
+        if (pluginBuilder != null) {
+          return pluginBuilder;
+        }
+        if (messageItemBuilder?.extendBuilder != null) {
+          if (messageItemBuilder
+                  ?.extendBuilder![message.nimMessage.messageType] !=
+              null) {
+            return messageItemBuilder!.extendBuilder![
+                message.nimMessage.messageType]!(message.nimMessage);
+          }
+        }
+        return ChatKitMessageNonsupportItem();
+    }
+  }
+
+  ///过滤消息
+  ///返回结果为是否展示
+  bool _filterNotification(NIMMessage message) {
+    if (message.attachment is NIMMessageNotificationAttachment) {
+      NIMMessageNotificationAttachment attachment =
+          message.attachment as NIMMessageNotificationAttachment;
+      if (attachment.type == NIMMessageNotificationType.teamOwnerTransfer &&
+          getIt<TeamProvider>().isGroupTeam(widget.teamInfo)) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  bool _showMessageStatus(ChatMessage message) {
+    return message.nimMessage.sendingState == NIMMessageSendingState.sending ||
+        message.nimMessage.sendingState == NIMMessageSendingState.failed ||
+        message.nimMessage.conversationType == NIMConversationType.p2p ||
+        message.nimMessage.messageConfig?.unreadEnabled == true;
+  }
+
+  bool _shouldUseMessageHero(ChatMessage message) {
+    final type = message.nimMessage.messageType;
+    return type != NIMMessageType.image && type != NIMMessageType.video;
+  }
+
+  Widget _buildMessageBubble(bool isMultiSelected, {double? maxWidth}) {
+    final Widget bubbleContent = Material(
+      color: Colors.transparent,
+      child: Container(
+        decoration: _getMessageDecoration(),
+        constraints: BoxConstraints(
+          maxWidth: maxWidth ?? getMaxWidth(isMultiSelected),
+        ),
+        child: Builder(
+          builder: (context) {
+            return GestureDetector(
+              child: IgnorePointer(
+                ignoring: isMultiSelected,
+                child: Container(
+                  color: Colors.transparent,
+                  child: widget.chatMessage.isRevoke
+                      ? _buildRevokedMessage(widget.chatMessage)
+                      : Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            if (_showReplyMessage(widget.chatMessage))
+                              _buildMessageReply(widget.chatMessage),
+                            _buildMessage(widget.chatMessage)
+                          ],
+                        ),
+                ),
+              ),
+              onTap: widget.onMessageItemClick != null
+                  ? () {
+                      widget.onMessageItemClick?.call(widget.chatMessage);
+                    }
+                  : null,
+              onLongPressStart: (details) {
+                _lastMenuTriggerPosition = details.globalPosition;
+              },
+              onLongPress: () =>
+                  _onMessageMenuRequest(context, _lastMenuTriggerPosition),
+              onSecondaryTapDown: NavigationHelper.isDesktop
+                  ? (details) {
+                      _lastMenuTriggerPosition = details.globalPosition;
+                    }
+                  : null,
+              onSecondaryTap: NavigationHelper.isDesktop
+                  ? () =>
+                      _onMessageMenuRequest(context, _lastMenuTriggerPosition)
+                  : null,
+            );
+          },
+        ),
+      ),
+    );
+
+    if (_shouldUseMessageHero(widget.chatMessage)) {
+      return Hero(
+        tag: ChatKitMessagePopMenu.heroTagForMessage(widget.chatMessage),
+        createRectTween: (begin, end) =>
+            MaterialRectArcTween(begin: begin, end: end),
+        child: bubbleContent,
+      );
+    }
+
+    return bubbleContent;
+  }
+
+  void _onVisibleChange(VisibilityInfo info) {
+    //可见并且未发送回执的时候发送回执
+    if (info.visibleFraction >= _minVisibleFractionForRead &&
+        widget.chatMessage.nimMessage.isSelf != true) {
+      final chatViewModel = context.read<ChatViewModel>();
+      if (!chatViewModel.allowMarkReadReceipts) {
+        return;
+      }
+      if (widget.chatMessage.nimMessage.conversationType ==
+              NIMConversationType.team &&
+          widget.chatMessage.nimMessage.messageConfig?.readReceiptEnabled ==
+              true &&
+          widget.chatMessage.nimMessage.messageStatus?.readReceiptSent !=
+              true) {
+        chatViewModel.sendTeamMessageReceipt(widget.chatMessage);
+      } else if (widget.chatMessage.nimMessage.conversationType ==
+          NIMConversationType.p2p) {
+        chatViewModel.sendMessageP2PReceipt(widget.chatMessage.nimMessage);
+      }
+      if (!_reportedVisible && widget.onMessageVisible != null) {
+        _reportedVisible = true;
+        widget.onMessageVisible!(widget.chatMessage);
+      }
+    }
+  }
+
+  Widget _getMessageStatus(ChatMessage message) {
+    if (message.nimMessage.sendingState == NIMMessageSendingState.sending &&
+        _getMessageItemConfig(message.nimMessage).showMsgLoadingState) {
+      return SizedBox(
+        child: CircularProgressIndicator(
+          backgroundColor: Colors.grey[200],
+          valueColor: const AlwaysStoppedAnimation(Colors.blue),
+          strokeWidth: 2,
+        ),
+        width: 16,
+        height: 16,
+      );
+    } else if (message.nimMessage.sendingState ==
+        NIMMessageSendingState.failed) {
+      return GestureDetector(
+        onTap: () {
+          if (widget.onTapFailedMessage != null) {
+            widget.onTapFailedMessage!(message);
+          }
+        },
+        child: SvgPicture.asset('images/ic_failed.svg',
+            package: kPackage, width: 16, height: 16),
+      );
+    } else if (_showMsgAck(message)) {
+      bool isNormalAccount = getIt<IMLoginService>().userInfo?.gender == 2;
+      if (isNormalAccount) {
+        return Container();
+      }
+      return InkWell(
+        onTap: () async {
+          ///多选模式下不可点击
+          if (context.read<ChatViewModel>().isMultiSelected) {
+            return;
+          }
+          if (message.nimMessage.conversationType == NIMConversationType.team &&
+              message.unAckCount != null &&
+              message.unAckCount! > 0) {
+            final receiptDetail =
+                await ChatMessageRepo.fetchTeamMessageReceiptDetail(
+                    widget.chatMessage.nimMessage);
+            if (receiptDetail != null) {
+              widget.chatMessage.ackCount =
+                  receiptDetail.readReceipt?.readCount;
+              widget.chatMessage.unAckCount =
+                  receiptDetail.readReceipt?.unreadCount;
+            }
+            if (!mounted) {
+              return;
+            }
+            await _openMessageAckPage(message, receiptDetail);
+          }
+        },
+        child: ProgressRing(
+          size: 16,
+          progress: _getProcess(widget.chatMessage),
+          max: _getAllAck(widget.chatMessage),
+          startImage:
+              SvgPicture.asset('images/ic_unread.svg', package: kPackage),
+          finishImage:
+              SvgPicture.asset('images/ic_read.svg', package: kPackage),
+        ),
+      );
+    } else {
+      return Container();
+    }
+  }
+
+  Color? _getBgColor() {
+    if (widget.chatMessage.getPinAccId() != null) {
+      return widget.chatUIConfig?.signalBgColor ?? '#FFFBEA'.toColor();
+    }
+    return null;
+  }
+
+  //PIN消息时候展示
+  Future<String> _getUserName(String accId) async {
+    if (accId == getIt<IMLoginService>().userInfo!.accountId) {
+      return S.of(context).chatMessageYou;
+    }
+    if (widget.chatMessage.nimMessage.conversationType ==
+        NIMConversationType.team) {
+      var teamId = await _getTeamIdByConversationId();
+      return getUserNickInTeam(teamId, accId);
+    } else {
+      return accId.getUserName();
+    }
+  }
+
+  // 根据ConversationID 获取TeamId
+  Future<String> _getTeamIdByConversationId() async {
+    var teamId = widget.teamInfo?.teamId;
+    if (teamId == null) {
+      teamId = (await NimCore.instance.conversationIdUtil.conversationTargetId(
+              widget.chatMessage.nimMessage.conversationId!))
+          .data;
+    }
+    return teamId!;
+  }
+
+  Future<_SenderInfo> _getSenderInfo(NIMMessage message) async {
+    if (ChatMessageHelper.isReceivedMessageFromAi(message)) {
+      final aiAccount = message.aiConfig?.accountId;
+      final aiUser = aiAccount == null
+          ? null
+          : AIUserManager.instance.getAIUserById(aiAccount);
+      final name = aiUser?.name ?? aiUser?.accountId ?? '';
+      _userAvatarInfo =
+          UserAvatarInfo(name, avatar: aiUser?.avatar, avatarName: name);
+      return _SenderInfo(avatarInfo: _userAvatarInfo);
+    }
+
+    final accId = message.senderId;
+    if (accId == null || accId.isEmpty) {
+      return _SenderInfo(avatarInfo: _userAvatarInfo);
+    }
+
+    final selfAccount = getIt<IMLoginService>().userInfo?.accountId;
+    String? teamId;
+    if (isTeam()) {
+      teamId = await _getTeamIdByConversationId();
+    }
+    String displayName;
+    if (accId == selfAccount) {
+      displayName = S.of(context).chatMessageYou;
+    } else if (teamId != null) {
+      displayName = await getUserNickInTeam(teamId, accId);
+    } else {
+      displayName = await accId.getUserName();
+    }
+
+    final avatar = await accId.getAvatar();
+    final avatarName = await accId.getUserName(needAlias: false);
+    _userAvatarInfo =
+        UserAvatarInfo(displayName, avatar: avatar, avatarName: avatarName);
+
+    final roleLabel =
+        await _resolveTeamRoleLabel(message, accId, teamId: teamId);
+    Color? nameColor;
+    if (roleLabel != null) {
+      nameColor = '#FF4D4F'.toColor();
+    }
+    return _SenderInfo(
+        avatarInfo: _userAvatarInfo,
+        roleLabel: roleLabel,
+        nameColor: nameColor);
+  }
+
+  Future<String?> _resolveTeamRoleLabel(NIMMessage message, String senderId,
+      {String? teamId}) async {
+    if (!isTeam()) {
+      return null;
+    }
+
+    final resolvedTeamId = teamId ?? await _getTeamIdByConversationId();
+    if (resolvedTeamId.isEmpty) {
+      return null;
+    }
+
+    NIMTeamMemberRole? role;
+    final cachedMember =
+        NIMChatCache.instance.getTeamMember(senderId, resolvedTeamId);
+    role = cachedMember?.teamInfo.memberRole;
+
+    if (role == null) {
+      final teamType = widget.teamInfo?.teamType ??
+          (widget.chatMessage.nimMessage.conversationType ==
+                  NIMConversationType.superTeam
+              ? NIMTeamType.typeSuper
+              : NIMTeamType.typeNormal);
+      final memberResult = await NimCore.instance.teamService
+          .getTeamMemberListByIds(resolvedTeamId, teamType, [senderId]);
+      if (memberResult.isSuccess && memberResult.data?.isNotEmpty == true) {
+        role = memberResult.data!.first.memberRole;
+      }
+    }
+
+    return _roleLabel(role);
+  }
+
+  String? _roleLabel(NIMTeamMemberRole? role) {
+    if (role == NIMTeamMemberRole.memberRoleOwner) {
+      return '群主';
+    }
+    if (role == NIMTeamMemberRole.memberRoleManager) {
+      return '管理员';
+    }
+    return null;
+  }
+
+  Widget _wrapAvatarWithMenu({required Widget child, String? accountId}) {
+    if (!_shouldEnableAvatarContextMenu(accountId)) {
+      return child;
+    }
+    return GestureDetector(
+      behavior: HitTestBehavior.translucent,
+      onSecondaryTapDown: (details) {
+        if (accountId != null) {
+          _showAvatarContextMenu(details.globalPosition, accountId);
+        }
+      },
+      child: child,
+    );
+  }
+
+  bool _shouldEnableAvatarContextMenu(String? accountId) {
+    if (!NavigationHelper.isDesktop || !isTeam()) {
+      return false;
+    }
+    if (accountId == null || accountId.isEmpty) {
+      return false;
+    }
+    if (ChatMessageHelper.isReceivedMessageFromAi(
+        widget.chatMessage.nimMessage)) {
+      return false;
+    }
+    return accountId != IMKitClient.account();
+  }
+
+  Future<void> _showAvatarContextMenu(Offset position, String accountId) async {
+    if (!_shouldEnableAvatarContextMenu(accountId)) {
+      return;
+    }
+    final permissions = await _resolveAvatarMenuPermissions(accountId);
+    if (permissions == null) {
+      return;
+    }
+    final strings = S.of(context);
+    final menuItems = <PopupMenuEntry<_AvatarMenuAction>>[];
+    menuItems.add(PopupMenuItem<_AvatarMenuAction>(
+      value: _AvatarMenuAction.at,
+      child: Text("@他/她"),
+    ));
+    if (permissions.canMute) {
+      final muteLabel = permissions.isMuted
+          ? strings.chatAvatarUnmuteMember
+          : strings.chatAvatarMuteMember;
+      menuItems.add(PopupMenuItem<_AvatarMenuAction>(
+        value: _AvatarMenuAction.mute,
+        child: Text(muteLabel),
+      ));
+    }
+    menuItems.add(PopupMenuItem<_AvatarMenuAction>(
+      value: _AvatarMenuAction.viewHistory,
+      child: Text(strings.chatAvatarViewHistory),
+    ));
+    if (permissions.canRemove) {
+      menuItems.add(PopupMenuItem<_AvatarMenuAction>(
+        value: _AvatarMenuAction.remove,
+        child: Text(strings.chatAvatarRemoveMember),
+      ));
+    }
+    if (menuItems.isEmpty) {
+      return;
+    }
+    final overlay = Overlay.of(context);
+    final renderBox = overlay.context.findRenderObject() as RenderBox?;
+    if (renderBox == null) {
+      return;
+    }
+    final selection = await showMenu<_AvatarMenuAction>(
+      context: context,
+      position: RelativeRect.fromLTRB(
+        position.dx,
+        position.dy,
+        renderBox.size.width - position.dx,
+        renderBox.size.height - position.dy,
+      ),
+      items: menuItems,
+    );
+    if (selection == null) {
+      return;
+    }
+    switch (selection) {
+      case _AvatarMenuAction.at:
+        context
+            .read<ChatViewModel>()
+            .sendInputAction('at', {'accId': accountId});
+        break;
+      case _AvatarMenuAction.mute:
+        await _handleMuteMember(
+          permissions.teamId,
+          accountId,
+          mute: !permissions.isMuted,
+        );
+        break;
+      case _AvatarMenuAction.viewHistory:
+        await _handleViewMemberHistory(permissions.teamId, accountId);
+        break;
+      case _AvatarMenuAction.remove:
+        await _handleRemoveMember(permissions.teamId, accountId);
+        break;
+    }
+  }
+
+  Future<_AvatarMenuPermissions?> _resolveAvatarMenuPermissions(
+      String accountId) async {
+    try {
+      ChatViewModel? chatViewModel;
+      try {
+        chatViewModel = context.read<ChatViewModel>();
+      } catch (_) {}
+      final myRole =
+          chatViewModel?.myTeamRole ?? NIMChatCache.instance.myTeamRole();
+      // if (myRole != NIMTeamMemberRole.memberRoleOwner &&
+      //     myRole != NIMTeamMemberRole.memberRoleManager) {
+      //   return null;
+      // }
+      final teamId = await _getTeamIdByConversationId();
+      final targetState = await _fetchAvatarMenuTargetState(teamId, accountId);
+      if (targetState == null) {
+        return null;
+      }
+      final canMute = _canMuteTarget(myRole, targetState.role);
+      final canRemove = _canRemoveTarget(myRole, targetState.role);
+      // if (!canMute && !canRemove) {
+      //   return null;
+      // }
+      return _AvatarMenuPermissions(
+        teamId: teamId,
+        canMute: canMute,
+        canRemove: canRemove,
+        isMuted: targetState.isMuted,
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<_AvatarMenuTargetState?> _fetchAvatarMenuTargetState(
+      String teamId, String accountId) async {
+    final cached = NIMChatCache.instance.getTeamMember(accountId, teamId);
+    if (cached != null) {
+      return _AvatarMenuTargetState(
+        role: cached.teamInfo.memberRole,
+        isMuted: cached.teamInfo.chatBanned == true,
+      );
+    }
+    try {
+      final result = await NimCore.instance.teamService.getTeamMemberListByIds(
+        teamId,
+        _currentTeamType(),
+        [accountId],
+      );
+      if (result.isSuccess && result.data?.isNotEmpty == true) {
+        final member = result.data!.first;
+        return _AvatarMenuTargetState(
+          role: member.memberRole,
+          isMuted: false,
+        );
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  NIMTeamType _currentTeamType() {
+    return widget.teamInfo?.teamType ??
+        (widget.chatMessage.nimMessage.conversationType ==
+                NIMConversationType.superTeam
+            ? NIMTeamType.typeSuper
+            : NIMTeamType.typeNormal);
+  }
+
+  bool _canMuteTarget(
+      NIMTeamMemberRole? myRole, NIMTeamMemberRole? targetRole) {
+    if (myRole == null || targetRole == null) {
+      return false;
+    }
+    if (targetRole == NIMTeamMemberRole.memberRoleOwner) {
+      return false;
+    }
+    if (myRole == NIMTeamMemberRole.memberRoleOwner) {
+      return true;
+    }
+    if (myRole == NIMTeamMemberRole.memberRoleManager) {
+      return targetRole == NIMTeamMemberRole.memberRoleNormal;
+    }
+    return false;
+  }
+
+  bool _canRemoveTarget(
+      NIMTeamMemberRole? myRole, NIMTeamMemberRole? targetRole) {
+    return _canMuteTarget(myRole, targetRole);
+  }
+
+  Future<void> _handleMuteMember(String teamId, String accountId,
+      {required bool mute}) async {
+    final result =
+        await NimCore.instance.teamService.setTeamMemberChatBannedStatus(
+      teamId,
+      _currentTeamType(),
+      accountId,
+      mute,
+    );
+    if (!result.isSuccess) {
+      ChatToast.toast(ErrorCode.message(result.code));
+    } else {
+      final strings = S.of(context);
+      ChatToast.toast(
+          mute ? strings.chatAvatarMuteMember : strings.chatAvatarUnmuteMember);
+    }
+  }
+
+  Future<void> _handleViewMemberHistory(String teamId, String accountId) async {
+    if (!mounted) {
+      return;
+    }
+    await NavigationHelper.pushPage(
+      context,
+      (_) => TeamMemberMessageSearchPage(
+        teamId: teamId,
+        memberAccountId: accountId,
+      ),
+    );
+  }
+
+  Future<void> _handleRemoveMember(String teamId, String accountId) async {
+    final confirm = await showCommonDialog(
+      context: context,
+      title: S.of(context).chatAvatarRemoveMember,
+      content: S.of(context).chatAvatarRemoveConfirm,
+      positiveContent: S.of(context).chatAvatarRemoveMember,
+      navigateContent: S.of(context).messageCancel,
+    );
+    if (confirm != true) {
+      return;
+    }
+    final result = await TeamRepo.removeTeamMembers(
+        teamId, _currentTeamType(), [accountId]);
+    if (!result.isSuccess) {
+      ChatToast.toast(ErrorCode.message(result.code));
+    } else {
+      ChatToast.toast(S.of(context).chatAvatarRemoveMember);
+    }
+  }
+
+  Widget _buildRoleBadge(String roleLabel) {
+    return Container(
+      margin: const EdgeInsets.only(left: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      decoration: BoxDecoration(
+        color: const Color(0x14337EFF),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Text(
+        roleLabel,
+        style: const TextStyle(
+          fontSize: 12,
+          color: CommonColors.color_337eff,
+        ),
+      ),
+    );
+  }
+
+  bool _showTime(ChatMessage currentMessage, ChatMessage? lastMessage) {
+    if (lastMessage == null) {
+      return true;
+    }
+    if (currentMessage.nimMessage.attachment
+        is NIMMessageNotificationAttachment) {
+      NIMMessageNotificationAttachment attachment = currentMessage
+          .nimMessage.attachment as NIMMessageNotificationAttachment;
+      if (attachment.type == NIMMessageNotificationType.teamUpdateTInfo) {
+        if (attachment.updatedTeamInfo?.serverExtension?.isNotEmpty == true) {
+          return false;
+        }
+      }
+    }
+    var currentTime = currentMessage.nimMessage.createTime! == 0
+        ? DateTime.now().millisecondsSinceEpoch
+        : currentMessage.nimMessage.createTime!;
+    if (currentTime - lastMessage.nimMessage.createTime! > showTimeInterval) {
+      return true;
+    }
+    return false;
+  }
+
+  //是否展示流式停止按钮
+  //展示流式停止按钮的时候不能被多选
+  bool _showStreamStop(NIMMessage message) {
+    return message.aiConfig?.aiStreamStatus ==
+            V2NIMMessageAIStreamStatus
+                .V2NIM_MESSAGE_AI_STREAM_STATUS_STREAMING ||
+        message.aiConfig?.aiStreamStatus ==
+            V2NIMMessageAIStreamStatus
+                .V2NIM_MESSAGE_AI_STREAM_STATUS_PLACEHOLDER;
+  }
+
+  bool _hideAvatarMessage(ChatMessage message) {
+    if (message.isRevoke) {
+      return true;
+    }
+    var configShowAvatar =
+        widget.chatUIConfig?.isShowAvatar?.call(message.nimMessage);
+    if (configShowAvatar != null) {
+      return !configShowAvatar;
+    }
+    return message.nimMessage.messageType == NIMMessageType.notification ||
+        message.nimMessage.messageType == NIMMessageType.tip ||
+        RevokeCustomMessageData.fromMessage(message.nimMessage) != null;
+  }
+
+  String _timeFormat(int milliSecond) {
+    var nowTime = DateTime.now();
+    var messageTime = DateTime.fromMillisecondsSinceEpoch(milliSecond);
+    if (nowTime.year != messageTime.year) {
+      return Intl.DateFormat('yyyy-MM-dd HH:mm').format(messageTime);
+    } else if (nowTime.month != messageTime.month ||
+        nowTime.day != messageTime.day) {
+      return Intl.DateFormat('MM-dd HH:mm').format(messageTime);
+    } else {
+      return Intl.DateFormat('HH:mm').format(messageTime);
+    }
+  }
+
+  BoxDecoration _getMessageDecoration() {
+    if (isSelf() && widget.chatUIConfig?.selfMessageBg != null) {
+      return widget.chatUIConfig!.selfMessageBg!;
+    } else if (!isSelf() && widget.chatUIConfig?.receiveMessageBg != null) {
+      return widget.chatUIConfig!.receiveMessageBg!;
+    } else {
+      Color color = isSelf() ? '#D6E5F6'.toColor() : '#E8EAED'.toColor();
+      return BoxDecoration(
+        color: !_getMessageItemConfig(widget.chatMessage.nimMessage)
+                .showMsgCommonBg
+            ? Colors.transparent
+            : color,
+        borderRadius: isSelf()
+            ? const BorderRadius.only(
+                topLeft: Radius.circular(12),
+                bottomLeft: Radius.circular(12),
+                bottomRight: Radius.circular(12))
+            : const BorderRadius.only(
+                topRight: Radius.circular(12),
+                bottomLeft: Radius.circular(12),
+                bottomRight: Radius.circular(12)),
+      );
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    if (_isDesktopPlatform) {
+      _desktopLayoutPreferences.addListener(_handleDesktopLayoutChanged);
+    }
+    if (widget.chatMessage.nimMessage.conversationType ==
+            NIMConversationType.team &&
+        widget.chatMessage.nimMessage.senderId == IMKitClient.account()) {
+      ChatMessageRepo.fetchTeamMessageReceiptDetail(
+              widget.chatMessage.nimMessage)
+          .then((result) {
+        if (result != null) {
+          widget.chatMessage.unAckCount = result.readReceipt?.unreadCount;
+          widget.chatMessage.ackCount = result.readReceipt?.readCount;
+          if (mounted) {
+            setState(() {});
+          }
+        }
+      });
+    }
+    subscriptions
+        .add(NIMChatCache.instance.teamMembersNotifier.listen((members) {
+      for (var member in members) {
+        if (member.teamInfo.accountId ==
+            widget.chatMessage.nimMessage.senderId) {
+          if (mounted) {
+            setState(() {});
+          }
+        }
+      }
+    }));
+    var userInfoUpdated = getIt<ContactProvider>().onContactInfoUpdated;
+    if (userInfoUpdated != null) {
+      subscriptions.add(userInfoUpdated.listen((event) {
+        if (event.user.accountId == widget.chatMessage.nimMessage.senderId) {
+          if (mounted) {
+            setState(() {});
+          }
+        }
+      }));
+    }
+  }
+
+  Widget _getSingleMiddleEllipsisText(String? data,
+      {TextStyle? style, String? userName, double? maxWidth}) {
+    String info = data ?? "";
+    bool isMultiSelect = context.watch<ChatViewModel>().isMultiSelected;
+    final TextPainter textPainter = TextPainter(
+        text: TextSpan(text: info, style: style),
+        maxLines: 1,
+        textDirection: TextDirection.ltr)
+      ..layout(minWidth: 0, maxWidth: double.infinity);
+    //超出的宽度,多计算上头像占位
+    final exceedWidth = (textPainter.size.width -
+            ((maxWidth ?? getMaxWidth(isMultiSelect)) - 50))
+        .toInt();
+    if (exceedWidth > 0 && userName?.isNotEmpty == true) {
+      //每一个字符的宽度
+      final pre = textPainter.width / info.length;
+      //多余出来的字符个数
+      final exceedLength = exceedWidth ~/ pre;
+      final nameLen = userName!.length;
+      final index = nameLen - exceedLength - 1;
+      if (index > 0) {
+        info =
+            "${info.subStringWithoutEmoji(0, index)}...${info.subStringWithoutEmoji(nameLen)}";
+      }
+    }
+    return Text(
+      info,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: style,
+    );
+  }
+
+  Widget _getPinText(String content, {TextStyle? style, String? userName}) {
+    return _getSingleMiddleEllipsisText(content,
+        style: style, userName: userName);
+  }
+
+  String _getPintContent(String? userName) {
+    return isTeam()
+        ? S.of(context).chatMessagePinMessageForTeam(
+              userName ?? '',
+            )
+        : S.of(context).chatMessagePinMessage(
+              userName ?? '',
+            );
+  }
+
+  Widget _getSelectWidget(bool isSelectModel, ChatViewModel chatViewModel) {
+    if (isSelectModel) {
+      if (!widget.chatMessage.isRevoke &&
+          !_showStreamStop(widget.chatMessage.nimMessage)) {
+        return Container(
+          width: 18,
+          margin: const EdgeInsets.only(right: 8, top: 10),
+          child: CheckBoxButton(
+            isChecked:
+                chatViewModel.isSelectedMessage(widget.chatMessage.nimMessage),
+            onChanged: (value) {
+              if (value) {
+                chatViewModel.addSelectedMessage(widget.chatMessage.nimMessage);
+              } else {
+                chatViewModel
+                    .removeSelectedMessage(widget.chatMessage.nimMessage);
+              }
+            },
+          ),
+        );
+      } else {
+        return Container(width: 25);
+      }
+    }
+    return Container();
+  }
+
+  @override
+  void dispose() {
+    _popMenu?.clean();
+    _popMenu = null;
+    if (_isDesktopPlatform) {
+      _desktopLayoutPreferences.removeListener(_handleDesktopLayoutChanged);
+    }
+    for (var sub in subscriptions) {
+      sub.cancel();
+    }
+    subscriptions.clear();
+    super.dispose();
+  }
+
+  void _handleDesktopLayoutChanged() {
+    if (!mounted) {
+      return;
+    }
+    final bool next = _desktopLayoutPreferences.quickAccountPanelExpanded;
+    if (_desktopQuickPanelExpanded == next) {
+      return;
+    }
+    setState(() {
+      _desktopQuickPanelExpanded = next;
+    });
+  }
+
+  void _onMessageMenuRequest(BuildContext context, [Offset? triggerPosition]) {
+    if (widget.chatUIConfig?.enableMessageLongPress != true) {
+      return;
+    }
+    final handled =
+        widget.onMessageItemLongClick?.call(widget.chatMessage) == true;
+    if (handled) {
+      return;
+    }
+    if (widget.chatMessage.isRevoke) {
+      return;
+    }
+    _onLongPress(context, triggerPosition: triggerPosition);
+  }
+
+  Future<void> _openMessageAckPage(
+      ChatMessage message, NIMTeamMessageReadReceiptDetail? receiptDetail) {
+    final page = ChatMessageAckPage(
+      message: message.nimMessage,
+      ackInfo: receiptDetail,
+    );
+    return NavigationHelper.pushPage(context, (_) => page);
+  }
+
+  //是否展示重新生成数字人消息或者停止按钮
+  //只有发起者才能操作
+  bool _showStopOrRegenMessage(NIMMessage message) {
+    if (message.conversationType == NIMConversationType.p2p &&
+        AIUserManager.instance.isAIUser(message.senderId)) {
+      return true;
+    }
+    return ChatMessageHelper.isReceivedMessageFromAi(message) &&
+        message.threadReply?.senderId == IMKitClient.account();
+  }
+
+  final avatarSize = 43.0;
+  final Set<int> _pendingQuickReactionIndices = <int>{};
+  static const double _quickReactionAvatarSize = 20;
+  static const double _quickReactionAvatarOverlap =
+      _quickReactionAvatarSize / 1.6;
+  static const int _quickReactionAvatarDisplayLimit = 3;
+  Offset? _lastMenuTriggerPosition;
+
+  Widget? _buildQuickReactionSection(
+      ChatViewModel chatViewModel, double maxWidth) {
+    final groups = chatViewModel
+        .quickCommentGroupsForMessage(widget.chatMessage.nimMessage);
+    if (groups.isEmpty) {
+      return null;
+    }
+    final emojis = _quickReactionEmojis();
+    if (emojis.isEmpty) {
+      return null;
+    }
+    final accountId = getIt<IMLoginService>().userInfo?.accountId;
+    final entries =
+        groups.entries.where((element) => element.value.isNotEmpty).toList()
+          ..sort((a, b) {
+            final timeA = a.value.first.createTime ?? 0;
+            final timeB = b.value.first.createTime ?? 0;
+            final diff = timeA.compareTo(timeB);
+            if (diff != 0) {
+              return diff;
+            }
+            return a.key.compareTo(b.key);
+          });
+
+    final chips = <Widget>[];
+    for (final entry in entries) {
+      final emoji = _emojiForQuickCommentIndex(entry.key, emojis);
+      if (emoji == null) {
+        continue;
+      }
+      final totalCount = entry.value.length;
+      if (totalCount <= 0) {
+        continue;
+      }
+      final avatars = _collectQuickReactionAvatars(entry.value, chatViewModel);
+      final selfReacted = accountId != null &&
+          entry.value.any((comment) => comment.operatorId == accountId);
+      chips.add(_buildQuickReactionChip(
+          context: context,
+          emoji: emoji,
+          avatars: avatars,
+          totalCount: totalCount,
+          selfReacted: selfReacted,
+          onTap: () {
+            _handleQuickReactionTap(
+                quickCommentIndex: entry.key, selfReacted: selfReacted);
+          }));
+    }
+
+    if (chips.isEmpty) {
+      return null;
+    }
+
+    return Container(
+      constraints: BoxConstraints(maxWidth: maxWidth),
+      margin: const EdgeInsets.only(top: 6),
+      child: Align(
+        alignment: isSelf() ? Alignment.centerRight : Alignment.centerLeft,
+        child: Wrap(
+          alignment: isSelf() ? WrapAlignment.end : WrapAlignment.start,
+          runAlignment: isSelf() ? WrapAlignment.end : WrapAlignment.start,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 8,
+          runSpacing: 6,
+          children: chips,
+        ),
+      ),
+    );
+  }
+
+  List<QuickReactionAvatarInfo> _collectQuickReactionAvatars(
+      List<NIMMessageQuickComment> comments, ChatViewModel chatViewModel) {
+    if (comments.isEmpty) {
+      return const <QuickReactionAvatarInfo>[];
+    }
+    final result = <QuickReactionAvatarInfo>[];
+    final seen = <String>{};
+    for (final comment in comments) {
+      final accountId = comment.operatorId;
+      if (accountId == null || accountId.isEmpty) {
+        continue;
+      }
+      if (!seen.add(accountId)) {
+        continue;
+      }
+      final info = chatViewModel.quickReactionAvatar(accountId);
+      result.add(info ??
+          QuickReactionAvatarInfo(
+              accountId: accountId, displayName: accountId));
+    }
+    return result;
+  }
+
+  List<String> _quickReactionEmojis() {
+    final override = widget.chatUIConfig?.quickReactionEmojis;
+    final global = ChatKitClient.instance.chatUIConfig.quickReactionEmojis;
+    final source =
+        override ?? global ?? ChatKitMessagePopMenu.defaultQuickReactionEmojis;
+    return source
+        .where((element) => element.trim().isNotEmpty)
+        .toList(growable: false);
+  }
+
+  String? _emojiForQuickCommentIndex(int index, List<String> emojis) {
+    if (index <= 0) {
+      return null;
+    }
+    if (index <= emojis.length) {
+      return emojis[index - 1];
+    }
+    if (index <= ChatKitMessagePopMenu.defaultQuickReactionEmojis.length) {
+      return ChatKitMessagePopMenu.defaultQuickReactionEmojis[index - 1];
+    }
+    return null;
+  }
+
+  Widget _buildQuickReactionChip({
+    required BuildContext context,
+    required String emoji,
+    required List<QuickReactionAvatarInfo> avatars,
+    required int totalCount,
+    required bool selfReacted,
+    required VoidCallback onTap,
+  }) {
+    final theme = Theme.of(context);
+    final avatarStrip = _buildQuickReactionAvatarStrip(avatars, totalCount);
+    final children = <Widget>[
+      Text(
+        emoji,
+        style: TextStyle(
+          fontSize: 16,
+          color: selfReacted ? Colors.white : null,
+        ),
+      )
+    ];
+    if (avatarStrip != null) {
+      children.add(const SizedBox(width: 6));
+      children.add(avatarStrip);
+    }
+    if (totalCount > 1) {
+      if (avatarStrip != null) {
+        children.add(const SizedBox(width: 4));
+      } else {
+        children.add(const SizedBox(width: 6));
+      }
+      children.add(Text(
+        totalCount.toString(),
+        style: TextStyle(
+          fontSize: 13,
+          color: selfReacted ? Colors.white : '#4A4B52'.toColor(),
+        ),
+      ));
+    }
+
+    final backgroundColor =
+        selfReacted ? theme.primaryColor : '#F5F6FA'.toColor();
+
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        decoration: BoxDecoration(
+          color: backgroundColor,
+          borderRadius: BorderRadius.circular(18),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: children,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _handleQuickReactionTap({
+    required int quickCommentIndex,
+    required bool selfReacted,
+  }) async {
+    if (!mounted) {
+      return;
+    }
+    final chatViewModel = context.read<ChatViewModel>();
+    if (chatViewModel.isMultiSelected) {
+      return;
+    }
+    if (_pendingQuickReactionIndices.contains(quickCommentIndex)) {
+      return;
+    }
+    final accountId = getIt<IMLoginService>().userInfo?.accountId;
+    if (accountId == null || accountId.isEmpty) {
+      return;
+    }
+    final message = widget.chatMessage.nimMessage;
+    _pendingQuickReactionIndices.add(quickCommentIndex);
+    try {
+      if (selfReacted) {
+        final refer = NIMMessageRefer(
+          senderId: message.senderId,
+          receiverId: message.receiverId,
+          messageClientId: message.messageClientId,
+          messageServerId: message.messageServerId,
+          conversationType: message.conversationType,
+          conversationId: message.conversationId,
+          createTime: message.createTime,
+        );
+        final result = await NimCore.instance.messageService
+            .removeQuickComment(messageRefer: refer, index: quickCommentIndex);
+        if (!result.isSuccess) {
+          final error = ErrorCode.message(result.code);
+          ChatToast.toast(error);
+        }
+      } else {
+        final result = await NimCore.instance.messageService
+            .addQuickComment(message: message, index: quickCommentIndex);
+        if (!result.isSuccess) {
+          final error = ErrorCode.message(result.code);
+          ChatToast.toast(error);
+        }
+      }
+    } catch (error) {
+      ChatToast.toast(error.toString());
+    } finally {
+      _pendingQuickReactionIndices.remove(quickCommentIndex);
+    }
+  }
+
+  Widget? _buildQuickReactionAvatarStrip(
+      List<QuickReactionAvatarInfo> avatars, int totalCount) {
+    if (avatars.isEmpty) {
+      return null;
+    }
+    final display = avatars.take(_quickReactionAvatarDisplayLimit).toList();
+    if (display.isEmpty) {
+      return null;
+    }
+    final slots = display.length;
+    final width = slots <= 1
+        ? _quickReactionAvatarSize
+        : _quickReactionAvatarSize + (slots - 1) * _quickReactionAvatarOverlap;
+    return SizedBox(
+      width: width,
+      height: _quickReactionAvatarSize,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          for (var i = 0; i < display.length; i++)
+            Positioned(
+              left: i * _quickReactionAvatarOverlap,
+              child: _buildQuickReactionAvatar(display[i]),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildQuickReactionAvatar(QuickReactionAvatarInfo info) {
+    return Container(
+      width: _quickReactionAvatarSize,
+      height: _quickReactionAvatarSize,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        border: Border.all(color: Colors.white, width: 1.5),
+      ),
+      child: CustomAvatar(
+        width: _quickReactionAvatarSize,
+        height: _quickReactionAvatarSize,
+        avatar: info.avatar,
+        name: info.displayName,
+        bgCode: CustomAvatarColor.avatarColor(content: info.accountId),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    var pinTextStyle = TextStyle(color: '#3EAF96'.toColor(), fontSize: 11);
+
+    var chatViewModel = context.watch<ChatViewModel>();
+    final messageMaxWidth = getMaxWidth(chatViewModel.isMultiSelected);
+    final quickReactionSection =
+        _buildQuickReactionSection(chatViewModel, messageMaxWidth);
+    return VisibilityDetector(
+      key: widget.key!,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          if (_showTime(widget.chatMessage, widget.lastMessage))
+            Text(
+              _timeFormat(widget.chatMessage.nimMessage.createTime!),
+              style: TextStyle(
+                  fontSize: widget.chatUIConfig?.timeTextSize ?? 12,
+                  color: widget.chatUIConfig?.timeTextColor ??
+                      '#B3B7BC'.toColor()),
+            ),
+          _hideAvatarMessage(widget.chatMessage)
+              ? (widget.chatMessage.isRevoke
+                  ? _buildRevokedMessage(widget.chatMessage)
+                  : _buildMessage(widget.chatMessage))
+              : Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  margin: const EdgeInsets.only(bottom: 10),
+                  color: _getBgColor(),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      _getSelectWidget(
+                          chatViewModel.isMultiSelected, chatViewModel),
+                      FutureBuilder<_SenderInfo>(
+                        future: _getSenderInfo(widget.chatMessage.nimMessage),
+                        builder: (context, snapshot) {
+                          final senderInfo = snapshot.data;
+                          final avatarInfo =
+                              senderInfo?.avatarInfo ?? _userAvatarInfo;
+                          final roleLabel = senderInfo?.roleLabel;
+                          final nameColor = senderInfo?.nameColor ??
+                              widget.chatUIConfig?.userNickColor ??
+                              CommonColors.color_333333;
+                          return Expanded(
+                              child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisAlignment: isSelf()
+                                ? MainAxisAlignment.end
+                                : MainAxisAlignment.start,
+                            children: [
+                              //对方头像
+                              if (!isSelf())
+                                _wrapAvatarWithMenu(
+                                  accountId:
+                                      widget.chatMessage.nimMessage.senderId,
+                                  child: InkWell(
+                                    onTap: () {
+                                      if (widget.onTapAvatar != null) {
+                                        if (ChatMessageHelper
+                                            .isReceivedMessageFromAi(widget
+                                                .chatMessage.nimMessage)) {
+                                          widget.onTapAvatar!(widget.chatMessage
+                                              .nimMessage.aiConfig?.accountId);
+                                        } else {
+                                          widget.onTapAvatar!(widget
+                                              .chatMessage.nimMessage.senderId);
+                                        }
+                                      }
+                                    },
+                                    onLongPress: () {
+                                      if (widget.onAvatarLongPress != null) {
+                                        if (ChatMessageHelper
+                                            .isReceivedMessageFromAi(widget
+                                                .chatMessage.nimMessage)) {
+                                          widget.onAvatarLongPress!.call(widget
+                                              .chatMessage
+                                              .nimMessage
+                                              .aiConfig
+                                              ?.accountId);
+                                        } else {
+                                          widget.onAvatarLongPress!.call(
+                                              widget.chatMessage.nimMessage
+                                                  .senderId,
+                                              isSelf: isSelf());
+                                        }
+                                      }
+                                    },
+                                    child: CustomAvatar(
+                                      width: avatarSize,
+                                      height: avatarSize,
+                                      avatar: avatarInfo.avatar,
+                                      name: avatarInfo.name,
+                                      nameColor:
+                                          widget.chatUIConfig?.userNickColor,
+                                      fontSize:
+                                          widget.chatUIConfig?.userNickTextSize,
+                                      radius: widget
+                                          .chatUIConfig?.avatarCornerRadius,
+                                      bgCode: CustomAvatarColor.avatarColor(
+                                          content: widget
+                                              .chatMessage.nimMessage.senderId),
+                                    ),
+                                  ),
+                                ),
+                              //消息
+                              Flexible(
+                                child: Container(
+                                  margin: isSelf()
+                                      ? const EdgeInsets.only(right: 8)
+                                      : const EdgeInsets.only(left: 8),
+                                  child: Column(
+                                    crossAxisAlignment: isSelf()
+                                        ? CrossAxisAlignment.end
+                                        : CrossAxisAlignment.start,
+                                    children: [
+                                      if (showNickname())
+                                        Container(
+                                          margin:
+                                              const EdgeInsets.only(bottom: 4),
+                                          child: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.center,
+                                            children: [
+                                              Flexible(
+                                                child: Text(
+                                                  avatarInfo.name,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                  maxLines: 1,
+                                                  style: TextStyle(
+                                                    fontSize: 13,
+                                                    color: nameColor,
+                                                    fontWeight: FontWeight.bold,
+                                                  ),
+                                                ),
+                                              ),
+                                              if (roleLabel != null)
+                                                _buildRoleBadge(roleLabel),
+                                            ],
+                                          ),
+                                        ),
+                                      Row(
+                                        mainAxisAlignment: isSelf()
+                                            ? MainAxisAlignment.end
+                                            : MainAxisAlignment.start,
+                                        children: [
+                                          if (isSelf() &&
+                                              !widget.chatMessage.isRevoke &&
+                                              _showMessageStatus(
+                                                  widget.chatMessage))
+                                            _getMessageStatus(
+                                                widget.chatMessage),
+                                          Container(
+                                            margin: EdgeInsets.only(
+                                                left: isSelf() ? 8 : 0),
+                                            child: _buildMessageBubble(
+                                                chatViewModel.isMultiSelected,
+                                                maxWidth: messageMaxWidth),
+                                          ),
+                                          if (!chatViewModel.isMultiSelected &&
+                                              _showStopOrRegenMessage(widget
+                                                  .chatMessage.nimMessage))
+                                            Padding(
+                                              padding: EdgeInsets.only(left: 7),
+                                              child: InkWell(
+                                                onTap: () {
+                                                  if (chatViewModel
+                                                      .isMultiSelected) {
+                                                    return;
+                                                  }
+                                                  if (_showStreamStop(widget
+                                                      .chatMessage
+                                                      .nimMessage)) {
+                                                    //正在输出流式布局.可以停止输出
+                                                    NIMMessageAIStreamStopParams
+                                                        params =
+                                                        NIMMessageAIStreamStopParams(
+                                                            operationType:
+                                                                V2NIMMessageAIStreamStopOpType
+                                                                    .V2NIM_MESSAGE_AI_STREAM_STOP_OP_DEFAULT);
+                                                    ChatMessageRepo
+                                                        .stopAIStreamMessage(
+                                                            widget.chatMessage
+                                                                .nimMessage,
+                                                            params);
+                                                  } else {
+                                                    //其他，可以重新生成
+                                                    NIMMessageAIRegenParams
+                                                        params =
+                                                        NIMMessageAIRegenParams(
+                                                            operationType:
+                                                                V2NIMMessageAIRegenOpType
+                                                                    .V2NIM_MESSAGE_AI_REGEN_OP_NEW);
+                                                    ChatMessageRepo
+                                                            .regenAIMessage(
+                                                                widget
+                                                                    .chatMessage
+                                                                    .nimMessage,
+                                                                params)
+                                                        .then((result) {
+                                                      if (!result.isSuccess) {
+                                                        if (result.code ==
+                                                            errorCodeAIRegenNone) {
+                                                          Fluttertoast.showToast(
+                                                              msg: S
+                                                                  .of(context)
+                                                                  .chatMessageRemovedTip);
+                                                        } else {
+                                                          Fluttertoast.showToast(
+                                                              msg: S
+                                                                  .of(context)
+                                                                  .chatAiSearchError);
+                                                        }
+                                                      }
+                                                    });
+                                                  }
+                                                },
+                                                child: _showStreamStop(widget
+                                                        .chatMessage.nimMessage)
+                                                    ? SvgPicture.asset(
+                                                        'images/ic_ai_stream_stop.svg',
+                                                        package: kPackage,
+                                                        width: 24,
+                                                        height: 24,
+                                                      )
+                                                    : SvgPicture.asset(
+                                                        'images/ic_ai_stream_regen.svg',
+                                                        package: kPackage,
+                                                        width: 24,
+                                                        height: 24),
+                                              ),
+                                            ),
+                                        ],
+                                      ),
+                                      if (quickReactionSection != null)
+                                        quickReactionSection,
+                                      if (widget.chatMessage.getPinAccId() !=
+                                          null)
+                                        FutureBuilder<String>(
+                                            future: _getUserName(widget
+                                                .chatMessage
+                                                .getPinAccId()!),
+                                            builder: (context, snapshot) {
+                                              return Container(
+                                                  constraints: BoxConstraints(
+                                                      maxWidth:
+                                                          messageMaxWidth),
+                                                  child: Row(
+                                                    crossAxisAlignment:
+                                                        CrossAxisAlignment
+                                                            .center,
+                                                    mainAxisAlignment: isSelf()
+                                                        ? MainAxisAlignment.end
+                                                        : MainAxisAlignment
+                                                            .start,
+                                                    children: [
+                                                      SvgPicture.asset(
+                                                          'images/ic_message_pin.svg',
+                                                          package: kPackage),
+                                                      _getPinText(
+                                                          _getPintContent(
+                                                              snapshot.data),
+                                                          style: pinTextStyle,
+                                                          userName:
+                                                              snapshot.data)
+                                                    ],
+                                                  ));
+                                            })
+                                    ],
+                                  ),
+                                ),
+                              ),
+                              if (isSelf())
+                                InkWell(
+                                  onTap: () {
+                                    if (widget.onTapAvatar != null) {
+                                      widget.onTapAvatar!(null, isSelf: true);
+                                    }
+                                  },
+                                  child: CustomAvatar(
+                                    width: avatarSize,
+                                    height: avatarSize,
+                                    avatar: getIt<IMLoginService>()
+                                        .userInfo!
+                                        .avatar,
+                                    name: getIt<IMLoginService>()
+                                        .userInfo!
+                                        .name
+                                        .or(getIt<IMLoginService>()
+                                            .userInfo!
+                                            .accountId),
+                                    nameColor:
+                                        widget.chatUIConfig?.userNickColor,
+                                    fontSize:
+                                        widget.chatUIConfig?.userNickTextSize,
+                                    radius:
+                                        widget.chatUIConfig?.avatarCornerRadius,
+                                    bgCode: CustomAvatarColor.avatarColor(
+                                        content: getIt<IMLoginService>()
+                                            .userInfo!
+                                            .accountId),
+                                  ),
+                                )
+                            ],
+                          ));
+                        },
+                      )
+                    ],
+                  ),
+                )
+        ],
+      ),
+      onVisibilityChanged: _onVisibleChange,
+    );
+  }
+
+  @override
+  bool get wantKeepAlive => _childKeepAlive;
+}
+
+class MessageItemConfig {
+  // 是否展示消息发送loading状态
+  bool showMsgLoadingState = true;
+
+  // 是否展示消息通用背景
+  bool showMsgCommonBg = true;
+
+  MessageItemConfig(
+      {this.showMsgLoadingState = true, this.showMsgCommonBg = true});
+}

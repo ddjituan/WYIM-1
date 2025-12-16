@@ -1,0 +1,3383 @@
+// Copyright (c) 2022 NetEase, Inc. All rights reserved.
+// Use of this source code is governed by a MIT license that can be
+// found in the LICENSE file.
+
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+import 'dart:math';
+import 'dart:ui' as ui;
+
+import 'package:common/common.dart';
+import 'package:extended_text_field/extended_text_field.dart';
+import 'package:file_picker/file_picker.dart';
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/gestures.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_svg/svg.dart';
+import 'package:fluttertoast/fluttertoast.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:netease_common/netease_common.dart';
+import 'package:netease_common_ui/ui/dialog.dart';
+import 'package:netease_common_ui/utils/color_utils.dart';
+import 'package:netease_common_ui/widgets/imagePicker/wechat_assets_picker.dart';
+import 'package:pasteboard/pasteboard.dart';
+import 'package:nim_chatkit/model/contact_info.dart';
+import 'package:nim_chatkit_ui/model/user_card_attachment.dart';
+import 'package:nim_chatkit_ui/helper/navigation_helper.dart';
+import 'package:nim_chatkit/im_kit_client.dart';
+import 'package:nim_core_v2/nim_core.dart';
+import 'package:nim_chatkit/model/ait/ait_contacts_model.dart';
+import 'package:nim_chatkit/service_locator.dart';
+import 'package:nim_chatkit/services/login/im_login_service.dart';
+import 'package:nim_chatkit/services/message/chat_message.dart';
+import 'package:nim_chatkit/services/message/nim_chat_cache.dart';
+import 'package:nim_chatkit/chatkit_utils.dart';
+import 'package:nim_chatkit/manager/ai_user_manager.dart';
+import 'package:nim_chatkit_ui/helper/chat_message_helper.dart';
+import 'package:nim_chatkit_ui/helper/chat_message_user_helper.dart';
+import 'package:nim_chatkit_ui/helper/permission_dialog_helper.dart';
+import 'package:nim_chatkit_ui/view/ait/ait_manager.dart';
+import 'package:nim_chatkit_ui/view/ait/ait_model.dart';
+import 'package:nim_chatkit_ui/view/input/emoji/emoji_text.dart';
+import 'package:nim_chatkit_ui/view/input/emoji_panel.dart';
+import 'package:nim_chatkit_ui/view/input/ne_special_text_span_builder.dart';
+import 'package:nim_chatkit_ui/view/input/translate_panel.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:permission_handler/permission_handler.dart';
+import 'package:provider/provider.dart';
+import 'package:scroll_to_index/scroll_to_index.dart';
+import 'package:video_player/video_player.dart';
+
+import '../../chat_kit_client.dart';
+import '../../l10n/S.dart';
+import '../../view_model/chat_view_model.dart';
+import 'actions.dart';
+import 'more_panel.dart';
+import 'record_panel.dart';
+import 'quick_reply/quick_reply_store.dart';
+
+class BottomInputField extends StatefulWidget {
+  const BottomInputField(
+      {Key? key,
+      required this.scrollController,
+      required this.conversationType,
+      required this.conversationId,
+      this.hint,
+      this.chatUIConfig,
+      this.desktopQuickReplyVisible = false,
+      this.onDesktopQuickReplyVisibilityChange,
+      this.onSpeakIntervalStateChange})
+      : super(key: key);
+
+  final String? hint;
+  final NIMConversationType conversationType;
+  final AutoScrollController scrollController;
+  final ChatUIConfig? chatUIConfig;
+  final String conversationId;
+  final bool desktopQuickReplyVisible;
+  final ValueChanged<bool>? onDesktopQuickReplyVisibilityChange;
+  final ValueChanged<int>? onSpeakIntervalStateChange;
+
+  @override
+  State<StatefulWidget> createState() => BottomInputFieldState();
+}
+
+class BottomInputFieldState extends State<BottomInputField>
+    with WidgetsBindingObserver, TickerProviderStateMixin {
+  static const String _kTeamExtensionTextOnlyKey = 'yxTextOnlyMode';
+  static const String blank = ' ';
+  static const double _kMobileActionButtonSize = 40;
+  static const double _kMobileInputMinHeight = 36;
+
+  late TextEditingController inputController;
+  late TextEditingController titleController;
+  late ScrollController _scrollController;
+  late FocusNode _focusNode;
+  late ChatViewModel _viewModel;
+
+  String inputText = '';
+
+  bool mute = false;
+  bool _keyboardShow = false;
+  bool _recording = false;
+
+  /// none, input, record, emoji, more
+  String _currentType = ActionConstants.none;
+
+  bool _rawKeyboardListenerAttached = false;
+  bool _isHandlingPaste = false;
+
+  bool _showSendButton = false;
+  late AnimationController _sendButtonController;
+  bool _inputHasFocus = false;
+
+  AitManager? _aitManager;
+
+  bool _isExpanded = false;
+
+  // 展开输入框翻译面板
+  bool _isTranslating = false;
+  final GlobalKey<dynamic> _translatePanel = GlobalKey();
+
+  ChatMessage? _replyMessageTemp;
+  Timer? _speakIntervalTimer;
+  int _speakIntervalRemain = 0;
+
+  static const double _kDesktopToolbarButtonSize = 34;
+  static const double _kDesktopEmojiPanelWidth = 360;
+  static const double _kDesktopEmojiPanelHeight = 197;
+  static const double _kDesktopEmojiPanelGap = 8;
+  static const double _kDesktopEmojiPanelHorizontalAdjust = 170;
+  static const Offset _kDesktopEmojiPanelOffset = Offset(
+      -(_kDesktopEmojiPanelWidth - _kDesktopToolbarButtonSize) / 2 +
+          _kDesktopEmojiPanelHorizontalAdjust,
+      -(_kDesktopEmojiPanelHeight + _kDesktopEmojiPanelGap));
+  static const double _kDesktopMentionPanelWidth = 320;
+  static const double _kDesktopMentionPanelMaxHeight = 360;
+  static const double _kDesktopMentionHeaderHeight = 40;
+  static const double _kDesktopMentionRowHeight = 48;
+  static const double _kDesktopMentionPanelGap = 8;
+
+  final LayerLink _desktopEmojiLink = LayerLink();
+  final GlobalKey _desktopEmojiButtonKey = GlobalKey();
+  final GlobalKey _desktopEmojiPanelKey = GlobalKey();
+  OverlayEntry? _desktopEmojiOverlay;
+  bool _desktopEmojiVisible = false;
+  bool _desktopEmojiPointerRouteAttached = false;
+  bool _desktopMediaPickerActive = false;
+
+  final ImagePicker _cameraPicker = ImagePicker();
+
+  final LayerLink _mobileAttachmentLink = LayerLink();
+  OverlayEntry? _mobileAttachmentOverlay;
+  bool _mobileAttachmentVisible = false;
+  final LayerLink _desktopMentionLink = LayerLink();
+  final GlobalKey _desktopInputContainerKey = GlobalKey();
+  OverlayEntry? _desktopMentionOverlay;
+  Completer<dynamic>? _desktopMentionCompleter;
+  Offset _desktopMentionCaretOffset = Offset.zero;
+  double _desktopMentionPanelHeight =
+      _kDesktopMentionHeaderHeight + _kDesktopMentionRowHeight;
+  int? _desktopMentionTriggerIndex;
+  String _desktopMentionFilter = '';
+
+  hideAllPanel() {
+    _removeDesktopEmojiPanel();
+    _focusNode.unfocus();
+    setState(() {
+      _currentType = ActionConstants.none;
+      _isExpanded = false;
+    });
+  }
+
+  addMention(String accId) {
+    if (enableAit()) {
+      _addAitMember(accId, reAdd: true);
+    }
+  }
+
+  bool _isTextOnlyRestricted() {
+    if (widget.conversationType != NIMConversationType.team) {
+      return false;
+    }
+    final current = NIMChatCache.instance.currentChatSession;
+    if (current?.conversationId != widget.conversationId ||
+        current?.conversationType != widget.conversationType) {
+      return false;
+    }
+    final role = NIMChatCache.instance.myTeamRole();
+    if (role == NIMTeamMemberRole.memberRoleOwner ||
+        role == NIMTeamMemberRole.memberRoleManager) {
+      return false;
+    }
+    final extension = NIMChatCache.instance.teamInfo?.serverExtension;
+    return _readTextOnlyFlag(extension);
+  }
+
+  bool _readTextOnlyFlag(String? extension) {
+    if (extension == null || extension.isEmpty) {
+      return false;
+    }
+    try {
+      final decoded = json.decode(extension);
+      if (decoded is Map) {
+        final value = decoded[_kTeamExtensionTextOnlyKey];
+        if (value is bool) {
+          return value;
+        }
+        if (value is num) {
+          return value != 0;
+        }
+        if (value is String) {
+          final normalized = value.toLowerCase();
+          return normalized == 'true' || normalized == '1';
+        }
+      }
+    } catch (_) {
+      // ignore malformed extension content
+    }
+    return false;
+  }
+
+  void _showTextOnlyToast() {
+    ChatToast.toast('当前仅可发送文本消息');
+  }
+
+  int _fetchSpeakIntervalLimit() {
+    if (widget.conversationType != NIMConversationType.team) {
+      return 0;
+    }
+    final role = NIMChatCache.instance.myTeamRole();
+    if (role == NIMTeamMemberRole.memberRoleOwner ||
+        role == NIMTeamMemberRole.memberRoleManager) {
+      return 0;
+    }
+    final extension = NIMChatCache.instance.teamInfo?.serverExtension;
+    if (extension == null || extension.isEmpty) {
+      return 0;
+    }
+    try {
+      final decoded = json.decode(extension);
+      if (decoded is Map && decoded[kTeamExtensionSpeakInterval] != null) {
+        final dynamic raw = decoded[kTeamExtensionSpeakInterval];
+        if (raw is int) {
+          return raw;
+        }
+        if (raw is num) {
+          return raw.toInt();
+        }
+        if (raw is String) {
+          return int.tryParse(raw) ?? 0;
+        }
+      }
+    } catch (_) {
+      // ignore malformed extension content
+    }
+    return 0;
+  }
+
+  int? _prepareSpeakIntervalAllowance({bool showToast = true}) {
+    final limit = _fetchSpeakIntervalLimit();
+    if (limit <= 0) {
+      return 0;
+    }
+    if (_speakIntervalRemain > 0) {
+      if (showToast) {
+        ChatToast.toast(
+            S.of(context).chatSpeakIntervalCountdown(_speakIntervalRemain));
+      }
+      return null;
+    }
+    return limit;
+  }
+
+  void _notifySpeakIntervalStateChange() {
+    widget.onSpeakIntervalStateChange?.call(_speakIntervalRemain);
+  }
+
+  void _startSpeakIntervalCountdown(int seconds) {
+    if (seconds <= 0) {
+      return;
+    }
+    _speakIntervalTimer?.cancel();
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _speakIntervalRemain = seconds;
+    });
+    _notifySpeakIntervalStateChange();
+    _speakIntervalTimer =
+        Timer.periodic(const Duration(seconds: 1), (Timer timer) {
+      if (!mounted) {
+        timer.cancel();
+        return;
+      }
+      if (_speakIntervalRemain <= 1) {
+        timer.cancel();
+        setState(() {
+          _speakIntervalRemain = 0;
+        });
+        _notifySpeakIntervalStateChange();
+      } else {
+        setState(() {
+          _speakIntervalRemain -= 1;
+        });
+        _notifySpeakIntervalStateChange();
+      }
+    });
+  }
+
+  _onRecordActionTap(
+      BuildContext context, String sessionId, NIMConversationType sessionType,
+      {NIMMessageSender? messageSender}) {
+    if (_isTextOnlyRestricted()) {
+      _showTextOnlyToast();
+      return;
+    }
+    if (_currentType == ActionConstants.record) {
+      _currentType = ActionConstants.none;
+    } else {
+      _focusNode.unfocus();
+      _currentType = ActionConstants.record;
+    }
+    setState(() {});
+  }
+
+  _onEmojiActionTap(
+      BuildContext context, String sessionId, NIMConversationType sessionType,
+      {NIMMessageSender? messageSender}) {
+    if (_isDesktopPlatform) {
+      if (_desktopEmojiVisible) {
+        _removeDesktopEmojiPanel();
+      } else {
+        _focusNode.requestFocus();
+        _showDesktopEmojiPanel();
+      }
+      return;
+    }
+    if (_currentType == ActionConstants.emoji) {
+      _currentType = ActionConstants.none;
+    } else {
+      _focusNode.unfocus();
+      _currentType = ActionConstants.emoji;
+    }
+    setState(() {});
+  }
+
+  void showImagePicker(
+      BuildContext context, RequestType requestType, int maxAssets) async {
+    final List<AssetEntity>? result = await AssetPicker.pickAssets(context,
+        pickerConfig: AssetPickerConfig(
+          requestType: requestType,
+          shouldRevertGrid: false,
+          maxAssets: maxAssets,
+          limitedPermissionOverlayPredicate: (state) => false,
+        ));
+    if (result != null) {
+      for (var entity in result) {
+        final File? file = await entity.originFile;
+        if (file != null) {
+          if (requestType == RequestType.image) {
+            String? imageType;
+            if (file.path.lastIndexOf('.') + 1 < file.path.length) {
+              imageType = file.path.substring(file.path.lastIndexOf('.') + 1);
+            }
+            final int? allowance = _prepareSpeakIntervalAllowance();
+            if (allowance == null) {
+              return;
+            }
+            _viewModel.sendImageMessage(
+                file.path, entity.title, entity.width, entity.height,
+                imageType: imageType);
+            if (allowance > 0) {
+              _startSpeakIntervalCountdown(allowance);
+              return;
+            }
+          } else if (requestType == RequestType.video) {
+            var size = await file.length();
+            int overSize =
+                ChatKitClient.instance.chatUIConfig.maxVideoSize ?? 200;
+            if (size > overSize * 1024 * 1024) {
+              Fluttertoast.showToast(
+                  msg: S.of(context).chatMessageFileSizeOverLimit("$overSize"));
+              return;
+            }
+            final int? allowance = _prepareSpeakIntervalAllowance();
+            if (allowance == null) {
+              return;
+            }
+            _viewModel.sendVideoMessage(file.path, entity.title,
+                entity.duration * 1000, entity.width, entity.height);
+            if (allowance > 0) {
+              _startSpeakIntervalCountdown(allowance);
+              return;
+            }
+          }
+        }
+      }
+    }
+  }
+
+  _onImageActionTap(
+      BuildContext context, String sessionId, NIMConversationType sessionType,
+      {NIMMessageSender? messageSender}) {
+    if (_isTextOnlyRestricted()) {
+      _showTextOnlyToast();
+      return;
+    }
+    // 收起键盘
+    _focusNode.unfocus();
+
+    var style = const TextStyle(fontSize: 16, color: CommonColors.color_333333);
+    showBottomChoose<int>(
+            context: context,
+            actions: [
+              CupertinoActionSheetAction(
+                onPressed: () {
+                  Navigator.pop(context, 1);
+                },
+                child: Text(
+                  S.of(context).chatMessagePickPhoto,
+                  style: style,
+                ),
+              ),
+              CupertinoActionSheetAction(
+                onPressed: () {
+                  Navigator.pop(context, 2);
+                },
+                child: Text(
+                  S.of(context).chatMessagePickVideo,
+                  style: style,
+                ),
+              ),
+            ],
+            showCancel: true)
+        .then((value) async {
+      if (value == 1) {
+        if (await _ensureCameraPermission(context)) {
+          await _capturePhotoFromCamera();
+        }
+      } else if (value == 2) {
+        if (await _ensureCameraPermission(context, includeMicrophone: true)) {
+          await _captureVideoFromCamera();
+        }
+      }
+    });
+  }
+
+  _onMoreActionTap(
+      BuildContext context, String sessionId, NIMConversationType sessionType,
+      {NIMMessageSender? messageSender}) {
+    if (_currentType == ActionConstants.more) {
+      _currentType = ActionConstants.none;
+    } else {
+      _focusNode.unfocus();
+      _currentType = ActionConstants.more;
+    }
+    setState(() {});
+  }
+
+  Widget _actionIcon(String iconPath, String type) {
+    bool selected = _currentType == type && !mute;
+    final double iconSize = _isDesktopPlatform ? 18 : 24;
+    return SvgPicture.asset(
+      iconPath,
+      package: kPackage,
+      width: iconSize,
+      height: iconSize,
+      colorFilter: ColorFilter.mode(
+          selected ? CommonColors.color_337eff : CommonColors.color_656a72,
+          BlendMode.srcIn),
+    );
+  }
+
+  Widget _buildDesktopSendButton(bool canSend) {
+    final theme = Theme.of(context);
+    final ButtonStyle style = TextButton.styleFrom(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      minimumSize: const Size(72, 40),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(8),
+      ),
+    ).copyWith(
+      backgroundColor: MaterialStateProperty.resolveWith<Color?>(
+        (states) => states.contains(MaterialState.disabled)
+            ? const Color(0xffd4d6da)
+            : theme.primaryColor,
+      ),
+      foregroundColor:
+          MaterialStateProperty.resolveWith<Color?>((states) => Colors.white),
+      overlayColor: MaterialStateProperty.resolveWith<Color?>((states) {
+        if (states.contains(MaterialState.pressed)) {
+          return Colors.white.withOpacity(0.12);
+        }
+        return null;
+      }),
+    );
+    return TextButton(
+      onPressed: canSend ? _sendTextMessage : null,
+      style: style,
+      child: Text(
+        S.of(context).chatMessageSendAction,
+        style: const TextStyle(fontSize: 14),
+      ),
+    );
+  }
+
+  Widget _buildDesktopToolbarButton(ActionItem action) {
+    VoidCallback? tapHandler;
+    if (action.enable && action.onTap != null && !mute) {
+      tapHandler = () {
+        _scrollToBottom();
+        if (_isDesktopPlatform && action.type != ActionConstants.emoji) {
+          _removeDesktopEmojiPanel();
+        }
+        if (_isDesktopPlatform && action.type != ActionConstants.quickReply) {
+          widget.onDesktopQuickReplyVisibilityChange?.call(false);
+        }
+        action.onTap!(context, widget.conversationId, widget.conversationType,
+            messageSender: (message) {
+          _viewModel.sendMessage(message);
+        });
+      };
+    }
+    final bool isEmojiAction = action.type == ActionConstants.emoji;
+    final bool emojiActive = isEmojiAction && _desktopEmojiVisible;
+    final bool isQuickReplyAction = action.type == ActionConstants.quickReply;
+    final bool quickReplyActive =
+        isQuickReplyAction && widget.desktopQuickReplyVisible;
+    final bool isActive = emojiActive || quickReplyActive;
+    Widget button = GestureDetector(
+      onTap: tapHandler,
+      child: Container(
+        width: _kDesktopToolbarButtonSize,
+        height: _kDesktopToolbarButtonSize,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: isActive ? const Color(0xfff0f6ff) : Colors.white,
+          borderRadius: BorderRadius.circular(6),
+          border: Border.all(
+            color: isActive ? const Color(0xff337eff) : Colors.transparent,
+          ),
+        ),
+        child: action.icon,
+      ),
+    );
+    if (isEmojiAction) {
+      button = CompositedTransformTarget(
+        link: _desktopEmojiLink,
+        child: KeyedSubtree(key: _desktopEmojiButtonKey, child: button),
+      );
+    }
+    return Tooltip(
+      message: action.title ?? "",
+      child: button,
+      verticalOffset: -50,
+    );
+  }
+
+  _onUserCardActionTap(
+      BuildContext context, String sessionId, NIMConversationType sessionType,
+      {NIMMessageSender? messageSender}) async {
+    final result = await NavigationHelper.pushNamed(
+        context, '/contact/selectorPage',
+        arguments: {
+          'mostCount': 1,
+          'returnContact': true,
+        });
+
+    if (result is List && result.isNotEmpty) {
+      final contact = result.first;
+      if (contact is ContactInfo) {
+        final attachment = UserCardAttachment.buildAttachment(
+            contact.user.avatar ?? '',
+            contact.user.name ?? '',
+            contact.user.accountId ?? '');
+        final messageResult = await MessageCreator.createCustomMessage(
+          kCustomMessageNamecardKey,
+          jsonEncode(attachment),
+        );
+        if (messageResult.isSuccess && messageResult.data != null) {
+          if (messageSender != null) {
+            messageSender(messageResult.data!);
+          } else {
+            _viewModel.sendMessage(messageResult.data!);
+          }
+        }
+      }
+    }
+  }
+
+  List<ActionItem> _buildDesktopToolbarActions(ActionItem? emojiAction) {
+    final List<ActionItem> actions = [];
+    actions.add(ActionItem(
+        type: ActionConstants.emoji,
+        title: '表情',
+        icon: _actionIcon('images/ic_send_emoji.svg', ActionConstants.emoji),
+        onTap: _onEmojiActionTap));
+    actions.add(ActionItem(
+        type: 'desktop_image',
+        title: '图片',
+        icon: SvgPicture.asset(
+          'images/send_image.svg',
+          package: kPackage,
+          width: 18,
+          height: 18,
+          colorFilter:
+              const ColorFilter.mode(Color(0xFF232832), BlendMode.srcIn),
+        ),
+        onTap: _onDesktopImageActionTap));
+    actions.add(ActionItem(
+        type: 'desktop_video',
+        title: '视频',
+        icon: SvgPicture.asset(
+          'images/send_video.svg',
+          package: kPackage,
+          width: 18,
+          height: 18,
+          colorFilter:
+              const ColorFilter.mode(Color(0xFF232832), BlendMode.srcIn),
+        ),
+        onTap: _onDesktopVideoActionTap));
+    actions.add(ActionItem(
+        type: 'user_card',
+        title: '名片',
+        icon: const Icon(Icons.person, size: 18, color: Color(0xFF232832)),
+        onTap: _onUserCardActionTap));
+    return actions;
+  }
+
+  Widget? _buildDesktopQuickReplyEdgeToggleButton() {
+    if (widget.onDesktopQuickReplyVisibilityChange == null) {
+      return null;
+    }
+    final bool visible = widget.desktopQuickReplyVisible;
+    final VoidCallback onTap = () {
+      widget.onDesktopQuickReplyVisibilityChange!(!visible);
+      if (!visible && mounted) {
+        _focusNode.requestFocus();
+      }
+    };
+    final String iconAsset = visible
+        ? 'images/ic_quick_reply_close.svg'
+        : 'images/ic_quick_reply_open.svg';
+    final Color iconColor =
+        visible ? const Color(0xFF337EFF) : const Color(0xFF656A72);
+    return Padding(
+      padding: const EdgeInsets.only(left: 8),
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          width: _kDesktopToolbarButtonSize,
+          height: _kDesktopToolbarButtonSize,
+          alignment: Alignment.center,
+          child: SvgPicture.asset(
+            iconAsset,
+            package: kPackage,
+            width: 18,
+            height: 18,
+            colorFilter: ColorFilter.mode(iconColor, BlendMode.srcIn),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildEmojiPanel({bool showSendButton = false, bool compact = false}) {
+    return EmojiPanel(
+      onEmojiSelected: _handleEmojiSelected,
+      onEmojiDelete: _handleEmojiDelete,
+      onEmojiSendClick: _handleEmojiSend,
+      onStickerSelected: _handleStickerSelected,
+      showSendButton: showSendButton,
+      compact: compact,
+    );
+  }
+
+  void _toggleMobileAttachmentMenu() {
+    if (_mobileAttachmentVisible) {
+      _hideMobileAttachmentMenu();
+      return;
+    }
+    if (_isTextOnlyRestricted()) {
+      _showTextOnlyToast();
+      return;
+    }
+    if (mute) {
+      return;
+    }
+    _focusNode.unfocus();
+    _showMobileAttachmentMenu(() {
+      _hideMobileAttachmentMenu();
+      unawaited(_openAlbumPicker());
+    });
+  }
+
+  void _showMobileAttachmentMenu(VoidCallback onAlbumTap) {
+    final overlayState = Overlay.of(context);
+    _mobileAttachmentOverlay?.remove();
+    _mobileAttachmentOverlay = OverlayEntry(builder: (context) {
+      return Stack(
+        children: [
+          Positioned.fill(
+            child: GestureDetector(
+              behavior: HitTestBehavior.translucent,
+              onTap: _hideMobileAttachmentMenu,
+              child: const SizedBox(),
+            ),
+          ),
+          CompositedTransformFollower(
+            link: _mobileAttachmentLink,
+            showWhenUnlinked: false,
+            offset: Offset(_kMobileActionButtonSize, -132),
+            child: _buildMobileAttachmentMenu(onAlbumTap),
+          ),
+        ],
+      );
+    });
+    overlayState.insert(_mobileAttachmentOverlay!);
+    if (mounted) {
+      setState(() {
+        _mobileAttachmentVisible = true;
+      });
+    } else {
+      _mobileAttachmentVisible = true;
+    }
+  }
+
+  void _hideMobileAttachmentMenu({bool notifyState = true}) {
+    if (_mobileAttachmentOverlay != null) {
+      _mobileAttachmentOverlay!.remove();
+      _mobileAttachmentOverlay = null;
+    }
+    if (_mobileAttachmentVisible) {
+      if (mounted && notifyState) {
+        setState(() {
+          _mobileAttachmentVisible = false;
+        });
+      } else {
+        _mobileAttachmentVisible = false;
+      }
+    }
+  }
+
+  Widget _buildMobileAttachmentMenu(VoidCallback onAlbumTap) {
+    final Color primary = Theme.of(context).primaryColor;
+    return Material(
+      color: Colors.transparent,
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 18),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: const Color(0xffe6e8ec)),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x1A000000),
+              blurRadius: 18,
+              offset: Offset(0, 6),
+            ),
+          ],
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: onAlbumTap,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 48,
+                    height: 48,
+                    decoration: BoxDecoration(
+                      color: primary.withOpacity(0.12),
+                      shape: BoxShape.circle,
+                    ),
+                    alignment: Alignment.center,
+                    child: Icon(
+                      Icons.photo_library_outlined,
+                      size: 24,
+                      color: primary,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    '相册',
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: Color(0xff333333),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 24),
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () {
+                _hideMobileAttachmentMenu();
+                _onUserCardActionTap(
+                    context, widget.conversationId, widget.conversationType);
+              },
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 48,
+                    height: 48,
+                    decoration: BoxDecoration(
+                      color: primary.withOpacity(0.12),
+                      shape: BoxShape.circle,
+                    ),
+                    alignment: Alignment.center,
+                    child: Icon(
+                      Icons.person,
+                      size: 24,
+                      color: primary,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    '名片',
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: Color(0xff333333),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _openAlbumPicker() async {
+    if (_isTextOnlyRestricted()) {
+      _showTextOnlyToast();
+      return;
+    }
+    _focusNode.unfocus();
+    _hideMobileAttachmentMenu();
+
+    final PermissionState permissionState = await AssetPicker.permissionCheck(
+      requestOption: PermissionRequestOption(
+        androidPermission: const AndroidPermission(
+          type: RequestType.common,
+          mediaLocation: false,
+        ),
+      ),
+      returnResultDenied: true,
+    );
+
+    if (permissionState != PermissionState.authorized &&
+        permissionState != PermissionState.limited) {
+      await PermissionDialogHelper.showPermissionDeniedDialog(
+        context,
+        message: S.of(context).chatPermissionSystemCheck,
+      );
+      return;
+    }
+
+    final List<AssetEntity>? result = await AssetPicker.pickAssets(
+      context,
+      pickerConfig: AssetPickerConfig(
+        requestType: RequestType.common,
+        maxAssets: 9,
+        shouldRevertGrid: false,
+        limitedPermissionOverlayPredicate: (state) => false,
+      ),
+    );
+
+    if (result == null || result.isEmpty) {
+      return;
+    }
+
+    for (final asset in result) {
+      final File? file = await asset.originFile;
+      if (file == null) {
+        continue;
+      }
+      if (asset.type == AssetType.video) {
+        final int size = await file.length();
+        final int limit =
+            (ChatKitClient.instance.chatUIConfig.maxVideoSize ?? 200) *
+                1024 *
+                1024;
+        if (size > limit) {
+          Fluttertoast.showToast(
+            msg: S.of(context).chatMessageFileSizeOverLimit(
+                '${ChatKitClient.instance.chatUIConfig.maxVideoSize ?? 200}'),
+          );
+          continue;
+        }
+        final int? allowance = _prepareSpeakIntervalAllowance();
+        if (allowance == null) {
+          return;
+        }
+        _viewModel.sendVideoMessage(
+          file.path,
+          asset.title,
+          asset.duration * 1000,
+          asset.width,
+          asset.height,
+        );
+        if (allowance > 0) {
+          _startSpeakIntervalCountdown(allowance);
+          return;
+        }
+      } else {
+        String? imageType;
+        final extIndex = file.path.lastIndexOf('.');
+        if (extIndex >= 0 && extIndex < file.path.length - 1) {
+          imageType = file.path.substring(extIndex + 1);
+        }
+        final int? allowance = _prepareSpeakIntervalAllowance();
+        if (allowance == null) {
+          return;
+        }
+        _viewModel.sendImageMessage(
+          file.path,
+          asset.title,
+          asset.width,
+          asset.height,
+          imageType: imageType,
+        );
+        if (allowance > 0) {
+          _startSpeakIntervalCountdown(allowance);
+          return;
+        }
+      }
+    }
+  }
+
+  Future<bool> _ensureCameraPermission(BuildContext context,
+      {bool includeMicrophone = false}) async {
+    final permissions = <Permission>[Permission.camera];
+    if (includeMicrophone) {
+      permissions.add(Permission.microphone);
+    }
+    final statuses = await permissions.request();
+    final granted = statuses.values.every((status) => status.isGranted);
+    if (!granted) {
+      await PermissionDialogHelper.showPermissionDeniedDialog(
+        context,
+        message: S.of(context).chatPermissionSystemCheck,
+      );
+    }
+    return granted;
+  }
+
+  Future<void> _capturePhotoFromCamera() async {
+    try {
+      final XFile? photo = await _cameraPicker.pickImage(
+        source: ImageSource.camera,
+        imageQuality: 85,
+      );
+      if (photo == null) {
+        return;
+      }
+      final file = File(photo.path);
+      if (!file.existsSync()) {
+        return;
+      }
+      final bytes = await file.readAsBytes();
+      final uiImage = await _decodeUiImage(bytes);
+      final fileName = _fileNameFromPath(photo.path);
+      final imageType = _imageExtensionFromPath(photo.path);
+      final int? allowance = _prepareSpeakIntervalAllowance();
+      if (allowance == null) {
+        return;
+      }
+      _viewModel.sendImageMessage(
+        file.path,
+        fileName,
+        uiImage.width,
+        uiImage.height,
+        imageType: imageType,
+      );
+      if (allowance > 0) {
+        _startSpeakIntervalCountdown(allowance);
+      }
+    } catch (_) {
+      ChatToast.toast(S.of(context).chatMessageNonsupport);
+    }
+  }
+
+  Future<void> _captureVideoFromCamera() async {
+    try {
+      final XFile? video =
+          await _cameraPicker.pickVideo(source: ImageSource.camera);
+      if (video == null) {
+        return;
+      }
+      final file = File(video.path);
+      if (!file.existsSync()) {
+        return;
+      }
+      final int limit =
+          (ChatKitClient.instance.chatUIConfig.maxVideoSize ?? 200) *
+              1024 *
+              1024;
+      final int fileSize = await file.length();
+      if (fileSize > limit) {
+        Fluttertoast.showToast(
+          msg: S.of(context).chatMessageFileSizeOverLimit(
+              '${ChatKitClient.instance.chatUIConfig.maxVideoSize ?? 200}'),
+        );
+        return;
+      }
+      VideoPlayerController controller;
+      if (Platform.isAndroid) {
+        controller = VideoPlayerController.file(file,
+            viewType: VideoViewType.platformView);
+      } else {
+        controller = VideoPlayerController.file(file);
+      }
+      try {
+        await controller.initialize();
+        final videoSize = controller.value.size;
+        final int? allowance = _prepareSpeakIntervalAllowance();
+        if (allowance == null) {
+          return;
+        }
+        _viewModel.sendVideoMessage(
+          video.path,
+          _fileNameFromPath(video.path),
+          controller.value.duration.inMilliseconds,
+          videoSize.width.isFinite ? videoSize.width.toInt() : 0,
+          videoSize.height.isFinite ? videoSize.height.toInt() : 0,
+        );
+        if (allowance > 0) {
+          _startSpeakIntervalCountdown(allowance);
+        }
+      } finally {
+        await controller.dispose();
+      }
+    } catch (_) {
+      ChatToast.toast(S.of(context).chatMessageNonsupport);
+    }
+  }
+
+  void _updateSendButtonVisibility() {
+    final bool shouldShow = inputController.text.trim().isNotEmpty;
+    if (shouldShow == _showSendButton) {
+      return;
+    }
+    _showSendButton = shouldShow;
+    if (shouldShow) {
+      _sendButtonController.forward();
+    } else {
+      _sendButtonController.reverse();
+    }
+  }
+
+  Widget _buildMobileComposer({
+    required String? hint,
+    required double? inputHeight,
+    required bool useExpandedField,
+    required bool useFixedHeight,
+    required int? computedMinLines,
+    required int? computedMaxLines,
+    required bool forceNewlineAction,
+    ActionItem? emojiAction,
+    ActionItem? moreAction,
+    ActionItem? imageAction,
+    ActionItem? voiceAction,
+  }) {
+    final List<Widget> children = [];
+
+    if (moreAction != null) {
+      final bool enabled = !mute && !_isTextOnlyRestricted();
+      Widget plusButton = _buildMobileActionIcon(
+        icon: Icons.add_circle_outline_rounded,
+        onTap: enabled ? _toggleMobileAttachmentMenu : null,
+        color: _mobileAttachmentVisible ? Theme.of(context).primaryColor : null,
+      );
+      plusButton = CompositedTransformTarget(
+        link: _mobileAttachmentLink,
+        child: plusButton,
+      );
+      children.add(plusButton);
+      children.add(const SizedBox(width: 6));
+    }
+
+    if (imageAction != null) {
+      final bool enabled = imageAction.enable && !mute;
+      children.add(_buildMobileActionIcon(
+        icon: Icons.camera_alt_outlined,
+        onTap: enabled
+            ? () {
+                _hideMobileAttachmentMenu();
+                unawaited(_triggerAction(imageAction));
+              }
+            : null,
+      ));
+      children.add(const SizedBox(width: 6));
+    }
+
+    Widget textField = ExtendedTextField(
+      controller: inputController,
+      scrollController: _scrollController,
+      specialTextSpanBuilder: NeSpecialTextSpanBuilder(),
+      focusNode: _focusNode,
+      onTap: () => _hideMobileAttachmentMenu(),
+      decoration: InputDecoration(
+        border: InputBorder.none,
+        isDense: true,
+        hintText: hint,
+        hintStyle: const TextStyle(color: Color(0xffb3b7bc), fontSize: 16),
+        enabled: !mute,
+      ),
+      style: const TextStyle(color: CommonColors.color_333333, fontSize: 16),
+      textInputAction: TextInputAction.newline,
+      keyboardType: TextInputType.multiline,
+      expands: useExpandedField,
+      minLines: useExpandedField ? null : computedMinLines,
+      maxLines: computedMaxLines,
+      scrollPhysics: useFixedHeight ? const ClampingScrollPhysics() : null,
+      onChanged: (value) {
+        _handleAitText();
+        _translatePanel.currentState?.onInputTextChange();
+      },
+      onEditingComplete: forceNewlineAction ? null : _sendTextMessage,
+      enabled: !mute,
+    );
+    textField = ConstrainedBox(
+      constraints: BoxConstraints(
+        minHeight: _kMobileInputMinHeight,
+        maxHeight: inputHeight ?? double.infinity,
+      ),
+      child: textField,
+    );
+
+    final Color fieldColor = mute ? const Color(0xffe3e4e4) : Colors.white;
+
+    children.add(
+      Expanded(
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 12),
+          decoration: BoxDecoration(
+            color: fieldColor,
+            borderRadius: BorderRadius.circular(25),
+            border: Border.all(color: const Color(0xffdfe2e5)),
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Expanded(child: textField),
+              if (emojiAction != null) _buildEmojiToggleButton(emojiAction),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    children.add(const SizedBox(width: 8));
+    children.add(_buildSendOrMicButton(voiceAction));
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: children,
+    );
+  }
+
+  Widget _buildMobileActionIcon({
+    required IconData icon,
+    VoidCallback? onTap,
+    Color? color,
+  }) {
+    final Color iconColor = color ??
+        (onTap == null ? const Color(0xffc7cad1) : const Color(0xff656a72));
+    return Material(
+      color: Colors.transparent,
+      shape: const CircleBorder(),
+      clipBehavior: Clip.hardEdge,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(6),
+          child: Icon(
+            icon,
+            color: iconColor,
+            size: 24,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildEmojiToggleButton(ActionItem emojiAction) {
+    final bool active = _currentType == ActionConstants.emoji;
+    final IconData iconData =
+        active ? Icons.keyboard_alt_outlined : Icons.emoji_emotions_outlined;
+    final bool enabled = emojiAction.enable && !mute;
+    final Color iconColor = !enabled
+        ? const Color(0xffc7cad1)
+        : active
+            ? Theme.of(context).primaryColor
+            : const Color(0xff656a72);
+    return GestureDetector(
+      onTap: enabled ? () => unawaited(_triggerAction(emojiAction)) : null,
+      child: Padding(
+        padding: const EdgeInsets.only(left: 8, bottom: 7),
+        child: Icon(iconData, color: iconColor, size: 22),
+      ),
+    );
+  }
+
+  Widget _buildSendOrMicButton(ActionItem? voiceAction) {
+    return AnimatedBuilder(
+      animation: _sendButtonController,
+      builder: (context, child) {
+        final bool canSend = !mute && _showSendButton;
+        return Transform.rotate(
+          angle: _sendButtonController.value * pi,
+          child: canSend ? _buildSendButton() : _buildMicButton(voiceAction),
+        );
+      },
+    );
+  }
+
+  Widget _buildSendButton() {
+    return GestureDetector(
+      onTap: () {
+        if (!mute) {
+          _sendTextMessage();
+        }
+      },
+      child: Container(
+        height: _kMobileActionButtonSize,
+        width: _kMobileActionButtonSize,
+        decoration: BoxDecoration(
+          color: Theme.of(context).primaryColor,
+          borderRadius: BorderRadius.circular(_kMobileActionButtonSize / 2),
+        ),
+        alignment: Alignment.center,
+        child: const Icon(
+          Icons.arrow_downward,
+          size: 20,
+          color: Colors.white,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildMicButton(ActionItem? voiceAction) {
+    final bool enabled = voiceAction != null && !mute;
+    final bool recordingPanelVisible = _currentType == ActionConstants.record;
+    final Color backgroundColor =
+        recordingPanelVisible ? Theme.of(context).primaryColor : Colors.white;
+    final Color borderColor = recordingPanelVisible
+        ? Theme.of(context).primaryColor
+        : const Color(0xffdfe2e5);
+    final Color micIconColor = enabled
+        ? (recordingPanelVisible ? Colors.white : const Color(0xff656a72))
+        : const Color(0xffb4b8bf);
+    final Widget mic = Container(
+      height: _kMobileActionButtonSize,
+      width: _kMobileActionButtonSize,
+      padding: const EdgeInsets.all(8),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(_kMobileActionButtonSize / 2),
+        color: backgroundColor,
+        border: Border.all(color: borderColor),
+      ),
+      alignment: Alignment.center,
+      child: Icon(
+        Icons.mic,
+        size: 20,
+        color: micIconColor,
+      ),
+    );
+    if (!enabled) {
+      return mic;
+    }
+    return Tooltip(
+      message: S.of(context).chatMessageVoiceIn,
+      child: GestureDetector(
+        onTap: () => unawaited(_triggerAction(voiceAction)),
+        child: mic,
+      ),
+    );
+  }
+
+  Future<ui.Image> _decodeUiImage(Uint8List bytes) {
+    final completer = Completer<ui.Image>();
+    ui.decodeImageFromList(bytes, (ui.Image image) {
+      completer.complete(image);
+    });
+    return completer.future;
+  }
+
+  void _handleRawKeyEvent(RawKeyEvent event) {
+    if (!_isDesktopPlatform) {
+      return;
+    }
+    if (!_focusNode.hasFocus) {
+      return;
+    }
+    if (event is! RawKeyDownEvent || event.repeat) {
+      return;
+    }
+    if (event.logicalKey == LogicalKeyboardKey.escape &&
+        _desktopMentionOverlay != null) {
+      _finishDesktopMentionSelection();
+      return;
+    }
+    final bool isCtrlV =
+        event.isControlPressed && event.logicalKey == LogicalKeyboardKey.keyV;
+    final bool isMetaV =
+        event.isMetaPressed && event.logicalKey == LogicalKeyboardKey.keyV;
+    if (isCtrlV || isMetaV) {
+      unawaited(_handleDesktopPaste());
+    }
+  }
+
+  Future<void> _handleDesktopPaste() async {
+    if (_isHandlingPaste) {
+      return;
+    }
+    if (_isTextOnlyRestricted()) {
+      _showTextOnlyToast();
+      return;
+    }
+    if (mute) {
+      Fluttertoast.showToast(
+          msg: S.of(context).chatTeamAllMute, gravity: ToastGravity.CENTER);
+      return;
+    }
+    _isHandlingPaste = true;
+    try {
+      final imageBytes = await Pasteboard.image;
+      if (imageBytes != null && imageBytes.isNotEmpty) {
+        final sent = await _sendClipboardImageBytes(imageBytes);
+        if (sent) {
+          return;
+        }
+      }
+      final filePaths = await Pasteboard.files();
+      if (filePaths.isNotEmpty) {
+        bool sent = false;
+        for (final path in filePaths) {
+          if (!_isImageFilePath(path)) {
+            continue;
+          }
+          final file = File(path);
+          if (!file.existsSync()) {
+            continue;
+          }
+          try {
+            final sentCurrent = await _sendClipboardImageFile(file);
+            sent = sent || sentCurrent;
+          } catch (_) {
+            // Ignore individual file failures
+          }
+        }
+        if (sent) {
+          return;
+        }
+      }
+    } catch (_) {
+      ChatToast.toast(S.of(context).chatMessageNonsupport);
+    } finally {
+      _isHandlingPaste = false;
+    }
+  }
+
+  Future<bool> _sendClipboardImageBytes(Uint8List bytes) async {
+    try {
+      final tempDir = await getTemporaryDirectory();
+      final separator = Platform.pathSeparator;
+      final fileName =
+          'paste_image_${DateTime.now().millisecondsSinceEpoch}.png';
+      final filePath = '${tempDir.path}$separator$fileName';
+      final file = File(filePath);
+      await file.writeAsBytes(bytes, flush: true);
+      final uiImage = await _decodeUiImage(bytes);
+      final confirmed = await _showDesktopPastePreviewDialog(
+        bytes: bytes,
+        width: uiImage.width,
+        height: uiImage.height,
+      );
+      if (!confirmed) {
+        unawaited(file.delete());
+        return false;
+      }
+      final int? allowance = _prepareSpeakIntervalAllowance();
+      if (allowance == null) {
+        unawaited(file.delete());
+        return false;
+      }
+      _viewModel.sendImageMessage(
+        file.path,
+        fileName,
+        uiImage.width,
+        uiImage.height,
+        imageType: 'png',
+      );
+      if (allowance > 0) {
+        _startSpeakIntervalCountdown(allowance);
+      }
+      return true;
+    } catch (_) {
+      ChatToast.toast(S.of(context).chatMessageNonsupport);
+      return false;
+    }
+  }
+
+  Future<bool> _sendClipboardImageFile(File file) async {
+    try {
+      final bytes = await file.readAsBytes();
+      final uiImage = await _decodeUiImage(bytes);
+      final confirmed = await _showDesktopPastePreviewDialog(
+        bytes: bytes,
+        width: uiImage.width,
+        height: uiImage.height,
+      );
+      if (!confirmed) {
+        return false;
+      }
+      final fileName = _fileNameFromPath(file.path);
+      final imageType = _imageExtensionFromPath(file.path);
+      final int? allowance = _prepareSpeakIntervalAllowance();
+      if (allowance == null) {
+        return false;
+      }
+      _viewModel.sendImageMessage(
+        file.path,
+        fileName,
+        uiImage.width,
+        uiImage.height,
+        imageType: imageType,
+      );
+      if (allowance > 0) {
+        _startSpeakIntervalCountdown(allowance);
+      }
+      return true;
+    } catch (_) {
+      ChatToast.toast(S.of(context).chatMessageNonsupport);
+      return false;
+    }
+  }
+
+  Future<bool> _showDesktopPastePreviewDialog({
+    required Uint8List bytes,
+    required int width,
+    required int height,
+  }) async {
+    if (!mounted) {
+      return false;
+    }
+    final title = _buildDesktopPasteDialogTitle();
+    final theme = Theme.of(context);
+    final cancelText = S.of(context).messageCancel;
+    final sendText = S.of(context).chatMessageSendAction;
+    return await showDialog<bool>(
+          context: context,
+          barrierDismissible: false,
+          builder: (dialogContext) {
+            return Dialog(
+              insetPadding: const EdgeInsets.symmetric(
+                horizontal: 160,
+                vertical: 120,
+              ),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(18),
+              ),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 460),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              title,
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                                color: Color(0xFF111927),
+                              ),
+                            ),
+                          ),
+                          IconButton(
+                            splashRadius: 18,
+                            icon: const Icon(
+                              Icons.close,
+                              size: 18,
+                              color: Color(0xFF9CA3AF),
+                            ),
+                            onPressed: () =>
+                                Navigator.of(dialogContext).pop(false),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      Container(
+                        width: double.infinity,
+                        constraints: const BoxConstraints(
+                          minHeight: 160,
+                          maxHeight: 360,
+                        ),
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF5F6FA),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: const Color(0xFFE5E7EB)),
+                        ),
+                        child: Center(
+                          child: AspectRatio(
+                            aspectRatio: _normalizedImageRatio(width, height),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(8),
+                              child: Image.memory(
+                                bytes,
+                                fit: BoxFit.contain,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: OutlinedButton(
+                              onPressed: () =>
+                                  Navigator.of(dialogContext).pop(false),
+                              style: OutlinedButton.styleFrom(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 12,
+                                ),
+                              ),
+                              child: Text(cancelText),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: FilledButton(
+                              onPressed: () =>
+                                  Navigator.of(dialogContext).pop(true),
+                              style: FilledButton.styleFrom(
+                                backgroundColor: theme.primaryColor,
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 12,
+                                ),
+                              ),
+                              child: Text(sendText),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          },
+        ) ??
+        false;
+  }
+
+  String _buildDesktopPasteDialogTitle() {
+    final prefix = S.of(context).messageForwardTo;
+    final chatName = _viewModel.chatTitle.trim();
+    if (chatName.isEmpty) {
+      return prefix;
+    }
+    return '$prefix $chatName';
+  }
+
+  double _normalizedImageRatio(int width, int height) {
+    if (width <= 0 || height <= 0) {
+      return 1;
+    }
+    final ratio = width / height;
+    return ratio.clamp(0.6, 1.6).toDouble();
+  }
+
+  bool _isImageFilePath(String path) {
+    final lower = path.toLowerCase();
+    const suffixes = ['.png', '.jpg', '.jpeg', '.bmp', '.gif', '.webp'];
+    return suffixes.any((suffix) => lower.endsWith(suffix));
+  }
+
+  String _imageExtensionFromPath(String path) {
+    final lower = path.toLowerCase();
+    final dotIndex = lower.lastIndexOf('.');
+    if (dotIndex >= 0 && dotIndex < lower.length - 1) {
+      return lower.substring(dotIndex + 1);
+    }
+    return 'png';
+  }
+
+  String _fileNameFromPath(String path) {
+    final normalized = path.replaceAll('\\', '/');
+    final segments = normalized.split('/');
+    if (segments.isNotEmpty && segments.last.isNotEmpty) {
+      return segments.last;
+    }
+    final ext = _imageExtensionFromPath(path);
+    return 'image_${DateTime.now().millisecondsSinceEpoch}.$ext';
+  }
+
+  // ignore: unused_element
+  Future<void> _onDesktopFileActionTap(
+      BuildContext context, String sessionId, NIMConversationType sessionType,
+      {NIMMessageSender? messageSender}) async {
+    if (_isTextOnlyRestricted()) {
+      _showTextOnlyToast();
+      return;
+    }
+    final _ = messageSender;
+    _focusNode.unfocus();
+    if (!_acquireDesktopMediaPicker()) {
+      return;
+    }
+    try {
+      final FilePickerResult? result =
+          await FilePicker.platform.pickFiles(allowMultiple: false);
+      if (result == null || result.files.isEmpty) {
+        return;
+      }
+      final overSize = ChatKitClient.instance.chatUIConfig.maxFileSize ?? 200;
+      for (final file in result.files) {
+        final path = file.path;
+        if (path == null) {
+          continue;
+        }
+        int size = file.size;
+        if (size <= 0) {
+          size = await File(path).length();
+        }
+        if (size > overSize * 1024 * 1024) {
+          ChatToast.toast(
+              S.of(context).chatMessageFileSizeOverLimit("$overSize"));
+          continue;
+        }
+        final int? allowance = _prepareSpeakIntervalAllowance();
+        if (allowance == null) {
+          return;
+        }
+        _viewModel.sendFileMessage(path, file.name);
+        if (allowance > 0) {
+          _startSpeakIntervalCountdown(allowance);
+          return;
+        }
+      }
+    } finally {
+      _releaseDesktopMediaPicker();
+    }
+  }
+
+  Future<void> _onDesktopImageActionTap(
+      BuildContext context, String sessionId, NIMConversationType sessionType,
+      {NIMMessageSender? messageSender}) async {
+    if (_isTextOnlyRestricted()) {
+      _showTextOnlyToast();
+      return;
+    }
+    final _ = messageSender;
+    _focusNode.unfocus();
+    if (!_acquireDesktopMediaPicker()) {
+      return;
+    }
+    try {
+      final FilePickerResult? result = await FilePicker.platform.pickFiles(
+        allowMultiple: true,
+        type: FileType.image,
+      );
+      if (result == null || result.files.isEmpty) {
+        return;
+      }
+      for (final file in result.files) {
+        final path = file.path;
+        if (path == null) {
+          continue;
+        }
+        final imageFile = File(path);
+        if (!imageFile.existsSync()) {
+          continue;
+        }
+        try {
+          final bytes = await imageFile.readAsBytes();
+          final uiImage = await _decodeUiImage(bytes);
+          final extIndex = path.lastIndexOf('.');
+          final imageType =
+              extIndex > -1 ? path.substring(extIndex + 1).toLowerCase() : null;
+          final int? allowance = _prepareSpeakIntervalAllowance();
+          if (allowance == null) {
+            return;
+          }
+          _viewModel.sendImageMessage(
+            path,
+            file.name,
+            uiImage.width,
+            uiImage.height,
+            imageType: imageType,
+          );
+          if (allowance > 0) {
+            _startSpeakIntervalCountdown(allowance);
+            return;
+          }
+        } catch (_) {
+          ChatToast.toast(S.of(context).chatMessageNonsupport);
+        }
+      }
+    } finally {
+      _releaseDesktopMediaPicker();
+    }
+  }
+
+  Future<void> _onDesktopVideoActionTap(
+      BuildContext context, String sessionId, NIMConversationType sessionType,
+      {NIMMessageSender? messageSender}) async {
+    if (_isTextOnlyRestricted()) {
+      _showTextOnlyToast();
+      return;
+    }
+    final _ = messageSender;
+    _focusNode.unfocus();
+    if (!_acquireDesktopMediaPicker()) {
+      return;
+    }
+    try {
+      final FilePickerResult? result = await FilePicker.platform.pickFiles(
+        allowMultiple: false,
+        type: FileType.video,
+      );
+      if (result == null || result.files.isEmpty) {
+        return;
+      }
+      final file = result.files.first;
+      final path = file.path;
+      if (path == null) {
+        return;
+      }
+      final videoFile = File(path);
+      if (!videoFile.existsSync()) {
+        return;
+      }
+      final overSize = ChatKitClient.instance.chatUIConfig.maxVideoSize ?? 200;
+      final fileSize = await videoFile.length();
+      if (fileSize > overSize * 1024 * 1024) {
+        ChatToast.toast(
+            S.of(context).chatMessageFileSizeOverLimit("$overSize"));
+        return;
+      }
+      final controller = VideoPlayerController.file(videoFile);
+      try {
+        await controller.initialize();
+        final duration = controller.value.duration;
+        final size = controller.value.size;
+        final int? allowance = _prepareSpeakIntervalAllowance();
+        if (allowance == null) {
+          return;
+        }
+        _viewModel.sendVideoMessage(
+          path,
+          file.name,
+          duration.inMilliseconds,
+          size.width.isFinite ? size.width.toInt() : 0,
+          size.height.isFinite ? size.height.toInt() : 0,
+        );
+        if (allowance > 0) {
+          _startSpeakIntervalCountdown(allowance);
+        }
+      } catch (_) {
+        ChatToast.toast(S.of(context).chatMessageNonsupport);
+      } finally {
+        await controller.dispose();
+      }
+    } finally {
+      _releaseDesktopMediaPicker();
+    }
+  }
+
+  void _showDesktopEmojiPanel() {
+    final overlayState = Overlay.of(context);
+    _removeDesktopEmojiPanel(withSetState: false);
+
+    final overlayEntry = OverlayEntry(builder: (overlayContext) {
+      return Positioned.fill(
+        child: Stack(
+          children: [
+            CompositedTransformFollower(
+              link: _desktopEmojiLink,
+              showWhenUnlinked: false,
+              offset: _kDesktopEmojiPanelOffset,
+              child: Material(
+                color: Colors.transparent,
+                child: Container(
+                  width: _kDesktopEmojiPanelWidth,
+                  height: _kDesktopEmojiPanelHeight,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(18),
+                    boxShadow: const [
+                      BoxShadow(
+                        color: Color(0x1F000000),
+                        blurRadius: 16,
+                        offset: Offset(0, 6),
+                      ),
+                    ],
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(18),
+                    child: KeyedSubtree(
+                      key: _desktopEmojiPanelKey,
+                      child: _buildEmojiPanel(
+                          showSendButton: false, compact: true),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    });
+
+    overlayState.insert(overlayEntry);
+    _desktopEmojiOverlay = overlayEntry;
+    _attachDesktopEmojiPointerRoute();
+    if (mounted) {
+      setState(() {
+        _desktopEmojiVisible = true;
+      });
+    } else {
+      _desktopEmojiVisible = true;
+    }
+  }
+
+  void _removeDesktopEmojiPanel({bool withSetState = true}) {
+    if (_desktopEmojiOverlay != null) {
+      _desktopEmojiOverlay!.remove();
+      _desktopEmojiOverlay = null;
+    }
+    _detachDesktopEmojiPointerRoute();
+    if (_desktopEmojiVisible) {
+      if (mounted && withSetState) {
+        setState(() {
+          _desktopEmojiVisible = false;
+        });
+      } else {
+        _desktopEmojiVisible = false;
+      }
+    }
+  }
+
+  Future<dynamic>? _showMentionMemberPicker(int triggerIndex) {
+    if (_aitManager == null) {
+      return null;
+    }
+    if (_isDesktopPlatform) {
+      return _showDesktopMentionSelector(triggerIndex);
+    }
+    return _aitManager!.selectMember(context);
+  }
+
+  Future<dynamic> _showDesktopMentionSelector(int triggerIndex) {
+    final overlayState = Overlay.of(context);
+    _finishDesktopMentionSelection();
+    _desktopMentionTriggerIndex = triggerIndex;
+    _desktopMentionFilter = '';
+    if (_aitManager != null) {
+      _desktopMentionPanelHeight =
+          _calculatePanelHeight(_aitManager!.memberListenable.value, '');
+    }
+    _desktopMentionCaretOffset =
+        _calculateDesktopMentionCaretOffset() ?? Offset.zero;
+    final completer = Completer<dynamic>();
+    _desktopMentionCompleter = completer;
+    _desktopMentionOverlay = OverlayEntry(builder: (context) {
+      return Stack(
+        children: [
+          Positioned.fill(
+            child: GestureDetector(
+              behavior: HitTestBehavior.translucent,
+              onTap: () => _finishDesktopMentionSelection(),
+            ),
+          ),
+          CompositedTransformFollower(
+            link: _desktopMentionLink,
+            showWhenUnlinked: false,
+            offset: _desktopMentionFollowerOffset(),
+            child: _buildDesktopMentionPanel(),
+          ),
+        ],
+      );
+    });
+    overlayState.insert(_desktopMentionOverlay!);
+    return completer.future;
+  }
+
+  double _calculatePanelHeight(List<AitBean>? members, String filter) {
+    final filtered = _filterDesktopMentionCandidates(members, filter);
+    final bool canAitAll = NIMChatCache.instance.haveAitAllPrivilege();
+    final String allLabel = S.of(context).chatTeamAitAll;
+    final bool showAll = canAitAll &&
+        (filter.isEmpty ||
+            allLabel.toLowerCase().contains(filter.toLowerCase()) ||
+            'all'.contains(filter.toLowerCase()));
+    final int rowCount = filtered.length + (showAll ? 1 : 0);
+    final int effectiveRows = max(1, rowCount);
+    return min(
+      _kDesktopMentionPanelMaxHeight,
+      _kDesktopMentionHeaderHeight + effectiveRows * _kDesktopMentionRowHeight,
+    );
+  }
+
+  void _finishDesktopMentionSelection([dynamic result]) {
+    _desktopMentionOverlay?.remove();
+    _desktopMentionOverlay = null;
+    final completer = _desktopMentionCompleter;
+    _desktopMentionCompleter = null;
+    _desktopMentionTriggerIndex = null;
+    _desktopMentionFilter = '';
+    _desktopMentionCaretOffset = Offset.zero;
+    _desktopMentionPanelHeight =
+        _kDesktopMentionHeaderHeight + _kDesktopMentionRowHeight;
+    if (completer != null && !completer.isCompleted) {
+      completer.complete(result);
+    }
+    if (result != null && mounted && !_focusNode.hasFocus) {
+      _focusNode.requestFocus();
+    }
+  }
+
+  void _updateDesktopMentionOverlayState() {
+    if (_desktopMentionOverlay == null || _desktopMentionTriggerIndex == null) {
+      return;
+    }
+    final selection = inputController.selection;
+    if (!selection.isValid) {
+      _finishDesktopMentionSelection();
+      return;
+    }
+    final caretIndex = selection.baseOffset;
+    final text = inputController.text;
+    final triggerIndex = _desktopMentionTriggerIndex!;
+    if (caretIndex <= triggerIndex ||
+        triggerIndex >= text.length ||
+        text[triggerIndex] != '@') {
+      _finishDesktopMentionSelection();
+      return;
+    }
+    final endIndex = min(caretIndex, text.length);
+    final keyword =
+        text.substring(triggerIndex + 1, endIndex).replaceAll('\r', '');
+    if (keyword.contains(' ') ||
+        keyword.contains('\n') ||
+        keyword.contains('\t')) {
+      _finishDesktopMentionSelection();
+      return;
+    }
+    _desktopMentionFilter = keyword;
+    final caretOffset = _calculateDesktopMentionCaretOffset();
+    if (caretOffset != null) {
+      _desktopMentionCaretOffset = caretOffset;
+    }
+    _desktopMentionOverlay?.markNeedsBuild();
+  }
+
+  Offset? _calculateDesktopMentionCaretOffset() {
+    if (!_isDesktopPlatform) {
+      return null;
+    }
+    final context = _desktopInputContainerKey.currentContext;
+    if (context == null) {
+      return null;
+    }
+    final renderBox = context.findRenderObject() as RenderBox?;
+    if (renderBox == null || !renderBox.hasSize) {
+      return null;
+    }
+    final selection = inputController.selection;
+    if (!selection.isValid) {
+      return null;
+    }
+    final caretIndex =
+        selection.baseOffset.clamp(0, inputController.text.length);
+    final direction = Directionality.of(context);
+    final painter = TextPainter(
+      text: TextSpan(
+        text: inputController.text.substring(0, caretIndex),
+        style: const TextStyle(color: CommonColors.color_333333, fontSize: 14),
+      ),
+      textDirection: direction,
+      maxLines: _isExpanded ? 10 : 6,
+    );
+    final maxWidth = renderBox.size.width - 32;
+    if (maxWidth <= 0) {
+      return Offset.zero;
+    }
+    painter.layout(maxWidth: maxWidth);
+    final caretOffset =
+        painter.getOffsetForCaret(TextPosition(offset: caretIndex), Rect.zero);
+    final caretHeight = painter.preferredLineHeight;
+    double dx = caretOffset.dx + 16;
+    double dy = caretOffset.dy + 12 + caretHeight;
+    final panelWidth = _kDesktopMentionPanelWidth;
+    final containerWidth = renderBox.size.width;
+    if (dx + panelWidth > containerWidth) {
+      dx = max(0, containerWidth - panelWidth);
+    }
+    if (dx < 0) {
+      dx = 0;
+    }
+    return Offset(dx, dy);
+  }
+
+  Offset _desktopMentionFollowerOffset() {
+    final double dx = _desktopMentionCaretOffset.dx;
+    final double dy = _desktopMentionCaretOffset.dy -
+        _desktopMentionPanelHeight -
+        _kDesktopMentionPanelGap;
+    return Offset(dx, dy);
+  }
+
+  void _updateDesktopMentionPanelHeight(double newHeight) {
+    if ((_desktopMentionPanelHeight - newHeight).abs() < 0.5) {
+      return;
+    }
+    _desktopMentionPanelHeight = newHeight;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _desktopMentionOverlay?.markNeedsBuild();
+    });
+  }
+
+  Widget _buildDesktopMentionPanel() {
+    if (_aitManager == null) {
+      return const SizedBox.shrink();
+    }
+    return Material(
+      elevation: 8,
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(8),
+      clipBehavior: Clip.hardEdge,
+      child: ValueListenableBuilder<List<AitBean>?>(
+        valueListenable: _aitManager!.memberListenable,
+        builder: (context, members, _) {
+          final filtered =
+              _filterDesktopMentionCandidates(members, _desktopMentionFilter);
+          final bool canAitAll = NIMChatCache.instance.haveAitAllPrivilege();
+          final String allLabel = S.of(context).chatTeamAitAll;
+          final bool showAll = canAitAll &&
+              (_desktopMentionFilter.isEmpty ||
+                  allLabel
+                      .toLowerCase()
+                      .contains(_desktopMentionFilter.toLowerCase()) ||
+                  'all'.contains(_desktopMentionFilter.toLowerCase()));
+          final int rowCount = filtered.length + (showAll ? 1 : 0);
+          final int effectiveRows = max(1, rowCount);
+          final double panelHeight = min(
+            _kDesktopMentionPanelMaxHeight,
+            _kDesktopMentionHeaderHeight +
+                effectiveRows * _kDesktopMentionRowHeight,
+          );
+          _updateDesktopMentionPanelHeight(panelHeight);
+          return SizedBox(
+            width: _kDesktopMentionPanelWidth,
+            height: panelHeight,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  height: _kDesktopMentionHeaderHeight,
+                  width: double.infinity,
+                  alignment: Alignment.centerLeft,
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  child: Text(
+                    S.of(context).chatMessageAitContactTitle,
+                    style: const TextStyle(
+                        fontSize: 13, color: CommonColors.color_999999),
+                  ),
+                ),
+                const Divider(height: 1, thickness: 1),
+                Expanded(
+                  child: rowCount == 0
+                      ? Center(
+                          child: Text(
+                            S.of(context).chatAitMemberEmpty,
+                            style: const TextStyle(
+                                fontSize: 13, color: CommonColors.color_999999),
+                          ),
+                        )
+                      : ListView.builder(
+                          controller: _aitManager?.scrollController,
+                          padding: EdgeInsets.zero,
+                          itemCount: rowCount,
+                          itemBuilder: (context, index) {
+                            if (showAll && index == 0) {
+                              return ListTile(
+                                dense: true,
+                                onTap: () => _finishDesktopMentionSelection(
+                                    AitContactsModel.accountAll),
+                                leading: SvgPicture.asset(
+                                  'images/ic_team_all.svg',
+                                  package: kPackage,
+                                  height: 32,
+                                  width: 32,
+                                ),
+                                title: Text(allLabel),
+                              );
+                            }
+                            final memberIndex = index - (showAll ? 1 : 0);
+                            final bean = filtered[memberIndex];
+                            final avatarName = bean.getAvatarName();
+                            return ListTile(
+                              dense: true,
+                              onTap: () => _finishDesktopMentionSelection(bean),
+                              leading: CustomAvatar(
+                                avatar: bean.getAvatar(),
+                                name: avatarName,
+                                height: 32,
+                                width: 32,
+                                bgCode: CustomAvatarColor.avatarColor(
+                                    content: avatarName),
+                              ),
+                              title: Text(
+                                bean.getName(),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              subtitle: bean.aiUser != null
+                                  ? Text(
+                                      bean.aiUser!.accountId ?? '',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                          fontSize: 12,
+                                          color: CommonColors.color_999999),
+                                    )
+                                  : null,
+                            );
+                          },
+                        ),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  List<AitBean> _filterDesktopMentionCandidates(
+      List<AitBean>? members, String keyword) {
+    if (members == null) {
+      return const <AitBean>[];
+    }
+    if (keyword.isEmpty) {
+      return List<AitBean>.from(members);
+    }
+    final lower = keyword.toLowerCase();
+    return members.where((member) {
+      final name = member.getName().toLowerCase();
+      final account = member.getAccountId()?.toLowerCase();
+      return name.contains(lower) ||
+          (account != null && account.contains(lower));
+    }).toList();
+  }
+
+  void applyQuickReply(List<String> contents) {
+    final List<String> nonEmptyContents =
+        contents.where((value) => value.trim().isNotEmpty).toList();
+    if (nonEmptyContents.isEmpty) {
+      return;
+    }
+    if (nonEmptyContents.length > 1) {
+      ChatToast.toast('多条快捷回复请双击发送');
+      return;
+    }
+    final String value = nonEmptyContents.first;
+    if (value.startsWith(kQuickReplyImagePrefix)) {
+      ChatToast.toast('图片类快捷回复暂不支持自动填充');
+      return;
+    }
+    inputController
+      ..text = value
+      ..selection = TextSelection.collapsed(offset: value.length);
+    inputText = value;
+    _handleAitText();
+    _translatePanel.currentState?.onInputTextChange();
+    if (!mute) {
+      _focusNode.requestFocus();
+    }
+  }
+
+  Future<bool> sendQuickReply(List<String> contents) async {
+    if (_isTextOnlyRestricted()) {
+      _showTextOnlyToast();
+      return false;
+    }
+    if (mute) {
+      Fluttertoast.showToast(
+          msg: S.of(context).chatTeamAllMute, gravity: ToastGravity.CENTER);
+      return false;
+    }
+    final List<String> orderedContents =
+        contents.where((value) => value.trim().isNotEmpty).toList();
+    if (orderedContents.isEmpty) {
+      return false;
+    }
+    bool sent = false;
+    for (final raw in orderedContents) {
+      if (raw.startsWith(kQuickReplyImagePrefix)) {
+        final String path = raw.substring(kQuickReplyImagePrefix.length).trim();
+        if (path.isEmpty) {
+          ChatToast.toast('图片路径无效，发送失败');
+          continue;
+        }
+        final file = File(path);
+        if (!file.existsSync()) {
+          ChatToast.toast('图片不存在或已删除，发送失败');
+          continue;
+        }
+        try {
+          final bytes = await file.readAsBytes();
+          final uiImage = await _decodeUiImage(bytes);
+          final int extIndex = path.lastIndexOf('.');
+          final String? imageType =
+              extIndex > -1 ? path.substring(extIndex + 1).toLowerCase() : null;
+          final String fileName = path.split('/').last.split('\\').last;
+          final int? allowance = _prepareSpeakIntervalAllowance();
+          if (allowance == null) {
+            break;
+          }
+          _viewModel.sendImageMessage(
+            path,
+            fileName,
+            uiImage.width,
+            uiImage.height,
+            imageType: imageType,
+          );
+          sent = true;
+          if (allowance > 0) {
+            _startSpeakIntervalCountdown(allowance);
+            break;
+          }
+        } catch (_) {
+          ChatToast.toast('图片发送失败，请稍后重试');
+        }
+        continue;
+      }
+      final String text = raw;
+      inputController
+        ..text = text
+        ..selection = TextSelection.collapsed(offset: text.length);
+      inputText = text;
+      _handleAitText();
+      _translatePanel.currentState?.onInputTextChange();
+      if (inputController.text.trim().isEmpty) {
+        continue;
+      }
+      _sendTextMessage();
+      sent = true;
+    }
+    return sent;
+  }
+
+  void _handleEmojiSelected(String emoji) {
+    final text = inputController.text;
+    final selection = inputController.selection;
+    int cursorPos = selection.baseOffset;
+    if (cursorPos < 0) {
+      inputController.text = emoji;
+    } else {
+      inputController.text =
+          (cursorPos > 0 ? text.substring(0, cursorPos) : '') +
+              emoji +
+              (cursorPos < text.length ? text.substring(cursorPos) : '');
+    }
+    inputText = inputController.text;
+    inputController.selection = TextSelection.fromPosition(
+        TextPosition(offset: (cursorPos < 0 ? 0 : cursorPos) + emoji.length));
+
+    Future.delayed(const Duration(milliseconds: 20), () {
+      if (_scrollController.hasClients) {
+        _scrollController.jumpTo(_scrollController.position.maxScrollExtent);
+      }
+    });
+  }
+
+  void _handleStickerSelected(String path, String name) {
+    _viewModel.sendStickerMessage(path, name);
+  }
+
+  void _handleEmojiDelete() {
+    final selection = inputController.selection;
+    int cursorPos = selection.baseOffset;
+    String originText = inputController.text;
+
+    if (cursorPos < 0) {
+      cursorPos = originText.length;
+    }
+    String text;
+    int newCursorPos;
+
+    final emojiStartIndex = _findMatchingBracket(originText, cursorPos);
+    if (emojiStartIndex >= 0) {
+      text = (emojiStartIndex > 0
+              ? originText.substring(0, emojiStartIndex)
+              : '') +
+          (cursorPos >= originText.length
+              ? ''
+              : originText.substring(cursorPos));
+      newCursorPos = emojiStartIndex;
+    } else if (cursorPos > 0) {
+      text = originText.substring(0, cursorPos - 1) +
+          (cursorPos < originText.length
+              ? originText.substring(cursorPos)
+              : '');
+      newCursorPos = cursorPos - 1;
+    } else {
+      text = originText;
+      newCursorPos = cursorPos;
+    }
+
+    inputController.text = text;
+    inputController.selection = TextSelection.collapsed(offset: newCursorPos);
+    inputText = text;
+  }
+
+  void _handleEmojiSend() {
+    _sendTextMessage();
+    if (_isDesktopPlatform) {
+      _removeDesktopEmojiPanel();
+    }
+  }
+
+  List<ActionItem> _defaultInputActions() {
+    return [
+      ActionItem(
+        type: ActionConstants.record,
+        icon: _actionIcon('images/ic_send_voice.svg', ActionConstants.record),
+        permissions: [Permission.microphone],
+        onTap: _onRecordActionTap,
+        deniedTip: S.of(context).microphoneDeniedTips,
+      ),
+
+      ActionItem(
+          type: ActionConstants.emoji,
+          icon: _actionIcon('images/ic_send_emoji.svg', ActionConstants.emoji),
+          onTap: _onEmojiActionTap),
+      ActionItem(
+          type: ActionConstants.image,
+          icon: _actionIcon('images/ic_send_image.svg', ActionConstants.image),
+          onTap: _onImageActionTap),
+      // ActionItem(
+      //     type: ActionConstants.file,
+      //     icon: 'images/ic_send_file.svg',
+      //     onTap: _onFileActionTap),
+      ActionItem(
+          type: ActionConstants.more,
+          icon: _actionIcon('images/ic_more.svg', ActionConstants.more),
+          onTap: _onMoreActionTap),
+    ];
+  }
+
+  List<ActionItem> _getInputActions() {
+    final List<ActionItem> inputActions = [];
+    if (widget.chatUIConfig?.keepDefaultInputAction == true) {
+      inputActions.addAll(_defaultInputActions());
+    }
+    if (widget.chatUIConfig?.inputActions?.isNotEmpty == true) {
+      inputActions.addAll(widget.chatUIConfig!.inputActions!);
+    }
+    return inputActions;
+  }
+
+  double _getPanelHeight() {
+    if (_currentType == ActionConstants.record ||
+        _currentType == ActionConstants.more ||
+        _currentType == ActionConstants.emoji) {
+      return 220;
+    }
+    return 0;
+  }
+
+  Widget _getPanel() {
+    if (_currentType == ActionConstants.record) {
+      return RecordPanel(
+        onPressedDown: () {
+          setState(() {
+            _recording = true;
+          });
+        },
+        onEnd: () {
+          setState(() {
+            _recording = false;
+          });
+        },
+        onCancel: () {
+          setState(() {
+            _recording = false;
+          });
+        },
+      );
+    }
+    if (_currentType == ActionConstants.more) {
+      return MorePanel(
+        moreActions: widget.chatUIConfig?.moreActions,
+        keepDefault: widget.chatUIConfig?.keepDefaultMoreAction ?? true,
+        conversationId: widget.conversationId,
+        conversationType: widget.conversationType,
+        onTranslateClick: _onTranslateActionTap,
+      );
+    }
+    if (_currentType == ActionConstants.emoji) {
+      return _buildEmojiPanel();
+    }
+    return Container();
+  }
+
+  // 查找匹配的起始 [
+  int _findMatchingBracket(String text, int endIndex) {
+    if (endIndex > 0 && text[endIndex - 1] == ']') {
+      for (int i = endIndex - 1; i >= 0; i--) {
+        if (text[i] == '[') {
+          String matchStr = text.substring(i, endIndex);
+          final emoji = EmojiUtil.instance.emojiMap[matchStr];
+          if (emoji != null) {
+            return i;
+          }
+        }
+      }
+    }
+    return -1;
+  }
+
+  //将指定用户添加到@列表中
+  //[account]  用户id
+  //[reAdd]  是否重新添加，如果为true，不管是否已经在列表中，都会添加
+  void _addAitMember(String account, {bool reAdd = false}) async {
+    if (_viewModel.teamInfo == null) {
+      return;
+    }
+    String name = await getUserNickInTeam(_viewModel.teamInfo!.teamId, account,
+        showAlias: false);
+    //已经在ait列表中，不再添加
+    if (!reAdd && _aitManager?.haveBeAit(account) == true) {
+      return;
+    }
+    _aitManager?.addAitWithText(account, '@$name$blank', inputText.length);
+    String text = '$inputText@$name$blank';
+    inputController.text = text;
+    inputController.selection =
+        TextSelection.fromPosition(TextPosition(offset: text.length));
+    inputText = text;
+  }
+
+  void _handleReplyAit(ChatMessage replyMsg) {
+    if (_replyMessageTemp?.nimMessage.messageClientId ==
+        replyMsg.nimMessage.messageClientId) {
+      return;
+    }
+    _replyMessageTemp = replyMsg;
+    if (enableAit()) {
+      //如果是数字人消息，@数字人
+      if (ChatMessageHelper.isReceivedMessageFromAi(replyMsg.nimMessage)) {
+        String accountId = replyMsg.nimMessage.aiConfig!.accountId!;
+        _addAitMember(accountId, reAdd: true);
+      } else if (replyMsg.fromUser?.accountId != null &&
+          replyMsg.fromUser?.accountId !=
+              getIt<IMLoginService>().userInfo?.accountId) {
+        String account = replyMsg.fromUser!.accountId!;
+        _addAitMember(account, reAdd: true);
+      }
+    }
+  }
+
+  void _handleAitText() {
+    String value = inputController.text;
+    if (!enableAit()) {
+      inputText = value;
+      return;
+    }
+    int len = value.length;
+    //光标位置
+    final int endIndex = inputController.selection.baseOffset;
+    if (inputText.length > len && _aitManager?.haveAitMember() == true) {
+      // delete
+      //删除的长度
+      var deleteLen = inputText.length - len;
+      var deletedAit =
+          _aitManager?.deleteAitWithText(value, endIndex, deleteLen);
+      if (deletedAit != null) {
+        //删除前判断长度，解决奔溃问题，
+        //复现路径：发送消息@信息在最后，然后撤回，重新编辑，在删除
+        if (deletedAit.segments[0].endIndex - deleteLen < value.length) {
+          inputController.text = value.substring(
+                  0, deletedAit.segments[0].start) +
+              value.substring(deletedAit.segments[0].endIndex + 1 - deleteLen);
+        } else {
+          inputController.text =
+              value.substring(0, deletedAit.segments[0].start);
+        }
+        inputController.selection = TextSelection.fromPosition(
+            TextPosition(offset: deletedAit.segments[0].start));
+        inputText = inputController.text;
+        _updateDesktopMentionOverlayState();
+        return;
+      }
+    } else if (inputText.length < len) {
+      // @ 弹出选择框
+
+      if (endIndex > 0 && value[endIndex - 1] == '@') {
+        final future = _showMentionMemberPicker(endIndex - 1);
+        future?.then((aitUser) {
+          if (aitUser == AitContactsModel.accountAll) {
+            final String allStr = S.of(context).chatTeamAitAll;
+            _aitManager?.addAitWithText(AitContactsModel.accountAll,
+                '@${S.of(context).chatTeamAitAll}$blank', endIndex - 1);
+            inputController.text =
+                '${value.substring(0, endIndex)}$allStr$blank${value.substring(endIndex)}';
+            inputController.selection = TextSelection.fromPosition(
+                TextPosition(offset: endIndex + allStr.length + 1));
+            inputText = inputController.text;
+          } else if (aitUser is AitBean) {
+            String name = '';
+            String accountId = '';
+            if (aitUser.aiUser != null) {
+              //选中数字人
+              name = aitUser.getName();
+              accountId = aitUser.getAccountId()!;
+            } else {
+              //选中正常用户
+              final select = aitUser.teamMember!;
+              // @列表需要展示用户备注，@结果不需要
+              name = select.getName(needAlias: false);
+              accountId = select.teamInfo.accountId;
+            }
+            //add to aitManager
+            _aitManager?.addAitWithText(
+                accountId, '@$name$blank', endIndex - 1);
+            inputController.text =
+                '${value.substring(0, endIndex)}$name$blank${value.substring(endIndex)}';
+            inputController.selection = TextSelection.fromPosition(
+                TextPosition(offset: endIndex + name.length + 1));
+            inputText = inputController.text;
+          }
+        });
+        inputText = value;
+        _updateDesktopMentionOverlayState();
+        return;
+      } else if (_aitManager?.haveAitMember() == true) {
+        //光标位置
+        var endIndex = inputController.selection.baseOffset;
+        //新增长度
+        var addLen = len - inputText.length;
+        _aitManager?.addTextWithoutAit(value, endIndex, addLen);
+      }
+    }
+    inputText = value;
+    _updateDesktopMentionOverlayState();
+  }
+
+  _sendTextMessage() {
+    final title = titleController.text.trim();
+    var text = inputController.text.trim();
+    if (_aitManager?.aitEnd(text) == true) {
+      text += blank;
+    }
+    if (title.isNotEmpty || text.isNotEmpty) {
+      final int? allowance = _prepareSpeakIntervalAllowance();
+      if (allowance == null) {
+        return;
+      }
+      List<String>? pushList;
+      if (enableAit()) {
+        if (_aitManager?.aitContactsModel != null) {
+          pushList = _aitManager!.getPushList();
+        }
+      }
+      _viewModel.sendTextMessage(
+        text,
+        replyMsg: _viewModel.replyMessage?.nimMessage,
+        pushList: pushList,
+        aitContactsModel: _aitManager?.aitContactsModel,
+        title: title,
+      );
+      _viewModel.replyMessage = null;
+      _replyMessageTemp = null;
+      // aitMemberMap.clear();
+      inputController.clear();
+      titleController.clear();
+      inputText = '';
+      _aitManager?.cleanAit();
+      setState(() {
+        _isExpanded = false;
+      });
+      if (allowance > 0) {
+        _startSpeakIntervalCountdown(allowance);
+      }
+      //100ms 后重新Request focus，以此来弹出键盘
+      Future.delayed(Duration(milliseconds: 100)).then((value) {
+        _focusNode.requestFocus();
+      });
+    } else {
+      Fluttertoast.showToast(
+          msg: S.of(context).chatMessageNotSupportEmptyMessage,
+          gravity: ToastGravity.CENTER);
+    }
+    _scrollToBottom();
+  }
+
+  _onTranslateActionTap(
+      BuildContext context, String sessionId, NIMConversationType sessionType,
+      {NIMMessageSender? messageSender}) {
+    setState(() {
+      _isTranslating = true;
+    });
+  }
+
+  _onTranslateCloseClick() {
+    setState(() {
+      _isTranslating = false;
+    });
+  }
+
+  _onTranslateSureClick(String language, Function(bool textEmpty) completion) {
+    if (inputController.text.isNotEmpty) {
+      NIMAIUser? translateUser = AIUserManager.instance.getAITranslateUser();
+      if (translateUser?.accountId != null) {
+        _viewModel.translateInputText(inputController.text, language);
+      }
+      completion(false);
+    } else {
+      completion(true);
+    }
+  }
+
+  _onTranslateUseClick(String result) {
+    _aitManager?.cleanAit();
+    inputText = result;
+    inputController.text = result;
+  }
+
+  void _insertNewlineAtSelection() {
+    final selection = inputController.selection;
+    final String original = inputController.text;
+    final int start = selection.isValid && selection.start >= 0
+        ? selection.start
+        : original.length;
+    final int end = selection.isValid && selection.end >= 0
+        ? selection.end
+        : original.length;
+    final String updated = original.replaceRange(start, end, '\n');
+    inputController.text = updated;
+    final int cursor = start + 1;
+    inputController.selection = TextSelection.collapsed(offset: cursor);
+    inputText = updated;
+  }
+
+  void _scrollToBottom() {
+    Future.delayed(const Duration(milliseconds: 16), () {
+      if (widget.scrollController.positions.isNotEmpty &&
+          widget.scrollController.positions.length == 1) {
+        widget.scrollController.animateTo(
+          widget.scrollController.position.minScrollExtent,
+          duration: const Duration(milliseconds: 200),
+          curve: Curves.ease,
+        );
+      }
+    });
+  }
+
+  void _ensureCursorSelection() {
+    final selection = inputController.selection;
+    if (selection.baseOffset >= 0 && selection.extentOffset >= 0) {
+      return;
+    }
+    final offset = inputController.text.length;
+    inputController.selection = TextSelection.collapsed(offset: offset);
+  }
+
+  void _scheduleInputFocusUpdate(bool hasFocus) {
+    if (_inputHasFocus == hasFocus) {
+      return;
+    }
+    _inputHasFocus = hasFocus;
+    if (!mounted) {
+      return;
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) {
+        return;
+      }
+      if (_inputHasFocus && !_focusNode.hasFocus) {
+        _focusNode.requestFocus();
+      }
+      setState(() {});
+    });
+  }
+
+  Future<void> _triggerAction(ActionItem action) async {
+    _hideMobileAttachmentMenu();
+    if (!mounted || mute || !action.enable) {
+      return;
+    }
+    if (action.permissions != null) {
+      final granted = await requestActionPermissions(context, action);
+      if (!granted) {
+        return;
+      }
+    }
+    _scrollToBottom();
+    action.onTap?.call(context, widget.conversationId, widget.conversationType,
+        messageSender: (message) {
+      final int? allowance = _prepareSpeakIntervalAllowance();
+      if (allowance == null) {
+        return;
+      }
+      _viewModel.sendMessage(message);
+      if (allowance > 0) {
+        _startSpeakIntervalCountdown(allowance);
+      }
+    });
+  }
+
+  onViewModelChange() {
+    if (_viewModel.reeditMessage != null) {
+      _aitManager?.cleanAit();
+      var reeditMessageContent =
+          Encrypt.shared.decrypt(_viewModel.reeditMessage!.reeditMessage ?? "");
+
+      var multiLineMap = _viewModel.reeditMessage!.multiLineMessage;
+      String? titleText;
+      if (multiLineMap?.isNotEmpty == true) {
+        reeditMessageContent =
+            multiLineMap![ChatMessage.keyMultiLineBody] ?? "";
+        titleText = multiLineMap[ChatMessage.keyMultiLineTitle];
+      }
+
+      //处理文本body
+      if (reeditMessageContent.isNotEmpty) {
+        //由于发送消息的时候会把Text中的空格trim
+        //判断如果是@信息在最后则补充空格
+        var needBlank = false;
+        if (_viewModel.reeditMessage?.aitContactsModel != null) {
+          _aitManager?.forkAit(_viewModel.reeditMessage!.aitContactsModel!);
+          if (_aitManager?.aitEnd(reeditMessageContent) == true) {
+            needBlank = true;
+          }
+        }
+        inputController.text = reeditMessageContent + (needBlank ? blank : '');
+        inputController.selection = TextSelection.fromPosition(
+            TextPosition(offset: reeditMessageContent.length));
+        inputText = inputController.text;
+      }
+      //处理title
+      if (titleText?.isNotEmpty == true) {
+        titleController.text = titleText!;
+        titleController.selection =
+            TextSelection.fromPosition(TextPosition(offset: titleText.length));
+        setState(() {
+          _isExpanded = true;
+        });
+      } else {
+        if (!_viewModel.isMultiSelected) _focusNode.requestFocus();
+      }
+
+      _viewModel.reeditMessage = null;
+    }
+    if (_viewModel.replyMessage != null) {
+      _handleReplyAit(_viewModel.replyMessage!);
+      if (!_viewModel.isMultiSelected) {
+        _focusNode.requestFocus();
+      }
+    } else {
+      _replyMessageTemp = null;
+    }
+  }
+
+  StreamSubscription? _inputActionSub;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    inputController = TextEditingController();
+    titleController = TextEditingController();
+    _sendButtonController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 200),
+    );
+    _viewModel = context.read<ChatViewModel>();
+    _inputActionSub = _viewModel.inputActionStream.listen((event) {
+      if (event['action'] == 'at') {
+        final data = event['data'];
+        if (data is Map) {
+          final accId = data['accId'];
+          if (accId != null) {
+            addMention(accId);
+            _focusNode.requestFocus();
+          }
+        }
+      }
+    });
+    inputController.addListener(() {
+      if (_viewModel.conversationType == NIMConversationType.p2p) {
+        _viewModel.sendInputNotification(inputController.text.isNotEmpty);
+      } else if (inputText == inputController.text &&
+          _aitManager?.haveAitMember() == true) {
+        //处理移动光标的问题
+        var index = inputController.selection.baseOffset;
+        var indexMoved = _aitManager?.resetAitCursor(index);
+        if (indexMoved != null && indexMoved != index) {
+          Alog.d(
+              tag: 'ChatKit',
+              moduleName: 'bottom input',
+              content:
+                  'inputController.selection.baseOffset:$index, indexMoved:$indexMoved');
+          if (indexMoved > inputController.text.length) {
+            indexMoved = inputController.text.length;
+          }
+          inputController.selection =
+              TextSelection.fromPosition(TextPosition(offset: indexMoved));
+        }
+      }
+      //处理剪切的case
+      if (inputController.text.isEmpty &&
+          _aitManager?.haveAitMember() == true) {
+        _aitManager?.cleanAit();
+      }
+      _updateSendButtonVisibility();
+      _updateDesktopMentionOverlayState();
+      if (mounted) {
+        setState(() {});
+      }
+    });
+    titleController.addListener(() {
+      if (_viewModel.conversationType == NIMConversationType.p2p) {
+        _viewModel.sendInputNotification(titleController.text.isNotEmpty);
+      }
+      if (mounted) {
+        setState(() {});
+      }
+    });
+    _scrollController = ScrollController();
+    _focusNode = FocusNode();
+    _focusNode.addListener(() {
+      final hasFocus = _focusNode.hasFocus;
+      if (hasFocus) {
+        _hideMobileAttachmentMenu();
+        _ensureCursorSelection();
+      }
+      _scheduleInputFocusUpdate(hasFocus);
+    });
+    _viewModel.addListener(onViewModelChange);
+    if (enableAit()) {
+      _viewModel.sessionId.then((sessionId) {
+        _aitManager = AitManager(sessionId);
+      });
+    }
+    if (_isDesktopPlatform) {
+      RawKeyboard.instance.addListener(_handleRawKeyEvent);
+      _rawKeyboardListenerAttached = true;
+    }
+    _notifySpeakIntervalStateChange();
+  }
+
+  //是否支持@功能
+  bool enableAit() {
+    if (!IMKitClient.enableAit) {
+      return false;
+    }
+    if (widget.conversationType == NIMConversationType.team) {
+      return true;
+    }
+    final accountId =
+        ChatKitUtils.getConversationTargetId(widget.conversationId);
+    if (AIUserManager.instance.isAIUser(accountId)) {
+      return false;
+    }
+    if (AIUserManager.instance.getAIChatUserList().isNotEmpty) {
+      return true;
+    }
+    return false;
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      if (_focusNode.hasFocus) {
+        showKeyboard();
+      }
+    }
+    super.didChangeAppLifecycleState(state);
+  }
+
+  @override
+  void dispose() {
+    _inputActionSub?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    _removeDesktopEmojiPanel(withSetState: false);
+    _finishDesktopMentionSelection();
+    _hideMobileAttachmentMenu(notifyState: false);
+    _focusNode.dispose();
+    _viewModel.removeListener(onViewModelChange);
+    _aitManager?.dispose();
+    if (_rawKeyboardListenerAttached) {
+      RawKeyboard.instance.removeListener(_handleRawKeyEvent);
+      _rawKeyboardListenerAttached = false;
+    }
+    _detachDesktopEmojiPointerRoute();
+    _sendButtonController.dispose();
+    _speakIntervalTimer?.cancel();
+    widget.onSpeakIntervalStateChange?.call(0);
+    super.dispose();
+  }
+
+  void _attachDesktopEmojiPointerRoute() {
+    if (_desktopEmojiPointerRouteAttached) {
+      return;
+    }
+    GestureBinding.instance.pointerRouter
+        .addGlobalRoute(_handleGlobalPointerEvent);
+    _desktopEmojiPointerRouteAttached = true;
+  }
+
+  void _detachDesktopEmojiPointerRoute() {
+    if (!_desktopEmojiPointerRouteAttached) {
+      return;
+    }
+    GestureBinding.instance.pointerRouter
+        .removeGlobalRoute(_handleGlobalPointerEvent);
+    _desktopEmojiPointerRouteAttached = false;
+  }
+
+  bool _acquireDesktopMediaPicker() {
+    if (_desktopMediaPickerActive) {
+      return false;
+    }
+    _desktopMediaPickerActive = true;
+    return true;
+  }
+
+  void _releaseDesktopMediaPicker() {
+    _desktopMediaPickerActive = false;
+  }
+
+  void _handleGlobalPointerEvent(PointerEvent event) {
+    if (event is! PointerDownEvent) {
+      return;
+    }
+    if (_isPointerInside(_desktopEmojiPanelKey, event.position) ||
+        _isPointerInside(_desktopEmojiButtonKey, event.position)) {
+      return;
+    }
+    _removeDesktopEmojiPanel();
+  }
+
+  bool _isPointerInside(GlobalKey key, Offset globalPosition) {
+    final RenderBox? renderBox =
+        key.currentContext?.findRenderObject() as RenderBox?;
+    if (renderBox == null || !renderBox.hasSize) {
+      return false;
+    }
+    final Offset offset = renderBox.localToGlobal(Offset.zero);
+    final Rect rect = offset & renderBox.size;
+    return rect.contains(globalPosition);
+  }
+
+  @override
+  void didChangeMetrics() {
+    final bottomInset = View.of(context).viewInsets.bottom;
+    final newValue = bottomInset > 0.0;
+    if (newValue != _keyboardShow) {
+      setState(() {
+        _keyboardShow = newValue;
+        if (_keyboardShow) {
+          _currentType = ActionConstants.input;
+        }
+      });
+      _scrollToBottom();
+    }
+  }
+
+  /// 是否有焦点
+  bool haveFocus() {
+    return _focusNode.hasFocus;
+  }
+
+  bool _isShowTitle() {
+    return IMKitClient.enableRichTextMessage &&
+        !mute &&
+        (_isExpanded || titleController.text.trim().isNotEmpty);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    mute = context.watch<ChatViewModel>().mute;
+    if (mute) {
+      _isExpanded = false;
+      titleController.clear();
+      inputController.clear();
+    }
+    bool showTitle = _isShowTitle();
+    if (_isExpanded) {
+      _currentType = ActionConstants.input;
+    }
+    final bool isDesktop = defaultTargetPlatform == TargetPlatform.macOS ||
+        defaultTargetPlatform == TargetPlatform.windows ||
+        defaultTargetPlatform == TargetPlatform.linux;
+    String? hint;
+    if (mute) {
+      hint = S.of(context).chatTeamAllMute;
+    } else if (isDesktop) {
+      hint = S.of(context).chatMessageDesktopHint;
+    } else if (widget.conversationType != NIMConversationType.team) {
+      hint = widget.hint;
+    }
+    if (context.read<ChatViewModel>().isMultiSelected) {
+      _focusNode.unfocus();
+    }
+    final inputActions = _getInputActions();
+    ActionItem? voiceAction;
+    ActionItem? emojiAction;
+    ActionItem? moreAction;
+    ActionItem? imageAction;
+    for (final action in inputActions) {
+      if (voiceAction == null && action.type == ActionConstants.record) {
+        voiceAction = action;
+      } else if (emojiAction == null && action.type == ActionConstants.emoji) {
+        emojiAction = action;
+      } else if (moreAction == null && action.type == ActionConstants.more) {
+        moreAction = action;
+      } else if (imageAction == null && action.type == ActionConstants.image) {
+        imageAction = action;
+      }
+    }
+    final ActionItem? voiceActionItem = voiceAction;
+    final ActionItem? emojiActionItem = emojiAction;
+    final ActionItem? moreActionItem = moreAction;
+    final ActionItem? imageActionItem = imageAction;
+    final bool hasManualLineBreak = inputController.text.contains('\n');
+    final forceNewlineAction = !isDesktop && (_isExpanded || _inputHasFocus);
+    final bool allowMultiline =
+        isDesktop || _isExpanded || _inputHasFocus || hasManualLineBreak;
+    final bool shouldAutoGrow = !isDesktop &&
+        !showTitle &&
+        (_isExpanded || _inputHasFocus || hasManualLineBreak);
+    final bool useFixedHeight =
+        !isDesktop && !showTitle && !_isExpanded && !shouldAutoGrow;
+    final double? inputHeight = useFixedHeight ? _kMobileInputMinHeight : null;
+    final bool useExpandedField = !isDesktop && _isExpanded;
+    final int defaultMaxLines;
+    if (isDesktop) {
+      defaultMaxLines = _isExpanded ? 10 : (allowMultiline ? 6 : 1);
+    } else if (showTitle) {
+      defaultMaxLines = 2;
+    } else if (_isExpanded) {
+      defaultMaxLines = 8;
+    } else {
+      defaultMaxLines = allowMultiline ? 6 : 1;
+    }
+    final int? computedMaxLines = useExpandedField ? null : defaultMaxLines;
+    final int? computedMinLines = useExpandedField ? null : 1;
+    return Container(
+      width: MediaQuery.of(context).size.width,
+      color: isDesktop ? Colors.white : const Color(0xffeff1f3),
+      child: SafeArea(
+        top: false,
+        child: Column(
+          children: [
+            if (isDesktop)
+              const Divider(
+                height: 1,
+                thickness: 1,
+                color: Color(0xffe5e6eb),
+              ),
+            _isTranslating
+                ? AnimatedContainer(
+                    duration: const Duration(milliseconds: 300),
+                    // height: 77,
+                    child: TranslatePanel(
+                      key: _translatePanel,
+                      onTranslateCloseClick: _onTranslateCloseClick,
+                      onTranslateSureClick: _onTranslateSureClick,
+                      onTranslateUseClick: _onTranslateUseClick,
+                    ),
+                  )
+                : Container(),
+            _viewModel.replyMessage != null && !_isExpanded
+                ? Container(
+                    height: 36,
+                    padding: const EdgeInsets.only(left: 11, right: 7),
+                    child: Row(
+                      children: [
+                        InkWell(
+                          onTap: () {
+                            context.read<ChatViewModel>().replyMessage = null;
+                            _replyMessageTemp = null;
+                          },
+                          child: const Icon(
+                            Icons.close_rounded,
+                            color: CommonColors.color_999999,
+                            size: 14,
+                          ),
+                        ),
+                        const VerticalDivider(
+                          thickness: 1,
+                          indent: 11,
+                          endIndent: 11,
+                          color: Color(0xffd8eae4),
+                        ),
+                        Expanded(
+                          child: FutureBuilder<String>(
+                            future: ChatMessageHelper.getReplayMessageTextById(
+                                context,
+                                _viewModel
+                                    .replyMessage!.nimMessage.messageClientId!,
+                                _viewModel.conversationId),
+                            builder: (context, snapshot) {
+                              return Text(
+                                S.of(context).chatMessageReplySomeone(
+                                    snapshot.data ?? ''),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                    fontSize: 12, color: Color(0xff929299)),
+                              );
+                            },
+                          ),
+                        )
+                      ],
+                    ),
+                  )
+                : Container(),
+            _recording
+                ? const SizedBox(
+                    height: 54,
+                  )
+                : Padding(
+                    padding: EdgeInsets.symmetric(
+                        horizontal: isDesktop ? 0 : 8,
+                        vertical: isDesktop ? 0 : 4),
+                    child: Column(
+                      children: [
+                        Builder(builder: (context) {
+                          final bool canSend = !mute &&
+                              (inputController.text.trim().isNotEmpty ||
+                                  titleController.text.trim().isNotEmpty);
+                          if (isDesktop) {
+                            final desktopActions =
+                                _buildDesktopToolbarActions(emojiActionItem);
+                            final List<Widget> desktopChildren = [];
+                            if (desktopActions.isNotEmpty) {
+                              final Widget? toggleButton =
+                                  _buildDesktopQuickReplyEdgeToggleButton();
+                              desktopChildren.add(Padding(
+                                padding: const EdgeInsets.only(bottom: 8),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.max,
+                                  children: [
+                                    for (int i = 0;
+                                        i < desktopActions.length;
+                                        i++) ...[
+                                      if (i != 0) const SizedBox(width: 8),
+                                      _buildDesktopToolbarButton(
+                                          desktopActions[i]),
+                                    ],
+                                    if (toggleButton != null) ...[
+                                      const Spacer(),
+                                      toggleButton,
+                                    ],
+                                  ],
+                                ),
+                              ));
+                            }
+
+                            Widget desktopField = ExtendedTextField(
+                              controller: inputController,
+                              scrollController: _scrollController,
+                              specialTextSpanBuilder:
+                                  NeSpecialTextSpanBuilder(),
+                              focusNode: _focusNode,
+                              decoration: InputDecoration(
+                                border: InputBorder.none,
+                                isDense: true,
+                                hintText: hint,
+                                hintStyle: const TextStyle(
+                                    color: Color(0xffb3b7bc), fontSize: 14),
+                                enabled: !mute,
+                              ),
+                              style: const TextStyle(
+                                  color: CommonColors.color_333333,
+                                  fontSize: 14),
+                              textAlignVertical: TextAlignVertical.top,
+                              textInputAction: TextInputAction.newline,
+                              keyboardType: TextInputType.multiline,
+                              minLines: 3,
+                              maxLines: _isExpanded ? 10 : 6,
+                              onChanged: (value) {
+                                _handleAitText();
+                                _translatePanel.currentState
+                                    ?.onInputTextChange();
+                              },
+                              enabled: !mute,
+                            );
+                            desktopField = Shortcuts(
+                              shortcuts: <LogicalKeySet, Intent>{
+                                LogicalKeySet(LogicalKeyboardKey.enter):
+                                    const _SendMessageIntent(),
+                                LogicalKeySet(LogicalKeyboardKey.shiftLeft,
+                                        LogicalKeyboardKey.enter):
+                                    const _InsertNewlineIntent(),
+                                LogicalKeySet(LogicalKeyboardKey.shiftRight,
+                                        LogicalKeyboardKey.enter):
+                                    const _InsertNewlineIntent(),
+                              },
+                              child: Actions(
+                                actions: <Type, Action<Intent>>{
+                                  _SendMessageIntent:
+                                      CallbackAction<_SendMessageIntent>(
+                                    onInvoke: (intent) {
+                                      if (!mute && canSend) {
+                                        _sendTextMessage();
+                                      }
+                                      return null;
+                                    },
+                                  ),
+                                  _InsertNewlineIntent:
+                                      CallbackAction<_InsertNewlineIntent>(
+                                    onInvoke: (intent) {
+                                      _insertNewlineAtSelection();
+                                      return null;
+                                    },
+                                  ),
+                                },
+                                child: desktopField,
+                              ),
+                            );
+                            desktopField = ConstrainedBox(
+                              constraints: const BoxConstraints(minHeight: 120),
+                              child: desktopField,
+                            );
+
+                            desktopChildren.add(Row(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                Expanded(
+                                  child: CompositedTransformTarget(
+                                    link: _desktopMentionLink,
+                                    child: Container(
+                                      key: _desktopInputContainerKey,
+                                      decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 16, vertical: 12),
+                                      child: desktopField,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Padding(
+                                  padding: const EdgeInsets.only(
+                                      right: 16, bottom: 16),
+                                  child: _buildDesktopSendButton(canSend),
+                                ),
+                              ],
+                            ));
+
+                            return Container(
+                              color: Colors.white,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: desktopChildren,
+                              ),
+                            );
+                          }
+
+                          return _buildMobileComposer(
+                            hint: hint,
+                            inputHeight: inputHeight,
+                            useExpandedField: useExpandedField,
+                            useFixedHeight: useFixedHeight,
+                            computedMinLines: computedMinLines,
+                            computedMaxLines: computedMaxLines,
+                            forceNewlineAction: forceNewlineAction,
+                            emojiAction: emojiActionItem,
+                            moreAction: moreActionItem,
+                            imageAction: imageActionItem,
+                            voiceAction: voiceActionItem,
+                          );
+                        }),
+                        if (_isExpanded) ...[
+                          Container(
+                            height: 1,
+                            color: '#ECECEC'.toColor(),
+                          ),
+                          Container(
+                            color: Colors.white,
+                            child: Align(
+                                alignment: Alignment.centerRight,
+                                child: IconButton(
+                                  onPressed: () {
+                                    if (!mute) {
+                                      _sendTextMessage();
+                                    }
+                                  },
+                                  icon: SvgPicture.asset(
+                                    'images/ic_chat_send.svg',
+                                    package: kPackage,
+                                    width: 30,
+                                    height: 30,
+                                  ),
+                                )),
+                          ),
+                        ]
+                      ],
+                    ),
+                  ),
+            if (_recording)
+              SizedBox(
+                height: 47,
+                child: Text(
+                  S.of(context).chatMessageVoiceIn,
+                  style: const TextStyle(
+                      fontSize: 12, color: CommonColors.color_999999),
+                ),
+              ),
+            // if (!_isExpanded && !_recording)
+            //   Row(
+            //     children: _getInputActions()
+            //         .map((action) => Expanded(
+            //                 child: InputTextAction(
+            //               action: action,
+            //               enable: !mute,
+            //               onTap: () {
+            //                 _scrollToBottom();
+            //                 if (action.enable && action.onTap != null) {
+            //                   action.onTap!(context, widget.conversationId,
+            //                       widget.conversationType,
+            //                       messageSender: (message) {
+            //                     _viewModel.sendMessage(message);
+            //                   });
+            //                 }
+            //               },
+            //             )))
+            //         .toList(),
+            //   ),
+            if (!mute)
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 300),
+                height: _getPanelHeight(),
+                child: _getPanel(),
+              )
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+bool get _isDesktopPlatform =>
+    defaultTargetPlatform == TargetPlatform.macOS ||
+    defaultTargetPlatform == TargetPlatform.windows ||
+    defaultTargetPlatform == TargetPlatform.linux;
+
+class _SendMessageIntent extends Intent {
+  const _SendMessageIntent();
+}
+
+class _InsertNewlineIntent extends Intent {
+  const _InsertNewlineIntent();
+}

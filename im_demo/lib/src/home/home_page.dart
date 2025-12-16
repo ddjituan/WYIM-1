@@ -1,0 +1,1861 @@
+// Copyright (c) 2022 NetEase, Inc. All rights reserved.
+// Use of this source code is governed by a MIT license that can be
+// found in the LICENSE file.
+
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:app_badge_plus/app_badge_plus.dart';
+import 'package:bitsdojo_window/bitsdojo_window.dart';
+import 'package:common/common.dart';
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_svg/svg.dart';
+import 'package:im_demo/l10n/S.dart';
+// import 'package:im_demo/src/home/widgets/in_app_notification.dart';
+import 'package:im_demo/src/auth/auto_login_storage.dart';
+import 'package:im_demo/desktop/desktop_navigation.dart';
+import 'package:im_demo/src/home/notification_sound_player.dart';
+import 'package:im_demo/src/home/notification_vibrator.dart';
+import 'package:im_demo/src/discover/discover_page.dart';
+import 'package:im_demo/src/home/splash_page.dart';
+import 'package:im_demo/src/mine/mine_page.dart';
+import 'package:im_demo/src/mine/security/change_password_verify_select.dart';
+import 'package:im_demo/src/mine/security/security_change_password_page.dart';
+import 'package:im_demo/src/notifications/local_notification_service.dart';
+import 'package:im_demo/src/notifications/notification_and_sound_settings.dart';
+import 'package:im_demo/src/notifications/message_notification_helper.dart';
+import 'package:netease_common_ui/utils/color_utils.dart';
+import 'package:nim_chatkit/im_kit_client.dart';
+import 'package:nim_chatkit/router/imkit_router_factory.dart';
+import 'package:nim_chatkit/service_locator.dart';
+import 'package:nim_chatkit/services/login/im_login_service.dart';
+import 'package:nim_chatkit/services/message/nim_chat_cache.dart';
+import 'package:nim_chatkit_ui/chat_kit_client.dart';
+import 'package:nim_chatkit_ui/view/chat_kit_message_list/item/chat_kit_message_item.dart';
+import 'package:nim_chatkit/chatkit_utils.dart';
+import 'package:nim_chatkit/repo/chat_message_repo.dart';
+import 'package:nim_chatkit/repo/contact_repo.dart';
+import 'package:nim_chatkit/repo/team_repo.dart';
+import 'package:nim_contactkit_ui/page/contact_page.dart';
+import 'package:nim_chatkit/repo/conversation_repo.dart';
+import 'package:nim_conversationkit_ui/conversation_kit_client.dart';
+import 'package:nim_conversationkit_ui/page/conversation_page.dart';
+import 'package:nim_core_v2/nim_core.dart';
+import 'package:tray_manager/tray_manager.dart';
+import 'package:yunxin_alog/yunxin_alog.dart';
+import 'package:nim_chatkit_ui/helper/desktop_layout_preferences.dart';
+import 'package:nim_chatkit_ui/helper/navigation_helper.dart';
+
+import 'widgets/conversation_search_stub.dart';
+import 'package:im_demo/desktop/desktop_conversation_page.dart';
+import 'package:im_demo/desktop/quick_switch/desktop_quick_account_panel.dart';
+import 'package:im_demo/desktop/windows_toolbar.dart';
+
+const channelName = "com.netease.yunxin.app.flutter.im/channel";
+const pushMethodName = "pushMessage";
+
+class HomePage extends StatefulWidget {
+  final int pageIndex;
+
+  const HomePage({Key? key, this.pageIndex = 0}) : super(key: key);
+
+  @override
+  State<HomePage> createState() => HomePageState();
+}
+
+class HomePageState extends State<HomePage>
+    with WidgetsBindingObserver
+    implements DesktopChatNavigator {
+  static const int _discoverTabIndex = 2;
+  static const int _mineTabIndex = 3;
+
+  final GlobalKey<DesktopConversationPageState> _desktopConversationKey =
+      GlobalKey<DesktopConversationPageState>();
+
+  /// 当前选择下标
+  int currentIndex = 0;
+
+  int chatUnreadCount = 0;
+  int contactUnreadCount = 0;
+
+  int teamActionsUnreadCount = 0;
+
+  bool? _badgeSupported;
+
+  bool get _isDesktop =>
+      Platform.isWindows || Platform.isMacOS || Platform.isLinux;
+
+  final IMLoginService _loginService = getIt<IMLoginService>();
+  NIMUserInfo? _userInfo;
+  StreamSubscription? _onDataSyncSubscription;
+  StreamSubscription? _onUserProfileChangedSubscription;
+
+  final GlobalKey<DiscoverPageState> _discoverPageKey =
+      GlobalKey<DiscoverPageState>();
+
+  final ValueNotifier<String> _conversationTitleNotifier =
+      ValueNotifier<String>(S.of().homeConversationStatusOnline);
+
+  StreamSubscription<List<NIMMessage>>? _messageSubscription;
+  StreamSubscription<int>? _contactUnreadSubscription;
+  StreamSubscription<int>? _teamUnreadSubscription;
+  StreamSubscription<MessageNotificationPayload>?
+      _localNotificationSubscription;
+
+  StreamSubscription<NIMKickedOfflineDetail>? _onKickedOfflineSubscription;
+  StreamSubscription<NIMLoginStatus>? _onLoginStatusSubscription;
+  // ignore: unused_field
+  bool _isShowingKickedDialog = false;
+  bool _isSecurityDialogVisible = false;
+
+  bool _showQuickAccountPanel = true;
+  final DesktopLayoutPreferences _desktopLayoutPreferences =
+      DesktopLayoutPreferences.instance;
+
+  bool _isAppForeground = true;
+  DateTime? _lastMessageFeedbackAt;
+  static const Duration _messageFeedbackInterval = Duration(seconds: 1);
+
+  bool _canTriggerMessageFeedback() {
+    final now = DateTime.now();
+    if (_lastMessageFeedbackAt == null ||
+        now.difference(_lastMessageFeedbackAt!) >= _messageFeedbackInterval) {
+      _lastMessageFeedbackAt = now;
+      return true;
+    }
+    return false;
+  }
+
+  void _handleConversationUnreadChanged(int unreadCount) {
+    if (!mounted) {
+      chatUnreadCount = unreadCount;
+      _updateAppBadge();
+      return;
+    }
+    setState(() {
+      chatUnreadCount = unreadCount;
+    });
+    _updateAppBadge();
+  }
+
+  void _updateAppBadge() {
+    if (!(Platform.isAndroid || Platform.isIOS || Platform.isMacOS)) {
+      return;
+    }
+    final totalUnread =
+        chatUnreadCount + contactUnreadCount + teamActionsUnreadCount;
+    final sanitizedUnread = totalUnread < 0 ? 0 : totalUnread;
+    unawaited(_applyAppBadge(sanitizedUnread));
+  }
+
+  Future<void> _applyAppBadge(int totalUnread) async {
+    try {
+      _badgeSupported ??= await AppBadgePlus.isSupported();
+      if (_badgeSupported != true) {
+        return;
+      }
+      await AppBadgePlus.updateBadge(totalUnread);
+    } catch (error) {
+      Alog.w(tag: 'HomePage', content: 'Failed to update app badge: $error');
+    }
+  }
+
+  initUnread() {
+    Alog.i(tag: 'HomePage', content: 'initUnread start');
+    ConversationRepo.getMsgUnreadCount().then((value) {
+      Alog.i(
+          tag: 'HomePage', content: 'getMsgUnreadCount result: ${value.code}');
+      if (value.isSuccess && value.data != null) {
+        if (!mounted) {
+          chatUnreadCount = value.data!;
+        } else {
+          setState(() {
+            chatUnreadCount = value.data!;
+          });
+        }
+        _updateAppBadge();
+      }
+    });
+    _contactUnreadSubscription =
+        ContactRepo.addApplicationUnreadCountNotifier.listen((count) {
+      if (count > contactUnreadCount) {
+        NotificationSoundPlayer.instance.playAlertSound();
+      }
+      if (!mounted) {
+        contactUnreadCount = count;
+      } else {
+        setState(() {
+          contactUnreadCount = count;
+        });
+      }
+      _updateAppBadge();
+    });
+    _teamUnreadSubscription =
+        TeamRepo.teamActionsUnreadCountNotifier.listen((count) {
+      if (count > teamActionsUnreadCount) {
+        NotificationSoundPlayer.instance.playAlertSound();
+      }
+      if (!mounted) {
+        teamActionsUnreadCount = count;
+      } else {
+        setState(() {
+          teamActionsUnreadCount = count;
+        });
+      }
+      _updateAppBadge();
+    });
+  }
+
+  Future<dynamic> _handleMethodCall(MethodCall call) async {
+    if (call.method == pushMethodName && call.arguments is Map) {
+      _dispatchMessage(call.arguments);
+    }
+  }
+
+  ///解析从Native端传递过来的消息，并分发
+  void _handleMessageFromNative() {
+    Alog.i(tag: 'HomePage', content: '_handleMessageFromNative start');
+    const channel = MethodChannel(channelName);
+
+    //注册回调，用于页面没有被销毁的时候的回调监听
+    channel.setMethodCallHandler((call) => _handleMethodCall(call));
+
+    //方法调用，用于页面被销毁时候的情况
+    channel.invokeMapMethod<String, dynamic>(pushMethodName).then((value) {
+      Alog.d(tag: 'HomePage', content: "Message from Native is = $value}");
+      _dispatchMessage(value);
+    });
+  }
+
+  //分发消息，跳转到聊天页面
+  void _dispatchMessage(Map? params) {
+    var sessionType = params?['sessionType'] as String?;
+    var sessionId = params?['sessionId'] as String?;
+    if (sessionType?.isNotEmpty == true && sessionId?.isNotEmpty == true) {
+      final conversationType =
+          _mapSessionTypeToConversationType(sessionType ?? '');
+      if (_isDesktop) {
+        unawaited(DesktopNavigatorRegistry.instance.navigateToChat(
+          userID:
+              conversationType == NIMConversationType.p2p ? sessionId : null,
+          groupID: (conversationType == NIMConversationType.team ||
+                  conversationType == NIMConversationType.superTeam)
+              ? sessionId
+              : null,
+          conversationId: conversationType == null ? sessionId : null,
+          conversationType: conversationType,
+        ));
+        return;
+      }
+      if (conversationType == NIMConversationType.team ||
+          conversationType == NIMConversationType.superTeam) {
+        goToTeamChat(context, sessionId!);
+        return;
+      }
+      goToP2pChat(context, sessionId!);
+    }
+  }
+
+  NIMConversationType? _mapSessionTypeToConversationType(String sessionType) {
+    final normalized = sessionType.trim().toLowerCase();
+    switch (normalized) {
+      case 'p2p':
+        return NIMConversationType.p2p;
+      case 'team':
+        return NIMConversationType.team;
+      case 'superteam':
+      case 'super_team':
+        return NIMConversationType.superTeam;
+      default:
+        return null;
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    Alog.i(tag: 'HomePage', content: 'initState start');
+    ChatToast.init(context);
+    WidgetsBinding.instance.addObserver(this);
+    Alog.i(tag: 'HomePage', content: 'Calling initMessageFilter');
+    initMessageFilter();
+    final lifecycleState = WidgetsBinding.instance.lifecycleState;
+    _isAppForeground =
+        lifecycleState == null || lifecycleState == AppLifecycleState.resumed;
+    currentIndex = widget.pageIndex;
+    if (_isDesktop) {
+      DesktopNavigatorRegistry.instance.register(this);
+      _desktopLayoutPreferences.quickAccountPanelExpanded =
+          _showQuickAccountPanel;
+    }
+    Alog.i(tag: 'HomePage', content: 'Calling _initializeUserInfoTracking');
+    _initializeUserInfoTracking();
+    Alog.i(tag: 'HomePage', content: 'Calling initUnread');
+    initUnread();
+    Alog.i(tag: 'HomePage', content: 'Calling _updateAppBadge');
+    _updateAppBadge();
+    unawaited(_syncAndroidNotificationState());
+    //注册撤回消息监听
+    Alog.i(tag: 'HomePage', content: 'Calling registerRevokedMessage');
+    ChatKitClient.instance.registerRevokedMessage();
+    //设置pushPayload
+    ChatKitClient.instance.chatUIConfig.getPushPayload = _getPushPayload;
+    //处理native端传递过来的消息
+    Alog.i(tag: 'HomePage', content: 'Calling _handleMessageFromNative');
+    _handleMessageFromNative();
+
+    //如果需要自己设置的更多按钮覆盖默认的，请设置keepDefaultMoreAction = false
+    // 默认为true，表示保留默认的更多按钮，包括拍摄，位置，文件
+    ChatKitClient.instance.chatUIConfig.keepDefaultMoreAction = true;
+
+    //设置自定义消息在会话列表的展示
+    ConversationKitClient.instance.conversationUIConfig = ConversationUIConfig(
+        itemConfig: ConversationItemConfig(
+            lastMessageContentBuilder: (context, conversationInfo) {
+      if (conversationInfo.conversation.lastMessage?.messageType ==
+              NIMMessageType.custom &&
+          conversationInfo.conversation.lastMessage?.attachment == null) {
+        return S.of(context).customMessage;
+      }
+      return null;
+    }));
+
+    Alog.i(tag: 'HomePage', content: 'Calling _observeIncomingMessages');
+    _observeIncomingMessages();
+
+    Alog.i(tag: 'HomePage', content: 'Calling LocalNotificationService.init');
+    LocalNotificationService.instance.init();
+    _localNotificationSubscription =
+        LocalNotificationService.instance.responses.listen((payload) {
+      if (!mounted) {
+        return;
+      }
+      _dispatchMessage(payload.toNavigationArguments());
+    });
+    LocalNotificationService.instance.getInitialNotification().then((payload) {
+      if (payload != null && mounted) {
+        _dispatchMessage(payload.toNavigationArguments());
+      }
+    });
+
+    Alog.i(tag: 'HomePage', content: 'Calling initKickedOfflineListener');
+    initKickedOfflineListener();
+    Alog.i(tag: 'HomePage', content: 'initState end');
+  }
+
+  initMessageFilter() {
+    Alog.i(tag: 'HomePage', content: 'initMessageFilter start');
+    NimCore.instance.messageService.setMessageFilter(_messageFilter);
+  }
+
+  Future<bool> _messageFilter(NIMMessage message) async {
+    if (message.messageType == NIMMessageType.notification) {
+      if (message.attachment is NIMMessageNotificationAttachment) {
+        NIMMessageNotificationAttachment attachment =
+            message.attachment as NIMMessageNotificationAttachment;
+        if (attachment.type == NIMMessageNotificationType.teamUpdateTInfo) {
+          if (attachment.updatedTeamInfo?.serverExtension?.isNotEmpty == true) {
+            return true;
+          }
+        }
+      }
+    }
+    return false;
+  }
+
+  initKickedOfflineListener() {
+    Alog.i(tag: 'HomePage', content: 'initKickedOfflineListener start');
+    _onKickedOfflineSubscription = NimCore.instance.loginService.onKickedOffline
+        .listen(_handleKickedOffline);
+    _onLoginStatusSubscription =
+        NimCore.instance.loginService.onLoginStatus.listen(_handleLoginStatus);
+  }
+
+  void _initializeUserInfoTracking() {
+    Alog.i(tag: 'HomePage', content: '_initializeUserInfoTracking start');
+    _userInfo = _loginService.userInfo;
+    _refreshUserInfo();
+    _onDataSyncSubscription =
+        NimCore.instance.loginService.onDataSync.listen((event) {
+      if (event.type == NIMDataSyncType.nimDataSyncMain &&
+          event.state == NIMDataSyncState.nimDataSyncStateCompleted) {
+        _refreshUserInfo();
+      }
+    });
+    _onUserProfileChangedSubscription =
+        NimCore.instance.userService.onUserProfileChanged.listen((event) {
+      final accountId =
+          _loginService.userInfo?.accountId ?? _userInfo?.accountId;
+      if (accountId == null) {
+        return;
+      }
+      for (final user in event) {
+        if (user.accountId == accountId) {
+          if (!mounted) {
+            _userInfo = user;
+          } else {
+            setState(() {
+              _userInfo = user;
+            });
+          }
+          break;
+        }
+      }
+    });
+  }
+
+  void _refreshUserInfo() {
+    Alog.i(tag: 'HomePage', content: '_refreshUserInfo start');
+    _loginService.getUserInfo().then((info) {
+      Alog.i(tag: 'HomePage', content: '_refreshUserInfo success');
+      if (!mounted) {
+        _userInfo = info;
+        return;
+      }
+      setState(() {
+        _userInfo = info;
+      });
+    }).catchError((error) {
+      Alog.w(tag: 'HomePage', content: 'Failed to refresh user info: $error');
+    });
+  }
+
+  Future<void> _handleLoginStatus(NIMLoginStatus status) async {
+    if (!mounted) {
+      return;
+    }
+    final nextTitle = _resolveConversationTitle(status);
+    if (_conversationTitleNotifier.value != nextTitle) {
+      _conversationTitleNotifier.value = nextTitle;
+    }
+  }
+
+  String account = '';
+  String nickname = '';
+
+  void updateToolTip() {
+    final userInfo = getIt<IMLoginService>().userInfo;
+    if (userInfo != null) {
+      final account = userInfo.accountId ?? '';
+      final nickname = userInfo.name ?? '';
+      if (this.account == account && this.nickname == nickname) {
+        return;
+      }
+      this.account = account;
+      this.nickname = nickname;
+      final toolTip = '账号: $account \n昵称: $nickname';
+      trayManager.setToolTip(toolTip);
+      _updateWindowsTaskbarTitle(account, nickname);
+    }
+  }
+
+  void _updateWindowsTaskbarTitle(String account, String nickname) {
+    if (!Platform.isWindows) {
+      return;
+    }
+    final trimmedAccount = account.trim();
+    final trimmedNickname = nickname.trim();
+    String title;
+    if (trimmedNickname.isNotEmpty && trimmedAccount.isNotEmpty) {
+      title = '$trimmedNickname($trimmedAccount)';
+    } else if (trimmedNickname.isNotEmpty) {
+      title = trimmedNickname;
+    } else if (trimmedAccount.isNotEmpty) {
+      title = trimmedAccount;
+    } else {
+      title = '来财IM';
+    }
+    try {
+      appWindow.title = title;
+    } catch (error) {
+      Alog.w(tag: 'HomePage', content: 'Failed to update window title: $error');
+    }
+  }
+
+  String _resolveConversationTitle(NIMLoginStatus status) {
+    switch (status) {
+      case NIMLoginStatus.loginStatusLogout:
+      case NIMLoginStatus.loginStatusUnlogin:
+        return S.of().homeConversationStatusOffline;
+      case NIMLoginStatus.loginStatusLogining:
+        return S.of().homeConversationStatusConnecting;
+      case NIMLoginStatus.loginStatusLogined:
+        return S.of().homeConversationStatusOnline;
+      default:
+        return S.of().homeConversationStatusOnline;
+    }
+  }
+
+  Future<void> _handleKickedOffline(NIMKickedOfflineDetail detail) async {
+    // if (!mounted || _isShowingKickedDialog) {
+    //   return;
+    // }
+    // _isShowingKickedDialog = true;
+    // var shouldResetDialogFlag = true;
+    // try {
+    await AutoLoginStorage.clear();
+    await IMKitClient.logoutIM();
+    // if (!mounted) {
+    //   return;
+    // }
+    _onKickedOfflineSubscription?.cancel();
+    _onLoginStatusSubscription?.cancel();
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(builder: (_) => const SplashPage()),
+      (route) => false,
+    );
+    await showCupertinoDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) {
+        final message = _buildKickedOfflineMessage(dialogContext, detail);
+        return CupertinoAlertDialog(
+          content: Text(message),
+          actions: [
+            CupertinoDialogAction(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: Text(S.of(dialogContext).commonConfirm),
+            ),
+          ],
+        );
+      },
+    );
+    // shouldResetDialogFlag = false;
+    // } finally {
+    // if (shouldResetDialogFlag && mounted) {
+    //   _isShowingKickedDialog = false;
+    // }
+    // }
+  }
+
+  String _buildKickedOfflineMessage(
+      BuildContext context, NIMKickedOfflineDetail detail) {
+    final s = S.of(context);
+    if (detail.reasonDesc?.isNotEmpty == true) {
+      return detail.reasonDesc!;
+    }
+    switch (detail.reason) {
+      case NIMKickedOfflineReason.kickedOfflineReasonClientExclusive:
+        return s.loginForceDialogContent;
+      case NIMKickedOfflineReason.kickedOfflineReasonServer:
+        return s.homeKickedOfflineExpired;
+      case NIMKickedOfflineReason.kickedOfflineReasonClient:
+        return s.homeKickedOfflineExpired;
+      default:
+        return s.homeKickedOfflineExpired;
+    }
+  }
+
+  // ignore: unused_element
+  String _confirmButtonLabel(BuildContext context) {
+    return S.of(context).commonConfirm;
+  }
+
+  @override
+  void dispose() {
+    _messageSubscription?.cancel();
+    _contactUnreadSubscription?.cancel();
+    _teamUnreadSubscription?.cancel();
+    _localNotificationSubscription?.cancel();
+    _onKickedOfflineSubscription?.cancel();
+    _onLoginStatusSubscription?.cancel();
+    _onDataSyncSubscription?.cancel();
+    _onUserProfileChangedSubscription?.cancel();
+    ChatKitClient.instance.unregisterRevokedMessage();
+    WidgetsBinding.instance.removeObserver(this);
+    _isAppForeground = false;
+    unawaited(_syncAndroidNotificationState());
+    if (_isDesktop) {
+      DesktopNavigatorRegistry.instance.unregister(this);
+    }
+    _conversationTitleNotifier.dispose();
+    super.dispose();
+  }
+
+  @override
+  Future<void> navigateToChat({
+    String? userID,
+    String? groupID,
+    String? conversationId,
+    NIMConversationType? conversationType,
+    NIMMessage? anchor,
+  }) async {
+    if (!mounted) {
+      return;
+    }
+    _changePage(0);
+    if (_isDesktop) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final state = _desktopConversationKey.currentState;
+        if (state == null) {
+          return;
+        }
+        if (userID?.isNotEmpty == true || groupID?.isNotEmpty == true) {
+          state.openConversation(
+            userID: userID,
+            groupID: groupID,
+            conversationType: conversationType,
+            anchor: anchor,
+          );
+          return;
+        }
+        if (conversationId?.isNotEmpty == true) {
+          final cid = conversationId!;
+          final type = _inferConversationType(cid, conversationType);
+          state.openConversation(
+            conversationId: cid,
+            conversationType: type,
+            anchor: anchor,
+          );
+        }
+      });
+    } else {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) {
+          return;
+        }
+        if (groupID != null && groupID.isNotEmpty) {
+          goToTeamChat(context, groupID);
+        } else if (userID != null && userID.isNotEmpty) {
+          goToP2pChat(context, userID);
+        } else if (conversationId != null && conversationId.isNotEmpty) {
+          final String cid = conversationId;
+          final type = conversationType ?? _inferConversationType(cid, null);
+          goToChatAndKeepHome(
+            context,
+            cid,
+            type,
+            message: anchor,
+          );
+        }
+      });
+    }
+  }
+
+  NIMConversationType _inferConversationType(
+      String conversationId, NIMConversationType? typeHint) {
+    if (typeHint != null && typeHint != NIMConversationType.unknown) {
+      return typeHint;
+    }
+    if (conversationId.startsWith('team|')) {
+      return NIMConversationType.team;
+    }
+    if (conversationId.startsWith('superTeam|')) {
+      return NIMConversationType.superTeam;
+    }
+    return NIMConversationType.p2p;
+  }
+
+  // ignore: unused_element
+  void _showSafePasswordDialogIfNeeded() {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) {
+        return;
+      }
+      final shouldOpenSettings = await showDialog<bool>(
+        context: context,
+        barrierDismissible: false,
+        builder: (dialogContext) => _SafePasswordPromptDialog(
+          onConfirm: () => Navigator.of(dialogContext).pop(true),
+          onCancel: () => Navigator.of(dialogContext).pop(false),
+        ),
+      );
+      if (shouldOpenSettings == true && mounted) {
+        await NavigationHelper.pushPage(
+          context,
+          (_) => const SecurityChangeSafePasswordPage(),
+        );
+      }
+    });
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      Future<void>.delayed(const Duration(seconds: 1)).then((_) {
+        if (mounted) {
+          _isAppForeground = true;
+          unawaited(_syncAndroidNotificationState());
+        }
+      });
+    } else {
+      _isAppForeground = false;
+      unawaited(_syncAndroidNotificationState());
+    }
+  }
+
+  //获取pushPayload
+  Future<Map<String, dynamic>> _getPushPayload(
+      NIMMessage message, String conversationId) async {
+    final config = await NotificationAndSoundSettingsStore.load();
+    final pushPayload = <String, dynamic>{};
+
+    final conversationTypeResult =
+        await NimCore.instance.conversationIdUtil.conversationType(
+      conversationId,
+    );
+    final conversationType = conversationTypeResult.data;
+    final isGroupConversation = conversationType == NIMConversationType.team ||
+        conversationType == NIMConversationType.superTeam;
+
+    String? sessionId;
+    String? sessionType;
+    if (conversationType == NIMConversationType.p2p) {
+      sessionId = _loginService.userInfo?.accountId;
+      sessionType = "p2p";
+    } else {
+      sessionId = ChatKitUtils.getConversationTargetId(conversationId);
+      sessionType = "team";
+    }
+
+    final sessionEnabled =
+        isGroupConversation ? config.backgroundGroup : config.backgroundC2C;
+    final alertEnabled = sessionEnabled && config.backgroundNotification;
+    final soundEnabled = alertEnabled && config.backgroundSound;
+
+    pushPayload['notificationControl'] = {
+      'sessionEnabled': sessionEnabled,
+      'alertEnabled': alertEnabled,
+      'soundEnabled': soundEnabled,
+    };
+
+    final Map<String, dynamic> apsField = {
+      if (alertEnabled) 'mutable-content': 1,
+      if (!alertEnabled) 'content-available': 1,
+      if (soundEnabled) 'sound': _resolveApnsSound(config.sound),
+    };
+    pushPayload['apsField'] = apsField;
+
+    final oppoParam = {"sessionId": sessionId, "sessionType": sessionType};
+    final oppoField = {
+      "click_action_type": 4,
+      "click_action_activity": 'com.netease.yunxin.app.flutter.im.MainActivity',
+      "action_parameters": oppoParam,
+      if (!alertEnabled) "notify_type": 0,
+      if (!soundEnabled) "sound": 'silent',
+    };
+    pushPayload["oppoField"] = oppoField;
+
+    final vivoField = <String, dynamic>{
+      "pushMode": 0,
+    };
+    if (!alertEnabled) {
+      vivoField["notifyType"] = 0;
+    } else if (!soundEnabled) {
+      vivoField["notifyType"] = 1;
+    }
+    pushPayload["vivoField"] = vivoField;
+
+    final huaweiClickAction = {
+      'type': 1,
+      'action': 'com.netease.yunxin.app.flutter.im.push'
+    };
+
+    final huaweiConfig = {
+      'category': 'IM',
+      'data': jsonEncode({'sessionId': sessionId, 'sessionType': sessionType}),
+      if (!soundEnabled) 'sound': '',
+    };
+    pushPayload['hwField'] = {
+      'click_action': huaweiClickAction,
+      'androidConfig': huaweiConfig,
+      if (!alertEnabled) 'visibility': 0,
+    };
+
+    pushPayload["sessionId"] = sessionId;
+    pushPayload["sessionType"] = sessionType;
+    pushPayload["alertEnabled"] = alertEnabled;
+    pushPayload["soundEnabled"] = soundEnabled;
+    return pushPayload;
+  }
+
+  String _resolveApnsSound(String soundConfig) {
+    final normalized = soundConfig.trim();
+    if (normalized.isEmpty) {
+      return 'default';
+    }
+    final lower = normalized.toLowerCase();
+    if (lower == 'default' || lower == 'default1') {
+      return 'default';
+    }
+    if (normalized.endsWith('.wav') || normalized.endsWith('.aiff')) {
+      return normalized;
+    }
+    return '$normalized.wav';
+  }
+
+  Widget _getIcon(Widget tabIcon, {bool showRedPoint = false}) {
+    if (!showRedPoint) {
+      return tabIcon;
+    } else {
+      return Stack(
+        clipBehavior: Clip.none,
+        children: <Widget>[
+          tabIcon,
+          if ((contactUnreadCount + teamActionsUnreadCount) > 0 ||
+              chatUnreadCount > 0)
+            Positioned(
+              top: -2.0,
+              right: -3.0,
+              child: Offstage(
+                offstage: false,
+                child: Container(
+                  height: 6,
+                  width: 6,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: Colors.red,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+              ),
+            )
+        ],
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // final a = StringOffset.encode("https://bing.com");
+    // print("ddd==$a");
+    final tabs = bottomNavigatorList(context);
+    if (_isDesktop) {
+      updateToolTip();
+      return _buildDesktopLayout(context, tabs);
+    }
+    return Scaffold(
+      backgroundColor: Color(0xffeff1f4),
+      body: IndexedStack(
+        index: currentIndex,
+        children: tabs.map((res) => res.widget).toList(),
+      ),
+      bottomNavigationBar: Theme(
+        data: ThemeData(
+          brightness: Brightness.light,
+          splashColor: Colors.transparent,
+          highlightColor: Colors.transparent,
+        ),
+        child: BottomNavigationBar(
+          backgroundColor: "#F6F8FA".toColor(),
+          selectedFontSize: 10,
+          unselectedFontSize: 10,
+          elevation: 0,
+          items: List.generate(
+            tabs.length,
+            (index) => BottomNavigationBarItem(
+              icon: _getIcon(
+                  index == currentIndex
+                      ? tabs[index].selectedIcon
+                      : tabs[index].unselectedIcon,
+                  showRedPoint: (index == 1 &&
+                          (contactUnreadCount + teamActionsUnreadCount) > 0) ||
+                      (index == 0 && chatUnreadCount > 0)),
+              label: tabs[index].title,
+            ),
+          ),
+          currentIndex: currentIndex,
+          type: BottomNavigationBarType.fixed,
+          onTap: (index) {
+            _changePage(index);
+          },
+        ),
+      ),
+    );
+  }
+
+  bool _shouldShowIndicatorForIndex(int index) {
+    if (index == 0) {
+      return chatUnreadCount > 0;
+    }
+    if (index == 1) {
+      return (contactUnreadCount + teamActionsUnreadCount) > 0;
+    }
+    return false;
+  }
+
+  Widget _buildDesktopLayout(
+      BuildContext context, List<NavigationBarData> tabs) {
+    return Scaffold(
+      resizeToAvoidBottomInset: false,
+      backgroundColor: const Color(0xffeff1f4),
+      body: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          AnimatedSwitcher(
+            duration: const Duration(milliseconds: 240),
+            switchInCurve: Curves.easeOutCubic,
+            switchOutCurve: Curves.easeInCubic,
+            transitionBuilder: (child, animation) {
+              return SizeTransition(
+                axis: Axis.horizontal,
+                sizeFactor: animation,
+                child: child,
+              );
+            },
+            child: _showQuickAccountPanel
+                ? const DesktopQuickAccountPanel(key: ValueKey('panel-open'))
+                : const SizedBox(key: ValueKey('panel-closed')),
+          ),
+          _buildDesktopNavigation(context, tabs),
+          Expanded(
+            child: Column(
+              children: [
+                _buildDesktopToolbar(context),
+                Expanded(
+                  child: Container(
+                    color: Colors.white,
+                    child: IndexedStack(
+                      index: currentIndex,
+                      children:
+                          tabs.map((res) => res.widget).toList(growable: false),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDesktopNavigation(
+      BuildContext context, List<NavigationBarData> tabs) {
+    final theme = Theme.of(context);
+    return Container(
+      width: 72,
+      child: Column(
+        children: [
+          const SizedBox(height: 12),
+          _buildQuickPanelToggle(theme),
+          const SizedBox(height: 36),
+          for (var index = 0; index < tabs.length; index++)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: _buildDesktopNavItem(
+                context,
+                tabs[index],
+                index,
+                titleColor: theme.colorScheme.onPrimary,
+              ),
+            ),
+          const Spacer(),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 28),
+            child: _buildDesktopAvatarButton(context),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDesktopNavItem(
+      BuildContext context, NavigationBarData tab, int index,
+      {Color? titleColor}) {
+    final theme = Theme.of(context);
+    final selected = currentIndex == index;
+    final Widget icon = _getIcon(
+      selected ? tab.selectedIcon : tab.unselectedIcon,
+      showRedPoint: _shouldShowIndicatorForIndex(index),
+    );
+    final backgroundColor = selected
+        ? theme.colorScheme.primary.withValues(alpha: 0.12)
+        : Colors.transparent;
+    final baseInactiveColor = theme.textTheme.bodySmall?.color;
+    final textColor = selected
+        ? theme.colorScheme.primary
+        : baseInactiveColor?.withValues(alpha: 0.7) ?? Colors.black54;
+
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => _changePage(index),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          width: 56,
+          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
+          decoration: BoxDecoration(
+            color: backgroundColor,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox(height: 24, child: Center(child: icon)),
+              const SizedBox(height: 6),
+              Text(
+                tab.title,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 11,
+                  color: textColor,
+                  fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDesktopAvatarButton(BuildContext context) {
+    final info = _userInfo ?? _loginService.userInfo;
+    final accountId = _loginService.userInfo?.accountId ?? info?.accountId;
+    final displayName = () {
+      final primary = info?.name?.trim();
+      if (primary != null && primary.isNotEmpty) {
+        return primary;
+      }
+      final loginName = _loginService.userInfo?.name?.trim();
+      if (loginName != null && loginName.isNotEmpty) {
+        return loginName;
+      }
+      if (accountId != null && accountId.isNotEmpty) {
+        return accountId;
+      }
+      return S.of(context).mine;
+    }();
+    final avatarUrl = info?.avatar ?? _loginService.userInfo?.avatar;
+    final bgCode = CustomAvatarColor.avatarColor(content: accountId);
+
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => _changePage(_mineTabIndex),
+        child: SizedBox(
+          width: 56,
+          height: 56,
+          child: Center(
+            child: Tooltip(
+              message: displayName,
+              child: CustomAvatar(
+                width: 38,
+                height: 38,
+                avatar: avatarUrl,
+                name: displayName,
+                bgCode: bgCode,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildQuickPanelToggle(ThemeData theme) {
+    final bool expanded = _showQuickAccountPanel;
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        onTap: () {
+          final next = !expanded;
+          setState(() => _showQuickAccountPanel = next);
+          _desktopLayoutPreferences.quickAccountPanelExpanded = next;
+        },
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          width: 60,
+          height: 46,
+          decoration: BoxDecoration(
+            color: Colors.transparent,
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                Icons.group,
+                size: 20,
+                color: expanded
+                    ? theme.colorScheme.primary
+                    : theme.iconTheme.color?.withValues(alpha: 0.8),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                '账号快捷管理',
+                style: TextStyle(
+                  fontSize: 10,
+                  color: expanded
+                      ? theme.colorScheme.primary
+                      : theme.textTheme.bodySmall?.color
+                          ?.withValues(alpha: 0.65),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDesktopToolbar(BuildContext context) {
+    if (!Platform.isWindows) {
+      return const SizedBox();
+    }
+    final theme = Theme.of(context);
+    return WindowsToolbar(
+      title: S.of(context).appName,
+      backgroundColor: Colors.white,
+      iconColor: theme.iconTheme.color,
+      hideOnClose: false,
+    );
+  }
+
+  //如果点击的导航页不是当前项，切换
+  void _changePage(int index) {
+    if (index != currentIndex) {
+      setState(() {
+        currentIndex = index;
+      });
+    }
+    if (index == _discoverTabIndex) {
+      _discoverPageKey.currentState?.resetFloatingPosition();
+      Future.microtask(() async {
+        final success =
+            await _discoverPageKey.currentState?.ensureUrlBinding() ?? false;
+        if (!success && mounted) {
+          setState(() {
+            currentIndex = 0;
+          });
+        }
+      });
+    }
+  }
+
+  void _handleDiscoverBindingCanceled() {
+    if (!mounted) {
+      return;
+    }
+    _changePage(0);
+  }
+
+  Future<void> _checkSecurityLoginAlert(NIMMessage message) async {
+    if (message.messageType != NIMMessageType.text) {
+      return;
+    }
+    if (_isSelfMessage(message)) {
+      return;
+    }
+    final senderId = message.senderId;
+    if (senderId == null || senderId.isEmpty) {
+      return;
+    }
+    final timestampMillis = message.createTime ?? 0;
+    if (timestampMillis <= 0) {
+      return;
+    }
+    final content = message.text ?? '';
+    if (content.isEmpty ||
+        !content.contains(S.of(context).homeSecurityLoginAttemptPrompt)) {
+      return;
+    }
+    final device = _extractLoginDevice(context, content);
+    if (device == null) {
+      return;
+    }
+    try {
+      final result = await NimCore.instance.userService.getUserList([senderId]);
+      if (!result.isSuccess || result.data?.isEmpty != false) {
+        return;
+      }
+      final userInfo = result.data!.first;
+      final genderCode = _resolveGenderCode(userInfo.gender);
+      if (genderCode != 0) {
+        return;
+      }
+    } catch (_) {
+      return;
+    }
+
+    final nowSeconds = DateTime.now().millisecondsSinceEpoch ~/ 1000;
+    final messageSeconds = timestampMillis ~/ 1000;
+    if (nowSeconds - messageSeconds > 5) {
+      return;
+    }
+
+    final lowerDevice = device.toLowerCase();
+    final bool isDesktopLogin =
+        lowerDevice == 'windows' || lowerDevice == 'mac';
+    final bool isMobileLogin = lowerDevice == 'android' ||
+        lowerDevice == 'iphone' ||
+        lowerDevice == 'ipad';
+
+    if ((isDesktopLogin && _isDesktop) || (isMobileLogin && !_isDesktop)) {
+      _showSecurityRiskDialog();
+    }
+  }
+
+  int? _resolveGenderCode(dynamic gender) {
+    if (gender == null) {
+      return null;
+    }
+    if (gender is int) {
+      return gender;
+    }
+    try {
+      final value = (gender as dynamic).index;
+      if (value is int) {
+        return value;
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  String? _extractLoginDevice(BuildContext context, String content) {
+    final deviceLabel = S.of(context).homeSecurityLoginDeviceLabel;
+    final reg = RegExp(
+      '${RegExp.escape(deviceLabel)}\\s*[:：]\\s*(iPhone|Android|Web|PC|iPad|Mac)\\b',
+      caseSensitive: false,
+    );
+    final match = reg.firstMatch(content);
+    return match?.group(1);
+  }
+
+  void _showSecurityRiskDialog() {
+    if (!mounted || _isSecurityDialogVisible) {
+      return;
+    }
+    _isSecurityDialogVisible = true;
+    showCupertinoDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) => CupertinoAlertDialog(
+        title: Text(S.of(context).homeSecurityDialogTitle),
+        content: Text(S.of(context).homeSecurityDialogContent),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.of(dialogContext).pop();
+            },
+            child: Text(S.of(dialogContext).homeSecurityDialogIgnore),
+          ),
+          TextButton(
+            onPressed: () {
+              Navigator.of(dialogContext).pop();
+              if (!mounted) {
+                return;
+              }
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => const ChangePasswordVerifySelect(),
+                ),
+              );
+            },
+            child: Text(S.of(dialogContext).homeSecurityDialogChangePassword),
+          ),
+        ],
+      ),
+    ).whenComplete(() {
+      _isSecurityDialogVisible = false;
+    });
+  }
+
+  void _observeIncomingMessages() {
+    Alog.i(tag: 'HomePage', content: '_observeIncomingMessages start');
+    _messageSubscription =
+        NimCore.instance.messageService.onReceiveMessages.listen(
+      (messages) async {
+        if (messages.isEmpty) {
+          return;
+        }
+
+        for (final message in messages) {
+          unawaited(_checkSecurityLoginAlert(message));
+        }
+
+        if (await _shouldSilenceP2PNotifications(messages)) {
+          return;
+        }
+
+        final initialCandidates =
+            messages.where(_shouldNotifyForMessage).toList();
+        if (initialCandidates.isEmpty) {
+          return;
+        }
+        final notificationCandidates =
+            (await _filterUnreadMessages(initialCandidates))
+                .where((message) => !_isSelfMessage(message))
+                .toList();
+        if (notificationCandidates.isEmpty) {
+          return;
+        }
+        final settings = await NotificationAndSoundSettingsStore.load();
+        if (_isAppForeground) {
+          for (final message in notificationCandidates) {
+            unawaited(
+              _handleForegroundInAppNotification(message, settings),
+            );
+          }
+          final shouldPlaySound =
+              _shouldPlayForegroundSound(notificationCandidates, settings);
+          final shouldVibrate =
+              _shouldVibrate(notificationCandidates, settings);
+          if ((shouldPlaySound || shouldVibrate) &&
+              _canTriggerMessageFeedback()) {
+            if (shouldPlaySound) {
+              NotificationSoundPlayer.instance.playMessageSound(settings.sound);
+            }
+            if (shouldVibrate) {
+              NotificationVibrator.instance.vibrate();
+            }
+          }
+          if (Platform.isIOS) {
+            for (final message in notificationCandidates) {
+              LocalNotificationService.instance.showIncomingMessage(message);
+            }
+          }
+        } else {
+          if (Platform.isIOS) {
+            return;
+          }
+          final shouldPlaySound =
+              _shouldPlayBackgroundSound(notificationCandidates, settings);
+          if (shouldPlaySound && _canTriggerMessageFeedback()) {
+            NotificationSoundPlayer.instance.playMessageSound(settings.sound);
+          }
+        }
+        if (Platform.isWindows) {
+          for (final message in notificationCandidates) {
+            LocalNotificationService.instance.showIncomingMessage(message);
+          }
+        }
+      },
+    );
+  }
+
+  Future<void> _syncAndroidNotificationState() async {
+    if (!Platform.isAndroid) {
+      return;
+    }
+    try {
+      const channel = MethodChannel(channelName);
+      await channel.invokeMethod('toggleAndroidNotification', {
+        'enable': true,
+      });
+    } catch (error, stackTrace) {
+      if (error is MissingPluginException) {
+        return;
+      }
+      Alog.w(
+        tag: 'HomePage',
+        content:
+            'Failed to update Android notification state: $error, $stackTrace',
+      );
+    }
+  }
+
+  Future<void> _handleForegroundInAppNotification(
+    NIMMessage message,
+    NotificationAndSoundConfig config,
+  ) async {
+    if (!_shouldShowForegroundNotification(message, config)) {
+      return;
+    }
+    final data =
+        await MessageNotificationHelper.buildLocalNotificationData(message);
+    if (data == null) {
+      return;
+    }
+    // _showInAppNotification(data);
+  }
+
+  bool _shouldNotifyForMessage(NIMMessage message) {
+    if (_isSelfMessage(message)) {
+      return false;
+    }
+    final messageTime = message.createTime;
+    if (messageTime == null) {
+      return false;
+    }
+    final now = DateTime.now().millisecondsSinceEpoch;
+    if (now - messageTime > 2000) {
+      return false;
+    }
+    final currentSession = NIMChatCache.instance.currentChatSession;
+    if (currentSession == null) {
+      return true;
+    }
+    final currentConversationId = currentSession.conversationId;
+    if (currentConversationId.isEmpty) {
+      return true;
+    }
+    if (message.conversationId != currentConversationId) {
+      return true;
+    }
+    final messageType = message.conversationType;
+    if (messageType == null) {
+      return false;
+    }
+    return currentSession.conversationType != messageType;
+  }
+
+  bool _shouldPlayForegroundSound(
+    List<NIMMessage> messages,
+    NotificationAndSoundConfig config,
+  ) {
+    if (!config.foregroundNotification) {
+      return false;
+    }
+    if (!config.foregroundSound) {
+      return false;
+    }
+    return _hasEligibleMessage(
+      messages,
+      (isGroup) => isGroup ? config.foregroundGroup : config.foregroundC2C,
+    );
+  }
+
+  bool _shouldPlayBackgroundSound(
+    List<NIMMessage> messages,
+    NotificationAndSoundConfig config,
+  ) {
+    if (!config.backgroundNotification) {
+      return false;
+    }
+    if (!config.backgroundSound) {
+      return false;
+    }
+    return _hasEligibleMessage(
+      messages,
+      (isGroup) => isGroup ? config.backgroundGroup : config.backgroundC2C,
+    );
+  }
+
+  bool _shouldVibrate(
+    List<NIMMessage> messages,
+    NotificationAndSoundConfig config,
+  ) {
+    if (!config.foregroundNotification) {
+      return false;
+    }
+    if (!config.foregroundVibrate) {
+      return false;
+    }
+    return _hasEligibleMessage(
+      messages,
+      (isGroup) => isGroup ? config.foregroundGroup : config.foregroundC2C,
+    );
+  }
+
+  bool _hasEligibleMessage(
+    List<NIMMessage> messages,
+    bool Function(bool isGroupConversation) allowSession,
+  ) {
+    for (final message in messages) {
+      if (_isSelfMessage(message)) {
+        continue;
+      }
+      if (message.messageType == NIMMessageType.notification) {
+        continue;
+      }
+      final conversationType = message.conversationType;
+      final isGroupConversation =
+          conversationType == NIMConversationType.team ||
+              conversationType == NIMConversationType.superTeam;
+      if (allowSession(isGroupConversation)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  bool _shouldShowForegroundNotification(
+    NIMMessage message,
+    NotificationAndSoundConfig config,
+  ) {
+    if (!config.foregroundNotification) {
+      return false;
+    }
+    if (message.messageType == NIMMessageType.notification) {
+      return false;
+    }
+    final conversationType = message.conversationType;
+    if (conversationType == null) {
+      return false;
+    }
+    final isGroupConversation = conversationType == NIMConversationType.team ||
+        conversationType == NIMConversationType.superTeam;
+    if (isGroupConversation) {
+      if (!config.foregroundGroup) {
+        return false;
+      }
+    } else {
+      if (!config.foregroundC2C) {
+        return false;
+      }
+    }
+    if (_isSelfMessage(message)) {
+      return false;
+    }
+    return true;
+  }
+
+  Future<bool> _shouldSilenceP2PNotifications(List<NIMMessage> messages) async {
+    final checkedConversations = <String>{};
+    for (final message in messages) {
+      if (message.conversationType != NIMConversationType.p2p) {
+        continue;
+      }
+      final conversationId = message.conversationId;
+      if (conversationId == null || conversationId.isEmpty) {
+        continue;
+      }
+      if (!checkedConversations.add(conversationId)) {
+        continue;
+      }
+      final targetId = ChatKitUtils.getConversationTargetId(conversationId);
+      if (targetId.isEmpty) {
+        continue;
+      }
+      final notifyEnabled = await ChatMessageRepo.isNeedNotify(targetId);
+      if (notifyEnabled == false) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  bool _isSelfMessage(NIMMessage message) {
+    final account = IMKitClient.account();
+    if (account == null || account.isEmpty) {
+      return false;
+    }
+    return account == message.senderId;
+  }
+
+  Future<List<NIMMessage>> _filterUnreadMessages(
+      List<NIMMessage> messages) async {
+    if (messages.isEmpty) {
+      return <NIMMessage>[];
+    }
+    final conversationTypes = <String, NIMConversationType?>{};
+    for (final message in messages) {
+      final conversationId = message.conversationId;
+      if (conversationId?.isNotEmpty == true) {
+        conversationTypes.putIfAbsent(conversationId!,
+            () => message.conversationType ?? NIMConversationType.unknown);
+      }
+    }
+    final readTimeMap = <String, int?>{};
+    final fetchTasks = <Future<void>>[];
+    conversationTypes.forEach((conversationId, type) {
+      if (_canQueryConversationReadTime(type)) {
+        fetchTasks.add(_getConversationReadTime(conversationId).then(
+          (value) => readTimeMap[conversationId] = value,
+        ));
+      }
+    });
+    if (fetchTasks.isNotEmpty) {
+      await Future.wait(fetchTasks);
+    }
+    final unreadMessages = <NIMMessage>[];
+    for (final message in messages) {
+      final conversationId = message.conversationId;
+      final messageTime = message.createTime;
+      final type = message.conversationType;
+      if (conversationId == null || conversationId.isEmpty) {
+        unreadMessages.add(message);
+        continue;
+      }
+      if (!_canQueryConversationReadTime(type)) {
+        unreadMessages.add(message);
+        continue;
+      }
+      if (messageTime == null) {
+        unreadMessages.add(message);
+        continue;
+      }
+      final readTime = readTimeMap[conversationId];
+      if (readTime == null || messageTime > readTime) {
+        unreadMessages.add(message);
+      }
+    }
+    return unreadMessages;
+  }
+
+  Future<int?> _getConversationReadTime(String conversationId) async {
+    try {
+      final cached = IMKitClient.isEnableCloudConversation();
+      final enableCloudConversation =
+          cached ?? await IMKitClient.enableCloudConversation;
+      final result = enableCloudConversation
+          ? await NimCore.instance.conversationService
+              .getConversationReadTime(conversationId)
+          : await NimCore.instance.localConversationService
+              .getConversationReadTime(conversationId);
+      if (result.isSuccess) {
+        return result.data;
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  bool _canQueryConversationReadTime(NIMConversationType? type) {
+    return type == NIMConversationType.p2p ||
+        type == NIMConversationType.team ||
+        type == NIMConversationType.superTeam;
+  }
+
+  /*
+  void _showInAppNotification(MessageNotificationData data) {
+    BotToast.showCustomNotification(
+      duration: const Duration(seconds: 3),
+      backButtonBehavior: BackButtonBehavior.ignore,
+      toastBuilder: (cancel) => InAppMessageNotification(
+        title: data.title,
+        body: data.body,
+        subtitle: data.subtitle,
+        onTap: () {
+          cancel();
+          _navigateFromNotification(data);
+        },
+        onClose: cancel,
+      ),
+    );
+  }
+
+  void _navigateFromNotification(MessageNotificationData data) {
+    if (!mounted) {
+      return;
+    }
+    final sessionType = data.sessionType;
+    if (sessionType == NIMSessionType.p2p) {
+      goToP2pChat(context, data.sessionId);
+      return;
+    }
+    if (sessionType == NIMSessionType.team ||
+        sessionType == NIMSessionType.superTeam) {
+      goToTeamChat(context, data.sessionId);
+      return;
+    }
+    goToP2pChat(context, data.sessionId);
+  }
+  */
+
+  Widget getSwindleWidget() {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 12),
+      alignment: Alignment.center,
+      color: Color(0xfffff5e1),
+      child: Text(
+        S.of(context).swindleTips,
+        style: TextStyle(fontSize: 14, color: Color(0xffeb9718)),
+      ),
+    );
+  }
+
+  List<NavigationBarData> bottomNavigatorList(BuildContext context) {
+    final desktopConversation = DesktopConversationPage(
+      key: _desktopConversationKey,
+      onUnreadCountChanged: _handleConversationUnreadChanged,
+      topWidget: const ConversationSearchStub(),
+      titleListenable: _conversationTitleNotifier,
+    );
+    final messageWidget = _isDesktop
+        ? desktopConversation
+        : ConversationPage(
+            onUnreadCountChanged: _handleConversationUnreadChanged,
+            topWidget: const ConversationSearchStub(),
+            titleListenable: _conversationTitleNotifier,
+          );
+    final List<NavigationBarData> bottomNavigatorList = [
+      NavigationBarData(
+        widget: messageWidget,
+        title: S.of(context).message,
+        selectedIcon: SvgPicture.asset(
+          'assets/icon_session_selected.svg',
+          width: 28,
+          height: 28,
+        ),
+        unselectedIcon: SvgPicture.asset(
+          'assets/icon_session_selected.svg',
+          width: 28,
+          height: 28,
+          colorFilter:
+              ColorFilter.mode(CommonColors.color_c5c9d2, BlendMode.srcIn),
+        ),
+      ),
+      NavigationBarData(
+        widget: const ContactPage(),
+        title: S.of(context).contact,
+        selectedIcon: SvgPicture.asset(
+          'assets/icon_contact_selected.svg',
+          width: 28,
+          height: 28,
+        ),
+        unselectedIcon: SvgPicture.asset(
+          'assets/icon_contact_unselected.svg',
+          width: 28,
+          height: 28,
+          colorFilter:
+              ColorFilter.mode(CommonColors.color_c5c9d2, BlendMode.srcIn),
+        ),
+      ),
+      NavigationBarData(
+        widget: DiscoverPage(
+          key: _discoverPageKey,
+          onBindingCanceled: _handleDiscoverBindingCanceled,
+        ),
+        title: S.of(context).discover,
+        selectedIcon: Icon(
+          Icons.explore,
+          size: 28,
+          color: Theme.of(context).colorScheme.primary,
+        ),
+        unselectedIcon: const Icon(
+          Icons.explore,
+          size: 28,
+          color: CommonColors.color_c5c9d2,
+        ),
+      ),
+      NavigationBarData(
+        widget: const MinePage(),
+        title: S.of(context).mine,
+        selectedIcon: SvgPicture.asset(
+          'assets/icon_my_selected.svg',
+          width: 28,
+          height: 28,
+        ),
+        unselectedIcon: SvgPicture.asset(
+          'assets/icon_my_selected.svg',
+          width: 28,
+          height: 28,
+          colorFilter:
+              ColorFilter.mode(CommonColors.color_c5c9d2, BlendMode.srcIn),
+        ),
+      ),
+    ];
+
+    return bottomNavigatorList;
+  }
+}
+
+class _SafePasswordPromptDialog extends StatelessWidget {
+  const _SafePasswordPromptDialog({
+    required this.onConfirm,
+    required this.onCancel,
+  });
+
+  final VoidCallback onConfirm;
+  final VoidCallback onCancel;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Dialog(
+            insetPadding: const EdgeInsets.symmetric(horizontal: 36),
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(24, 32, 24, 32),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 96,
+                    height: 96,
+                    decoration: const BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: LinearGradient(
+                        colors: [Color(0xFF56A0FF), Color(0xFF2E63FF)],
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                      ),
+                    ),
+                    child:
+                        const Icon(Icons.lock, color: Colors.white, size: 52),
+                  ),
+                  const SizedBox(height: 24),
+                  Text(
+                    S.of(context).homeSafePasswordTitle,
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF111827),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    S.of(context).homeSafePasswordDescription,
+                    style:
+                        const TextStyle(fontSize: 15, color: Color(0xFF4B5563)),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 24),
+                  SizedBox(
+                    width: double.infinity,
+                    height: 48,
+                    child: ElevatedButton(
+                      onPressed: onConfirm,
+                      child: Text(S.of(context).homeSafePasswordSet),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          Positioned(
+            bottom: 200,
+            left: 0,
+            right: 0,
+            child: GestureDetector(
+              onTap: onCancel,
+              behavior: HitTestBehavior.opaque,
+              child: Container(
+                width: 48,
+                height: 48,
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                  shape: BoxShape.circle,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Color(0x1A000000),
+                      blurRadius: 12,
+                      offset: Offset(0, 4),
+                    ),
+                  ],
+                ),
+                alignment: Alignment.center,
+                child: const Icon(Icons.close, color: Color(0xFF9CA3AF)),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// 底部导航栏数据对象
+class NavigationBarData {
+  /// 未选择时候的图标
+  final Widget unselectedIcon;
+
+  /// 选择后的图标
+  final Widget selectedIcon;
+
+  /// 标题内容
+  final String title;
+
+  /// 页面组件
+  final Widget widget;
+
+  NavigationBarData({
+    required this.unselectedIcon,
+    required this.selectedIcon,
+    required this.title,
+    required this.widget,
+  });
+}

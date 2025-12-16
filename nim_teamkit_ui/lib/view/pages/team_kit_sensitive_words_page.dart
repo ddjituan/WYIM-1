@@ -1,0 +1,166 @@
+// Copyright (c) 2022 NetEase, Inc. All rights reserved.
+// Use of this source code is governed by a MIT license that can be
+// found in the LICENSE file.
+
+import 'package:flutter/material.dart';
+import 'package:flutter_svg/svg.dart';
+import 'package:netease_common_ui/ui/background.dart';
+import 'package:common/common.dart';
+import 'package:netease_common_ui/utils/color_utils.dart';
+import 'package:netease_common_ui/utils/connectivity_checker.dart';
+import 'package:netease_common_ui/widgets/transparent_scaffold.dart';
+import 'package:nim_chatkit/repo/team_repo.dart';
+import 'package:nim_chatkit/services/message/nim_chat_cache.dart';
+import 'package:nim_core_v2/nim_core.dart';
+
+class TeamKitSensitiveWordsPage extends StatefulWidget {
+  const TeamKitSensitiveWordsPage({Key? key, required this.team})
+      : super(key: key);
+
+  final NIMTeam team;
+
+  @override
+  State<TeamKitSensitiveWordsPage> createState() =>
+      _TeamKitSensitiveWordsPageState();
+}
+
+class _TeamKitSensitiveWordsPageState extends State<TeamKitSensitiveWordsPage> {
+  late final TextEditingController _controller;
+  late String _initialText;
+  bool _isSaving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _initialText = (widget.team.intro ?? '').trim();
+    _controller = TextEditingController(text: _initialText)
+      ..addListener(_onTextChanged);
+  }
+
+  @override
+  void dispose() {
+    _controller.removeListener(_onTextChanged);
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _onTextChanged() {
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
+  bool get _canSave => !_isSaving && _controller.text.trim() != _initialText;
+
+  Future<void> _handleSave() async {
+    if (!_canSave) {
+      return;
+    }
+    if (!NIMChatCache.instance.hasPrivilegeToModify()) {
+      ChatToast.toast('当前账号无权限修改');
+      return;
+    }
+    if (!(await haveConnectivity())) {
+      return;
+    }
+
+    final content = _controller.text.trim();
+
+    setState(() {
+      _isSaving = true;
+    });
+
+    final success = await TeamRepo.updateTeamIntroduce(
+      widget.team.teamId,
+      widget.team.teamType,
+      content,
+    );
+
+    if (!mounted) {
+      return;
+    }
+
+    setState(() {
+      _isSaving = false;
+    });
+
+    if (success) {
+      await NIMChatCache.instance
+          .fetchTeamMember(widget.team.teamId, loadMore: false);
+      final updatedTeam = await TeamRepo.getTeamInfo(
+        widget.team.teamId,
+        widget.team.teamType,
+      );
+      final introText = (updatedTeam?.intro ?? content).trim();
+      _initialText = introText;
+      ChatToast.toast('保存成功');
+      Navigator.of(context).pop({
+        'team': updatedTeam,
+        'intro': introText,
+      });
+    } else {
+      ChatToast.toast('保存失败');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return TransparentScaffold(
+      leading: TextButton(
+        onPressed: () => Navigator.of(context).maybePop(),
+        child: Text(
+          '取消',
+          style: TextStyle(fontSize: 16, color: '#666666'.toColor()),
+        ),
+      ),
+      leadingWidth: 70,
+      title: '设置群敏感词',
+      centerTitle: true,
+      actions: [
+        TextButton(
+          onPressed: _canSave ? _handleSave : null,
+          child: _isSaving
+              ? const SizedBox(
+                  width: 16,
+                  height: 16,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : Text(
+                  '保存',
+                  style: TextStyle(fontSize: 16, color: '#337EFF'.toColor()),
+                ),
+        ),
+      ],
+      body: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+        child: CardBackground(
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: TextField(
+              controller: _controller,
+              maxLines: 6,
+              maxLength: 500,
+              minLines: 1,
+              keyboardType: TextInputType.multiline,
+              decoration: InputDecoration(
+                  hintText: '请输入敏感词，每行一个',
+                  border: InputBorder.none,
+                  suffixIcon: IconButton(
+                    alignment: Alignment.centerRight,
+                    padding: EdgeInsets.zero,
+                    iconSize: 16,
+                    onPressed: () {
+                      _controller.clear();
+                    },
+                    icon: SvgPicture.asset(
+                      'images/ic_clear.svg',
+                      package: 'netease_common_ui',
+                    ),
+                  )),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
