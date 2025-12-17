@@ -166,6 +166,8 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
   int _pendingNewMessageCount = 0;
   int _speakIntervalRemain = 0;
   bool _showLoginInfoBanner = true;
+  DateTime? _lastSeenOnline;
+  static const Duration _presenceGrace = Duration(seconds: 5);
 
   void _setTyping(BuildContext context) {
     _typingTimer?.cancel();
@@ -1316,7 +1318,15 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
                 ChatKitUtils.getConversationTargetId(widget.conversationId);
             final bool isTargetAI = AIUserManager.instance.isAIUser(targetId);
             final bool isOnline = chatViewModel.isTargetOnline && !isTargetAI;
-            statusLabel = (isOnline
+            if (isOnline) {
+              _lastSeenOnline = DateTime.now();
+            }
+            final bool effectiveOnline = isOnline ||
+                (_lastSeenOnline != null &&
+                    DateTime.now().difference(_lastSeenOnline!) <
+                        _presenceGrace);
+
+            statusLabel = (effectiveOnline
                     ? S.of(context).chatUserOnline
                     : offlineText(chatViewModel.contactInfo?.user.birthday))
                 .replaceAll('[', '')
@@ -1329,7 +1339,7 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
             if ((chatViewModel.contactInfo?.user.gender ?? 0) == 0) {
               statusLabel = null;
             }
-            statusColor = isOnline
+            statusColor = effectiveOnline
                 ? Theme.of(context).primaryColor
                 : const Color(0xFF999999);
 
