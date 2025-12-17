@@ -48,6 +48,7 @@ import 'package:netease_callkit_ui/ne_callkit_ui.dart';
 import 'package:nim_chatkit_ui/services/media_settings_service.dart';
 import 'package:tray_manager/tray_manager.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
+import 'package:fvp/fvp.dart' as fvp;
 
 void main(List<String> args) async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -101,6 +102,9 @@ void main(List<String> args) async {
   );
 
   if (Platform.isMacOS || Platform.isWindows) {
+    fvp.registerWith(options: {
+      'platforms': ['windows', 'macos']
+    });
     try {
       doWhenWindowReady(() {
         const initialSize = Size(1300, 820);
