@@ -8,6 +8,7 @@ import 'dart:io';
 import 'dart:math';
 import 'dart:ui' as ui;
 
+import 'package:azlistview_plus/azlistview_plus.dart';
 import 'package:common/common.dart';
 import 'package:extended_text_field/extended_text_field.dart';
 import 'package:file_picker/file_picker.dart';
@@ -45,11 +46,13 @@ import 'package:nim_chatkit_ui/view/input/emoji/emoji_text.dart';
 import 'package:nim_chatkit_ui/view/input/emoji_panel.dart';
 import 'package:nim_chatkit_ui/view/input/ne_special_text_span_builder.dart';
 import 'package:nim_chatkit_ui/view/input/translate_panel.dart';
+import 'package:nim_teamkit_ui/widgets/team_az_list_view.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
 import 'package:scroll_to_index/scroll_to_index.dart';
 import 'package:video_player/video_player.dart';
+import 'package:lpinyin/lpinyin.dart';
 
 import '../../chat_kit_client.dart';
 import '../../l10n/S.dart';
@@ -1905,19 +1908,7 @@ class BottomInputFieldState extends State<BottomInputField>
   }
 
   double _calculatePanelHeight(List<AitBean>? members, String filter) {
-    final filtered = _filterDesktopMentionCandidates(members, filter);
-    final bool canAitAll = NIMChatCache.instance.haveAitAllPrivilege();
-    final String allLabel = S.of(context).chatTeamAitAll;
-    final bool showAll = canAitAll &&
-        (filter.isEmpty ||
-            allLabel.toLowerCase().contains(filter.toLowerCase()) ||
-            'all'.contains(filter.toLowerCase()));
-    final int rowCount = filtered.length + (showAll ? 1 : 0);
-    final int effectiveRows = max(1, rowCount);
-    return min(
-      _kDesktopMentionPanelMaxHeight,
-      _kDesktopMentionHeaderHeight + effectiveRows * _kDesktopMentionRowHeight,
-    );
+    return _kDesktopMentionPanelMaxHeight;
   }
 
   void _finishDesktopMentionSelection([dynamic result]) {
@@ -2029,6 +2020,35 @@ class BottomInputFieldState extends State<BottomInputField>
     return Offset(dx, dy);
   }
 
+  String _buildTagIndex(String? name) {
+    if (name == null || name.isEmpty) return '#';
+    final pinyin = PinyinHelper.getPinyinE(name,
+        separator: '', format: PinyinFormat.WITHOUT_TONE);
+    final letter = (pinyin.isNotEmpty ? pinyin[0] : name[0]).toUpperCase();
+    if (RegExp(r'^[A-Z]$').hasMatch(letter)) {
+      return letter;
+    }
+    return '#';
+  }
+
+  List<_DesktopAitSuspension> _buildSuspensionMembers(List<AitBean> members) {
+    final suspensions = members
+        .map((bean) => _DesktopAitSuspension(
+              bean: bean,
+              type: _DesktopAitItemType.member,
+              tagIndex: _buildTagIndex(bean.getName()),
+            ))
+        .toList();
+    suspensions.sort((a, b) {
+      final tagCompare = a.tagIndex.compareTo(b.tagIndex);
+      if (tagCompare != 0) return tagCompare;
+      final nameA = (a.bean?.getName() ?? '').toLowerCase();
+      final nameB = (b.bean?.getName() ?? '').toLowerCase();
+      return nameA.compareTo(nameB);
+    });
+    return suspensions;
+  }
+
   void _updateDesktopMentionPanelHeight(double newHeight) {
     if ((_desktopMentionPanelHeight - newHeight).abs() < 0.5) {
       return;
@@ -2053,25 +2073,58 @@ class BottomInputFieldState extends State<BottomInputField>
         builder: (context, members, _) {
           final filtered =
               _filterDesktopMentionCandidates(members, _desktopMentionFilter);
-          final bool canAitAll = NIMChatCache.instance.haveAitAllPrivilege();
+          final myRole = NIMChatCache.instance.myTeamRole();
+          final bool isPrivileged =
+              myRole == NIMTeamMemberRole.memberRoleOwner ||
+                  myRole == NIMTeamMemberRole.memberRoleManager;
+          final bool canAitAll =
+              NIMChatCache.instance.haveAitAllPrivilege() && isPrivileged;
           final String allLabel = S.of(context).chatTeamAitAll;
-          final bool showAll = canAitAll &&
-              (_desktopMentionFilter.isEmpty ||
-                  allLabel
-                      .toLowerCase()
-                      .contains(_desktopMentionFilter.toLowerCase()) ||
-                  'all'.contains(_desktopMentionFilter.toLowerCase()));
-          final int rowCount = filtered.length + (showAll ? 1 : 0);
-          final int effectiveRows = max(1, rowCount);
-          final double panelHeight = min(
-            _kDesktopMentionPanelMaxHeight,
-            _kDesktopMentionHeaderHeight +
-                effectiveRows * _kDesktopMentionRowHeight,
-          );
-          _updateDesktopMentionPanelHeight(panelHeight);
+          final bool showAll = canAitAll && _desktopMentionFilter.isEmpty;
+
+          final List<AitBean> adminList = [];
+          final List<AitBean> memberList = [];
+          for (final item in filtered) {
+            final role = item.teamMember?.teamInfo.memberRole;
+            if (role == NIMTeamMemberRole.memberRoleOwner ||
+                role == NIMTeamMemberRole.memberRoleManager) {
+              adminList.add(item);
+            } else {
+              memberList.add(item);
+            }
+          }
+
+          final memberSuspList = _buildSuspensionMembers(memberList);
+          final bool showIndexBar =
+              memberSuspList.any((e) => e.tagIndex != '@');
+
+          final List<_DesktopAitSuspension> displayList = [];
+          if (showAll) {
+            displayList.add(_DesktopAitSuspension(
+                tagIndex: '@', type: _DesktopAitItemType.all));
+          }
+          if (adminList.isNotEmpty) {
+            displayList.addAll(adminList.map((bean) => _DesktopAitSuspension(
+                bean: bean,
+                tagIndex: '__admin__',
+                type: _DesktopAitItemType.admin)));
+          }
+          if (memberSuspList.isNotEmpty) {
+            displayList.add(_DesktopAitSuspension(
+                tagIndex: '__member__',
+                type: _DesktopAitItemType.memberHeader));
+            displayList.addAll(memberSuspList);
+          }
+
+          final List<String> indexBarTags =
+              SuspensionUtil.getTagIndexList(memberSuspList)
+                  .where((tag) => tag != '@')
+                  .toList();
+
+          _updateDesktopMentionPanelHeight(_kDesktopMentionPanelMaxHeight);
           return SizedBox(
             width: _kDesktopMentionPanelWidth,
-            height: panelHeight,
+            height: _kDesktopMentionPanelMaxHeight,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -2088,7 +2141,7 @@ class BottomInputFieldState extends State<BottomInputField>
                 ),
                 const Divider(height: 1, thickness: 1),
                 Expanded(
-                  child: rowCount == 0
+                  child: displayList.isEmpty
                       ? Center(
                           child: Text(
                             S.of(context).chatAitMemberEmpty,
@@ -2096,55 +2149,89 @@ class BottomInputFieldState extends State<BottomInputField>
                                 fontSize: 13, color: CommonColors.color_999999),
                           ),
                         )
-                      : ListView.builder(
-                          controller: _aitManager?.scrollController,
+                      : TeamAZListViewContainer(
+                          memberList: displayList,
+                          isShowIndexBar: showIndexBar,
+                          indexBarData: indexBarTags,
+                          divideLineColor: const Color(0xFFDBE0E8),
                           padding: EdgeInsets.zero,
-                          itemCount: rowCount,
-                          itemBuilder: (context, index) {
-                            if (showAll && index == 0) {
-                              return ListTile(
-                                dense: true,
-                                onTap: () => _finishDesktopMentionSelection(
-                                    AitContactsModel.accountAll),
-                                leading: SvgPicture.asset(
-                                  'images/ic_team_all.svg',
-                                  package: kPackage,
-                                  height: 32,
-                                  width: 32,
+                          onEndReached: () => NIMChatCache.instance
+                              .fetchTeamMember(_aitManager!.teamId,
+                                  loadMore: true),
+                          susItemBuilder: (context, index) {
+                            final item = displayList[index];
+                            if (item.tagIndex == '@') {
+                              return const SizedBox.shrink();
+                            }
+                            if (item.tagIndex == '__admin__') {
+                              return Padding(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 12, vertical: 4),
+                                child: Align(
+                                  alignment: Alignment.centerLeft,
+                                  child: Text(
+                                    '群主和管理员',
+                                    style: const TextStyle(
+                                        fontSize: 12,
+                                        color: CommonColors.color_999999),
+                                  ),
                                 ),
-                                title: Text(allLabel),
                               );
                             }
-                            final memberIndex = index - (showAll ? 1 : 0);
-                            final bean = filtered[memberIndex];
-                            final avatarName = bean.getAvatarName();
-                            return ListTile(
-                              dense: true,
-                              onTap: () => _finishDesktopMentionSelection(bean),
-                              leading: CustomAvatar(
-                                avatar: bean.getAvatar(),
-                                name: avatarName,
-                                height: 32,
-                                width: 32,
-                                bgCode: CustomAvatarColor.avatarColor(
-                                    content: avatarName),
+                            if (item.tagIndex == '__member__') {
+                              return Padding(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 12, vertical: 4),
+                                child: Align(
+                                  alignment: Alignment.centerLeft,
+                                  child: Text(
+                                    '群成员',
+                                    style: const TextStyle(
+                                        fontSize: 12,
+                                        color: CommonColors.color_999999),
+                                  ),
+                                ),
+                              );
+                            }
+                            return Container(
+                              height: 36,
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 12, vertical: 6),
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                item.tagIndex,
+                                style: const TextStyle(
+                                    fontSize: 13, color: Colors.black),
                               ),
-                              title: Text(
-                                bean.getName(),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              subtitle: bean.aiUser != null
-                                  ? Text(
-                                      bean.aiUser!.accountId ?? '',
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
-                                          fontSize: 12,
-                                          color: CommonColors.color_999999),
-                                    )
-                                  : null,
                             );
+                          },
+                          itemBuilder: (context, index) {
+                            final item = displayList[index];
+                            switch (item.type) {
+                              case _DesktopAitItemType.all:
+                                return ListTile(
+                                  dense: true,
+                                  onTap: () => _finishDesktopMentionSelection(
+                                      AitContactsModel.accountAll),
+                                  leading: SvgPicture.asset(
+                                    'images/ic_team_all.svg',
+                                    package: kPackage,
+                                    height: 32,
+                                    width: 32,
+                                  ),
+                                  title: Text(allLabel),
+                                );
+                              case _DesktopAitItemType.admin:
+                              case _DesktopAitItemType.member:
+                                final bean = item.bean!;
+                                return _DesktopAitTile(
+                                  bean: bean,
+                                  onTap: () =>
+                                      _finishDesktopMentionSelection(bean),
+                                );
+                              case _DesktopAitItemType.memberHeader:
+                                return const SizedBox.shrink();
+                            }
                           },
                         ),
                 ),
@@ -3380,4 +3467,107 @@ class _SendMessageIntent extends Intent {
 
 class _InsertNewlineIntent extends Intent {
   const _InsertNewlineIntent();
+}
+
+class _DesktopAitSuspension extends ISuspensionBean {
+  _DesktopAitSuspension(
+      {this.bean, required this.tagIndex, required this.type});
+
+  final AitBean? bean;
+  final _DesktopAitItemType type;
+  String tagIndex;
+
+  @override
+  String getSuspensionTag() => tagIndex;
+}
+
+enum _DesktopAitItemType { all, admin, memberHeader, member }
+
+class _DesktopAitTile extends StatelessWidget {
+  const _DesktopAitTile({Key? key, required this.bean, required this.onTap})
+      : super(key: key);
+
+  final AitBean bean;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final roleLabel = _roleLabel(bean.teamMember?.teamInfo.memberRole);
+    final enterpriseAccount = _enterpriseFromBean(bean);
+    final avatarName = bean.getAvatarName();
+    return ListTile(
+      dense: true,
+      onTap: onTap,
+      leading: CustomAvatar(
+        avatar: bean.getAvatar(),
+        name: avatarName,
+        height: 32,
+        width: 32,
+        bgCode: CustomAvatarColor.avatarColor(content: avatarName),
+      ),
+      title: Row(
+        children: [
+          Text(
+            bean.getName(),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          if (enterpriseAccount != null)
+            Padding(
+              padding: const EdgeInsets.only(left: 6),
+              child: Text(
+                '@${enterpriseAccount.enterprise}',
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: Color(0xfff29b4d),
+                ),
+              ),
+            ),
+          const Spacer(),
+          if (roleLabel != null)
+            Container(
+              margin: const EdgeInsets.only(left: 6),
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+              decoration: BoxDecoration(
+                color: const Color(0x14337EFF),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Text(
+                roleLabel,
+                style: const TextStyle(
+                  fontSize: 11,
+                  color: CommonColors.color_337eff,
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+String? _roleLabel(NIMTeamMemberRole? role) {
+  if (role == NIMTeamMemberRole.memberRoleOwner) {
+    return '群主';
+  }
+  if (role == NIMTeamMemberRole.memberRoleManager) {
+    return '管理员';
+  }
+  return null;
+}
+
+EnterpriseAccount? _enterpriseFromBean(AitBean bean) {
+  final email = bean.teamMember?.userInfo?.email;
+  if (email == null || email.isEmpty) {
+    return null;
+  }
+  try {
+    final decoded = jsonDecode(email);
+    if (decoded is Map<String, dynamic>) {
+      return EnterpriseAccount.fromJson(decoded);
+    }
+  } catch (_) {
+    return null;
+  }
+  return null;
 }

@@ -235,6 +235,7 @@ class _TeamAzListViewState extends State<TeamAzListView> {
   late ItemPositionsListener _itemPositionsListener;
   final IndexBarDragListener _dragListener = IndexBarDragListener.create();
   final IndexBarController _indexBarController = IndexBarController();
+  final PageStorageBucket _pageStorageBucket = PageStorageBucket();
   String _currentTag = '';
 
   @override
@@ -307,35 +308,38 @@ class _TeamAzListViewState extends State<TeamAzListView> {
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      children: [
-        SuspensionView(
-          data: widget.data,
-          itemCount: widget.itemCount,
-          itemBuilder: widget.itemBuilder,
-          itemScrollController: _itemScrollController,
-          itemPositionsListener: _itemPositionsListener,
-          susItemBuilder: widget.susItemBuilder,
-          susItemHeight: widget.susItemHeight,
-          susPosition: widget.susPosition,
-          padding: widget.padding,
-          physics: widget.physics,
-        ),
-        Align(
-          alignment: widget.indexBarAlignment,
-          child: IndexBar(
-            data: widget.indexBarData,
-            width: widget.indexBarWidth,
-            height: widget.indexBarHeight,
-            itemHeight: widget.indexBarItemHeight,
-            margin: widget.indexBarMargin,
-            indexHintBuilder: widget.indexHintBuilder,
-            indexBarDragListener: _dragListener,
-            options: widget.indexBarOptions,
-            controller: _indexBarController,
+    return PageStorage(
+      bucket: _pageStorageBucket,
+      child: Stack(
+        children: [
+          SuspensionView(
+            data: widget.data,
+            itemCount: widget.itemCount,
+            itemBuilder: widget.itemBuilder,
+            itemScrollController: _itemScrollController,
+            itemPositionsListener: _itemPositionsListener,
+            susItemBuilder: widget.susItemBuilder,
+            susItemHeight: widget.susItemHeight,
+            susPosition: widget.susPosition,
+            padding: widget.padding,
+            physics: widget.physics,
           ),
-        ),
-      ],
+          Align(
+            alignment: widget.indexBarAlignment,
+            child: IndexBar(
+              data: widget.indexBarData,
+              width: widget.indexBarWidth,
+              height: widget.indexBarHeight,
+              itemHeight: widget.indexBarItemHeight,
+              margin: widget.indexBarMargin,
+              indexHintBuilder: widget.indexHintBuilder,
+              indexBarDragListener: _dragListener,
+              options: widget.indexBarOptions,
+              controller: _indexBarController,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
