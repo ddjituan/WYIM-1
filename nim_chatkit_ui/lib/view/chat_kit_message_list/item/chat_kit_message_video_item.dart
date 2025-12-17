@@ -10,6 +10,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:ffmpeg_kit_flutter_new/ffmpeg_kit.dart';
+import 'package:ffmpeg_kit_flutter_new/ffprobe_kit.dart';
+import 'package:ffmpeg_kit_flutter_new/return_code.dart';
 import 'package:netease_common_ui/extension.dart';
 import 'package:netease_common_ui/widgets/neListView/frame_separate_widget.dart';
 import 'package:nim_chatkit/extension.dart';
@@ -253,10 +256,8 @@ class _ChatKitMessageVideoState extends State<ChatKitMessageVideoItem>
         final dataPath = result.data;
         if (dataPath?.isNotEmpty == true) {
           LogUtils.instance.i('VideoItem', '下载成功: $dataPath');
-          final normalized = await _ensureVideoFileHasExtension(dataPath!);
-          LogUtils.instance.i('VideoItem', 'path: $normalized');
-          _cacheLocalPath(normalized);
-          _emitProgress(1);
+          final processed = await _processDownloadedFile(dataPath!);
+          LogUtils.instance.i('VideoItem', 'path: $processed');
           if (mounted) {
             await _goVideoViewer(_localPath);
           }
@@ -483,9 +484,7 @@ class _ChatKitMessageVideoState extends State<ChatKitMessageVideoItem>
       if (downloadedPath != null &&
           downloadedPath.isNotEmpty &&
           File(downloadedPath).existsSync()) {
-        final normalized = await _ensureVideoFileHasExtension(downloadedPath);
-        _cacheLocalPath(normalized);
-        _emitProgress(1);
+        await _processDownloadedFile(downloadedPath);
         _onAttachmentReady();
       }
     } catch (_) {
@@ -564,6 +563,102 @@ class _ChatKitMessageVideoState extends State<ChatKitMessageVideoItem>
     return null;
   }
 
+  Future<String> _processDownloadedFile(String path) async {
+    final normalized = await _ensureVideoFileHasExtension(path);
+    final converted = await _convertHevcToH264IfNeeded(normalized);
+    print("ddd==$converted");
+    _cacheLocalPath(converted);
+    _emitProgress(1);
+    return converted;
+  }
+
+  Future<String> _convertHevcToH264IfNeeded(String path) async {
+    if (!_isDesktopPlatform) {
+      return path;
+    }
+    final file = File(path);
+    if (!file.existsSync()) {
+      return path;
+    }
+
+    try {
+      final probeSession = await FFprobeKit.getMediaInformation(path);
+      final info = probeSession.getMediaInformation();
+      final streams = info?.getStreams();
+      dynamic videoStream;
+      if (streams != null) {
+        for (final stream in streams) {
+          final type = stream.getType();
+          if (type != null && type.toLowerCase() == 'video') {
+            videoStream = stream;
+            break;
+          }
+        }
+      }
+      final codec = videoStream?.getCodec()?.toLowerCase();
+      if (codec == null || (codec != 'hevc' && codec != 'h265')) {
+        return path;
+      }
+    } catch (error) {
+      _log('probe hevc failed: $error');
+      return path;
+    }
+
+    final dotIndex = path.lastIndexOf('.');
+    final base = dotIndex > 0 ? path.substring(0, dotIndex) : path;
+    final ext = dotIndex > 0 ? path.substring(dotIndex) : '.mp4';
+    final outputPath = '${base}_h264$ext';
+    try {
+      final command =
+          "-y -i '${_escapePathForFfmpeg(path)}' -c:v libx264 -pix_fmt yuv420p -c:a copy '${_escapePathForFfmpeg(outputPath)}'";
+      final session = await FFmpegKit.execute(command);
+      final returnCode = await session.getReturnCode();
+      if (ReturnCode.isSuccess(returnCode) && File(outputPath).existsSync()) {
+        String targetPath = path;
+        try {
+          final copied = await File(outputPath).copy(path);
+          targetPath = copied.path;
+        } catch (copyError) {
+          _log('copy h264 output failed: $copyError');
+          try {
+            await file.delete();
+          } catch (_) {}
+          try {
+            final renamed = await File(outputPath).rename(path);
+            targetPath = renamed.path;
+          } catch (renameError) {
+            _log('rename h264 output failed: $renameError');
+            targetPath = outputPath;
+          }
+        }
+        if (outputPath != targetPath && File(outputPath).existsSync()) {
+          try {
+            await File(outputPath).delete();
+          } catch (_) {}
+        }
+        return targetPath;
+      } else {
+        final state = await session.getState();
+        final failStack = await session.getFailStackTrace();
+        _log(
+            'ffmpeg convert failed, state: $state, code: ${returnCode?.getValue()}, stack: $failStack');
+      }
+    } catch (error) {
+      _log('convert hevc to h264 failed: $error');
+    }
+
+    if (File(outputPath).existsSync()) {
+      try {
+        await File(outputPath).delete();
+      } catch (_) {}
+    }
+    return path;
+  }
+
+  String _escapePathForFfmpeg(String path) {
+    return path.replaceAll("'", "\\'");
+  }
+
   void _onAttachmentReady() {
     if (!mounted) {
       return;
@@ -588,30 +683,21 @@ class _ChatKitMessageVideoState extends State<ChatKitMessageVideoItem>
         cachedPath.isNotEmpty &&
         File(cachedPath).existsSync()) {
       LogUtils.instance.i('VideoItem', '使用缓存: $cachedPath');
-      final normalized = await _ensureVideoFileHasExtension(cachedPath);
-      _cacheLocalPath(normalized);
-      _emitProgress(1);
-      return normalized;
+      return _processDownloadedFile(cachedPath);
     }
     final attachmentPath = attachment.path;
     if (attachmentPath != null &&
         attachmentPath.isNotEmpty &&
         File(attachmentPath).existsSync()) {
       LogUtils.instance.i('VideoItem', '使用附件: $attachmentPath');
-      final normalized = await _ensureVideoFileHasExtension(attachmentPath);
-      _cacheLocalPath(normalized);
-      _emitProgress(1);
-      return normalized;
+      return _processDownloadedFile(attachmentPath);
     }
     final pending = _downloadFuture;
     if (pending != null) {
       LogUtils.instance.i('VideoItem', '正在下载');
       final result = await pending;
       if (result != null && result.isNotEmpty && File(result).existsSync()) {
-        final normalized = await _ensureVideoFileHasExtension(result);
-        _cacheLocalPath(normalized);
-        _emitProgress(1);
-        return normalized;
+        return _processDownloadedFile(result);
       }
       return result;
     }
@@ -634,19 +720,17 @@ class _ChatKitMessageVideoState extends State<ChatKitMessageVideoItem>
         path ??= attachment.path;
       }
       if (path != null && path.isNotEmpty && File(path).existsSync()) {
-        final normalized = await _ensureVideoFileHasExtension(path);
-        LogUtils.instance.i('VideoItem', '下载后path: $normalized');
-        _cacheLocalPath(normalized);
-        return normalized;
+        final processed = await _processDownloadedFile(path);
+        LogUtils.instance.i('VideoItem', '下载后path: $processed');
+        return processed;
       }
       final updatedPath = attachment.path;
       if (updatedPath != null &&
           updatedPath.isNotEmpty &&
           File(updatedPath).existsSync()) {
-        final normalized = await _ensureVideoFileHasExtension(updatedPath);
-        LogUtils.instance.i('VideoItem', '更新path: $normalized');
-        _cacheLocalPath(normalized);
-        return normalized;
+        final processed = await _processDownloadedFile(updatedPath);
+        LogUtils.instance.i('VideoItem', '更新path: $processed');
+        return processed;
       }
       return null;
     }).catchError((e, s) {

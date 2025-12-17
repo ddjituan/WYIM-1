@@ -473,7 +473,7 @@ class ChatKitClientLocalizationsZh extends ChatKitClientLocalizations {
   String get messageSearchResultDate => '按日期查找';
 
   @override
-  String get messageSearchResultMedia => '查找图片/视频消息';
+  String get messageSearchResultMedia => '查找图片与视频消息';
 
   @override
   String get messageSearchResultUserCard => '查找名片消息';
