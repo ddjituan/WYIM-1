@@ -33,7 +33,7 @@ dependencies:
   nim_teamkit_ui:
     path: ../nim_teamkit_ui
   netease_plugin_core_kit:
-    ^10.0.0
+    10.0.0
 #      path: ../../plugin/netease_plugin_core_kit
 
   netease_common:
@@ -55,7 +55,6 @@ dependencies:
   image_picker: ^1.0.1
   cached_network_image: ^3.3.1
   video_player: ^2.10.0
-  ffmpeg_kit_flutter_new: ^4.1.0
   photo_view: ^0.14.0
   audioplayers: ^6.0.0
   visibility_detector: ^0.4.0+2

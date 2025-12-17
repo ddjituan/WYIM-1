@@ -10,9 +10,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:ffmpeg_kit_flutter_new/ffmpeg_kit.dart';
-import 'package:ffmpeg_kit_flutter_new/ffprobe_kit.dart';
-import 'package:ffmpeg_kit_flutter_new/return_code.dart';
 import 'package:netease_common_ui/extension.dart';
 import 'package:netease_common_ui/widgets/neListView/frame_separate_widget.dart';
 import 'package:nim_chatkit/extension.dart';
@@ -28,7 +25,6 @@ import 'package:nim_core_v2/nim_core.dart';
 import 'package:provider/provider.dart';
 import 'package:video_player/video_player.dart';
 import 'package:visibility_detector/visibility_detector.dart';
-import 'package:yunxin_alog/yunxin_alog.dart';
 
 import '../../../chat_kit_client.dart';
 import '../../../view_model/chat_view_model.dart';
@@ -463,9 +459,10 @@ class _ChatKitMessageVideoState extends State<ChatKitMessageVideoItem>
       _autoDownloadTriggered = true;
       return;
     }
-    if (attachment.path?.isNotEmpty == true &&
-        File(attachment.path!).existsSync()) {
+    final existingPath = _resolveExistingLocalPath(attachment.path);
+    if (existingPath != null) {
       _autoDownloadTriggered = true;
+      await _processDownloadedFile(existingPath);
       return;
     }
     if ((attachment.url ?? '').isEmpty) {
@@ -529,12 +526,12 @@ class _ChatKitMessageVideoState extends State<ChatKitMessageVideoItem>
     if (targetFile.existsSync()) {
       return targetPath;
     }
+    if (targetPath == path) {
+      return path;
+    }
     try {
-      final link = Link(targetPath);
-      if (!link.existsSync()) {
-        await link.create(path, recursive: true);
-      }
-      return targetPath;
+      final file = await sourceFile.rename(targetPath);
+      return file.path;
     } catch (linkError) {
       _log('link video file failed: $linkError');
       try {
@@ -545,6 +542,39 @@ class _ChatKitMessageVideoState extends State<ChatKitMessageVideoItem>
         return path;
       }
     }
+  }
+
+  String? _resolveExistingLocalPath(String? rawPath) {
+    final path = rawPath?.trim();
+    if (path == null || path.isEmpty) {
+      return null;
+    }
+    if (File(path).existsSync()) {
+      return path;
+    }
+
+    if (_hasFileExtension(path)) {
+      return null;
+    }
+
+    final candidates = <String>[];
+    final preferred = _preferredVideoExtension();
+    if (preferred != null && preferred.isNotEmpty) {
+      final normalized =
+          preferred.startsWith('.') ? preferred.substring(1) : preferred;
+      candidates.add(normalized);
+    }
+    if (!candidates.contains('mp4')) {
+      candidates.add('mp4');
+    }
+
+    for (final ext in candidates) {
+      final candidate = '$path.$ext';
+      if (File(candidate).existsSync()) {
+        return candidate;
+      }
+    }
+    return null;
   }
 
   bool _hasFileExtension(String path) {
@@ -565,93 +595,9 @@ class _ChatKitMessageVideoState extends State<ChatKitMessageVideoItem>
 
   Future<String> _processDownloadedFile(String path) async {
     final normalized = await _ensureVideoFileHasExtension(path);
-    final converted = await _convertHevcToH264IfNeeded(normalized);
-    _cacheLocalPath(converted);
+    _cacheLocalPath(normalized);
     _emitProgress(1);
-    return converted;
-  }
-
-  Future<String> _convertHevcToH264IfNeeded(String path) async {
-    if (!_isDesktopPlatform) {
-      return path;
-    }
-    final file = File(path);
-    if (!file.existsSync()) {
-      return path;
-    }
-
-    try {
-      final probeSession = await FFprobeKit.getMediaInformation(path);
-      final info = probeSession.getMediaInformation();
-      final streams = info?.getStreams();
-      dynamic videoStream;
-      if (streams != null) {
-        for (final stream in streams) {
-          final type = stream.getType();
-          if (type != null && type.toLowerCase() == 'video') {
-            videoStream = stream;
-            break;
-          }
-        }
-      }
-      final codec = videoStream?.getCodec()?.toLowerCase();
-      if (codec == null || (codec != 'hevc' && codec != 'h265')) {
-        return path;
-      }
-    } catch (error) {
-      _log('probe hevc failed: $error');
-      return path;
-    }
-
-    final dotIndex = path.lastIndexOf('.');
-    final base = dotIndex > 0 ? path.substring(0, dotIndex) : path;
-    final ext = dotIndex > 0 ? path.substring(dotIndex) : '.mp4';
-    final outputPath = '${base}_h264$ext';
-    try {
-      final command =
-          "-y -i '${_escapePathForFfmpeg(path)}' -c:v libx264 -pix_fmt yuv420p -c:a copy '${_escapePathForFfmpeg(outputPath)}'";
-      final session = await FFmpegKit.execute(command);
-      final returnCode = await session.getReturnCode();
-      if (ReturnCode.isSuccess(returnCode) && File(outputPath).existsSync()) {
-        String targetPath = path;
-        try {
-          final copied = await File(outputPath).copy(path);
-          targetPath = copied.path;
-        } catch (copyError) {
-          _log('copy h264 output failed: $copyError');
-          try {
-            await file.delete();
-          } catch (_) {}
-          try {
-            final renamed = await File(outputPath).rename(path);
-            targetPath = renamed.path;
-          } catch (renameError) {
-            _log('rename h264 output failed: $renameError');
-            targetPath = outputPath;
-          }
-        }
-        if (outputPath != targetPath && File(outputPath).existsSync()) {
-          try {
-            await File(outputPath).delete();
-          } catch (_) {}
-        }
-        return targetPath;
-      } else {
-        final state = await session.getState();
-        final failStack = await session.getFailStackTrace();
-        _log(
-            'ffmpeg convert failed, state: $state, code: ${returnCode?.getValue()}, stack: $failStack');
-      }
-    } catch (error) {
-      _log('convert hevc to h264 failed: $error');
-    }
-
-    if (File(outputPath).existsSync()) {
-      try {
-        await File(outputPath).delete();
-      } catch (_) {}
-    }
-    return path;
+    return normalized;
   }
 
   String _escapePathForFfmpeg(String path) {
@@ -667,7 +613,7 @@ class _ChatKitMessageVideoState extends State<ChatKitMessageVideoItem>
 
   NIMDownloadMessageAttachmentParams _createDownloadParams() {
     return NIMDownloadMessageAttachmentParams(
-      attachment: attachment..url = '${attachment.url}.mp4',
+      attachment: attachment,
       type: NIMDownloadAttachmentType.nimDownloadAttachmentTypeSource,
       thumbSize: NIMSize(width: attachment.width, height: attachment.height),
       messageClientId: widget.message.messageClientId,
@@ -678,18 +624,16 @@ class _ChatKitMessageVideoState extends State<ChatKitMessageVideoItem>
     LogUtils.instance
         .i('VideoItem', '检测本地路径. msgId: ${widget.message.messageClientId}');
     final cachedPath = _localPath;
-    if (cachedPath != null &&
-        cachedPath.isNotEmpty &&
-        File(cachedPath).existsSync()) {
-      LogUtils.instance.i('VideoItem', '使用缓存: $cachedPath');
-      return _processDownloadedFile(cachedPath);
+    final resolvedCache = _resolveExistingLocalPath(cachedPath);
+    if (resolvedCache != null) {
+      LogUtils.instance.i('VideoItem', '使用缓存: $resolvedCache');
+      return _processDownloadedFile(resolvedCache);
     }
     final attachmentPath = attachment.path;
-    if (attachmentPath != null &&
-        attachmentPath.isNotEmpty &&
-        File(attachmentPath).existsSync()) {
-      LogUtils.instance.i('VideoItem', '使用附件: $attachmentPath');
-      return _processDownloadedFile(attachmentPath);
+    final resolvedAttachment = _resolveExistingLocalPath(attachmentPath);
+    if (resolvedAttachment != null) {
+      LogUtils.instance.i('VideoItem', '使用附件: $resolvedAttachment');
+      return _processDownloadedFile(resolvedAttachment);
     }
     final pending = _downloadFuture;
     if (pending != null) {
