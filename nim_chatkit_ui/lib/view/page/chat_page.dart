@@ -1381,13 +1381,6 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                    Text(
-                      '京东',
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: const Color(0xfff29b4d),
-                      ),
-                    ),
                   ],
                 )
               : Text(

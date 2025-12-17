@@ -19,6 +19,7 @@ import 'package:nim_chatkit/services/user_info/user_info_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:im_demo/l10n/S.dart';
+import 'package:im_demo/src/mine/enterprise_auth_page.dart';
 import 'package:nim_core_v2/nim_core.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:file_picker/file_picker.dart';
@@ -647,6 +648,24 @@ class _PersonalInfoPage extends StatelessWidget {
                       .toList(),
             ),
           ),
+          if (userInfo.gender == 1) ...[
+            CardBackground(
+              child: ListTile(
+                title: Text('企业认证'),
+                trailing: Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [arrow],
+                ),
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                        builder: (_) => const EnterpriseAuthPage()),
+                  );
+                },
+              ),
+            )
+          ]
           // const SizedBox(
           //   height: 8,
           // ),

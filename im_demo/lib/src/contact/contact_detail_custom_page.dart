@@ -579,7 +579,6 @@ class _ContactDetailCustomPageState extends State<ContactDetailCustomPage> {
                         ],
                       ),
                       if (isEnterpriseAccount) ...[
-                        const SizedBox(height: 4),
                         Text(
                           '@$enterpriseShort',
                           maxLines: 1,
@@ -591,19 +590,17 @@ class _ContactDetailCustomPageState extends State<ContactDetailCustomPage> {
                         ),
                       ],
                       if (hasRemark) ...[
-                        const SizedBox(height: 4),
                         Text(
                           secondaryLabel ?? '',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                            fontSize: 16,
+                            fontSize: 14,
                             color: CommonColors.color_666666,
                           ),
                         ),
                       ],
                       if (showId && accountId.isNotEmpty) ...[
-                        const SizedBox(height: 6),
                         Text(
                           'ID: $accountId',
                           style: const TextStyle(
@@ -736,16 +733,21 @@ class _ContactDetailCustomPageState extends State<ContactDetailCustomPage> {
     final sourceLabel = '企业微信';
     final companyLabel = enterpriseAccount.enterprise;
     final certLabel = '证照信息';
-    final realNameLabel =
-        "**${enterpriseAccount.realName.substring(enterpriseAccount.realName.length - 1)}";
+    final realNameLabel = enterpriseAccount.realName;
 
-    Widget buildItem(String title, String value, {VoidCallback? onTap}) {
+    Widget buildItem(
+      String title,
+      String value, {
+      VoidCallback? onTap,
+      String? icon,
+      Color? iconColor,
+    }) {
       final row = Container(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
         child: Row(
           children: [
             SizedBox(
-              width: 100,
+              width: 80,
               child: Text(
                 title,
                 style: const TextStyle(
@@ -755,7 +757,7 @@ class _ContactDetailCustomPageState extends State<ContactDetailCustomPage> {
                 ),
               ),
             ),
-            SizedBox(width: 52),
+            SizedBox(width: 16),
             Text(
               value,
               textAlign: TextAlign.right,
@@ -766,6 +768,15 @@ class _ContactDetailCustomPageState extends State<ContactDetailCustomPage> {
                 color: CommonColors.color_666666,
               ),
             ),
+            if (icon != null) ...[
+              const SizedBox(width: 6),
+              SvgPicture.asset(
+                icon,
+                width: 18,
+                height: 18,
+                color: iconColor,
+              ),
+            ],
             const Spacer(),
             if (onTap != null)
               const Icon(
@@ -788,7 +799,7 @@ class _ContactDetailCustomPageState extends State<ContactDetailCustomPage> {
         Container(
           width: double.infinity,
           color: const Color(0xFFF4F5F7),
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 5),
           child: const Text(
             '企业信息',
             style: TextStyle(
@@ -801,14 +812,25 @@ class _ContactDetailCustomPageState extends State<ContactDetailCustomPage> {
           color: Colors.white,
           child: Column(
             children: [
-              buildItem('来自', sourceLabel),
+              buildItem('来自', sourceLabel, icon: 'assets/ic_wechat.svg'),
               _buildDivider(),
-              buildItem('企业', companyLabel,
-                  onTap: () => _openEnterprisePage(enterpriseAccount)),
+              buildItem(
+                '企业',
+                companyLabel,
+                onTap: () => _openEnterprisePage(enterpriseAccount),
+                icon: 'assets/ic_enterprise_check.svg',
+                iconColor: const Color(0xff51ca7d),
+              ),
               _buildDivider(),
-              buildItem('认证材料', certLabel, onTap: _openLicensePage),
+              buildItem(
+                '认证',
+                certLabel,
+                onTap: _openLicensePage,
+                icon: 'assets/ic_real_name.svg',
+                iconColor: const Color(0xff0883f7),
+              ),
               _buildDivider(),
-              buildItem('实名认证', realNameLabel,
+              buildItem('实名', realNameLabel,
                   onTap: () => _openRealNamePage(enterpriseAccount)),
             ],
           ),

@@ -62,7 +62,7 @@ class RealNameInfoPage extends StatelessWidget {
                         size: 18, color: Color(0xFF2F86F6)),
                     SizedBox(width: 6),
                     Text(
-                      '**${enterpriseAccount.realName.substring(enterpriseAccount.realName.length - 1)}',
+                      enterpriseAccount.realName,
                       style: TextStyle(
                         fontSize: 16,
                         color: Color(0xFF333333),
