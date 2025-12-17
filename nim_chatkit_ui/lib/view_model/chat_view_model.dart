@@ -1409,25 +1409,49 @@ class ChatViewModel extends ChangeNotifier {
     NIMMessagePushConfig? pushConfig,
     NIMMessageTargetConfig? targetConfig,
   }) async {
-    var pc = NIMMessagePushConfig();
+    var pc = pushConfig ?? NIMMessagePushConfig();
     pc.pushContent = '你有一条新消息';
+
+    bool basePushEnabled = false;
     switch (message.messageType) {
       case NIMMessageType.audio:
-        pc.pushEnabled = true;
-        break;
       case NIMMessageType.image:
-        pc.pushEnabled = true;
-        break;
       case NIMMessageType.video:
-        pc.pushEnabled = true;
-        break;
       case NIMMessageType.text:
-        pc.pushEnabled = true;
+        basePushEnabled = true;
         break;
       default:
-        pc.pushEnabled = false;
+        basePushEnabled = false;
         break;
     }
+
+    final isTeamConversation = conversationType == NIMConversationType.team;
+    final isPrivilegedSender =
+        _myTeamRole == NIMTeamMemberRole.memberRoleOwner ||
+            _myTeamRole == NIMTeamMemberRole.memberRoleManager;
+    final pushTargets = (pc.forcePushAccountIds?.isNotEmpty == true
+            ? pc.forcePushAccountIds
+            : message.pushConfig?.forcePushAccountIds) ??
+        [];
+    final hasMentions = pushTargets.isNotEmpty;
+
+    if (isTeamConversation) {
+      if (hasMentions) {
+        pc.forcePush = true;
+        pc.forcePushAccountIds = pushTargets;
+        pc.forcePushContent ??= pc.pushContent;
+        pc.pushEnabled = true;
+      } else {
+        pc.pushEnabled = isPrivilegedSender ? basePushEnabled : false;
+        if (!(pc.pushEnabled ?? false)) {
+          pc.forcePush = false;
+          pc.forcePushAccountIds = null;
+        }
+      }
+    } else {
+      pc.pushEnabled = basePushEnabled;
+    }
+
     pushConfig = pc;
     final params = await ChatMessageHelper.getSenderParams(
         message, conversationId,
