@@ -54,7 +54,6 @@ class _UserInfoPageState extends State<UserInfoPage> {
     if (!mounted) {
       return value.isSuccess;
     }
-    print("ddd==${value.code} -- ${value.errorDetails}");
     if (value.isSuccess) {
       final result = await loginService.getUserInfo();
       if (result != null) {

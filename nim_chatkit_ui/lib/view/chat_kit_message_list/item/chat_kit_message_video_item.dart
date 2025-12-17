@@ -566,7 +566,6 @@ class _ChatKitMessageVideoState extends State<ChatKitMessageVideoItem>
   Future<String> _processDownloadedFile(String path) async {
     final normalized = await _ensureVideoFileHasExtension(path);
     final converted = await _convertHevcToH264IfNeeded(normalized);
-    print("ddd==$converted");
     _cacheLocalPath(converted);
     _emitProgress(1);
     return converted;

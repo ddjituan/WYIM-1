@@ -1097,21 +1097,25 @@ class ChatViewModel extends ChangeNotifier {
     _fetchMoreMessage(anchor: getAnchor(direction), direction: direction);
   }
 
-  _fetchMoreMessage(
-      {NIMMessage? anchor,
-      int? limit,
-      NIMQueryDirection direction = NIMQueryDirection.desc,
-      bool init = false}) {
+  _fetchMoreMessage({
+    NIMMessage? anchor,
+    int? limit,
+    NIMQueryDirection direction = NIMQueryDirection.desc,
+    bool init = false,
+    bool queryLocal = false,
+  }) {
     _logI(
         '_fetchMoreMessage anchor ${anchor?.text}, time = ${anchor?.createTime!}, direction = $direction');
 
     isLoading = true;
     NIMMessageListOption option = NIMMessageListOption(
-        conversationId: conversationId,
-        limit: limit ?? messageLimit,
-        strictMode: init,
-        direction: direction,
-        anchorMessage: anchor);
+      conversationId: conversationId,
+      limit: limit ?? messageLimit,
+      strictMode: init,
+      direction: direction,
+      anchorMessage: anchor,
+      onlyQueryLocal: init || queryLocal,
+    );
     ChatMessageRepo.getMessageList(option,
             enablePin: IMKitClient.enablePin, addUserInfo: true)
         .then((value) {
@@ -1134,9 +1138,18 @@ class ChatViewModel extends ChangeNotifier {
 
         // }
       } else {
-        _logI(
-            '_fetchMoreMessage failed, code = ${value.code}, error = ${value.errorDetails}');
-        _onListFetchFailed(value.code, ErrorCode.message(value.code));
+        if (init) {
+          _fetchMoreMessage(
+              anchor: anchor,
+              limit: limit,
+              direction: direction,
+              init: false,
+              queryLocal: true);
+        } else {
+          _logI(
+              '_fetchMoreMessage failed, code = ${value.code}, error = ${value.errorDetails}');
+          _onListFetchFailed(value.code, ErrorCode.message(value.code));
+        }
       }
     });
   }

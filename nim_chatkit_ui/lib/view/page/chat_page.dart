@@ -5,6 +5,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:common/common.dart';
 import 'package:common/enterprise_account.dart';
 import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
@@ -1343,8 +1344,8 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
                 ? Theme.of(context).primaryColor
                 : const Color(0xFF999999);
 
-            final enterpriseAccount = EnterpriseAccount.fromJson(
-                jsonDecode(chatViewModel.contactInfo?.user.email ?? '{}'));
+            final enterpriseAccount = EnterpriseAccount.fromJson(jsonDecode(
+                chatViewModel.contactInfo?.user.email.or('{}') ?? '{}'));
             if (enterpriseAccount != null) {
               statusLabel = '@${enterpriseAccount.enterprise}';
               statusColor = const Color(0xFFF59A23);
