@@ -33,7 +33,7 @@ dependencies:
   nim_teamkit_ui:
     path: ../nim_teamkit_ui
   netease_plugin_core_kit:
-    ^10.0.0
+    10.0.0
 #      path: ../../plugin/netease_plugin_core_kit
 
   netease_common:

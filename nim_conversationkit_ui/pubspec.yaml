@@ -31,7 +31,7 @@ dependencies:
     ^10.9.0
 #    path: ../../nim_core_v2/nim_core_v2
   netease_plugin_core_kit:
-    ^10.0.0
+    10.0.0
 #      path: ../../plugin/netease_plugin_core_kit
   common:
     path: ../common
