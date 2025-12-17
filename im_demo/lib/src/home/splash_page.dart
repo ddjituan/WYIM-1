@@ -325,6 +325,8 @@ class _SplashState extends State<SplashPage> {
         return s.loginErrorClientTypeDisabled;
       case 20093:
         return s.loginErrorInternalIpRequired;
+      case 20094:
+        return s.loginErrorAccountClientForbidden;
       case 20099:
         return s.commonServiceExceptionShort;
       default:

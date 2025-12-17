@@ -660,6 +660,9 @@ class DemoKitClientLocalizationsEn extends DemoKitClientLocalizations {
   String get loginErrorInternalIpRequired => 'Non-internal IP';
 
   @override
+  String get loginErrorAccountClientForbidden => '该账号类型禁止登录该客户端类型';
+
+  @override
   String loginErrorFallback(int code) {
     return '登录失败($code)';
   }

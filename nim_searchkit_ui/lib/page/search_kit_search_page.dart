@@ -16,6 +16,7 @@ import 'package:nim_chatkit/router/imkit_router_constants.dart';
 import 'package:nim_chatkit/router/imkit_router_factory.dart';
 import 'package:nim_chatkit/service_locator.dart';
 import 'package:nim_chatkit/services/contact/contact_provider.dart';
+import 'package:nim_chatkit/services/login/im_login_service.dart';
 import 'package:nim_core_v2/nim_core.dart';
 import 'package:nim_chatkit/model/friend_search_info.dart';
 import 'package:nim_chatkit/model/hit_type.dart';
@@ -52,6 +53,8 @@ class SearchKitGlobalSearchPage extends StatefulWidget {
 class _SearchKitGlobalState extends State<SearchKitGlobalSearchPage> {
   bool get _scopedConversationSearch =>
       widget.conversationId?.isNotEmpty == true;
+
+  bool searchInCloud = false;
 
   String? get _conversationDetailHintText {
     if (!_scopedConversationSearch) {
@@ -106,8 +109,9 @@ class _SearchKitGlobalState extends State<SearchKitGlobalSearchPage> {
       keywordList: [decryptText],
       conversationId: conversationId,
     );
-    final result =
-        await NimCore.instance.messageService.searchLocalMessages(params);
+    final result = searchInCloud
+        ? await NimCore.instance.messageService.searchCloudMessagesEx(params)
+        : await NimCore.instance.messageService.searchLocalMessages(params);
 
     if (result.isSuccess && result.data != null) {
       List<CustomSearchInfo> messageSearchList = List.empty(growable: true);
@@ -823,6 +827,32 @@ class _SearchKitGlobalState extends State<SearchKitGlobalSearchPage> {
                   color: '#8F9399'.toColor(),
                 ),
               ),
+              if (getIt<IMLoginService>().userInfo?.gender == 1) ...[
+                const SizedBox(
+                  height: 12,
+                ),
+                SizedBox(
+                  height: 44,
+                  child: ElevatedButton(
+                    onPressed: () {
+                      setState(() {
+                        searchInCloud = !searchInCloud;
+                      });
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: CommonColors.color_337eff,
+                      foregroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    child: Text(
+                      searchInCloud ? '切换本地搜索' : '切换云端搜索',
+                      style: const TextStyle(fontSize: 16),
+                    ),
+                  ),
+                ),
+              ],
             ],
           );
         } else {

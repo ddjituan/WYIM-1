@@ -1345,6 +1345,12 @@ abstract class DemoKitClientLocalizations {
   /// **'Non-internal IP'**
   String get loginErrorInternalIpRequired;
 
+  /// No description provided for @loginErrorAccountClientForbidden.
+  ///
+  /// In en, this message translates to:
+  /// **'该账号类型禁止登录该客户端类型'**
+  String get loginErrorAccountClientForbidden;
+
   /// No description provided for @loginErrorFallback.
   ///
   /// In en, this message translates to:
