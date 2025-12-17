@@ -454,7 +454,6 @@ class _SplashState extends State<SplashPage> {
         authType: NIMLoginAuthType.authTypeDefault,
         retryCount: 0,
         forceMode: shouldForceLogin || Platform.isWindows || Platform.isMacOS,
-        offlineMode: isAutoLogin,
       ),
     );
 
