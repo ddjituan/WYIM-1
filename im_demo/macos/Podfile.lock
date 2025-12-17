@@ -21,13 +21,8 @@ PODS:
   - flutter_local_notifications (0.0.1):
     - FlutterMacOS
   - FlutterMacOS (1.0.0)
-  - fvp (0.35.1):
-    - Flutter
-    - FlutterMacOS
-    - mdk (~> 0.35.0)
   - irondash_engine_context (0.0.1):
     - FlutterMacOS
-  - mdk (0.35.0)
   - nim_core_v2_macos (10.9.4):
     - FlutterMacOS
   - objective_c (0.0.1):
@@ -78,7 +73,6 @@ DEPENDENCIES:
   - file_selector_macos (from `Flutter/ephemeral/.symlinks/plugins/file_selector_macos/macos`)
   - flutter_local_notifications (from `Flutter/ephemeral/.symlinks/plugins/flutter_local_notifications/macos`)
   - FlutterMacOS (from `Flutter/ephemeral`)
-  - fvp (from `Flutter/ephemeral/.symlinks/plugins/fvp/darwin`)
   - irondash_engine_context (from `Flutter/ephemeral/.symlinks/plugins/irondash_engine_context/macos`)
   - nim_core_v2_macos (from `Flutter/ephemeral/.symlinks/plugins/nim_core_v2_macos/macos`)
   - objective_c (from `Flutter/ephemeral/.symlinks/plugins/objective_c/macos`)
@@ -97,7 +91,6 @@ DEPENDENCIES:
 
 SPEC REPOS:
   trunk:
-    - mdk
     - Sentry
 
 EXTERNAL SOURCES:
@@ -123,8 +116,6 @@ EXTERNAL SOURCES:
     :path: Flutter/ephemeral/.symlinks/plugins/flutter_local_notifications/macos
   FlutterMacOS:
     :path: Flutter/ephemeral
-  fvp:
-    :path: Flutter/ephemeral/.symlinks/plugins/fvp/darwin
   irondash_engine_context:
     :path: Flutter/ephemeral/.symlinks/plugins/irondash_engine_context/macos
   nim_core_v2_macos:
@@ -168,9 +159,7 @@ SPEC CHECKSUMS:
   file_selector_macos: 6280b52b459ae6c590af5d78fc35c7267a3c4b31
   flutter_local_notifications: 13862b132e32eb858dea558a86d45d08daeacfe7
   FlutterMacOS: 8f6f14fa908a6fb3fba0cd85dbd81ec4b251fb24
-  fvp: 5a47a325ffa8d63e70a276a6436416ae703206a5
   irondash_engine_context: 893c7d96d20ce361d7e996f39d360c4c2f9869ba
-  mdk: baa616b93f696c7066df0e5ebe057badfa9c462b
   nim_core_v2_macos: f7d02d690d2954b5f8f47730799f2933b1e3197f
   objective_c: ec13431e45ba099cb734eb2829a5c1cd37986cba
   package_info_plus: f0052d280d17aa382b932f399edf32507174e870
