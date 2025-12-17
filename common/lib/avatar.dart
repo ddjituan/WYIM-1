@@ -88,7 +88,6 @@ class CustomAvatar extends StatelessWidget {
           width: width,
           height: height,
           decoration: BoxDecoration(
-            // shape: BoxShape.circle,
             image: DecorationImage(
               image: CachedNetworkImageProvider(avatar!, cacheKey: avatar!),
               fit: fit, // 使用传入的fit参数
@@ -120,6 +119,7 @@ class CustomAvatar extends StatelessWidget {
                     height: height,
                     width: width,
                     child: ClipRRect(
+                      borderRadius: BorderRadius.all(Radius.circular(8)),
                       child: _isAvatarEmpty() ? Container(color: bg) : img,
                     ),
                   ),

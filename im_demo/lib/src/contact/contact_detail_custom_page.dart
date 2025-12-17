@@ -502,7 +502,8 @@ class _ContactDetailCustomPageState extends State<ContactDetailCustomPage> {
     );
   }
 
-  Widget _buildHeader(ContactInfo contact) {
+  Widget _buildHeader(
+      ContactInfo contact, EnterpriseAccount? enterpriseAccount) {
     final s = S.of(context);
     final accountId = contact.user.accountId ?? '';
     final remark = contact.friend?.alias?.trim();
@@ -512,11 +513,10 @@ class _ContactDetailCustomPageState extends State<ContactDetailCustomPage> {
         ? nickname!
         : (contact.user.accountId ?? '');
     final isSystemAccount = contact.user.gender == 0;
+    final isEnterpriseAccount = enterpriseAccount != null;
     final showId = contact.user.gender != 0 &&
         getIt<IMLoginService>().userInfo?.gender != 2;
-    final extMap = _parseServerExtension(contact.user.serverExtension);
-    // TODO
-    final enterpriseShort = '京东';
+    final enterpriseShort = enterpriseAccount?.enterprise;
     final primaryName = hasRemark ? remark : displayNickname;
     final primaryLabel = hasRemark ? primaryName : displayNickname;
     final secondaryLabel = hasRemark ? '昵称: $displayNickname' : null;
@@ -578,7 +578,7 @@ class _ContactDetailCustomPageState extends State<ContactDetailCustomPage> {
                           ]
                         ],
                       ),
-                      if (isSystemAccount) ...[
+                      if (isEnterpriseAccount) ...[
                         const SizedBox(height: 4),
                         Text(
                           '@$enterpriseShort',
@@ -731,12 +731,13 @@ class _ContactDetailCustomPageState extends State<ContactDetailCustomPage> {
     );
   }
 
-  Widget _buildEnterpriseInfoSection(ContactInfo contact) {
-    final extMap = _parseServerExtension(contact.user.serverExtension);
+  Widget _buildEnterpriseInfoSection(
+      ContactInfo contact, EnterpriseAccount enterpriseAccount) {
     final sourceLabel = '企业微信';
-    final companyLabel = '京东';
+    final companyLabel = enterpriseAccount.enterprise;
     final certLabel = '证照信息';
-    final realNameLabel = '***';
+    final realNameLabel =
+        "**${enterpriseAccount.realName.substring(enterpriseAccount.realName.length - 1)}";
 
     Widget buildItem(String title, String value, {VoidCallback? onTap}) {
       final row = Container(
@@ -802,11 +803,13 @@ class _ContactDetailCustomPageState extends State<ContactDetailCustomPage> {
             children: [
               buildItem('来自', sourceLabel),
               _buildDivider(),
-              buildItem('企业', companyLabel, onTap: _openEnterprisePage),
+              buildItem('企业', companyLabel,
+                  onTap: () => _openEnterprisePage(enterpriseAccount)),
               _buildDivider(),
               buildItem('认证材料', certLabel, onTap: _openLicensePage),
               _buildDivider(),
-              buildItem('实名认证', realNameLabel, onTap: _openRealNamePage),
+              buildItem('实名认证', realNameLabel,
+                  onTap: () => _openRealNamePage(enterpriseAccount)),
             ],
           ),
         ),
@@ -848,12 +851,14 @@ class _ContactDetailCustomPageState extends State<ContactDetailCustomPage> {
     NavigationHelper.pushPage(context, (_) => const LicensePreviewPage());
   }
 
-  void _openEnterprisePage() {
-    NavigationHelper.pushPage(context, (_) => const EnterpriseInfoPage());
+  void _openEnterprisePage(EnterpriseAccount enterpriseAccount) {
+    NavigationHelper.pushPage(context,
+        (_) => EnterpriseInfoPage(enterpriseAccount: enterpriseAccount));
   }
 
-  void _openRealNamePage() {
-    NavigationHelper.pushPage(context, (_) => const RealNameInfoPage());
+  void _openRealNamePage(EnterpriseAccount enterpriseAccount) {
+    NavigationHelper.pushPage(
+        context, (_) => RealNameInfoPage(enterpriseAccount: enterpriseAccount));
   }
 
   Widget _buildProfileGroup(ContactInfo contact) {
@@ -1019,13 +1024,16 @@ class _ContactDetailCustomPageState extends State<ContactDetailCustomPage> {
     if (contact == null) {
       return const SizedBox.shrink();
     }
+    final enterpriseAccount =
+        EnterpriseAccount.fromJson(_parseServerExtension(contact.user.email));
 
     final children = <Widget>[
-      _buildHeader(contact),
+      _buildHeader(contact, enterpriseAccount),
     ];
-    if (contact.user.gender == 0) {
+
+    if (enterpriseAccount != null) {
       children.addAll([
-        _buildEnterpriseInfoSection(contact),
+        _buildEnterpriseInfoSection(contact, enterpriseAccount),
         _buildSectionSpacing(),
       ]);
     }

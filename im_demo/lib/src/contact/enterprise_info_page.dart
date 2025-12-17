@@ -1,8 +1,11 @@
+import 'package:common/enterprise_account.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart';
 
 class EnterpriseInfoPage extends StatefulWidget {
-  const EnterpriseInfoPage({Key? key}) : super(key: key);
+  final EnterpriseAccount enterpriseAccount;
+  const EnterpriseInfoPage({Key? key, required this.enterpriseAccount})
+      : super(key: key);
 
   @override
   State<EnterpriseInfoPage> createState() => _EnterpriseInfoPageState();
@@ -88,8 +91,10 @@ class _EnterpriseInfoPageState extends State<EnterpriseInfoPage> {
               const SizedBox(height: 12),
               _buildSection(
                 title: '认证信息',
-                items: const [
-                  _InfoRow(label: '企业简称', value: '京东'),
+                items: [
+                  _InfoRow(
+                      label: '企业简称',
+                      value: widget.enterpriseAccount.enterprise),
                   _InfoRow(label: '企业全称', value: '北京京东叁佰陆拾度电子商务有限公司'),
                   _InfoRow(label: '经营类目', value: 'IT互联网-互联网平台'),
                 ],
@@ -170,9 +175,9 @@ class _EnterpriseInfoPageState extends State<EnterpriseInfoPage> {
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           const SizedBox(height: 8),
-          const Text(
-            '京东',
-            style: TextStyle(
+          Text(
+            widget.enterpriseAccount.enterprise,
+            style: const TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.w600,
               color: Color(0xff333333),

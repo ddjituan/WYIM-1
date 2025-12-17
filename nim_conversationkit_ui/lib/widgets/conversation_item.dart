@@ -46,12 +46,17 @@ bool isSupportMessageType(NIMMessageType? type) {
 final double conversationItemHeight = 70;
 
 class _LastMessageInfo {
-  const _LastMessageInfo(
-      {required this.content, this.senderName, this.isSystemAccount = false});
+  const _LastMessageInfo({
+    required this.content,
+    this.senderName,
+    this.isSystemAccount = false,
+    this.enterpriseAccount,
+  });
 
   final String content;
   final String? senderName;
   final bool isSystemAccount;
+  final EnterpriseAccount? enterpriseAccount;
 }
 
 class ConversationItem extends StatelessWidget {
@@ -92,17 +97,22 @@ class ConversationItem extends StatelessWidget {
       }
     }
     bool isSystemAccount = false;
+    EnterpriseAccount? enterpriseAccount;
     if (!_isGroupConversation && getIt.isRegistered<ContactProvider>()) {
       try {
         final contact = await getIt<ContactProvider>()
             .getContact(conversationInfo.targetId);
         isSystemAccount = contact?.user.gender == 0;
+        enterpriseAccount =
+            EnterpriseAccount.fromJson(jsonDecode(contact?.user.email ?? '{}'));
       } catch (_) {}
     }
     return _LastMessageInfo(
-        content: content,
-        senderName: senderName,
-        isSystemAccount: isSystemAccount);
+      content: content,
+      senderName: senderName,
+      isSystemAccount: isSystemAccount,
+      enterpriseAccount: enterpriseAccount,
+    );
   }
 
   Future<String> _getLastMessageContent(BuildContext context) async {
@@ -342,10 +352,11 @@ class ConversationItem extends StatelessWidget {
                                         ),
                                       ),
                                     ),
-                                    if (showSystemBadge) ...[
+                                    if (messageInfo.enterpriseAccount !=
+                                        null) ...[
                                       const SizedBox(width: 4),
                                       Text(
-                                        '@京东',
+                                        '@${messageInfo.enterpriseAccount!.enterprise}',
                                         style: TextStyle(
                                           fontSize: 14,
                                           color: const Color(0xfff29b4d),

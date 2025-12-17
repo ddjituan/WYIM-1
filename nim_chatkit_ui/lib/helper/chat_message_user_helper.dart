@@ -2,6 +2,9 @@
 // Use of this source code is governed by a MIT license that can be
 // found in the LICENSE file.
 
+import 'dart:convert';
+
+import 'package:common/common.dart';
 import 'package:nim_chatkit/service_locator.dart';
 import 'package:nim_chatkit/services/contact/contact_provider.dart';
 import 'package:nim_chatkit/services/message/nim_chat_cache.dart';
@@ -24,6 +27,22 @@ extension MessageUserHelper on String {
         .then((value) {
       if (value != null) {
         return value.user.avatar;
+      } else {
+        return null;
+      }
+    });
+  }
+
+  Future<EnterpriseAccount?> getEnterpriseAccount() async {
+    return getIt<ContactProvider>()
+        .getContact(this, needFriend: false)
+        .then((value) {
+      if (value != null && value.user.email != null) {
+        try {
+          return EnterpriseAccount.fromJson(jsonDecode(value.user.email!));
+        } catch (e) {
+          return null;
+        }
       } else {
         return null;
       }

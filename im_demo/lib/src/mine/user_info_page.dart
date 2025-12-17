@@ -2,6 +2,7 @@
 // Use of this source code is governed by a MIT license that can be
 // found in the LICENSE file.
 
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:common/common.dart';
@@ -53,6 +54,7 @@ class _UserInfoPageState extends State<UserInfoPage> {
     if (!mounted) {
       return value.isSuccess;
     }
+    print("ddd==${value.code} -- ${value.errorDetails}");
     if (value.isSuccess) {
       final result = await loginService.getUserInfo();
       if (result != null) {

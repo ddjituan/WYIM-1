@@ -1,7 +1,10 @@
+import 'package:common/enterprise_account.dart';
 import 'package:flutter/material.dart';
 
 class RealNameInfoPage extends StatelessWidget {
-  const RealNameInfoPage({Key? key}) : super(key: key);
+  final EnterpriseAccount enterpriseAccount;
+  const RealNameInfoPage({Key? key, required this.enterpriseAccount})
+      : super(key: key);
 
   static const _divider =
       Divider(height: 1, thickness: 1, color: Color(0xFFEFEFEF));
@@ -54,12 +57,12 @@ class RealNameInfoPage extends StatelessWidget {
                 ),
                 SizedBox(width: 60),
                 Row(
-                  children: const [
+                  children: [
                     Icon(Icons.image_outlined,
                         size: 18, color: Color(0xFF2F86F6)),
                     SizedBox(width: 6),
                     Text(
-                      '**坤',
+                      '**${enterpriseAccount.realName.substring(enterpriseAccount.realName.length - 1)}',
                       style: TextStyle(
                         fontSize: 16,
                         color: Color(0xFF333333),
@@ -76,7 +79,7 @@ class RealNameInfoPage extends StatelessWidget {
             color: Colors.white,
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             child: Row(
-              children: const [
+              children: [
                 Text(
                   '编号',
                   style: TextStyle(
@@ -87,7 +90,7 @@ class RealNameInfoPage extends StatelessWidget {
                 ),
                 SizedBox(width: 60),
                 Text(
-                  'v54a4cc7267f',
+                  enterpriseAccount.number,
                   style: TextStyle(
                     fontSize: 16,
                     color: Color(0xFF333333),

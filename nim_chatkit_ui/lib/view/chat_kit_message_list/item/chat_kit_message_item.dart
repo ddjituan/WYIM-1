@@ -134,11 +134,16 @@ class ChatKitMessageItem extends StatefulWidget {
 }
 
 class _SenderInfo {
-  const _SenderInfo({required this.avatarInfo, this.roleLabel, this.nameColor});
+  const _SenderInfo(
+      {required this.avatarInfo,
+      this.roleLabel,
+      this.nameColor,
+      this.enterpriseAccount});
 
   final UserAvatarInfo avatarInfo;
   final String? roleLabel;
   final Color? nameColor;
+  final EnterpriseAccount? enterpriseAccount;
 }
 
 enum _AvatarMenuAction { at, mute, viewHistory, remove }
@@ -819,6 +824,7 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
     }
 
     final avatar = await accId.getAvatar();
+    final enterpriseAccount = await accId.getEnterpriseAccount();
     final avatarName = await accId.getUserName(needAlias: false);
     _userAvatarInfo =
         UserAvatarInfo(displayName, avatar: avatar, avatarName: avatarName);
@@ -832,7 +838,8 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
     return _SenderInfo(
         avatarInfo: _userAvatarInfo,
         roleLabel: roleLabel,
-        nameColor: nameColor);
+        nameColor: nameColor,
+        enterpriseAccount: enterpriseAccount);
   }
 
   Future<String?> _resolveTeamRoleLabel(NIMMessage message, String senderId,
@@ -1121,6 +1128,19 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
     } else {
       ChatToast.toast(S.of(context).chatAvatarRemoveMember);
     }
+  }
+
+  Widget _buildEnterpriseAccount(EnterpriseAccount enterpriseAccount) {
+    return Padding(
+      padding: const EdgeInsets.only(left: 4),
+      child: Text(
+        '@${enterpriseAccount.enterprise}',
+        style: TextStyle(
+          fontSize: 13,
+          color: const Color(0xfff29b4d),
+        ),
+      ),
+    );
   }
 
   Widget _buildRoleBadge(String roleLabel) {
@@ -1737,6 +1757,8 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
                           final nameColor = senderInfo?.nameColor ??
                               widget.chatUIConfig?.userNickColor ??
                               CommonColors.color_333333;
+                          final enterpriseAccount =
+                              senderInfo?.enterpriseAccount;
                           return Expanded(
                               child: Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1816,7 +1838,7 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
                                           child: Row(
                                             mainAxisSize: MainAxisSize.min,
                                             crossAxisAlignment:
-                                                CrossAxisAlignment.center,
+                                                CrossAxisAlignment.end,
                                             children: [
                                               Flexible(
                                                 child: Text(
@@ -1831,6 +1853,9 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
                                                   ),
                                                 ),
                                               ),
+                                              if (enterpriseAccount != null)
+                                                _buildEnterpriseAccount(
+                                                    enterpriseAccount),
                                               if (roleLabel != null)
                                                 _buildRoleBadge(roleLabel),
                                             ],

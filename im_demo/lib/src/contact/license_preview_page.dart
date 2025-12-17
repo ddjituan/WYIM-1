@@ -40,27 +40,24 @@ class LicensePreviewPage extends StatelessWidget {
         ),
       ),
       backgroundColor: Colors.white,
-      body: GestureDetector(
-        onTap: () => _openImagePreview(context),
-        child: Column(
-          children: [
-            Image.asset(
-              'assets/license/license.jpeg',
-              fit: BoxFit.contain,
-            ),
-            const SizedBox(height: 20),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Text(
-                '以上证照信息，根据国家相关法律法规要求对主体营业执照等信息进行公示，相关信息均由主体自行申报填写。如需进一步核实，请联系当地市场监督管理部门。',
-                style: TextStyle(
-                  fontSize: 14,
-                  color: Colors.grey[600],
-                ),
+      body: Column(
+        children: [
+          Image.asset(
+            'assets/license/license.jpeg',
+            fit: BoxFit.contain,
+          ),
+          const SizedBox(height: 20),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Text(
+              '以上证照信息，根据国家相关法律法规要求对主体营业执照等信息进行公示，相关信息均由主体自行申报填写。如需进一步核实，请联系当地市场监督管理部门。',
+              style: TextStyle(
+                fontSize: 14,
+                color: Colors.grey[600],
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
