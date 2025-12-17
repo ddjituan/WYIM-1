@@ -776,6 +776,8 @@ abstract class ChatKitClientLocalizations {
   /// **'View history'**
   String get chatAvatarViewHistory;
 
+  String get chatAvatarViewCloudHistory;
+
   /// No description provided for @chatAvatarRemoveMember.
   ///
   /// In en, this message translates to:

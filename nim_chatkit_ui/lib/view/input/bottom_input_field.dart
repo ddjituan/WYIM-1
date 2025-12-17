@@ -2382,7 +2382,14 @@ class BottomInputFieldState extends State<BottomInputField>
   }
 
   void _handleStickerSelected(String path, String name) {
+    final int? allowance = _prepareSpeakIntervalAllowance();
+    if (allowance == null) {
+      return;
+    }
     _viewModel.sendStickerMessage(path, name);
+    if (allowance > 0) {
+      _startSpeakIntervalCountdown(allowance);
+    }
   }
 
   void _handleEmojiDelete() {

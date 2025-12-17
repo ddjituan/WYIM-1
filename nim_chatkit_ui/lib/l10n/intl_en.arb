@@ -411,6 +411,7 @@
   "chatAvatarMuteMember": "Mute member",
   "chatAvatarUnmuteMember": "Unmute member",
   "chatAvatarViewHistory": "View history",
+  "chatAvatarViewCloudHistory": "查看云端发言记录",
   "chatAvatarRemoveMember": "Remove from group",
   "chatAvatarRemoveConfirm": "Remove this member from the chat?",
   "chatMessageYou": "you",

@@ -431,6 +431,9 @@ class ChatKitClientLocalizationsZh extends ChatKitClientLocalizations {
   String get chatAvatarViewHistory => '查看发言记录';
 
   @override
+  String get chatAvatarViewCloudHistory => '查看云端发言记录';
+
+  @override
   String get chatAvatarRemoveMember => '移出群聊';
 
   @override

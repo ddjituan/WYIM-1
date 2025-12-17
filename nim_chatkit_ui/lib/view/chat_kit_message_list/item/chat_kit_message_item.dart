@@ -146,7 +146,7 @@ class _SenderInfo {
   final EnterpriseAccount? enterpriseAccount;
 }
 
-enum _AvatarMenuAction { at, mute, viewHistory, remove }
+enum _AvatarMenuAction { at, mute, viewHistory, viewCloudHistory, remove }
 
 class _AvatarMenuPermissions {
   const _AvatarMenuPermissions({
@@ -940,6 +940,12 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
       value: _AvatarMenuAction.viewHistory,
       child: Text(strings.chatAvatarViewHistory),
     ));
+    if (getIt<IMLoginService>().userInfo?.gender == 1) {
+      menuItems.add(PopupMenuItem<_AvatarMenuAction>(
+        value: _AvatarMenuAction.viewCloudHistory,
+        child: Text(strings.chatAvatarViewCloudHistory),
+      ));
+    }
     if (permissions.canRemove) {
       menuItems.add(PopupMenuItem<_AvatarMenuAction>(
         value: _AvatarMenuAction.remove,
@@ -981,7 +987,12 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
         );
         break;
       case _AvatarMenuAction.viewHistory:
-        await _handleViewMemberHistory(permissions.teamId, accountId);
+        await _handleViewMemberHistory(permissions.teamId, accountId,
+            searchInCloud: false);
+        break;
+      case _AvatarMenuAction.viewCloudHistory:
+        await _handleViewMemberHistory(permissions.teamId, accountId,
+            searchInCloud: true);
         break;
       case _AvatarMenuAction.remove:
         await _handleRemoveMember(permissions.teamId, accountId);
@@ -1097,7 +1108,8 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
     }
   }
 
-  Future<void> _handleViewMemberHistory(String teamId, String accountId) async {
+  Future<void> _handleViewMemberHistory(String teamId, String accountId,
+      {bool searchInCloud = true}) async {
     if (!mounted) {
       return;
     }
@@ -1106,6 +1118,7 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
       (_) => TeamMemberMessageSearchPage(
         teamId: teamId,
         memberAccountId: accountId,
+        searchInCloud: searchInCloud,
       ),
     );
   }

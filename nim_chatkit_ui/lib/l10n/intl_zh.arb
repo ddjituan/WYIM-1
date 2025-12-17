@@ -411,6 +411,7 @@
   "chatAvatarMuteMember": "禁言",
   "chatAvatarUnmuteMember": "取消禁言",
   "chatAvatarViewHistory": "查看发言记录",
+  "chatAvatarViewCloudHistory": "查看云端发言记录",
   "chatAvatarRemoveMember": "移出群聊",
   "chatAvatarRemoveConfirm": "确定移除该成员？",
   "chatMessageYou": "你",

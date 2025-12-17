@@ -1031,10 +1031,12 @@ class TeamMemberMessageSearchPage extends StatefulWidget {
     Key? key,
     required this.teamId,
     required this.memberAccountId,
+    this.searchInCloud = true,
   }) : super(key: key);
 
   final String teamId;
   final String memberAccountId;
+  final bool searchInCloud;
 
   @override
   State<TeamMemberMessageSearchPage> createState() =>
@@ -1130,8 +1132,10 @@ class _TeamMemberMessageSearchPageState
         direction: NIMSearchDirection.V2NIM_SEARCH_DIRECTION_BACKWARD,
         strategy: NIMSearchStrategy.V2NIM_SEARCH_STRATEGY_FTS,
       );
-      final result =
-          await NimCore.instance.messageService.searchCloudMessagesEx(params);
+
+      final result = widget.searchInCloud
+          ? await NimCore.instance.messageService.searchCloudMessagesEx(params)
+          : await NimCore.instance.messageService.searchLocalMessages(params);
       if (!mounted) {
         return;
       }
