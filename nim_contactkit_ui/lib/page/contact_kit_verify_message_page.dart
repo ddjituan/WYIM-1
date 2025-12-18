@@ -578,8 +578,16 @@ class _SystemNotifyPageState
       viewModel.init();
       return viewModel;
     }, builder: (context, child) {
-      List<ValidationFriendMessageMerged> friendMessages =
-          context.watch<ValidationMessageViewModel>().friendAddApplications;
+      List<ValidationFriendMessageMerged> friendMessages = context
+          .watch<ValidationMessageViewModel>()
+          .friendAddApplications
+          .where(
+            (e) =>
+                e.lastMsg.status !=
+                NIMFriendAddApplicationStatus
+                    .nimFriendAddApplicationStatusDirectAdd,
+          )
+          .toList();
 
       List<ValidationTeamMessageMerged> teamMessages =
           context.watch<ValidationMessageViewModel>().teamApplications;

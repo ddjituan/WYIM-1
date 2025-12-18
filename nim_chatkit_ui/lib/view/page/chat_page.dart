@@ -1366,7 +1366,7 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
 
           final bool showSystemBadge = isSystemAccount;
           final Widget titleLabel = showSystemBadge
-              ? Column(
+              ? Row(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
@@ -1380,6 +1380,12 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
                         ),
                         overflow: TextOverflow.ellipsis,
                       ),
+                    ),
+                    SvgPicture.asset(
+                      'images/admin.svg',
+                      package: 'nim_chatkit_ui',
+                      width: 20,
+                      height: 20,
                     ),
                   ],
                 )
