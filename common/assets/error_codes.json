@@ -374,7 +374,7 @@
     {
         "code": "102421",
         "message_en": "account chat banned",
-        "message_zh": "用户目前被禁言，请稍后再试。",
+        "message_zh": "您已被禁言，请稍后再试。",
         "section": "账号错误码"
     },
     {
@@ -464,7 +464,7 @@
     {
         "code": "102421",
         "message_en": "%s chat banned",
-        "message_zh": "用户目前被禁言，请稍后再试。",
+        "message_zh": "您已被禁言，请稍后再试。",
         "section": "AI 数字人错误码"
     },
     {
