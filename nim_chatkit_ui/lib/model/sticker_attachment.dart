@@ -43,6 +43,14 @@ class StickerAttachment {
       final Map<String, dynamic> json = jsonDecode(raw);
       if (json[_keyType] == type) {
         final data = json[_keyData];
+        final keyPath = data[_keyPath];
+        final keyName = data[_keyName];
+        if (keyPath == null || keyPath.isEmpty) {
+          return null;
+        }
+        if (keyName == null || keyName.isEmpty) {
+          return null;
+        }
         if (data != null && data is Map) {
           return StickerAttachment(
             path: data[_keyPath] ?? '',

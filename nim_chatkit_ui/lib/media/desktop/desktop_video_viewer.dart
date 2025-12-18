@@ -9,7 +9,6 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:netease_callkit/netease_callkit.dart';
 import 'package:netease_common_ui/extension.dart';
 import 'package:nim_chatkit/services/message/chat_message.dart';
 import 'package:nim_chatkit_ui/media/media_bottom_actions.dart';
@@ -42,7 +41,6 @@ class _DesktopVideoViewerState extends State<DesktopVideoViewer>
   late NIMMessageVideoAttachment attachment;
   late MediaSettings _mediaSettings;
   late final VoidCallback _settingsListener;
-  late NECallEngineDelegate _callDelegate;
   final FocusNode _keyboardFocusNode = FocusNode();
   final GlobalKey _videoKey = GlobalKey();
   final GlobalKey _overlayKey = GlobalKey();
@@ -117,16 +115,6 @@ class _DesktopVideoViewerState extends State<DesktopVideoViewer>
     if (!_mediaSettings.autoPlayVideo) {
       _isPlaying = false;
     }
-    _callDelegate = NECallEngineDelegate(onReceiveInvited: (info) {
-      if (_isPlaying) {
-        _isPlaying = false;
-        _controller.pause();
-        if (mounted) {
-          setState(() {});
-        }
-      }
-    });
-    NECallEngine.instance.addCallDelegate(_callDelegate);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         _keyboardFocusNode.requestFocus();
@@ -196,7 +184,6 @@ class _DesktopVideoViewerState extends State<DesktopVideoViewer>
     _timer?.cancel();
     _phoneStateSub?.cancel();
     _phoneStateSub = null;
-    NECallEngine.instance.removeCallDelegate(_callDelegate);
     MediaSettingsService.instance.removeListener(_settingsListener);
     _keyboardFocusNode.dispose();
     super.dispose();

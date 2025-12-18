@@ -4,15 +4,11 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:netease_callkit_ui/ne_callkit_ui.dart';
 import 'package:netease_common_ui/utils/color_utils.dart';
 import 'package:nim_chatkit/chatkit_utils.dart';
 import 'package:nim_chatkit/message/message_helper.dart';
-import 'package:nim_chatkit/repo/chat_message_repo.dart';
 import 'package:nim_core_v2/nim_core.dart';
-import 'package:netease_callkit/netease_callkit.dart';
 import 'package:netease_common_ui/base/base_state.dart';
-import 'package:common/common.dart';
 
 import '../../../chat_kit_client.dart';
 import '../../../l10n/S.dart';
@@ -85,18 +81,6 @@ class ChatKitMessageAvChatState extends BaseState<ChatKitMessageAvChatItem> {
           }
           String targetId = ChatKitUtils.getConversationTargetId(
               widget.message.conversationId!);
-          NECallKitUI.instance
-              .call(
-            targetId, // 被呼叫用户的 userID
-            attachment.type == BillMessage.videoBill
-                ? NECallType.video
-                : NECallType.audio, // 通话类型：音频或视频
-          )
-              .then((result) {
-            if (result.code == ChatMessageRepo.errorInBlackList) {
-              ChatToast.toast(S.of(context).chatBeenBlockByOthers);
-            }
-          });
         }
       },
       child: Container(

@@ -24,6 +24,7 @@ class MergeMessageHelper {
       if (data?[CustomMessageKey.type] ==
               CustomMessageType.customMergeMessageType &&
           data?[CustomMessageKey.data] is Map) {
+        print("ddd==${data}");
         return MergedMessage.fromMap(
             (data![CustomMessageKey.data] as Map).cast<String, dynamic>());
       }
