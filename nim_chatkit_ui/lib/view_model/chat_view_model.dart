@@ -868,7 +868,11 @@ class ChatViewModel extends ChangeNotifier {
             contactInfo?.isOnline = isOnline;
             shouldNotify = true;
             if (!isOnline && accountId.isNotEmpty) {
-              unawaited(_refreshContactInfo(accountId));
+              Future.delayed(Duration(seconds: 5)).then((_) {
+                getIt<ContactProvider>()
+                    .getContact(user.accountId, needRefresh: true);
+                _refreshContactInfo(accountId);
+              });
             }
           }
         }

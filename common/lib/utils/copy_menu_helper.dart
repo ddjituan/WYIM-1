@@ -9,18 +9,24 @@ class CopyMenuHelper {
     required String name,
     String? id,
     bool canCopyId = false,
+    bool isTeam = false,
   }) async {
     final overlayState = Overlay.of(context);
-    if (overlayState == null) {
-      return;
-    }
     final overlay = overlayState.context.findRenderObject() as RenderBox;
     final items = <PopupMenuEntry<String>>[
-      const PopupMenuItem<String>(value: 'name', child: Text('复制昵称')),
+      PopupMenuItem<String>(
+        value: 'name',
+        child: Text(isTeam ? '复制群昵称' : '复制昵称'),
+      ),
     ];
 
     if (canCopyId && id != null && id.isNotEmpty) {
-      items.add(const PopupMenuItem<String>(value: 'id', child: Text('复制ID')));
+      items.add(
+        PopupMenuItem<String>(
+          value: 'id',
+          child: Text(isTeam ? '复制群号' : '复制ID'),
+        ),
+      );
     }
 
     final selected = await showMenu<String>(
@@ -53,6 +59,7 @@ class CopyMenuHelper {
     required String name,
     String? id,
     bool canCopyId = false,
+    bool isTeam = false,
   }) {
     return Builder(
       builder: (context) => GestureDetector(
@@ -64,6 +71,7 @@ class CopyMenuHelper {
             name: name,
             id: id,
             canCopyId: canCopyId,
+            isTeam: isTeam,
           );
         },
         onSecondaryTapUp: (details) {
@@ -73,6 +81,7 @@ class CopyMenuHelper {
             name: name,
             id: id,
             canCopyId: canCopyId,
+            isTeam: isTeam,
           );
         },
         child: child,

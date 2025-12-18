@@ -159,10 +159,12 @@ class ContactViewModel extends ChangeNotifier {
           final List? otherOnlineDevices = serverExtension['online'];
           e.isOnline =
               user!.statusType == 1 || otherOnlineDevices?.isNotEmpty == true;
-          Future.delayed(Duration(seconds: 5)).then((_) {
-            getIt<ContactProvider>()
-                .getContact(user.accountId, needRefresh: true);
-          });
+          if (!e.isOnline) {
+            Future.delayed(Duration(seconds: 5)).then((_) {
+              getIt<ContactProvider>()
+                  .getContact(user.accountId, needRefresh: true);
+            });
+          }
         }
       });
       notifyListeners();

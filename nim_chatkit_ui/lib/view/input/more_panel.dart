@@ -13,8 +13,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:netease_callkit_ui/ne_callkit_ui.dart';
-import 'package:netease_callkit/netease_callkit.dart';
 import 'package:netease_common_ui/ui/dialog.dart';
 import 'package:netease_common_ui/utils/color_utils.dart';
 import 'package:netease_common_ui/widgets/imagePicker/wechat_assets_picker.dart';
@@ -238,25 +236,7 @@ class _MorePanelState extends BaseState<MorePanel> {
     if (!checkNetwork()) {
       return;
     }
-    String targetId = ChatKitUtils.getConversationTargetId(conversationId);
-    _showCallActionSelectDialog((value) {
-      if (value != null) {
-        NECallKitUI.instance
-            .call(
-          targetId, // 被呼叫用户的 userID
-          value == 1 ? NECallType.video : NECallType.audio, // 通话类型：音频或视频
-        )
-            .then((result) {
-          if (result.code == ChatMessageRepo.errorInBlackList) {
-            ChatToast.toast(S.of(context).chatBeenBlockByOthers);
-          }
-          if (result.code == 104404) {
-            ChatMessageRepo.saveTipsMessage(
-                conversationId, '你还不是他(她)的好友，请重新申请添加对方，对方通过后，才能聊天。');
-          }
-        });
-      }
-    });
+    _showCallActionSelectDialog((value) {});
   }
 
   //音视频呼叫方式选择弹框

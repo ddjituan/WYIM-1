@@ -434,7 +434,7 @@ class ChatKitClientLocalizationsEn extends ChatKitClientLocalizations {
   String get chatAvatarViewHistory => 'View history';
 
   @override
-  String get chatAvatarViewCloudHistory => 'View cloud history';
+  String get chatAvatarViewCloudHistory => '查看云端发言记录';
 
   @override
   String get chatAvatarRemoveMember => 'Remove from group';

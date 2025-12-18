@@ -861,6 +861,7 @@ class _TeamSettingCustomPageState extends State<TeamSettingCustomPage> {
           name: team.name,
           id: team.teamId,
           canCopyId: showTeamId,
+          isTeam: true,
           child: Column(
             children: [
               Text(
