@@ -8,7 +8,12 @@ import 'quick_account_model.dart';
 import 'switch_account_manager.dart';
 
 class SwitchAccountLoginPage extends StatefulWidget {
-  const SwitchAccountLoginPage({Key? key}) : super(key: key);
+  const SwitchAccountLoginPage(
+      {Key? key, this.initialAccount, this.initialPassword})
+      : super(key: key);
+
+  final String? initialAccount;
+  final String? initialPassword;
 
   @override
   State<SwitchAccountLoginPage> createState() => _SwitchAccountLoginPageState();
@@ -71,6 +76,8 @@ class _SwitchAccountLoginPageState extends State<SwitchAccountLoginPage> {
   @override
   Widget build(BuildContext context) {
     return LoginPage(
+      initialAccount: widget.initialAccount,
+      initialPassword: widget.initialPassword,
       onSubmit: _handleSubmit,
       onRegister: _handleRegister,
       onBack: () => Navigator.of(context).maybePop(),

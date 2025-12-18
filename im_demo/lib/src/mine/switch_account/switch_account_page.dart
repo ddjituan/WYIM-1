@@ -128,7 +128,18 @@ class _SwitchAccountPageState extends State<SwitchAccountPage> {
       }
       Navigator.of(context).popUntil((route) => route.isFirst);
     } else if (result.errorMessage != null) {
-      ChatToast.toast(result.errorMessage!);
+      final message = result.errorMessage!;
+      await Navigator.of(context).push<QuickAccount?>(
+        MaterialPageRoute(
+          builder: (_) => SwitchAccountLoginPage(
+            initialAccount: account.account,
+            initialPassword: account.password,
+          ),
+        ),
+      );
+      if (mounted) {
+        ChatToast.toast(message);
+      }
     }
   }
 

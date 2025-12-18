@@ -54,31 +54,16 @@ class SwitchAccountManager {
   }
 
   Future<SwitchAccountResult> switchToAccount(QuickAccount account) async {
-    final AutoLoginCredentials? previous = await AutoLoginStorage.load();
-
-    final LoginAttemptResult attempt =
-        await _loginWithCredentials(account.account, account.password);
+    final LoginAttemptResult attempt = await _loginWithCredentials(
+      account.account,
+      account.password,
+      showToastOnError: false,
+    );
     if (attempt.success) {
       await _handleLoginSuccess(account.account, account.password);
       final snapshot =
           await _refreshSnapshot(account.account, account.password);
       return SwitchAccountResult(account: snapshot);
-    }
-
-    if (previous != null && previous.account.isNotEmpty) {
-      final LoginAttemptResult rollback = await _loginWithCredentials(
-        previous.account,
-        previous.password,
-      );
-      if (rollback.success) {
-        await _handleLoginSuccess(previous.account, previous.password);
-        final restored =
-            await _refreshSnapshot(previous.account, previous.password);
-        return SwitchAccountResult(
-          account: restored,
-          errorMessage: attempt.message,
-        );
-      }
     }
 
     return SwitchAccountResult(errorMessage: attempt.message);
@@ -119,7 +104,10 @@ class SwitchAccountManager {
   }
 
   Future<LoginAttemptResult> _loginWithCredentials(
-      String account, String password) async {
+    String account,
+    String password, {
+    bool showToastOnError = true,
+  }) async {
     if (_isLoggingIn) {
       return const LoginAttemptResult(success: false);
     }
@@ -162,7 +150,9 @@ class SwitchAccountManager {
       result.code,
       ErrorCode.message(result.code),
     );
-    ChatToast.toast(message);
+    if (showToastOnError) {
+      ChatToast.toast(message);
+    }
     return LoginAttemptResult(success: false, message: message);
   }
 

@@ -20,12 +20,16 @@ class LoginPage extends StatefulWidget {
     required this.onRegister,
     this.onBack,
     this.onResetPassword,
+    this.initialAccount,
+    this.initialPassword,
   }) : super(key: key);
 
   final AuthSubmitCallback onSubmit;
   final AuthSubmitCallback onRegister;
   final VoidCallback? onBack;
   final AuthSubmitCallback? onResetPassword;
+  final String? initialAccount;
+  final String? initialPassword;
 
   @override
   State<LoginPage> createState() => _LoginPageState();
@@ -68,7 +72,17 @@ class _LoginPageState extends State<LoginPage> {
         _ensureFieldVisible(_passwordFocus);
       }
     });
-    _loadRememberedCredentials();
+    if (widget.initialAccount != null) {
+      _accountCtrl.text = widget.initialAccount!;
+    }
+    if (widget.initialPassword != null) {
+      _passwordCtrl.text = widget.initialPassword!;
+    }
+    if (widget.initialAccount != null || widget.initialPassword != null) {
+      _updateSubmitState();
+    } else {
+      _loadRememberedCredentials();
+    }
   }
 
   @override

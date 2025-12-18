@@ -335,6 +335,10 @@ class _DesktopQuickAccountPanelState extends State<DesktopQuickAccountPanel> {
     final isCurrent = _loginService.userInfo?.accountId == account.account;
     final isSwitching = _switchingAccount == account.account;
     final errorText = _accountErrors[account.account];
+
+    if (isCurrent && errorText != null) {
+      _clearAccountErrorAfterBuild(account.account);
+    }
     final avatar = CustomAvatar(
       width: 32,
       height: 32,
@@ -400,7 +404,9 @@ class _DesktopQuickAccountPanelState extends State<DesktopQuickAccountPanel> {
                   ],
                 ),
               ),
-              if (errorText != null)
+              if (isCurrent)
+                _tagChip('当前', const Color(0xFF22D3EE))
+              else if (errorText != null)
                 Tooltip(
                   message: errorText,
                   waitDuration: const Duration(milliseconds: 300),
@@ -410,8 +416,6 @@ class _DesktopQuickAccountPanelState extends State<DesktopQuickAccountPanel> {
                     size: 16,
                   ),
                 )
-              else if (isCurrent)
-                _tagChip('当前', const Color(0xFF22D3EE))
               else if (isSwitching)
                 const SizedBox(
                   width: 14,
@@ -645,7 +649,17 @@ class _DesktopQuickAccountPanelState extends State<DesktopQuickAccountPanel> {
       setState(() {
         _accountErrors[account.account] = text;
       });
-      ChatToast.toast(text);
+      await Navigator.of(context).push<QuickAccount?>(
+        MaterialPageRoute(
+          builder: (_) => SwitchAccountLoginPage(
+            initialAccount: account.account,
+            initialPassword: account.password,
+          ),
+        ),
+      );
+      if (mounted) {
+        ChatToast.toast(text);
+      }
     } else {
       setState(() {
         _accountErrors.remove(account.account);
@@ -658,6 +672,16 @@ class _DesktopQuickAccountPanelState extends State<DesktopQuickAccountPanel> {
         ChatToast.toast(msg);
       }
     }
+  }
+
+  void _clearAccountErrorAfterBuild(String accountId) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (!_accountErrors.containsKey(accountId)) return;
+      setState(() {
+        _accountErrors.remove(accountId);
+      });
+    });
   }
 
   Future<void> _showRemarkDialog(QuickAccount account) async {
