@@ -102,22 +102,11 @@ class _MergedMessagePageState extends State<MergedMessagePage> {
         if (lines.length > 1) {
           for (int i = 1; i < lines.length; i++) {
             // 反序列化
-            final data = jsonDecode(lines[i]);
-            print("ddd==${i}---${data}");
-            final message =
-                NIMMessage(attachment: NIMMessageAttachment.fromJson(data));
-            message.createTime = DateTime.now().millisecondsSinceEpoch;
-            message.serverExtension = jsonEncode({
-              mergedMessageNickKey: data[mergedMessageNickKey],
-            });
-
-            print("ddd==message---${message.toJson()}");
-            messages.add(message);
-            // final msg = await NimCore.instance.messageService
-            //     .messageDeserialization(lines[i]);
-            // if (msg.isSuccess && msg.data != null) {
-            //   messages.add(msg.data!);
-            // }
+            final msg = await NimCore.instance.messageService
+                .messageDeserialization(lines[i]);
+            if (msg.isSuccess && msg.data != null) {
+              messages.add(msg.data!);
+            }
           }
           return NIMResult.success(data: messages);
         } else {

@@ -60,53 +60,6 @@ PODS:
     - Flutter
   - irondash_engine_context (0.0.1):
     - Flutter
-  - NECommonKit (9.7.5):
-    - YXAlog
-  - NECoreKit (9.8.0):
-    - YXAlog
-  - NEDyldYuv1 (0.0.2)
-  - NERtcCallKit/FCS_Special (3.8.0):
-    - NECommonKit
-    - NECoreKit
-    - NEXKitBase
-    - NIMSDK_LITE/FCS
-  - NERtcSDK (5.9.10):
-    - NERtcSDK/AiDenoise (= 5.9.10)
-    - NERtcSDK/AiHowling (= 5.9.10)
-    - NERtcSDK/Beauty (= 5.9.10)
-    - NERtcSDK/FaceDetect (= 5.9.10)
-    - NERtcSDK/FaceEnhance (= 5.9.10)
-    - NERtcSDK/Nenn (= 5.9.10)
-    - NERtcSDK/RtcBasic (= 5.9.10)
-    - NERtcSDK/ScreenShare (= 5.9.10)
-    - NERtcSDK/Segment (= 5.9.10)
-    - NERtcSDK/SpatialSound (= 5.9.10)
-    - NERtcSDK/SuperResolution (= 5.9.10)
-    - NERtcSDK/VideoDenoise (= 5.9.10)
-  - NERtcSDK/AiDenoise (5.9.10)
-  - NERtcSDK/AiHowling (5.9.10)
-  - NERtcSDK/Beauty (5.9.10)
-  - NERtcSDK/FaceDetect (5.9.10)
-  - NERtcSDK/FaceEnhance (5.9.10)
-  - NERtcSDK/Nenn (5.9.10)
-  - NERtcSDK/RtcBasic (5.9.10)
-  - NERtcSDK/ScreenShare (5.9.10)
-  - NERtcSDK/Segment (5.9.10)
-  - NERtcSDK/SpatialSound (5.9.10)
-  - NERtcSDK/SuperResolution (5.9.10)
-  - NERtcSDK/VideoDenoise (5.9.10)
-  - netease_callkit (0.0.1):
-    - Flutter
-    - NERtcCallKit/FCS_Special (= 3.8.0)
-    - NERtcSDK (= 5.9.10)
-  - netease_callkit_ui (0.0.1):
-    - Flutter
-    - NEDyldYuv1
-    - NERtcCallKit/FCS_Special (= 3.8.0)
-    - NERtcSDK (= 5.9.10)
-    - SDWebImage
-    - SnapKit
-  - NEXKitBase (1.1.0)
   - nim_core_v2 (10.9.40):
     - Flutter
     - NIMSDK/QChat (= 10.9.52)
@@ -146,7 +99,6 @@ PODS:
   - shared_preferences_foundation (0.0.1):
     - Flutter
     - FlutterMacOS
-  - SnapKit (5.7.1)
   - sqflite_darwin (0.0.4):
     - Flutter
     - FlutterMacOS
@@ -181,8 +133,6 @@ DEPENDENCIES:
   - image_gallery_saver_plus (from `.symlinks/plugins/image_gallery_saver_plus/ios`)
   - image_picker_ios (from `.symlinks/plugins/image_picker_ios/ios`)
   - irondash_engine_context (from `.symlinks/plugins/irondash_engine_context/ios`)
-  - netease_callkit (from `.symlinks/plugins/netease_callkit/ios`)
-  - netease_callkit_ui (from `.symlinks/plugins/netease_callkit_ui/ios`)
   - nim_core_v2 (from `.symlinks/plugins/nim_core_v2/ios`)
   - objective_c (from `.symlinks/plugins/objective_c/ios`)
   - open_filex (from `.symlinks/plugins/open_filex/ios`)
@@ -206,17 +156,10 @@ SPEC REPOS:
     - DKPhotoGallery
     - flutter_sound_core
     - GCDWebServer
-    - NECommonKit
-    - NECoreKit
-    - NEDyldYuv1
-    - NERtcCallKit
-    - NERtcSDK
-    - NEXKitBase
     - NIMSDK
     - NIMSDK_LITE
     - SDWebImage
     - Sentry
-    - SnapKit
     - SwiftyGif
     - YXAlog
     - YXArtemis_XCFramework
@@ -246,10 +189,6 @@ EXTERNAL SOURCES:
     :path: ".symlinks/plugins/image_picker_ios/ios"
   irondash_engine_context:
     :path: ".symlinks/plugins/irondash_engine_context/ios"
-  netease_callkit:
-    :path: ".symlinks/plugins/netease_callkit/ios"
-  netease_callkit_ui:
-    :path: ".symlinks/plugins/netease_callkit_ui/ios"
   nim_core_v2:
     :path: ".symlinks/plugins/nim_core_v2/ios"
   objective_c:
@@ -300,14 +239,6 @@ SPEC CHECKSUMS:
   image_gallery_saver_plus: e597bf65a7846979417a3eae0763b71b6dfec6c3
   image_picker_ios: 7fe1ff8e34c1790d6fff70a32484959f563a928a
   irondash_engine_context: 8e58ca8e0212ee9d1c7dc6a42121849986c88486
-  NECommonKit: 524654e170773386bc58bba5cea099e905c4c3c8
-  NECoreKit: 6f8c18b90a94c22be46a77098ffb2669ae18c263
-  NEDyldYuv1: 2a13604379123368550ab2f37d2d72b3b0452f8c
-  NERtcCallKit: ca1ae498aefebe13baecf3a434e8f1b415b02666
-  NERtcSDK: 1b4a74dc1bd941ab2193407070c3dc537cacd314
-  netease_callkit: f7e05243c37a7b35ef3e30fa01d9e8647cee9729
-  netease_callkit_ui: 13f7e3b639cda6b3fe6e9d3826b846ec1a56b4fe
-  NEXKitBase: 3b5f5359fd3c0fa7f393e050b6059e9be4a620a4
   nim_core_v2: e46db65d98f45809327340dfb2bb12f5ee1fc5b2
   NIMSDK: 69319b4b2f73be2881f9dfa206057603b1b8f601
   NIMSDK_LITE: dfefccd874ae111a49c59a93997fc1e69b721f30
@@ -322,7 +253,6 @@ SPEC CHECKSUMS:
   Sentry: b53951377b78e21a734f5dc8318e333dbfc682d7
   sentry_flutter: 4c33648b7e83310aa1fdb1b10c5491027d9643f0
   shared_preferences_foundation: 9e1978ff2562383bd5676f64ec4e9aa8fa06a6f7
-  SnapKit: d612e99e678a2d3b95bf60b0705ed0a35c03484a
   sqflite_darwin: 20b2a3a3b70e43edae938624ce550a3cbf66a3d0
   super_native_extensions: b763c02dc3a8fd078389f410bf15149179020cb4
   SwiftyGif: 706c60cf65fa2bc5ee0313beece843c8eb8194d4

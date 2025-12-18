@@ -44,7 +44,6 @@ import 'package:nim_chatkit/manager/ai_user_manager.dart';
 import 'package:nim_core_v2/nim_core.dart';
 import 'package:netease_common_ui/base/default_language.dart';
 import 'package:nim_chatkit/repo/config_repo.dart';
-import 'package:netease_callkit_ui/ne_callkit_ui.dart';
 import 'package:nim_chatkit_ui/services/media_settings_service.dart';
 import 'package:tray_manager/tray_manager.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
@@ -386,14 +385,12 @@ class _MainAppState extends State<MainApp> with TrayListener {
             ContactKitClient.delegate,
             TeamKitClient.delegate,
             SearchKitClient.delegate,
-            NECallKitUI.delegate,
             ...GlobalMaterialLocalizations.delegates,
           ],
           builder: (context, child) => botToastBuilder(context, child),
           navigatorObservers: [
             BotToastNavigatorObserver(),
             IMKitRouter.instance.routeObserver,
-            NECallKitUI.navigatorObserver
           ],
           supportedLocales: IMKitClient.supportedLocales,
           theme: theme,
