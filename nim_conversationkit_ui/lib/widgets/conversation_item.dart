@@ -363,6 +363,15 @@ class ConversationItem extends StatelessWidget {
                                         ),
                                       ),
                                     ],
+                                    if (showSystemBadge) ...[
+                                      const SizedBox(width: 4),
+                                      SvgPicture.asset(
+                                        'images/admin.svg',
+                                        package: 'nim_chatkit_ui',
+                                        width: 20,
+                                        height: 20,
+                                      ),
+                                    ]
                                   ],
                                 ),
                               ),

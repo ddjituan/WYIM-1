@@ -83,9 +83,8 @@ dependencies:
   # fvp: ^0.35.1
 dependency_overrides:
   intl: 0.19.0
-  # nim_core_v2_macos:
-  #   path: local_plugins/nim_core_v2_macos
-  nim_core_v2_windows: 10.9.4-rc.1
+  nim_core_v2_macos: 10.9.4-rc.2
+  nim_core_v2_windows: 10.9.4-rc.2 
 
 dev_dependencies:
   sentry_dart_plugin: ^3.2.0
