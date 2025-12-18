@@ -109,7 +109,7 @@ class _SwitchAccountPageState extends State<SwitchAccountPage> {
       _editingController.loading = true;
     });
 
-    final QuickAccount? updated = await _manager.switchToAccount(account);
+    final SwitchAccountResult result = await _manager.switchToAccount(account);
 
     if (!mounted) {
       return;
@@ -120,12 +120,15 @@ class _SwitchAccountPageState extends State<SwitchAccountPage> {
       _editingController.loading = false;
     });
 
-    if (updated != null) {
+    if (result.isSuccess) {
+      final updated = result.account;
       await _loadAccounts();
       if (!mounted) {
         return;
       }
       Navigator.of(context).popUntil((route) => route.isFirst);
+    } else if (result.errorMessage != null) {
+      ChatToast.toast(result.errorMessage!);
     }
   }
 

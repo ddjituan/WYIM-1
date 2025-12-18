@@ -42,6 +42,8 @@ dependencies:
 
   nim_core_v2:
     ^10.9.3+2
+  nim_conversationkit_ui:
+    path: ../nim_conversationkit_ui
 #    path: ../../nim_core_v2/nim_core_v2
 
 # #  呼叫组件

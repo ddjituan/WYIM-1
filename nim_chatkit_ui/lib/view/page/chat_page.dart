@@ -39,6 +39,7 @@ import 'package:nim_chatkit_ui/view/chat_kit_message_list/item/chat_kit_message_
 import 'package:nim_chatkit_ui/view/chat_kit_message_list/pop_menu/chat_kit_pop_actions.dart';
 import 'package:nim_chatkit_ui/view/page/chat_setting_page.dart';
 import 'package:nim_chatkit_ui/view_model/chat_view_model.dart';
+import 'package:nim_conversationkit_ui/view_model/conversation_view_model.dart';
 import 'package:nim_core_v2/nim_core.dart';
 import 'package:provider/provider.dart';
 import 'package:scroll_to_index/scroll_to_index.dart';
@@ -167,8 +168,6 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
   int _pendingNewMessageCount = 0;
   int _speakIntervalRemain = 0;
   bool _showLoginInfoBanner = true;
-  DateTime? _lastSeenOnline;
-  static const Duration _presenceGrace = Duration(seconds: 5);
 
   void _setTyping(BuildContext context) {
     _typingTimer?.cancel();
@@ -418,11 +417,15 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
 
     bool isNormalAccount = getIt<IMLoginService>().userInfo?.gender == 2;
 
-    final bool showOnlineIndicator = isP2P &&
-        IMKitConfigCenter.enableOnlineStatus &&
-        viewModel.isTargetOnline &&
-        !AIUserManager.instance.isAIUser(targetId) &&
-        !isNormalAccount;
+    final conversation = context
+        .read<ConversationViewModel>()
+        .conversationList
+        .where((element) =>
+            element.conversation.conversationId == widget.conversationId &&
+            element.conversation.type == widget.conversationType)
+        .first;
+    final bool isOnline = conversation.isOnline;
+    final bool showOnlineIndicator = isOnline && !isNormalAccount;
 
     return Container(
       color: Colors.transparent,
@@ -1315,19 +1318,16 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
           String? statusLabel;
           Color? statusColor;
           if (isP2PConversation) {
-            final String targetId =
-                ChatKitUtils.getConversationTargetId(widget.conversationId);
-            final bool isTargetAI = AIUserManager.instance.isAIUser(targetId);
-            final bool isOnline = chatViewModel.isTargetOnline && !isTargetAI;
-            if (isOnline) {
-              _lastSeenOnline = DateTime.now();
-            }
-            final bool effectiveOnline = isOnline ||
-                (_lastSeenOnline != null &&
-                    DateTime.now().difference(_lastSeenOnline!) <
-                        _presenceGrace);
-
-            statusLabel = (effectiveOnline
+            final conversation = context
+                .read<ConversationViewModel>()
+                .conversationList
+                .where((element) =>
+                    element.conversation.conversationId ==
+                        widget.conversationId &&
+                    element.conversation.type == widget.conversationType)
+                .first;
+            final bool isOnline = conversation.isOnline;
+            statusLabel = (isOnline
                     ? S.of(context).chatUserOnline
                     : offlineText(chatViewModel.contactInfo?.user.birthday))
                 .replaceAll('[', '')
@@ -1340,7 +1340,7 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
             if ((chatViewModel.contactInfo?.user.gender ?? 0) == 0) {
               statusLabel = null;
             }
-            statusColor = effectiveOnline
+            statusColor = isOnline
                 ? Theme.of(context).primaryColor
                 : const Color(0xFF999999);
 

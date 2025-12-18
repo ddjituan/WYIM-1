@@ -28,6 +28,7 @@ class _DesktopQuickAccountPanelState extends State<DesktopQuickAccountPanel> {
   final IMLoginService _loginService = getIt<IMLoginService>();
   final ScrollController _scrollController = ScrollController();
   String? _switchingAccount;
+  final Map<String, String> _accountErrors = <String, String>{};
   final Set<String> _collapsedGroups = <String>{};
   bool _isRefreshing = false;
   static const double _panelWidth = 260;
@@ -333,6 +334,7 @@ class _DesktopQuickAccountPanelState extends State<DesktopQuickAccountPanel> {
   Widget _buildAccountCard(QuickAccount account) {
     final isCurrent = _loginService.userInfo?.accountId == account.account;
     final isSwitching = _switchingAccount == account.account;
+    final errorText = _accountErrors[account.account];
     final avatar = CustomAvatar(
       width: 32,
       height: 32,
@@ -398,7 +400,17 @@ class _DesktopQuickAccountPanelState extends State<DesktopQuickAccountPanel> {
                   ],
                 ),
               ),
-              if (isCurrent)
+              if (errorText != null)
+                Tooltip(
+                  message: errorText,
+                  waitDuration: const Duration(milliseconds: 300),
+                  child: const Icon(
+                    Icons.error_outline,
+                    color: Colors.red,
+                    size: 16,
+                  ),
+                )
+              else if (isCurrent)
                 _tagChip('当前', const Color(0xFF22D3EE))
               else if (isSwitching)
                 const SizedBox(
@@ -618,6 +630,7 @@ class _DesktopQuickAccountPanelState extends State<DesktopQuickAccountPanel> {
     }
     setState(() {
       _switchingAccount = account.account;
+      _accountErrors.remove(account.account);
     });
     final result = await _manager.switchToAccount(account);
     if (!mounted) {
@@ -626,8 +639,24 @@ class _DesktopQuickAccountPanelState extends State<DesktopQuickAccountPanel> {
     setState(() {
       _switchingAccount = null;
     });
-    if (result == null) {
-      ChatToast.toast('切换失败，请重试');
+    final msg = result.errorMessage;
+    if (!result.isSuccess) {
+      final text = msg ?? '切换失败，请重试';
+      setState(() {
+        _accountErrors[account.account] = text;
+      });
+      ChatToast.toast(text);
+    } else {
+      setState(() {
+        _accountErrors.remove(account.account);
+        if (msg != null && msg.isNotEmpty) {
+          // 即便回滚成功，也把目标账号的错误展示出来。
+          _accountErrors[account.account] = msg;
+        }
+      });
+      if (msg != null && msg.isNotEmpty) {
+        ChatToast.toast(msg);
+      }
     }
   }
 

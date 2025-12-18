@@ -468,20 +468,7 @@ class ChatViewModel extends ChangeNotifier {
     if (info == null) {
       return;
     }
-
-    // 优先使用最新的在线状态；仅当新数据未携带在线状态时才回退旧值，避免覆盖为 null/false
-    final bool? newIsOnline = info.isOnline;
-    final bool? previousIsOnline = contactInfo?.isOnline;
-
     contactInfo = info;
-    // 同步在线状态缓存，优先使用新的；若新数据没有则沿用已缓存的状态
-    if (newIsOnline != null) {
-      _targetOnline = newIsOnline;
-    }
-    if (newIsOnline == null && previousIsOnline != null) {
-      contactInfo!.isOnline = previousIsOnline;
-      _targetOnline ??= previousIsOnline;
-    }
   }
 
   Future<void> _refreshContactInfo(String accountId) async {
@@ -850,36 +837,36 @@ class ChatViewModel extends ChangeNotifier {
         });
       }));
 
-      subscriptions.add(NimCore.instance.subscriptionService.onUserStatusChanged
-          .listen((List<NIMUserStatus> userList) {
-        bool shouldNotify = false;
-        final targetAccountId = conversationType == NIMConversationType.p2p
-            ? ChatKitUtils.getConversationTargetId(conversationId)
-            : null;
-        for (final user in userList) {
-          final String accountId = user.accountId;
-          if (targetAccountId != null && accountId == targetAccountId) {
-            final Map<String, dynamic> serverExtension =
-                jsonDecode(user.serverExtension ?? '{}');
-            final List? otherOnlineDevices = serverExtension['online'];
-            bool isOnline =
-                user.statusType == 1 || otherOnlineDevices?.isNotEmpty == true;
-            _targetOnline = isOnline;
-            contactInfo?.isOnline = isOnline;
-            shouldNotify = true;
-            if (!isOnline && accountId.isNotEmpty) {
-              Future.delayed(Duration(seconds: 5)).then((_) {
-                getIt<ContactProvider>()
-                    .getContact(user.accountId, needRefresh: true);
-                _refreshContactInfo(accountId);
-              });
-            }
-          }
-        }
-        if (shouldNotify) {
-          notifyListeners();
-        }
-      }));
+      // subscriptions.add(NimCore.instance.subscriptionService.onUserStatusChanged
+      //     .listen((List<NIMUserStatus> userList) {
+      //   bool shouldNotify = false;
+      //   final targetAccountId = conversationType == NIMConversationType.p2p
+      //       ? ChatKitUtils.getConversationTargetId(conversationId)
+      //       : null;
+      //   for (final user in userList) {
+      //     final String accountId = user.accountId;
+      //     if (targetAccountId != null && accountId == targetAccountId) {
+      //       final Map<String, dynamic> serverExtension =
+      //           jsonDecode(user.serverExtension ?? '{}');
+      //       final List? otherOnlineDevices = serverExtension['online'];
+      //       bool isOnline =
+      //           user.statusType == 1 || otherOnlineDevices?.isNotEmpty == true;
+      //       _targetOnline = isOnline;
+      //       contactInfo?.isOnline = isOnline;
+      //       shouldNotify = true;
+      //       if (!isOnline && accountId.isNotEmpty) {
+      //         Future.delayed(Duration(seconds: 5)).then((_) {
+      //           getIt<ContactProvider>()
+      //               .getContact(user.accountId, needRefresh: true);
+      //           _refreshContactInfo(accountId);
+      //         });
+      //       }
+      //     }
+      //   }
+      //   if (shouldNotify) {
+      //     notifyListeners();
+      //   }
+      // }));
     }
 
     //监听消息修改

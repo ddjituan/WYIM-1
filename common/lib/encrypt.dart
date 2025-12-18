@@ -44,33 +44,6 @@ class Encrypt {
     return ep.Key(keyBytes);
   }
 
-  // // 按行加密字符串，换行符不加密
-  // String encrypt(String text) {
-  //   if (text.isEmpty) return "";
-  //   final encrypter = ep.Encrypter(ep.AES(_key, mode: ep.AESMode.cbc));
-  //   // 按行加密
-  //   final lines = text.split('\n');
-  //   final encryptedLines = lines.map((line) {
-  //     if (line.isEmpty) return "";
-  //     final encrypted = encrypter.encrypt(line, iv: ep.IV(iv));
-  //     return base64.encode(encrypted.bytes);
-  //   }).toList();
-  //   return encryptedLines.join('\n');
-  // }
-
-  // // 按行解密字符串，换行符不解密
-  // String decrypt(String text) {
-  //   if (text.isEmpty) return "";
-  //   final encrypter = ep.Encrypter(ep.AES(_key, mode: ep.AESMode.cbc));
-  //   final lines = text.split('\n');
-  //   final decryptedLines = lines.map((line) {
-  //     if (line.isEmpty) return "";
-  //     final t = base64.decode(line);
-  //     return encrypter.decrypt(ep.Encrypted(t), iv: ep.IV(iv));
-  //   }).toList();
-  //   return decryptedLines.join('\n');
-  // }
-
   // 加密二进制数据
   Uint8List encryptBytes(Uint8List data) {
     final encrypter = ep.Encrypter(ep.AES(_key, mode: ep.AESMode.cbc));
@@ -157,7 +130,7 @@ class Encrypt {
     try {
       String keyRaw = "666888";
       if (keyRaw.isEmpty || keyRaw.length > 16) {
-        return plainText; // 与 Java 逻辑一致：长度>16直接返回原文
+        return plainText;
       }
       if (keyRaw.length < 16) {
         keyRaw = keyRaw.padRight(16, '\u0000');
@@ -169,7 +142,7 @@ class Encrypt {
       final encrypted = encrypter.encrypt(plainText);
       return encrypted.base64;
     } catch (e) {
-      return plainText; // 异常回退
+      return plainText;
     }
   }
 
@@ -177,7 +150,7 @@ class Encrypt {
     try {
       String keyRaw = "666888";
       if (keyRaw.isEmpty || keyRaw.length > 16) {
-        return cipherBase64; // 与 Java: key 无效时返回输入
+        return cipherBase64;
       }
       if (keyRaw.length < 16) {
         keyRaw = keyRaw.padRight(16, '\u0000');
@@ -189,7 +162,7 @@ class Encrypt {
       try {
         return encrypter.decrypt64(cipherBase64);
       } catch (e) {
-        return cipherBase64; // Base64 / 解密失败，按 Java 返回原输入
+        return cipherBase64;
       }
     } catch (_) {
       return cipherBase64;

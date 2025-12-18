@@ -331,8 +331,10 @@ class ConversationViewModel extends ChangeNotifier {
             final Map<String, dynamic> serverExtension =
                 jsonDecode(user?.serverExtension ?? '{}');
             final List? otherOnlineDevices = serverExtension['online'];
+
             e.isOnline =
                 user?.statusType == 1 || otherOnlineDevices?.isNotEmpty == true;
+            print("ddd==conversation view model 回调 ${e.isOnline}");
           }
         }
       });
@@ -716,7 +718,13 @@ class ConversationViewModel extends ChangeNotifier {
       info.haveBeenAit = false;
       AitServer.instance.clearAitMessage(conversationId);
     }
-    notifyListeners();
+    _notifyListenersPostFrame();
+  }
+
+  void _notifyListenersPostFrame() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      notifyListeners();
+    });
   }
 
   @override

@@ -17,6 +17,24 @@ import 'package:im_demo/src/auth/verify_way_page.dart';
 import 'quick_account_model.dart';
 import 'quick_account_storage.dart';
 
+/// Result of a single login attempt with optional error message.
+/// Success means the credentials were accepted; message is filled only on failure.
+class LoginAttemptResult {
+  const LoginAttemptResult({required this.success, this.message});
+  final bool success;
+  final String? message;
+}
+
+/// Result of a switch attempt. On success, [account] is the logged-in account snapshot.
+/// On failure, [errorMessage] contains the last error to display.
+class SwitchAccountResult {
+  const SwitchAccountResult({this.account, this.errorMessage});
+  final QuickAccount? account;
+  final String? errorMessage;
+
+  bool get isSuccess => account != null;
+}
+
 class SwitchAccountManager {
   SwitchAccountManager(this.context);
 
@@ -26,16 +44,44 @@ class SwitchAccountManager {
   bool _forceNextLogin = false;
 
   Future<QuickAccount?> loginAndCache(String account, String password) async {
-    final success = await _loginWithCredentials(account, password);
-    if (!success) {
+    final LoginAttemptResult attempt =
+        await _loginWithCredentials(account, password);
+    if (!attempt.success) {
       return null;
     }
     await _handleLoginSuccess(account, password);
     return _refreshSnapshot(account, password);
   }
 
-  Future<QuickAccount?> switchToAccount(QuickAccount account) {
-    return loginAndCache(account.account, account.password);
+  Future<SwitchAccountResult> switchToAccount(QuickAccount account) async {
+    final AutoLoginCredentials? previous = await AutoLoginStorage.load();
+
+    final LoginAttemptResult attempt =
+        await _loginWithCredentials(account.account, account.password);
+    if (attempt.success) {
+      await _handleLoginSuccess(account.account, account.password);
+      final snapshot =
+          await _refreshSnapshot(account.account, account.password);
+      return SwitchAccountResult(account: snapshot);
+    }
+
+    if (previous != null && previous.account.isNotEmpty) {
+      final LoginAttemptResult rollback = await _loginWithCredentials(
+        previous.account,
+        previous.password,
+      );
+      if (rollback.success) {
+        await _handleLoginSuccess(previous.account, previous.password);
+        final restored =
+            await _refreshSnapshot(previous.account, previous.password);
+        return SwitchAccountResult(
+          account: restored,
+          errorMessage: attempt.message,
+        );
+      }
+    }
+
+    return SwitchAccountResult(errorMessage: attempt.message);
   }
 
   Future<void> _handleLoginSuccess(String account, String password) async {
@@ -46,9 +92,7 @@ class SwitchAccountManager {
     NIMUserInfo? info;
     try {
       info = await _loginService.getUserInfo();
-    } catch (_) {
-      // ignore fetch error
-    }
+    } catch (_) {}
     QuickAccount? existing;
     try {
       final cached = await QuickAccountStorage.loadAccounts();
@@ -58,9 +102,7 @@ class SwitchAccountManager {
           break;
         }
       }
-    } catch (_) {
-      // ignore cache read error
-    }
+    } catch (_) {}
     final snapshot = QuickAccount(
       account: account,
       password: password,
@@ -76,9 +118,10 @@ class SwitchAccountManager {
     return snapshot;
   }
 
-  Future<bool> _loginWithCredentials(String account, String password) async {
+  Future<LoginAttemptResult> _loginWithCredentials(
+      String account, String password) async {
     if (_isLoggingIn) {
-      return false;
+      return const LoginAttemptResult(success: false);
     }
     _isLoggingIn = true;
 
@@ -103,16 +146,16 @@ class SwitchAccountManager {
       _forceNextLogin = true;
       await AutoLoginStorage.clear();
       await _showForceLoginDialog();
-      return false;
+      return const LoginAttemptResult(success: false);
     }
 
     if (result.code == 20003) {
       final verified = await _startVerificationFlow(account, password);
-      return verified;
+      return LoginAttemptResult(success: verified);
     }
 
     if (result.isSuccess) {
-      return true;
+      return const LoginAttemptResult(success: true);
     }
 
     final message = _mapLoginErrorMessage(
@@ -120,7 +163,7 @@ class SwitchAccountManager {
       ErrorCode.message(result.code),
     );
     ChatToast.toast(message);
-    return false;
+    return LoginAttemptResult(success: false, message: message);
   }
 
   Future<void> _showForceLoginDialog() async {
