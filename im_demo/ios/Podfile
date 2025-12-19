@@ -34,6 +34,7 @@ target 'Runner' do
   use_frameworks!
   use_modular_headers!
   pod 'GCDWebServer', '3.5.4'
+  pod 'Bugly'
 
   flutter_install_all_ios_pods File.dirname(File.realpath(__FILE__))
 end

@@ -5,16 +5,21 @@
 import Flutter
 import UIKit
 import UserNotifications
+import Bugly
 
 @main
 @objc class AppDelegate: FlutterAppDelegate {
     var isForeground = false
+    private var buglyAppId: String {
+        Bundle.main.object(forInfoDictionaryKey: "BuglyAppID") as? String ?? ""
+    }
     
     override func application(
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
     ) -> Bool {
         LocalServerManager.instance.startServer()
+        setupBugly()
         // 注册空方法，防止dart调用时报错找不到方法
         let controller : FlutterViewController = window?.rootViewController as! FlutterViewController
         let methodChannel = FlutterMethodChannel(name: "com.netease.yunxin.app.flutter.im/channel",
@@ -118,5 +123,10 @@ import UserNotifications
     
     override func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: Error) {
 //        NELog.infoLog("app delegate : ", desc: error.localizedDescription)
+    }
+
+    private func setupBugly() {
+        guard !buglyAppId.isEmpty else { return }
+        Bugly.start(withAppId: buglyAppId)
     }
 }

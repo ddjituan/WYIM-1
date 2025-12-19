@@ -26,6 +26,14 @@
 	<string>????</string>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<key>BuglyAppID</key>
+	<string>ca7a1ad018</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>需要本地网络权限以启动内置调试服务</string>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_http._tcp.</string>
+	</array>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSAppTransportSecurity</key>
