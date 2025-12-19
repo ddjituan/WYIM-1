@@ -96,12 +96,14 @@ class ChatKitMessageVideoItem extends StatefulWidget {
   ///独立的文件，比如合并转发后的文件
   final bool independentFile;
   final ValueChanged<bool>? keepAliveChanged;
+  final bool reuseInlineSession;
 
   const ChatKitMessageVideoItem(
       {Key? key,
       required this.message,
       this.independentFile = false,
-      this.keepAliveChanged})
+      this.keepAliveChanged,
+      this.reuseInlineSession = true})
       : super(key: key);
 
   @override
@@ -138,6 +140,7 @@ class _ChatKitMessageVideoState extends State<ChatKitMessageVideoItem>
   bool _visibilityGraceActive = false;
   Timer? _visibilityGraceTimer;
   bool _inPreview = false;
+  bool _resumeCheckScheduled = false;
 
   String get _messageCacheKey => _messageCacheKeyForMessage(widget.message);
 
@@ -276,8 +279,10 @@ class _ChatKitMessageVideoState extends State<ChatKitMessageVideoItem>
   @override
   void initState() {
     super.initState();
-    _restoreCachedSessionIfNeeded();
-    _activeStates[_messageCacheKey] = this;
+    if (widget.reuseInlineSession) {
+      _restoreCachedSessionIfNeeded();
+      _activeStates[_messageCacheKey] = this;
+    }
     _progress = StreamController<double>.broadcast();
     _mediaSettings = MediaSettingsService.instance.settings;
     _settingsListener = () {
@@ -327,6 +332,9 @@ class _ChatKitMessageVideoState extends State<ChatKitMessageVideoItem>
   @override
   void didUpdateWidget(covariant ChatKitMessageVideoItem oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (!widget.reuseInlineSession) {
+      return;
+    }
     final oldClientId = oldWidget.message.messageClientId;
     final newClientId = widget.message.messageClientId;
     final oldServerId = oldWidget.message.messageServerId;
@@ -353,10 +361,14 @@ class _ChatKitMessageVideoState extends State<ChatKitMessageVideoItem>
 
   @override
   void dispose() {
-    if (_activeStates[_messageCacheKey] == this) {
-      _activeStates.remove(_messageCacheKey);
+    if (widget.reuseInlineSession) {
+      if (_activeStates[_messageCacheKey] == this) {
+        _activeStates.remove(_messageCacheKey);
+      }
+      _disposeInlineController(cacheForReuse: true);
+    } else {
+      _disposeInlineController(cacheForReuse: false);
     }
-    _disposeInlineController(cacheForReuse: true);
     _progress.close();
     _subscriptionMsgDownload?.cancel();
     MediaSettingsService.instance.removeListener(_settingsListener);
@@ -393,6 +405,9 @@ class _ChatKitMessageVideoState extends State<ChatKitMessageVideoItem>
   }
 
   void _restoreCachedSessionIfNeeded() {
+    if (!widget.reuseInlineSession) {
+      return;
+    }
     final activeState = _activeStates[_messageCacheKey];
     if (activeState != null &&
         activeState != this &&
@@ -1014,6 +1029,7 @@ class _ChatKitMessageVideoState extends State<ChatKitMessageVideoItem>
       controller.removeListener(_controllerListener!);
     }
     final shouldCache = cacheForReuse &&
+        widget.reuseInlineSession &&
         controller.value.isInitialized &&
         (_shouldBePlaying || _isInlinePlaying);
     if (shouldCache) {
@@ -1065,7 +1081,7 @@ class _ChatKitMessageVideoState extends State<ChatKitMessageVideoItem>
     _isVisibleInViewport = false;
     _autoDownloadTriggered = false;
     _emitProgress(1);
-    _disposeInlineController();
+    _disposeInlineController(cacheForReuse: widget.reuseInlineSession);
     _inlinePlaybackPosition = Duration.zero;
     _cancelVisibilityDebounce();
     _stopVisibilityRecoveryPolling();
@@ -1117,6 +1133,7 @@ class _ChatKitMessageVideoState extends State<ChatKitMessageVideoItem>
       id: widget.message.messageClientId,
       placeHolder: placeholder,
       builder: (context) {
+        _scheduleResumeCheck();
         final keyValue = widget.message.messageClientId ??
             widget.message.messageServerId ??
             widget.message.hashCode.toString();
@@ -1188,6 +1205,29 @@ class _ChatKitMessageVideoState extends State<ChatKitMessageVideoItem>
         );
       },
     );
+  }
+
+  void _scheduleResumeCheck() {
+    if (_resumeCheckScheduled) {
+      return;
+    }
+    _resumeCheckScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _resumeCheckScheduled = false;
+      if (!mounted) return;
+      if (_inPreview) return;
+      if (!_mediaSettings.autoPlayVideo) return;
+      if (_isInlinePlaying) return;
+      _isVisibleInViewport = true;
+      _pendingVisibilityLoss = false;
+      _pausedByVisibilityLoss = false;
+      _beginVisibilityGracePeriod();
+      if (_inlineController != null && _shouldBePlaying) {
+        _ensureControllerPlaying();
+      } else {
+        _updatePlaybackState();
+      }
+    });
   }
 
   bool get _isDesktopPlatform {
