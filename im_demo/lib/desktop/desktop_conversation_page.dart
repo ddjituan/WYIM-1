@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:nim_conversationkit_ui/widgets/conversation_pop_menu_button.dart';
 import 'package:provider/provider.dart';
 import 'package:nim_core_v2/nim_core.dart';
+import 'package:nim_chatkit/im_kit_client.dart';
 
 import 'package:nim_chatkit/repo/chat_message_repo.dart';
 import 'package:nim_chatkit/repo/contact_repo.dart';
@@ -121,12 +122,16 @@ class DesktopConversationPageState extends State<DesktopConversationPage> {
         type = inferredType;
       }
     } else if (userID?.isNotEmpty == true) {
-      pendingConversationId = 'p2p|${userID!}';
+      pendingConversationId = _buildConversationId(
+        userID!,
+        NIMConversationType.p2p,
+      );
     } else if (groupID?.isNotEmpty == true) {
       final inferred = conversationType ?? NIMConversationType.team;
-      final prefix =
-          inferred == NIMConversationType.superTeam ? 'superTeam' : 'team';
-      pendingConversationId = '$prefix|${groupID!}';
+      pendingConversationId = _buildConversationId(
+        groupID!,
+        inferred,
+      );
     }
 
     if (target == null) {
@@ -140,11 +145,11 @@ class DesktopConversationPageState extends State<DesktopConversationPage> {
     });
     final viewModel = context.read<ConversationViewModel?>();
     if (viewModel != null) {
-      _tryResolvePending(viewModel);
+      await _tryResolvePending(viewModel);
     }
   }
 
-  void _tryResolvePending(ConversationViewModel viewModel) {
+  Future<void> _tryResolvePending(ConversationViewModel viewModel) async {
     final pendingAnchor = _pendingAnchor;
     ConversationInfo? matchedInfo;
 
@@ -165,6 +170,53 @@ class DesktopConversationPageState extends State<DesktopConversationPage> {
             info.targetId == _pendingTargetId) {
           matchedInfo = info;
           break;
+        }
+      }
+    }
+
+    if (matchedInfo == null) {
+      final pendingId = _pendingConversationId ??
+          (() {
+            if (_pendingTargetId == null) {
+              return null;
+            }
+            return _buildConversationId(
+              _pendingTargetId!,
+              _pendingType ?? NIMConversationType.p2p,
+            );
+          })();
+
+      final type = _pendingType ??
+          (pendingId != null ? _inferConversationType(pendingId, null) : null);
+
+      if (pendingId != null && type != null) {
+        final result = await ConversationRepo.getConversation(pendingId);
+        final fetched = result.data;
+        NIMConversation? conversation = fetched;
+
+        if (conversation == null) {
+          final createResult = await NimCore.instance.localConversationService
+              .createConversation(
+            pendingId,
+          );
+          if (createResult.isSuccess) {
+            conversation = createResult.data;
+          }
+        }
+
+        if (conversation != null) {
+          final candidate = ConversationInfo(conversation);
+          final list = viewModel.conversationList.toList();
+          final existed =
+              list.any((info) => info.getConversationId() == pendingId);
+          if (!existed) {
+            list.add(candidate);
+            viewModel.conversationList = list;
+            matchedInfo = candidate;
+          } else {
+            matchedInfo = list
+                .firstWhere((info) => info.getConversationId() == pendingId);
+          }
         }
       }
     }
@@ -619,6 +671,20 @@ class DesktopConversationPageState extends State<DesktopConversationPage> {
     if (hint != null && hint != NIMConversationType.unknown) {
       return hint;
     }
+    final parts = conversationId.split('|');
+    if (parts.length >= 3) {
+      final typeStr = parts[1];
+      switch (typeStr) {
+        case '1':
+          return NIMConversationType.p2p;
+        case '2':
+          return NIMConversationType.team;
+        case '3':
+          return NIMConversationType.superTeam;
+        default:
+          break;
+      }
+    }
     if (conversationId.startsWith('team|')) {
       return NIMConversationType.team;
     }
@@ -630,6 +696,9 @@ class DesktopConversationPageState extends State<DesktopConversationPage> {
 
   String? _extractConversationTarget(String conversationId) {
     final parts = conversationId.split('|');
+    if (parts.length >= 3) {
+      return parts[2];
+    }
     if (parts.length >= 2) {
       return parts[1];
     }
@@ -643,6 +712,28 @@ class DesktopConversationPageState extends State<DesktopConversationPage> {
     return anchor.messageClientId ??
         anchor.messageServerId ??
         anchor.hashCode.toString();
+  }
+
+  String? _buildConversationId(
+      String targetId, NIMConversationType conversationType) {
+    final myId = IMKitClient.account();
+    if (myId == null || myId.isEmpty) {
+      return null;
+    }
+    int typeCode;
+    switch (conversationType) {
+      case NIMConversationType.team:
+        typeCode = 2;
+        break;
+      case NIMConversationType.superTeam:
+        typeCode = 3;
+        break;
+      case NIMConversationType.p2p:
+      default:
+        typeCode = 1;
+        break;
+    }
+    return '$myId|$typeCode|$targetId';
   }
 }
 

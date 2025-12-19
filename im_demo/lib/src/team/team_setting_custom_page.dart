@@ -690,23 +690,29 @@ class _TeamSettingCustomPageState extends State<TeamSettingCustomPage> {
         NIMTeamMemberRole.memberRoleOwner;
     final isGroupTeam = getIt<TeamProvider>().isGroupTeam(team);
 
+    void _popSelf() {
+      if (!mounted) {
+        return;
+      }
+      final popResult = NavigationHelper.isDesktop ? null : true;
+      Navigator.of(context).maybePop(popResult);
+    }
+
     Future<void> _quitTeam() async {
       final success =
           await context.read<TeamSettingViewModel>().quitTeam(widget.teamId);
       if (success) {
         context.read<TeamSettingViewModel>().muteTeam(widget.teamId, true);
         context.read<TeamSettingViewModel>().configStick(widget.teamId, false);
-        if (mounted) {
-          Navigator.pop(context, true);
-        }
+        _popSelf();
       }
     }
 
     Future<void> _dismissTeam() async {
       final success =
           await context.read<TeamSettingViewModel>().dismissTeam(widget.teamId);
-      if (success && mounted) {
-        Navigator.pop(context, true);
+      if (success) {
+        _popSelf();
       }
     }
 

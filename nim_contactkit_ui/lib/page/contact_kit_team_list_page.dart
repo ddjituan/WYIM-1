@@ -52,6 +52,7 @@ class _TeamListPageState extends State<ContactKitTeamListPage> {
                 conversationId: conversationId,
                 conversationType: NIMConversationType.team,
               );
+              Navigator.pop(context);
               return;
             }
             goToTeamChat(context, team.teamId);
