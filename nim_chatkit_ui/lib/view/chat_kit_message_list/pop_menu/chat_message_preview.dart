@@ -120,7 +120,10 @@ class ChatMessageHeroPreview extends StatelessWidget {
         if (messageBuilder?.videoMessageBuilder != null) {
           return messageBuilder!.videoMessageBuilder!(message.nimMessage);
         }
-        return ChatKitMessageVideoItem(message: message.nimMessage);
+        return ChatKitMessageVideoItem(
+          message: message.nimMessage,
+          reuseInlineSession: false,
+        );
       case NIMMessageType.notification:
         if (messageBuilder?.notifyMessageBuilder != null) {
           return messageBuilder!.notifyMessageBuilder!(message.nimMessage);

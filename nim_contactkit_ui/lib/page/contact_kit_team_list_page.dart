@@ -123,7 +123,11 @@ class _TeamListPageState extends State<ContactKitTeamListPage> {
         contactInfo: team,
       ));
     }
-    SuspensionUtil.sortListBySuspensionTag(list);
+    list.sort((a, b) {
+      if (a.tagIndex == '#' && b.tagIndex != '#') return 1;
+      if (b.tagIndex == '#' && a.tagIndex != '#') return -1;
+      return a.tagIndex.compareTo(b.tagIndex);
+    });
     return list;
   }
 

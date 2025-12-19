@@ -5,7 +5,7 @@
 import 'dart:async';
 
 import 'package:azlistview_plus/azlistview_plus.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
 import 'package:netease_common_ui/utils/color_utils.dart';
 import 'package:nim_chatkit/manager/subscription_manager.dart';
 import 'package:nim_chatkit/model/contact_info.dart';
@@ -153,6 +153,16 @@ class _AZListViewContainerState extends State<AZListViewContainer> {
                 .where((e) => e != '@')
                 .toList()
             : [],
+        indexBarOptions: IndexBarOptions(
+          selectItemDecoration: BoxDecoration(
+            color: Theme.of(context).primaryColor,
+            shape: BoxShape.circle,
+          ),
+          selectTextStyle: const TextStyle(
+            color: Colors.white,
+            fontSize: 12,
+          ),
+        ),
         susItemBuilder: (context, index) {
           if (widget.susItemBuilder != null) {
             return widget.susItemBuilder!(context, index);

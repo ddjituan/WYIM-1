@@ -92,7 +92,11 @@ class TeamKitMemberListPageState extends BaseState<TeamKitMemberListPage> {
       final tag = _buildTag(member.getName());
       normalItems.add(TeamMemberSuspension(member: member, tagIndex: tag));
     }
-    SuspensionUtil.sortListBySuspensionTag(normalItems);
+    normalItems.sort((a, b) {
+      if (a.tagIndex == '#' && b.tagIndex != '#') return 1;
+      if (b.tagIndex == '#' && a.tagIndex != '#') return -1;
+      return a.tagIndex.compareTo(b.tagIndex);
+    });
     if (topItems.isNotEmpty) {
       topItems.sort(_compareSpecialRole);
       normalItems.insertAll(0, topItems);
@@ -247,37 +251,51 @@ class TeamKitMemberListPageState extends BaseState<TeamKitMemberListPage> {
                   ))
           ],
           body: Container(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.symmetric(vertical: 12),
             color: Colors.white,
             child: Column(
               children: [
-                TextField(
-                  // controller: queryTextController,
-                  onChanged: (text) {
-                    _onFilterChange(text, context);
-                  },
-                  decoration: InputDecoration(
-                      fillColor: '#F2F4F5'.toColor(),
-                      filled: true,
-                      isCollapsed: true,
-                      contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 18, vertical: 15),
-                      border: _border(),
-                      enabledBorder: _border(),
-                      focusedBorder: _border(),
-                      hintText: S.of(context).teamSearchMember,
-                      hintStyle:
-                          TextStyle(fontSize: 14, color: '#A6ADB6'.toColor()),
-                      prefixIcon: const Icon(Icons.search)),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: TextField(
+                    // controller: queryTextController,
+                    onChanged: (text) {
+                      _onFilterChange(text, context);
+                    },
+                    decoration: InputDecoration(
+                        fillColor: '#F2F4F5'.toColor(),
+                        filled: true,
+                        isCollapsed: true,
+                        contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 18, vertical: 15),
+                        border: _border(),
+                        enabledBorder: _border(),
+                        focusedBorder: _border(),
+                        hintText: S.of(context).teamSearchMember,
+                        hintStyle:
+                            TextStyle(fontSize: 14, color: '#A6ADB6'.toColor()),
+                        prefixIcon: const Icon(Icons.search)),
+                  ),
                 ),
                 members.isNotEmpty
                     ? Expanded(
                         child: TeamAZListViewContainer(
+                          padding: const EdgeInsets.symmetric(horizontal: 20),
                           memberList: suspensionMembers,
                           isShowIndexBar: showIndexBar,
                           onEndReached: _loadMoreMembers,
                           divideLineColor: '#F5F8FC'.toColor(),
                           textColor: '#B3B7BC'.toColor(),
+                          indexBarOptions: IndexBarOptions(
+                            selectItemDecoration: BoxDecoration(
+                              color: Theme.of(context).primaryColor,
+                              shape: BoxShape.circle,
+                            ),
+                            selectTextStyle: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 12,
+                            ),
+                          ),
                           itemBuilder: (context, index) {
                             final item = suspensionMembers[index];
                             return TeamMemberListItem(
@@ -343,7 +361,7 @@ class TeamMemberListItemState extends BaseState<TeamMemberListItem> {
   Widget _buildRoleBadge(String label) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-      margin: const EdgeInsets.only(left: 8),
+      margin: const EdgeInsets.only(left: 8, right: 12),
       decoration: BoxDecoration(
         color: const Color(0x14337EFF),
         borderRadius: BorderRadius.circular(10),
@@ -521,7 +539,7 @@ class TeamMemberListItemState extends BaseState<TeamMemberListItem> {
               ),
             if (!widget.isSelectModel && !_showRemoveButton(widget.teamMember))
               Container(
-                width: 70,
+                width: 12,
               )
           ],
         ),
