@@ -35,6 +35,7 @@ import 'package:nim_chatkit_ui/helper/merge_message_helper.dart';
 import 'package:nim_chatkit_ui/model/revoke_custom_message.dart';
 import 'package:nim_core_v2/nim_core.dart';
 import 'package:nim_chatkit_ui/model/sticker_attachment.dart';
+import 'package:nim_chatkit/utils/preference_utils.dart';
 import 'package:nim_teamkit_ui/utils/team_extension_utils.dart';
 import 'package:yunxin_alog/yunxin_alog.dart';
 import 'package:uuid/uuid.dart';
@@ -77,6 +78,16 @@ class ChatViewModel extends ChangeNotifier {
 
   // 获取翻译 prompt key
   static const String translatePromptKey = "Language";
+
+  static const String _translateLanguagePrefPrefix = 'chat_translate_language_';
+
+  String? _conversationTranslateLanguage;
+
+  final Map<String, String> _messageTranslateResults = {};
+  final Map<String, int> _messageTranslateErrors = {};
+  final Set<String> _translatingMessageIds = <String>{};
+  final Map<String, String> _requestIdToMessageId = {};
+  final Map<String, String> _requestIdToLanguage = {};
 
   String? _sessionId;
 
@@ -414,6 +425,7 @@ class ChatViewModel extends ChangeNotifier {
     _sessionId = (await NimCore.instance.conversationIdUtil
             .conversationTargetId(conversationId))
         .data;
+    unawaited(_loadConversationTranslateLanguage());
     if (conversationType == NIMConversationType.p2p && _sessionId != null) {
       getIt<ContactProvider>().getContact(_sessionId!).then((value) {
         updateContactInfo(value);
@@ -761,6 +773,28 @@ class ChatViewModel extends ChangeNotifier {
     subscriptions.add(NimCore
         .instance.messageService.onMessageQuickCommentNotification
         .listen(_handleQuickCommentNotification));
+
+    subscriptions
+        .add(NimCore.instance.aiService.onProxyAIModelCall.listen((event) {
+      final reqId = event.requestId;
+      if (reqId == null || !_requestIdToMessageId.containsKey(reqId)) {
+        return;
+      }
+      final messageId = _requestIdToMessageId.remove(reqId);
+      _requestIdToLanguage.remove(reqId);
+      if (messageId == null || messageId.isEmpty) {
+        return;
+      }
+      _translatingMessageIds.remove(messageId);
+      _messageTranslateErrors.remove(messageId);
+      if (event.code == aiUserRequestSuccess &&
+          event.content?.msg?.isNotEmpty == true) {
+        _messageTranslateResults[messageId] = event.content!.msg!;
+      } else {
+        _messageTranslateErrors[messageId] = event.code ?? -1;
+      }
+      notifyListeners();
+    }));
 
     //昵称更新
     subscriptions.add(NIMChatCache.instance.contactInfoNotifier.listen((event) {
@@ -1635,6 +1669,110 @@ class ChatViewModel extends ChangeNotifier {
     request.promptVariables = jsonEncode(promptVariables);
 
     NimCore.instance.aiService.proxyAIModelCall(request);
+  }
+
+  List<String> get translateLanguageOptions =>
+      const ['简体中文', 'English', 'Tiếng Việt'];
+
+  String? get conversationTranslateLanguage => _conversationTranslateLanguage;
+
+  String? translationForMessage(NIMMessage message) {
+    return _messageTranslateResults[_messageKey(message)];
+  }
+
+  int? translationErrorCode(NIMMessage message) {
+    return _messageTranslateErrors[_messageKey(message)];
+  }
+
+  bool isMessageTranslating(NIMMessage message) {
+    return _translatingMessageIds.contains(_messageKey(message));
+  }
+
+  Future<void> setConversationTranslateLanguage(String language) async {
+    if (_conversationTranslateLanguage == language) {
+      return;
+    }
+    _conversationTranslateLanguage = language;
+    _messageTranslateResults.clear();
+    _messageTranslateErrors.clear();
+    _translatingMessageIds.clear();
+    await PreferenceUtils.saveString(_conversationLanguageKey(), language);
+    notifyListeners();
+  }
+
+  Future<void> _loadConversationTranslateLanguage() async {
+    final saved =
+        await PreferenceUtils.getString(_conversationLanguageKey(), '');
+    if (saved.isNotEmpty) {
+      _conversationTranslateLanguage = saved;
+      notifyListeners();
+    }
+  }
+
+  String _conversationLanguageKey() {
+    return '$_translateLanguagePrefPrefix$conversationId';
+  }
+
+  String _messageKey(NIMMessage message) {
+    if (message.messageServerId?.isNotEmpty == true) {
+      return message.messageServerId!;
+    }
+    if (message.messageClientId?.isNotEmpty == true) {
+      return message.messageClientId!;
+    }
+    return '${message.hashCode}';
+  }
+
+  Future<bool> translateMessage(ChatMessage message, String language) async {
+    if (message.nimMessage.messageType != NIMMessageType.text) {
+      return false;
+    }
+    final accountId = AIUserManager.instance.getAITranslateUser()?.accountId;
+    if (accountId == null || accountId.isEmpty) {
+      return false;
+    }
+    var text = message.nimMessage.text ?? '';
+    try {
+      text = Encrypt.shared.decrypt(text);
+    } catch (_) {}
+    if (text.trim().isEmpty) {
+      return false;
+    }
+
+    final requestId = Uuid().v4().toUpperCase();
+    NIMProxyAIModelCallParams request = NIMProxyAIModelCallParams();
+    request.accountId = accountId;
+    request.requestId = requestId;
+
+    NIMAIModelCallContent content = NIMAIModelCallContent(type: 0);
+    content.msg = text;
+    request.content = content;
+
+    NIMAIModelConfigParams configParams = NIMAIModelConfigParams();
+    configParams.temperature = translateTemperature;
+    request.modelConfigParams = configParams;
+
+    request.promptVariables =
+        jsonEncode(<String, dynamic>{translatePromptKey: language});
+
+    final messageId = _messageKey(message.nimMessage);
+    _translatingMessageIds.add(messageId);
+    _messageTranslateResults.remove(messageId);
+    _messageTranslateErrors.remove(messageId);
+    _requestIdToMessageId[requestId] = messageId;
+    _requestIdToLanguage[requestId] = language;
+    notifyListeners();
+
+    try {
+      await NimCore.instance.aiService.proxyAIModelCall(request);
+      return true;
+    } catch (_) {
+      _requestIdToMessageId.remove(requestId);
+      _requestIdToLanguage.remove(requestId);
+      _translatingMessageIds.remove(messageId);
+      notifyListeners();
+      return false;
+    }
   }
 
   void _saveBlackListTips() {

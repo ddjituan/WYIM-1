@@ -9,7 +9,6 @@ import 'package:flutter/material.dart';
 import 'package:common/common.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
-import 'package:fluttertoast/fluttertoast.dart';
 import 'package:netease_common/netease_common.dart';
 import 'package:netease_common_ui/ui/dialog.dart';
 import 'package:netease_common_ui/widgets/neListView/size_cache_widget.dart';
@@ -1222,6 +1221,101 @@ class ChatKitMessageListState extends State<ChatKitMessageList>
     return false;
   }
 
+  bool _onMessageTranslate(ChatMessage message) {
+    if (message.nimMessage.messageType != NIMMessageType.text) {
+      return false;
+    }
+    final viewModel = context.read<ChatViewModel>();
+    void _triggerTranslate(String language) async {
+      await viewModel.setConversationTranslateLanguage(language);
+
+      await viewModel.translateMessage(message, language);
+    }
+
+    final String? language = viewModel.conversationTranslateLanguage;
+    if (language == null || language.isEmpty) {
+      _pickTranslateLanguage(viewModel.translateLanguageOptions, language)
+          .then((value) {
+        if (value != null && value.isNotEmpty) {
+          _triggerTranslate(value);
+        }
+      });
+    } else {
+      _triggerTranslate(language);
+    }
+    return true;
+  }
+
+  Future<String?> _pickTranslateLanguage(
+      List<String> languages, String? selectedLanguage) async {
+    return showModalBottomSheet<String>(
+      context: context,
+      builder: (context) {
+        final title = S.of(context).chatTranslateLanguageTitle;
+        return SafeArea(
+          child: SizedBox(
+            height: MediaQuery.of(context).size.height * 0.55,
+            child: Column(
+              children: [
+                Padding(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      TextButton(
+                        onPressed: () => Navigator.pop(context),
+                        child: Text(
+                          S.of(context).messageCancel,
+                          style: const TextStyle(
+                              fontSize: 16, color: Color(0xFF666666)),
+                        ),
+                      ),
+                      Text(
+                        title,
+                        style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                            color: Color(0xFF333333)),
+                      ),
+                      const SizedBox(width: 64),
+                    ],
+                  ),
+                ),
+                const Divider(height: 1),
+                Expanded(
+                  child: ListView.separated(
+                    itemCount: languages.length,
+                    separatorBuilder: (_, __) => const Divider(height: 1),
+                    itemBuilder: (context, index) {
+                      final language = languages[index];
+                      final bool isSelected = language == selectedLanguage;
+                      return ListTile(
+                        title: Text(
+                          language,
+                          style: const TextStyle(
+                              fontSize: 15,
+                              color: Color(0xFF333333),
+                              fontWeight: FontWeight.w500),
+                        ),
+                        trailing: isSelected
+                            ? const Icon(Icons.check, color: Colors.green)
+                            : null,
+                        onTap: () {
+                          Navigator.pop(context, language);
+                        },
+                      );
+                    },
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   _findAnchorRemote(NIMMessage anchor) {
     context.read<ChatViewModel>().loadMessageWithAnchor(anchor);
   }
@@ -1266,6 +1360,7 @@ class ChatKitMessageListState extends State<ChatKitMessageList>
     actions.onVoiceSpeakerSwitch = _onVoicePlayModelChange;
     actions.onMessageReadStatus = _onMessageReadStatus;
     actions.onMessageQuickReaction = _onMessageQuickReaction;
+    actions.onMessageTranslate = _onMessageTranslate;
     return actions;
   }
 

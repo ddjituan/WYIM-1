@@ -245,7 +245,7 @@ class _MainAppState extends State<MainApp> with TrayListener {
     };
     AIUserManager.instance.aiTranslateLanguagesProvider =
         (List<NIMAIUser> users) {
-      return ["英语", "日语", "韩语", "俄语", "法语", "德语"];
+      return ["简体中文", "English", "Tiếng Việt"];
     };
   }
 

@@ -45,6 +45,7 @@ class ChatKitMessagePopMenu {
   static const String revokeMessageId = 'revokeMessage';
   static const String speakerMessageId = 'speakerMessage';
   static const String readStatusId = 'readStatus';
+  static const String translateMessageId = 'translateMessage';
 
   static String heroTagForMessage(ChatMessage message) {
     final nimMessage = message.nimMessage;
@@ -966,6 +967,16 @@ class ChatKitMessagePopMenu {
     return false;
   }
 
+  bool _showTranslate(ChatMessage message) {
+    if (message.nimMessage.messageType != NIMMessageType.text) {
+      return false;
+    }
+    if (ChatMessageHelper.isReceivedMessageFromAi(message.nimMessage)) {
+      return false;
+    }
+    return true;
+  }
+
   bool _enableStatus(ChatMessage message) {
     return message.nimMessage.sendingState != NIMMessageSendingState.sending &&
         message.nimMessage.sendingState != NIMMessageSendingState.failed;
@@ -1121,6 +1132,12 @@ class ChatKitMessagePopMenu {
           "label": S.of(context).chatMessageActionReply,
           "id": replyMessageId,
           "icon": "images/ic_chat_reply.svg"
+        },
+      if (_showTranslate(message))
+        {
+          "label": S.of(context).chatMessageMoreTranslate,
+          "id": translateMessageId,
+          "icon": "images/ic_translate.svg"
         },
       if (_showForward(config, message))
         {
@@ -1309,6 +1326,11 @@ class ChatKitMessagePopMenu {
       case readStatusId:
         if (popMenuAction?.onMessageReadStatus != null) {
           popMenuAction?.onMessageReadStatus!(message);
+        }
+        break;
+      case translateMessageId:
+        if (popMenuAction?.onMessageTranslate != null) {
+          popMenuAction?.onMessageTranslate!(message);
         }
         break;
       case speakerMessageId:
