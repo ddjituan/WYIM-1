@@ -46,7 +46,6 @@ import 'package:netease_common_ui/base/default_language.dart';
 import 'package:nim_chatkit/repo/config_repo.dart';
 import 'package:nim_chatkit_ui/services/media_settings_service.dart';
 import 'package:tray_manager/tray_manager.dart';
-import 'package:sentry_flutter/sentry_flutter.dart';
 // import 'package:fvp/fvp.dart' as fvp;
 
 void main(List<String> args) async {
@@ -55,50 +54,9 @@ void main(List<String> args) async {
       const SystemUiOverlayStyle(statusBarColor: Colors.transparent));
 
   if (args.isNotEmpty && args.first == 'multi_window') {
-    await SentryFlutter.init(
-      (options) {
-        options.dsn =
-            'https://4349aeaddb686c1877f4849670322b81@o4510505426157568.ingest.us.sentry.io/4510505428385792';
-        // Adds request headers and IP for users, for more info visit:
-        // https://docs.sentry.io/platforms/dart/guides/flutter/data-management/data-collected/
-        options.sendDefaultPii = true;
-        options.enableLogs = true;
-        // Set tracesSampleRate to 1.0 to capture 100% of transactions for tracing.
-        // We recommend adjusting this value in production.
-        options.tracesSampleRate = 1.0;
-        // The sampling rate for profiling is relative to tracesSampleRate
-        // Setting to 1.0 will profile 100% of sampled transactions:
-        options.profilesSampleRate = 1.0;
-        // Configure Session Replay
-        options.replay.sessionSampleRate = 0.1;
-        options.replay.onErrorSampleRate = 1.0;
-      },
-      appRunner: () => runApp(
-          SentryWidget(child: DesktopNotificationWindow.fromLaunchArgs(args))),
-    );
+    runApp(DesktopNotificationWindow.fromLaunchArgs(args));
     return;
   }
-
-  await SentryFlutter.init(
-    (options) {
-      options.dsn =
-          'https://4349aeaddb686c1877f4849670322b81@o4510505426157568.ingest.us.sentry.io/4510505428385792';
-      // Adds request headers and IP for users, for more info visit:
-      // https://docs.sentry.io/platforms/dart/guides/flutter/data-management/data-collected/
-      options.sendDefaultPii = true;
-      options.enableLogs = true;
-      // Set tracesSampleRate to 1.0 to capture 100% of transactions for tracing.
-      // We recommend adjusting this value in production.
-      options.tracesSampleRate = 1.0;
-      // The sampling rate for profiling is relative to tracesSampleRate
-      // Setting to 1.0 will profile 100% of sampled transactions:
-      options.profilesSampleRate = 1.0;
-      // Configure Session Replay
-      options.replay.sessionSampleRate = 0.1;
-      options.replay.onErrorSampleRate = 1.0;
-    },
-    appRunner: () => runApp(SentryWidget(child: const MainApp())),
-  );
 
   if (Platform.isMacOS || Platform.isWindows) {
     // fvp.registerWith(options: {
@@ -117,6 +75,7 @@ void main(List<String> args) async {
       });
     } catch (_) {}
   }
+  runApp(const MainApp());
 }
 
 class MainApp extends StatefulWidget {

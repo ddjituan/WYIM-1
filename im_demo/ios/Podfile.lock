@@ -73,11 +73,7 @@ PODS:
     - YXArtemis_XCFramework
   - NIMSDK_LITE/FTS (10.9.52):
     - YXArtemis_XCFramework
-  - objective_c (0.0.1):
-    - Flutter
   - open_filex (0.0.2):
-    - Flutter
-  - package_info_plus (0.4.5):
     - Flutter
   - pasteboard (0.0.1):
     - Flutter
@@ -92,11 +88,6 @@ PODS:
   - SDWebImage (5.21.5):
     - SDWebImage/Core (= 5.21.5)
   - SDWebImage/Core (5.21.5)
-  - Sentry/HybridSDK (8.56.2)
-  - sentry_flutter (9.8.0):
-    - Flutter
-    - FlutterMacOS
-    - Sentry/HybridSDK (= 8.56.2)
   - shared_preferences_foundation (0.0.1):
     - Flutter
     - FlutterMacOS
@@ -136,14 +127,11 @@ DEPENDENCIES:
   - image_picker_ios (from `.symlinks/plugins/image_picker_ios/ios`)
   - irondash_engine_context (from `.symlinks/plugins/irondash_engine_context/ios`)
   - nim_core_v2 (from `.symlinks/plugins/nim_core_v2/ios`)
-  - objective_c (from `.symlinks/plugins/objective_c/ios`)
   - open_filex (from `.symlinks/plugins/open_filex/ios`)
-  - package_info_plus (from `.symlinks/plugins/package_info_plus/ios`)
   - pasteboard (from `.symlinks/plugins/pasteboard/ios`)
   - path_provider_foundation (from `.symlinks/plugins/path_provider_foundation/darwin`)
   - permission_handler_apple (from `.symlinks/plugins/permission_handler_apple/ios`)
   - photo_manager (from `.symlinks/plugins/photo_manager/ios`)
-  - sentry_flutter (from `.symlinks/plugins/sentry_flutter/ios`)
   - shared_preferences_foundation (from `.symlinks/plugins/shared_preferences_foundation/darwin`)
   - sqflite_darwin (from `.symlinks/plugins/sqflite_darwin/darwin`)
   - super_native_extensions (from `.symlinks/plugins/super_native_extensions/ios`)
@@ -162,7 +150,6 @@ SPEC REPOS:
     - NIMSDK
     - NIMSDK_LITE
     - SDWebImage
-    - Sentry
     - SwiftyGif
     - YXAlog
     - YXArtemis_XCFramework
@@ -194,12 +181,8 @@ EXTERNAL SOURCES:
     :path: ".symlinks/plugins/irondash_engine_context/ios"
   nim_core_v2:
     :path: ".symlinks/plugins/nim_core_v2/ios"
-  objective_c:
-    :path: ".symlinks/plugins/objective_c/ios"
   open_filex:
     :path: ".symlinks/plugins/open_filex/ios"
-  package_info_plus:
-    :path: ".symlinks/plugins/package_info_plus/ios"
   pasteboard:
     :path: ".symlinks/plugins/pasteboard/ios"
   path_provider_foundation:
@@ -208,8 +191,6 @@ EXTERNAL SOURCES:
     :path: ".symlinks/plugins/permission_handler_apple/ios"
   photo_manager:
     :path: ".symlinks/plugins/photo_manager/ios"
-  sentry_flutter:
-    :path: ".symlinks/plugins/sentry_flutter/ios"
   shared_preferences_foundation:
     :path: ".symlinks/plugins/shared_preferences_foundation/darwin"
   sqflite_darwin:
@@ -246,16 +227,12 @@ SPEC CHECKSUMS:
   nim_core_v2: e46db65d98f45809327340dfb2bb12f5ee1fc5b2
   NIMSDK: 69319b4b2f73be2881f9dfa206057603b1b8f601
   NIMSDK_LITE: dfefccd874ae111a49c59a93997fc1e69b721f30
-  objective_c: 89e720c30d716b036faf9c9684022048eee1eee2
   open_filex: 432f3cd11432da3e39f47fcc0df2b1603854eff1
-  package_info_plus: af8e2ca6888548050f16fa2f1938db7b5a5df499
   pasteboard: 49088aeb6119d51f976a421db60d8e1ab079b63c
   path_provider_foundation: 080d55be775b7414fd5a5ef3ac137b97b097e564
   permission_handler_apple: 4ed2196e43d0651e8ff7ca3483a069d469701f2d
   photo_manager: 1d80ae07a89a67dfbcae95953a1e5a24af7c3e62
   SDWebImage: e9c98383c7572d713c1a0d7dd2783b10599b9838
-  Sentry: b53951377b78e21a734f5dc8318e333dbfc682d7
-  sentry_flutter: 4c33648b7e83310aa1fdb1b10c5491027d9643f0
   shared_preferences_foundation: 9e1978ff2562383bd5676f64ec4e9aa8fa06a6f7
   sqflite_darwin: 20b2a3a3b70e43edae938624ce550a3cbf66a3d0
   super_native_extensions: b763c02dc3a8fd078389f410bf15149179020cb4

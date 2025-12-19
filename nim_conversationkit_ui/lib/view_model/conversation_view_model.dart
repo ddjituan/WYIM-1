@@ -334,7 +334,6 @@ class ConversationViewModel extends ChangeNotifier {
 
             e.isOnline =
                 user?.statusType == 1 || otherOnlineDevices?.isNotEmpty == true;
-            print("ddd==conversation view model 回调 ${e.isOnline}");
           }
         }
       });
