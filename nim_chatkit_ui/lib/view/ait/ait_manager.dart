@@ -184,7 +184,7 @@ class AitManager {
         });
   }
 
-  Future<dynamic> desktopSelectMember(BuildContext context) async {
+  Future<dynamic> newSelectMember(BuildContext context) async {
     return await NavigationHelper.pushPage(context, (context) {
       return _AitMemberSelector(
         memberListenable: _aitMemberList,
@@ -246,231 +246,254 @@ class _AitMemberSelectorState extends State<_AitMemberSelector> {
 
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder(
-      valueListenable: widget.memberListenable,
-      builder: (BuildContext context, List<AitBean>? value, Widget? child) {
-        var memberList = value
-                ?.where((element) =>
-                    element.getAccountId() != IMKitClient.account())
-                .toList() ??
-            <AitBean>[];
+    return Material(
+      child: SafeArea(
+        child: ValueListenableBuilder(
+          valueListenable: widget.memberListenable,
+          builder: (BuildContext context, List<AitBean>? value, Widget? child) {
+            var memberList = value
+                    ?.where((element) =>
+                        element.getAccountId() != IMKitClient.account())
+                    .toList() ??
+                <AitBean>[];
 
-        final myRole = NIMChatCache.instance.myTeamRole();
-        final bool isPrivileged = myRole == NIMTeamMemberRole.memberRoleOwner ||
-            myRole == NIMTeamMemberRole.memberRoleManager;
+            final myRole = NIMChatCache.instance.myTeamRole();
+            final bool isPrivileged =
+                myRole == NIMTeamMemberRole.memberRoleOwner ||
+                    myRole == NIMTeamMemberRole.memberRoleManager;
 
-        if (!isPrivileged) {
-          memberList = memberList.where((element) {
-            final role = element.teamMember?.teamInfo.memberRole;
-            return role == NIMTeamMemberRole.memberRoleOwner ||
-                role == NIMTeamMemberRole.memberRoleManager;
-          }).toList();
-        }
+            if (!isPrivileged) {
+              memberList = memberList.where((element) {
+                final role = element.teamMember?.teamInfo.memberRole;
+                return role == NIMTeamMemberRole.memberRoleOwner ||
+                    role == NIMTeamMemberRole.memberRoleManager;
+              }).toList();
+            }
 
-        if (_searchText.isNotEmpty) {
-          memberList = memberList.where((element) {
-            return element.getName().contains(_searchText);
-          }).toList();
-        }
+            if (_searchText.isNotEmpty) {
+              memberList = memberList.where((element) {
+                return element.getName().contains(_searchText);
+              }).toList();
+            }
 
-        final List<AitBean> adminList = [];
-        final List<AitBean> normalList = [];
-        for (final item in memberList) {
-          final role = item.teamMember?.teamInfo.memberRole;
-          if (role == NIMTeamMemberRole.memberRoleOwner ||
-              role == NIMTeamMemberRole.memberRoleManager) {
-            adminList.add(item);
-          } else {
-            normalList.add(item);
-          }
-        }
+            final List<AitBean> adminList = [];
+            final List<AitBean> normalList = [];
+            for (final item in memberList) {
+              final role = item.teamMember?.teamInfo.memberRole;
+              if (role == NIMTeamMemberRole.memberRoleOwner ||
+                  role == NIMTeamMemberRole.memberRoleManager) {
+                adminList.add(item);
+              } else {
+                normalList.add(item);
+              }
+            }
 
-        final List<_AitMemberSuspension> memberSuspList = normalList
-            .map((bean) => _AitMemberSuspension(
-                bean: bean,
-                type: _AitMemberItemType.member,
-                tagIndex: _buildTagIndex(bean.getName())))
-            .toList();
-        memberSuspList.sort((a, b) {
-          final tagCompare = a.tagIndex.compareTo(b.tagIndex);
-          if (tagCompare != 0) return tagCompare;
-          final nameA = (a.bean?.getName() ?? '#').toLowerCase();
-          final nameB = (b.bean?.getName() ?? '#').toLowerCase();
-          return nameA.compareTo(nameB);
-        });
-
-        final bool canAitAll = NIMChatCache.instance.haveAitAllPrivilege();
-        final bool showAllTile =
-            canAitAll && _searchText.isEmpty && isPrivileged;
-        final bool showIndexBar = memberSuspList.any((e) => e.tagIndex != '@');
-
-        final List<_AitMemberSuspension> displayList = [];
-        if (showAllTile) {
-          displayList.add(_AitMemberSuspension(
-              tagIndex: '@', type: _AitMemberItemType.all));
-        }
-        if (adminList.isNotEmpty) {
-          displayList.addAll(adminList.map((user) => _AitMemberSuspension(
-              tagIndex: '__admin__',
-              type: _AitMemberItemType.admin,
-              bean: user)));
-        }
-        if (memberSuspList.isNotEmpty) {
-          displayList.add(_AitMemberSuspension(
-              tagIndex: '__member__', type: _AitMemberItemType.memberHeader));
-          displayList.addAll(memberSuspList);
-        }
-
-        final List<String> indexBarTags =
-            SuspensionUtil.getTagIndexList(memberSuspList)
-                .where((tag) => tag != '@')
+            final List<_AitMemberSuspension> memberSuspList = normalList
+                .map((bean) => _AitMemberSuspension(
+                    bean: bean,
+                    type: _AitMemberItemType.member,
+                    tagIndex: _buildTagIndex(bean.getName())))
                 .toList();
+            memberSuspList.sort((a, b) {
+              if (a.tagIndex == '#' && b.tagIndex != '#') return 1;
+              if (b.tagIndex == '#' && a.tagIndex != '#') return -1;
+              final tagCompare = a.tagIndex.compareTo(b.tagIndex);
+              if (tagCompare != 0) return tagCompare;
+              final nameA = (a.bean?.getName() ?? '#').toLowerCase();
+              final nameB = (b.bean?.getName() ?? '#').toLowerCase();
+              return nameA.compareTo(nameB);
+            });
 
-        return Column(
-          children: [
-            SizedBox(
-              height: 48,
-              child: Stack(
-                alignment: Alignment.centerLeft,
-                children: [
-                  IconButton(
-                      onPressed: () {
-                        Navigator.pop(context);
-                      },
-                      icon: Icon(
-                        Icons.keyboard_arrow_down_rounded,
-                        color: CommonColors.color_999999,
-                      )),
-                  Align(
-                      alignment: Alignment.center,
-                      child: Text(S.of(context).chatMessageAitContactTitle))
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              child: Container(
-                height: 36,
-                decoration: BoxDecoration(
-                  color: const Color(0xFFF2F4F5),
-                  borderRadius: BorderRadius.circular(18),
-                ),
-                child: TextField(
-                  controller: _searchController,
-                  decoration: InputDecoration(
-                    hintText: S.of(context).searchTeamMember,
-                    prefixIcon:
-                        const Icon(Icons.search, color: Color(0xFFB3B7BC)),
-                    border: InputBorder.none,
-                    contentPadding: const EdgeInsets.symmetric(vertical: 0),
-                    isDense: true,
-                  ),
-                  textAlignVertical: TextAlignVertical.center,
-                ),
-              ),
-            ),
-            if (displayList.isNotEmpty)
-              Expanded(
-                child: TeamAZListViewContainer(
-                  memberList: displayList,
-                  isShowIndexBar: showIndexBar,
-                  indexBarData: indexBarTags,
-                  divideLineColor: const Color(0xFFDBE0E8),
-                  onEndReached: () => NIMChatCache.instance
-                      .fetchTeamMember(widget.teamId, loadMore: true),
-                  susItemBuilder: (context, index) {
-                    final item = displayList[index];
-                    if (item.tagIndex == '@') {
-                      return const SizedBox.shrink();
-                    }
-                    if (item.tagIndex == '__admin__') {
-                      return Align(
-                        alignment: Alignment.centerLeft,
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 16, vertical: 6),
-                          child: Text(
-                            '群主和管理员',
-                            style: const TextStyle(
-                                fontSize: 13, color: CommonColors.color_999999),
-                          ),
-                        ),
-                      );
-                    }
-                    if (item.tagIndex == '__member__') {
-                      return Align(
-                        alignment: Alignment.centerLeft,
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 16, vertical: 6),
-                          child: Text(
-                            '群成员',
-                            style: const TextStyle(
-                                fontSize: 13, color: CommonColors.color_999999),
-                          ),
-                        ),
-                      );
-                    }
-                    return Container(
-                      height: 40,
-                      padding:
-                          const EdgeInsets.only(left: 20, top: 12, right: 20),
-                      alignment: Alignment.centerLeft,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            item.tagIndex,
-                            style: const TextStyle(
-                                fontSize: 14, color: Colors.black),
-                          ),
-                          const SizedBox(height: 8),
-                          Container(
-                            height: 1,
-                            color: const Color(0xFFDBE0E8),
-                          ),
-                        ],
-                      ),
-                    );
-                  },
-                  itemBuilder: (context, index) {
-                    final item = displayList[index];
-                    switch (item.type) {
-                      case _AitMemberItemType.all:
-                        return ListTile(
-                          leading: SvgPicture.asset(
-                            'images/ic_team_all.svg',
-                            package: kPackage,
-                            height: 42,
-                            width: 42,
-                          ),
-                          title: Text(S.of(context).chatTeamAitAll),
-                          onTap: () {
-                            Navigator.pop(context, AitContactsModel.accountAll);
+            final bool canAitAll = NIMChatCache.instance.haveAitAllPrivilege();
+            final bool showAllTile =
+                canAitAll && _searchText.isEmpty && isPrivileged;
+            final bool showIndexBar =
+                memberSuspList.any((e) => e.tagIndex != '@');
+
+            final List<_AitMemberSuspension> displayList = [];
+            if (showAllTile) {
+              displayList.add(_AitMemberSuspension(
+                  tagIndex: '@', type: _AitMemberItemType.all));
+            }
+            if (adminList.isNotEmpty) {
+              displayList.addAll(adminList.map((user) => _AitMemberSuspension(
+                  tagIndex: '__admin__',
+                  type: _AitMemberItemType.admin,
+                  bean: user)));
+            }
+            if (memberSuspList.isNotEmpty) {
+              displayList.add(_AitMemberSuspension(
+                  tagIndex: '__member__',
+                  type: _AitMemberItemType.memberHeader));
+              displayList.addAll(memberSuspList);
+            }
+
+            final List<String> indexBarTags =
+                SuspensionUtil.getTagIndexList(memberSuspList)
+                    .where((tag) => tag != '@')
+                    .toList();
+
+            return Column(
+              children: [
+                SizedBox(
+                  height: 48,
+                  child: Stack(
+                    alignment: Alignment.centerLeft,
+                    children: [
+                      IconButton(
+                          onPressed: () {
+                            Navigator.pop(context);
                           },
-                        );
-                      case _AitMemberItemType.admin:
-                        final user = item.bean!;
-                        return _AitMemberTile(
-                            bean: user,
-                            onTap: () {
-                              Navigator.pop(context, user);
-                            });
-                      case _AitMemberItemType.memberHeader:
-                        return const SizedBox.shrink();
-                      case _AitMemberItemType.member:
-                        final bean = item.bean!;
-                        return _AitMemberTile(
-                            bean: bean,
-                            dense: true,
-                            onTap: () => Navigator.pop(context, bean));
-                    }
-                  },
+                          icon: Icon(
+                            Icons.keyboard_arrow_down_rounded,
+                            color: CommonColors.color_999999,
+                          )),
+                      Align(
+                          alignment: Alignment.center,
+                          child: Text(S.of(context).chatMessageAitContactTitle))
+                    ],
+                  ),
                 ),
-              ),
-          ],
-        );
-      },
+                Padding(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  child: Container(
+                    height: 36,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF2F4F5),
+                      borderRadius: BorderRadius.circular(18),
+                    ),
+                    child: TextField(
+                      controller: _searchController,
+                      decoration: InputDecoration(
+                        hintText: S.of(context).searchTeamMember,
+                        prefixIcon:
+                            const Icon(Icons.search, color: Color(0xFFB3B7BC)),
+                        border: InputBorder.none,
+                        contentPadding: const EdgeInsets.symmetric(vertical: 0),
+                        isDense: true,
+                      ),
+                      textAlignVertical: TextAlignVertical.center,
+                    ),
+                  ),
+                ),
+                if (displayList.isNotEmpty)
+                  Expanded(
+                    child: TeamAZListViewContainer(
+                      memberList: displayList,
+                      isShowIndexBar: showIndexBar,
+                      indexBarData: indexBarTags,
+                      divideLineColor: const Color(0xFFDBE0E8),
+                      onEndReached: () => NIMChatCache.instance
+                          .fetchTeamMember(widget.teamId, loadMore: true),
+                      indexBarOptions: IndexBarOptions(
+                        selectItemDecoration: BoxDecoration(
+                          color: Theme.of(context).primaryColor,
+                          shape: BoxShape.circle,
+                        ),
+                        selectTextStyle: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 12,
+                        ),
+                      ),
+                      susItemBuilder: (context, index) {
+                        final item = displayList[index];
+                        if (item.tagIndex == '@') {
+                          return const SizedBox.shrink();
+                        }
+                        if (item.tagIndex == '__admin__') {
+                          return Align(
+                            alignment: Alignment.centerLeft,
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 16, vertical: 6),
+                              child: Text(
+                                '群主和管理员',
+                                style: const TextStyle(
+                                    fontSize: 13,
+                                    color: CommonColors.color_999999),
+                              ),
+                            ),
+                          );
+                        }
+                        if (item.tagIndex == '__member__') {
+                          return Align(
+                            alignment: Alignment.centerLeft,
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 16, vertical: 6),
+                              child: Text(
+                                '群成员',
+                                style: const TextStyle(
+                                    fontSize: 13,
+                                    color: CommonColors.color_999999),
+                              ),
+                            ),
+                          );
+                        }
+                        return Container(
+                          height: 40,
+                          padding: const EdgeInsets.only(
+                              left: 20, top: 12, right: 20),
+                          alignment: Alignment.centerLeft,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                item.tagIndex,
+                                style: const TextStyle(
+                                    fontSize: 14, color: Colors.black),
+                              ),
+                              const SizedBox(height: 8),
+                              Container(
+                                height: 1,
+                                color: const Color(0xFFDBE0E8),
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                      itemBuilder: (context, index) {
+                        final item = displayList[index];
+                        switch (item.type) {
+                          case _AitMemberItemType.all:
+                            return ListTile(
+                              leading: SvgPicture.asset(
+                                'images/ic_team_all.svg',
+                                package: kPackage,
+                                height: 42,
+                                width: 42,
+                              ),
+                              title: Text(S.of(context).chatTeamAitAll),
+                              onTap: () {
+                                Navigator.pop(
+                                    context, AitContactsModel.accountAll);
+                              },
+                            );
+                          case _AitMemberItemType.admin:
+                            final user = item.bean!;
+                            return _AitMemberTile(
+                                bean: user,
+                                onTap: () {
+                                  Navigator.pop(context, user);
+                                });
+                          case _AitMemberItemType.memberHeader:
+                            return const SizedBox.shrink();
+                          case _AitMemberItemType.member:
+                            final bean = item.bean!;
+                            return _AitMemberTile(
+                                bean: bean,
+                                dense: true,
+                                onTap: () => Navigator.pop(context, bean));
+                        }
+                      },
+                    ),
+                  ),
+              ],
+            );
+          },
+        ),
+      ),
     );
   }
 }

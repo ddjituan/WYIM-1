@@ -254,7 +254,11 @@ class ContactListViewState extends State<ContactListView> {
         susList.add(ISuspensionBeanImpl(tagIndex: '#', contactInfo: contact));
       }
     }
-    SuspensionUtil.sortListBySuspensionTag(susList);
+    susList.sort((a, b) {
+      if (a.tagIndex == '#' && b.tagIndex != '#') return 1;
+      if (b.tagIndex == '#' && a.tagIndex != '#') return -1;
+      return a.tagIndex.compareTo(b.tagIndex);
+    });
     return susList;
   }
 

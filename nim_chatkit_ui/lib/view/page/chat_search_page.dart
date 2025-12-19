@@ -814,7 +814,11 @@ class _TeamMemberQuickSelectorPageState
       final tag = _buildTag(member.getName());
       normalItems.add(TeamMemberSuspension(member: member, tagIndex: tag));
     }
-    SuspensionUtil.sortListBySuspensionTag(normalItems);
+    normalItems.sort((a, b) {
+      if (a.tagIndex == '#' && b.tagIndex != '#') return 1;
+      if (b.tagIndex == '#' && a.tagIndex != '#') return -1;
+      return a.tagIndex.compareTo(b.tagIndex);
+    });
     if (topItems.isNotEmpty) {
       topItems.sort(_compareSpecialRole);
       normalItems.insertAll(0, topItems);
@@ -964,6 +968,16 @@ class _TeamMemberQuickSelectorPageState
       isShowIndexBar: showIndexBar,
       divideLineColor: '#F5F8FC'.toColor(),
       textColor: '#B3B7BC'.toColor(),
+      indexBarOptions: IndexBarOptions(
+        selectItemDecoration: BoxDecoration(
+          color: Theme.of(context).primaryColor,
+          shape: BoxShape.circle,
+        ),
+        selectTextStyle: const TextStyle(
+          color: Colors.white,
+          fontSize: 12,
+        ),
+      ),
       itemBuilder: (context, index) {
         final item = _visibleMembers[index];
         return _buildListItem(item);

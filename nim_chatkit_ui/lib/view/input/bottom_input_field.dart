@@ -1866,11 +1866,7 @@ class BottomInputFieldState extends State<BottomInputField>
     if (_aitManager == null) {
       return null;
     }
-    if (_isDesktopPlatform) {
-      return _aitManager!.desktopSelectMember(context);
-    }
-    // 桌面端也统一走移动端的底部弹窗，避免输入法组合态导致的光标/字符差异
-    return _aitManager!.selectMember(context);
+    return _aitManager!.newSelectMember(context);
   }
 
   Future<dynamic> _showDesktopMentionSelector(int triggerIndex) {
@@ -2041,6 +2037,8 @@ class BottomInputFieldState extends State<BottomInputField>
             ))
         .toList();
     suspensions.sort((a, b) {
+      if (a.tagIndex == '#' && b.tagIndex != '#') return 1;
+      if (b.tagIndex == '#' && a.tagIndex != '#') return -1;
       final tagCompare = a.tagIndex.compareTo(b.tagIndex);
       if (tagCompare != 0) return tagCompare;
       final nameA = (a.bean?.getName() ?? '').toLowerCase();
