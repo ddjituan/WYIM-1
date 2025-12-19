@@ -1010,11 +1010,42 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
     }
   }
 
-  void _scrollToLatest() {
+  Future<void> _loadAllNewerMessages(ChatViewModel viewModel) async {
+    if (!viewModel.hasMoreNewerMessages) {
+      return;
+    }
+
+    var attempts = 0;
+    while (mounted && viewModel.hasMoreNewerMessages && attempts < 20) {
+      if (!viewModel.isLoading) {
+        viewModel.fetchMoreMessage(NIMQueryDirection.asc);
+      }
+
+      await Future.delayed(const Duration(milliseconds: 50));
+
+      var waitSpins = 0;
+      while (mounted && viewModel.isLoading && waitSpins < 40) {
+        await Future.delayed(const Duration(milliseconds: 50));
+        waitSpins++;
+      }
+
+      attempts++;
+    }
+  }
+
+  Future<void> _scrollToLatest(BuildContext ctx) async {
     if (!autoController.hasClients) {
       return;
     }
-    autoController.animateTo(0,
+
+    final viewModel = ctx.read<ChatViewModel>();
+    await _loadAllNewerMessages(viewModel);
+
+    if (!mounted || !autoController.hasClients) {
+      return;
+    }
+
+    await autoController.animateTo(0,
         duration: const Duration(milliseconds: 250), curve: Curves.easeOut);
   }
 
@@ -1602,7 +1633,8 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
                                               duration: const Duration(
                                                   milliseconds: 200),
                                               child: GestureDetector(
-                                                onTap: _scrollToLatest,
+                                                onTap: () =>
+                                                    _scrollToLatest(context),
                                                 child:
                                                     _buildScrollToBottomButton(
                                                         context),
