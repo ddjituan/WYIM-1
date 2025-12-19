@@ -1163,8 +1163,7 @@ class _TeamMemberMessageSearchPageState
           filtered.add(msg);
         }
         final String? nextToken = result.data!.nextPageToken;
-        final bool hasMore =
-            result.data!.hasMore && nextToken != null && nextToken.isNotEmpty;
+        final bool hasMore = nextToken != null && nextToken.isNotEmpty;
         setState(() {
           if (reset) {
             _messages
@@ -1465,8 +1464,7 @@ class _TeamCategoryMessageSearchPageState
             earliestTime < widget.stopBeforeTime!;
 
         localPageToken = result.data?.nextPageToken;
-        localHasMore = (result.data?.hasMore ?? false) &&
-            (localPageToken != null && localPageToken!.isNotEmpty);
+        localHasMore = (localPageToken != null && localPageToken!.isNotEmpty);
         if (stopDueToTime) {
           localHasMore = false;
         }

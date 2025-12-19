@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:common/common.dart';
 import 'package:common/utils/toast.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -499,6 +500,7 @@ class DesktopConversationPageState extends State<DesktopConversationPage> {
       ),
       builder: (context, child) {
         final viewModel = context.watch<ConversationViewModel>();
+        Global.conversationViewModel = viewModel;
         _tryResolvePending(viewModel);
         if (_selectedConversation != null &&
             !viewModel.conversationList.any((info) =>
