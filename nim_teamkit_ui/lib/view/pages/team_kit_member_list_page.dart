@@ -508,6 +508,7 @@ class TeamMemberListItemState extends BaseState<TeamMemberListItem> {
                   alignment: Alignment.center,
                   padding:
                       const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+                  margin: const EdgeInsets.only(right: 14),
                   decoration: BoxDecoration(
                       border: Border.all(color: '#E6605C'.toColor(), width: 1),
                       borderRadius: BorderRadius.circular(10)),
