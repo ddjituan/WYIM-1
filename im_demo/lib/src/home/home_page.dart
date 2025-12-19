@@ -541,7 +541,7 @@ class HomePageState extends State<HomePage>
       case NIMKickedOfflineReason.kickedOfflineReasonClientExclusive:
         return s.loginForceDialogContent;
       case NIMKickedOfflineReason.kickedOfflineReasonServer:
-        return s.homeKickedOfflineExpired;
+        return s.homeKickedOfflineByServer;
       case NIMKickedOfflineReason.kickedOfflineReasonClient:
         return s.homeKickedOfflineExpired;
       default:

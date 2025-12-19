@@ -547,6 +547,12 @@ abstract class DemoKitClientLocalizations {
   /// **'登录状态已过期，请重新登录。'**
   String get homeKickedOfflineExpired;
 
+  /// No description provided for @homeKickedOfflineByServer.
+  ///
+  /// In en, this message translates to:
+  /// **'你的账号已被系统强制下线!'**
+  String get homeKickedOfflineByServer;
+
   /// No description provided for @homeSecurityLoginAttemptPrompt.
   ///
   /// In en, this message translates to:

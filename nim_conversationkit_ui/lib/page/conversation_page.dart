@@ -2,6 +2,7 @@
 // Use of this source code is governed by a MIT license that can be
 // found in the LICENSE file.
 
+import 'package:common/common.dart';
 import 'package:flutter/foundation.dart';
 import 'package:netease_common_ui/base/base_state.dart';
 import 'package:nim_conversationkit_ui/conversation_kit_client.dart';
@@ -86,6 +87,8 @@ class _ConversationPageState extends BaseState<ConversationPage> {
             uiConfig.itemConfig.conversationComparator,
             uiConfig.itemConfig.prioritySessionIds),
         builder: (context, child) {
+          Global.conversationViewModel =
+              Provider.of<ConversationViewModel>(context);
           return Column(
             children: [
               if (widget.topWidget != null) widget.topWidget!,

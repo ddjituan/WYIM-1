@@ -88,6 +88,7 @@
   "homeConversationStatusConnecting": "消息(正在连接)",
   "homeKickedOfflineOtherDevice": "您的账号已在其他设备登录，请重新登录。",
   "homeKickedOfflineExpired": "登录状态已过期，请重新登录。",
+  "homeKickedOfflineByServer": "你的账号已被系统强制下线!",
   "homeSecurityLoginAttemptPrompt": "您的账号正尝试登录一个新设备，如果登录成功",
   "homeSecurityDialogTitle": "账号异常登录提醒",
   "homeSecurityDialogContent": "有人正通过密码登录你的账号，如果这不是你本人操作，你的密码已经泄漏。如果对方登录成功，本设备将会被强制退出登录。请立刻修改密码，慎防盗号。",

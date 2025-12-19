@@ -17,6 +17,8 @@ dependencies:
   cached_network_image: ^3.3.1
   netease_common_ui:
         ">=10.0.0  <11.0.0"
+  nim_conversationkit_ui:
+    path: ../nim_conversationkit_ui
   webview_flutter: ^4.7.0
   fluttertoast: ^8.2.12
   path_provider: ^2.1.5

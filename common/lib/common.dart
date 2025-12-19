@@ -5,6 +5,7 @@ export 'package:common/string_offset.dart';
 export 'package:common/utils/toast.dart';
 export 'package:common/utils/log_utils.dart';
 export 'package:common/enterprise_account.dart';
+export 'package:common/global.dart';
 
 const String kTeamExtensionForbidRecall = 'yxForbidMemberRecall';
 const String kTeamExtensionForbidAddFriend = 'yxForbidMemberAddFriend';

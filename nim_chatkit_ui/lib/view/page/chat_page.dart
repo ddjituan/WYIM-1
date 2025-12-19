@@ -417,50 +417,55 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
 
     bool isNormalAccount = getIt<IMLoginService>().userInfo?.gender == 2;
 
-    final conversation = context
-        .read<ConversationViewModel>()
-        .conversationList
-        .where((element) =>
-            element.conversation.conversationId == widget.conversationId &&
-            element.conversation.type == widget.conversationType)
-        .first;
-    final bool isOnline = conversation.isOnline;
-    final bool showOnlineIndicator = isOnline && !isNormalAccount;
-
-    return Container(
-      color: Colors.transparent,
-      alignment: Alignment.center,
-      child: Container(
-        height: 36,
-        color: Colors.transparent,
-        child: Stack(
-          clipBehavior: Clip.none,
-          alignment: Alignment.bottomCenter,
-          children: [
-            CustomAvatar(
-              avatar: avatarUrl,
-              name: displayName,
-              width: 36,
-              height: 36,
-              radius: 18,
-              bgCode: CustomAvatarColor.avatarColor(content: colorSeed),
-            ),
-            if (showOnlineIndicator)
-              Positioned(
-                right: -1,
-                child: Container(
-                  width: 10,
-                  height: 10,
-                  decoration: BoxDecoration(
-                    color: '#84ED85'.toColor(),
-                    shape: BoxShape.circle,
-                    border: Border.all(color: Colors.white, width: 2),
-                  ),
+    return ChangeNotifierProvider.value(
+      value: Global.conversationViewModel!,
+      child: Builder(builder: (context) {
+        final bool isOnline = context.select<ConversationViewModel, bool>((vm) {
+          for (final info in vm.conversationList) {
+            if (info.conversation.conversationId == widget.conversationId &&
+                info.conversation.type == widget.conversationType) {
+              return info.isOnline;
+            }
+          }
+          return false;
+        });
+        final bool showOnlineIndicator = isOnline && !isNormalAccount;
+        return Container(
+          color: Colors.transparent,
+          alignment: Alignment.center,
+          child: Container(
+            height: 36,
+            color: Colors.transparent,
+            child: Stack(
+              clipBehavior: Clip.none,
+              alignment: Alignment.bottomCenter,
+              children: [
+                CustomAvatar(
+                  avatar: avatarUrl,
+                  name: displayName,
+                  width: 36,
+                  height: 36,
+                  radius: 18,
+                  bgCode: CustomAvatarColor.avatarColor(content: colorSeed),
                 ),
-              ),
-          ],
-        ),
-      ),
+                if (showOnlineIndicator)
+                  Positioned(
+                    right: -1,
+                    child: Container(
+                      width: 10,
+                      height: 10,
+                      decoration: BoxDecoration(
+                        color: '#84ED85'.toColor(),
+                        shape: BoxShape.circle,
+                        border: Border.all(color: Colors.white, width: 2),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        );
+      }),
     );
   }
 
@@ -1276,429 +1281,336 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
       _setChattingAccount();
     }
 
-    return ChangeNotifierProvider(
-        create: (context) =>
-            ChatViewModel(widget.conversationId, widget.conversationType),
-        builder: (context, wg) {
-          final chatViewModel = context.watch<ChatViewModel>();
-          final Widget? loginInfoBanner = _buildLoginInfoBanner(chatViewModel);
-          String title;
-          String inputHint = chatViewModel.chatTitle;
-          if (chatViewModel.isTyping) {
-            _setTyping(context);
-            title = S.of(context).chatIsTyping;
-          } else {
-            title = inputHint;
-          }
-          bool haveSelectedMessage = chatViewModel.selectedMessages.isNotEmpty;
-          final String? muteNotice = _resolveMuteNotice(chatViewModel);
-          final bool speakIntervalLimited = _speakIntervalRemain > 0;
-          final String? inputBlockNotice = muteNotice ??
-              (speakIntervalLimited
-                  ? S
-                      .of(context)
-                      .chatSpeakIntervalCountdown(_speakIntervalRemain)
-                  : null);
-
-          _maybeScheduleAnnouncePopup(chatViewModel);
-
-          final bool isP2PConversation =
-              widget.conversationType == NIMConversationType.p2p;
-          final bool isDesktopLayout = NavigationHelper.isDesktop;
-          final bool isSystemAccount =
-              isP2PConversation && chatViewModel.contactInfo?.user.gender == 0;
-          final bool showEarIcon = !chatViewModel.voiceFromSpeaker;
-          final Widget earIconWidget = SvgPicture.asset(
-            "images/ic_ear.svg",
-            package: kPackage,
-            width: 18,
-            height: 18,
-          );
-
-          String? statusLabel;
-          Color? statusColor;
-          if (isP2PConversation) {
-            final conversation = context
-                .read<ConversationViewModel>()
-                .conversationList
-                .where((element) =>
-                    element.conversation.conversationId ==
-                        widget.conversationId &&
-                    element.conversation.type == widget.conversationType)
-                .first;
-            final bool isOnline = conversation.isOnline;
-            statusLabel = (isOnline
-                    ? S.of(context).chatUserOnline
-                    : offlineText(chatViewModel.contactInfo?.user.birthday))
-                .replaceAll('[', '')
-                .replaceAll(']', '');
-            bool isNormalAccount =
-                (getIt<IMLoginService>().userInfo?.gender ?? 2) == 2;
-            if (isNormalAccount) {
-              statusLabel = '';
+    return ChangeNotifierProvider.value(
+      value: Global.conversationViewModel!,
+      child: ChangeNotifierProvider(
+          create: (context) =>
+              ChatViewModel(widget.conversationId, widget.conversationType),
+          builder: (context, wg) {
+            final chatViewModel = context.watch<ChatViewModel>();
+            final Widget? loginInfoBanner =
+                _buildLoginInfoBanner(chatViewModel);
+            String title;
+            String inputHint = chatViewModel.chatTitle;
+            if (chatViewModel.isTyping) {
+              _setTyping(context);
+              title = S.of(context).chatIsTyping;
+            } else {
+              title = inputHint;
             }
-            if ((chatViewModel.contactInfo?.user.gender ?? 0) == 0) {
-              statusLabel = null;
+            bool haveSelectedMessage =
+                chatViewModel.selectedMessages.isNotEmpty;
+            final String? muteNotice = _resolveMuteNotice(chatViewModel);
+            final bool speakIntervalLimited = _speakIntervalRemain > 0;
+            final String? inputBlockNotice = muteNotice ??
+                (speakIntervalLimited
+                    ? S
+                        .of(context)
+                        .chatSpeakIntervalCountdown(_speakIntervalRemain)
+                    : null);
+
+            _maybeScheduleAnnouncePopup(chatViewModel);
+
+            final bool isP2PConversation =
+                widget.conversationType == NIMConversationType.p2p;
+            final bool isDesktopLayout = NavigationHelper.isDesktop;
+            final bool isSystemAccount = isP2PConversation &&
+                chatViewModel.contactInfo?.user.gender == 0;
+            final bool showEarIcon = !chatViewModel.voiceFromSpeaker;
+            final Widget earIconWidget = SvgPicture.asset(
+              "images/ic_ear.svg",
+              package: kPackage,
+              width: 18,
+              height: 18,
+            );
+
+            String? statusLabel;
+            Color? statusColor;
+            if (isP2PConversation) {
+              final bool isOnline =
+                  context.select<ConversationViewModel, bool>((vm) {
+                for (final info in vm.conversationList) {
+                  if (info.conversation.conversationId ==
+                          widget.conversationId &&
+                      info.conversation.type == widget.conversationType) {
+                    return info.isOnline;
+                  }
+                }
+                return false;
+              });
+              statusLabel = (isOnline
+                      ? S.of(context).chatUserOnline
+                      : offlineText(chatViewModel.contactInfo?.user.birthday))
+                  .replaceAll('[', '')
+                  .replaceAll(']', '');
+              bool isNormalAccount =
+                  (getIt<IMLoginService>().userInfo?.gender ?? 2) == 2;
+              if (isNormalAccount) {
+                statusLabel = '';
+              }
+              if ((chatViewModel.contactInfo?.user.gender ?? 0) == 0) {
+                statusLabel = null;
+              }
+              statusColor = isOnline
+                  ? Theme.of(context).primaryColor
+                  : const Color(0xFF999999);
+
+              final enterpriseAccount = EnterpriseAccount.fromJson(jsonDecode(
+                  chatViewModel.contactInfo?.user.email.or('{}') ?? '{}'));
+              if (enterpriseAccount != null) {
+                statusLabel = '@${enterpriseAccount.enterprise}';
+                statusColor = const Color(0xFFF59A23);
+              }
             }
-            statusColor = isOnline
-                ? Theme.of(context).primaryColor
-                : const Color(0xFF999999);
 
-            final enterpriseAccount = EnterpriseAccount.fromJson(jsonDecode(
-                chatViewModel.contactInfo?.user.email.or('{}') ?? '{}'));
-            if (enterpriseAccount != null) {
-              statusLabel = '@${enterpriseAccount.enterprise}';
-              statusColor = const Color(0xFFF59A23);
-            }
-          }
+            final TextStyle titleTextStyle = const TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+              color: CommonColors.color_333333,
+            );
 
-          final TextStyle titleTextStyle = const TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.bold,
-            color: CommonColors.color_333333,
-          );
+            final TextStyle statusTextStyle = (Theme.of(context)
+                        .textTheme
+                        .bodySmall ??
+                    const TextStyle(fontSize: 12))
+                .copyWith(color: statusColor ?? Theme.of(context).primaryColor);
 
-          final TextStyle statusTextStyle = (Theme.of(context)
-                      .textTheme
-                      .bodySmall ??
-                  const TextStyle(fontSize: 12))
-              .copyWith(color: statusColor ?? Theme.of(context).primaryColor);
-
-          final bool showSystemBadge = isSystemAccount;
-          final Widget titleLabel = showSystemBadge
-              ? Row(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Flexible(
-                      child: Text(
-                        title,
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          color: const Color(0xFFE6605C),
-                        ),
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                    SvgPicture.asset(
-                      'images/admin.svg',
-                      package: 'nim_chatkit_ui',
-                      width: 20,
-                      height: 20,
-                    ),
-                  ],
-                )
-              : Text(
-                  title,
-                  style: titleTextStyle,
-                  overflow: TextOverflow.ellipsis,
-                );
-
-          final List<Widget> titleColumnChildren = <Widget>[
-            titleLabel,
-          ];
-
-          if (statusLabel != null) {
-            titleColumnChildren.add(const SizedBox(height: 4));
-            titleColumnChildren.add(Row(
-              mainAxisSize: MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  statusLabel,
-                  style: statusTextStyle,
-                ),
-                if (showEarIcon) ...[
-                  const SizedBox(width: 8),
-                  earIconWidget,
-                ],
-              ],
-            ));
-          } else if (showEarIcon) {
-            titleColumnChildren.add(const SizedBox(height: 4));
-            titleColumnChildren.add(earIconWidget);
-          }
-
-          final Widget appBarTitle = Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: titleColumnChildren,
-          );
-
-          // 检查群组有效性
-          if (widget.conversationType == NIMConversationType.team &&
-              chatViewModel.teamInfo != null &&
-              chatViewModel.teamInfo!.isValidTeam == false &&
-              !hasShowTeamDismissDialog) {
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              _showTeamDismissDialog();
-            });
-            hasShowTeamDismissDialog = true;
-          }
-          return PopScope(
-              child: Scaffold(
-                  backgroundColor: Colors.white,
-                  appBar: AppBar(
-                    backgroundColor: Colors.white,
-                    surfaceTintColor: Colors.white,
-                    elevation: 1,
-                    centerTitle: true,
-                    title: appBarTitle,
-                    actions: [
-                      if (chatViewModel.isMultiSelected)
-                        TextButton(
-                          onPressed: () {
-                            context.read<ChatViewModel>().isMultiSelected =
-                                false;
-                          },
-                          child: Text(
-                            S.of(context).messageCancel,
-                            maxLines: 1,
-                            style: TextStyle(
-                              fontSize: 16,
-                              color: '#333333'.toColor(),
-                            ),
-                          ),
-                        )
-                      else
-                        Padding(
-                          padding: const EdgeInsets.only(right: 8),
-                          child: GestureDetector(
-                            behavior: HitTestBehavior.opaque,
-                            onTap: () => _handleActionAvatarTap(context),
-                            child: _buildActionAvatar(chatViewModel),
-                          ),
-                        ),
-                    ],
-                  ),
-                  body: Stack(
-                    alignment: Alignment.topCenter,
+            final bool showSystemBadge = isSystemAccount;
+            final Widget titleLabel = showSystemBadge
+                ? Row(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          if (!hasNetWork) NoNetWorkTip(),
-                          if (loginInfoBanner != null) loginInfoBanner,
-                          if (_showAnnouncePopup)
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: 8),
-                              child: _buildAnnouncePopup(),
+                      Flexible(
+                        child: Text(
+                          title,
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            color: const Color(0xFFE6605C),
+                          ),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      SvgPicture.asset(
+                        'images/admin.svg',
+                        package: 'nim_chatkit_ui',
+                        width: 20,
+                        height: 20,
+                      ),
+                    ],
+                  )
+                : Text(
+                    title,
+                    style: titleTextStyle,
+                    overflow: TextOverflow.ellipsis,
+                  );
+
+            final List<Widget> titleColumnChildren = <Widget>[
+              titleLabel,
+            ];
+
+            if (statusLabel != null) {
+              titleColumnChildren.add(const SizedBox(height: 4));
+              titleColumnChildren.add(Row(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    statusLabel,
+                    style: statusTextStyle,
+                  ),
+                  if (showEarIcon) ...[
+                    const SizedBox(width: 8),
+                    earIconWidget,
+                  ],
+                ],
+              ));
+            } else if (showEarIcon) {
+              titleColumnChildren.add(const SizedBox(height: 4));
+              titleColumnChildren.add(earIconWidget);
+            }
+
+            final Widget appBarTitle = Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: titleColumnChildren,
+            );
+
+            // 检查群组有效性
+            if (widget.conversationType == NIMConversationType.team &&
+                chatViewModel.teamInfo != null &&
+                chatViewModel.teamInfo!.isValidTeam == false &&
+                !hasShowTeamDismissDialog) {
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                _showTeamDismissDialog();
+              });
+              hasShowTeamDismissDialog = true;
+            }
+            return PopScope(
+                child: Scaffold(
+                    backgroundColor: Colors.white,
+                    appBar: AppBar(
+                      backgroundColor: Colors.white,
+                      surfaceTintColor: Colors.white,
+                      elevation: 1,
+                      centerTitle: true,
+                      title: appBarTitle,
+                      actions: [
+                        if (chatViewModel.isMultiSelected)
+                          TextButton(
+                            onPressed: () {
+                              context.read<ChatViewModel>().isMultiSelected =
+                                  false;
+                            },
+                            child: Text(
+                              S.of(context).messageCancel,
+                              maxLines: 1,
+                              style: TextStyle(
+                                fontSize: 16,
+                                color: '#333333'.toColor(),
+                              ),
                             ),
-                          Expanded(
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: Stack(
-                                    children: [
-                                      GestureDetector(
-                                        onTap: () {
-                                          if (!context
-                                              .read<ChatViewModel>()
-                                              .isMultiSelected) {
-                                            final dynamic inputState =
-                                                _inputField.currentState;
-                                            inputState?.hideAllPanel();
-                                          }
-                                        },
-                                        child: ChatKitMessageList(
-                                          scrollController: autoController,
-                                          initialUnreadOverride:
-                                              _initialUnreadFromNavigation,
-                                          onPendingNewMessageCountChanged:
-                                              _handlePendingNewMessageCountChanged,
-                                          popMenuAction:
-                                              widget.customPopActions ??
-                                                  chatUIConfig
-                                                      ?.messageClickListener
-                                                      ?.customPopActions,
-                                          anchor: widget.anchor,
-                                          messageBuilder:
-                                              widget.messageBuilder ??
-                                                  chatUIConfig?.messageBuilder,
-                                          onTapAvatar: (String? userId,
-                                              {bool isSelf = false}) {
-                                            if (context
+                          )
+                        else
+                          Padding(
+                            padding: const EdgeInsets.only(right: 8),
+                            child: GestureDetector(
+                              behavior: HitTestBehavior.opaque,
+                              onTap: () => _handleActionAvatarTap(context),
+                              child: _buildActionAvatar(chatViewModel),
+                            ),
+                          ),
+                      ],
+                    ),
+                    body: Stack(
+                      alignment: Alignment.topCenter,
+                      children: [
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            if (!hasNetWork) NoNetWorkTip(),
+                            if (loginInfoBanner != null) loginInfoBanner,
+                            if (_showAnnouncePopup)
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: 8),
+                                child: _buildAnnouncePopup(),
+                              ),
+                            Expanded(
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: Stack(
+                                      children: [
+                                        GestureDetector(
+                                          onTap: () {
+                                            if (!context
                                                 .read<ChatViewModel>()
                                                 .isMultiSelected) {
-                                              return true;
+                                              final dynamic inputState =
+                                                  _inputField.currentState;
+                                              inputState?.hideAllPanel();
                                             }
-                                            if (widget.onTapAvatar != null &&
-                                                widget.onTapAvatar!(userId,
-                                                    isSelf: isSelf)) {
-                                              return true;
-                                            }
-                                            if (chatUIConfig
-                                                        ?.messageClickListener
-                                                        ?.onTapAvatar !=
-                                                    null &&
-                                                chatUIConfig!
-                                                        .messageClickListener!
-                                                        .onTapAvatar!(userId,
-                                                    isSelf: isSelf)) {
-                                              return true;
-                                            }
-                                            _defaultAvatarTap(context, userId,
-                                                isSelf: isSelf);
-                                            return true;
                                           },
-                                          onAvatarLongPress: (userId,
-                                              {isSelf = false}) {
-                                            if (context
-                                                .read<ChatViewModel>()
-                                                .isMultiSelected) {
-                                              return true;
-                                            }
-                                            if (chatUIConfig
+                                          child: ChatKitMessageList(
+                                            scrollController: autoController,
+                                            initialUnreadOverride:
+                                                _initialUnreadFromNavigation,
+                                            onPendingNewMessageCountChanged:
+                                                _handlePendingNewMessageCountChanged,
+                                            popMenuAction:
+                                                widget.customPopActions ??
+                                                    chatUIConfig
                                                         ?.messageClickListener
-                                                        ?.onLongPressAvatar !=
-                                                    null &&
-                                                chatUIConfig!
-                                                        .messageClickListener!
-                                                        .onLongPressAvatar!(
-                                                    userId,
-                                                    isSelf: isSelf)) {
+                                                        ?.customPopActions,
+                                            anchor: widget.anchor,
+                                            messageBuilder: widget
+                                                    .messageBuilder ??
+                                                chatUIConfig?.messageBuilder,
+                                            onTapAvatar: (String? userId,
+                                                {bool isSelf = false}) {
+                                              if (context
+                                                  .read<ChatViewModel>()
+                                                  .isMultiSelected) {
+                                                return true;
+                                              }
+                                              if (widget.onTapAvatar != null &&
+                                                  widget.onTapAvatar!(userId,
+                                                      isSelf: isSelf)) {
+                                                return true;
+                                              }
+                                              if (chatUIConfig
+                                                          ?.messageClickListener
+                                                          ?.onTapAvatar !=
+                                                      null &&
+                                                  chatUIConfig!
+                                                          .messageClickListener!
+                                                          .onTapAvatar!(userId,
+                                                      isSelf: isSelf)) {
+                                                return true;
+                                              }
+                                              _defaultAvatarTap(context, userId,
+                                                  isSelf: isSelf);
                                               return true;
-                                            }
-                                            return _defaultAvatarLongPress(
-                                                userId,
-                                                isSelf: isSelf);
-                                          },
-                                          chatUIConfig: chatUIConfig,
-                                          teamInfo: chatViewModel.teamInfo,
-                                          onMessageItemClick:
-                                              widget.onMessageItemClick ??
-                                                  chatUIConfig
-                                                      ?.messageClickListener
-                                                      ?.onMessageItemClick,
-                                          onMessageItemLongClick:
-                                              widget.onMessageItemLongClick ??
-                                                  chatUIConfig
-                                                      ?.messageClickListener
-                                                      ?.onMessageItemLongClick,
+                                            },
+                                            onAvatarLongPress: (userId,
+                                                {isSelf = false}) {
+                                              if (context
+                                                  .read<ChatViewModel>()
+                                                  .isMultiSelected) {
+                                                return true;
+                                              }
+                                              if (chatUIConfig
+                                                          ?.messageClickListener
+                                                          ?.onLongPressAvatar !=
+                                                      null &&
+                                                  chatUIConfig!
+                                                          .messageClickListener!
+                                                          .onLongPressAvatar!(
+                                                      userId,
+                                                      isSelf: isSelf)) {
+                                                return true;
+                                              }
+                                              return _defaultAvatarLongPress(
+                                                  userId,
+                                                  isSelf: isSelf);
+                                            },
+                                            chatUIConfig: chatUIConfig,
+                                            teamInfo: chatViewModel.teamInfo,
+                                            onMessageItemClick:
+                                                widget.onMessageItemClick ??
+                                                    chatUIConfig
+                                                        ?.messageClickListener
+                                                        ?.onMessageItemClick,
+                                            onMessageItemLongClick: widget
+                                                    .onMessageItemLongClick ??
+                                                chatUIConfig
+                                                    ?.messageClickListener
+                                                    ?.onMessageItemLongClick,
+                                          ),
                                         ),
-                                      ),
-                                      Positioned(
-                                        right: 16,
-                                        bottom: 16,
-                                        child: IgnorePointer(
-                                          ignoring: !_showScrollToBottomButton,
-                                          child: AnimatedOpacity(
-                                            opacity: _showScrollToBottomButton
-                                                ? 1
-                                                : 0,
-                                            duration: const Duration(
-                                                milliseconds: 200),
-                                            child: GestureDetector(
-                                              onTap: _scrollToLatest,
-                                              child: _buildScrollToBottomButton(
-                                                  context),
+                                        Positioned(
+                                          right: 16,
+                                          bottom: 16,
+                                          child: IgnorePointer(
+                                            ignoring:
+                                                !_showScrollToBottomButton,
+                                            child: AnimatedOpacity(
+                                              opacity: _showScrollToBottomButton
+                                                  ? 1
+                                                  : 0,
+                                              duration: const Duration(
+                                                  milliseconds: 200),
+                                              child: GestureDetector(
+                                                onTap: _scrollToLatest,
+                                                child:
+                                                    _buildScrollToBottomButton(
+                                                        context),
+                                              ),
                                             ),
                                           ),
                                         ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                if (isDesktopLayout)
-                                  AnimatedContainer(
-                                    duration: const Duration(milliseconds: 200),
-                                    curve: Curves.easeInOut,
-                                    width: _showDesktopQuickReplyPanel
-                                        ? _desktopQuickReplyPanelWidth
-                                        : 0,
-                                    child: _showDesktopQuickReplyPanel
-                                        ? DesktopQuickReplyPanel(
-                                            entries: _quickReplyEntries,
-                                            onAdd: () {
-                                              _handleQuickReplyAdd();
-                                            },
-                                            onEdit: (entry) {
-                                              _handleQuickReplyEdit(entry);
-                                            },
-                                            onDelete: (entry) {
-                                              _handleQuickReplyDelete(entry);
-                                            },
-                                            onApply: _applyQuickReplyEntry,
-                                            onSend: _sendQuickReplyEntry,
-                                            onToggleVisibility: () {
-                                              _handleQuickReplyVisibilityChange(
-                                                  false);
-                                            },
-                                            onManage: _openQuickReplyManagement,
-                                          )
-                                        : const SizedBox.shrink(),
-                                  ),
-                              ],
-                            ),
-                          ),
-                          if (chatViewModel.isMultiSelected)
-                            Container(
-                              color: '#EFF1F3'.toColor(),
-                              padding: const EdgeInsets.symmetric(vertical: 10),
-                              child: Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceEvenly,
-                                children: [
-                                  BottomOption(
-                                    icon: haveSelectedMessage
-                                        ? 'images/ic_chat_merge_forward.svg'
-                                        : 'images/ic_chat_merge_forward_disable.svg',
-                                    label:
-                                        S.of(context).chatMessageMergeForward,
-                                    onTap: () {
-                                      _mergedForward(context);
-                                    },
-                                    enable: haveSelectedMessage,
-                                  ),
-                                  BottomOption(
-                                    icon: haveSelectedMessage
-                                        ? 'images/ic_chat_item_forward.svg'
-                                        : 'images/ic_chat_item_forward_disable.svg',
-                                    label:
-                                        S.of(context).chatMessageItemsForward,
-                                    onTap: () {
-                                      _forwardOneByOne(context);
-                                    },
-                                    enable: haveSelectedMessage,
-                                  ),
-                                  BottomOption(
-                                    icon: haveSelectedMessage
-                                        ? 'images/ic_chat_delete_round.svg'
-                                        : 'images/ic_chat_delete_round_disable.svg',
-                                    label:
-                                        S.of(context).chatMessageActionDelete,
-                                    onTap: () {
-                                      _deleteMessageOneByOne(context);
-                                    },
-                                    enable: haveSelectedMessage,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          Visibility(
-                              visible: !chatViewModel.isMultiSelected &&
-                                  inputBlockNotice == null &&
-                                  !isSystemAccount,
-                              maintainState: true,
-                              maintainAnimation: true,
-                              maintainSize: false,
-                              child: Row(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Expanded(
-                                    child: BottomInputField(
-                                      scrollController: autoController,
-                                      conversationType: widget.conversationType,
-                                      conversationId: widget.conversationId,
-                                      chatUIConfig: chatUIConfig,
-                                      desktopQuickReplyVisible:
-                                          _showDesktopQuickReplyPanel,
-                                      onDesktopQuickReplyVisibilityChange:
-                                          _handleQuickReplyVisibilityChange,
-                                      onSpeakIntervalStateChange:
-                                          _handleSpeakIntervalStateChange,
-                                      key: _inputField,
+                                      ],
                                     ),
                                   ),
                                   if (isDesktopLayout)
@@ -1709,26 +1621,132 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
                                       width: _showDesktopQuickReplyPanel
                                           ? _desktopQuickReplyPanelWidth
                                           : 0,
+                                      child: _showDesktopQuickReplyPanel
+                                          ? DesktopQuickReplyPanel(
+                                              entries: _quickReplyEntries,
+                                              onAdd: () {
+                                                _handleQuickReplyAdd();
+                                              },
+                                              onEdit: (entry) {
+                                                _handleQuickReplyEdit(entry);
+                                              },
+                                              onDelete: (entry) {
+                                                _handleQuickReplyDelete(entry);
+                                              },
+                                              onApply: _applyQuickReplyEntry,
+                                              onSend: _sendQuickReplyEntry,
+                                              onToggleVisibility: () {
+                                                _handleQuickReplyVisibilityChange(
+                                                    false);
+                                              },
+                                              onManage:
+                                                  _openQuickReplyManagement,
+                                            )
+                                          : const SizedBox.shrink(),
                                     ),
                                 ],
-                              )),
-                          if (!chatViewModel.isMultiSelected &&
-                              inputBlockNotice == null &&
-                              isSystemAccount)
-                            _buildSystemAccountFooter(context),
-                          if (!chatViewModel.isMultiSelected &&
-                              inputBlockNotice != null)
-                            _buildMutePlaceholder(inputBlockNotice),
-                        ],
-                      ),
-                    ],
-                  )),
-              canPop: chatViewModel.isMultiSelected != true,
-              onPopInvokedWithResult: (bool didPop, result) async {
-                if (context.read<ChatViewModel>().isMultiSelected) {
-                  context.read<ChatViewModel>().isMultiSelected = false;
-                }
-              });
-        });
+                              ),
+                            ),
+                            if (chatViewModel.isMultiSelected)
+                              Container(
+                                color: '#EFF1F3'.toColor(),
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 10),
+                                child: Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceEvenly,
+                                  children: [
+                                    BottomOption(
+                                      icon: haveSelectedMessage
+                                          ? 'images/ic_chat_merge_forward.svg'
+                                          : 'images/ic_chat_merge_forward_disable.svg',
+                                      label:
+                                          S.of(context).chatMessageMergeForward,
+                                      onTap: () {
+                                        _mergedForward(context);
+                                      },
+                                      enable: haveSelectedMessage,
+                                    ),
+                                    BottomOption(
+                                      icon: haveSelectedMessage
+                                          ? 'images/ic_chat_item_forward.svg'
+                                          : 'images/ic_chat_item_forward_disable.svg',
+                                      label:
+                                          S.of(context).chatMessageItemsForward,
+                                      onTap: () {
+                                        _forwardOneByOne(context);
+                                      },
+                                      enable: haveSelectedMessage,
+                                    ),
+                                    BottomOption(
+                                      icon: haveSelectedMessage
+                                          ? 'images/ic_chat_delete_round.svg'
+                                          : 'images/ic_chat_delete_round_disable.svg',
+                                      label:
+                                          S.of(context).chatMessageActionDelete,
+                                      onTap: () {
+                                        _deleteMessageOneByOne(context);
+                                      },
+                                      enable: haveSelectedMessage,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            Visibility(
+                                visible: !chatViewModel.isMultiSelected &&
+                                    inputBlockNotice == null &&
+                                    !isSystemAccount,
+                                maintainState: true,
+                                maintainAnimation: true,
+                                maintainSize: false,
+                                child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Expanded(
+                                      child: BottomInputField(
+                                        scrollController: autoController,
+                                        conversationType:
+                                            widget.conversationType,
+                                        conversationId: widget.conversationId,
+                                        chatUIConfig: chatUIConfig,
+                                        desktopQuickReplyVisible:
+                                            _showDesktopQuickReplyPanel,
+                                        onDesktopQuickReplyVisibilityChange:
+                                            _handleQuickReplyVisibilityChange,
+                                        onSpeakIntervalStateChange:
+                                            _handleSpeakIntervalStateChange,
+                                        key: _inputField,
+                                      ),
+                                    ),
+                                    if (isDesktopLayout)
+                                      AnimatedContainer(
+                                        duration:
+                                            const Duration(milliseconds: 200),
+                                        curve: Curves.easeInOut,
+                                        width: _showDesktopQuickReplyPanel
+                                            ? _desktopQuickReplyPanelWidth
+                                            : 0,
+                                      ),
+                                  ],
+                                )),
+                            if (!chatViewModel.isMultiSelected &&
+                                inputBlockNotice == null &&
+                                isSystemAccount)
+                              _buildSystemAccountFooter(context),
+                            if (!chatViewModel.isMultiSelected &&
+                                inputBlockNotice != null)
+                              _buildMutePlaceholder(inputBlockNotice),
+                          ],
+                        ),
+                      ],
+                    )),
+                canPop: chatViewModel.isMultiSelected != true,
+                onPopInvokedWithResult: (bool didPop, result) async {
+                  if (context.read<ChatViewModel>().isMultiSelected) {
+                    context.read<ChatViewModel>().isMultiSelected = false;
+                  }
+                });
+          }),
+    );
   }
 }

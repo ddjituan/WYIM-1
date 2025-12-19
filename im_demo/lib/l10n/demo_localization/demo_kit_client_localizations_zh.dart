@@ -240,6 +240,9 @@ class DemoKitClientLocalizationsZh extends DemoKitClientLocalizations {
   String get homeKickedOfflineExpired => '登录状态已过期，请重新登录。';
 
   @override
+  String get homeKickedOfflineByServer => '你的账号已被系统强制下线!';
+
+  @override
   String get homeSecurityLoginAttemptPrompt => '您的账号正尝试登录一个新设备，如果登录成功';
 
   @override
