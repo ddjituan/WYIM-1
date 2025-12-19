@@ -4,6 +4,7 @@
 
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:azlistview_plus/azlistview_plus.dart';
 import 'package:flutter/material.dart';
@@ -17,6 +18,7 @@ import 'package:nim_chatkit/model/ait/ait_contacts_model.dart';
 import 'package:nim_chatkit/model/ait/ait_msg.dart';
 import 'package:nim_chatkit/services/message/nim_chat_cache.dart';
 import 'package:nim_chatkit/manager/ai_user_manager.dart';
+import 'package:nim_teamkit_ui/helper/navigation_helper.dart';
 import 'package:nim_teamkit_ui/widgets/team_az_list_view.dart';
 import 'package:nim_core_v2/nim_core.dart';
 
@@ -180,6 +182,16 @@ class AitManager {
             teamId: teamId,
           );
         });
+  }
+
+  Future<dynamic> desktopSelectMember(BuildContext context) async {
+    return await NavigationHelper.pushPage(context, (context) {
+      return _AitMemberSelector(
+        memberListenable: _aitMemberList,
+        scrollController: _scrollController,
+        teamId: teamId,
+      );
+    });
   }
 }
 
@@ -479,54 +491,59 @@ class _AitMemberTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final roleLabel = _roleLabel(bean.teamMember?.teamInfo.memberRole);
     final enterpriseAccount = _enterpriseFromBean(bean);
-    return ListTile(
-      dense: dense,
-      leading: CustomAvatar(
-        avatar: bean.getAvatar(),
-        name: bean.getAvatarName(),
-        height: 42,
-        width: 42,
-        bgCode: CustomAvatarColor.avatarColor(content: bean.getAvatarName()),
-      ),
-      title: Row(
-        children: [
-          Text(
-            bean.getName(),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-          if (enterpriseAccount != null)
-            Padding(
-              padding: const EdgeInsets.only(left: 6),
-              child: Text(
-                '@${enterpriseAccount.enterprise}',
-                style: const TextStyle(
-                  fontSize: 13,
-                  color: Color(0xfff29b4d),
+    return Container(
+      margin: Platform.isWindows || Platform.isMacOS
+          ? const EdgeInsets.symmetric(vertical: 4)
+          : null,
+      child: ListTile(
+        dense: dense,
+        leading: CustomAvatar(
+          avatar: bean.getAvatar(),
+          name: bean.getAvatarName(),
+          height: 42,
+          width: 42,
+          bgCode: CustomAvatarColor.avatarColor(content: bean.getAvatarName()),
+        ),
+        title: Row(
+          children: [
+            Text(
+              bean.getName(),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+            if (enterpriseAccount != null)
+              Padding(
+                padding: const EdgeInsets.only(left: 6),
+                child: Text(
+                  '@${enterpriseAccount.enterprise}',
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: Color(0xfff29b4d),
+                  ),
                 ),
               ),
-            ),
-          const Spacer(),
-          if (roleLabel != null) ...[
-            Container(
-              margin: const EdgeInsets.only(left: 6),
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-              decoration: BoxDecoration(
-                color: const Color(0x14337EFF),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Text(
-                roleLabel,
-                style: const TextStyle(
-                  fontSize: 12,
-                  color: CommonColors.color_337eff,
+            const Spacer(),
+            if (roleLabel != null) ...[
+              Container(
+                margin: const EdgeInsets.only(right: 12),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                decoration: BoxDecoration(
+                  color: const Color(0x14337EFF),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Text(
+                  roleLabel,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: CommonColors.color_337eff,
+                  ),
                 ),
               ),
-            ),
+            ],
           ],
-        ],
+        ),
+        onTap: onTap,
       ),
-      onTap: onTap,
     );
   }
 }

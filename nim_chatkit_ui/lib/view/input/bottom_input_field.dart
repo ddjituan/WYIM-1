@@ -1867,8 +1867,9 @@ class BottomInputFieldState extends State<BottomInputField>
       return null;
     }
     if (_isDesktopPlatform) {
-      return _showDesktopMentionSelector(triggerIndex);
+      return _aitManager!.desktopSelectMember(context);
     }
+    // 桌面端也统一走移动端的底部弹窗，避免输入法组合态导致的光标/字符差异
     return _aitManager!.selectMember(context);
   }
 
@@ -2609,19 +2610,39 @@ class BottomInputFieldState extends State<BottomInputField>
         return;
       }
     } else if (inputText.length < len) {
-      // @ 弹出选择框
+      // 新增字符，尝试触发 @ 选择框（兼容半角/全角以及输入法组合态 selection 异常）
 
-      if (endIndex > 0 && value[endIndex - 1] == '@') {
-        final future = _showMentionMemberPicker(endIndex - 1);
+      bool _isAtSymbol(String text, int index) {
+        if (index < 0 || index >= text.length) {
+          return false;
+        }
+        final ch = text[index];
+        return ch == '@' || ch == '＠';
+      }
+
+      int? triggerIndex;
+      if (endIndex > 0 &&
+          endIndex <= value.length &&
+          _isAtSymbol(value, endIndex - 1)) {
+        triggerIndex = endIndex - 1;
+      } else if (endIndex < 0 && len > 0 && _isAtSymbol(value, len - 1)) {
+        // selection 无效时，回退到末尾字符判断
+        triggerIndex = len - 1;
+      }
+
+      if (triggerIndex != null) {
+        final insertPos =
+            (endIndex >= 0 && endIndex <= value.length) ? endIndex : len;
+        final future = _showMentionMemberPicker(triggerIndex);
         future?.then((aitUser) {
           if (aitUser == AitContactsModel.accountAll) {
             final String allStr = S.of(context).chatTeamAitAll;
             _aitManager?.addAitWithText(AitContactsModel.accountAll,
-                '@${S.of(context).chatTeamAitAll}$blank', endIndex - 1);
+                '@${S.of(context).chatTeamAitAll}$blank', triggerIndex!);
             inputController.text =
-                '${value.substring(0, endIndex)}$allStr$blank${value.substring(endIndex)}';
+                '${value.substring(0, insertPos)}$allStr$blank${value.substring(insertPos)}';
             inputController.selection = TextSelection.fromPosition(
-                TextPosition(offset: endIndex + allStr.length + 1));
+                TextPosition(offset: insertPos + allStr.length + 1));
             inputText = inputController.text;
           } else if (aitUser is AitBean) {
             String name = '';
@@ -2639,11 +2660,11 @@ class BottomInputFieldState extends State<BottomInputField>
             }
             //add to aitManager
             _aitManager?.addAitWithText(
-                accountId, '@$name$blank', endIndex - 1);
+                accountId, '@$name$blank', triggerIndex!);
             inputController.text =
-                '${value.substring(0, endIndex)}$name$blank${value.substring(endIndex)}';
+                '${value.substring(0, insertPos)}$name$blank${value.substring(insertPos)}';
             inputController.selection = TextSelection.fromPosition(
-                TextPosition(offset: endIndex + name.length + 1));
+                TextPosition(offset: insertPos + name.length + 1));
             inputText = inputController.text;
           }
         });
