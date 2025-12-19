@@ -2,6 +2,8 @@
 // Use of this source code is governed by a MIT license that can be
 // found in the LICENSE file.
 
+import 'dart:math';
+
 import 'package:azlistview_plus/azlistview_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
@@ -127,6 +129,8 @@ class _ContactAzListViewState extends State<ContactAzListView> {
     if (widget.indexBarOptions.selectItemDecoration != null) {
       itemPositionsListener.itemPositions.addListener(_positionsChanged);
     }
+    WidgetsBinding.instance
+        .addPostFrameCallback((_) => _syncIndexBarFromPositions());
   }
 
   @override
@@ -150,7 +154,7 @@ class _ContactAzListViewState extends State<ContactAzListView> {
 
   void _scrollTopIndex(String tag) {
     int index = _getIndex(tag);
-    if (index != -1) {
+    if (index != -1 && !_contentFitsViewport()) {
       itemScrollController.jumpTo(index: index);
     }
   }
@@ -160,29 +164,47 @@ class _ContactAzListViewState extends State<ContactAzListView> {
     String tag = details.tag!;
     if (details.action == IndexBarDragDetails.actionDown ||
         details.action == IndexBarDragDetails.actionUpdate) {
-      selectTag = tag;
+      _updateIndexBarSelection(tag);
       _scrollTopIndex(tag);
       widget.susChanged?.call();
     }
   }
 
   void _positionsChanged() {
-    Iterable<ItemPosition> positions =
-        itemPositionsListener.itemPositions.value;
-    if (positions.isNotEmpty) {
-      ItemPosition itemPosition = positions
-          .where((ItemPosition position) => position.itemTrailingEdge > 0)
-          .reduce((ItemPosition min, ItemPosition position) =>
-              position.itemTrailingEdge < min.itemTrailingEdge
-                  ? position
-                  : min);
-      int index = itemPosition.index;
-      String tag = widget.data[index].getSuspensionTag();
-      if (selectTag != tag) {
-        selectTag = tag;
-        indexBarController.updateTagIndex(tag);
-      }
+    _syncIndexBarFromPositions();
+  }
+
+  void _syncIndexBarFromPositions() {
+    final positions = itemPositionsListener.itemPositions.value;
+    if (positions.isEmpty) {
+      return;
     }
+    final itemPosition = positions
+        .where((position) => position.itemTrailingEdge > 0)
+        .reduce((min, position) =>
+            position.itemTrailingEdge < min.itemTrailingEdge ? position : min);
+    final tag = widget.data[itemPosition.index].getSuspensionTag();
+    _updateIndexBarSelection(tag);
+  }
+
+  void _updateIndexBarSelection(String tag) {
+    if (selectTag == tag) {
+      return;
+    }
+    selectTag = tag;
+    indexBarController.updateTagIndex(tag);
+  }
+
+  bool _contentFitsViewport() {
+    final positions = itemPositionsListener.itemPositions.value;
+    if (positions.isEmpty) {
+      return false;
+    }
+    final minLeading =
+        positions.map((position) => position.itemLeadingEdge).reduce(min);
+    final maxTrailing =
+        positions.map((position) => position.itemTrailingEdge).reduce(max);
+    return minLeading >= 0 && maxTrailing <= 1.0;
   }
 
   @override

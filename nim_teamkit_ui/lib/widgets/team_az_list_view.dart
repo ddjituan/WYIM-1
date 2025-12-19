@@ -2,6 +2,8 @@
 // Use of this source code is governed by a MIT license that can be
 // found in the LICENSE file.
 
+import 'dart:math';
+
 import 'package:azlistview_plus/azlistview_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
@@ -249,6 +251,8 @@ class _TeamAzListViewState extends State<TeamAzListView> {
     if (widget.indexBarOptions.selectItemDecoration != null) {
       _itemPositionsListener.itemPositions.addListener(_handlePositionChange);
     }
+    WidgetsBinding.instance
+        .addPostFrameCallback((_) => _syncIndexBarFromPositions());
   }
 
   @override
@@ -269,8 +273,8 @@ class _TeamAzListViewState extends State<TeamAzListView> {
     }
     if (details.action == IndexBarDragDetails.actionDown ||
         details.action == IndexBarDragDetails.actionUpdate) {
+      _updateIndexBarTag(tag);
       _scrollToTag(tag);
-      _currentTag = tag;
     }
   }
 
@@ -284,17 +288,47 @@ class _TeamAzListViewState extends State<TeamAzListView> {
         .reduce((min, position) =>
             position.itemTrailingEdge < min.itemTrailingEdge ? position : min);
     final tag = widget.data[firstVisible.index].getSuspensionTag();
-    if (tag != _currentTag) {
-      _currentTag = tag;
-      _indexBarController.updateTagIndex(tag);
-    }
+    _updateIndexBarTag(tag);
   }
 
   void _scrollToTag(String tag) {
     final index = _findIndexByTag(tag);
-    if (index != -1) {
+    if (index != -1 && !_contentFitsViewport()) {
       _itemScrollController.jumpTo(index: index);
     }
+  }
+
+  void _syncIndexBarFromPositions() {
+    final positions = _itemPositionsListener.itemPositions.value;
+    if (positions.isEmpty) {
+      return;
+    }
+    final firstVisible = positions
+        .where((position) => position.itemTrailingEdge > 0)
+        .reduce((min, position) =>
+            position.itemTrailingEdge < min.itemTrailingEdge ? position : min);
+    final tag = widget.data[firstVisible.index].getSuspensionTag();
+    _updateIndexBarTag(tag);
+  }
+
+  void _updateIndexBarTag(String tag) {
+    if (tag == _currentTag) {
+      return;
+    }
+    _currentTag = tag;
+    _indexBarController.updateTagIndex(tag);
+  }
+
+  bool _contentFitsViewport() {
+    final positions = _itemPositionsListener.itemPositions.value;
+    if (positions.isEmpty) {
+      return false;
+    }
+    final minLeading =
+        positions.map((position) => position.itemLeadingEdge).reduce(min);
+    final maxTrailing =
+        positions.map((position) => position.itemTrailingEdge).reduce(max);
+    return minLeading >= 0 && maxTrailing <= 1.0;
   }
 
   int _findIndexByTag(String tag) {
