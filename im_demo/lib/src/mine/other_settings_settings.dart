@@ -18,41 +18,23 @@ class OtherSettingsStore {
   OtherSettingsStore._();
 
   static const _keyShowEachMessageTime = 'other_show_each_message_time';
-  static const _defaultAccountKey = 'default';
-
-  static final Map<String, OtherSettingsConfig> _cache = {};
+  static OtherSettingsConfig? _cache;
 
   static Future<OtherSettingsConfig> load() async {
-    final accountKey = _currentAccountKey();
-    if (_cache.containsKey(accountKey)) {
-      return _cache[accountKey]!;
+    if (_cache != null) {
+      return _cache!;
     }
     final prefs = await SharedPreferences.getInstance();
-    final scopedKey = _scopedKey(_keyShowEachMessageTime, accountKey);
     final config = OtherSettingsConfig(
-      showEachMessageTime: prefs.getBool(scopedKey) ?? false,
+      showEachMessageTime: prefs.getBool(_keyShowEachMessageTime) ?? false,
     );
-    _cache[accountKey] = config;
+    _cache = config;
     return config;
   }
 
   static Future<void> save(OtherSettingsConfig config) async {
-    final accountKey = _currentAccountKey();
-    _cache[accountKey] = config;
+    _cache = config;
     final prefs = await SharedPreferences.getInstance();
-    final scopedKey = _scopedKey(_keyShowEachMessageTime, accountKey);
-    await prefs.setBool(scopedKey, config.showEachMessageTime);
-  }
-
-  static String _currentAccountKey() {
-    final acc = getIt<IMLoginService>().userInfo?.accountId ?? '';
-    if (acc.trim().isEmpty) {
-      return _defaultAccountKey;
-    }
-    return acc.trim();
-  }
-
-  static String _scopedKey(String base, String accountKey) {
-    return '${base}_$accountKey';
+    await prefs.setBool(_keyShowEachMessageTime, config.showEachMessageTime);
   }
 }
