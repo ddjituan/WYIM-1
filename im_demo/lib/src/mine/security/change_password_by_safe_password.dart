@@ -106,7 +106,8 @@ class _SecurityChangePasswordBySafeState
 
   bool _validateNew({required bool force}) {
     final value = _newPwdCtrl.text;
-    final error = AuthValidators.validatePassword(value, allowEmpty: !force);
+    final error =
+        AuthValidators.validatePassword(context, value, allowEmpty: !force);
     if (!mounted) {
       return error == null;
     }

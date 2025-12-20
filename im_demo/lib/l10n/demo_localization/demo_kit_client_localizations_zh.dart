@@ -466,6 +466,12 @@ class DemoKitClientLocalizationsZh extends DemoKitClientLocalizations {
   String get loginHintPassword => '密码';
 
   @override
+  String get loginAccountRule => '*账号为6-20位,字母与数字组合';
+
+  @override
+  String get loginPasswordRule => '*密码为8-20位,须包含字母与数字';
+
+  @override
   String get loginRememberPassword => '记住密码';
 
   @override

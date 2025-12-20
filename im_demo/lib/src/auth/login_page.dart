@@ -2,6 +2,7 @@ import 'package:common/common.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:im_demo/src/mine/setting/language_setting.dart';
+import 'package:im_demo/src/home/splash_page.dart';
 import 'package:nim_chatkit/repo/config_repo.dart';
 import 'package:nim_searchkit_ui/helper/navigation_helper.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -122,8 +123,8 @@ class _LoginPageState extends State<LoginPage> {
   void _updateSubmitState() {
     final account = _accountCtrl.text.trim();
     final password = _passwordCtrl.text;
-    final valid = AuthValidators.isAccountValid(account) &&
-        AuthValidators.isPasswordValid(password);
+    final valid = AuthValidators.isAccountValid(context, account) &&
+        AuthValidators.isPasswordValid(context, password);
     if (!mounted) {
       return;
     }
@@ -140,7 +141,8 @@ class _LoginPageState extends State<LoginPage> {
 
   bool _validateAccount({bool force = false}) {
     final account = _accountCtrl.text.trim();
-    final error = AuthValidators.validateAccount(account, allowEmpty: !force);
+    final error =
+        AuthValidators.validateAccount(context, account, allowEmpty: !force);
     if (!mounted) {
       return error == null;
     }
@@ -152,7 +154,8 @@ class _LoginPageState extends State<LoginPage> {
 
   bool _validatePassword({bool force = false}) {
     final password = _passwordCtrl.text;
-    final error = AuthValidators.validatePassword(password, allowEmpty: !force);
+    final error =
+        AuthValidators.validatePassword(context, password, allowEmpty: !force);
     if (!mounted) {
       return error == null;
     }
@@ -214,6 +217,7 @@ class _LoginPageState extends State<LoginPage> {
     try {
       result = await widget.onSubmit(account, password);
     } catch (e) {
+      print("ddd==$e");
       result = AuthResult.failure(
         '${S.of(context).loginErrorPrefix}${e.toString()}',
       );
@@ -458,9 +462,10 @@ class _LoginPageState extends State<LoginPage> {
   Future<void> _openLanguageSetting() async {
     await NavigationHelper.pushPage(
       context,
-      (context) => LanguageSettingPage(backWidget: widget),
+      (context) => LanguageSettingPage(
+        backPageBuilder: (_) => const SplashPage(),
+      ),
     );
-    initLanguage();
   }
 
   @override

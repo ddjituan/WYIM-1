@@ -24,9 +24,7 @@ import 'package:im_demo/src/mine/switch_account/quick_account_storage.dart';
 import 'package:nim_chatkit/im_kit_client.dart';
 import 'package:nim_chatkit/service_locator.dart';
 import 'package:nim_chatkit/services/login/im_login_service.dart';
-import 'package:nim_chatkit_ui/chat_kit_client.dart';
 import 'package:nim_core_v2/nim_core.dart';
-import 'package:yunxin_alog/yunxin_alog.dart';
 
 class SplashPage extends StatefulWidget {
   final Uint8List? deviceToken;

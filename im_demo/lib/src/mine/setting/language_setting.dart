@@ -15,7 +15,10 @@ const String languageSystem = 'system';
 
 class LanguageSettingPage extends StatefulWidget {
   final Widget? backWidget;
-  const LanguageSettingPage({Key? key, this.backWidget}) : super(key: key);
+  final WidgetBuilder? backPageBuilder;
+
+  const LanguageSettingPage({Key? key, this.backWidget, this.backPageBuilder})
+      : super(key: key);
 
   @override
   State<LanguageSettingPage> createState() => _LanguageSettingPageState();
@@ -51,9 +54,15 @@ class _LanguageSettingPageState extends State<LanguageSettingPage> {
       CommonUIDefaultLanguage.commonDefaultLanguage = selectedLanguage;
       ConfigRepo.updateLanguage(selectedLanguage);
     }
+
+    // Recreate the target page to avoid reusing a disposed widget instance.
+    final Widget target = widget.backPageBuilder != null
+        ? widget.backPageBuilder!(context)
+        : (widget.backWidget ?? HomePage());
+
     Navigator.of(context).pushAndRemoveUntil(
       MaterialPageRoute(
-        builder: (context) => widget.backWidget ?? HomePage(),
+        builder: (context) => target,
       ),
       (route) => false,
     );

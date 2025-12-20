@@ -9,6 +9,7 @@ list(APPEND FLUTTER_PLUGIN_LIST
   connectivity_plus
   desktop_multi_window
   file_selector_windows
+  fvp
   irondash_engine_context
   nim_core_v2_windows
   pasteboard

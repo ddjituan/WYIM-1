@@ -993,6 +993,18 @@ abstract class DemoKitClientLocalizations {
   /// **'Password'**
   String get loginHintPassword;
 
+  /// No description provided for @loginAccountRule.
+  ///
+  /// In en, this message translates to:
+  /// **'*Account must be 6-20 characters, letters and numbers'**
+  String get loginAccountRule;
+
+  /// No description provided for @loginPasswordRule.
+  ///
+  /// In en, this message translates to:
+  /// **'*Password must be 8-20 characters and include letters and numbers'**
+  String get loginPasswordRule;
+
   /// No description provided for @loginRememberPassword.
   ///
   /// In en, this message translates to:
@@ -1062,7 +1074,7 @@ abstract class DemoKitClientLocalizations {
   /// No description provided for @registerNicknameHint.
   ///
   /// In en, this message translates to:
-  /// **'Nickname (your WeChat nickname)'**
+  /// **'Nickname'**
   String get registerNicknameHint;
 
   /// No description provided for @registerConfirmRequired.

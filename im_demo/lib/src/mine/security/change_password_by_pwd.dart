@@ -84,7 +84,8 @@ class _SecurityChangePasswordByPwdState
 
   bool _validateOld({required bool force}) {
     final value = _oldPasswordController.text;
-    final error = AuthValidators.validatePassword(value, allowEmpty: !force);
+    final error =
+        AuthValidators.validatePassword(context, value, allowEmpty: !force);
     if (!mounted) {
       return error == null;
     }
@@ -96,7 +97,8 @@ class _SecurityChangePasswordByPwdState
 
   bool _validateNew({required bool force}) {
     final value = _passwordController.text;
-    final error = AuthValidators.validatePassword(value, allowEmpty: !force);
+    final error =
+        AuthValidators.validatePassword(context, value, allowEmpty: !force);
     if (!mounted) {
       return error == null;
     }
