@@ -82,6 +82,10 @@
   "teamManageUnmuteAction": "Unmute",
   "teamManageSetManager": "Manage admins",
   "teamManageSensitiveWords": "Manage sensitive words",
+  "teamManageSensitiveWordsNoPermission": "You don't have permission to modify",
+  "teamManageSensitiveWordsSaveSuccess": "Saved",
+  "teamManageSensitiveWordsSaveFailed": "Save failed",
+  "teamManageSensitiveWordsHint": "Enter sensitive words, one per line",
   "teamManageJoinVerify": "Join request verification",
   "teamManageInviteMembers": "Invite members",
   "teamManageBeInvitedVerify": "Invitation approval",
@@ -178,5 +182,36 @@
   "teamMemberProfileNoConversation": "Conversation unavailable",
   "teamMemberProfileAddFriend": "Add Friend",
   "teamMemberProfileRequestSent": "Request Sent",
-  "teamMemberProfileFriendRequestSent": "Friend request sent"
+  "teamMemberProfileFriendRequestSent": "Friend request sent",
+  "teamMemberProfileRemark": "Remark",
+  "teamMemberProfileAddFriendNoPermission": "No permission to add friend",
+  "teamMemberProfileRemarkLabel": "Remark: {name}",
+  "@teamMemberProfileRemarkLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "teamMemberProfileNicknameLabel": "Nickname: {name}",
+  "@teamMemberProfileNicknameLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "teamMemberProfileRequestAddFriend": "Request to add friend",
+  "teamMemberProfileDirectAddFriend": "Add friend directly",
+  "teamMemberSelectOnlyOne": "You can only select one member",
+  "teamMemberSelectMaxCount": "You can select up to {count} members",
+  "@teamMemberSelectMaxCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "teamAvatarUploadFailed": "Avatar upload failed",
+  "teamAvatarUploading": "Uploading avatar, please wait"
 }

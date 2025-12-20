@@ -8,5 +8,38 @@
   "searchEmptyTips": "This user not exist",
   "searchTeamLeave": "Leave Team",
   "searchTeamDismissOrLeave": "Dismiss or leave team",
-  "searchSupportHint": "You can search contact notes, nicknames, team names, and full chat history."
+  "searchSupportHint": "You can search contact notes, nicknames, team names, and full chat history.",
+  "searchConversationGroupHint": "Related chat history of group {name}",
+  "@searchConversationGroupHint": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "searchConversationP2pHint": "Chat history related to {name}",
+  "@searchConversationP2pHint": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "searchSectionGroup": "Group",
+  "searchSectionMessage": "Messages",
+  "searchNicknamePrefix": "Nickname: ",
+  "searchNicknameWithValue": "Nickname: {name}",
+  "@searchNicknameWithValue": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "searchRelatedMessageCount": "{count} related messages",
+  "@searchRelatedMessageCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchScopedHint": "Please enter the full sentence you want to search",
+  "searchToggleLocal": "Switch to local search",
+  "searchToggleCloud": "Switch to cloud search",
+  "searchSelfDisplayName": "Me"
 }

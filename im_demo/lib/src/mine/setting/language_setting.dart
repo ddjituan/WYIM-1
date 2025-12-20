@@ -4,7 +4,6 @@
 
 import 'dart:ui';
 
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:netease_common_ui/utils/color_utils.dart';
 import 'package:netease_common_ui/widgets/transparent_scaffold.dart';
@@ -94,6 +93,20 @@ class _LanguageSettingPageState extends State<LanguageSettingPage> {
                       color: CommonColors.color_333333, fontSize: 16)),
               trailing: Radio<String>(
                 value: languageEn,
+                groupValue: selectedLanguage,
+                onChanged: (value) {
+                  setState(() {
+                    selectedLanguage = value!;
+                  });
+                },
+              ),
+            ),
+            ListTile(
+              title: Text(S.of(context).languageVietnamese,
+                  style: const TextStyle(
+                      color: CommonColors.color_333333, fontSize: 16)),
+              trailing: Radio<String>(
+                value: 'vi',
                 groupValue: selectedLanguage,
                 onChanged: (value) {
                   setState(() {

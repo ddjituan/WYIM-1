@@ -168,13 +168,13 @@ class _MorePanelState extends BaseState<MorePanel> {
             'images/ic_image.svg',
             package: kPackage,
           ),
-          title: "照片",
+          title: S.of(context).chatMessagePickPhoto,
           onTap: _onImageActionTap),
       ActionItem(
           type: 'user_card',
           icon: const Icon(Icons.person,
               size: 26, color: CommonColors.color_333333),
-          title: '名片',
+          title: S.of(context).chatMessageNameCard,
           onTap: _onUserCardActionTap),
       ActionItem(
           type: ActionConstants.shoot,

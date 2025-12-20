@@ -631,7 +631,7 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
         children: [
           Expanded(
             child: Text(
-              "最后登录IP:$location",
+              S.of(context).chatLastLoginInfo(location),
               style: const TextStyle(color: Colors.red, fontSize: 14),
             ),
           ),

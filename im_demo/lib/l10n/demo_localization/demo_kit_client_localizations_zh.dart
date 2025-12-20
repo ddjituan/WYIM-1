@@ -213,6 +213,9 @@ class DemoKitClientLocalizationsZh extends DemoKitClientLocalizations {
   String get languageEnglish => 'English';
 
   @override
+  String get languageVietnamese => 'Tiếng Việt';
+
+  @override
   String get save => '保存';
 
   @override
@@ -917,4 +920,249 @@ class DemoKitClientLocalizationsZh extends DemoKitClientLocalizations {
 
   @override
   String get teamSettingRoleManager => '管理员';
+
+  @override
+  String get enterpriseAuthTitle => '企业认证';
+
+  @override
+  String get enterpriseAuthShortNameHint => '请输入企业简称';
+
+  @override
+  String get enterpriseAuthRealNameHint => '请输入实名';
+
+  @override
+  String get enterpriseAuthShortNameLabel => '企业简称';
+
+  @override
+  String get enterpriseAuthRealNameLabel => '实名';
+
+  @override
+  String get enterpriseAuthCodeLabel => '编号';
+
+  @override
+  String get enterpriseAuthSave => '保存';
+
+  @override
+  String get otherSettingsTitle => '其他设置';
+
+  @override
+  String get otherSettingsChatSection => '聊天';
+
+  @override
+  String get otherSettingsShowMessageTime => '显示每条消息时间';
+
+  @override
+  String get switchAccountRemoveTitle => '移除账号';
+
+  @override
+  String get switchAccountRemoveConfirm => '确认要清除此账号吗？';
+
+  @override
+  String get switchAccountAdd => '添加账号';
+
+  @override
+  String get switchAccountEmpty => '暂无可切换账号';
+
+  @override
+  String get switchAccountTapAvatar => '轻触头像以切换账号';
+
+  @override
+  String get switchAccountCurrent => '当前使用';
+
+  @override
+  String get switchAccountSwitching => '切换中...';
+
+  @override
+  String get switchAccountClear => '清除';
+
+  @override
+  String get notificationMessageTypeText => '文本';
+
+  @override
+  String get notificationMessageTypeImage => '图片';
+
+  @override
+  String get notificationMessageTypeVideo => '视频';
+
+  @override
+  String get notificationMessageTypeAudio => '语音';
+
+  @override
+  String get notificationMessageTypeLocation => '位置';
+
+  @override
+  String get notificationMessageTypeFile => '文件';
+
+  @override
+  String get notificationMessageTypeCustom => '自定义消息';
+
+  @override
+  String get notificationMessageTypeNotification => '通知消息';
+
+  @override
+  String get notificationMessageTypeTip => '提示消息';
+
+  @override
+  String get notificationMessageTypeUnknown => '消息';
+
+  @override
+  String get changePasswordVerifyWithCurrent => '使用当前密码验证';
+
+  @override
+  String get changePasswordVerifyWithSafe => '使用安全密码验证';
+
+  @override
+  String get securityCodeHintSixDigits => '请输入6位验证码';
+
+  @override
+  String get securityGetCode => '获取验证码';
+
+  @override
+  String get securityClipboardNotSixDigits => '剪贴板内容不是6位数字';
+
+  @override
+  String get securityCodeHint => '请输入验证码';
+
+  @override
+  String get commonPaste => '粘贴';
+
+  @override
+  String contactNicknameLabel(String nickname) {
+    return '昵称: $nickname';
+  }
+
+  @override
+  String get contactRequestAddFriend => '请求添加好友';
+
+  @override
+  String get contactDirectAddFriend => '直接添加好友';
+
+  @override
+  String get contactSourceWecom => '企业微信';
+
+  @override
+  String get contactCertificateInfo => '证照信息';
+
+  @override
+  String get contactEnterpriseInfo => '企业信息';
+
+  @override
+  String get contactFrom => '来自';
+
+  @override
+  String get contactEnterprise => '企业';
+
+  @override
+  String get contactCertification => '认证';
+
+  @override
+  String get contactRealName => '实名';
+
+  @override
+  String get contactComment => '备注名';
+
+  @override
+  String get contactSave => '保存';
+
+  @override
+  String get contactNoConversation => '暂无会话';
+
+  @override
+  String contactDeleteSpecificFriend(String name) {
+    return '删除好友 $name?';
+  }
+
+  @override
+  String get contactDelete => '删除';
+
+  @override
+  String get contactFriendRequestSent => '好友请求已发送';
+
+  @override
+  String get contactAddFriendSuccess => '添加好友成功';
+
+  @override
+  String get verifyAgreeMessageText => '我通过了你的好友申请，现在可以开始聊天了';
+
+  @override
+  String get contactNoPermissionAddFriend => '无权限添加好友';
+
+  @override
+  String get contactServiceException => '服务异常';
+
+  @override
+  String get contactNoChatHistory => '暂无聊天记录';
+
+  @override
+  String get contactClearHistorySuccess => '已清空聊天记录';
+
+  @override
+  String get contactClearHistoryFailed => '清空聊天记录失败';
+
+  @override
+  String get contactClearHistoryTitle => '清空聊天记录';
+
+  @override
+  String get contactClearHistoryContent => '确定清空与该联系人的聊天记录？';
+
+  @override
+  String get contactConfirm => '确定';
+
+  @override
+  String get contactCancel => '取消';
+
+  @override
+  String get contactFindChatContent => '查找聊天内容';
+
+  @override
+  String get contactDoNotDisturb => '消息免打扰';
+
+  @override
+  String get contactStickConversation => '置顶聊天';
+
+  @override
+  String get contactBlockUser => '加入黑名单';
+
+  @override
+  String get contactClearChatHistory => '清空聊天记录';
+
+  @override
+  String get contactDeleteFriendAction => '删除好友';
+
+  @override
+  String get contactBlacklistNotice => '已将对方加入黑名单，无法收发消息';
+
+  @override
+  String get contactProfileEdit => '编辑';
+
+  @override
+  String get contactNickname => '昵称';
+
+  @override
+  String get contactAddFriend => '添加好友';
+
+  @override
+  String get contactSendMessage => '发消息';
+
+  @override
+  String contactIdLabel(String id) {
+    return 'ID: $id';
+  }
+
+  @override
+  String get searchHint => '搜索';
+
+  @override
+  String get loginFailed => '登录失败';
+
+  @override
+  String homeTrayTooltip(String account, String nickname) {
+    return '账号: $account \n昵称: $nickname';
+  }
+
+  @override
+  String get homeWindowsTitleFallback => '来财IM';
+
+  @override
+  String get homeQuickAccountPanelLabel => '账号快捷管理';
 }

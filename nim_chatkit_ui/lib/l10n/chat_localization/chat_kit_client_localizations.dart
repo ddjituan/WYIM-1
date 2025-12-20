@@ -10,6 +10,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
 import 'chat_kit_client_localizations_en.dart';
+import 'chat_kit_client_localizations_vi.dart';
 import 'chat_kit_client_localizations_zh.dart';
 
 // ignore_for_file: type=lint
@@ -100,6 +101,7 @@ abstract class ChatKitClientLocalizations {
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
     Locale('en'),
+    Locale('vi'),
     Locale('zh')
   ];
 
@@ -1388,6 +1390,42 @@ abstract class ChatKitClientLocalizations {
   /// **'Have no result for {keyword}'**
   String searchResultEmpty(String keyword);
 
+  /// No description provided for @chatSearchNoMembers.
+  ///
+  /// In en, this message translates to:
+  /// **'No members'**
+  String get chatSearchNoMembers;
+
+  /// No description provided for @chatSearchRoleOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner'**
+  String get chatSearchRoleOwner;
+
+  /// No description provided for @chatSearchRoleManager.
+  ///
+  /// In en, this message translates to:
+  /// **'Manager'**
+  String get chatSearchRoleManager;
+
+  /// No description provided for @chatLastLoginInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Last login IP: {location}'**
+  String chatLastLoginInfo(String location);
+
+  /// No description provided for @chatAvatarAt.
+  ///
+  /// In en, this message translates to:
+  /// **'@them'**
+  String get chatAvatarAt;
+
+  /// No description provided for @chatMessageNameCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Name card'**
+  String get chatMessageNameCard;
+
   /// No description provided for @maxSelectConversationLimit.
   ///
   /// In en, this message translates to:
@@ -1599,7 +1637,7 @@ class _ChatKitClientLocalizationsDelegate
 
   @override
   bool isSupported(Locale locale) =>
-      <String>['en', 'zh'].contains(locale.languageCode);
+      <String>['en', 'vi', 'zh'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_ChatKitClientLocalizationsDelegate old) => false;
@@ -1610,6 +1648,8 @@ ChatKitClientLocalizations lookupChatKitClientLocalizations(Locale locale) {
   switch (locale.languageCode) {
     case 'en':
       return ChatKitClientLocalizationsEn();
+    case 'vi':
+      return ChatKitClientLocalizationsVi();
     case 'zh':
       return ChatKitClientLocalizationsZh();
   }

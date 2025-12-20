@@ -1,0 +1,217 @@
+{
+  "@@locale": "vi",
+  "teamSettingTitle": "Cài đặt",
+  "teamInfoTitle": "Thông tin nhóm",
+  "teamGroupInfoTitle": "Thông tin nhóm thảo luận",
+  "teamNameTitle": "Tên nhóm",
+  "teamGroupNameTitle": "Tên nhóm thảo luận",
+  "teamMemberTitle": "Thành viên nhóm",
+  "teamGroupMemberTitle": "Thành viên nhóm thảo luận",
+  "teamIconTitle": "Ảnh nhóm",
+  "teamGroupIconTitle": "Ảnh nhóm thảo luận",
+  "teamIntroduceTitle": "Giới thiệu nhóm",
+  "teamMyNicknameTitle": "Biệt danh của tôi trong nhóm",
+  "teamMark": "Đánh dấu",
+  "teamHistory": "Lịch sử",
+  "teamMessageTip": "Bật thông báo",
+  "teamSessionPin": "Ghim trò chuyện",
+  "teamMute": "Tắt tiếng nhóm",
+  "teamInviteOtherPermission": "Ai có thể thêm thành viên",
+  "teamUpdateInfoPermission": "Ai có thể chỉnh sửa thông tin nhóm",
+  "teamNeedAgreedWhenBeInvitedPermission": "Cần được mời đồng ý hay không",
+  "teamAdvancedDismiss": "Giải tán nhóm",
+  "teamAdvancedQuit": "Rời nhóm",
+  "teamGroupQuit": "Rời nhóm thảo luận",
+  "teamDefaultIcon": "Chọn biểu tượng mặc định",
+  "teamAllMember": "Tất cả",
+  "teamOwner": "Chủ nhóm",
+  "teamUpdateIcon": "Đổi ảnh nhóm",
+  "teamCancel": "Hủy",
+  "teamConfirm": "Xác nhận",
+  "teamQuitAdvancedTeamQuery": "Bạn có muốn rời nhóm?",
+  "teamQuitGroupTeamQuery": "Bạn có muốn rời nhóm thảo luận?",
+  "teamDismissAdvancedTeamQuery": "Bạn có muốn giải tán nhóm?",
+  "teamSave": "Lưu",
+  "teamSearchMember": "Tìm thành viên",
+  "teamNoPermission": "Không có quyền",
+  "teamNameMustNotEmpty": "Tên nhóm không được để trống",
+  "teamManage": "Quản lý nhóm",
+  "teamAitPermission": "Ai có thể @all",
+  "teamManager": "Quản trị viên",
+  "teamAddManagers": "Thêm quản trị viên",
+  "teamOwnerManager": "Chủ nhóm và quản trị viên",
+  "teamMemberRemove": "Xóa",
+  "teamRemoveConfirm": "Xác nhận xóa",
+  "teamRemoveConfirmContent": "Xóa sẽ mất quyền quản trị của thành viên này",
+  "teamSettingFailed": "Thiết lập thất bại",
+  "teamMsgAitAllPrivilegeIsAll": "Quyền @mọi người cập nhật cho tất cả",
+  "teamMsgAitAllPrivilegeIsOwner": "Quyền @mọi người cập nhật cho chủ nhóm và quản trị viên",
+  "teamManagers": "Quản trị viên nhóm",
+  "teamSelectMembers": "Vui lòng chọn thành viên",
+  "teamManagerLimit": "Tối đa đặt {number} quản trị viên",
+  "@teamManagerLimit": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "teamNoOperatePermission": "Bạn không có quyền操作",
+  "teamManagerEmpty": "Chưa có quản trị viên",
+  "teamMemberRemoveContent": "Xóa sẽ khiến thành viên rời nhóm",
+  "teamMemberRemoveFailed": "Xóa thất bại",
+  "teamManagerManagers": "Quản lý quản trị viên",
+  "teamMemberSelect": "Chọn thành viên",
+  "teamPermissionDeny": "Bạn không có quyền操作",
+  "teamManagerRemoveFailed": "Gỡ quản trị viên thất bại",
+  "teamMemberEmpty": "Chưa có thành viên",
+  "teamEnterManager": "Vào trang quản lý",
+  "teamManageJoinNeedAccept": "Mời vào nhóm cần đồng ý",
+  "teamManageJoinNeedAcceptDetail": "Bật lên: mời vào nhóm phải được người được mời đồng ý mới thành công",
+  "teamManageApplyNeedAccept": "Duyệt yêu cầu vào nhóm",
+  "teamManageApplyNeedAcceptDetail": "Bật lên: yêu cầu vào nhóm cần chủ nhóm/ quản trị duyệt",
+  "teamManageMutedLoadFailed": "Tải danh sách bị tắt tiếng thất bại",
+  "teamManageNoOperableMember": "Không có thành viên khả dụng",
+  "teamManageMutedAlready": "Thành viên đã ở danh sách tắt tiếng",
+  "teamManageMutedSuccess": "Đã tắt tiếng thành viên đã chọn",
+  "teamManageMutedFailed": "Tắt tiếng thất bại",
+  "teamManageMutedPartialFailed": "Một số thành viên tắt tiếng thất bại",
+  "teamManageUnmuteFailed": "Bỏ tắt tiếng thất bại",
+  "teamManageUnmuteSuccess": "Đã bỏ tắt tiếng",
+  "teamManageMutedLoading": "Đang tải danh sách tắt tiếng...",
+  "teamManageUnmuteAction": "Bỏ tắt tiếng",
+  "teamManageSetManager": "Quản lý quản trị viên",
+  "teamManageSensitiveWords": "Thiết lập từ nhạy cảm",
+  "teamManageSensitiveWordsNoPermission": "Bạn không có quyền chỉnh sửa",
+  "teamManageSensitiveWordsSaveSuccess": "Lưu thành công",
+  "teamManageSensitiveWordsSaveFailed": "Lưu thất bại",
+  "teamManageSensitiveWordsHint": "Nhập từ nhạy cảm, mỗi dòng một từ",
+  "teamManageJoinVerify": "Xác minh yêu cầu vào nhóm",
+  "teamManageInviteMembers": "Mời thành viên",
+  "teamManageBeInvitedVerify": "Duyệt lời mời",
+  "teamManageUpdateProfilePermission": "Ai có thể chỉnh sửa hồ sơ nhóm",
+  "teamManageUpdating": "Đang cập nhật...",
+  "teamManageForbidRecall": "Cấm thành viên thu hồi",
+  "teamManageForbidAddFriend": "Cấm thành viên kết bạn lẫn nhau",
+  "teamManageTextOnly": "Chỉ cho phép văn bản",
+  "teamManageAnnouncePopup": "Thông báo bật lên",
+  "teamManageMuteAll": "Bật tắt tiếng toàn bộ",
+  "teamManageSpeakInterval": "Giới hạn tần suất gửi (giây)",
+  "teamManageSpeakIntervalOff": "Tắt",
+  "teamManageSpeakIntervalValue": "{seconds} giây",
+  "@teamManageSpeakIntervalValue": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "teamManageMuteAllHint": "Bật lên chỉ chủ nhóm và quản trị viên mới gửi được tin nhắn.",
+  "teamManageAddMuted": "Thêm thành viên tắt tiếng",
+  "teamManageOptionAutoApprove": "Tự động đồng ý",
+  "teamManageOptionAdminReview": "Quản trị viên duyệt",
+  "teamManageOptionRejectJoin": "Cấm vào nhóm",
+  "teamManageOptionAllInvite": "Ai cũng có thể mời",
+  "teamManageOptionAllEdit": "Ai cũng có thể chỉnh sửa",
+  "teamManageOptionOnlyManagers": "Chỉ chủ nhóm & quản trị",
+  "teamManageOptionNeedInviteeAgree": "Cần người được mời đồng ý",
+  "teamManageOptionNoInviteeAgree": "Không cần người được mời đồng ý",
+  "teamManageOptionAllMention": "Ai cũng có thể @all",
+  "teamManageOptionOnlyManagersMention": "Chỉ chủ nhóm & quản trị",
+  "teamManageOptionAutoPass": "Tự động thông qua",
+  "teamManageOptionNeedMemberAgree": "Cần thành viên đồng ý",
+  "teamManageEditButton": "Chỉnh sửa",
+  "teamId": "Mã nhóm: {teamId}",
+  "@teamId": {
+    "placeholders": {
+      "teamId": {
+        "type": "String"
+      }
+    }
+  },
+  "teamOwnerName": "Chủ nhóm: {userName}",
+  "@teamOwnerName": {
+    "placeholders": {
+      "userName": {
+        "type": "String"
+      }
+    }
+  },
+  "teamIntro": "Giới thiệu nhóm: {intro}",
+  "@teamIntro": {
+    "placeholders": {
+      "intro": {
+        "type": "String"
+      }
+    }
+  },
+  "teamJoinApply": "Tham gia nhóm",
+  "teamChat": "Trò chuyện",
+  "teamJoinApplicationHaveSent": "Đã gửi yêu cầu",
+  "teamJoinApplicationSendError": "Gửi yêu cầu thất bại",
+  "teamMemberProfileTitle": "Hồ sơ thành viên",
+  "teamMemberProfileSendMessage": "Gửi tin nhắn",
+  "teamMemberProfileTeamNick": "Biệt danh nhóm",
+  "teamMemberProfileAccount": "ID",
+  "teamMemberProfileJoinTime": "Thời gian tham gia",
+  "teamMemberProfileRole": "Vai trò",
+  "teamMemberProfileRoleMember": "Thành viên",
+  "teamMemberProfileMuteMember": "Bị tắt tiếng",
+  "teamMemberProfileNicknameUnset": "Chưa đặt",
+  "teamMemberProfileManagerSet": "Đặt làm quản trị viên",
+  "teamMemberProfileManagerUnset": "Gỡ quản trị viên",
+  "teamMemberProfileNickname": "Biệt danh",
+  "teamMemberProfileSignature": "Giới thiệu",
+  "teamMemberProfileRemoveFromTeam": "Xóa khỏi nhóm",
+  "teamMemberProfileStickTop": "Ghim chat",
+  "teamMemberProfileBlockUser": "Chặn người dùng",
+  "teamMemberProfileClearHistory": "Xóa lịch sử chat",
+  "teamMemberProfileClearHistoryConfirm": "Xóa lịch sử cuộc trò chuyện này?",
+  "teamMemberProfileClearHistorySuccess": "Đã xóa lịch sử",
+  "teamMemberProfileClearHistoryFailed": "Xóa lịch sử thất bại",
+  "teamMemberProfileDeleteFriend": "Xóa bạn",
+  "teamMemberProfileDeleteFriendConfirm": "Xóa bạn {name}?",
+  "@teamMemberProfileDeleteFriendConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "teamMemberProfileDeleteFriendSuccess": "Đã xóa bạn",
+  "teamMemberProfileNoConversation": "Chưa có cuộc trò chuyện",
+  "teamMemberProfileAddFriend": "Thêm bạn",
+  "teamMemberProfileRequestSent": "Đã gửi yêu cầu",
+  "teamMemberProfileFriendRequestSent": "Yêu cầu kết bạn đã gửi",
+  "teamMemberProfileRemark": "Ghi chú",
+  "teamMemberProfileAddFriendNoPermission": "Không có quyền thêm bạn",
+  "teamMemberProfileRemarkLabel": "Ghi chú: {name}",
+  "@teamMemberProfileRemarkLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "teamMemberProfileNicknameLabel": "Biệt danh: {name}",
+  "@teamMemberProfileNicknameLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "teamMemberProfileRequestAddFriend": "Yêu cầu kết bạn",
+  "teamMemberProfileDirectAddFriend": "Thêm bạn trực tiếp",
+  "teamMemberSelectOnlyOne": "Chỉ được chọn một thành viên",
+  "teamMemberSelectMaxCount": "Chọn tối đa {count} người",
+  "@teamMemberSelectMaxCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "teamAvatarUploadFailed": "Tải ảnh nhóm thất bại",
+  "teamAvatarUploading": "Đang tải ảnh nhóm, vui lòng đợi"
+}

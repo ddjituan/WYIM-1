@@ -10,6 +10,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
 import 'search_kit_client_localizations_en.dart';
+import 'search_kit_client_localizations_vi.dart';
 import 'search_kit_client_localizations_zh.dart';
 
 // ignore_for_file: type=lint
@@ -100,6 +101,7 @@ abstract class SearchKitClientLocalizations {
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
     Locale('en'),
+    Locale('vi'),
     Locale('zh')
   ];
 
@@ -156,6 +158,72 @@ abstract class SearchKitClientLocalizations {
   /// In en, this message translates to:
   /// **'You can search contact notes, nicknames, team names, and full chat history.'**
   String get searchSupportHint;
+
+  /// No description provided for @searchConversationGroupHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Related chat history of group {name}'**
+  String searchConversationGroupHint(Object name);
+
+  /// No description provided for @searchConversationP2pHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat history related to {name}'**
+  String searchConversationP2pHint(Object name);
+
+  /// No description provided for @searchSectionGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Group'**
+  String get searchSectionGroup;
+
+  /// No description provided for @searchSectionMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages'**
+  String get searchSectionMessage;
+
+  /// No description provided for @searchNicknamePrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Nickname: '**
+  String get searchNicknamePrefix;
+
+  /// No description provided for @searchNicknameWithValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Nickname: {name}'**
+  String searchNicknameWithValue(Object name);
+
+  /// No description provided for @searchRelatedMessageCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} related messages'**
+  String searchRelatedMessageCount(int count);
+
+  /// No description provided for @searchScopedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter the full sentence you want to search'**
+  String get searchScopedHint;
+
+  /// No description provided for @searchToggleLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to local search'**
+  String get searchToggleLocal;
+
+  /// No description provided for @searchToggleCloud.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to cloud search'**
+  String get searchToggleCloud;
+
+  /// No description provided for @searchSelfDisplayName.
+  ///
+  /// In en, this message translates to:
+  /// **'Me'**
+  String get searchSelfDisplayName;
 }
 
 class _SearchKitClientLocalizationsDelegate
@@ -170,7 +238,7 @@ class _SearchKitClientLocalizationsDelegate
 
   @override
   bool isSupported(Locale locale) =>
-      <String>['en', 'zh'].contains(locale.languageCode);
+      <String>['en', 'vi', 'zh'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_SearchKitClientLocalizationsDelegate old) => false;
@@ -181,6 +249,8 @@ SearchKitClientLocalizations lookupSearchKitClientLocalizations(Locale locale) {
   switch (locale.languageCode) {
     case 'en':
       return SearchKitClientLocalizationsEn();
+    case 'vi':
+      return SearchKitClientLocalizationsVi();
     case 'zh':
       return SearchKitClientLocalizationsZh();
   }

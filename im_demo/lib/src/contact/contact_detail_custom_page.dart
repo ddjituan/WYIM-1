@@ -25,7 +25,7 @@ import 'package:nim_chatkit/router/imkit_router_factory.dart';
 import 'package:nim_chatkit/service_locator.dart';
 import 'package:nim_chatkit/services/contact/contact_provider.dart';
 import 'package:nim_chatkit/services/login/im_login_service.dart';
-import 'package:nim_contactkit_ui/l10n/S.dart';
+import 'package:im_demo/l10n/S.dart';
 import 'package:nim_core_v2/nim_core.dart';
 import 'package:nim_chatkit_ui/helper/navigation_helper.dart';
 import 'package:common/utils/copy_menu_helper.dart';
@@ -519,7 +519,8 @@ class _ContactDetailCustomPageState extends State<ContactDetailCustomPage> {
     final enterpriseShort = enterpriseAccount?.enterprise;
     final primaryName = hasRemark ? remark : displayNickname;
     final primaryLabel = hasRemark ? primaryName : displayNickname;
-    final secondaryLabel = hasRemark ? '昵称: $displayNickname' : null;
+    final secondaryLabel =
+        hasRemark ? s.contactNicknameLabel(displayNickname) : null;
     final primaryTextColor =
         isSystemAccount ? const Color(0xFFE6605C) : CommonColors.color_666666;
 
@@ -602,7 +603,7 @@ class _ContactDetailCustomPageState extends State<ContactDetailCustomPage> {
                       ],
                       if (showId && accountId.isNotEmpty) ...[
                         Text(
-                          'ID: $accountId',
+                          s.contactIdLabel(accountId),
                           style: const TextStyle(
                             fontSize: 14,
                             color: CommonColors.color_999999,
@@ -647,7 +648,7 @@ class _ContactDetailCustomPageState extends State<ContactDetailCustomPage> {
                                   ),
                                 ),
                                 child: Text(
-                                  '请求添加好友',
+                                  s.contactRequestAddFriend,
                                   style: const TextStyle(fontSize: 16),
                                 ),
                               ),
@@ -675,7 +676,7 @@ class _ContactDetailCustomPageState extends State<ContactDetailCustomPage> {
                                   ),
                                 ),
                                 child: Text(
-                                  '直接添加好友',
+                                  s.contactDirectAddFriend,
                                   style: const TextStyle(fontSize: 16),
                                 ),
                               ),
@@ -730,9 +731,11 @@ class _ContactDetailCustomPageState extends State<ContactDetailCustomPage> {
 
   Widget _buildEnterpriseInfoSection(
       ContactInfo contact, EnterpriseAccount enterpriseAccount) {
-    final sourceLabel = '企业微信';
+    final s = S.of(context);
+
+    final sourceLabel = s.contactSourceWecom;
     final companyLabel = enterpriseAccount.enterprise;
-    final certLabel = '证照信息';
+    final certLabel = s.contactCertificateInfo;
     final realNameLabel = enterpriseAccount.realName;
 
     Widget buildItem(
@@ -800,9 +803,9 @@ class _ContactDetailCustomPageState extends State<ContactDetailCustomPage> {
           width: double.infinity,
           color: const Color(0xFFF4F5F7),
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 5),
-          child: const Text(
-            '企业信息',
-            style: TextStyle(
+          child: Text(
+            s.contactEnterpriseInfo,
+            style: const TextStyle(
               fontSize: 14,
               color: CommonColors.color_666666,
             ),
@@ -812,10 +815,11 @@ class _ContactDetailCustomPageState extends State<ContactDetailCustomPage> {
           color: Colors.white,
           child: Column(
             children: [
-              buildItem('来自', sourceLabel, icon: 'assets/ic_wechat.svg'),
+              buildItem(s.contactFrom, sourceLabel,
+                  icon: 'assets/ic_wechat.svg'),
               _buildDivider(),
               buildItem(
-                '企业',
+                s.contactEnterprise,
                 companyLabel,
                 onTap: () => _openEnterprisePage(enterpriseAccount),
                 icon: 'assets/ic_enterprise_check.svg',
@@ -823,13 +827,13 @@ class _ContactDetailCustomPageState extends State<ContactDetailCustomPage> {
               ),
               _buildDivider(),
               buildItem(
-                '认证',
+                s.contactCertification,
                 certLabel,
                 onTap: _openLicensePage,
               ),
               _buildDivider(),
               buildItem(
-                '实名',
+                s.contactRealName,
                 realNameLabel,
                 onTap: () => _openRealNamePage(enterpriseAccount),
                 icon: 'assets/ic_real_name.svg',

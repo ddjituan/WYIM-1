@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:common/encrypt.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
+import 'package:im_demo/l10n/S.dart';
 import 'package:nim_chatkit/model/contact_info.dart';
 import 'package:nim_chatkit/service_locator.dart';
 import 'package:nim_chatkit/services/contact/contact_provider.dart';
@@ -172,6 +173,7 @@ class MessageNotificationHelper {
   }
 
   static String _fallbackBody(NIMMessage message) {
+    final s = S.of();
     final type = message.messageType;
     if (type == NIMMessageType.text) {
       final text = message.text;
@@ -180,7 +182,7 @@ class MessageNotificationHelper {
       }
     }
     if (type == null) {
-      return '[消息]';
+      return '[${s.notificationMessageTypeUnknown}]';
     }
     return '[${_messageTypeLabel(type)}]';
   }
@@ -320,37 +322,38 @@ class MessageNotificationHelper {
 }
 
 String _messageTypeLabel(NIMMessageType type) {
+  final s = S.of();
   String msg;
   switch (type) {
     case NIMMessageType.text:
-      msg = '文本';
+      msg = s.notificationMessageTypeText;
       break;
     case NIMMessageType.image:
-      msg = '图片';
+      msg = s.notificationMessageTypeImage;
       break;
     case NIMMessageType.video:
-      msg = '视频';
+      msg = s.notificationMessageTypeVideo;
       break;
     case NIMMessageType.audio:
-      msg = '语音';
+      msg = s.notificationMessageTypeAudio;
       break;
     case NIMMessageType.location:
-      msg = '位置';
+      msg = s.notificationMessageTypeLocation;
       break;
     case NIMMessageType.file:
-      msg = '文件';
+      msg = s.notificationMessageTypeFile;
       break;
     case NIMMessageType.custom:
-      msg = '自定义消息';
+      msg = s.notificationMessageTypeCustom;
       break;
     case NIMMessageType.notification:
-      msg = '通知消息';
+      msg = s.notificationMessageTypeNotification;
       break;
     case NIMMessageType.tip:
-      msg = '提示消息';
+      msg = s.notificationMessageTypeTip;
       break;
     default:
-      msg = '消息';
+      msg = s.notificationMessageTypeUnknown;
       break;
   }
   return msg;

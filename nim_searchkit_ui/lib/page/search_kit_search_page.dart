@@ -67,7 +67,9 @@ class _SearchKitGlobalState extends State<SearchKitGlobalSearchPage> {
     final type = widget.conversationType;
     final bool isGroup = type == NIMConversationType.team ||
         type == NIMConversationType.superTeam;
-    return isGroup ? '群组 $name 的相关聊天记录' : '与 $name 的相关聊天记录';
+    return isGroup
+        ? S.of(context).searchConversationGroupHint(name)
+        : S.of(context).searchConversationP2pHint(name);
   }
 
   @override
@@ -263,7 +265,7 @@ class _SearchKitGlobalState extends State<SearchKitGlobalSearchPage> {
   Future<String> _resolveSenderDisplayName(NIMMessage message,
       {NIMConversation? conversation, required String conversationId}) async {
     if (message.isSelf == true) {
-      return '我';
+      return S.of(context).searchSelfDisplayName;
     }
 
     final senderId = message.senderId ?? '';
@@ -382,9 +384,9 @@ class _SearchKitGlobalState extends State<SearchKitGlobalSearchPage> {
           return S.of(context).searchSearchFriend;
         case CustomSearchType.normalTeam:
         case CustomSearchType.advancedTeam:
-          return "群组";
+          return S.of(context).searchSectionGroup;
         case CustomSearchType.message:
-          return "消息";
+          return S.of(context).searchSectionMessage;
       }
     }
 
@@ -429,14 +431,16 @@ class _SearchKitGlobalState extends State<SearchKitGlobalSearchPage> {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             text: TextSpan(children: [
-              TextSpan(text: '昵称: ', style: secondaryStyle),
+              TextSpan(
+                  text: S.of(context).searchNicknamePrefix,
+                  style: secondaryStyle),
               ..._buildHighlightSpans(
                   primaryName, secondaryStyle, secondaryHighlightStyle),
             ]),
           ));
         } else {
           infoWidgets.add(Text(
-            '昵称: $primaryName',
+            S.of(context).searchNicknameWithValue(primaryName),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: secondaryStyle,
@@ -638,7 +642,7 @@ class _SearchKitGlobalState extends State<SearchKitGlobalSearchPage> {
               _buildHighlightedText(firstLine, normalStyle, highStyle),
               const SizedBox(height: 4),
               Text(
-                '共${item.count}条相关消息',
+                S.of(context).searchRelatedMessageCount(item.count),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: secondaryStyle,
@@ -813,7 +817,7 @@ class _SearchKitGlobalState extends State<SearchKitGlobalSearchPage> {
       title: S.of(context).searchSearch,
       searchHint: widget.conversationId == null
           ? S.of(context).searchSearchHit
-          : '请输入你要搜索的完整一句话',
+          : S.of(context).searchScopedHint,
       keyword: widget.initialKeyword,
       builder: (context, keyword) {
         if (keyword.isEmpty && widget.conversationId == null) {
@@ -847,7 +851,9 @@ class _SearchKitGlobalState extends State<SearchKitGlobalSearchPage> {
                       ),
                     ),
                     child: Text(
-                      searchInCloud ? '切换本地搜索' : '切换云端搜索',
+                      searchInCloud
+                          ? S.of(context).searchToggleLocal
+                          : S.of(context).searchToggleCloud,
                       style: const TextStyle(fontSize: 16),
                     ),
                   ),

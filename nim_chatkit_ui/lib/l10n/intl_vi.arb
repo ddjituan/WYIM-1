@@ -1,0 +1,683 @@
+{
+	"@@locale": "vi",
+	"chatMessageSendHint": "Gửi cho {userName}",
+	"@chatMessageSendHint": {
+		"placeholders": {
+			"userName": {
+				"type": "String"
+			}
+		}
+	},
+	"chatPressedToSpeak": "Nhấn để nói",
+	"chatMessageVoiceIn": "Thả để gửi, giữ và trượt ra vùng trống để hủy",
+	"chatMessagePickPhoto": "Ảnh",
+	"chatMessagePickVideo": "Video",
+	"chatMessageMoreShoot": "Quay/chụp",
+	"chatMessageTakePhoto": "Chụp ảnh",
+	"chatMessageTakeVideo": "Quay video",
+	"chatMessageNonsupport": "Phiên bản hiện tại chưa hỗ trợ loại tin nhắn này",
+	"chatMessageMoreFile": "Tệp",
+	"chatMessageMoreTranslate": "Dịch",
+	"chatTranslateTo": "Dịch sang...",
+	"chatTranslateSure": "Xử lý bằng AI",
+	"chatTranslating": "AI đang xử lý...",
+	"chatTranslateUse": "Sử dụng↓",
+	"chatTranslateLanguageTitle": "Dịch nội dung nhập sang",
+	"chatMessageMoreLocation": "Vị trí",
+	"chatMessageAMapNotFound": "Không phát hiện AMap",
+	"chatMessageTencentMapNotFound": "Không phát hiện Tencent Map",
+	"chatMessageAMap": "Bản đồ AMap",
+	"chatMessageTencentMap": "Bản đồ Tencent",
+	"chatMessageUnknownType": "Loại không xác định",
+	"chatMessageImageSave": "Ảnh đã lưu",
+	"chatMessageVideoSave": "Video đã lưu",
+	"chatMessageVideoSaveFail": "Lưu video thất bại",
+	"chatMessageImageSaveFail": "Lưu ảnh thất bại",
+	"chatMessageActionCopy": "Sao chép",
+	"chatMessageActionSave": "Lưu",
+	"chatMessageActionReply": "Trả lời",
+	"chatMessageActionForward": "Chuyển tiếp",
+	"chatMessageActionPin": "Ghim",
+	"chatMessageActionUnPin": "Bỏ ghim",
+	"chatMessageActionMultiSelect": "Chọn nhiều",
+	"chatMessageActionCollect": "Lưu trữ",
+	"chatMessageActionDelete": "Xóa",
+	"chatMessageActionRevoke": "Thu hồi",
+	"chatMessagePopSeen": "Đã đọc {count}",
+	"@chatMessagePopSeen": {
+		"placeholders": {
+			"count": {
+				"type": "String"
+			}
+		}
+	},
+	"chatMessagePopUnseen": "Chưa đọc {count}",
+	"@chatMessagePopUnseen": {
+		"placeholders": {
+			"count": {
+				"type": "String"
+			}
+		}
+	},
+	"chatMessageCopySuccess": "Sao chép thành công",
+	"chatMessageCollectSuccess": "Lưu trữ thành công",
+	"chatMessageDeleteConfirm": "Xóa tin nhắn này?",
+	"chatMessageRevokeConfirm": "Thu hồi tin nhắn này?",
+	"chatMessagePinMessage": "{userName} đã ghim, cả hai đều thấy",
+	"@chatMessagePinMessage": {
+		"placeholders": {
+			"userName": {
+				"type": "String"
+			}
+		}
+	},
+	"chatMessagePinMessageForTeam": "{userName} đã ghim, mọi thành viên đều thấy",
+	"@chatMessagePinMessageForTeam": {
+		"placeholders": {
+			"userName": {
+				"type": "String"
+			}
+		}
+	},
+	"chatMessageHaveBeenRevoked": "Tin nhắn đã bị thu hồi",
+	"chatMessageReedit": " Soạn lại >",
+	"chatMessageRevokeOverTime": "Quá thời gian, không thể thu hồi",
+	"chatMessageRevokeFailed": "Thu hồi thất bại",
+	"chatMessageHaveBeenRevokedOrDelete": "Tin nhắn đã bị thu hồi hoặc xóa",
+	"chatMessageRevokedOperatorTip": "{revoker} đã thu hồi {message} của {target}",
+	"@chatMessageRevokedOperatorTip": {
+		"placeholders": {
+			"revoker": {
+				"type": "String"
+			},
+			"target": {
+				"type": "String"
+			},
+			"message": {
+				"type": "String"
+			}
+		}
+	},
+	"chatMessageRevokeSelfTip": "Bạn đã thu hồi {message}",
+	"@chatMessageRevokeSelfTip": {
+		"placeholders": {
+			"message": {
+				"type": "String"
+			}
+		}
+	},
+	"chatMessageRevokeUserTip": "{revoker} đã thu hồi {message}",
+	"@chatMessageRevokeUserTip": {
+		"placeholders": {
+			"revoker": {
+				"type": "String"
+			},
+			"message": {
+				"type": "String"
+			}
+		}
+	},
+	"chatMessageRevokedContentText": "một tin nhắn văn bản",
+	"chatMessageRevokedContentImage": "một hình ảnh",
+	"chatMessageRevokedContentAudio": "một tin nhắn thoại",
+	"chatMessageRevokedContentVideo": "một video",
+	"chatMessageRevokedContentFile": "một tệp",
+	"chatMessageRevokedContentLocation": "một vị trí",
+	"chatMessageRevokedContentCall": "một cuộc gọi",
+	"chatMessageRevokedContentGeneric": "một tin nhắn",
+	"chatMessageRevokedContentSticker": "một nhãn dán",
+	"chatMessageReplySomeone": "Trả lời {content}",
+	"@chatMessageReplySomeone": {
+		"placeholders": {
+			"content": {
+				"type": "String"
+			}
+		}
+	},
+	"chatMessageBriefImage": "[Ảnh]",
+	"chatMessageBriefAudio": "[Âm thanh]",
+	"chatMessageBriefVideo": "[Video]",
+	"chatMessageBriefLocation": "[Vị trí]",
+	"chatMessageBriefFile": "[Tệp]",
+	"chatMessageBriefCustom": "[Tin nhắn tùy chỉnh]",
+	"chatMessageBriefChatHistory": "[Lịch sử trò chuyện]",
+	"chatSetting": "Cài đặt trò chuyện",
+	"chatMessageSignal": "Đánh dấu",
+	"chatMessageOpenMessageNotice": "Bật thông báo",
+	"chatMessageSetTop": "Ghim cuộc trò chuyện",
+	"chatMessageSetPin": "Ghim",
+	"chatMessageSend": "Gửi",
+	"chatAdviceTeamNotifyInvite": "{user} mời {members} vào nhóm",
+	"@chatAdviceTeamNotifyInvite": {
+		"placeholders": {
+			"user": {
+				"type": "String"
+			},
+			"members": {
+				"type": "String"
+			}
+		}
+	},
+	"chatDiscussTeamNotifyInvite": "{user} mời {members} vào nhóm thảo luận",
+	"@chatDiscussTeamNotifyInvite": {
+		"placeholders": {
+			"user": {
+				"type": "String"
+			},
+			"members": {
+				"type": "String"
+			}
+		}
+	},
+	"chatDiscussTeamNotifyRemove": "{users} đã bị xóa khỏi nhóm thảo luận",
+	"@chatDiscussTeamNotifyRemove": {
+		"placeholders": {
+			"users": {
+				"type": "String"
+			}
+		}
+	},
+	"chatAdvancedTeamNotifyRemove": "{users} đã bị xóa khỏi nhóm",
+	"@chatAdvancedTeamNotifyRemove": {
+		"placeholders": {
+			"users": {
+				"type": "String"
+			}
+		}
+	},
+	"chatDiscussTeamNotifyLeave": "{users} rời nhóm thảo luận",
+	"@chatDiscussTeamNotifyLeave": {
+		"placeholders": {
+			"users": {
+				"type": "String"
+			}
+		}
+	},
+	"chatAdvancedTeamNotifyLeave": "{user} đã rời nhóm",
+	"@chatAdvancedTeamNotifyLeave": {
+		"placeholders": {
+			"user": {
+				"type": "String"
+			}
+		}
+	},
+	"chatTeamNotifyDismiss": "{users} đã giải tán nhóm",
+	"@chatTeamNotifyDismiss": {
+		"placeholders": {
+			"users": {
+				"type": "String"
+			}
+		}
+	},
+	"chatTeamNotifyManagerPass": "Quản trị viên đã duyệt {members} vào nhóm",
+	"@chatTeamNotifyManagerPass": {
+		"placeholders": {
+			"members": {
+				"type": "String"
+			}
+		}
+	},
+	"chatTeamNotifyTransOwner": "{user} chuyển quyền nhóm cho {members}",
+	"@chatTeamNotifyTransOwner": {
+		"placeholders": {
+			"members": {
+				"type": "String"
+			},
+			"user": {
+				"type": "String"
+			}
+		}
+	},
+	"chatTeamNotifyAddManager": "{member} được bổ nhiệm quản trị",
+	"@chatTeamNotifyAddManager": {
+		"placeholders": {
+			"member": {
+				"type": "String"
+			}
+		}
+	},
+	"chatTeamNotifyRemoveManager": "{member} bị hủy quyền quản trị",
+	"@chatTeamNotifyRemoveManager": {
+		"placeholders": {
+			"member": {
+				"type": "String"
+			}
+		}
+	},
+	"chatTeamNotifyAcceptInvite": "{user} đã chấp nhận lời mời của {members}",
+	"@chatTeamNotifyAcceptInvite": {
+		"placeholders": {
+			"members": {
+				"type": "String"
+			},
+			"user": {
+				"type": "String"
+			}
+		}
+	},
+	"chatTeamNotifyMute": "{user} bị quản trị viên tắt tiếng",
+	"@chatTeamNotifyMute": {
+		"placeholders": {
+			"user": {
+				"type": "String"
+			}
+		}
+	},
+	"chatTeamNotifyUnMute": "{user} được bỏ tắt tiếng",
+	"@chatTeamNotifyUnMute": {
+		"placeholders": {
+			"user": {
+				"type": "String"
+			}
+		}
+	},
+	"chatMessageUnknownNotification": "Thông báo chưa biết",
+	"chatTeamNotifyUpdateName": "{user} đổi tên nhóm thành \"{name}\"",
+	"@chatTeamNotifyUpdateName": {
+		"placeholders": {
+			"user": {
+				"type": "String"
+			},
+			"name": {
+				"type": "String"
+			}
+		}
+	},
+	"chatTeamNotifyUpdateIntroduction": "{user} đã cập nhật giới thiệu nhóm",
+	"@chatTeamNotifyUpdateIntroduction": {
+		"placeholders": {
+			"user": {
+				"type": "String"
+			}
+		}
+	},
+	"chatTeamNoticeUpdate": "Thông báo nhóm đổi thành {notice}",
+	"@chatTeamNoticeUpdate": {
+		"placeholders": {
+			"notice": {
+				"type": "String"
+			}
+		}
+	},
+	"chatTeamVerifyUpdateAsNeedVerify": "{name} bật duyệt vào nhóm",
+	"@chatTeamVerifyUpdateAsNeedVerify": {
+		"placeholders": {
+			"name": {
+				"type": "String"
+			}
+		}
+	},
+	"chatTeamVerifyUpdateAsNeedNoVerify": "{name} tắt duyệt vào nhóm",
+	"@chatTeamVerifyUpdateAsNeedNoVerify": {
+		"placeholders": {
+			"name": {
+				"type": "String"
+			}
+		}
+	},
+	"chatTeamInviteUpdateAsNeedVerify": "{name} bật duyệt lời mời vào nhóm",
+	"@chatTeamInviteUpdateAsNeedVerify": {
+		"placeholders": {
+			"name": {
+				"type": "String"
+			}
+		}
+	},
+	"chatTeamInviteUpdateAsNeedNoVerify": "{name} tắt duyệt lời mời vào nhóm",
+	"@chatTeamInviteUpdateAsNeedNoVerify": {
+		"placeholders": {
+			"name": {
+				"type": "String"
+			}
+		}
+	},
+	"chatTeamVerifyUpdateAsDisallowAnyoneJoin": "Cập nhật: không cho phép ai xin vào",
+	"chatTeamNotifyUpdateExtension": "Trường mở rộng đổi thành {name}",
+	"@chatTeamNotifyUpdateExtension": {
+		"placeholders": {
+			"name": {
+				"type": "String"
+			}
+		}
+	},
+	"chatTeamNotifyUpdateExtensionServer": "Trường mở rộng (server) đổi thành {name}",
+	"@chatTeamNotifyUpdateExtensionServer": {
+		"placeholders": {
+			"name": {
+				"type": "String"
+			}
+		}
+	},
+	"chatTeamNotifyUpdateTeamAvatar": "{user} đã đổi ảnh nhóm",
+	"@chatTeamNotifyUpdateTeamAvatar": {
+		"placeholders": {
+			"user": {
+				"type": "String"
+			}
+		}
+	},
+	"chatTeamInvitationPermissionUpdate": "{user} cập nhật quyền mời thành \"{permission}\"",
+	"@chatTeamInvitationPermissionUpdate": {
+		"placeholders": {
+			"user": {
+				"type": "String"
+			},
+			"permission": {
+				"type": "String"
+			}
+		}
+	},
+	"chatTeamModifyResourcePermissionUpdate": "{user} cập nhật quyền chỉnh sửa thông tin nhóm thành \"{permission}\"",
+	"@chatTeamModifyResourcePermissionUpdate": {
+		"placeholders": {
+			"user": {
+				"type": "String"
+			},
+			"permission": {
+				"type": "String"
+			}
+		}
+	},
+	"chatTeamInvitedIdVerifyPermissionUpdate": "Quyền xác minh người được mời cập nhật thành {permission}",
+	"@chatTeamInvitedIdVerifyPermissionUpdate": {
+		"placeholders": {
+			"permission": {
+				"type": "String"
+			}
+		}
+	},
+	"chatTeamModifyExtensionPermissionUpdate": "Quyền sửa trường mở rộng cập nhật thành {permission}",
+	"@chatTeamModifyExtensionPermissionUpdate": {
+		"placeholders": {
+			"permission": {
+				"type": "String"
+			}
+		}
+	},
+	"chatTeamAllMute": "Nhóm đang bật tắt tiếng toàn bộ",
+	"chatTeamCancelAllMute": "{name} đã tắt chế độ tắt tiếng toàn bộ",
+	"chatTeamFullMute": "{name} đã bật tắt tiếng toàn bộ",
+	"chatTeamUpdate": "{key} của nhóm được cập nhật thành {value}",
+	"@chatTeamUpdate": {
+		"placeholders": {
+			"key": {
+				"type": "String"
+			},
+			"value": {
+				"type": "String"
+			}
+		}
+	},
+	"chatAvatarMuteMember": "Tắt tiếng",
+	"chatAvatarUnmuteMember": "Bỏ tắt tiếng",
+	"chatAvatarViewHistory": "Xem lịch sử phát biểu",
+	"chatAvatarViewCloudHistory": "Xem lịch sử phát biểu trên đám mây",
+	"chatAvatarRemoveMember": "Xóa khỏi nhóm",
+	"chatAvatarRemoveConfirm": "Xóa thành viên này?",
+	"chatMessageYou": "bạn",
+	"messageSearchTitle": "Lịch sử",
+	"messageSearchHint": "Tìm nội dung chat",
+	"searchTeamMember": "Tìm thành viên nhóm",
+	"messageSearchEmpty": "Chưa có lịch sử chat",
+	"messageSearchEntryMember": "Thành viên nhóm",
+	"@messageSearchEntryMember": {
+		"description": "Nhãn nhanh mở bộ chọn thành viên"
+	},
+	"messageSearchEntryDate": "Ngày",
+	"@messageSearchEntryDate": {
+		"description": "Lối tắt: xem chat theo ngày"
+	},
+	"messageSearchEntryMedia": "Ảnh và video",
+	"@messageSearchEntryMedia": {
+		"description": "Lối tắt: xem ảnh/video"
+	},
+	"messageSearchEntryUserCard": "Danh thiếp",
+	"@messageSearchEntryUserCard": {
+		"description": "Lối tắt: xem danh thiếp chia sẻ"
+	},
+	"messageSearchEntrySticker": "Nhãn dán",
+	"@messageSearchEntrySticker": {
+		"description": "Lối tắt: xem tin nhắn nhãn dán"
+	},
+	"messageSearchResultMember": "Tìm theo thành viên",
+	"@messageSearchResultMember": {
+		"description": "Tiêu đề danh sách khi lọc theo thành viên"
+	},
+	"messageSearchResultDate": "Tìm theo ngày",
+	"@messageSearchResultDate": {
+		"description": "Tiêu đề danh sách khi lọc theo ngày"
+	},
+	"messageSearchResultMedia": "Tìm tin nhắn ảnh/video",
+	"@messageSearchResultMedia": {
+		"description": "Tiêu đề danh sách khi lọc ảnh/video"
+	},
+	"messageSearchResultUserCard": "Tìm tin nhắn danh thiếp",
+	"@messageSearchResultUserCard": {
+		"description": "Tiêu đề danh sách khi lọc danh thiếp"
+	},
+	"messageSearchResultSticker": "Tìm tin nhắn nhãn dán",
+	"@messageSearchResultSticker": {
+		"description": "Tiêu đề danh sách khi lọc nhãn dán"
+	},
+	"messageForwardToP2p": "Chuyển tiếp cho cá nhân",
+	"messageForwardToTeam": "Chuyển tiếp cho nhóm",
+	"messageForwardTo": "Gửi cho",
+	"messageCancel": "Hủy",
+	"messageForwardMessageTips": "[Chuyển tiếp] hội thoại của {user}",
+	"@messageForwardMessageTips": {
+		"placeholders": {
+			"user": {
+				"type": "String"
+			}
+		}
+	},
+	"messageReadStatus": "Trạng thái đọc",
+	"messageReadWithNumber": "Đã đọc ({num})",
+	"@messageReadWithNumber": {
+		"placeholders": {
+			"num": {
+				"type": "String"
+			}
+		}
+	},
+	"messageUnreadWithNumber": "Chưa đọc ({num})",
+	"@messageUnreadWithNumber": {
+		"placeholders": {
+			"num": {
+				"type": "String"
+			}
+		}
+	},
+	"messageAllRead": "Tất cả thành viên đã đọc",
+	"messageAllUnread": "Tất cả thành viên chưa đọc",
+	"chatIsTyping": "Đang nhập...",
+	"chatMessageAitContactTitle": "Chọn người nhắc",
+	"chatAitMemberEmpty": "Không có thành viên phù hợp",
+	"chatTeamAitAll": "Mọi người",
+	"chatMessageFileSizeOverLimit": "Tệp vượt giới hạn {size}M, vui lòng chọn lại",
+	"@chatMessageFileSizeOverLimit": {
+		"placeholders": {
+			"size": {
+				"type": "String"
+			}
+		}
+	},
+	"chatTeamPermissionInviteAll": "Tất cả",
+	"chatTeamPermissionInviteOnlyOwner": "Chỉ chủ nhóm",
+	"chatTeamPermissionUpdateAll": "Tất cả",
+	"chatTeamPermissionUpdateOnlyOwner": "Chỉ chủ nhóm",
+	"microphoneDeniedTips": "Hãy cấp quyền micro trong cài đặt",
+	"locationDeniedTips": "Hãy cấp quyền vị trí trong cài đặt",
+	"chatSpeakTooShort": "Thời gian nói quá ngắn",
+	"chatTeamBeRemovedTitle": "Nhắc",
+	"chatTeamBeRemovedContent": "Nhóm đã bị giải tán",
+	"chatMessageSendFailedByBlackList": "Đối phương đã chặn bạn, gửi thất bại",
+	"chatHaveNoPinMessage": "Chưa có tin nhắn ghim",
+	"chatMessageMergeForward": "Gộp chuyển tiếp",
+	"chatMessageItemsForward": "Chuyển tiếp từng tin",
+	"chatMessageMergedTitle": "Tin nhắn của {user}",
+	"@chatMessageMergedTitle": {
+		"placeholders": {
+			"user": {
+				"type": "String"
+			}
+		}
+	},
+	"chatMessageChatHistory": "Lịch sử trò chuyện",
+	"chatMessagePostScript": "Lời nhắn",
+	"chatMessageMergeMessageError": "Lỗi hệ thống, chuyển tiếp thất bại",
+	"chatMessageInputTitle": "Nhập tiêu đề",
+	"chatMessageNotSupportEmptyMessage": "Không hỗ trợ gửi trống",
+	"chatSpeakIntervalCountdown": "{seconds} giây nữa có thể gửi",
+	"@chatSpeakIntervalCountdown": {
+		"placeholders": {
+			"seconds": {
+				"type": "int"
+			}
+		}
+	},
+	"chatMessageMergedForwardLimitOut": "Gộp chuyển tiếp tối đa {number} tin",
+	"@chatMessageMergedForwardLimitOut": {
+		"placeholders": {
+			"number": {
+				"type": "String"
+			}
+		}
+	},
+	"chatMessageForwardOneByOneLimitOut": "Chuyển tiếp từng tin tối đa {number} tin",
+	"@chatMessageForwardOneByOneLimitOut": {
+		"placeholders": {
+			"number": {
+				"type": "String"
+			}
+		}
+	},
+	"messageForwardMessageOneByOneTips": "[Chuyển tiếp từng tin] hội thoại của {user}",
+	"@messageForwardMessageOneByOneTips": {
+		"placeholders": {
+			"user": {
+				"type": "String"
+			}
+		}
+	},
+	"messageForwardMessageMergedTips": "[Chuyển tiếp gộp] hội thoại của {user}",
+	"@messageForwardMessageMergedTips": {
+		"placeholders": {
+			"user": {
+				"type": "String"
+			}
+		}
+	},
+	"chatMessageHaveMessageCantForward": "Có tin nhắn không thể chuyển tiếp",
+	"chatMessageInfoError": "Lỗi lấy thông tin",
+	"chatMessageMergeDepthOut": "Có tin vượt giới hạn gộp, không thể gộp chuyển tiếp. Gửi sau khi bỏ chúng?",
+	"chatMessageExitMessageCannotForward": "Có tin nhắn không thể chuyển tiếp",
+	"chatTeamPermissionInviteOnlyOwnerAndManagers": "Chủ nhóm và quản trị viên",
+	"chatTeamPermissionUpdateOnlyOwnerAndManagers": "Chủ nhóm và quản trị viên",
+	"chatTeamHaveBeenKick": "Bạn đã bị xóa khỏi nhóm",
+	"chatMessageHaveCannotForwardMessages": "Có tin không thể chuyển tiếp, bỏ chúng để gửi?",
+	"teamMsgAitAllPrivilegeIsAll": "Quyền @mọi người cập nhật cho tất cả",
+	"teamMsgAitAllPrivilegeIsOwner": "Quyền @mọi người cập nhật cho chủ nhóm và quản trị",
+	"chatMessagePinLimitTips": "Số lượng ghim vượt giới hạn",
+	"chatMessageRemovedTip": "Tin nhắn đã bị thu hồi hoặc xóa",
+	"chatAiSearchError": "Lỗi mô hình",
+	"chatAiMessageTypeUnsupport": "Chưa hỗ trợ định dạng này",
+	"chatAiErrorUserNotExist": "Người dùng không tồn tại",
+	"chatAiErrorFailedRequestToTheLlm": "Gửi yêu cầu tới mô hình thất bại",
+	"chatAiErrorAiMessagesFunctionDisabled": "Chức năng AI chưa mở",
+	"chatAiErrorUserBanned": "Người dùng bị cấm",
+	"chatAiErrorUserChatBanned": "Người dùng bị cấm chat",
+	"chatAiErrorMessageHitAntispam": "Tin nhắn bị chặn spam",
+	"chatAiErrorNotAnAiAccount": "Không phải tài khoản AI",
+	"chatAiErrorTeamMemberNotExist": "Thành viên nhóm không tồn tại",
+	"chatAiErrorTeamNormalMemberChatBanned": "Thành viên thường bị cấm chat",
+	"chatAiErrorTeamMemberChatBanned": "Thành viên nhóm bị cấm chat",
+	"chatAiErrorCannotBlocklistAnAiAccount": "Không thể chặn tài khoản AI",
+	"chatAiErrorRateLimitExceeded": "Vượt giới hạn tần suất",
+	"chatAiErrorParameter": "Lỗi tham số",
+	"chatUserOnline": "[Trực tuyến]",
+	"chatUserOffline": "[Ngoại tuyến]",
+	"forwardSelect": "Chọn",
+	"multiSelect": "Chọn nhiều",
+	"forwardSearch": "Tìm kiếm",
+	"forwardRecentForward": "Chuyển tiếp gần đây",
+	"forwardRecentConversation": "Cuộc trò chuyện gần đây",
+	"forwardMyFriends": "Bạn bè",
+	"forwardTeam": "Nhóm",
+	"forwardConversationEmpty": "Chưa có cuộc trò chuyện",
+	"forwardContactEmpty": "Chưa có bạn bè",
+	"forwardTeamEmpty": "Chưa có nhóm",
+	"messageSure": "Xác nhận",
+	"chatMessageCallError": "Lỗi cuộc gọi",
+	"chatMessageCopyNumber": "Sao chép số",
+	"chatMessageCall": "Gọi",
+	"messagePhoneCallTips": "{number} có thể là số điện thoại, bạn có thể",
+	"@messagePhoneCallTips": {
+		"placeholders": {
+			"number": {
+				"type": "String"
+			}
+		}
+	},
+	"searchResultEmpty": "Không tìm thấy kết quả cho {keyword}",
+	"@searchResultEmpty": {
+		"placeholders": {
+			"keyword": {
+				"type": "String"
+			}
+		}
+	},
+	"chatSearchNoMembers": "Chưa có thành viên",
+	"chatSearchRoleOwner": "Chủ nhóm",
+	"chatSearchRoleManager": "Quản trị viên",
+	"chatLastLoginInfo": "IP đăng nhập cuối: {location}",
+	"@chatLastLoginInfo": {
+		"placeholders": {
+			"location": {
+				"type": "String"
+			}
+		}
+	},
+	"chatAvatarAt": "@họ",
+	"chatMessageNameCard": "Danh thiếp",
+	"maxSelectConversationLimit": "Chỉ chọn tối đa {number} cuộc chat",
+	"@maxSelectConversationLimit": {
+		"placeholders": {
+			"number": {
+				"type": "String"
+			}
+		}
+	},
+	"webConnectError": "Tải trang thất bại",
+	"chatMessageCallFile": "Cuộc gọi âm thanh/hình ảnh",
+	"chatMessageVideoCallAction": "Gọi video",
+	"chatMessageAudioCallAction": "Gọi thoại",
+	"chatMessageBriefVideoCall": "[Gọi video]",
+	"chatMessageBriefAudioCall": "[Gọi thoại]",
+	"chatMessageAudioCallText": "[Gọi thoại]",
+	"chatMessageVideoCallText": "[Gọi video]",
+	"chatMessageCallCancel": "Đã hủy",
+	"chatMessageCallRefused": "Từ chối",
+	"chatMessageCallTimeout": "Không trả lời",
+	"chatMessageCallBusy": "Máy bận",
+	"chatMessageCallCompleted": "Thời lượng cuộc gọi",
+	"chatVoiceFromSpeaker": "Loa ngoài",
+	"chatVoiceFromEarSpeaker": "Nghe bằng tai nghe",
+	"chatVoiceFromSpeakerTips": "Phát bằng loa ngoài",
+	"chatVoiceFromEarSpeakerTips": "Chuyển sang tai nghe, áp sát tai để nghe",
+	"chatBeenBlockByOthers": "Bạn đã bị chặn",
+	"chatPermissionDeniedTitle": "Quyền bị từ chối",
+	"chatPermissionGoSetting": "Đến cài đặt",
+	"chatPermissionSystemCheck": "Không lấy được quyền, hãy mở trong cài đặt hệ thống",
+	"permissionCameraTitle": "Quyền camera được dùng cho",
+	"permissionCameraContent": "Chụp ảnh, quay video, gọi video...",
+	"permissionStorageTitle": "Quyền bộ nhớ được dùng cho",
+	"permissionStorageContent": "Gửi tệp, ảnh, video...",
+	"permissionAudioTitle": "Quyền micro được dùng cho",
+	"permissionAudioContent": "Ghi âm, gọi thoại...",
+	"chatMessageDesktopHint": "Nhấn \"Enter\" để gửi, \"Shift + Enter\" để xuống dòng.",
+	"chatMessageSendAction": "Gửi",
+	"groupQuickSearch": "Tìm nhanh nội dung chat",
+	"stickerMessageType": "[Nhãn dán]",
+	"nameCardMessageType": "[Danh thiếp]"
+}

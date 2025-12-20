@@ -776,6 +776,26 @@ class ChatKitClientLocalizationsEn extends ChatKitClientLocalizations {
   }
 
   @override
+  String get chatSearchNoMembers => 'No members';
+
+  @override
+  String get chatSearchRoleOwner => 'Owner';
+
+  @override
+  String get chatSearchRoleManager => 'Manager';
+
+  @override
+  String chatLastLoginInfo(String location) {
+    return 'Last login IP: $location';
+  }
+
+  @override
+  String get chatAvatarAt => '@them';
+
+  @override
+  String get chatMessageNameCard => 'Name card';
+
+  @override
   String maxSelectConversationLimit(String number) {
     return 'Can not select more than $number chats';
   }

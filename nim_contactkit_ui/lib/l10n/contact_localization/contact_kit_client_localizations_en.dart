@@ -239,68 +239,78 @@ class ContactKitClientLocalizationsEn extends ContactKitClientLocalizations {
   String get teamVerifyNoPermission => 'Have No Permission';
 
   @override
-  String get contactNoConversation => '暂无会话';
+  String get contactNoConversation => 'No conversations';
 
   @override
-  String get contactFriendRequestSent => '已发送好友申请';
+  String get contactFriendRequestSent => 'Friend request sent';
 
   @override
-  String get contactAddFriendSuccess => '添加成功!';
+  String get contactAddFriendSuccess => 'Added successfully!';
 
   @override
-  String get contactNoPermissionAddFriend => '无权限添加好友';
+  String get contactNoPermissionAddFriend => 'No permission to add friend';
 
   @override
-  String get contactServiceException => '服务异常';
+  String get contactServiceException => 'Service exception';
 
   @override
-  String get contactNoChatHistory => '暂无聊天记录';
+  String get contactNoChatHistory => 'No chat history';
 
   @override
-  String get contactClearHistorySuccess => '聊天记录已清除';
+  String get contactClearHistorySuccess => 'Chat history cleared';
 
   @override
-  String get contactClearHistoryFailed => '清除聊天记录失败';
+  String get contactClearHistoryFailed => 'Failed to clear chat history';
 
   @override
-  String get contactClearHistoryTitle => '清除聊天记录';
+  String get contactClearHistoryTitle => 'Clear chat history';
 
   @override
-  String get contactClearHistoryContent => '确定要清除当前会话的聊天记录吗？';
+  String get contactClearHistoryContent =>
+      'Clear chat history for this conversation?';
 
   @override
-  String get contactConfirm => '确定';
+  String get contactConfirm => 'Confirm';
 
   @override
-  String get contactFindChatContent => '查找聊天内容';
+  String get contactFindChatContent => 'Find chat content';
 
   @override
-  String get contactDoNotDisturb => '消息免打扰';
+  String get contactDoNotDisturb => 'Do not disturb';
 
   @override
-  String get contactStickConversation => '置顶聊天';
+  String get contactStickConversation => 'Pin conversation';
 
   @override
-  String get contactBlockUser => '拉黑用户';
+  String get contactBlockUser => 'Block user';
 
   @override
-  String get contactClearChatHistory => '清除聊天记录';
+  String get contactClearChatHistory => 'Clear chat history';
 
   @override
-  String get contactDeleteFriendAction => '删除好友';
+  String get contactDeleteFriendAction => 'Delete friend';
 
   @override
-  String get contactBlacklistNotice => '已添加至黑名单，你将不再收到对方消息';
+  String get contactBlacklistNotice =>
+      'Added to blacklist, you will no longer receive messages';
 
   @override
-  String get contactNickname => '昵称';
+  String get contactNickname => 'Nickname';
 
   @override
-  String get contactSendMessage => '发送消息';
+  String get contactSendMessage => 'Send message';
 
   @override
-  String get contactProfileEdit => '编辑';
+  String get contactProfileEdit => 'Edit';
 
   @override
-  String get contactSearchHint => '搜索联系人';
+  String get contactSearchHint => 'Search contacts';
+
+  @override
+  String contactLastOnline(String time) {
+    return 'Last online: $time';
+  }
+
+  @override
+  String get contactSearchTeamHint => 'Search groups';
 }

@@ -925,7 +925,7 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
     final menuItems = <PopupMenuEntry<_AvatarMenuAction>>[];
     menuItems.add(PopupMenuItem<_AvatarMenuAction>(
       value: _AvatarMenuAction.at,
-      child: Text("@他/她"),
+      child: Text(strings.chatAvatarAt),
     ));
     if (permissions.canMute) {
       final muteLabel = permissions.isMuted

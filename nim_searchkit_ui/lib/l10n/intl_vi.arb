@@ -1,0 +1,45 @@
+{
+  "@@locale": "vi",
+  "searchSearch": "Tìm kiếm",
+  "searchSearchHit": "Nhập từ khóa cần tìm",
+  "searchSearchFriend": "Bạn bè",
+  "searchSearchNormalTeam": "Nhóm thảo luận",
+  "searchSearchAdvanceTeam": "Nhóm nâng cao",
+  "searchEmptyTips": "Người dùng không tồn tại",
+  "searchTeamLeave": "Rời nhóm",
+  "searchTeamDismissOrLeave": "Bạn đã bị xóa khỏi nhóm hoặc nhóm đã giải tán",
+  "searchSupportHint": "Hỗ trợ tìm ghi chú liên hệ, biệt danh, tên nhóm và toàn bộ lịch sử chat",
+  "searchConversationGroupHint": "Lịch sử chat liên quan của nhóm {name}",
+  "@searchConversationGroupHint": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "searchConversationP2pHint": "Lịch sử chat liên quan với {name}",
+  "@searchConversationP2pHint": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "searchSectionGroup": "Nhóm",
+  "searchSectionMessage": "Tin nhắn",
+  "searchNicknamePrefix": "Biệt danh: ",
+  "searchNicknameWithValue": "Biệt danh: {name}",
+  "@searchNicknameWithValue": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "searchRelatedMessageCount": "{count} tin nhắn liên quan",
+  "@searchRelatedMessageCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchScopedHint": "Nhập đầy đủ câu bạn muốn tìm",
+  "searchToggleLocal": "Chuyển sang tìm cục bộ",
+  "searchToggleCloud": "Chuyển sang tìm trên đám mây",
+  "searchSelfDisplayName": "Tôi"
+}

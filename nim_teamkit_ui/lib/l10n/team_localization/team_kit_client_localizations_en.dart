@@ -248,6 +248,20 @@ class TeamKitClientLocalizationsEn extends TeamKitClientLocalizations {
   String get teamManageSensitiveWords => 'Manage sensitive words';
 
   @override
+  String get teamManageSensitiveWordsNoPermission =>
+      'You don\'t have permission to modify';
+
+  @override
+  String get teamManageSensitiveWordsSaveSuccess => 'Saved';
+
+  @override
+  String get teamManageSensitiveWordsSaveFailed => 'Save failed';
+
+  @override
+  String get teamManageSensitiveWordsHint =>
+      'Enter sensitive words, one per line';
+
+  @override
   String get teamManageJoinVerify => 'Join request verification';
 
   @override
@@ -445,4 +459,41 @@ class TeamKitClientLocalizationsEn extends TeamKitClientLocalizations {
 
   @override
   String get teamMemberProfileFriendRequestSent => 'Friend request sent';
+
+  @override
+  String get teamMemberProfileRemark => 'Remark';
+
+  @override
+  String get teamMemberProfileAddFriendNoPermission =>
+      'No permission to add friend';
+
+  @override
+  String teamMemberProfileRemarkLabel(String name) {
+    return 'Remark: $name';
+  }
+
+  @override
+  String teamMemberProfileNicknameLabel(String name) {
+    return 'Nickname: $name';
+  }
+
+  @override
+  String get teamMemberProfileRequestAddFriend => 'Request to add friend';
+
+  @override
+  String get teamMemberProfileDirectAddFriend => 'Add friend directly';
+
+  @override
+  String get teamMemberSelectOnlyOne => 'You can only select one member';
+
+  @override
+  String teamMemberSelectMaxCount(int count) {
+    return 'You can select up to $count members';
+  }
+
+  @override
+  String get teamAvatarUploadFailed => 'Avatar upload failed';
+
+  @override
+  String get teamAvatarUploading => 'Uploading avatar, please wait';
 }

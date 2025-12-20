@@ -76,7 +76,7 @@ class ContactListViewState extends State<ContactListView> {
     final dateFormtter = DateFormat("yyyy-MM-dd HH:mm");
     final dateTime = DateTime.fromMillisecondsSinceEpoch(time * 1000);
     final formatted = dateFormtter.format(dateTime);
-    return '最后在线: $formatted';
+    return S.of(context).contactLastOnline(formatted);
   }
 
   Widget _buildItem(BuildContext context, ContactInfo contact, bool select) {

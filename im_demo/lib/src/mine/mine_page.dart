@@ -8,6 +8,7 @@ import 'dart:io';
 import 'package:common/common.dart';
 import 'package:flutter/services.dart';
 import 'package:im_demo/src/auth/auto_login_storage.dart';
+import 'package:im_demo/src/mine/setting/language_setting.dart';
 import 'package:netease_common_ui/utils/color_utils.dart';
 import 'package:nim_chatkit/service_locator.dart';
 import 'package:nim_chatkit/services/login/im_login_service.dart';
@@ -203,7 +204,7 @@ class _MinePageState extends State<MinePage> {
                   'assets/ic_alert_and_sound.svg',
                   width: 24,
                 ),
-                title: Text("通知与声音"),
+                title: Text(S.of(context).notificationSoundTitle),
                 trailing: arrow,
                 onTap: () {
                   NavigationHelper.pushPage(
@@ -237,7 +238,7 @@ class _MinePageState extends State<MinePage> {
                     BlendMode.srcIn,
                   ),
                 ),
-                title: Text("安全设置"),
+                title: Text(S.of(context).securitySettingsTitle),
                 trailing: arrow,
                 onTap: () {
                   NavigationHelper.pushPage(
@@ -273,7 +274,7 @@ class _MinePageState extends State<MinePage> {
                     BlendMode.srcIn,
                   ),
                 ),
-                title: Text("数据与储存"),
+                title: Text(S.of(context).dataStorageTitle),
                 trailing: arrow,
                 onTap: () {
                   NavigationHelper.pushPage(
@@ -293,7 +294,7 @@ class _MinePageState extends State<MinePage> {
                       BlendMode.srcIn,
                     ),
                   ),
-                  title: Text("其他设置"),
+                  title: Text(S.of(context).otherSettingsTitle),
                   trailing: arrow,
                   onTap: () {
                     NavigationHelper.pushPage(
@@ -302,6 +303,26 @@ class _MinePageState extends State<MinePage> {
                     );
                   },
                 ),
+              _divider(),
+              ListTile(
+                contentPadding: const EdgeInsets.symmetric(horizontal: 20),
+                leading: SvgPicture.asset(
+                  'assets/ic_language.svg',
+                  width: 24,
+                  colorFilter: ColorFilter.mode(
+                    Colors.indigoAccent,
+                    BlendMode.srcIn,
+                  ),
+                ),
+                title: Text(S.of(context).language),
+                trailing: arrow,
+                onTap: () {
+                  NavigationHelper.pushPage(
+                    context,
+                    (context) => const LanguageSettingPage(),
+                  );
+                },
+              ),
               _divider(),
               ListTile(
                 contentPadding: const EdgeInsets.symmetric(horizontal: 20),

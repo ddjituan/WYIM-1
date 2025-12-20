@@ -10,6 +10,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
 import 'demo_kit_client_localizations_en.dart';
+import 'demo_kit_client_localizations_vi.dart';
 import 'demo_kit_client_localizations_zh.dart';
 
 // ignore_for_file: type=lint
@@ -100,6 +101,7 @@ abstract class DemoKitClientLocalizations {
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
     Locale('en'),
+    Locale('vi'),
     Locale('zh')
   ];
 
@@ -492,6 +494,12 @@ abstract class DemoKitClientLocalizations {
   /// In en, this message translates to:
   /// **'English'**
   String get languageEnglish;
+
+  /// No description provided for @languageVietnamese.
+  ///
+  /// In en, this message translates to:
+  /// **'Tiếng Việt'**
+  String get languageVietnamese;
 
   /// No description provided for @save.
   ///
@@ -1866,6 +1874,480 @@ abstract class DemoKitClientLocalizations {
   /// In en, this message translates to:
   /// **'Manager'**
   String get teamSettingRoleManager;
+
+  /// No description provided for @enterpriseAuthTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enterprise verification'**
+  String get enterpriseAuthTitle;
+
+  /// No description provided for @enterpriseAuthShortNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter enterprise short name'**
+  String get enterpriseAuthShortNameHint;
+
+  /// No description provided for @enterpriseAuthRealNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter real name'**
+  String get enterpriseAuthRealNameHint;
+
+  /// No description provided for @enterpriseAuthShortNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Enterprise short name'**
+  String get enterpriseAuthShortNameLabel;
+
+  /// No description provided for @enterpriseAuthRealNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Real name'**
+  String get enterpriseAuthRealNameLabel;
+
+  /// No description provided for @enterpriseAuthCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Code'**
+  String get enterpriseAuthCodeLabel;
+
+  /// No description provided for @enterpriseAuthSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get enterpriseAuthSave;
+
+  /// No description provided for @otherSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Other settings'**
+  String get otherSettingsTitle;
+
+  /// No description provided for @otherSettingsChatSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat'**
+  String get otherSettingsChatSection;
+
+  /// No description provided for @otherSettingsShowMessageTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Show timestamp for each message'**
+  String get otherSettingsShowMessageTime;
+
+  /// No description provided for @switchAccountRemoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove account'**
+  String get switchAccountRemoveTitle;
+
+  /// No description provided for @switchAccountRemoveConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this account?'**
+  String get switchAccountRemoveConfirm;
+
+  /// No description provided for @switchAccountAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add account'**
+  String get switchAccountAdd;
+
+  /// No description provided for @switchAccountEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No accounts to switch'**
+  String get switchAccountEmpty;
+
+  /// No description provided for @switchAccountTapAvatar.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap an avatar to switch accounts'**
+  String get switchAccountTapAvatar;
+
+  /// No description provided for @switchAccountCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Current'**
+  String get switchAccountCurrent;
+
+  /// No description provided for @switchAccountSwitching.
+  ///
+  /// In en, this message translates to:
+  /// **'Switching...'**
+  String get switchAccountSwitching;
+
+  /// No description provided for @switchAccountClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get switchAccountClear;
+
+  /// No description provided for @notificationMessageTypeText.
+  ///
+  /// In en, this message translates to:
+  /// **'Text'**
+  String get notificationMessageTypeText;
+
+  /// No description provided for @notificationMessageTypeImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Image'**
+  String get notificationMessageTypeImage;
+
+  /// No description provided for @notificationMessageTypeVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Video'**
+  String get notificationMessageTypeVideo;
+
+  /// No description provided for @notificationMessageTypeAudio.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio'**
+  String get notificationMessageTypeAudio;
+
+  /// No description provided for @notificationMessageTypeLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get notificationMessageTypeLocation;
+
+  /// No description provided for @notificationMessageTypeFile.
+  ///
+  /// In en, this message translates to:
+  /// **'File'**
+  String get notificationMessageTypeFile;
+
+  /// No description provided for @notificationMessageTypeCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom message'**
+  String get notificationMessageTypeCustom;
+
+  /// No description provided for @notificationMessageTypeNotification.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification message'**
+  String get notificationMessageTypeNotification;
+
+  /// No description provided for @notificationMessageTypeTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Tip message'**
+  String get notificationMessageTypeTip;
+
+  /// No description provided for @notificationMessageTypeUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get notificationMessageTypeUnknown;
+
+  /// No description provided for @changePasswordVerifyWithCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify with current password'**
+  String get changePasswordVerifyWithCurrent;
+
+  /// No description provided for @changePasswordVerifyWithSafe.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify with security password'**
+  String get changePasswordVerifyWithSafe;
+
+  /// No description provided for @securityCodeHintSixDigits.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the 6-digit code'**
+  String get securityCodeHintSixDigits;
+
+  /// No description provided for @securityGetCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Get code'**
+  String get securityGetCode;
+
+  /// No description provided for @securityClipboardNotSixDigits.
+  ///
+  /// In en, this message translates to:
+  /// **'Clipboard does not contain a 6-digit code'**
+  String get securityClipboardNotSixDigits;
+
+  /// No description provided for @securityCodeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the code'**
+  String get securityCodeHint;
+
+  /// No description provided for @commonPaste.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste'**
+  String get commonPaste;
+
+  /// No description provided for @contactNicknameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Nickname: {nickname}'**
+  String contactNicknameLabel(String nickname);
+
+  /// No description provided for @contactRequestAddFriend.
+  ///
+  /// In en, this message translates to:
+  /// **'Request to add friend'**
+  String get contactRequestAddFriend;
+
+  /// No description provided for @contactDirectAddFriend.
+  ///
+  /// In en, this message translates to:
+  /// **'Add as friend directly'**
+  String get contactDirectAddFriend;
+
+  /// No description provided for @contactSourceWecom.
+  ///
+  /// In en, this message translates to:
+  /// **'WeCom'**
+  String get contactSourceWecom;
+
+  /// No description provided for @contactCertificateInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'License info'**
+  String get contactCertificateInfo;
+
+  /// No description provided for @contactEnterpriseInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Enterprise info'**
+  String get contactEnterpriseInfo;
+
+  /// No description provided for @contactFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get contactFrom;
+
+  /// No description provided for @contactEnterprise.
+  ///
+  /// In en, this message translates to:
+  /// **'Enterprise'**
+  String get contactEnterprise;
+
+  /// No description provided for @contactCertification.
+  ///
+  /// In en, this message translates to:
+  /// **'Certification'**
+  String get contactCertification;
+
+  /// No description provided for @contactRealName.
+  ///
+  /// In en, this message translates to:
+  /// **'Real name'**
+  String get contactRealName;
+
+  /// No description provided for @contactComment.
+  ///
+  /// In en, this message translates to:
+  /// **'Remark'**
+  String get contactComment;
+
+  /// No description provided for @contactSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get contactSave;
+
+  /// No description provided for @contactNoConversation.
+  ///
+  /// In en, this message translates to:
+  /// **'No conversation'**
+  String get contactNoConversation;
+
+  /// No description provided for @contactDeleteSpecificFriend.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete friend {name}?'**
+  String contactDeleteSpecificFriend(String name);
+
+  /// No description provided for @contactDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get contactDelete;
+
+  /// No description provided for @contactFriendRequestSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Friend request sent'**
+  String get contactFriendRequestSent;
+
+  /// No description provided for @contactAddFriendSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Friend added successfully'**
+  String get contactAddFriendSuccess;
+
+  /// No description provided for @verifyAgreeMessageText.
+  ///
+  /// In en, this message translates to:
+  /// **'I accepted your friend request. Let\'s chat!'**
+  String get verifyAgreeMessageText;
+
+  /// No description provided for @contactNoPermissionAddFriend.
+  ///
+  /// In en, this message translates to:
+  /// **'No permission to add this friend'**
+  String get contactNoPermissionAddFriend;
+
+  /// No description provided for @contactServiceException.
+  ///
+  /// In en, this message translates to:
+  /// **'Service error'**
+  String get contactServiceException;
+
+  /// No description provided for @contactNoChatHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'No chat history'**
+  String get contactNoChatHistory;
+
+  /// No description provided for @contactClearHistorySuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat history cleared'**
+  String get contactClearHistorySuccess;
+
+  /// No description provided for @contactClearHistoryFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to clear chat history'**
+  String get contactClearHistoryFailed;
+
+  /// No description provided for @contactClearHistoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear chat history'**
+  String get contactClearHistoryTitle;
+
+  /// No description provided for @contactClearHistoryContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear chat history with this contact?'**
+  String get contactClearHistoryContent;
+
+  /// No description provided for @contactConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get contactConfirm;
+
+  /// No description provided for @contactCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get contactCancel;
+
+  /// No description provided for @contactFindChatContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Find chat content'**
+  String get contactFindChatContent;
+
+  /// No description provided for @contactDoNotDisturb.
+  ///
+  /// In en, this message translates to:
+  /// **'Do not disturb'**
+  String get contactDoNotDisturb;
+
+  /// No description provided for @contactStickConversation.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin conversation'**
+  String get contactStickConversation;
+
+  /// No description provided for @contactBlockUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Block user'**
+  String get contactBlockUser;
+
+  /// No description provided for @contactClearChatHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear chat history'**
+  String get contactClearChatHistory;
+
+  /// No description provided for @contactDeleteFriendAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete friend'**
+  String get contactDeleteFriendAction;
+
+  /// No description provided for @contactBlacklistNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'This contact is in your blocklist; messaging is disabled'**
+  String get contactBlacklistNotice;
+
+  /// No description provided for @contactProfileEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get contactProfileEdit;
+
+  /// No description provided for @contactNickname.
+  ///
+  /// In en, this message translates to:
+  /// **'Nickname'**
+  String get contactNickname;
+
+  /// No description provided for @contactAddFriend.
+  ///
+  /// In en, this message translates to:
+  /// **'Add friend'**
+  String get contactAddFriend;
+
+  /// No description provided for @contactSendMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Send message'**
+  String get contactSendMessage;
+
+  /// No description provided for @contactIdLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'ID: {id}'**
+  String contactIdLabel(String id);
+
+  /// No description provided for @searchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get searchHint;
+
+  /// No description provided for @loginFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Login failed'**
+  String get loginFailed;
+
+  /// No description provided for @homeTrayTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Account: {account}\nNickname: {nickname}'**
+  String homeTrayTooltip(String account, String nickname);
+
+  /// No description provided for @homeWindowsTitleFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Laicai IM'**
+  String get homeWindowsTitleFallback;
+
+  /// No description provided for @homeQuickAccountPanelLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick account switch'**
+  String get homeQuickAccountPanelLabel;
 }
 
 class _DemoKitClientLocalizationsDelegate
@@ -1880,7 +2362,7 @@ class _DemoKitClientLocalizationsDelegate
 
   @override
   bool isSupported(Locale locale) =>
-      <String>['en', 'zh'].contains(locale.languageCode);
+      <String>['en', 'vi', 'zh'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_DemoKitClientLocalizationsDelegate old) => false;
@@ -1891,6 +2373,8 @@ DemoKitClientLocalizations lookupDemoKitClientLocalizations(Locale locale) {
   switch (locale.languageCode) {
     case 'en':
       return DemoKitClientLocalizationsEn();
+    case 'vi':
+      return DemoKitClientLocalizationsVi();
     case 'zh':
       return DemoKitClientLocalizationsZh();
   }

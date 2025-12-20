@@ -8,5 +8,38 @@
   "searchEmptyTips": "该用户不存在",
     "searchTeamLeave": "离开群组",
     "searchTeamDismissOrLeave": "您已被移除群组或群组已解散",
-    "searchSupportHint": "支持搜索联系人备注、昵称、群组名称、完整聊天记录"
+    "searchSupportHint": "支持搜索联系人备注、昵称、群组名称、完整聊天记录",
+    "searchConversationGroupHint": "群组 {name} 的相关聊天记录",
+    "@searchConversationGroupHint": {
+      "placeholders": {
+        "name": {}
+      }
+    },
+    "searchConversationP2pHint": "与 {name} 的相关聊天记录",
+    "@searchConversationP2pHint": {
+      "placeholders": {
+        "name": {}
+      }
+    },
+    "searchSectionGroup": "群组",
+    "searchSectionMessage": "消息",
+    "searchNicknamePrefix": "昵称: ",
+    "searchNicknameWithValue": "昵称: {name}",
+    "@searchNicknameWithValue": {
+      "placeholders": {
+        "name": {}
+      }
+    },
+    "searchRelatedMessageCount": "共{count}条相关消息",
+    "@searchRelatedMessageCount": {
+      "placeholders": {
+        "count": {
+          "type": "int"
+        }
+      }
+    },
+    "searchScopedHint": "请输入你要搜索的完整一句话",
+    "searchToggleLocal": "切换本地搜索",
+    "searchToggleCloud": "切换云端搜索",
+    "searchSelfDisplayName": "我"
 }

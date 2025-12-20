@@ -423,7 +423,7 @@ class _SplashState extends State<SplashPage> {
       setState(() {
         _checkingAutoLogin = false;
       });
-      ChatToast.toast(result.message ?? '登录失败');
+      ChatToast.toast(result.message ?? S.of(context).loginFailed);
     }
   }
 

@@ -4,6 +4,7 @@ import 'package:common/common.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:im_demo/l10n/S.dart';
 
 enum SecurityTabPosition {
   single,
@@ -443,6 +444,7 @@ class _SecurityCodeInputState extends State<SecurityCodeInput> {
 
   @override
   Widget build(BuildContext context) {
+    final s = S.of(context);
     return CommonInputBox(
       child: Row(
         children: [
@@ -454,8 +456,8 @@ class _SecurityCodeInputState extends State<SecurityCodeInput> {
                 controller: widget.controller,
                 keyboardType: TextInputType.number,
                 maxLength: 6,
-                decoration: const InputDecoration(
-                  hintText: '请输入6位验证码',
+                decoration: InputDecoration(
+                  hintText: s.securityCodeHintSixDigits,
                   counterText: '',
                   border: InputBorder.none,
                 ),
@@ -470,7 +472,7 @@ class _SecurityCodeInputState extends State<SecurityCodeInput> {
                     height: 18,
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
-                : Text(_seconds > 0 ? '${_seconds}s' : '获取验证码'),
+                : Text(_seconds > 0 ? '${_seconds}s' : s.securityGetCode),
           ),
         ],
       ),
@@ -492,12 +494,13 @@ class SecurityGoogleCodeInput extends StatelessWidget {
     if (RegExp(r'^\d{6}$').hasMatch(text)) {
       controller.text = text;
     } else {
-      showSecurityToast(context, '剪贴板内容不是6位数字');
+      showSecurityToast(context, S.of(context).securityClipboardNotSixDigits);
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final s = S.of(context);
     return CommonInputBox(
       child: Row(
         children: [
@@ -509,8 +512,8 @@ class SecurityGoogleCodeInput extends StatelessWidget {
                 controller: controller,
                 keyboardType: TextInputType.number,
                 maxLength: 6,
-                decoration: const InputDecoration(
-                  hintText: '请输入验证码',
+                decoration: InputDecoration(
+                  hintText: s.securityCodeHint,
                   counterText: '',
                   border: InputBorder.none,
                 ),
@@ -519,7 +522,7 @@ class SecurityGoogleCodeInput extends StatelessWidget {
           ),
           TextButton(
             onPressed: () => _pasteFromClipboard(context),
-            child: const Text('粘贴'),
+            child: Text(s.commonPaste),
           ),
         ],
       ),

@@ -12,6 +12,7 @@ import 'package:netease_common_ui/widgets/transparent_scaffold.dart';
 import 'package:nim_chatkit/repo/team_repo.dart';
 import 'package:nim_chatkit/services/message/nim_chat_cache.dart';
 import 'package:nim_core_v2/nim_core.dart';
+import 'package:nim_teamkit_ui/l10n/S.dart';
 
 class TeamKitSensitiveWordsPage extends StatefulWidget {
   const TeamKitSensitiveWordsPage({Key? key, required this.team})
@@ -57,7 +58,7 @@ class _TeamKitSensitiveWordsPageState extends State<TeamKitSensitiveWordsPage> {
       return;
     }
     if (!NIMChatCache.instance.hasPrivilegeToModify()) {
-      ChatToast.toast('当前账号无权限修改');
+      ChatToast.toast(S.of(context).teamManageSensitiveWordsNoPermission);
       return;
     }
     if (!(await haveConnectivity())) {
@@ -93,13 +94,13 @@ class _TeamKitSensitiveWordsPageState extends State<TeamKitSensitiveWordsPage> {
       );
       final introText = (updatedTeam?.intro ?? content).trim();
       _initialText = introText;
-      ChatToast.toast('保存成功');
+      ChatToast.toast(S.of(context).teamManageSensitiveWordsSaveSuccess);
       Navigator.of(context).pop({
         'team': updatedTeam,
         'intro': introText,
       });
     } else {
-      ChatToast.toast('保存失败');
+      ChatToast.toast(S.of(context).teamManageSensitiveWordsSaveFailed);
     }
   }
 
@@ -109,12 +110,12 @@ class _TeamKitSensitiveWordsPageState extends State<TeamKitSensitiveWordsPage> {
       leading: TextButton(
         onPressed: () => Navigator.of(context).maybePop(),
         child: Text(
-          '取消',
+          S.of(context).teamCancel,
           style: TextStyle(fontSize: 16, color: '#666666'.toColor()),
         ),
       ),
       leadingWidth: 70,
-      title: '设置群敏感词',
+      title: S.of(context).teamManageSensitiveWords,
       centerTitle: true,
       actions: [
         TextButton(
@@ -126,7 +127,7 @@ class _TeamKitSensitiveWordsPageState extends State<TeamKitSensitiveWordsPage> {
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
               : Text(
-                  '保存',
+                  S.of(context).teamSave,
                   style: TextStyle(fontSize: 16, color: '#337EFF'.toColor()),
                 ),
         ),
@@ -143,7 +144,7 @@ class _TeamKitSensitiveWordsPageState extends State<TeamKitSensitiveWordsPage> {
               minLines: 1,
               keyboardType: TextInputType.multiline,
               decoration: InputDecoration(
-                  hintText: '请输入敏感词，每行一个',
+                  hintText: S.of(context).teamManageSensitiveWordsHint,
                   border: InputBorder.none,
                   suffixIcon: IconButton(
                     alignment: Alignment.centerRight,

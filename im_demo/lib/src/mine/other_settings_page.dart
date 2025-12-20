@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:im_demo/l10n/S.dart';
 import 'package:netease_common_ui/ui/background.dart';
 import 'package:netease_common_ui/widgets/common_list_tile.dart';
 import 'package:netease_common_ui/widgets/transparent_scaffold.dart';
@@ -42,8 +43,10 @@ class _OtherSettingsPageState extends State<OtherSettingsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final s = S.of(context);
+
     return TransparentScaffold(
-      title: '其他设置',
+      title: s.otherSettingsTitle,
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : Padding(
@@ -58,7 +61,7 @@ class _OtherSettingsPageState extends State<OtherSettingsPage> {
                           Padding(
                             padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
                             child: Text(
-                              '聊天',
+                              s.otherSettingsChatSection,
                               style: const TextStyle(
                                 fontSize: 12,
                                 color: Color(0xff999999),
@@ -66,7 +69,7 @@ class _OtherSettingsPageState extends State<OtherSettingsPage> {
                             ),
                           ),
                           CommonListTile(
-                            title: '显示每条消息时间',
+                            title: s.otherSettingsShowMessageTime,
                             trailingType: TrailingType.onOff,
                             switchValue: _config.showEachMessageTime,
                             onSwitchChanged: (value) {

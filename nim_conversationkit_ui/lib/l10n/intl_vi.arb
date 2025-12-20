@@ -1,0 +1,43 @@
+{
+	"@@locale": "vi",
+	"conversationTitle": "CommsEase IM",
+	"createAdvancedTeamSuccess": "Tạo nhóm nâng cao thành công",
+	"stickTitle": "Ghim",
+	"cancelStickTitle": "Bỏ ghim",
+	"deleteTitle": "Xóa",
+	"recentTitle": "Trò chuyện gần đây",
+	"cancelTitle": "Hủy",
+	"sureTitle": "Xác nhận",
+	"sureCountTitle": "Xác nhận({size})",
+	"@sureCountTitle": {
+		"placeholders": {
+			"size": {
+				"type": "int"
+			}
+		}
+	},
+	"conversationNetworkErrorTip": "Mạng hiện không khả dụng, hãy kiểm tra cài đặt mạng của bạn.",
+	"addFriend": "Thêm bạn",
+	"addFriendSearchHint": "Nhập tài khoản",
+	"addFriendSearchEmptyTips": "Người dùng không tồn tại",
+	"createGroupTeam": "Tạo nhóm thảo luận",
+	"createAdvancedTeam": "Tạo nhóm nâng cao",
+	"chatMessageNonsupportType": "[Chưa hỗ trợ loại tin nhắn này]",
+	"conversationEmpty": "Chưa có cuộc trò chuyện",
+	"somebodyAitMe": "[Có người @ tôi]",
+	"audioMessageType": "[Âm thanh]",
+	"imageMessageType": "[Ảnh]",
+	"videoMessageType": "[Video]",
+	"locationMessageType": "[Vị trí]",
+	"fileMessageType": "[Tệp]",
+	"notificationMessageType": "[Thông báo]",
+	"tipMessageType": "[Nhắc nhở]",
+	"chatHistoryBrief": "[Lịch sử trò chuyện]",
+	"joinTeam": "Tham gia nhóm",
+	"joinTeamSearchHint": "Nhập mã nhóm",
+	"joinTeamSearchEmptyTips": "Nhóm không tồn tại",
+	"chatMessageBriefVideoCall": "[Cuộc gọi video]",
+	"chatMessageBriefAudioCall": "[Cuộc gọi thoại]",
+	"stickerMessageType": "[Nhãn dán]",
+	"nameCardMessageType": "[Danh thiếp]"
+}

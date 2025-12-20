@@ -499,7 +499,7 @@ class _TeamKitMemberProfilePageState extends State<TeamKitMemberProfilePage> {
     await NavigationHelper.pushPage(
       context,
       (context) => UpdateTextInfoPage(
-        title: '备注',
+        title: S.of(context).teamMemberProfileRemark,
         content: currentAlias,
         maxLength: 128,
         maxLines: 1,
@@ -523,7 +523,7 @@ class _TeamKitMemberProfilePageState extends State<TeamKitMemberProfilePage> {
   Future<void> _addFriend({NIMFriendAddMode? mode}) async {
     IMLoginService loginService = getIt<IMLoginService>();
     if (loginService.userInfo?.gender != 1) {
-      ChatToast.toast('无权限添加好友');
+      ChatToast.toast(S.of(context).teamMemberProfileAddFriendNoPermission);
       return;
     }
     if (_addFriendProcessing || _friendRequestSent || _isSelf) {
@@ -731,8 +731,12 @@ class _TeamKitMemberProfilePageState extends State<TeamKitMemberProfilePage> {
     final alias = _alias;
     final hasAlias = alias != null;
     final primaryName = alias ?? _nickname;
-    final primaryLabel = hasAlias ? '备注: $primaryName' : '昵称: $_nickname';
-    final secondaryLabel = hasAlias ? '昵称: $_nickname' : null;
+    final primaryLabel = hasAlias
+        ? S.of(context).teamMemberProfileRemarkLabel(primaryName)
+        : S.of(context).teamMemberProfileNicknameLabel(_nickname);
+    final secondaryLabel = hasAlias
+        ? S.of(context).teamMemberProfileNicknameLabel(_nickname)
+        : null;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1015,7 +1019,8 @@ class _TeamKitMemberProfilePageState extends State<TeamKitMemberProfilePage> {
                               height: 18,
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
-                          : Text('请求添加好友'),
+                          : Text(
+                              S.of(context).teamMemberProfileRequestAddFriend),
                     ),
                   ),
                 ),
@@ -1045,7 +1050,8 @@ class _TeamKitMemberProfilePageState extends State<TeamKitMemberProfilePage> {
                               height: 18,
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
-                          : Text('直接添加好友'),
+                          : Text(
+                              S.of(context).teamMemberProfileDirectAddFriend),
                     ),
                   ),
                 ),

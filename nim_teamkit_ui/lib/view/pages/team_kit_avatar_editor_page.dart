@@ -71,7 +71,7 @@ class TeamKitAvatarEditorState extends State<TeamKitAvatarEditorPage> {
         }
         return path;
       } catch (_) {
-        Fluttertoast.showToast(msg: '头像上传失败');
+        Fluttertoast.showToast(msg: S.of(context).teamAvatarUploadFailed);
         return null;
       } finally {
         _desktopAvatarPickerLocked = false;
@@ -98,14 +98,14 @@ class TeamKitAvatarEditorState extends State<TeamKitAvatarEditorPage> {
       final uploadTask =
           await NimCore.instance.storageService.createUploadFileTask(params);
       if (uploadTask.data == null) {
-        Fluttertoast.showToast(msg: '头像上传失败');
+        Fluttertoast.showToast(msg: S.of(context).teamAvatarUploadFailed);
         return;
       }
 
       final result =
           await NimCore.instance.storageService.uploadFile(uploadTask.data!);
       if (result.data == null || result.data!.isEmpty) {
-        Fluttertoast.showToast(msg: '头像上传失败');
+        Fluttertoast.showToast(msg: S.of(context).teamAvatarUploadFailed);
         return;
       }
 
@@ -116,7 +116,7 @@ class TeamKitAvatarEditorState extends State<TeamKitAvatarEditorPage> {
         photoAvatar = result.data;
       });
     } catch (e) {
-      Fluttertoast.showToast(msg: '头像上传失败');
+      Fluttertoast.showToast(msg: S.of(context).teamAvatarUploadFailed);
     } finally {
       if (!mounted) {
         return;
@@ -166,7 +166,7 @@ class TeamKitAvatarEditorState extends State<TeamKitAvatarEditorPage> {
         TextButton(
             onPressed: () async {
               if (_avatarUploading) {
-                Fluttertoast.showToast(msg: '头像上传中，请稍后');
+                Fluttertoast.showToast(msg: S.of(context).teamAvatarUploading);
                 return;
               }
               if (!(await haveConnectivity())) {

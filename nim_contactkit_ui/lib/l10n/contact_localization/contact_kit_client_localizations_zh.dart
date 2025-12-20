@@ -303,4 +303,12 @@ class ContactKitClientLocalizationsZh extends ContactKitClientLocalizations {
 
   @override
   String get contactSearchHint => '搜索联系人';
+
+  @override
+  String contactLastOnline(String time) {
+    return '最后在线:$time';
+  }
+
+  @override
+  String get contactSearchTeamHint => '搜索群组';
 }

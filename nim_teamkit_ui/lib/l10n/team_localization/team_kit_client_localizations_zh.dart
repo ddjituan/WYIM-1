@@ -240,6 +240,18 @@ class TeamKitClientLocalizationsZh extends TeamKitClientLocalizations {
   String get teamManageSensitiveWords => '设置群敏感词';
 
   @override
+  String get teamManageSensitiveWordsNoPermission => '当前账号无权限修改';
+
+  @override
+  String get teamManageSensitiveWordsSaveSuccess => '保存成功';
+
+  @override
+  String get teamManageSensitiveWordsSaveFailed => '保存失败';
+
+  @override
+  String get teamManageSensitiveWordsHint => '请输入敏感词，每行一个';
+
+  @override
   String get teamManageJoinVerify => '申请入群验证';
 
   @override
@@ -434,4 +446,40 @@ class TeamKitClientLocalizationsZh extends TeamKitClientLocalizations {
 
   @override
   String get teamMemberProfileFriendRequestSent => '好友申请已发送';
+
+  @override
+  String get teamMemberProfileRemark => '备注';
+
+  @override
+  String get teamMemberProfileAddFriendNoPermission => '无权限添加好友';
+
+  @override
+  String teamMemberProfileRemarkLabel(String name) {
+    return '备注: $name';
+  }
+
+  @override
+  String teamMemberProfileNicknameLabel(String name) {
+    return '昵称: $name';
+  }
+
+  @override
+  String get teamMemberProfileRequestAddFriend => '请求添加好友';
+
+  @override
+  String get teamMemberProfileDirectAddFriend => '直接添加好友';
+
+  @override
+  String get teamMemberSelectOnlyOne => '只能选择一位成员';
+
+  @override
+  String teamMemberSelectMaxCount(int count) {
+    return '最多选择$count人';
+  }
+
+  @override
+  String get teamAvatarUploadFailed => '头像上传失败';
+
+  @override
+  String get teamAvatarUploading => '头像上传中，请稍后';
 }

@@ -93,11 +93,11 @@ class _EnterpriseAuthPageState extends State<EnterpriseAuthPage> {
     final updateParams = NIMUserUpdateParam();
     if (enabled) {
       if (shortName.isEmpty) {
-        ChatToast.toast('请输入企业简称');
+        ChatToast.toast(S.of(context).enterpriseAuthShortNameHint);
         return;
       }
       if (realName.isEmpty) {
-        ChatToast.toast('请输入实名');
+        ChatToast.toast(S.of(context).enterpriseAuthRealNameHint);
         return;
       }
       final enterpriseAccount = EnterpriseAccount(
@@ -131,7 +131,7 @@ class _EnterpriseAuthPageState extends State<EnterpriseAuthPage> {
   Widget _buildSwitchCard() {
     return CardBackground(
       child: CommonListTile(
-        title: '企业认证',
+        title: S.of(context).enterpriseAuthTitle,
         trailingType: TrailingType.onOff,
         switchValue: _enabled,
         onSwitchChanged: _onToggle,
@@ -209,32 +209,34 @@ class _EnterpriseAuthPageState extends State<EnterpriseAuthPage> {
       fields.addAll([
         const SizedBox(height: 12),
         _buildTextField(
-          label: '企业简称',
+          label: S.of(context).enterpriseAuthShortNameLabel,
           controller: _shortNameController,
           maxLength: 10,
         ),
         const SizedBox(height: 12),
         _buildTextField(
-          label: '实名',
+          label: S.of(context).enterpriseAuthRealNameLabel,
           controller: _realNameController,
           maxLength: 4,
         ),
         const SizedBox(height: 12),
         _buildTextField(
-            label: '编号', controller: _codeController, readOnly: true),
+            label: S.of(context).enterpriseAuthCodeLabel,
+            controller: _codeController,
+            readOnly: true),
       ]);
     }
 
     return TransparentScaffold(
-      title: '企业认证',
+      title: S.of(context).enterpriseAuthTitle,
       actions: [
         Padding(
           padding: const EdgeInsets.only(right: 16),
           child: TextButton(
             onPressed: _onSave,
-            child: const Text(
-              '保存',
-              style: TextStyle(fontSize: 16, color: Color(0xff666666)),
+            child: Text(
+              S.of(context).enterpriseAuthSave,
+              style: const TextStyle(fontSize: 16, color: Color(0xff666666)),
             ),
           ),
         )

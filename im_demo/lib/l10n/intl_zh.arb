@@ -79,6 +79,7 @@
   "language": "语言",
   "languageChinese": "中文",
   "languageEnglish": "English",
+  "languageVietnamese": "Tiếng Việt",
   "save": "保存",
   "kickedOff": "您已被踢下线",
   "commonConfirm": "确定",
@@ -333,6 +334,116 @@
   "teamSettingEditButton": "编辑",
   "teamSettingRoleOwner": "群主",
   "teamSettingRoleManager": "管理员",
+  "enterpriseAuthTitle": "企业认证",
+  "enterpriseAuthShortNameHint": "请输入企业简称",
+  "enterpriseAuthRealNameHint": "请输入实名",
+  "enterpriseAuthShortNameLabel": "企业简称",
+  "enterpriseAuthRealNameLabel": "实名",
+  "enterpriseAuthCodeLabel": "编号",
+  "enterpriseAuthSave": "保存",
+  "otherSettingsTitle": "其他设置",
+  "otherSettingsChatSection": "聊天",
+  "otherSettingsShowMessageTime": "显示每条消息时间",
+  "switchAccountRemoveTitle": "移除账号",
+  "switchAccountRemoveConfirm": "确认要清除此账号吗？",
+  "switchAccountAdd": "添加账号",
+  "switchAccountEmpty": "暂无可切换账号",
+  "switchAccountTapAvatar": "轻触头像以切换账号",
+  "switchAccountCurrent": "当前使用",
+  "switchAccountSwitching": "切换中...",
+  "switchAccountClear": "清除",
+  "notificationMessageTypeText": "文本",
+  "notificationMessageTypeImage": "图片",
+  "notificationMessageTypeVideo": "视频",
+  "notificationMessageTypeAudio": "语音",
+  "notificationMessageTypeLocation": "位置",
+  "notificationMessageTypeFile": "文件",
+  "notificationMessageTypeCustom": "自定义消息",
+  "notificationMessageTypeNotification": "通知消息",
+  "notificationMessageTypeTip": "提示消息",
+  "notificationMessageTypeUnknown": "消息",
+  "changePasswordVerifyWithCurrent": "使用当前密码验证",
+  "changePasswordVerifyWithSafe": "使用安全密码验证",
+  "securityCodeHintSixDigits": "请输入6位验证码",
+  "securityGetCode": "获取验证码",
+  "securityClipboardNotSixDigits": "剪贴板内容不是6位数字",
+  "securityCodeHint": "请输入验证码",
+  "commonPaste": "粘贴",
+  "contactNicknameLabel": "昵称: {nickname}",
+  "@contactNicknameLabel": {
+    "placeholders": {
+      "nickname": {
+        "type": "String"
+      }
+    }
+  },
+  "contactRequestAddFriend": "请求添加好友",
+  "contactDirectAddFriend": "直接添加好友",
+  "contactSourceWecom": "企业微信",
+  "contactCertificateInfo": "证照信息",
+  "contactEnterpriseInfo": "企业信息",
+  "contactFrom": "来自",
+  "contactEnterprise": "企业",
+  "contactCertification": "认证",
+  "contactRealName": "实名",
+  "contactComment": "备注名",
+  "contactSave": "保存",
+  "contactNoConversation": "暂无会话",
+  "contactDeleteSpecificFriend": "删除好友 {name}?",
+  "@contactDeleteSpecificFriend": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "contactDelete": "删除",
+  "contactFriendRequestSent": "好友请求已发送",
+  "contactAddFriendSuccess": "添加好友成功",
+  "verifyAgreeMessageText": "我通过了你的好友申请，现在可以开始聊天了",
+  "contactNoPermissionAddFriend": "无权限添加好友",
+  "contactServiceException": "服务异常",
+  "contactNoChatHistory": "暂无聊天记录",
+  "contactClearHistorySuccess": "已清空聊天记录",
+  "contactClearHistoryFailed": "清空聊天记录失败",
+  "contactClearHistoryTitle": "清空聊天记录",
+  "contactClearHistoryContent": "确定清空与该联系人的聊天记录？",
+  "contactConfirm": "确定",
+  "contactCancel": "取消",
+  "contactFindChatContent": "查找聊天内容",
+  "contactDoNotDisturb": "消息免打扰",
+  "contactStickConversation": "置顶聊天",
+  "contactBlockUser": "加入黑名单",
+  "contactClearChatHistory": "清空聊天记录",
+  "contactDeleteFriendAction": "删除好友",
+  "contactBlacklistNotice": "已将对方加入黑名单，无法收发消息",
+  "contactProfileEdit": "编辑",
+  "contactNickname": "昵称",
+  "contactAddFriend": "添加好友",
+  "contactSendMessage": "发消息",
+  "contactIdLabel": "ID: {id}",
+  "@contactIdLabel": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "searchHint": "搜索",
+  "loginFailed": "登录失败",
+  "homeTrayTooltip": "账号: {account} \n昵称: {nickname}",
+  "@homeTrayTooltip": {
+    "placeholders": {
+      "account": {
+        "type": "String"
+      },
+      "nickname": {
+        "type": "String"
+      }
+    }
+  },
+  "homeWindowsTitleFallback": "来财IM",
+  "homeQuickAccountPanelLabel": "账号快捷管理",
   "loginVerificationIncomplete": "验证未完成",
   "loginInProgress": "正在登录...",
   "loginForceDialogContent": "当前账号已在其他设备上登录。若不是本人操作，你的登录密码可能已经泄漏，请及时修改密码",

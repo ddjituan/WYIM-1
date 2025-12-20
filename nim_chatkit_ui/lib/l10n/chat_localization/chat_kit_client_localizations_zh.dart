@@ -761,6 +761,26 @@ class ChatKitClientLocalizationsZh extends ChatKitClientLocalizations {
   }
 
   @override
+  String get chatSearchNoMembers => '暂无成员';
+
+  @override
+  String get chatSearchRoleOwner => '群主';
+
+  @override
+  String get chatSearchRoleManager => '管理员';
+
+  @override
+  String chatLastLoginInfo(String location) {
+    return '最后登录IP:$location';
+  }
+
+  @override
+  String get chatAvatarAt => '@他/她';
+
+  @override
+  String get chatMessageNameCard => '名片';
+
+  @override
   String maxSelectConversationLimit(String number) {
     return '最多只能选择$number个会话';
   }

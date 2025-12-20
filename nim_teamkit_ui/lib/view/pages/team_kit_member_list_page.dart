@@ -438,8 +438,10 @@ class TeamMemberListItemState extends BaseState<TeamMemberListItem> {
             if (maxCount != null && viewModel.selectedList.length >= maxCount) {
               Fluttertoast.showToast(
                   msg: maxCount == 1
-                      ? '只能选择一位成员'
-                      : '最多选择${widget.maxSelectCount}人');
+                      ? S.of(context).teamMemberSelectOnlyOne
+                      : S
+                          .of(context)
+                          .teamMemberSelectMaxCount(widget.maxSelectCount!));
               return;
             }
             viewModel.addSelected(widget.teamMember);

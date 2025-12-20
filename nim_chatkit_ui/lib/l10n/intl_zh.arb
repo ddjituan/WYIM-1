@@ -627,6 +627,19 @@
       }
     }
   },
+  "chatSearchNoMembers": "暂无成员",
+  "chatSearchRoleOwner": "群主",
+  "chatSearchRoleManager": "管理员",
+  "chatLastLoginInfo": "最后登录IP:{location}",
+  "@chatLastLoginInfo": {
+    "placeholders": {
+      "location": {
+        "type": "String"
+      }
+    }
+  },
+  "chatAvatarAt": "@他/她",
+  "chatMessageNameCard": "名片",
   "maxSelectConversationLimit": "最多只能选择{number}个会话",
   "@maxSelectConversationLimit": {
     "placeholders": {

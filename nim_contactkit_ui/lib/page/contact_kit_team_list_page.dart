@@ -207,7 +207,7 @@ class _TeamListPageState extends State<ContactKitTeamListPage> {
                       border: _border(),
                       enabledBorder: _border(),
                       focusedBorder: _border(),
-                      hintText: "搜索群组",
+                      hintText: S.of(context).contactSearchTeamHint,
                       hintStyle:
                           TextStyle(fontSize: 14, color: '#A6ADB6'.toColor()),
                       prefixIcon: const Icon(Icons.search),

@@ -216,6 +216,9 @@ class DemoKitClientLocalizationsEn extends DemoKitClientLocalizations {
   String get languageEnglish => 'English';
 
   @override
+  String get languageVietnamese => 'Tiếng Việt';
+
+  @override
   String get save => 'Save';
 
   @override
@@ -940,4 +943,253 @@ class DemoKitClientLocalizationsEn extends DemoKitClientLocalizations {
 
   @override
   String get teamSettingRoleManager => 'Manager';
+
+  @override
+  String get enterpriseAuthTitle => 'Enterprise verification';
+
+  @override
+  String get enterpriseAuthShortNameHint => 'Enter enterprise short name';
+
+  @override
+  String get enterpriseAuthRealNameHint => 'Enter real name';
+
+  @override
+  String get enterpriseAuthShortNameLabel => 'Enterprise short name';
+
+  @override
+  String get enterpriseAuthRealNameLabel => 'Real name';
+
+  @override
+  String get enterpriseAuthCodeLabel => 'Code';
+
+  @override
+  String get enterpriseAuthSave => 'Save';
+
+  @override
+  String get otherSettingsTitle => 'Other settings';
+
+  @override
+  String get otherSettingsChatSection => 'Chat';
+
+  @override
+  String get otherSettingsShowMessageTime => 'Show timestamp for each message';
+
+  @override
+  String get switchAccountRemoveTitle => 'Remove account';
+
+  @override
+  String get switchAccountRemoveConfirm => 'Remove this account?';
+
+  @override
+  String get switchAccountAdd => 'Add account';
+
+  @override
+  String get switchAccountEmpty => 'No accounts to switch';
+
+  @override
+  String get switchAccountTapAvatar => 'Tap an avatar to switch accounts';
+
+  @override
+  String get switchAccountCurrent => 'Current';
+
+  @override
+  String get switchAccountSwitching => 'Switching...';
+
+  @override
+  String get switchAccountClear => 'Clear';
+
+  @override
+  String get notificationMessageTypeText => 'Text';
+
+  @override
+  String get notificationMessageTypeImage => 'Image';
+
+  @override
+  String get notificationMessageTypeVideo => 'Video';
+
+  @override
+  String get notificationMessageTypeAudio => 'Audio';
+
+  @override
+  String get notificationMessageTypeLocation => 'Location';
+
+  @override
+  String get notificationMessageTypeFile => 'File';
+
+  @override
+  String get notificationMessageTypeCustom => 'Custom message';
+
+  @override
+  String get notificationMessageTypeNotification => 'Notification message';
+
+  @override
+  String get notificationMessageTypeTip => 'Tip message';
+
+  @override
+  String get notificationMessageTypeUnknown => 'Message';
+
+  @override
+  String get changePasswordVerifyWithCurrent => 'Verify with current password';
+
+  @override
+  String get changePasswordVerifyWithSafe => 'Verify with security password';
+
+  @override
+  String get securityCodeHintSixDigits => 'Enter the 6-digit code';
+
+  @override
+  String get securityGetCode => 'Get code';
+
+  @override
+  String get securityClipboardNotSixDigits =>
+      'Clipboard does not contain a 6-digit code';
+
+  @override
+  String get securityCodeHint => 'Enter the code';
+
+  @override
+  String get commonPaste => 'Paste';
+
+  @override
+  String contactNicknameLabel(String nickname) {
+    return 'Nickname: $nickname';
+  }
+
+  @override
+  String get contactRequestAddFriend => 'Request to add friend';
+
+  @override
+  String get contactDirectAddFriend => 'Add as friend directly';
+
+  @override
+  String get contactSourceWecom => 'WeCom';
+
+  @override
+  String get contactCertificateInfo => 'License info';
+
+  @override
+  String get contactEnterpriseInfo => 'Enterprise info';
+
+  @override
+  String get contactFrom => 'From';
+
+  @override
+  String get contactEnterprise => 'Enterprise';
+
+  @override
+  String get contactCertification => 'Certification';
+
+  @override
+  String get contactRealName => 'Real name';
+
+  @override
+  String get contactComment => 'Remark';
+
+  @override
+  String get contactSave => 'Save';
+
+  @override
+  String get contactNoConversation => 'No conversation';
+
+  @override
+  String contactDeleteSpecificFriend(String name) {
+    return 'Delete friend $name?';
+  }
+
+  @override
+  String get contactDelete => 'Delete';
+
+  @override
+  String get contactFriendRequestSent => 'Friend request sent';
+
+  @override
+  String get contactAddFriendSuccess => 'Friend added successfully';
+
+  @override
+  String get verifyAgreeMessageText =>
+      'I accepted your friend request. Let\'s chat!';
+
+  @override
+  String get contactNoPermissionAddFriend => 'No permission to add this friend';
+
+  @override
+  String get contactServiceException => 'Service error';
+
+  @override
+  String get contactNoChatHistory => 'No chat history';
+
+  @override
+  String get contactClearHistorySuccess => 'Chat history cleared';
+
+  @override
+  String get contactClearHistoryFailed => 'Failed to clear chat history';
+
+  @override
+  String get contactClearHistoryTitle => 'Clear chat history';
+
+  @override
+  String get contactClearHistoryContent =>
+      'Clear chat history with this contact?';
+
+  @override
+  String get contactConfirm => 'Confirm';
+
+  @override
+  String get contactCancel => 'Cancel';
+
+  @override
+  String get contactFindChatContent => 'Find chat content';
+
+  @override
+  String get contactDoNotDisturb => 'Do not disturb';
+
+  @override
+  String get contactStickConversation => 'Pin conversation';
+
+  @override
+  String get contactBlockUser => 'Block user';
+
+  @override
+  String get contactClearChatHistory => 'Clear chat history';
+
+  @override
+  String get contactDeleteFriendAction => 'Delete friend';
+
+  @override
+  String get contactBlacklistNotice =>
+      'This contact is in your blocklist; messaging is disabled';
+
+  @override
+  String get contactProfileEdit => 'Edit';
+
+  @override
+  String get contactNickname => 'Nickname';
+
+  @override
+  String get contactAddFriend => 'Add friend';
+
+  @override
+  String get contactSendMessage => 'Send message';
+
+  @override
+  String contactIdLabel(String id) {
+    return 'ID: $id';
+  }
+
+  @override
+  String get searchHint => 'Search';
+
+  @override
+  String get loginFailed => 'Login failed';
+
+  @override
+  String homeTrayTooltip(String account, String nickname) {
+    return 'Account: $account\nNickname: $nickname';
+  }
+
+  @override
+  String get homeWindowsTitleFallback => 'Laicai IM';
+
+  @override
+  String get homeQuickAccountPanelLabel => 'Quick account switch';
 }

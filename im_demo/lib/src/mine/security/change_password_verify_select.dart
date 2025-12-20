@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:im_demo/l10n/S.dart';
 import 'package:nim_chatkit_ui/helper/navigation_helper.dart';
 
 import 'change_password_by_pwd.dart';
@@ -49,13 +50,15 @@ class ChangePasswordVerifySelect extends StatelessWidget {
   Widget build(BuildContext context) {
     final tabs = <SecurityTab>[];
 
+    final s = S.of(context);
+
     final configs = <_TabConfig>[
       _TabConfig(
-        text: '使用当前密码验证',
+        text: s.changePasswordVerifyWithCurrent,
         onTap: () => _toChangeByPwd(context),
       ),
       _TabConfig(
-        text: '使用安全密码验证',
+        text: s.changePasswordVerifyWithSafe,
         onTap: () => _toChangeBySafe(context),
       ),
     ];
@@ -70,7 +73,7 @@ class ChangePasswordVerifySelect extends StatelessWidget {
     }
 
     return Scaffold(
-      appBar: AppBar(title: const Text('修改登录密码')),
+      appBar: AppBar(title: Text(s.changePasswordTitle)),
       body: SingleChildScrollView(
         child: SecurityTabsGroup(
           children: tabs,

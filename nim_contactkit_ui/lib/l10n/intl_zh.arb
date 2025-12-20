@@ -154,6 +154,14 @@
   "contactFriendEmpty": "暂无好友",
   "contactUserOnline": "在线",
   "contactUserOffline": "从未上线",
+  "contactLastOnline": "最后在线:{time}",
+  "@contactLastOnline": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "myFriend": "我的好友",
     "aiUsers": "数字人",
     "aiUsersEmpty": "暂无数字人",
@@ -216,5 +224,6 @@
   "contactNickname": "昵称",
   "contactSendMessage": "发送消息",
   "contactProfileEdit": "编辑",
-  "contactSearchHint": "搜索联系人"
+  "contactSearchHint": "搜索联系人",
+  "contactSearchTeamHint": "搜索群组"
 }

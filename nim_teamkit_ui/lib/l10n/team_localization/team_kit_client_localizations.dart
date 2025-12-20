@@ -10,6 +10,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
 import 'team_kit_client_localizations_en.dart';
+import 'team_kit_client_localizations_vi.dart';
 import 'team_kit_client_localizations_zh.dart';
 
 // ignore_for_file: type=lint
@@ -100,6 +101,7 @@ abstract class TeamKitClientLocalizations {
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
     Locale('en'),
+    Locale('vi'),
     Locale('zh')
   ];
 
@@ -553,6 +555,30 @@ abstract class TeamKitClientLocalizations {
   /// **'Manage sensitive words'**
   String get teamManageSensitiveWords;
 
+  /// No description provided for @teamManageSensitiveWordsNoPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'You don\'t have permission to modify'**
+  String get teamManageSensitiveWordsNoPermission;
+
+  /// No description provided for @teamManageSensitiveWordsSaveSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get teamManageSensitiveWordsSaveSuccess;
+
+  /// No description provided for @teamManageSensitiveWordsSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Save failed'**
+  String get teamManageSensitiveWordsSaveFailed;
+
+  /// No description provided for @teamManageSensitiveWordsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter sensitive words, one per line'**
+  String get teamManageSensitiveWordsHint;
+
   /// No description provided for @teamManageJoinVerify.
   ///
   /// In en, this message translates to:
@@ -924,6 +950,66 @@ abstract class TeamKitClientLocalizations {
   /// In en, this message translates to:
   /// **'Friend request sent'**
   String get teamMemberProfileFriendRequestSent;
+
+  /// No description provided for @teamMemberProfileRemark.
+  ///
+  /// In en, this message translates to:
+  /// **'Remark'**
+  String get teamMemberProfileRemark;
+
+  /// No description provided for @teamMemberProfileAddFriendNoPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'No permission to add friend'**
+  String get teamMemberProfileAddFriendNoPermission;
+
+  /// No description provided for @teamMemberProfileRemarkLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Remark: {name}'**
+  String teamMemberProfileRemarkLabel(String name);
+
+  /// No description provided for @teamMemberProfileNicknameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Nickname: {name}'**
+  String teamMemberProfileNicknameLabel(String name);
+
+  /// No description provided for @teamMemberProfileRequestAddFriend.
+  ///
+  /// In en, this message translates to:
+  /// **'Request to add friend'**
+  String get teamMemberProfileRequestAddFriend;
+
+  /// No description provided for @teamMemberProfileDirectAddFriend.
+  ///
+  /// In en, this message translates to:
+  /// **'Add friend directly'**
+  String get teamMemberProfileDirectAddFriend;
+
+  /// No description provided for @teamMemberSelectOnlyOne.
+  ///
+  /// In en, this message translates to:
+  /// **'You can only select one member'**
+  String get teamMemberSelectOnlyOne;
+
+  /// No description provided for @teamMemberSelectMaxCount.
+  ///
+  /// In en, this message translates to:
+  /// **'You can select up to {count} members'**
+  String teamMemberSelectMaxCount(int count);
+
+  /// No description provided for @teamAvatarUploadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Avatar upload failed'**
+  String get teamAvatarUploadFailed;
+
+  /// No description provided for @teamAvatarUploading.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading avatar, please wait'**
+  String get teamAvatarUploading;
 }
 
 class _TeamKitClientLocalizationsDelegate
@@ -938,7 +1024,7 @@ class _TeamKitClientLocalizationsDelegate
 
   @override
   bool isSupported(Locale locale) =>
-      <String>['en', 'zh'].contains(locale.languageCode);
+      <String>['en', 'vi', 'zh'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_TeamKitClientLocalizationsDelegate old) => false;
@@ -949,6 +1035,8 @@ TeamKitClientLocalizations lookupTeamKitClientLocalizations(Locale locale) {
   switch (locale.languageCode) {
     case 'en':
       return TeamKitClientLocalizationsEn();
+    case 'vi':
+      return TeamKitClientLocalizationsVi();
     case 'zh':
       return TeamKitClientLocalizationsZh();
   }

@@ -66,12 +66,12 @@ class _SwitchAccountPageState extends State<SwitchAccountPage> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('移除账号'),
-        content: const Text('确认要清除此账号吗？'),
+        title: Text(S.of(context).switchAccountRemoveTitle),
+        content: Text(S.of(context).switchAccountRemoveConfirm),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('取消'),
+            child: Text(s.commonCancel),
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
@@ -159,7 +159,9 @@ class _SwitchAccountPageState extends State<SwitchAccountPage> {
             }
           },
           child: Text(
-            editing ? '完成' : '编辑',
+            editing
+                ? S.of(context).userInfoComplete
+                : S.of(context).teamSettingEditButton,
             style: const TextStyle(
               fontSize: 16,
               color: Color(0xFF4F5B6C),
@@ -198,9 +200,9 @@ class _SwitchAccountPageState extends State<SwitchAccountPage> {
               ),
             ),
             const SizedBox(width: 16),
-            const Text(
-              '添加账号',
-              style: TextStyle(
+            Text(
+              S.of(context).switchAccountAdd,
+              style: const TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
                 color: _titleColor,
@@ -225,7 +227,7 @@ class _SwitchAccountPageState extends State<SwitchAccountPage> {
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 48),
             child: Text(
-              '暂无可切换账号',
+              S.of(context).switchAccountEmpty,
               style: TextStyle(color: Theme.of(context).hintColor),
             ),
           ),
@@ -265,10 +267,10 @@ class _SwitchAccountPageState extends State<SwitchAccountPage> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             const SizedBox(height: 12),
-            const Text(
-              '轻触头像以切换账号',
+            Text(
+              S.of(context).switchAccountTapAvatar,
               textAlign: TextAlign.center,
-              style: TextStyle(
+              style: const TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.w600,
                 color: _titleColor,
@@ -391,17 +393,17 @@ class QuickAccountItem extends StatelessWidget {
                       ),
                       if (isCurrent)
                         Text(
-                          '当前使用',
-                          style: TextStyle(
-                            color: const Color(0xFF2F7BFF),
+                          S.of(context).switchAccountCurrent,
+                          style: const TextStyle(
+                            color: Color(0xFF2F7BFF),
                             fontSize: 14,
                           ),
                         )
                       else if (isLoading)
                         Text(
-                          '切换中...',
-                          style: TextStyle(
-                            color: const Color(0xFF2F7BFF),
+                          S.of(context).switchAccountSwitching,
+                          style: const TextStyle(
+                            color: Color(0xFF2F7BFF),
                             fontSize: 14,
                           ),
                         ),
@@ -433,7 +435,7 @@ class QuickAccountItem extends StatelessWidget {
                         const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                     minimumSize: const Size(0, 0),
                   ),
-                  child: const Text('清除'),
+                  child: Text(S.of(context).switchAccountClear),
                 );
               },
             ),

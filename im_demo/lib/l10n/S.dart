@@ -9,6 +9,7 @@ import 'package:netease_common_ui/base/default_language.dart';
 import 'demo_localization/demo_kit_client_localizations.dart';
 import 'demo_localization/demo_kit_client_localizations_zh.dart';
 import 'demo_localization/demo_kit_client_localizations_en.dart';
+import 'demo_localization/demo_kit_client_localizations_vi.dart';
 
 class S {
   static const LocalizationsDelegate<DemoKitClientLocalizations> delegate =
@@ -21,6 +22,9 @@ class S {
     }
     if (CommonUIDefaultLanguage.commonDefaultLanguage == languageEn) {
       return DemoKitClientLocalizationsEn();
+    }
+    if (CommonUIDefaultLanguage.commonDefaultLanguage == 'vi') {
+      return DemoKitClientLocalizationsVi();
     }
     if (context != null) {
       localizations = DemoKitClientLocalizations.of(context);

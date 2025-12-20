@@ -10,6 +10,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
 import 'contact_kit_client_localizations_en.dart';
+import 'contact_kit_client_localizations_vi.dart';
 import 'contact_kit_client_localizations_zh.dart';
 
 // ignore_for_file: type=lint
@@ -100,6 +101,7 @@ abstract class ContactKitClientLocalizations {
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
     Locale('en'),
+    Locale('vi'),
     Locale('zh')
   ];
 
@@ -484,134 +486,146 @@ abstract class ContactKitClientLocalizations {
   /// No description provided for @contactNoConversation.
   ///
   /// In en, this message translates to:
-  /// **'暂无会话'**
+  /// **'No conversations'**
   String get contactNoConversation;
 
   /// No description provided for @contactFriendRequestSent.
   ///
   /// In en, this message translates to:
-  /// **'已发送好友申请'**
+  /// **'Friend request sent'**
   String get contactFriendRequestSent;
 
   /// No description provided for @contactAddFriendSuccess.
   ///
   /// In en, this message translates to:
-  /// **'添加成功!'**
+  /// **'Added successfully!'**
   String get contactAddFriendSuccess;
 
   /// No description provided for @contactNoPermissionAddFriend.
   ///
   /// In en, this message translates to:
-  /// **'无权限添加好友'**
+  /// **'No permission to add friend'**
   String get contactNoPermissionAddFriend;
 
   /// No description provided for @contactServiceException.
   ///
   /// In en, this message translates to:
-  /// **'服务异常'**
+  /// **'Service exception'**
   String get contactServiceException;
 
   /// No description provided for @contactNoChatHistory.
   ///
   /// In en, this message translates to:
-  /// **'暂无聊天记录'**
+  /// **'No chat history'**
   String get contactNoChatHistory;
 
   /// No description provided for @contactClearHistorySuccess.
   ///
   /// In en, this message translates to:
-  /// **'聊天记录已清除'**
+  /// **'Chat history cleared'**
   String get contactClearHistorySuccess;
 
   /// No description provided for @contactClearHistoryFailed.
   ///
   /// In en, this message translates to:
-  /// **'清除聊天记录失败'**
+  /// **'Failed to clear chat history'**
   String get contactClearHistoryFailed;
 
   /// No description provided for @contactClearHistoryTitle.
   ///
   /// In en, this message translates to:
-  /// **'清除聊天记录'**
+  /// **'Clear chat history'**
   String get contactClearHistoryTitle;
 
   /// No description provided for @contactClearHistoryContent.
   ///
   /// In en, this message translates to:
-  /// **'确定要清除当前会话的聊天记录吗？'**
+  /// **'Clear chat history for this conversation?'**
   String get contactClearHistoryContent;
 
   /// No description provided for @contactConfirm.
   ///
   /// In en, this message translates to:
-  /// **'确定'**
+  /// **'Confirm'**
   String get contactConfirm;
 
   /// No description provided for @contactFindChatContent.
   ///
   /// In en, this message translates to:
-  /// **'查找聊天内容'**
+  /// **'Find chat content'**
   String get contactFindChatContent;
 
   /// No description provided for @contactDoNotDisturb.
   ///
   /// In en, this message translates to:
-  /// **'消息免打扰'**
+  /// **'Do not disturb'**
   String get contactDoNotDisturb;
 
   /// No description provided for @contactStickConversation.
   ///
   /// In en, this message translates to:
-  /// **'置顶聊天'**
+  /// **'Pin conversation'**
   String get contactStickConversation;
 
   /// No description provided for @contactBlockUser.
   ///
   /// In en, this message translates to:
-  /// **'拉黑用户'**
+  /// **'Block user'**
   String get contactBlockUser;
 
   /// No description provided for @contactClearChatHistory.
   ///
   /// In en, this message translates to:
-  /// **'清除聊天记录'**
+  /// **'Clear chat history'**
   String get contactClearChatHistory;
 
   /// No description provided for @contactDeleteFriendAction.
   ///
   /// In en, this message translates to:
-  /// **'删除好友'**
+  /// **'Delete friend'**
   String get contactDeleteFriendAction;
 
   /// No description provided for @contactBlacklistNotice.
   ///
   /// In en, this message translates to:
-  /// **'已添加至黑名单，你将不再收到对方消息'**
+  /// **'Added to blacklist, you will no longer receive messages'**
   String get contactBlacklistNotice;
 
   /// No description provided for @contactNickname.
   ///
   /// In en, this message translates to:
-  /// **'昵称'**
+  /// **'Nickname'**
   String get contactNickname;
 
   /// No description provided for @contactSendMessage.
   ///
   /// In en, this message translates to:
-  /// **'发送消息'**
+  /// **'Send message'**
   String get contactSendMessage;
 
   /// No description provided for @contactProfileEdit.
   ///
   /// In en, this message translates to:
-  /// **'编辑'**
+  /// **'Edit'**
   String get contactProfileEdit;
 
   /// No description provided for @contactSearchHint.
   ///
   /// In en, this message translates to:
-  /// **'搜索联系人'**
+  /// **'Search contacts'**
   String get contactSearchHint;
+
+  /// No description provided for @contactLastOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'Last online: {time}'**
+  String contactLastOnline(String time);
+
+  /// No description provided for @contactSearchTeamHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search groups'**
+  String get contactSearchTeamHint;
 }
 
 class _ContactKitClientLocalizationsDelegate
@@ -626,7 +640,7 @@ class _ContactKitClientLocalizationsDelegate
 
   @override
   bool isSupported(Locale locale) =>
-      <String>['en', 'zh'].contains(locale.languageCode);
+      <String>['en', 'vi', 'zh'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_ContactKitClientLocalizationsDelegate old) => false;
@@ -638,6 +652,8 @@ ContactKitClientLocalizations lookupContactKitClientLocalizations(
   switch (locale.languageCode) {
     case 'en':
       return ContactKitClientLocalizationsEn();
+    case 'vi':
+      return ContactKitClientLocalizationsVi();
     case 'zh':
       return ContactKitClientLocalizationsZh();
   }

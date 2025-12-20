@@ -1,0 +1,229 @@
+{
+  "@@locale": "vi",
+  "contactTitle": "Danh bạ",
+  "contactNick": "Biệt danh:{userName}",
+  "@contactNick": {
+    "placeholders": {
+      "userName": {
+        "type": "String"
+      }
+    }
+  },
+  "contactAccount": "Tài khoản:{userName}",
+  "@contactAccount": {
+    "placeholders": {
+      "userName": {
+        "type": "String"
+      }
+    }
+  },
+  "contactVerifyMessage": "Tin nhắn xác minh",
+  "contactBlackList": "Danh sách đen",
+  "contactTeam": "Nhóm của tôi",
+  "contactAIUserList": "Người AI của tôi",
+  "contactComment": "Ghi chú",
+  "contactBirthday": "Sinh nhật",
+  "contactPhone": "Điện thoại",
+  "contactMail": "Email",
+  "contactSignature": "Chữ ký",
+  "contactMessageNotice": "Thông báo tin nhắn",
+  "contactAddToBlacklist": "Thêm vào danh sách đen",
+  "contactChat": "Trò chuyện",
+  "contactDelete": "Xóa bạn",
+  "contactDeleteSpecificFriend": "Xóa liên hệ\"{userName}\"",
+  "@contactDeleteSpecificFriend": {
+    "placeholders": {
+      "userName": {
+        "type": "String"
+      }
+    }
+  },
+  "contactCancel": "Hủy",
+  "contactAddFriend": "Thêm bạn",
+  "contactYouWillNeverReceiveAnyMessageFromThosePerson": "Bạn sẽ không nhận tin nhắn từ các liên hệ trong danh sách",
+  "contactRelease": "Gỡ bỏ",
+  "contactUserSelector": "Chọn người",
+  "contactSureWithCount": "Xong({count})",
+  "@contactSureWithCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "contactSelectAsMost": "Đã đạt giới hạn lựa chọn",
+  "contactClean": "Xóa",
+  "contactAccept": "Đồng ý",
+  "contactAccepted": "Đã đồng ý",
+  "contactRejected": "Đã từ chối",
+  "contactIgnored": "Đã bỏ qua",
+  "contactExpired": "Đã hết hạn",
+  "contactReject": "Từ chối",
+  "contactApplyFrom": "Yêu cầu kết bạn từ {user}",
+  "@contactApplyFrom": {
+    "placeholders": {
+      "user": {
+        "type": "String"
+      }
+    }
+  },
+  "contactSomeoneInviteYourJoinTeam": "{user} mời bạn tham gia nhóm \"{team}\"",
+  "@contactSomeoneInviteYourJoinTeam": {
+    "placeholders": {
+      "user": {
+        "type": "String"
+      },
+      "team": {
+        "type": "String"
+      }
+    }
+  },
+  "contactSomeAcceptYourApply": "{user} đã chấp nhận yêu cầu của bạn",
+  "@contactSomeAcceptYourApply": {
+    "placeholders": {
+      "user": {
+        "type": "String"
+      }
+    }
+  },
+  "contactSomeRejectYourApply": "{user} đã từ chối yêu cầu của bạn",
+  "@contactSomeRejectYourApply": {
+    "placeholders": {
+      "user": {
+        "type": "String"
+      }
+    }
+  },
+  "contactSomeAcceptYourInvitation": "{user} đã chấp nhận lời mời của bạn",
+  "@contactSomeAcceptYourInvitation": {
+    "placeholders": {
+      "user": {
+        "type": "String"
+      }
+    }
+  },
+  "contactSomeRejectYourInvitation": "{user} đã từ chối lời mời của bạn",
+  "@contactSomeRejectYourInvitation": {
+    "placeholders": {
+      "user": {
+        "type": "String"
+      }
+    }
+  },
+  "contactSomeAddYourAsFriend": "{user} đã thêm bạn làm bạn",
+  "@contactSomeAddYourAsFriend": {
+    "placeholders": {
+      "user": {
+        "type": "String"
+      }
+    }
+  },
+  "contactSomeoneApplyJoinTeam": "{user} yêu cầu tham gia {team}",
+  "@contactSomeoneApplyJoinTeam": {
+    "placeholders": {
+      "user": {
+        "type": "String"
+      },
+      "team": {
+        "type": "String"
+      }
+    }
+  },
+  "contactSomeRejectYourTeamApply": "{user} đã từ chối yêu cầu vào nhóm của bạn",
+  "@contactSomeRejectYourTeamApply": {
+    "placeholders": {
+      "user": {
+        "type": "String"
+      }
+    }
+  },
+  "contactSave": "Lưu",
+  "contactHaveSendApply": "Đã gửi yêu cầu",
+  "systemVerifyMessageEmpty": "Chưa có tin nhắn xác minh",
+  "verifyAgreeMessageText": "Chúng ta đã là bạn, bắt đầu trò chuyện nhé~",
+  "verifyMessageHaveBeenHandled": "Tin nhắn này đã được xử lý trên thiết bị khác",
+  "operationFailed": "Thao tác thất bại:{code}",
+  "@operationFailed": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "contactSelectEmptyTip": "Vui lòng chọn liên hệ",
+  "contactFriendEmpty": "Chưa có bạn bè",
+  "contactUserOnline": "Trực tuyến",
+  "contactUserOffline": "Ngoại tuyến",
+  "contactLastOnline": "Lần cuối online:{time}",
+  "@contactLastOnline": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "myFriend": "Bạn bè của tôi",
+  "aiUsers": "Người AI",
+  "aiUsersEmpty": "Chưa có người AI",
+  "team": "Nhóm",
+  "friend": "Bạn",
+  "teamJoinApply": "Yêu cầu tham gia:{teamName}",
+  "@teamJoinApply": {
+    "placeholders": {
+      "teamName": {
+        "type": "String"
+      }
+    }
+  },
+  "teamJoinApplyReject": "Từ chối yêu cầu tham gia:{teamName}",
+  "@teamJoinApplyReject": {
+    "placeholders": {
+      "teamName": {
+        "type": "String"
+      }
+    }
+  },
+  "teamJoinInvitation": "Mời bạn tham gia:{teamName}",
+  "@teamJoinInvitation": {
+    "placeholders": {
+      "teamName": {
+        "type": "String"
+      }
+    }
+  },
+  "teamJoinInvitationReject": "Từ chối lời mời tham gia:{teamName}",
+  "@teamJoinInvitationReject": {
+    "placeholders": {
+      "teamName": {
+        "type": "String"
+      }
+    }
+  },
+  "teamMemberLimited": "Số lượng thành viên đạt giới hạn",
+  "teamMemberAlreadyExist": "Đã ở trong nhóm",
+  "teamNotExist": "Nhóm đã giải tán",
+  "teamVerifyNoPermission": "Không có quyền",
+  "contactNoConversation": "Chưa có cuộc trò chuyện",
+  "contactFriendRequestSent": "Đã gửi yêu cầu kết bạn",
+  "contactAddFriendSuccess": "Thêm thành công!",
+  "contactNoPermissionAddFriend": "Không có quyền thêm bạn",
+  "contactServiceException": "Lỗi dịch vụ",
+  "contactNoChatHistory": "Chưa có lịch sử chat",
+  "contactClearHistorySuccess": "Đã xóa lịch sử chat",
+  "contactClearHistoryFailed": "Xóa lịch sử chat thất bại",
+  "contactClearHistoryTitle": "Xóa lịch sử chat",
+  "contactClearHistoryContent": "Xóa lịch sử chat của cuộc trò chuyện này?",
+  "contactConfirm": "Xác nhận",
+  "contactFindChatContent": "Tìm nội dung chat",
+  "contactDoNotDisturb": "Không làm phiền",
+  "contactStickConversation": "Ghim trò chuyện",
+  "contactBlockUser": "Chặn người dùng",
+  "contactClearChatHistory": "Xóa lịch sử chat",
+  "contactDeleteFriendAction": "Xóa bạn",
+  "contactBlacklistNotice": "Đã thêm vào danh sách đen, bạn sẽ không còn nhận tin nhắn",
+  "contactNickname": "Biệt danh",
+  "contactSendMessage": "Gửi tin nhắn",
+  "contactProfileEdit": "Chỉnh sửa",
+  "contactSearchHint": "Tìm kiếm liên hệ",
+  "contactSearchTeamHint": "Tìm kiếm nhóm"
+}

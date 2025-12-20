@@ -627,6 +627,19 @@
       }
     }
   },
+  "chatSearchNoMembers": "No members",
+  "chatSearchRoleOwner": "Owner",
+  "chatSearchRoleManager": "Manager",
+  "chatLastLoginInfo": "Last login IP: {location}",
+  "@chatLastLoginInfo": {
+    "placeholders": {
+      "location": {
+        "type": "String"
+      }
+    }
+  },
+  "chatAvatarAt": "@them",
+  "chatMessageNameCard": "Name card",
   "maxSelectConversationLimit": "Can not select more than {number} chats",
   "@maxSelectConversationLimit": {
     "placeholders": {

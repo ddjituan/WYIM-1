@@ -79,6 +79,7 @@
   "language": "Language",
   "languageChinese": "中文",
   "languageEnglish": "English",
+  "languageVietnamese": "Tiếng Việt",
   "save": "Save",
   "kickedOff": "Kicked Off",
   "commonConfirm": "确定",
@@ -360,4 +361,114 @@
   ,"teamSettingEditButton": "Edit"
   ,"teamSettingRoleOwner": "Owner"
   ,"teamSettingRoleManager": "Manager"
+  ,"enterpriseAuthTitle": "Enterprise verification"
+  ,"enterpriseAuthShortNameHint": "Enter enterprise short name"
+  ,"enterpriseAuthRealNameHint": "Enter real name"
+  ,"enterpriseAuthShortNameLabel": "Enterprise short name"
+  ,"enterpriseAuthRealNameLabel": "Real name"
+  ,"enterpriseAuthCodeLabel": "Code"
+  ,"enterpriseAuthSave": "Save"
+  ,"otherSettingsTitle": "Other settings"
+  ,"otherSettingsChatSection": "Chat"
+  ,"otherSettingsShowMessageTime": "Show timestamp for each message"
+  ,"switchAccountRemoveTitle": "Remove account"
+  ,"switchAccountRemoveConfirm": "Remove this account?"
+  ,"switchAccountAdd": "Add account"
+  ,"switchAccountEmpty": "No accounts to switch"
+  ,"switchAccountTapAvatar": "Tap an avatar to switch accounts"
+  ,"switchAccountCurrent": "Current"
+  ,"switchAccountSwitching": "Switching..."
+  ,"switchAccountClear": "Clear"
+  ,"notificationMessageTypeText": "Text"
+  ,"notificationMessageTypeImage": "Image"
+  ,"notificationMessageTypeVideo": "Video"
+  ,"notificationMessageTypeAudio": "Audio"
+  ,"notificationMessageTypeLocation": "Location"
+  ,"notificationMessageTypeFile": "File"
+  ,"notificationMessageTypeCustom": "Custom message"
+  ,"notificationMessageTypeNotification": "Notification message"
+  ,"notificationMessageTypeTip": "Tip message"
+  ,"notificationMessageTypeUnknown": "Message"
+  ,"changePasswordVerifyWithCurrent": "Verify with current password"
+  ,"changePasswordVerifyWithSafe": "Verify with security password"
+  ,"securityCodeHintSixDigits": "Enter the 6-digit code"
+  ,"securityGetCode": "Get code"
+  ,"securityClipboardNotSixDigits": "Clipboard does not contain a 6-digit code"
+  ,"securityCodeHint": "Enter the code"
+  ,"commonPaste": "Paste"
+  ,"contactNicknameLabel": "Nickname: {nickname}"
+  ,"@contactNicknameLabel": {
+    "placeholders": {
+      "nickname": {
+        "type": "String"
+      }
+    }
+  }
+  ,"contactRequestAddFriend": "Request to add friend"
+  ,"contactDirectAddFriend": "Add as friend directly"
+  ,"contactSourceWecom": "WeCom"
+  ,"contactCertificateInfo": "License info"
+  ,"contactEnterpriseInfo": "Enterprise info"
+  ,"contactFrom": "From"
+  ,"contactEnterprise": "Enterprise"
+  ,"contactCertification": "Certification"
+  ,"contactRealName": "Real name"
+  ,"contactComment": "Remark"
+  ,"contactSave": "Save"
+  ,"contactNoConversation": "No conversation"
+  ,"contactDeleteSpecificFriend": "Delete friend {name}?"
+  ,"@contactDeleteSpecificFriend": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
+  ,"contactDelete": "Delete"
+  ,"contactFriendRequestSent": "Friend request sent"
+  ,"contactAddFriendSuccess": "Friend added successfully"
+  ,"verifyAgreeMessageText": "I accepted your friend request. Let's chat!"
+  ,"contactNoPermissionAddFriend": "No permission to add this friend"
+  ,"contactServiceException": "Service error"
+  ,"contactNoChatHistory": "No chat history"
+  ,"contactClearHistorySuccess": "Chat history cleared"
+  ,"contactClearHistoryFailed": "Failed to clear chat history"
+  ,"contactClearHistoryTitle": "Clear chat history"
+  ,"contactClearHistoryContent": "Clear chat history with this contact?"
+  ,"contactConfirm": "Confirm"
+  ,"contactCancel": "Cancel"
+  ,"contactFindChatContent": "Find chat content"
+  ,"contactDoNotDisturb": "Do not disturb"
+  ,"contactStickConversation": "Pin conversation"
+  ,"contactBlockUser": "Block user"
+  ,"contactClearChatHistory": "Clear chat history"
+  ,"contactDeleteFriendAction": "Delete friend"
+  ,"contactBlacklistNotice": "This contact is in your blocklist; messaging is disabled"
+  ,"contactProfileEdit": "Edit"
+  ,"contactNickname": "Nickname"
+  ,"contactAddFriend": "Add friend"
+  ,"contactSendMessage": "Send message"
+  ,"contactIdLabel": "ID: {id}"
+  ,"@contactIdLabel": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  }
+  ,"searchHint": "Search"
+  ,"loginFailed": "Login failed"
+  ,"homeTrayTooltip": "Account: {account}\nNickname: {nickname}"
+  ,"@homeTrayTooltip": {
+    "placeholders": {
+      "account": {
+        "type": "String"
+      },
+      "nickname": {
+        "type": "String"
+      }
+    }
+  }
+  ,"homeWindowsTitleFallback": "Laicai IM"
+  ,"homeQuickAccountPanelLabel": "Quick account switch"
 }

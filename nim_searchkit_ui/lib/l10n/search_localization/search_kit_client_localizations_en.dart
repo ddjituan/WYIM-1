@@ -2,6 +2,8 @@
 // Use of this source code is governed by a MIT license that can be
 // found in the LICENSE file.
 
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
 import 'search_kit_client_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -37,4 +39,46 @@ class SearchKitClientLocalizationsEn extends SearchKitClientLocalizations {
   @override
   String get searchSupportHint =>
       'You can search contact notes, nicknames, team names, and full chat history.';
+
+  @override
+  String searchConversationGroupHint(Object name) {
+    return 'Related chat history of group $name';
+  }
+
+  @override
+  String searchConversationP2pHint(Object name) {
+    return 'Chat history related to $name';
+  }
+
+  @override
+  String get searchSectionGroup => 'Group';
+
+  @override
+  String get searchSectionMessage => 'Messages';
+
+  @override
+  String get searchNicknamePrefix => 'Nickname: ';
+
+  @override
+  String searchNicknameWithValue(Object name) {
+    return 'Nickname: $name';
+  }
+
+  @override
+  String searchRelatedMessageCount(int count) {
+    return '$count related messages';
+  }
+
+  @override
+  String get searchScopedHint =>
+      'Please enter the full sentence you want to search';
+
+  @override
+  String get searchToggleLocal => 'Switch to local search';
+
+  @override
+  String get searchToggleCloud => 'Switch to cloud search';
+
+  @override
+  String get searchSelfDisplayName => 'Me';
 }

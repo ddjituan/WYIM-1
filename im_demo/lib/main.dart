@@ -30,7 +30,6 @@ import 'package:im_demo/src/team/team_setting_custom_page.dart';
 import 'package:im_demo/src/mine/data_and_storage_settings.dart';
 import 'package:netease_common_ui/common_ui.dart';
 import 'package:netease_common_ui/utils/color_utils.dart';
-import 'package:nim_chatkit/im_kit_client.dart';
 import 'package:nim_chatkit/router/imkit_router.dart';
 import 'package:nim_chatkit/router/imkit_router_constants.dart';
 // import 'package:nim_chatkit_location/chat_kit_location.dart';
@@ -225,8 +224,22 @@ class _MainAppState extends State<MainApp> with TrayListener {
 
   ///设置默认的语言，不设置则根据系统语言
   void _setDefaultLanguage() async {
-    CommonUIDefaultLanguage.commonDefaultLanguage =
-        await ConfigRepo.getLanguage();
+    final saved = await ConfigRepo.getLanguage();
+    if (saved?.isNotEmpty == true) {
+      CommonUIDefaultLanguage.commonDefaultLanguage = saved;
+      return;
+    }
+
+    final systemCode =
+        PlatformDispatcher.instance.locale.languageCode.toLowerCase();
+
+    if (_isDesktop) {
+      CommonUIDefaultLanguage.commonDefaultLanguage = languageZh;
+    } else if (systemCode == 'zh' || systemCode == 'vi') {
+      CommonUIDefaultLanguage.commonDefaultLanguage = systemCode;
+    } else {
+      CommonUIDefaultLanguage.commonDefaultLanguage = languageEn;
+    }
   }
 
   void _initDataAndStorageSettings() {
@@ -351,7 +364,11 @@ class _MainAppState extends State<MainApp> with TrayListener {
             BotToastNavigatorObserver(),
             IMKitRouter.instance.routeObserver,
           ],
-          supportedLocales: IMKitClient.supportedLocales,
+          supportedLocales: const [
+            Locale('en'),
+            Locale('zh'),
+            Locale('vi'),
+          ],
           theme: theme,
           routes: IMKitRouter.instance.routes,
           home: child,

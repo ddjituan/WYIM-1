@@ -437,6 +437,7 @@ class HomePageState extends State<HomePage>
   String nickname = '';
 
   void updateToolTip() {
+    final s = S.of(context);
     final userInfo = getIt<IMLoginService>().userInfo;
     if (userInfo != null) {
       final account = userInfo.accountId ?? '';
@@ -446,7 +447,7 @@ class HomePageState extends State<HomePage>
       }
       this.account = account;
       this.nickname = nickname;
-      final toolTip = '账号: $account \n昵称: $nickname';
+      final toolTip = s.homeTrayTooltip(account, nickname);
       trayManager.setToolTip(toolTip);
       _updateWindowsTaskbarTitle(account, nickname);
     }
@@ -466,7 +467,7 @@ class HomePageState extends State<HomePage>
     } else if (trimmedAccount.isNotEmpty) {
       title = trimmedAccount;
     } else {
-      title = '来财IM';
+      title = S.of(context).homeWindowsTitleFallback;
     }
     try {
       appWindow.title = title;
@@ -1053,6 +1054,7 @@ class HomePageState extends State<HomePage>
 
   Widget _buildQuickPanelToggle(ThemeData theme) {
     final bool expanded = _showQuickAccountPanel;
+    final s = S.of(context);
     return MouseRegion(
       cursor: SystemMouseCursors.click,
       child: GestureDetector(
@@ -1081,7 +1083,7 @@ class HomePageState extends State<HomePage>
               ),
               const SizedBox(height: 4),
               Text(
-                '账号快捷管理',
+                s.homeQuickAccountPanelLabel,
                 style: TextStyle(
                   fontSize: 10,
                   color: expanded

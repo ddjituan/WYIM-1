@@ -651,7 +651,7 @@ class _PersonalInfoPage extends StatelessWidget {
           if (userInfo.gender == 1) ...[
             CardBackground(
               child: ListTile(
-                title: Text('企业认证'),
+                title: Text(S.of(context).enterpriseAuthTitle),
                 trailing: Row(
                   mainAxisAlignment: MainAxisAlignment.end,
                   mainAxisSize: MainAxisSize.min,

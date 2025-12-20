@@ -82,6 +82,10 @@
   "teamManageUnmuteAction": "取消禁言",
   "teamManageSetManager": "设置管理员",
   "teamManageSensitiveWords": "设置群敏感词",
+  "teamManageSensitiveWordsNoPermission": "当前账号无权限修改",
+  "teamManageSensitiveWordsSaveSuccess": "保存成功",
+  "teamManageSensitiveWordsSaveFailed": "保存失败",
+  "teamManageSensitiveWordsHint": "请输入敏感词，每行一个",
   "teamManageJoinVerify": "申请入群验证",
   "teamManageInviteMembers": "邀请成员入群",
   "teamManageBeInvitedVerify": "被邀入群验证",
@@ -178,5 +182,36 @@
   "teamMemberProfileNoConversation": "暂无会话",
   "teamMemberProfileAddFriend": "添加好友",
   "teamMemberProfileRequestSent": "已发送申请",
-  "teamMemberProfileFriendRequestSent": "好友申请已发送"
+  "teamMemberProfileFriendRequestSent": "好友申请已发送",
+  "teamMemberProfileRemark": "备注",
+  "teamMemberProfileAddFriendNoPermission": "无权限添加好友",
+  "teamMemberProfileRemarkLabel": "备注: {name}",
+  "@teamMemberProfileRemarkLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "teamMemberProfileNicknameLabel": "昵称: {name}",
+  "@teamMemberProfileNicknameLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "teamMemberProfileRequestAddFriend": "请求添加好友",
+  "teamMemberProfileDirectAddFriend": "直接添加好友",
+  "teamMemberSelectOnlyOne": "只能选择一位成员",
+  "teamMemberSelectMaxCount": "最多选择{count}人",
+  "@teamMemberSelectMaxCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "teamAvatarUploadFailed": "头像上传失败",
+  "teamAvatarUploading": "头像上传中，请稍后"
 }

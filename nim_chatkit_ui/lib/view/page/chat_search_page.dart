@@ -870,6 +870,7 @@ class _TeamMemberQuickSelectorPageState
   }
 
   Widget _buildEmpty() {
+    final s = S.of(context);
     if (_loading) {
       return const Center(child: CircularProgressIndicator());
     }
@@ -885,7 +886,7 @@ class _TeamMemberQuickSelectorPageState
         Padding(
           padding: const EdgeInsets.only(top: 18),
           child: Text(
-            "暂无成员",
+            s.chatSearchNoMembers,
             style: TextStyle(color: '#B3B7BC'.toColor(), fontSize: 14),
           ),
         ),
@@ -948,10 +949,10 @@ class _TeamMemberQuickSelectorPageState
             ),
             if (teamMember.teamInfo.memberRole ==
                 NIMTeamMemberRole.memberRoleOwner)
-              _buildRoleBadge("群主"),
+              _buildRoleBadge(S.of(context).chatSearchRoleOwner),
             if (teamMember.teamInfo.memberRole ==
                 NIMTeamMemberRole.memberRoleManager)
-              _buildRoleBadge("管理员"),
+              _buildRoleBadge(S.of(context).chatSearchRoleManager),
           ],
         ),
       ),
