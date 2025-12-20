@@ -145,6 +145,7 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
   //逐条转发限制的消息数
   static const int forwardMessageLimit = 10;
   static const double _desktopQuickReplyPanelWidth = 260;
+  static const int _fastScrollThreshold = 30;
 
   Timer? _typingTimer;
 
@@ -168,6 +169,7 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
   int _pendingNewMessageCount = 0;
   int _speakIntervalRemain = 0;
   bool _showLoginInfoBanner = true;
+  int _scrollResetVersion = 0;
 
   void _setTyping(BuildContext context) {
     _typingTimer?.cancel();
@@ -1042,7 +1044,31 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
     }
 
     final viewModel = ctx.read<ChatViewModel>();
-    await _loadAllNewerMessages(viewModel);
+
+    final bool shouldFastScroll =
+        _pendingNewMessageCount > _fastScrollThreshold ||
+            (viewModel.hasMoreNewerMessages &&
+                viewModel.messageList.length > _fastScrollThreshold);
+
+    if (shouldFastScroll) {
+      setState(() {
+        _pendingNewMessageCount = 0;
+        _showScrollToBottomButton = false;
+        _scrollResetVersion++;
+      });
+      await viewModel.fastJumpToLatest();
+      if (!mounted || !autoController.hasClients) {
+        return;
+      }
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && autoController.hasClients) {
+          autoController.jumpTo(0);
+        }
+      });
+      return;
+    }
+
+    await viewModel.loadAllNewerUntilEnd();
 
     if (!mounted || !autoController.hasClients) {
       return;
@@ -1548,6 +1574,7 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
                                           },
                                           child: ChatKitMessageList(
                                             scrollController: autoController,
+                                            resetVersion: _scrollResetVersion,
                                             initialUnreadOverride:
                                                 _initialUnreadFromNavigation,
                                             onPendingNewMessageCountChanged:

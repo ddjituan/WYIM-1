@@ -62,9 +62,12 @@ class ChatKitMessageList extends StatefulWidget {
 
   final ValueChanged<int>? onPendingNewMessageCountChanged;
 
+  final int resetVersion;
+
   ChatKitMessageList(
       {Key? key,
       required this.scrollController,
+      this.resetVersion = 0,
       this.anchor,
       this.messageBuilder,
       this.popMenuAction,
@@ -121,6 +124,29 @@ class ChatKitMessageListState extends State<ChatKitMessageList>
   bool _indicatorAwaitingFirstReceipt = false;
   bool _manualSeparatorActive = false;
   String? _manualSeparatorKey;
+  int _seenResetVersion = 0;
+  bool _pendingResetJump = false;
+
+  void _applyResetIfNeeded() {
+    if (widget.resetVersion == _seenResetVersion) {
+      return;
+    }
+    _seenResetVersion = widget.resetVersion;
+    _pendingNewMessageCount = 0;
+    _lastSeenMessageKey = null;
+    _firstUnreadMessageKey = null;
+    _awaitingUserScrollBeforeClearingUnread = false;
+    _isFirstUnreadVisible = false;
+    _newMessageIndicatorDismissed = true;
+    _sessionReadPendingKeys.clear();
+    _initialUnreadBoundaryIndex = null;
+    _indicatorAwaitingFirstReceipt = false;
+    _manualSeparatorActive = false;
+    _manualSeparatorKey = null;
+    _isNearBottom = true;
+    _pendingResetJump = true;
+    _notifyPendingNewMessageCount();
+  }
 
   void _logI(String content) {
     Alog.i(tag: 'ChatKit', moduleName: 'message list', content: content);
@@ -1381,6 +1407,7 @@ class ChatKitMessageListState extends State<ChatKitMessageList>
   @override
   void initState() {
     super.initState();
+    _seenResetVersion = widget.resetVersion;
     findAnchor = widget.anchor;
     context.read<ChatViewModel>().updateAllowMarkReadReceipts(true);
     Future.delayed(Duration.zero, () {
@@ -1454,6 +1481,17 @@ class ChatKitMessageListState extends State<ChatKitMessageList>
 
   @override
   Widget build(BuildContext context) {
+    _applyResetIfNeeded();
+    if (_pendingResetJump && widget.scrollController.hasClients) {
+      _pendingResetJump = false;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && widget.scrollController.hasClients) {
+          try {
+            widget.scrollController.jumpTo(0);
+          } catch (_) {}
+        }
+      });
+    }
     if (findAnchor != null) {
       _logI('build, try scroll to anchor:${findAnchor?.text}');
       _scrollToAnchor(findAnchor!);

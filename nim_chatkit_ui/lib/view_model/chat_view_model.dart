@@ -1056,6 +1056,41 @@ class ChatViewModel extends ChangeNotifier {
     _fetchMoreMessage(anchor: null, init: true);
   }
 
+  Future<void> loadAllNewerUntilEnd({int maxRounds = 50}) async {
+    var rounds = 0;
+    while (hasMoreNewerMessages && rounds < maxRounds) {
+      if (!isLoading) {
+        fetchMoreMessage(NIMQueryDirection.asc);
+      }
+      var waitSpins = 0;
+      while (isLoading && waitSpins < 40) {
+        await Future.delayed(const Duration(milliseconds: 50));
+        waitSpins++;
+      }
+      rounds++;
+    }
+  }
+
+  Future<void> fastJumpToLatest() async {
+    _logI('fastJumpToLatest -->>');
+    isMultiSelected = false;
+    _selectedMessages.clear();
+    _messageList.clear();
+    _quickCommentMap.clear();
+    hasMoreForwardMessages = true;
+    hasMoreNewerMessages = false;
+    isLoading = false;
+    notifyListeners();
+
+    _initFetch();
+
+    var waitSpins = 0;
+    while (isLoading && waitSpins < 40) {
+      await Future.delayed(const Duration(milliseconds: 50));
+      waitSpins++;
+    }
+  }
+
   void loadMessageWithAnchor(NIMMessage anchor) {
     _logI('initFetch -->> anchor:${anchor.text}');
     _messageList.clear();
