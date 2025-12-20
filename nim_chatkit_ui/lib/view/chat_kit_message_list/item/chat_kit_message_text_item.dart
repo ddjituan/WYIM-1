@@ -169,54 +169,55 @@ class ChatKitMessageTextState extends State<ChatKitMessageTextItem> {
   }
 
   Widget _wrapWithTranslation(BuildContext context, Widget child) {
-    final chatViewModel = context.watch<ChatViewModel>();
-    final translation = chatViewModel.translationForMessage(widget.message);
-    final isTranslating = chatViewModel.isMessageTranslating(widget.message);
-    final errorCode = chatViewModel.translationErrorCode(widget.message);
+    return child;
+    // final chatViewModel = context.watch<ChatViewModel>();
+    // final translation = chatViewModel.translationForMessage(widget.message);
+    // final isTranslating = chatViewModel.isMessageTranslating(widget.message);
+    // final errorCode = chatViewModel.translationErrorCode(widget.message);
 
-    if (translation == null && !isTranslating && errorCode == null) {
-      return child;
-    }
+    // if (translation == null && !isTranslating && errorCode == null) {
+    //   return child;
+    // }
 
-    Widget statusWidget;
-    if (isTranslating) {
-      statusWidget = Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const SizedBox(
-            width: 14,
-            height: 14,
-            child: CircularProgressIndicator(strokeWidth: 2),
-          ),
-          const SizedBox(width: 6),
-          Text(
-            S.of(context).chatTranslating,
-            style: const TextStyle(fontSize: 12, color: Color(0xFF8A93A3)),
-          ),
-        ],
-      );
-    } else if (translation != null) {
-      statusWidget = Text(
-        translation,
-        style: const TextStyle(fontSize: 13, color: Color(0xFF4D627B)),
-      );
-    } else {
-      final codeText = errorCode == null ? '' : ' ($errorCode)';
-      statusWidget = Text(
-        '翻译失败$codeText',
-        style: const TextStyle(fontSize: 12, color: Color(0xFFB3261E)),
-      );
-    }
+    // Widget statusWidget;
+    // if (isTranslating) {
+    //   statusWidget = Row(
+    //     mainAxisSize: MainAxisSize.min,
+    //     children: [
+    //       const SizedBox(
+    //         width: 14,
+    //         height: 14,
+    //         child: CircularProgressIndicator(strokeWidth: 2),
+    //       ),
+    //       const SizedBox(width: 6),
+    //       Text(
+    //         S.of(context).chatTranslating,
+    //         style: const TextStyle(fontSize: 12, color: Color(0xFF8A93A3)),
+    //       ),
+    //     ],
+    //   );
+    // } else if (translation != null) {
+    //   statusWidget = Text(
+    //     translation,
+    //     style: const TextStyle(fontSize: 13, color: Color(0xFF4D627B)),
+    //   );
+    // } else {
+    //   final codeText = errorCode == null ? '' : ' ($errorCode)';
+    //   statusWidget = Text(
+    //     '翻译失败$codeText',
+    //     style: const TextStyle(fontSize: 12, color: Color(0xFFB3261E)),
+    //   );
+    // }
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        child,
-        const SizedBox(height: 6),
-        statusWidget,
-      ],
-    );
+    // return Column(
+    //   crossAxisAlignment: CrossAxisAlignment.start,
+    //   mainAxisSize: MainAxisSize.min,
+    //   children: [
+    //     child,
+    //     const SizedBox(height: 6),
+    //     statusWidget,
+    //   ],
+    // );
   }
 
   List<InlineSpan> _buildTextSpans(
