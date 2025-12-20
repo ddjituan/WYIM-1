@@ -207,7 +207,7 @@ class DemoKitClientLocalizationsZh extends DemoKitClientLocalizations {
   String get language => '语言';
 
   @override
-  String get languageChinese => '中文';
+  String get languageChinese => '简体中文';
 
   @override
   String get languageEnglish => 'English';
@@ -958,6 +958,53 @@ class DemoKitClientLocalizationsZh extends DemoKitClientLocalizations {
   String get switchAccountRemoveConfirm => '确认要清除此账号吗？';
 
   @override
+  String get conversationPin => '置顶聊天';
+
+  @override
+  String get conversationUnpin => '取消置顶';
+
+  @override
+  String get conversationEditRemark => '修改备注';
+
+  @override
+  String get conversationRemarkInputHint => '请输入备注';
+
+  @override
+  String get conversationMute => '消息免打扰';
+
+  @override
+  String get conversationUnmute => '取消免打扰';
+
+  @override
+  String get conversationMuteEnabled => '已开启消息免打扰';
+
+  @override
+  String get conversationMuteDisabled => '已关闭消息免打扰';
+
+  @override
+  String get conversationMuteFailed => '设置失败，请稍后重试';
+
+  @override
+  String get networkUnavailableToast => '当前网络不可用';
+
+  @override
+  String get remarkCleared => '备注已清除';
+
+  @override
+  String get remarkUpdated => '备注修改成功';
+
+  @override
+  String remarkUpdateFailedWithCode(Object code) {
+    return '修改失败 ($code)';
+  }
+
+  @override
+  String get conversationDeleteConfirm => '确认删除消息？';
+
+  @override
+  String get conversationPlaceholderSelect => '请选择一个会话开始聊天';
+
+  @override
   String get switchAccountAdd => '添加账号';
 
   @override
@@ -1165,4 +1212,80 @@ class DemoKitClientLocalizationsZh extends DemoKitClientLocalizations {
 
   @override
   String get homeQuickAccountPanelLabel => '账号快捷管理';
+
+  @override
+  String get quickAccountEmptyTitle => '暂未添加任何账号';
+
+  @override
+  String get quickAccountEmptySubtitle => '登录后会自动记录，或点击右上角加号快速添加。';
+
+  @override
+  String get quickAccountRefresh => '刷新';
+
+  @override
+  String get quickAccountAddGroup => '添加分组';
+
+  @override
+  String get quickAccountAddAccount => '添加账号';
+
+  @override
+  String get quickAccountUnnamedGroup => '未命名分组';
+
+  @override
+  String get quickAccountUnnamed => '未命名';
+
+  @override
+  String get quickAccountEditGroup => '编辑分组';
+
+  @override
+  String get quickAccountCurrentTag => '当前';
+
+  @override
+  String get quickAccountRefreshFailed => '刷新失败，请稍后重试';
+
+  @override
+  String get quickAccountSwitchFailed => '切换失败，请重试';
+
+  @override
+  String get quickAccountRemarkTitle => '设置备注';
+
+  @override
+  String get quickAccountRemarkHint => '输入账号备注';
+
+  @override
+  String quickAccountRemoveAccountConfirm(String name) {
+    return '确定要从列表中移除 $name 吗？';
+  }
+
+  @override
+  String get quickAccountNewGroupTitle => '新建分组';
+
+  @override
+  String get quickAccountRenameGroupTitle => '重命名分组';
+
+  @override
+  String get quickAccountGroupNameHint => '输入分组名称';
+
+  @override
+  String get quickAccountDeleteGroupTitle => '删除分组';
+
+  @override
+  String get quickAccountDeleteGroupConfirm => '确认删除分组？';
+
+  @override
+  String get quickAccountMenuRenameGroup => '重命名分组';
+
+  @override
+  String get quickAccountMenuDeleteGroup => '删除分组';
+
+  @override
+  String get quickAccountMenuRemoveFromGroup => '移出分组';
+
+  @override
+  String quickAccountMenuMoveTo(String name) {
+    return '移动到 $name';
+  }
+
+  @override
+  String get languageFollowSystem => '跟随系统';
 }

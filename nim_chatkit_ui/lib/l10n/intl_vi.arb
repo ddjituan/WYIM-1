@@ -679,5 +679,9 @@
 	"chatMessageSendAction": "Gửi",
 	"groupQuickSearch": "Tìm nhanh nội dung chat",
 	"stickerMessageType": "[Nhãn dán]",
-	"nameCardMessageType": "[Danh thiếp]"
+	"nameCardMessageType": "[Danh thiếp]",
+	"bottomInputTooltipSticker": "mức độ emo",
+	"bottomInputTooltipImage": "Hình ảnh",
+	"bottomInputTooltipVideo": "Băng hình",
+	"bottomInputTooltipNamecard": "Danh thiếp"
 }

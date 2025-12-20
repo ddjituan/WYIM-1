@@ -47,6 +47,8 @@ import 'package:nim_chatkit_ui/services/media_settings_service.dart';
 import 'package:tray_manager/tray_manager.dart';
 // import 'package:fvp/fvp.dart' as fvp;
 
+const String languageSystem = 'system';
+
 void main(List<String> args) async {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setSystemUIOverlayStyle(
@@ -225,21 +227,21 @@ class _MainAppState extends State<MainApp> with TrayListener {
   ///设置默认的语言，不设置则根据系统语言
   void _setDefaultLanguage() async {
     final saved = await ConfigRepo.getLanguage();
-    if (saved?.isNotEmpty == true) {
+    if (saved?.isNotEmpty == true && saved != languageSystem) {
       CommonUIDefaultLanguage.commonDefaultLanguage = saved;
       return;
     }
 
+    CommonUIDefaultLanguage.commonDefaultLanguage = _resolveSystemLanguage();
+  }
+
+  String _resolveSystemLanguage() {
     final systemCode =
         PlatformDispatcher.instance.locale.languageCode.toLowerCase();
-
-    if (_isDesktop) {
-      CommonUIDefaultLanguage.commonDefaultLanguage = languageZh;
-    } else if (systemCode == 'zh' || systemCode == 'vi') {
-      CommonUIDefaultLanguage.commonDefaultLanguage = systemCode;
-    } else {
-      CommonUIDefaultLanguage.commonDefaultLanguage = languageEn;
+    if (systemCode == 'zh' || systemCode == 'vi') {
+      return systemCode;
     }
+    return languageEn;
   }
 
   void _initDataAndStorageSettings() {

@@ -108,13 +108,13 @@ abstract class DemoKitClientLocalizations {
   /// No description provided for @appName.
   ///
   /// In en, this message translates to:
-  /// **'Netease IM'**
+  /// **'LaiCai IM'**
   String get appName;
 
   /// No description provided for @yunxinName.
   ///
   /// In en, this message translates to:
-  /// **'Netease CommsEase'**
+  /// **'LaiCai IM'**
   String get yunxinName;
 
   /// No description provided for @yunxinDesc.
@@ -486,7 +486,7 @@ abstract class DemoKitClientLocalizations {
   /// No description provided for @languageChinese.
   ///
   /// In en, this message translates to:
-  /// **'中文'**
+  /// **'简体中文'**
   String get languageChinese;
 
   /// No description provided for @languageEnglish.
@@ -516,7 +516,7 @@ abstract class DemoKitClientLocalizations {
   /// No description provided for @commonConfirm.
   ///
   /// In en, this message translates to:
-  /// **'确定'**
+  /// **'Confirm'**
   String get commonConfirm;
 
   /// No description provided for @commonCancel.
@@ -528,79 +528,79 @@ abstract class DemoKitClientLocalizations {
   /// No description provided for @homeConversationStatusOnline.
   ///
   /// In en, this message translates to:
-  /// **'消息(在线)'**
+  /// **'Messages (online)'**
   String get homeConversationStatusOnline;
 
   /// No description provided for @homeConversationStatusOffline.
   ///
   /// In en, this message translates to:
-  /// **'消息(已离线)'**
+  /// **'Messages (offline)'**
   String get homeConversationStatusOffline;
 
   /// No description provided for @homeConversationStatusConnecting.
   ///
   /// In en, this message translates to:
-  /// **'消息(正在连接)'**
+  /// **'Messages (connecting)'**
   String get homeConversationStatusConnecting;
 
   /// No description provided for @homeKickedOfflineOtherDevice.
   ///
   /// In en, this message translates to:
-  /// **'您的账号已在其他设备登录，请重新登录。'**
+  /// **'Your account is logged in on another device. Please log in again.'**
   String get homeKickedOfflineOtherDevice;
 
   /// No description provided for @homeKickedOfflineExpired.
   ///
   /// In en, this message translates to:
-  /// **'登录状态已过期，请重新登录。'**
+  /// **'Login status expired. Please log in again.'**
   String get homeKickedOfflineExpired;
 
   /// No description provided for @homeKickedOfflineByServer.
   ///
   /// In en, this message translates to:
-  /// **'你的账号已被系统强制下线!'**
+  /// **'Your account has been forced offline by the system.'**
   String get homeKickedOfflineByServer;
 
   /// No description provided for @homeSecurityLoginAttemptPrompt.
   ///
   /// In en, this message translates to:
-  /// **'您的账号正尝试登录一个新设备，如果登录成功'**
+  /// **'Your account is trying to log in on a new device. If login succeeds'**
   String get homeSecurityLoginAttemptPrompt;
 
   /// No description provided for @homeSecurityDialogTitle.
   ///
   /// In en, this message translates to:
-  /// **'账号异常登录提醒'**
+  /// **'Abnormal login alert'**
   String get homeSecurityDialogTitle;
 
   /// No description provided for @homeSecurityDialogContent.
   ///
   /// In en, this message translates to:
-  /// **'有人正通过密码登录你的账号，如果这不是你本人操作，你的密码已经泄漏。如果对方登录成功，本设备将会被强制退出登录。请立刻修改密码，慎防盗号。'**
+  /// **'Someone is logging into your account with a password. If this is not you, your password has leaked. If the other party logs in successfully, this device will be forced to log out. Please change your password immediately to prevent account theft.'**
   String get homeSecurityDialogContent;
 
   /// No description provided for @homeSecurityDialogIgnore.
   ///
   /// In en, this message translates to:
-  /// **'忽略'**
+  /// **'Ignore'**
   String get homeSecurityDialogIgnore;
 
   /// No description provided for @homeSecurityDialogChangePassword.
   ///
   /// In en, this message translates to:
-  /// **'修改密码'**
+  /// **'Change password'**
   String get homeSecurityDialogChangePassword;
 
   /// No description provided for @homeSecurityLoginDeviceLabel.
   ///
   /// In en, this message translates to:
-  /// **'登录设备'**
+  /// **'Login device'**
   String get homeSecurityLoginDeviceLabel;
 
   /// No description provided for @discover.
   ///
   /// In en, this message translates to:
-  /// **'发现'**
+  /// **'Discover'**
   String get discover;
 
   /// No description provided for @dataStorageTitle.
@@ -798,25 +798,25 @@ abstract class DemoKitClientLocalizations {
   /// No description provided for @homeSafePasswordTitle.
   ///
   /// In en, this message translates to:
-  /// **'设置安全密码'**
+  /// **'Set security password'**
   String get homeSafePasswordTitle;
 
   /// No description provided for @homeSafePasswordDescription.
   ///
   /// In en, this message translates to:
-  /// **'为了您的账户安全，请设置安全密码'**
+  /// **'For your account security, please set a security password'**
   String get homeSafePasswordDescription;
 
   /// No description provided for @homeSafePasswordSet.
   ///
   /// In en, this message translates to:
-  /// **'设置'**
+  /// **'Set'**
   String get homeSafePasswordSet;
 
   /// No description provided for @forgotActionBackToLogin.
   ///
   /// In en, this message translates to:
-  /// **'返回登录'**
+  /// **'Back to login'**
   String get forgotActionBackToLogin;
 
   /// No description provided for @notificationSoundTitle.
@@ -894,445 +894,445 @@ abstract class DemoKitClientLocalizations {
   /// No description provided for @forgotHintAccount.
   ///
   /// In en, this message translates to:
-  /// **'账号'**
+  /// **'Account'**
   String get forgotHintAccount;
 
   /// No description provided for @forgotHintSafePassword.
   ///
   /// In en, this message translates to:
-  /// **'安全密码'**
+  /// **'Security password'**
   String get forgotHintSafePassword;
 
   /// No description provided for @forgotHintNewPassword.
   ///
   /// In en, this message translates to:
-  /// **'新密码为8-20位,大小写字母与数字组合'**
+  /// **'New password must be 8-20 characters with upper/lowercase letters and numbers'**
   String get forgotHintNewPassword;
 
   /// No description provided for @forgotHintConfirmPassword.
   ///
   /// In en, this message translates to:
-  /// **'确认新密码'**
+  /// **'Confirm new password'**
   String get forgotHintConfirmPassword;
 
   /// No description provided for @forgotButtonReset.
   ///
   /// In en, this message translates to:
-  /// **'重置密码'**
+  /// **'Reset password'**
   String get forgotButtonReset;
 
   /// No description provided for @forgotSafePasswordRequired.
   ///
   /// In en, this message translates to:
-  /// **'*安全密码可用于新设备登录验证,重置登录密码。\n*请设置8位安全密码'**
+  /// **'*The security password can be used for new device login verification and resetting the login password.\n*Please set an 8-digit security password'**
   String get forgotSafePasswordRequired;
 
   /// No description provided for @forgotSafePasswordDigitsOnly.
   ///
   /// In en, this message translates to:
-  /// **'*安全密码可用于新设备登录验证,重置登录密码。\n*安全密码为8位数字'**
+  /// **'*The security password can be used for new device login verification and resetting the login password.\n*The security password must be 8 digits'**
   String get forgotSafePasswordDigitsOnly;
 
   /// No description provided for @forgotSafePasswordDigitsRule.
   ///
   /// In en, this message translates to:
-  /// **'*安全密码可用于新设备登录验证,重置登录密码。\n*不可使用相同或者连续数字'**
+  /// **'*The security password can be used for new device login verification and resetting the login password.\n*Do not use identical or sequential digits'**
   String get forgotSafePasswordDigitsRule;
 
   /// No description provided for @forgotConfirmRequired.
   ///
   /// In en, this message translates to:
-  /// **'*请再次输入新密码'**
+  /// **'*Please enter the new password again'**
   String get forgotConfirmRequired;
 
   /// No description provided for @forgotConfirmMismatch.
   ///
   /// In en, this message translates to:
-  /// **'*两次输入的新密码不一致'**
+  /// **'*The two entered new passwords do not match'**
   String get forgotConfirmMismatch;
 
   /// No description provided for @forgotResetFailedPrefix.
   ///
   /// In en, this message translates to:
-  /// **'重置失败：'**
+  /// **'Reset failed: '**
   String get forgotResetFailedPrefix;
 
   /// No description provided for @loginErrorPrefix.
   ///
   /// In en, this message translates to:
-  /// **'登录失败：'**
+  /// **'Login failed: '**
   String get loginErrorPrefix;
 
   /// No description provided for @loginResetSuccess.
   ///
   /// In en, this message translates to:
-  /// **'密码重置成功，请使用新密码登录'**
+  /// **'Password reset successful. Please log in with the new password'**
   String get loginResetSuccess;
 
   /// No description provided for @loginResetUnsupported.
   ///
   /// In en, this message translates to:
-  /// **'暂不支持重置密码，请联系管理员'**
+  /// **'Password reset is not supported. Please contact the administrator'**
   String get loginResetUnsupported;
 
   /// No description provided for @loginActionNoAccount.
   ///
   /// In en, this message translates to:
-  /// **'还没账号？ 去注册'**
+  /// **'No account? Register'**
   String get loginActionNoAccount;
 
   /// No description provided for @loginHintAccount.
   ///
   /// In en, this message translates to:
-  /// **'账号'**
+  /// **'Account'**
   String get loginHintAccount;
 
   /// No description provided for @loginHintPassword.
   ///
   /// In en, this message translates to:
-  /// **'密码'**
+  /// **'Password'**
   String get loginHintPassword;
 
   /// No description provided for @loginRememberPassword.
   ///
   /// In en, this message translates to:
-  /// **'记住密码'**
+  /// **'Remember password'**
   String get loginRememberPassword;
 
   /// No description provided for @loginForgotPassword.
   ///
   /// In en, this message translates to:
-  /// **'忘记密码？'**
+  /// **'Forgot password?'**
   String get loginForgotPassword;
 
   /// No description provided for @loginButtonText.
   ///
   /// In en, this message translates to:
-  /// **'登录'**
+  /// **'Log in'**
   String get loginButtonText;
 
   /// No description provided for @loginVersionLabel.
   ///
   /// In en, this message translates to:
-  /// **'版本号：{version}'**
+  /// **'Version: {version}'**
   String loginVersionLabel(String version);
 
   /// No description provided for @registerActionHasAccount.
   ///
   /// In en, this message translates to:
-  /// **'已有账号？ 去登录'**
+  /// **'Already have an account? Log in'**
   String get registerActionHasAccount;
 
   /// No description provided for @registerHintAccount.
   ///
   /// In en, this message translates to:
-  /// **'账号(6-20位)'**
+  /// **'Account (6-20 characters)'**
   String get registerHintAccount;
 
   /// No description provided for @registerHintPassword.
   ///
   /// In en, this message translates to:
-  /// **'密码(8-20位)'**
+  /// **'Password (8-20 characters)'**
   String get registerHintPassword;
 
   /// No description provided for @registerHintConfirmPassword.
   ///
   /// In en, this message translates to:
-  /// **'确认密码'**
+  /// **'Confirm password'**
   String get registerHintConfirmPassword;
 
   /// No description provided for @registerSafeNote.
   ///
   /// In en, this message translates to:
-  /// **'安全密码可用于新设备登录验证,重置登录密码。'**
+  /// **'The security password can be used for new device login verification and resetting the login password.'**
   String get registerSafeNote;
 
   /// No description provided for @registerHintSafePassword.
   ///
   /// In en, this message translates to:
-  /// **'安全密码(8位数字)'**
+  /// **'Security password (8 digits)'**
   String get registerHintSafePassword;
 
   /// No description provided for @registerHintSafeConfirm.
   ///
   /// In en, this message translates to:
-  /// **'确认安全密码'**
+  /// **'Confirm security password'**
   String get registerHintSafeConfirm;
 
   /// No description provided for @registerNicknameHint.
   ///
   /// In en, this message translates to:
-  /// **'昵称(你的微信昵称)'**
+  /// **'Nickname (your WeChat nickname)'**
   String get registerNicknameHint;
 
   /// No description provided for @registerConfirmRequired.
   ///
   /// In en, this message translates to:
-  /// **'*请再次输入密码'**
+  /// **'*Please enter the password again'**
   String get registerConfirmRequired;
 
   /// No description provided for @registerConfirmMismatch.
   ///
   /// In en, this message translates to:
-  /// **'*两次输入的密码不一致'**
+  /// **'*The two entered passwords do not match'**
   String get registerConfirmMismatch;
 
   /// No description provided for @registerSafeConfirmRequired.
   ///
   /// In en, this message translates to:
-  /// **'*请再次输入安全密码'**
+  /// **'*Please enter the security password again'**
   String get registerSafeConfirmRequired;
 
   /// No description provided for @registerSafeConfirmMismatch.
   ///
   /// In en, this message translates to:
-  /// **'*两次输入的安全密码不一致'**
+  /// **'*The two entered security passwords do not match'**
   String get registerSafeConfirmMismatch;
 
   /// No description provided for @registerAgreementPrefix.
   ///
   /// In en, this message translates to:
-  /// **'注册代表同意'**
+  /// **'Registering means you agree to'**
   String get registerAgreementPrefix;
 
   /// No description provided for @registerAgreementLink.
   ///
   /// In en, this message translates to:
-  /// **'《用户协议》'**
+  /// **'User Agreement'**
   String get registerAgreementLink;
 
   /// No description provided for @registerAgreementToast.
   ///
   /// In en, this message translates to:
-  /// **'请先阅读并同意用户协议'**
+  /// **'Please read and agree to the User Agreement first'**
   String get registerAgreementToast;
 
   /// No description provided for @registerButtonText.
   ///
   /// In en, this message translates to:
-  /// **'注册'**
+  /// **'Register'**
   String get registerButtonText;
 
   /// No description provided for @registerSuccess.
   ///
   /// In en, this message translates to:
-  /// **'注册成功，请使用账号登录'**
+  /// **'Registration successful. Please log in with your account'**
   String get registerSuccess;
 
   /// No description provided for @registerErrorPrefix.
   ///
   /// In en, this message translates to:
-  /// **'注册失败：'**
+  /// **'Registration failed: '**
   String get registerErrorPrefix;
 
   /// No description provided for @verifyDeviceSendSuccessToast.
   ///
   /// In en, this message translates to:
-  /// **'验证码已发送'**
+  /// **'Verification code sent'**
   String get verifyDeviceSendSuccessToast;
 
   /// No description provided for @verifyDeviceCodeRequiredToast.
   ///
   /// In en, this message translates to:
-  /// **'请输入6位验证码'**
+  /// **'Please enter the 6-digit verification code'**
   String get verifyDeviceCodeRequiredToast;
 
   /// No description provided for @verifyDeviceTitle.
   ///
   /// In en, this message translates to:
-  /// **'原设备验证'**
+  /// **'Original device verification'**
   String get verifyDeviceTitle;
 
   /// No description provided for @verifyDeviceAccountTip.
   ///
   /// In en, this message translates to:
-  /// **'账号 {account} 需要进行原设备验证。'**
+  /// **'Account {account} requires original device verification.'**
   String verifyDeviceAccountTip(String account);
 
   /// No description provided for @verifyDeviceInstruction.
   ///
   /// In en, this message translates to:
-  /// **'请输入发送到原设备的6位数字验证码。'**
+  /// **'Please enter the 6-digit code sent to the original device.'**
   String get verifyDeviceInstruction;
 
   /// No description provided for @verifyDeviceResendWithCountdown.
   ///
   /// In en, this message translates to:
-  /// **'重新发送({countdown})'**
+  /// **'Resend ({countdown})'**
   String verifyDeviceResendWithCountdown(int countdown);
 
   /// No description provided for @verifyDeviceResend.
   ///
   /// In en, this message translates to:
-  /// **'重新发送'**
+  /// **'Resend'**
   String get verifyDeviceResend;
 
   /// No description provided for @verifyWayTitle.
   ///
   /// In en, this message translates to:
-  /// **'选择验证方式'**
+  /// **'Choose verification method'**
   String get verifyWayTitle;
 
   /// No description provided for @verifyWayLoginPrompt.
   ///
   /// In en, this message translates to:
-  /// **'在新设备登录需要验证'**
+  /// **'Login on a new device requires verification'**
   String get verifyWayLoginPrompt;
 
   /// No description provided for @verifyWaySecurityNote.
   ///
   /// In en, this message translates to:
-  /// **'为了保障你的账号安全，需选择以下任一种方式进行验证'**
+  /// **'To protect your account, choose one of the following verification methods'**
   String get verifyWaySecurityNote;
 
   /// No description provided for @verifyWayDeviceSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'向原设备发送验证码，输入后完成验证。'**
+  /// **'Send a verification code to the original device and enter it to complete verification.'**
   String get verifyWayDeviceSubtitle;
 
   /// No description provided for @verifyWaySafePasswordSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'输入设置好的8位安全密码完成验证。'**
+  /// **'Enter the 8-digit security password to complete verification.'**
   String get verifyWaySafePasswordSubtitle;
 
   /// No description provided for @authSubmitButton.
   ///
   /// In en, this message translates to:
-  /// **'提交'**
+  /// **'Submit'**
   String get authSubmitButton;
 
   /// No description provided for @safePasswordVerifyTitle.
   ///
   /// In en, this message translates to:
-  /// **'安全密码验证'**
+  /// **'Security password verification'**
   String get safePasswordVerifyTitle;
 
   /// No description provided for @safePasswordVerifyInstruction.
   ///
   /// In en, this message translates to:
-  /// **'请输入绑定的8位数字安全密码完成验证。'**
+  /// **'Please enter the bound 8-digit security password to complete verification.'**
   String get safePasswordVerifyInstruction;
 
   /// No description provided for @safePasswordFieldHint.
   ///
   /// In en, this message translates to:
-  /// **'安全密码'**
+  /// **'Security password'**
   String get safePasswordFieldHint;
 
   /// No description provided for @safePasswordErrorRequired.
   ///
   /// In en, this message translates to:
-  /// **'*请输入8位数字安全密码'**
+  /// **'*Please enter the 8-digit security password'**
   String get safePasswordErrorRequired;
 
   /// No description provided for @safePasswordErrorDigitsOnly.
   ///
   /// In en, this message translates to:
-  /// **'*安全密码为8位数字'**
+  /// **'*The security password must be 8 digits'**
   String get safePasswordErrorDigitsOnly;
 
   /// No description provided for @safePasswordErrorRule.
   ///
   /// In en, this message translates to:
-  /// **'*安全密码不可为相同或连续数字'**
+  /// **'*The security password cannot be identical or sequential digits'**
   String get safePasswordErrorRule;
 
   /// No description provided for @verifyErrorUserNotExist.
   ///
   /// In en, this message translates to:
-  /// **'用户不存在'**
+  /// **'User does not exist'**
   String get verifyErrorUserNotExist;
 
   /// No description provided for @verifyErrorPasswordIncorrect.
   ///
   /// In en, this message translates to:
-  /// **'密码错误'**
+  /// **'Incorrect password'**
   String get verifyErrorPasswordIncorrect;
 
   /// No description provided for @verifyErrorUntrustedDevice.
   ///
   /// In en, this message translates to:
-  /// **'非信任设备'**
+  /// **'Untrusted device'**
   String get verifyErrorUntrustedDevice;
 
   /// No description provided for @verifyErrorIllegalMethod.
   ///
   /// In en, this message translates to:
-  /// **'验证方式非法'**
+  /// **'Illegal verification method'**
   String get verifyErrorIllegalMethod;
 
   /// No description provided for @verifyErrorCodeSent.
   ///
   /// In en, this message translates to:
-  /// **'验证码发送成功'**
+  /// **'Verification code sent successfully'**
   String get verifyErrorCodeSent;
 
   /// No description provided for @verifyErrorCodeIncorrect.
   ///
   /// In en, this message translates to:
-  /// **'验证码不正确'**
+  /// **'Verification code incorrect'**
   String get verifyErrorCodeIncorrect;
 
   /// No description provided for @verifyErrorCodeFrequent.
   ///
   /// In en, this message translates to:
-  /// **'验证码发送频繁，请稍后重试'**
+  /// **'Verification code sent too frequently, please try again later'**
   String get verifyErrorCodeFrequent;
 
   /// No description provided for @verifyErrorSafePasswordIncorrect.
   ///
   /// In en, this message translates to:
-  /// **'安全密码不正确'**
+  /// **'Security password incorrect'**
   String get verifyErrorSafePasswordIncorrect;
 
   /// No description provided for @verifyErrorService.
   ///
   /// In en, this message translates to:
-  /// **'服务异常，请稍后重试'**
+  /// **'Service error, please try again later'**
   String get verifyErrorService;
 
   /// No description provided for @splashInitErrorDescription.
   ///
   /// In en, this message translates to:
-  /// **'初始化失败，请检查配置'**
+  /// **'Initialization failed, please check the configuration'**
   String get splashInitErrorDescription;
 
   /// No description provided for @splashRetryButton.
   ///
   /// In en, this message translates to:
-  /// **'重新尝试'**
+  /// **'Retry'**
   String get splashRetryButton;
 
   /// No description provided for @splashInitFailedMessage.
   ///
   /// In en, this message translates to:
-  /// **'IM 初始化失败'**
+  /// **'IM initialization failed'**
   String get splashInitFailedMessage;
 
   /// No description provided for @splashInitException.
   ///
   /// In en, this message translates to:
-  /// **'IM 初始化异常：{error}'**
+  /// **'IM initialization exception: {error}'**
   String splashInitException(String error);
 
   /// No description provided for @loginVerificationIncomplete.
   ///
   /// In en, this message translates to:
-  /// **'验证未完成'**
+  /// **'Verification incomplete'**
   String get loginVerificationIncomplete;
 
   /// No description provided for @loginInProgress.
   ///
   /// In en, this message translates to:
-  /// **'正在登录...'**
+  /// **'Logging in...'**
   String get loginInProgress;
 
   /// No description provided for @loginForceDialogContent.
   ///
   /// In en, this message translates to:
-  /// **'当前账号已在其他设备上登录。若不是本人操作，你的登录密码可能已经泄漏，请及时修改密码'**
+  /// **'This account is logged in on another device. If this is not you, your login password may have leaked. Please change it promptly.'**
   String get loginForceDialogContent;
 
   /// No description provided for @loginErrorClientTypeDisabled.
@@ -1362,13 +1362,13 @@ abstract class DemoKitClientLocalizations {
   /// No description provided for @loginErrorAccountClientForbidden.
   ///
   /// In en, this message translates to:
-  /// **'该账号类型禁止登录该客户端类型'**
+  /// **'This account type is not allowed to log in with this client type'**
   String get loginErrorAccountClientForbidden;
 
   /// No description provided for @loginErrorFallback.
   ///
   /// In en, this message translates to:
-  /// **'登录失败({code})'**
+  /// **'Login failed ({code})'**
   String loginErrorFallback(int code);
 
   /// No description provided for @resetPasswordLengthRule.
@@ -1386,25 +1386,25 @@ abstract class DemoKitClientLocalizations {
   /// No description provided for @commonServiceExceptionShort.
   ///
   /// In en, this message translates to:
-  /// **'服务异常'**
+  /// **'Service error'**
   String get commonServiceExceptionShort;
 
   /// No description provided for @registerAccountLengthRule.
   ///
   /// In en, this message translates to:
-  /// **'账号必须6-20位'**
+  /// **'Account must be 6-20 characters'**
   String get registerAccountLengthRule;
 
   /// No description provided for @registerAccountFormatRule.
   ///
   /// In en, this message translates to:
-  /// **'账号格式不正确'**
+  /// **'Invalid account format'**
   String get registerAccountFormatRule;
 
   /// No description provided for @registerAccountExists.
   ///
   /// In en, this message translates to:
-  /// **'账号已存在'**
+  /// **'Account already exists'**
   String get registerAccountExists;
 
   /// No description provided for @registerPasswordLengthRule.
@@ -1422,19 +1422,19 @@ abstract class DemoKitClientLocalizations {
   /// No description provided for @registerSafePasswordDigitsRule.
   ///
   /// In en, this message translates to:
-  /// **'安全密码必须是8位数字'**
+  /// **'Security password must be 8 digits'**
   String get registerSafePasswordDigitsRule;
 
   /// No description provided for @registerSafePasswordDuplicateRule.
   ///
   /// In en, this message translates to:
-  /// **'安全密码不能是相同数字'**
+  /// **'Security password cannot be identical digits'**
   String get registerSafePasswordDuplicateRule;
 
   /// No description provided for @registerSafePasswordSequenceRule.
   ///
   /// In en, this message translates to:
-  /// **'安全密码不能是连续数字'**
+  /// **'Security password cannot be sequential digits'**
   String get registerSafePasswordSequenceRule;
 
   /// No description provided for @deviceManagementTitle.
@@ -1800,7 +1800,7 @@ abstract class DemoKitClientLocalizations {
   /// No description provided for @teamSettingSearchCloudHistory.
   ///
   /// In en, this message translates to:
-  /// **'查找云端聊天内容'**
+  /// **'Search cloud chat history'**
   String get teamSettingSearchCloudHistory;
 
   /// No description provided for @teamSettingMyNickname.
@@ -1946,6 +1946,96 @@ abstract class DemoKitClientLocalizations {
   /// In en, this message translates to:
   /// **'Remove this account?'**
   String get switchAccountRemoveConfirm;
+
+  /// No description provided for @conversationPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin chat'**
+  String get conversationPin;
+
+  /// No description provided for @conversationUnpin.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpin chat'**
+  String get conversationUnpin;
+
+  /// No description provided for @conversationEditRemark.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit remark'**
+  String get conversationEditRemark;
+
+  /// No description provided for @conversationRemarkInputHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter remark'**
+  String get conversationRemarkInputHint;
+
+  /// No description provided for @conversationMute.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute notifications'**
+  String get conversationMute;
+
+  /// No description provided for @conversationUnmute.
+  ///
+  /// In en, this message translates to:
+  /// **'Unmute notifications'**
+  String get conversationUnmute;
+
+  /// No description provided for @conversationMuteEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Do not disturb enabled'**
+  String get conversationMuteEnabled;
+
+  /// No description provided for @conversationMuteDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Do not disturb disabled'**
+  String get conversationMuteDisabled;
+
+  /// No description provided for @conversationMuteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Setup failed, please try again later'**
+  String get conversationMuteFailed;
+
+  /// No description provided for @networkUnavailableToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Network unavailable'**
+  String get networkUnavailableToast;
+
+  /// No description provided for @remarkCleared.
+  ///
+  /// In en, this message translates to:
+  /// **'Remark cleared'**
+  String get remarkCleared;
+
+  /// No description provided for @remarkUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Remark updated'**
+  String get remarkUpdated;
+
+  /// No description provided for @remarkUpdateFailedWithCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Update failed ({code})'**
+  String remarkUpdateFailedWithCode(Object code);
+
+  /// No description provided for @conversationDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete messages?'**
+  String get conversationDeleteConfirm;
+
+  /// No description provided for @conversationPlaceholderSelect.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a conversation to start chatting'**
+  String get conversationPlaceholderSelect;
 
   /// No description provided for @switchAccountAdd.
   ///
@@ -2348,6 +2438,150 @@ abstract class DemoKitClientLocalizations {
   /// In en, this message translates to:
   /// **'Quick account switch'**
   String get homeQuickAccountPanelLabel;
+
+  /// No description provided for @quickAccountEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No accounts added yet'**
+  String get quickAccountEmptyTitle;
+
+  /// No description provided for @quickAccountEmptySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Accounts will be saved after login, or click the + in the top right to add quickly.'**
+  String get quickAccountEmptySubtitle;
+
+  /// No description provided for @quickAccountRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get quickAccountRefresh;
+
+  /// No description provided for @quickAccountAddGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Add group'**
+  String get quickAccountAddGroup;
+
+  /// No description provided for @quickAccountAddAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Add account'**
+  String get quickAccountAddAccount;
+
+  /// No description provided for @quickAccountUnnamedGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Unnamed group'**
+  String get quickAccountUnnamedGroup;
+
+  /// No description provided for @quickAccountUnnamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Unnamed'**
+  String get quickAccountUnnamed;
+
+  /// No description provided for @quickAccountEditGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit group'**
+  String get quickAccountEditGroup;
+
+  /// No description provided for @quickAccountCurrentTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Current'**
+  String get quickAccountCurrentTag;
+
+  /// No description provided for @quickAccountRefreshFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh failed, please try again later'**
+  String get quickAccountRefreshFailed;
+
+  /// No description provided for @quickAccountSwitchFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch failed, please retry'**
+  String get quickAccountSwitchFailed;
+
+  /// No description provided for @quickAccountRemarkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set remark'**
+  String get quickAccountRemarkTitle;
+
+  /// No description provided for @quickAccountRemarkHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter account remark'**
+  String get quickAccountRemarkHint;
+
+  /// No description provided for @quickAccountRemoveAccountConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name} from the list?'**
+  String quickAccountRemoveAccountConfirm(String name);
+
+  /// No description provided for @quickAccountNewGroupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New group'**
+  String get quickAccountNewGroupTitle;
+
+  /// No description provided for @quickAccountRenameGroupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename group'**
+  String get quickAccountRenameGroupTitle;
+
+  /// No description provided for @quickAccountGroupNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter group name'**
+  String get quickAccountGroupNameHint;
+
+  /// No description provided for @quickAccountDeleteGroupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete group'**
+  String get quickAccountDeleteGroupTitle;
+
+  /// No description provided for @quickAccountDeleteGroupConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete this group?'**
+  String get quickAccountDeleteGroupConfirm;
+
+  /// No description provided for @quickAccountMenuRenameGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename group'**
+  String get quickAccountMenuRenameGroup;
+
+  /// No description provided for @quickAccountMenuDeleteGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete group'**
+  String get quickAccountMenuDeleteGroup;
+
+  /// No description provided for @quickAccountMenuRemoveFromGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from group'**
+  String get quickAccountMenuRemoveFromGroup;
+
+  /// No description provided for @quickAccountMenuMoveTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to {name}'**
+  String quickAccountMenuMoveTo(String name);
+
+  /// No description provided for @languageFollowSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow System'**
+  String get languageFollowSystem;
 }
 
 class _DemoKitClientLocalizationsDelegate

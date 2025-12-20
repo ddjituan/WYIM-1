@@ -4,6 +4,7 @@ import 'package:common/common.dart';
 import 'package:common/utils/toast.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:im_demo/l10n/S.dart';
 import 'package:nim_conversationkit_ui/widgets/conversation_pop_menu_button.dart';
 import 'package:provider/provider.dart';
 import 'package:nim_core_v2/nim_core.dart';
@@ -14,7 +15,7 @@ import 'package:nim_chatkit/repo/contact_repo.dart';
 import 'package:nim_chatkit/repo/conversation_repo.dart';
 import 'package:nim_chatkit/repo/team_repo.dart';
 import 'package:nim_conversationkit_ui/conversation_kit_client.dart';
-import 'package:nim_conversationkit_ui/l10n/S.dart';
+import 'package:nim_conversationkit_ui/l10n/S.dart' as CS;
 import 'package:nim_conversationkit_ui/model/conversation_info.dart';
 import 'package:nim_conversationkit_ui/view_model/conversation_view_model.dart';
 import 'package:nim_conversationkit_ui/widgets/conversation_item.dart';
@@ -363,22 +364,30 @@ class DesktopConversationPageState extends State<DesktopConversationPage> {
       items: [
         PopupMenuItem<_DesktopConversationMenuAction>(
           value: _DesktopConversationMenuAction.togglePin,
-          child: Text(isPinned ? '取消置顶' : '置顶聊天'),
+          child: Text(
+            isPinned
+                ? S.of(menuContext).conversationUnpin
+                : S.of(menuContext).conversationPin,
+          ),
         ),
         if (isP2P)
           PopupMenuItem<_DesktopConversationMenuAction>(
             enabled: isP2P,
             value: _DesktopConversationMenuAction.editRemark,
-            child: const Text('修改备注'),
+            child: Text(S.of(menuContext).conversationEditRemark),
           ),
         PopupMenuItem<_DesktopConversationMenuAction>(
           enabled: isP2P || isTeamConversation,
           value: _DesktopConversationMenuAction.toggleMute,
-          child: Text(isMuted ? '取消免打扰' : '消息免打扰'),
+          child: Text(
+            isMuted
+                ? S.of(menuContext).conversationUnmute
+                : S.of(menuContext).conversationMute,
+          ),
         ),
         PopupMenuItem<_DesktopConversationMenuAction>(
           value: _DesktopConversationMenuAction.delete,
-          child: Text(S.of(context).deleteTitle),
+          child: Text(CS.S.of(context).deleteTitle),
         ),
       ],
     );
@@ -425,7 +434,7 @@ class DesktopConversationPageState extends State<DesktopConversationPage> {
 
     final trimmed = alias.trim();
     if (!await haveConnectivity()) {
-      _showSnack('当前网络不可用');
+      _showSnack(S.of(context).networkUnavailableToast);
       return;
     }
 
@@ -447,15 +456,19 @@ class DesktopConversationPageState extends State<DesktopConversationPage> {
         info.conversation.name = newAlias;
       }
       viewModel.queryConversationList();
-      _showSnack(trimmed.isEmpty ? '备注已清除' : '备注修改成功');
+      _showSnack(
+        trimmed.isEmpty
+            ? S.of(context).remarkCleared
+            : S.of(context).remarkUpdated,
+      );
     } else {
-      _showSnack('修改失败 (${result.code})');
+      _showSnack(S.of(context).remarkUpdateFailedWithCode('${result.code}'));
     }
   }
 
   Future<void> _toggleDoNotDisturb(ConversationInfo info) async {
     if (!await haveConnectivity()) {
-      _showSnack('当前网络不可用');
+      _showSnack(S.of(context).networkUnavailableToast);
       return;
     }
     final bool nextMute = !info.isMute();
@@ -476,9 +489,13 @@ class DesktopConversationPageState extends State<DesktopConversationPage> {
 
     if (success) {
       await _refreshConversationInfo(info);
-      _showSnack(nextMute ? '已开启消息免打扰' : '已关闭消息免打扰');
+      _showSnack(
+        nextMute
+            ? S.of(context).conversationMuteEnabled
+            : S.of(context).conversationMuteDisabled,
+      );
     } else {
-      _showSnack('设置失败，请稍后重试');
+      _showSnack(S.of(context).conversationMuteFailed);
     }
   }
 
@@ -509,15 +526,15 @@ class DesktopConversationPageState extends State<DesktopConversationPage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        content: const Text('确认删除消息？'),
+        content: Text(S.of(dialogContext).conversationDeleteConfirm),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('取消'),
+            child: Text(S.of(dialogContext).commonCancel),
           ),
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('确定'),
+            child: Text(S.of(dialogContext).commonConfirm),
           ),
         ],
       ),
@@ -643,7 +660,7 @@ class DesktopConversationPageState extends State<DesktopConversationPage> {
     );
     final listenable = widget.titleListenable;
     if (listenable == null) {
-      return const Text('消息', style: textStyle);
+      return Text(S.of(context).message, style: textStyle);
     }
     return ValueListenableBuilder<String>(
       valueListenable: listenable,
@@ -657,7 +674,7 @@ class DesktopConversationPageState extends State<DesktopConversationPage> {
   Widget _buildPlaceholder() {
     return Center(
       child: Text(
-        '请选择一个会话开始聊天',
+        S.of(context).conversationPlaceholderSelect,
         style: TextStyle(
           fontSize: 16,
           color: '#B0B4BC'.toColor(),
@@ -771,20 +788,22 @@ class _RemarkEditDialogState extends State<_RemarkEditDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('修改备注'),
+      title: Text(S.of(context).conversationEditRemark),
       content: TextField(
         controller: _controller,
         autofocus: true,
-        decoration: const InputDecoration(hintText: '请输入备注'),
+        decoration: InputDecoration(
+          hintText: S.of(context).conversationRemarkInputHint,
+        ),
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('取消'),
+          child: Text(S.of(context).commonCancel),
         ),
         TextButton(
           onPressed: () => Navigator.of(context).pop(_controller.text),
-          child: const Text('确定'),
+          child: Text(S.of(context).commonConfirm),
         ),
       ],
     );

@@ -1,7 +1,11 @@
 import 'package:common/common.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:im_demo/src/mine/setting/language_setting.dart';
+import 'package:nim_chatkit/repo/config_repo.dart';
+import 'package:nim_searchkit_ui/helper/navigation_helper.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:netease_common_ui/base/default_language.dart';
 
 import 'package:im_demo/desktop/windows_toolbar.dart';
 import 'package:im_demo/l10n/S.dart';
@@ -12,6 +16,8 @@ import 'auth_validators.dart';
 import 'auth_widgets.dart';
 import 'forgot_password_page.dart';
 import 'register_page.dart';
+
+const String languageSystem = 'system';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({
@@ -55,9 +61,12 @@ class _LoginPageState extends State<LoginPage> {
   bool _showPassword = false;
   static const double _footerScrollPadding = 96.0;
 
+  String selectedLanguage = languageSystem;
+
   @override
   void initState() {
     super.initState();
+    initLanguage();
     _accountCtrl.addListener(_updateSubmitState);
     _passwordCtrl.addListener(_updateSubmitState);
     _accountFocus.addListener(() {
@@ -83,6 +92,19 @@ class _LoginPageState extends State<LoginPage> {
     } else {
       _loadRememberedCredentials();
     }
+  }
+
+  void initLanguage() async {
+    final saveLanguage = await ConfigRepo.getLanguage();
+    if (!mounted) {
+      return;
+    }
+    if (saveLanguage?.isNotEmpty == true) {
+      selectedLanguage = saveLanguage!;
+    } else {
+      selectedLanguage = languageSystem;
+    }
+    setState(() {});
   }
 
   @override
@@ -421,12 +443,33 @@ class _LoginPageState extends State<LoginPage> {
     );
   }
 
+  String _getSelectedLanguageText() {
+    if (selectedLanguage == languageSystem) {
+      return S.of(context).languageFollowSystem;
+    } else if (selectedLanguage == languageZh) {
+      return S.of(context).languageChinese;
+    } else if (selectedLanguage == 'vi') {
+      return S.of(context).languageVietnamese;
+    } else {
+      return S.of(context).languageEnglish;
+    }
+  }
+
+  Future<void> _openLanguageSetting() async {
+    await NavigationHelper.pushPage(
+      context,
+      (context) => LanguageSettingPage(backWidget: widget),
+    );
+    initLanguage();
+  }
+
   @override
   Widget build(BuildContext context) {
     final s = S.of(context);
     final bool isDesktop = AuthPageContainer.isDesktop;
     final double keyboardInset = MediaQuery.of(context).viewInsets.bottom;
     final bool isKeyboardVisible = keyboardInset > 0;
+    final languageText = _getSelectedLanguageText();
     final Widget content = SafeArea(
       child: GestureDetector(
         behavior: HitTestBehavior.translucent,
@@ -450,6 +493,41 @@ class _LoginPageState extends State<LoginPage> {
                     : null,
                 actionText: s.loginActionNoAccount,
                 onActionTap: _openRegister,
+                actions: [
+                  GestureDetector(
+                    onTap: _openLanguageSetting,
+                    child: Container(
+                      margin: const EdgeInsets.only(right: 12),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 8),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(22),
+                        color: Colors.white,
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.1),
+                            blurRadius: 4,
+                            offset: const Offset(0, 2),
+                          ),
+                        ],
+                      ),
+                      child: Row(
+                        children: [
+                          SvgPicture.asset(
+                            'assets/ic_language.svg',
+                            width: 24,
+                            colorFilter: ColorFilter.mode(
+                              Colors.indigoAccent,
+                              BlendMode.srcIn,
+                            ),
+                          ),
+                          SizedBox(width: 8),
+                          Text(languageText)
+                        ],
+                      ),
+                    ),
+                  )
+                ],
               ),
               Expanded(
                 child: AuthPageContainer(

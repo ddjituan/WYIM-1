@@ -59,6 +59,7 @@
   "contactIgnored": "已忽略",
   "contactExpired": "已过期",
   "contactReject": "拒绝",
+  "contactYouAreNowFriends": "已添加你为好友",
   "contactApplyFrom": "{user}好友申请",
   "@contactApplyFrom": {
     "placeholders": {

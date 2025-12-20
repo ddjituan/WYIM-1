@@ -59,6 +59,7 @@
   "contactIgnored": "Đã bỏ qua",
   "contactExpired": "Đã hết hạn",
   "contactReject": "Từ chối",
+  "contactYouAreNowFriends": "Tôi đã thêm bạn vào danh sách bạn bè.",
   "contactApplyFrom": "Yêu cầu kết bạn từ {user}",
   "@contactApplyFrom": {
     "placeholders": {

@@ -2,38 +2,37 @@
 // Use of this source code is governed by a MIT license that can be
 // found in the LICENSE file.
 
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 import 'package:netease_common_ui/utils/color_utils.dart';
 import 'package:netease_common_ui/widgets/transparent_scaffold.dart';
 import 'package:netease_common_ui/base/default_language.dart';
 import 'package:nim_chatkit/repo/config_repo.dart';
-import 'package:nim_chatkit_ui/helper/navigation_helper.dart';
 
 import '../../../l10n/S.dart';
 import '../../home/home_page.dart';
 
+const String languageSystem = 'system';
+
 class LanguageSettingPage extends StatefulWidget {
-  const LanguageSettingPage({Key? key}) : super(key: key);
+  final Widget? backWidget;
+  const LanguageSettingPage({Key? key, this.backWidget}) : super(key: key);
 
   @override
   State<LanguageSettingPage> createState() => _LanguageSettingPageState();
 }
 
 class _LanguageSettingPageState extends State<LanguageSettingPage> {
-  String? selectedLanguage;
+  String selectedLanguage = languageSystem;
 
   void initLanguage() async {
-    if (CommonUIDefaultLanguage.commonDefaultLanguage?.isNotEmpty == true) {
-      selectedLanguage = CommonUIDefaultLanguage.commonDefaultLanguage!;
+    final saveLanguage = await ConfigRepo.getLanguage();
+    if (!mounted) {
+      return;
+    }
+    if (saveLanguage?.isNotEmpty == true) {
+      selectedLanguage = saveLanguage!;
     } else {
-      final saveLanguage = await ConfigRepo.getLanguage();
-      if (saveLanguage != null) {
-        selectedLanguage = saveLanguage;
-      } else {
-        selectedLanguage = PlatformDispatcher.instance.locale.languageCode;
-      }
+      selectedLanguage = languageSystem;
     }
     setState(() {});
   }
@@ -45,11 +44,17 @@ class _LanguageSettingPageState extends State<LanguageSettingPage> {
   }
 
   void saveLanguage() {
-    CommonUIDefaultLanguage.commonDefaultLanguage = selectedLanguage;
-    ConfigRepo.updateLanguage(selectedLanguage!);
-    NavigationHelper.pushAndRemoveUntil(
-      context,
-      (context) => HomePage(),
+    if (selectedLanguage == languageSystem) {
+      CommonUIDefaultLanguage.commonDefaultLanguage = null;
+      ConfigRepo.updateLanguage(languageSystem);
+    } else {
+      CommonUIDefaultLanguage.commonDefaultLanguage = selectedLanguage;
+      ConfigRepo.updateLanguage(selectedLanguage);
+    }
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(
+        builder: (context) => widget.backWidget ?? HomePage(),
+      ),
       (route) => false,
     );
   }
@@ -71,6 +76,22 @@ class _LanguageSettingPageState extends State<LanguageSettingPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            ListTile(
+              title: Text(
+                S.of(context).languageFollowSystem,
+                style: const TextStyle(
+                    color: CommonColors.color_333333, fontSize: 16),
+              ),
+              trailing: Radio<String>(
+                value: languageSystem,
+                groupValue: selectedLanguage,
+                onChanged: (value) {
+                  setState(() {
+                    selectedLanguage = value!;
+                  });
+                },
+              ),
+            ),
             ListTile(
               title: Text(
                 S.of(context).languageChinese,

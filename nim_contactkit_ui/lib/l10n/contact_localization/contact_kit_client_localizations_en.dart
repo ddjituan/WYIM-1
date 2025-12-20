@@ -115,6 +115,9 @@ class ContactKitClientLocalizationsEn extends ContactKitClientLocalizations {
   String get contactReject => 'Reject';
 
   @override
+  String get contactYouAreNowFriends => 'I have added you as a friend';
+
+  @override
   String contactApplyFrom(String user) {
     return 'Friend apply $user';
   }

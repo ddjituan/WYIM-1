@@ -679,5 +679,9 @@
   "chatMessageSendAction":"发送",
   "groupQuickSearch":"快速搜索聊天内容",
   "stickerMessageType": "[贴纸表情]",
-  "nameCardMessageType": "[名片]"
+  "nameCardMessageType": "[名片]",
+  "bottomInputTooltipSticker": "表情",
+  "bottomInputTooltipImage": "图片",
+  "bottomInputTooltipVideo": "视频",
+  "bottomInputTooltipNamecard": "名片"
 }

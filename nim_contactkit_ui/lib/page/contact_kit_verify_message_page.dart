@@ -55,7 +55,14 @@ class _SystemNotifyPageState
                 .nimFriendAddApplicationStatusRejected) {
           return S.of(context).contactSomeRejectYourApply(userName);
         }
+      } else {
+        if (message.status ==
+            NIMFriendAddApplicationStatus
+                .nimFriendAddApplicationStatusDirectAdd) {
+          return S.of(context).contactYouAreNowFriends;
+        }
       }
+
       return S.of(context).contactApplyFrom(userName);
     }
 
@@ -582,10 +589,10 @@ class _SystemNotifyPageState
           .watch<ValidationMessageViewModel>()
           .friendAddApplications
           .where(
-            (e) =>
-                e.lastMsg.status !=
-                NIMFriendAddApplicationStatus
-                    .nimFriendAddApplicationStatusDirectAdd,
+            (e) => !(e.lastMsg.status ==
+                    NIMFriendAddApplicationStatus
+                        .nimFriendAddApplicationStatusDirectAdd &&
+                e.lastMsg.applicantAccountId == IMKitClient.account()),
           )
           .toList();
 

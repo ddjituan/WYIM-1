@@ -885,17 +885,30 @@ class ChatKitClientLocalizationsEn extends ChatKitClientLocalizations {
   String get permissionAudioContent => 'Voice records, voice calls, ...';
 
   @override
-  String get chatMessageDesktopHint => '按\"Enter\"发送，\"Shift + Enter\"换行。';
+  String get chatMessageDesktopHint =>
+      'Press \"Enter\" to send, and \"Shift + Enter\" to create a newline.';
 
   @override
-  String get chatMessageSendAction => '发送';
+  String get chatMessageSendAction => 'Send';
 
   @override
-  String get groupQuickSearch => '快速搜索聊天内容';
+  String get groupQuickSearch => 'Quickly search chat content';
 
   @override
-  String get stickerMessageType => '[贴纸表情]';
+  String get stickerMessageType => '[Sticker emoji]';
 
   @override
-  String get nameCardMessageType => '[名片]';
+  String get nameCardMessageType => '[business card]';
+
+  @override
+  String get bottomInputTooltipSticker => 'Emoji';
+
+  @override
+  String get bottomInputTooltipImage => 'Image';
+
+  @override
+  String get bottomInputTooltipVideo => 'Video';
+
+  @override
+  String get bottomInputTooltipNamecard => 'Namecard';
 }

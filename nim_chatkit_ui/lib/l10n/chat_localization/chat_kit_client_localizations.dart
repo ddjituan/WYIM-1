@@ -1597,32 +1597,56 @@ abstract class ChatKitClientLocalizations {
   /// No description provided for @chatMessageDesktopHint.
   ///
   /// In en, this message translates to:
-  /// **'按\"Enter\"发送，\"Shift + Enter\"换行。'**
+  /// **'Press \"Enter\" to send, and \"Shift + Enter\" to create a newline.'**
   String get chatMessageDesktopHint;
 
   /// No description provided for @chatMessageSendAction.
   ///
   /// In en, this message translates to:
-  /// **'发送'**
+  /// **'Send'**
   String get chatMessageSendAction;
 
   /// No description provided for @groupQuickSearch.
   ///
   /// In en, this message translates to:
-  /// **'快速搜索聊天内容'**
+  /// **'Quickly search chat content'**
   String get groupQuickSearch;
 
   /// No description provided for @stickerMessageType.
   ///
   /// In en, this message translates to:
-  /// **'[贴纸表情]'**
+  /// **'[Sticker emoji]'**
   String get stickerMessageType;
 
   /// No description provided for @nameCardMessageType.
   ///
   /// In en, this message translates to:
-  /// **'[名片]'**
+  /// **'[business card]'**
   String get nameCardMessageType;
+
+  /// No description provided for @bottomInputTooltipSticker.
+  ///
+  /// In en, this message translates to:
+  /// **'Emoji'**
+  String get bottomInputTooltipSticker;
+
+  /// No description provided for @bottomInputTooltipImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Image'**
+  String get bottomInputTooltipImage;
+
+  /// No description provided for @bottomInputTooltipVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Video'**
+  String get bottomInputTooltipVideo;
+
+  /// No description provided for @bottomInputTooltipNamecard.
+  ///
+  /// In en, this message translates to:
+  /// **'Namecard'**
+  String get bottomInputTooltipNamecard;
 }
 
 class _ChatKitClientLocalizationsDelegate

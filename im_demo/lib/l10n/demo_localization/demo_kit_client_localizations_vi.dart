@@ -209,7 +209,7 @@ class DemoKitClientLocalizationsVi extends DemoKitClientLocalizations {
   String get language => 'Ngôn ngữ';
 
   @override
-  String get languageChinese => '中文';
+  String get languageChinese => '简体中文';
 
   @override
   String get languageEnglish => 'English';
@@ -1011,6 +1011,55 @@ class DemoKitClientLocalizationsVi extends DemoKitClientLocalizations {
       'Bạn có chắc muốn xóa tài khoản này?';
 
   @override
+  String get conversationPin => 'Ghim trò chuyện';
+
+  @override
+  String get conversationUnpin => 'Bỏ ghim trò chuyện';
+
+  @override
+  String get conversationEditRemark => 'Sửa ghi chú';
+
+  @override
+  String get conversationRemarkInputHint => 'Nhập ghi chú';
+
+  @override
+  String get conversationMute => 'Tắt thông báo';
+
+  @override
+  String get conversationUnmute => 'Bỏ tắt thông báo';
+
+  @override
+  String get conversationMuteEnabled => 'Đã bật không làm phiền';
+
+  @override
+  String get conversationMuteDisabled => 'Đã tắt không làm phiền';
+
+  @override
+  String get conversationMuteFailed =>
+      'Thiết lập thất bại, vui lòng thử lại sau';
+
+  @override
+  String get networkUnavailableToast => 'Mạng không khả dụng';
+
+  @override
+  String get remarkCleared => 'Đã xóa ghi chú';
+
+  @override
+  String get remarkUpdated => 'Đã cập nhật ghi chú';
+
+  @override
+  String remarkUpdateFailedWithCode(Object code) {
+    return 'Cập nhật thất bại ($code)';
+  }
+
+  @override
+  String get conversationDeleteConfirm => 'Xác nhận xóa tin nhắn?';
+
+  @override
+  String get conversationPlaceholderSelect =>
+      'Hãy chọn một cuộc trò chuyện để bắt đầu';
+
+  @override
   String get switchAccountAdd => 'Thêm tài khoản';
 
   @override
@@ -1223,4 +1272,81 @@ class DemoKitClientLocalizationsVi extends DemoKitClientLocalizations {
 
   @override
   String get homeQuickAccountPanelLabel => 'Quản lý tài khoản nhanh';
+
+  @override
+  String get quickAccountEmptyTitle => 'Chưa thêm tài khoản nào';
+
+  @override
+  String get quickAccountEmptySubtitle =>
+      'Tài khoản sẽ được lưu sau khi đăng nhập, hoặc nhấn dấu + góc trên phải để thêm nhanh.';
+
+  @override
+  String get quickAccountRefresh => 'Làm mới';
+
+  @override
+  String get quickAccountAddGroup => 'Thêm nhóm';
+
+  @override
+  String get quickAccountAddAccount => 'Thêm tài khoản';
+
+  @override
+  String get quickAccountUnnamedGroup => 'Nhóm chưa đặt tên';
+
+  @override
+  String get quickAccountUnnamed => 'Chưa đặt tên';
+
+  @override
+  String get quickAccountEditGroup => 'Sửa nhóm';
+
+  @override
+  String get quickAccountCurrentTag => 'Hiện tại';
+
+  @override
+  String get quickAccountRefreshFailed => 'Làm mới thất bại, hãy thử lại sau';
+
+  @override
+  String get quickAccountSwitchFailed => 'Chuyển đổi thất bại, hãy thử lại';
+
+  @override
+  String get quickAccountRemarkTitle => 'Đặt ghi chú';
+
+  @override
+  String get quickAccountRemarkHint => 'Nhập ghi chú tài khoản';
+
+  @override
+  String quickAccountRemoveAccountConfirm(String name) {
+    return 'Xóa $name khỏi danh sách?';
+  }
+
+  @override
+  String get quickAccountNewGroupTitle => 'Nhóm mới';
+
+  @override
+  String get quickAccountRenameGroupTitle => 'Đổi tên nhóm';
+
+  @override
+  String get quickAccountGroupNameHint => 'Nhập tên nhóm';
+
+  @override
+  String get quickAccountDeleteGroupTitle => 'Xóa nhóm';
+
+  @override
+  String get quickAccountDeleteGroupConfirm => 'Bạn có chắc muốn xóa nhóm này?';
+
+  @override
+  String get quickAccountMenuRenameGroup => 'Đổi tên nhóm';
+
+  @override
+  String get quickAccountMenuDeleteGroup => 'Xóa nhóm';
+
+  @override
+  String get quickAccountMenuRemoveFromGroup => 'Bỏ khỏi nhóm';
+
+  @override
+  String quickAccountMenuMoveTo(String name) {
+    return 'Chuyển đến $name';
+  }
+
+  @override
+  String get languageFollowSystem => 'Tuân theo hệ thống';
 }

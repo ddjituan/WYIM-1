@@ -1082,14 +1082,17 @@ class HomePageState extends State<HomePage>
                     : theme.iconTheme.color?.withValues(alpha: 0.8),
               ),
               const SizedBox(height: 4),
-              Text(
-                s.homeQuickAccountPanelLabel,
-                style: TextStyle(
-                  fontSize: 10,
-                  color: expanded
-                      ? theme.colorScheme.primary
-                      : theme.textTheme.bodySmall?.color
-                          ?.withValues(alpha: 0.65),
+              Flexible(
+                child: Text(
+                  s.homeQuickAccountPanelLabel,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 10,
+                    color: expanded
+                        ? theme.colorScheme.primary
+                        : theme.textTheme.bodySmall?.color
+                            ?.withValues(alpha: 0.65),
+                  ),
                 ),
               ),
             ],

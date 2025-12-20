@@ -13,10 +13,10 @@ class DemoKitClientLocalizationsEn extends DemoKitClientLocalizations {
   DemoKitClientLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appName => 'Netease IM';
+  String get appName => 'LaiCai IM';
 
   @override
-  String get yunxinName => 'Netease CommsEase';
+  String get yunxinName => 'LaiCai IM';
 
   @override
   String get yunxinDesc => 'Stable instant messaging service';
@@ -210,7 +210,7 @@ class DemoKitClientLocalizationsEn extends DemoKitClientLocalizations {
   String get language => 'Language';
 
   @override
-  String get languageChinese => '中文';
+  String get languageChinese => '简体中文';
 
   @override
   String get languageEnglish => 'English';
@@ -225,50 +225,54 @@ class DemoKitClientLocalizationsEn extends DemoKitClientLocalizations {
   String get kickedOff => 'Kicked Off';
 
   @override
-  String get commonConfirm => '确定';
+  String get commonConfirm => 'Confirm';
 
   @override
   String get commonCancel => 'Cancel';
 
   @override
-  String get homeConversationStatusOnline => '消息(在线)';
+  String get homeConversationStatusOnline => 'Messages (online)';
 
   @override
-  String get homeConversationStatusOffline => '消息(已离线)';
+  String get homeConversationStatusOffline => 'Messages (offline)';
 
   @override
-  String get homeConversationStatusConnecting => '消息(正在连接)';
+  String get homeConversationStatusConnecting => 'Messages (connecting)';
 
   @override
-  String get homeKickedOfflineOtherDevice => '您的账号已在其他设备登录，请重新登录。';
+  String get homeKickedOfflineOtherDevice =>
+      'Your account is logged in on another device. Please log in again.';
 
   @override
-  String get homeKickedOfflineExpired => '登录状态已过期，请重新登录。';
+  String get homeKickedOfflineExpired =>
+      'Login status expired. Please log in again.';
 
   @override
-  String get homeKickedOfflineByServer => '你的账号已被系统强制下线!';
+  String get homeKickedOfflineByServer =>
+      'Your account has been forced offline by the system.';
 
   @override
-  String get homeSecurityLoginAttemptPrompt => '您的账号正尝试登录一个新设备，如果登录成功';
+  String get homeSecurityLoginAttemptPrompt =>
+      'Your account is trying to log in on a new device. If login succeeds';
 
   @override
-  String get homeSecurityDialogTitle => '账号异常登录提醒';
+  String get homeSecurityDialogTitle => 'Abnormal login alert';
 
   @override
   String get homeSecurityDialogContent =>
-      '有人正通过密码登录你的账号，如果这不是你本人操作，你的密码已经泄漏。如果对方登录成功，本设备将会被强制退出登录。请立刻修改密码，慎防盗号。';
+      'Someone is logging into your account with a password. If this is not you, your password has leaked. If the other party logs in successfully, this device will be forced to log out. Please change your password immediately to prevent account theft.';
 
   @override
-  String get homeSecurityDialogIgnore => '忽略';
+  String get homeSecurityDialogIgnore => 'Ignore';
 
   @override
-  String get homeSecurityDialogChangePassword => '修改密码';
+  String get homeSecurityDialogChangePassword => 'Change password';
 
   @override
-  String get homeSecurityLoginDeviceLabel => '登录设备';
+  String get homeSecurityLoginDeviceLabel => 'Login device';
 
   @override
-  String get discover => '发现';
+  String get discover => 'Discover';
 
   @override
   String get dataStorageTitle => 'Data & Storage';
@@ -372,16 +376,17 @@ class DemoKitClientLocalizationsEn extends DemoKitClientLocalizations {
   String get discoverRetryButton => 'Retry';
 
   @override
-  String get homeSafePasswordTitle => '设置安全密码';
+  String get homeSafePasswordTitle => 'Set security password';
 
   @override
-  String get homeSafePasswordDescription => '为了您的账户安全，请设置安全密码';
+  String get homeSafePasswordDescription =>
+      'For your account security, please set a security password';
 
   @override
-  String get homeSafePasswordSet => '设置';
+  String get homeSafePasswordSet => 'Set';
 
   @override
-  String get forgotActionBackToLogin => '返回登录';
+  String get forgotActionBackToLogin => 'Back to login';
 
   @override
   String get notificationSoundTitle => 'Notifications & Sounds';
@@ -420,238 +425,260 @@ class DemoKitClientLocalizationsEn extends DemoKitClientLocalizations {
   String get notificationForegroundVibrate => 'Vibration alerts';
 
   @override
-  String get forgotHintAccount => '账号';
+  String get forgotHintAccount => 'Account';
 
   @override
-  String get forgotHintSafePassword => '安全密码';
+  String get forgotHintSafePassword => 'Security password';
 
   @override
-  String get forgotHintNewPassword => '新密码为8-20位,大小写字母与数字组合';
+  String get forgotHintNewPassword =>
+      'New password must be 8-20 characters with upper/lowercase letters and numbers';
 
   @override
-  String get forgotHintConfirmPassword => '确认新密码';
+  String get forgotHintConfirmPassword => 'Confirm new password';
 
   @override
-  String get forgotButtonReset => '重置密码';
+  String get forgotButtonReset => 'Reset password';
 
   @override
   String get forgotSafePasswordRequired =>
-      '*安全密码可用于新设备登录验证,重置登录密码。\n*请设置8位安全密码';
+      '*The security password can be used for new device login verification and resetting the login password.\n*Please set an 8-digit security password';
 
   @override
   String get forgotSafePasswordDigitsOnly =>
-      '*安全密码可用于新设备登录验证,重置登录密码。\n*安全密码为8位数字';
+      '*The security password can be used for new device login verification and resetting the login password.\n*The security password must be 8 digits';
 
   @override
   String get forgotSafePasswordDigitsRule =>
-      '*安全密码可用于新设备登录验证,重置登录密码。\n*不可使用相同或者连续数字';
+      '*The security password can be used for new device login verification and resetting the login password.\n*Do not use identical or sequential digits';
 
   @override
-  String get forgotConfirmRequired => '*请再次输入新密码';
+  String get forgotConfirmRequired => '*Please enter the new password again';
 
   @override
-  String get forgotConfirmMismatch => '*两次输入的新密码不一致';
+  String get forgotConfirmMismatch =>
+      '*The two entered new passwords do not match';
 
   @override
-  String get forgotResetFailedPrefix => '重置失败：';
+  String get forgotResetFailedPrefix => 'Reset failed: ';
 
   @override
-  String get loginErrorPrefix => '登录失败：';
+  String get loginErrorPrefix => 'Login failed: ';
 
   @override
-  String get loginResetSuccess => '密码重置成功，请使用新密码登录';
+  String get loginResetSuccess =>
+      'Password reset successful. Please log in with the new password';
 
   @override
-  String get loginResetUnsupported => '暂不支持重置密码，请联系管理员';
+  String get loginResetUnsupported =>
+      'Password reset is not supported. Please contact the administrator';
 
   @override
-  String get loginActionNoAccount => '还没账号？ 去注册';
+  String get loginActionNoAccount => 'No account? Register';
 
   @override
-  String get loginHintAccount => '账号';
+  String get loginHintAccount => 'Account';
 
   @override
-  String get loginHintPassword => '密码';
+  String get loginHintPassword => 'Password';
 
   @override
-  String get loginRememberPassword => '记住密码';
+  String get loginRememberPassword => 'Remember password';
 
   @override
-  String get loginForgotPassword => '忘记密码？';
+  String get loginForgotPassword => 'Forgot password?';
 
   @override
-  String get loginButtonText => '登录';
+  String get loginButtonText => 'Log in';
 
   @override
   String loginVersionLabel(String version) {
-    return '版本号：$version';
+    return 'Version: $version';
   }
 
   @override
-  String get registerActionHasAccount => '已有账号？ 去登录';
+  String get registerActionHasAccount => 'Already have an account? Log in';
 
   @override
-  String get registerHintAccount => '账号(6-20位)';
+  String get registerHintAccount => 'Account (6-20 characters)';
 
   @override
-  String get registerHintPassword => '密码(8-20位)';
+  String get registerHintPassword => 'Password (8-20 characters)';
 
   @override
-  String get registerHintConfirmPassword => '确认密码';
+  String get registerHintConfirmPassword => 'Confirm password';
 
   @override
-  String get registerSafeNote => '安全密码可用于新设备登录验证,重置登录密码。';
+  String get registerSafeNote =>
+      'The security password can be used for new device login verification and resetting the login password.';
 
   @override
-  String get registerHintSafePassword => '安全密码(8位数字)';
+  String get registerHintSafePassword => 'Security password (8 digits)';
 
   @override
-  String get registerHintSafeConfirm => '确认安全密码';
+  String get registerHintSafeConfirm => 'Confirm security password';
 
   @override
-  String get registerNicknameHint => '昵称(你的微信昵称)';
+  String get registerNicknameHint => 'Nickname (your WeChat nickname)';
 
   @override
-  String get registerConfirmRequired => '*请再次输入密码';
+  String get registerConfirmRequired => '*Please enter the password again';
 
   @override
-  String get registerConfirmMismatch => '*两次输入的密码不一致';
+  String get registerConfirmMismatch =>
+      '*The two entered passwords do not match';
 
   @override
-  String get registerSafeConfirmRequired => '*请再次输入安全密码';
+  String get registerSafeConfirmRequired =>
+      '*Please enter the security password again';
 
   @override
-  String get registerSafeConfirmMismatch => '*两次输入的安全密码不一致';
+  String get registerSafeConfirmMismatch =>
+      '*The two entered security passwords do not match';
 
   @override
-  String get registerAgreementPrefix => '注册代表同意';
+  String get registerAgreementPrefix => 'Registering means you agree to';
 
   @override
-  String get registerAgreementLink => '《用户协议》';
+  String get registerAgreementLink => 'User Agreement';
 
   @override
-  String get registerAgreementToast => '请先阅读并同意用户协议';
+  String get registerAgreementToast =>
+      'Please read and agree to the User Agreement first';
 
   @override
-  String get registerButtonText => '注册';
+  String get registerButtonText => 'Register';
 
   @override
-  String get registerSuccess => '注册成功，请使用账号登录';
+  String get registerSuccess =>
+      'Registration successful. Please log in with your account';
 
   @override
-  String get registerErrorPrefix => '注册失败：';
+  String get registerErrorPrefix => 'Registration failed: ';
 
   @override
-  String get verifyDeviceSendSuccessToast => '验证码已发送';
+  String get verifyDeviceSendSuccessToast => 'Verification code sent';
 
   @override
-  String get verifyDeviceCodeRequiredToast => '请输入6位验证码';
+  String get verifyDeviceCodeRequiredToast =>
+      'Please enter the 6-digit verification code';
 
   @override
-  String get verifyDeviceTitle => '原设备验证';
+  String get verifyDeviceTitle => 'Original device verification';
 
   @override
   String verifyDeviceAccountTip(String account) {
-    return '账号 $account 需要进行原设备验证。';
+    return 'Account $account requires original device verification.';
   }
 
   @override
-  String get verifyDeviceInstruction => '请输入发送到原设备的6位数字验证码。';
+  String get verifyDeviceInstruction =>
+      'Please enter the 6-digit code sent to the original device.';
 
   @override
   String verifyDeviceResendWithCountdown(int countdown) {
-    return '重新发送($countdown)';
+    return 'Resend ($countdown)';
   }
 
   @override
-  String get verifyDeviceResend => '重新发送';
+  String get verifyDeviceResend => 'Resend';
 
   @override
-  String get verifyWayTitle => '选择验证方式';
+  String get verifyWayTitle => 'Choose verification method';
 
   @override
-  String get verifyWayLoginPrompt => '在新设备登录需要验证';
+  String get verifyWayLoginPrompt =>
+      'Login on a new device requires verification';
 
   @override
-  String get verifyWaySecurityNote => '为了保障你的账号安全，需选择以下任一种方式进行验证';
+  String get verifyWaySecurityNote =>
+      'To protect your account, choose one of the following verification methods';
 
   @override
-  String get verifyWayDeviceSubtitle => '向原设备发送验证码，输入后完成验证。';
+  String get verifyWayDeviceSubtitle =>
+      'Send a verification code to the original device and enter it to complete verification.';
 
   @override
-  String get verifyWaySafePasswordSubtitle => '输入设置好的8位安全密码完成验证。';
+  String get verifyWaySafePasswordSubtitle =>
+      'Enter the 8-digit security password to complete verification.';
 
   @override
-  String get authSubmitButton => '提交';
+  String get authSubmitButton => 'Submit';
 
   @override
-  String get safePasswordVerifyTitle => '安全密码验证';
+  String get safePasswordVerifyTitle => 'Security password verification';
 
   @override
-  String get safePasswordVerifyInstruction => '请输入绑定的8位数字安全密码完成验证。';
+  String get safePasswordVerifyInstruction =>
+      'Please enter the bound 8-digit security password to complete verification.';
 
   @override
-  String get safePasswordFieldHint => '安全密码';
+  String get safePasswordFieldHint => 'Security password';
 
   @override
-  String get safePasswordErrorRequired => '*请输入8位数字安全密码';
+  String get safePasswordErrorRequired =>
+      '*Please enter the 8-digit security password';
 
   @override
-  String get safePasswordErrorDigitsOnly => '*安全密码为8位数字';
+  String get safePasswordErrorDigitsOnly =>
+      '*The security password must be 8 digits';
 
   @override
-  String get safePasswordErrorRule => '*安全密码不可为相同或连续数字';
+  String get safePasswordErrorRule =>
+      '*The security password cannot be identical or sequential digits';
 
   @override
-  String get verifyErrorUserNotExist => '用户不存在';
+  String get verifyErrorUserNotExist => 'User does not exist';
 
   @override
-  String get verifyErrorPasswordIncorrect => '密码错误';
+  String get verifyErrorPasswordIncorrect => 'Incorrect password';
 
   @override
-  String get verifyErrorUntrustedDevice => '非信任设备';
+  String get verifyErrorUntrustedDevice => 'Untrusted device';
 
   @override
-  String get verifyErrorIllegalMethod => '验证方式非法';
+  String get verifyErrorIllegalMethod => 'Illegal verification method';
 
   @override
-  String get verifyErrorCodeSent => '验证码发送成功';
+  String get verifyErrorCodeSent => 'Verification code sent successfully';
 
   @override
-  String get verifyErrorCodeIncorrect => '验证码不正确';
+  String get verifyErrorCodeIncorrect => 'Verification code incorrect';
 
   @override
-  String get verifyErrorCodeFrequent => '验证码发送频繁，请稍后重试';
+  String get verifyErrorCodeFrequent =>
+      'Verification code sent too frequently, please try again later';
 
   @override
-  String get verifyErrorSafePasswordIncorrect => '安全密码不正确';
+  String get verifyErrorSafePasswordIncorrect => 'Security password incorrect';
 
   @override
-  String get verifyErrorService => '服务异常，请稍后重试';
+  String get verifyErrorService => 'Service error, please try again later';
 
   @override
-  String get splashInitErrorDescription => '初始化失败，请检查配置';
+  String get splashInitErrorDescription =>
+      'Initialization failed, please check the configuration';
 
   @override
-  String get splashRetryButton => '重新尝试';
+  String get splashRetryButton => 'Retry';
 
   @override
-  String get splashInitFailedMessage => 'IM 初始化失败';
+  String get splashInitFailedMessage => 'IM initialization failed';
 
   @override
   String splashInitException(String error) {
-    return 'IM 初始化异常：$error';
+    return 'IM initialization exception: $error';
   }
 
   @override
-  String get loginVerificationIncomplete => '验证未完成';
+  String get loginVerificationIncomplete => 'Verification incomplete';
 
   @override
-  String get loginInProgress => '正在登录...';
+  String get loginInProgress => 'Logging in...';
 
   @override
   String get loginForceDialogContent =>
-      '当前账号已在其他设备上登录。若不是本人操作，你的登录密码可能已经泄漏，请及时修改密码';
+      'This account is logged in on another device. If this is not you, your login password may have leaked. Please change it promptly.';
 
   @override
   String get loginErrorClientTypeDisabled => 'Client type disabled';
@@ -666,11 +693,12 @@ class DemoKitClientLocalizationsEn extends DemoKitClientLocalizations {
   String get loginErrorInternalIpRequired => 'Non-internal IP';
 
   @override
-  String get loginErrorAccountClientForbidden => '该账号类型禁止登录该客户端类型';
+  String get loginErrorAccountClientForbidden =>
+      'This account type is not allowed to log in with this client type';
 
   @override
   String loginErrorFallback(int code) {
-    return '登录失败($code)';
+    return 'Login failed ($code)';
   }
 
   @override
@@ -682,16 +710,16 @@ class DemoKitClientLocalizationsEn extends DemoKitClientLocalizations {
       'Invalid password format. Use 8-20 characters with letters and numbers.';
 
   @override
-  String get commonServiceExceptionShort => '服务异常';
+  String get commonServiceExceptionShort => 'Service error';
 
   @override
-  String get registerAccountLengthRule => '账号必须6-20位';
+  String get registerAccountLengthRule => 'Account must be 6-20 characters';
 
   @override
-  String get registerAccountFormatRule => '账号格式不正确';
+  String get registerAccountFormatRule => 'Invalid account format';
 
   @override
-  String get registerAccountExists => '账号已存在';
+  String get registerAccountExists => 'Account already exists';
 
   @override
   String get registerPasswordLengthRule =>
@@ -702,13 +730,16 @@ class DemoKitClientLocalizationsEn extends DemoKitClientLocalizations {
       'Invalid password format. Use 8-20 characters with letters and numbers.';
 
   @override
-  String get registerSafePasswordDigitsRule => '安全密码必须是8位数字';
+  String get registerSafePasswordDigitsRule =>
+      'Security password must be 8 digits';
 
   @override
-  String get registerSafePasswordDuplicateRule => '安全密码不能是相同数字';
+  String get registerSafePasswordDuplicateRule =>
+      'Security password cannot be identical digits';
 
   @override
-  String get registerSafePasswordSequenceRule => '安全密码不能是连续数字';
+  String get registerSafePasswordSequenceRule =>
+      'Security password cannot be sequential digits';
 
   @override
   String get deviceManagementTitle => 'Device management';
@@ -903,7 +934,7 @@ class DemoKitClientLocalizationsEn extends DemoKitClientLocalizations {
   String get teamSettingSearchHistory => 'Search chat history';
 
   @override
-  String get teamSettingSearchCloudHistory => '查找云端聊天内容';
+  String get teamSettingSearchCloudHistory => 'Search cloud chat history';
 
   @override
   String get teamSettingMyNickname => 'My group nickname';
@@ -979,6 +1010,54 @@ class DemoKitClientLocalizationsEn extends DemoKitClientLocalizations {
 
   @override
   String get switchAccountRemoveConfirm => 'Remove this account?';
+
+  @override
+  String get conversationPin => 'Pin chat';
+
+  @override
+  String get conversationUnpin => 'Unpin chat';
+
+  @override
+  String get conversationEditRemark => 'Edit remark';
+
+  @override
+  String get conversationRemarkInputHint => 'Enter remark';
+
+  @override
+  String get conversationMute => 'Mute notifications';
+
+  @override
+  String get conversationUnmute => 'Unmute notifications';
+
+  @override
+  String get conversationMuteEnabled => 'Do not disturb enabled';
+
+  @override
+  String get conversationMuteDisabled => 'Do not disturb disabled';
+
+  @override
+  String get conversationMuteFailed => 'Setup failed, please try again later';
+
+  @override
+  String get networkUnavailableToast => 'Network unavailable';
+
+  @override
+  String get remarkCleared => 'Remark cleared';
+
+  @override
+  String get remarkUpdated => 'Remark updated';
+
+  @override
+  String remarkUpdateFailedWithCode(Object code) {
+    return 'Update failed ($code)';
+  }
+
+  @override
+  String get conversationDeleteConfirm => 'Delete messages?';
+
+  @override
+  String get conversationPlaceholderSelect =>
+      'Select a conversation to start chatting';
 
   @override
   String get switchAccountAdd => 'Add account';
@@ -1192,4 +1271,83 @@ class DemoKitClientLocalizationsEn extends DemoKitClientLocalizations {
 
   @override
   String get homeQuickAccountPanelLabel => 'Quick account switch';
+
+  @override
+  String get quickAccountEmptyTitle => 'No accounts added yet';
+
+  @override
+  String get quickAccountEmptySubtitle =>
+      'Accounts will be saved after login, or click the + in the top right to add quickly.';
+
+  @override
+  String get quickAccountRefresh => 'Refresh';
+
+  @override
+  String get quickAccountAddGroup => 'Add group';
+
+  @override
+  String get quickAccountAddAccount => 'Add account';
+
+  @override
+  String get quickAccountUnnamedGroup => 'Unnamed group';
+
+  @override
+  String get quickAccountUnnamed => 'Unnamed';
+
+  @override
+  String get quickAccountEditGroup => 'Edit group';
+
+  @override
+  String get quickAccountCurrentTag => 'Current';
+
+  @override
+  String get quickAccountRefreshFailed =>
+      'Refresh failed, please try again later';
+
+  @override
+  String get quickAccountSwitchFailed => 'Switch failed, please retry';
+
+  @override
+  String get quickAccountRemarkTitle => 'Set remark';
+
+  @override
+  String get quickAccountRemarkHint => 'Enter account remark';
+
+  @override
+  String quickAccountRemoveAccountConfirm(String name) {
+    return 'Remove $name from the list?';
+  }
+
+  @override
+  String get quickAccountNewGroupTitle => 'New group';
+
+  @override
+  String get quickAccountRenameGroupTitle => 'Rename group';
+
+  @override
+  String get quickAccountGroupNameHint => 'Enter group name';
+
+  @override
+  String get quickAccountDeleteGroupTitle => 'Delete group';
+
+  @override
+  String get quickAccountDeleteGroupConfirm =>
+      'Are you sure you want to delete this group?';
+
+  @override
+  String get quickAccountMenuRenameGroup => 'Rename group';
+
+  @override
+  String get quickAccountMenuDeleteGroup => 'Delete group';
+
+  @override
+  String get quickAccountMenuRemoveFromGroup => 'Remove from group';
+
+  @override
+  String quickAccountMenuMoveTo(String name) {
+    return 'Move to $name';
+  }
+
+  @override
+  String get languageFollowSystem => 'Follow System';
 }

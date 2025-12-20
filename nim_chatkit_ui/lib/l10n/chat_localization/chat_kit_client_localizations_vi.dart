@@ -900,4 +900,16 @@ class ChatKitClientLocalizationsVi extends ChatKitClientLocalizations {
 
   @override
   String get nameCardMessageType => '[Danh thiếp]';
+
+  @override
+  String get bottomInputTooltipSticker => 'mức độ emo';
+
+  @override
+  String get bottomInputTooltipImage => 'Hình ảnh';
+
+  @override
+  String get bottomInputTooltipVideo => 'Băng hình';
+
+  @override
+  String get bottomInputTooltipNamecard => 'Danh thiếp';
 }

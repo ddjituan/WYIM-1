@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:nim_chatkit/im_kit_client.dart';
 import 'package:nim_chatkit/service_locator.dart';
 import 'package:nim_chatkit/services/login/im_login_service.dart';
+import 'package:im_demo/l10n/S.dart';
 
 import 'package:im_demo/src/mine/switch_account/quick_account_model.dart';
 import 'package:im_demo/src/mine/switch_account/switch_account_login_page.dart';
@@ -96,8 +97,8 @@ class _DesktopQuickAccountPanelState extends State<DesktopQuickAccountPanel> {
                         const SizedBox(height: 24),
                         if (_store.accounts.isEmpty)
                           _emptyHint(
-                            title: '暂未添加任何账号',
-                            subtitle: '登录后会自动记录，或点击右上角加号快速添加。',
+                            title: S.of(context).quickAccountEmptyTitle,
+                            subtitle: S.of(context).quickAccountEmptySubtitle,
                           ),
                       ],
                     ),
@@ -127,12 +128,17 @@ class _DesktopQuickAccountPanelState extends State<DesktopQuickAccountPanel> {
       padding: const EdgeInsets.only(left: 16),
       child: Row(
         children: [
-          Text(
-            '账号快捷管理',
-            style: TextStyle(
-              color: _primaryTextColor,
-              fontSize: 18,
-              fontWeight: FontWeight.w600,
+          Flexible(
+            flex: 5,
+            child: Text(
+              S.of(context).homeQuickAccountPanelLabel,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: _primaryTextColor,
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
           const Spacer(),
@@ -154,7 +160,7 @@ class _DesktopQuickAccountPanelState extends State<DesktopQuickAccountPanel> {
                     color: _primaryTextColor,
                     size: 18,
                   ),
-            tooltip: '刷新',
+            tooltip: S.of(context).quickAccountRefresh,
             onPressed: _isRefreshing ? null : _handleRefresh,
           ),
           IconButton(
@@ -165,7 +171,7 @@ class _DesktopQuickAccountPanelState extends State<DesktopQuickAccountPanel> {
               color: _primaryTextColor,
               size: 18,
             ),
-            tooltip: '添加分组',
+            tooltip: S.of(context).quickAccountAddGroup,
             onPressed: _showGroupDialog,
           ),
           IconButton(
@@ -176,7 +182,7 @@ class _DesktopQuickAccountPanelState extends State<DesktopQuickAccountPanel> {
               color: _primaryTextColor,
               size: 18,
             ),
-            tooltip: '添加账号',
+            tooltip: S.of(context).quickAccountAddAccount,
             onPressed: () => _handleAddAccount(),
           ),
         ],
@@ -196,7 +202,9 @@ class _DesktopQuickAccountPanelState extends State<DesktopQuickAccountPanel> {
     List<QuickAccount> accounts,
   ) {
     return _buildGroupBlock(
-      title: group.name.isEmpty ? '未命名分组' : group.name,
+      title: group.name.isEmpty
+          ? S.of(context).quickAccountUnnamedGroup
+          : group.name,
       groupKey: group.id,
       groupId: group.id,
       accounts: accounts,
@@ -292,12 +300,12 @@ class _DesktopQuickAccountPanelState extends State<DesktopQuickAccountPanel> {
                       if (group != null) ...[
                         _groupActionButton(
                           icon: Icons.edit_outlined,
-                          tooltip: '编辑分组',
+                          tooltip: S.of(context).quickAccountEditGroup,
                           onTap: () => _showGroupDialog(group: group),
                         ),
                         _groupActionButton(
                           icon: Icons.person_add_alt_1,
-                          tooltip: '添加账号',
+                          tooltip: S.of(context).quickAccountAddAccount,
                           onTap: () =>
                               _handleAddAccount(targetGroupId: group.id),
                         ),
@@ -405,7 +413,8 @@ class _DesktopQuickAccountPanelState extends State<DesktopQuickAccountPanel> {
                 ),
               ),
               if (isCurrent)
-                _tagChip('当前', const Color(0xFF22D3EE))
+                _tagChip(S.of(context).quickAccountCurrentTag,
+                    const Color(0xFF22D3EE))
               else if (errorText != null)
                 Tooltip(
                   message: errorText,
@@ -553,7 +562,7 @@ class _DesktopQuickAccountPanelState extends State<DesktopQuickAccountPanel> {
     try {
       await _store.refresh();
     } catch (_) {
-      ChatToast.toast('刷新失败，请稍后重试');
+      ChatToast.toast(S.of(context).quickAccountRefreshFailed);
     } finally {
       if (!mounted) {
         return;
@@ -645,7 +654,7 @@ class _DesktopQuickAccountPanelState extends State<DesktopQuickAccountPanel> {
     });
     final msg = result.errorMessage;
     if (!result.isSuccess) {
-      final text = msg ?? '切换失败，请重试';
+      final text = msg ?? S.of(context).quickAccountSwitchFailed;
       setState(() {
         _accountErrors[account.account] = text;
       });
@@ -690,22 +699,24 @@ class _DesktopQuickAccountPanelState extends State<DesktopQuickAccountPanel> {
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
-          title: const Text('设置备注'),
+          title: Text(S.of(context).quickAccountRemarkTitle),
           content: TextField(
             controller: controller,
             autofocus: true,
             maxLength: 20,
-            decoration: const InputDecoration(hintText: '输入账号备注'),
+            decoration: InputDecoration(
+              hintText: S.of(context).quickAccountRemarkHint,
+            ),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(),
-              child: const Text('取消'),
+              child: Text(S.of(context).commonCancel),
             ),
             FilledButton(
               onPressed: () =>
                   Navigator.of(dialogContext).pop(controller.text.trim()),
-              child: const Text('保存'),
+              child: Text(S.of(context).save),
             ),
           ],
         );
@@ -721,16 +732,20 @@ class _DesktopQuickAccountPanelState extends State<DesktopQuickAccountPanel> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('移除账号'),
-        content: Text('确定要从列表中移除 ${account.displayName} 吗？'),
+        title: Text(S.of(context).switchAccountRemoveTitle),
+        content: Text(
+          S
+              .of(context)
+              .quickAccountRemoveAccountConfirm(account.displayName ?? ''),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('取消'),
+            child: Text(S.of(context).commonCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('移除'),
+            child: Text(S.of(context).switchAccountRemoveTitle),
           ),
         ],
       ),
@@ -745,22 +760,26 @@ class _DesktopQuickAccountPanelState extends State<DesktopQuickAccountPanel> {
     final result = await showDialog<String>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text(group == null ? '新建分组' : '重命名分组'),
+        title: Text(group == null
+            ? S.of(context).quickAccountNewGroupTitle
+            : S.of(context).quickAccountRenameGroupTitle),
         content: TextField(
           controller: controller,
           autofocus: true,
           maxLength: 12,
-          decoration: const InputDecoration(hintText: '输入分组名称'),
+          decoration: InputDecoration(
+            hintText: S.of(context).quickAccountGroupNameHint,
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
-            child: const Text('取消'),
+            child: Text(S.of(context).commonCancel),
           ),
           FilledButton(
             onPressed: () =>
                 Navigator.of(dialogContext).pop(controller.text.trim()),
-            child: const Text('保存'),
+            child: Text(S.of(context).save),
           ),
         ],
       ),
@@ -779,16 +798,16 @@ class _DesktopQuickAccountPanelState extends State<DesktopQuickAccountPanel> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('删除分组'),
-        content: Text('确认删除分组？'),
+        title: Text(S.of(context).quickAccountDeleteGroupTitle),
+        content: Text(S.of(context).quickAccountDeleteGroupConfirm),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('取消'),
+            child: Text(S.of(context).commonCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('删除'),
+            child: Text(S.of(context).commonConfirm),
           ),
         ],
       ),
@@ -810,14 +829,14 @@ class _DesktopQuickAccountPanelState extends State<DesktopQuickAccountPanel> {
         position.dx,
         position.dy,
       ),
-      items: const [
+      items: [
         PopupMenuItem<_GroupContextAction>(
           value: _GroupContextAction.rename,
-          child: Text('重命名分组'),
+          child: Text(S.of(context).quickAccountMenuRenameGroup),
         ),
         PopupMenuItem<_GroupContextAction>(
           value: _GroupContextAction.delete,
-          child: Text('删除分组'),
+          child: Text(S.of(context).quickAccountMenuDeleteGroup),
         ),
       ],
     );
@@ -857,22 +876,22 @@ class _DesktopQuickAccountPanelState extends State<DesktopQuickAccountPanel> {
         position.dy,
       ),
       items: [
-        const PopupMenuItem<_AccountMenuSelection>(
-          value: _AccountMenuSelection(_AccountMenuAction.rename),
-          child: Text('设置备注'),
+        PopupMenuItem<_AccountMenuSelection>(
+          value: const _AccountMenuSelection(_AccountMenuAction.rename),
+          child: Text(S.of(context).quickAccountRemarkTitle),
         ),
         const PopupMenuDivider(),
-        const PopupMenuItem<_AccountMenuSelection>(
-          value: _AccountMenuSelection(_AccountMenuAction.delete),
-          child: Text('移除账号'),
+        PopupMenuItem<_AccountMenuSelection>(
+          value: const _AccountMenuSelection(_AccountMenuAction.delete),
+          child: Text(S.of(context).switchAccountRemoveTitle),
         ),
         const PopupMenuDivider(),
-        const PopupMenuItem<_AccountMenuSelection>(
-          value: _AccountMenuSelection(
+        PopupMenuItem<_AccountMenuSelection>(
+          value: const _AccountMenuSelection(
             _AccountMenuAction.moveTo,
             groupId: null,
           ),
-          child: Text('移出分组'),
+          child: Text(S.of(context).quickAccountMenuRemoveFromGroup),
         ),
         ..._store.groups.map(
           (group) => PopupMenuItem<_AccountMenuSelection>(
@@ -880,7 +899,13 @@ class _DesktopQuickAccountPanelState extends State<DesktopQuickAccountPanel> {
               _AccountMenuAction.moveTo,
               groupId: group.id,
             ),
-            child: Text('移动到 ${group.name.isEmpty ? "未命名" : group.name}'),
+            child: Text(
+              S.of(context).quickAccountMenuMoveTo(
+                    group.name.isEmpty
+                        ? S.of(context).quickAccountUnnamed
+                        : group.name,
+                  ),
+            ),
           ),
         ),
       ],

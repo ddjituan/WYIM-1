@@ -880,4 +880,16 @@ class ChatKitClientLocalizationsZh extends ChatKitClientLocalizations {
 
   @override
   String get nameCardMessageType => '[名片]';
+
+  @override
+  String get bottomInputTooltipSticker => '表情';
+
+  @override
+  String get bottomInputTooltipImage => '图片';
+
+  @override
+  String get bottomInputTooltipVideo => '视频';
+
+  @override
+  String get bottomInputTooltipNamecard => '名片';
 }

@@ -60,11 +60,13 @@ class AuthHeader extends StatelessWidget {
     this.leading,
     required this.actionText,
     required this.onActionTap,
+    this.actions,
   }) : super(key: key);
 
   final Widget? leading;
   final String actionText;
   final VoidCallback onActionTap;
+  final List<Widget>? actions;
 
   @override
   Widget build(BuildContext context) {
@@ -74,7 +76,6 @@ class AuthHeader extends StatelessWidget {
       child: Row(
         children: [
           leading ?? const SizedBox(width: 44),
-          const Spacer(),
           TextButton(
             onPressed: onActionTap,
             child: Text(
@@ -85,6 +86,8 @@ class AuthHeader extends StatelessWidget {
               ),
             ),
           ),
+          const Spacer(),
+          if (actions != null) ...actions!,
         ],
       ),
     );

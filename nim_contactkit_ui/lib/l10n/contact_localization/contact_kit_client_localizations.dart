@@ -291,6 +291,12 @@ abstract class ContactKitClientLocalizations {
   /// **'Reject'**
   String get contactReject;
 
+  /// No description provided for @contactYouAreNowFriends.
+  ///
+  /// In en, this message translates to:
+  /// **'I have added you as a friend'**
+  String get contactYouAreNowFriends;
+
   /// No description provided for @contactApplyFrom.
   ///
   /// In en, this message translates to:

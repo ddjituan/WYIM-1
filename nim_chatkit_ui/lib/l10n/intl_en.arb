@@ -675,9 +675,13 @@
   "permissionStorageContent":"Files, photos, videos, ...",
   "permissionAudioTitle":"The micro is used for",
   "permissionAudioContent":"Voice records, voice calls, ...",
-  "chatMessageDesktopHint":"按\"Enter\"发送，\"Shift + Enter\"换行。",
-  "chatMessageSendAction":"发送",
-  "groupQuickSearch":"快速搜索聊天内容",
-  "stickerMessageType": "[贴纸表情]",
-  "nameCardMessageType": "[名片]"
+  "chatMessageDesktopHint":"Press \"Enter\" to send, and \"Shift + Enter\" to create a newline.",
+  "chatMessageSendAction":"Send",
+  "groupQuickSearch":"Quickly search chat content",
+  "stickerMessageType": "[Sticker emoji]",
+  "nameCardMessageType": "[business card]",
+  "bottomInputTooltipSticker": "Emoji",
+  "bottomInputTooltipImage": "Image",
+  "bottomInputTooltipVideo": "Video",
+  "bottomInputTooltipNamecard": "Namecard"
 }
