@@ -99,10 +99,12 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
 
   void _updateSubmitState() {
     final accountValid = AuthValidators.isAccountValid(
+      context,
       _accountCtrl.text.trim(),
     );
     final safeValid = _isSafePasswordValid(_safePasswordCtrl.text);
-    final passwordValid = AuthValidators.isPasswordValid(_passwordCtrl.text);
+    final passwordValid =
+        AuthValidators.isPasswordValid(context, _passwordCtrl.text);
     final confirmValid =
         _confirmCtrl.text.isNotEmpty && _confirmCtrl.text == _passwordCtrl.text;
     if (!mounted) {
@@ -127,7 +129,8 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
 
   bool _validateAccount({bool force = false}) {
     final account = _accountCtrl.text.trim();
-    final error = AuthValidators.validateAccount(account, allowEmpty: !force);
+    final error =
+        AuthValidators.validateAccount(context, account, allowEmpty: !force);
     if (!mounted) {
       return error == null;
     }
@@ -159,7 +162,8 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
 
   bool _validatePassword({bool force = false}) {
     final password = _passwordCtrl.text;
-    final error = AuthValidators.validatePassword(password, allowEmpty: !force);
+    final error =
+        AuthValidators.validatePassword(context, password, allowEmpty: !force);
     if (!mounted) {
       return error == null;
     }

@@ -483,6 +483,14 @@ class DemoKitClientLocalizationsEn extends DemoKitClientLocalizations {
   String get loginHintPassword => 'Password';
 
   @override
+  String get loginAccountRule =>
+      '*Account must be 6-20 characters, letters and numbers';
+
+  @override
+  String get loginPasswordRule =>
+      '*Password must be 8-20 characters and include letters and numbers';
+
+  @override
   String get loginRememberPassword => 'Remember password';
 
   @override
@@ -519,7 +527,7 @@ class DemoKitClientLocalizationsEn extends DemoKitClientLocalizations {
   String get registerHintSafeConfirm => 'Confirm security password';
 
   @override
-  String get registerNicknameHint => 'Nickname (your WeChat nickname)';
+  String get registerNicknameHint => 'Nickname';
 
   @override
   String get registerConfirmRequired => '*Please enter the password again';

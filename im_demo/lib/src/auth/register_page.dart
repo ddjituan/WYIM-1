@@ -104,9 +104,11 @@ class _RegisterPageState extends State<RegisterPage> {
 
   void _updateSubmitState() {
     final accountValid = AuthValidators.isAccountValid(
+      context,
       _accountCtrl.text.trim(),
     );
-    final passwordValid = AuthValidators.isPasswordValid(_passwordCtrl.text);
+    final passwordValid =
+        AuthValidators.isPasswordValid(context, _passwordCtrl.text);
     final safePasswordValid = _isSafePasswordValid(_safePasswordCtrl.text);
     final nicknameValid = _nicknameCtrl.text.trim().isNotEmpty;
     final next = accountValid &&
@@ -136,7 +138,8 @@ class _RegisterPageState extends State<RegisterPage> {
 
   bool _validateAccount({bool force = false}) {
     final account = _accountCtrl.text.trim();
-    final error = AuthValidators.validateAccount(account, allowEmpty: !force);
+    final error =
+        AuthValidators.validateAccount(context, account, allowEmpty: !force);
     if (!mounted) {
       return error == null;
     }
@@ -148,7 +151,8 @@ class _RegisterPageState extends State<RegisterPage> {
 
   bool _validatePassword({bool force = false}) {
     final password = _passwordCtrl.text;
-    final error = AuthValidators.validatePassword(password, allowEmpty: !force);
+    final error =
+        AuthValidators.validatePassword(context, password, allowEmpty: !force);
     if (!mounted) {
       return error == null;
     }

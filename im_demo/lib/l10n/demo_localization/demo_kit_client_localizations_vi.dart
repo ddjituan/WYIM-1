@@ -481,6 +481,14 @@ class DemoKitClientLocalizationsVi extends DemoKitClientLocalizations {
   String get loginHintPassword => 'Mật khẩu';
 
   @override
+  String get loginAccountRule =>
+      '*Tài khoản phải 6-20 ký tự, bao gồm chữ và số';
+
+  @override
+  String get loginPasswordRule =>
+      '*Mật khẩu phải 8-20 ký tự, bao gồm chữ và số';
+
+  @override
   String get loginRememberPassword => 'Ghi nhớ mật khẩu';
 
   @override
@@ -517,7 +525,7 @@ class DemoKitClientLocalizationsVi extends DemoKitClientLocalizations {
   String get registerHintSafeConfirm => 'Xác nhận mật khẩu an toàn';
 
   @override
-  String get registerNicknameHint => 'Biệt danh (biệt danh WeChat của bạn)';
+  String get registerNicknameHint => 'Biệt danh';
 
   @override
   String get registerConfirmRequired => '*Vui lòng nhập lại mật khẩu';
