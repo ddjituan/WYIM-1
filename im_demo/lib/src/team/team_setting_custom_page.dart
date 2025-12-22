@@ -831,6 +831,7 @@ class _TeamSettingCustomPageState extends State<TeamSettingCustomPage> {
   Widget _buildHeaderCard(BuildContext context, TeamWithMember teamWithMember,
       List<UserInfoWithTeam>? _) {
     final team = teamWithMember.team;
+    final appStrings = AppStrings.S.of(context);
     final hasPrivilegeToUpdate = _hasPrivilegeToModify(teamWithMember);
     final showTeamId =
         getIt<IMLoginService>().userInfo?.gender == 1 && team.teamId.isNotEmpty;
@@ -884,7 +885,7 @@ class _TeamSettingCustomPageState extends State<TeamSettingCustomPage> {
               if (showTeamId) ...[
                 const SizedBox(height: 6),
                 Text(
-                  '群号: ${team.teamId}',
+                  appStrings.teamSettingTeamId(team.teamId),
                   style: const TextStyle(
                     fontSize: 12,
                     color: CommonColors.color_999999,

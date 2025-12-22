@@ -852,6 +852,11 @@ class DemoKitClientLocalizationsZh extends DemoKitClientLocalizations {
   String get teamAnnouncementEmpty => '暂无群公告';
 
   @override
+  String teamSettingTeamId(String teamId) {
+    return '群号: $teamId';
+  }
+
+  @override
   String get teamSettingMemberLimitReached => '群组人数已达上限';
 
   @override

@@ -521,11 +521,6 @@ class _TeamKitMemberProfilePageState extends State<TeamKitMemberProfilePage> {
   }
 
   Future<void> _addFriend({NIMFriendAddMode? mode}) async {
-    IMLoginService loginService = getIt<IMLoginService>();
-    if (loginService.userInfo?.gender != 1) {
-      ChatToast.toast(S.of(context).teamMemberProfileAddFriendNoPermission);
-      return;
-    }
     if (_addFriendProcessing || _friendRequestSent || _isSelf) {
       return;
     }

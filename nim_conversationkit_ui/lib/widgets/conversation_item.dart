@@ -81,17 +81,32 @@ class ConversationItem extends StatelessWidget {
     final content = await _getLastMessageContent(context);
     String? senderName;
     if (_isGroupConversation) {
-      final senderId =
-          conversationInfo.getLastMessage()?.messageRefer?.senderId;
-      if (senderId?.isNotEmpty == true) {
-        try {
-          senderName = await NotifyHelper.getTeamMemberDisplayName(
-              conversationInfo.targetId, senderId!);
-        } catch (_) {
+      bool isHideSenderName = false;
+      final revokeMessage = RevokeCustomMessageData.fromPayloadMap(jsonDecode(
+          conversationInfo.getLastMessage()?.attachment?.raw ?? '{}'));
+      if (revokeMessage != null) {
+        final userInfo = getIt<IMLoginService>().userInfo;
+        final myId = userInfo?.accountId;
+        if (revokeMessage.targetId != myId &&
+            revokeMessage.revokerId != myId &&
+            userInfo?.gender != 1) {
+          senderName = null;
+          isHideSenderName = true;
+        }
+      }
+      if (!isHideSenderName) {
+        final senderId =
+            conversationInfo.getLastMessage()?.messageRefer?.senderId;
+        if (senderId?.isNotEmpty == true) {
           try {
-            senderName = await senderId!.getUserName(needAlias: false);
+            senderName = await NotifyHelper.getTeamMemberDisplayName(
+                conversationInfo.targetId, senderId!);
           } catch (_) {
-            senderName = senderId;
+            try {
+              senderName = await senderId!.getUserName(needAlias: false);
+            } catch (_) {
+              senderName = senderId;
+            }
           }
         }
       }
@@ -215,9 +230,20 @@ class ConversationItem extends StatelessWidget {
       if (decoded is Map<String, dynamic>) {
         final revokeMessage = RevokeCustomMessageData.fromPayloadMap(decoded);
         if (revokeMessage != null) {
-          return revokeMessage.buildDisplayText(
+          final userInfo = getIt<IMLoginService>().userInfo;
+          final myId = userInfo?.accountId;
+          if (revokeMessage.targetId != myId &&
+              revokeMessage.revokerId != myId &&
+              userInfo?.gender != 1) {
+            return revokeMessage.buildNormalDisplayText(
               i18n: chat_l10n.S.of(context),
-              viewerAccountId: IMKitClient.account());
+              viewerAccountId: myId,
+            );
+          }
+          return revokeMessage.buildDisplayText(
+            i18n: chat_l10n.S.of(context),
+            viewerAccountId: myId,
+          );
         }
 
         if (decoded[CustomMessageKey.type] ==

@@ -128,6 +128,35 @@ class RevokeCustomMessageData {
     );
   }
 
+  String buildNormalDisplayText({
+    required ChatKitClientLocalizations i18n,
+    String? viewerAccountId,
+  }) {
+    final contentLabel = _describeMessage(i18n);
+    final bool revokerIsTarget = revokerId == targetId;
+    final bool viewerIsRevoker =
+        viewerAccountId != null && viewerAccountId == revokerId;
+    final bool viewerIsTarget =
+        viewerAccountId != null && viewerAccountId == targetId;
+    final String revokerDisplay = _displayNameFor(
+        nickname: revokerName,
+        fallbackId: revokerId,
+        isViewer: viewerIsRevoker,
+        i18n: i18n);
+    final String targetDisplay = _displayNameFor(
+        nickname: targetName,
+        fallbackId: targetId,
+        isViewer: viewerIsTarget,
+        i18n: i18n);
+    if (revokerIsTarget) {
+      if (viewerIsRevoker) {
+        return i18n.chatMessageRevokeSelfTip(contentLabel);
+      }
+      return i18n.chatMessageRevokeUserTip(revokerDisplay, contentLabel);
+    }
+    return i18n.chatMessageRevokeUserTip(targetDisplay, contentLabel);
+  }
+
   String buildDisplayText({
     required ChatKitClientLocalizations i18n,
     String? viewerAccountId,

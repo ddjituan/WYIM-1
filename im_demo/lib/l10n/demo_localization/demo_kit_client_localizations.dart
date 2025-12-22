@@ -1743,6 +1743,12 @@ abstract class DemoKitClientLocalizations {
   /// **'No announcements yet'**
   String get teamAnnouncementEmpty;
 
+  /// No description provided for @teamSettingTeamId.
+  ///
+  /// In en, this message translates to:
+  /// **'Group ID: {teamId}'**
+  String teamSettingTeamId(String teamId);
+
   /// No description provided for @teamSettingMemberLimitReached.
   ///
   /// In en, this message translates to:

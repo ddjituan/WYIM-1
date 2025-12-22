@@ -295,6 +295,14 @@
   "teamAnnouncementUpdated": "群公告已更新",
   "teamAnnouncementEdit": "编辑",
   "teamAnnouncementEmpty": "暂无群公告",
+  "teamSettingTeamId": "群号: {teamId}",
+  "@teamSettingTeamId": {
+    "placeholders": {
+      "teamId": {
+        "type": "String"
+      }
+    }
+  },
   "teamSettingMemberLimitReached": "群组人数已达上限",
   "teamSettingTransferOwnerOnlyOwner": "仅群主可以转让群主",
   "teamSettingSelectMember": "请选择成员",

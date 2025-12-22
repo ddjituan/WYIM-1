@@ -905,6 +905,11 @@ class DemoKitClientLocalizationsEn extends DemoKitClientLocalizations {
   String get teamAnnouncementEmpty => 'No announcements yet';
 
   @override
+  String teamSettingTeamId(String teamId) {
+    return 'Group ID: $teamId';
+  }
+
+  @override
   String get teamSettingMemberLimitReached =>
       'This group has reached the member limit';
 

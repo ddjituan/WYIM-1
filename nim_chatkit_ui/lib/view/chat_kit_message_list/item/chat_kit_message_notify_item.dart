@@ -4,6 +4,8 @@
 
 import 'package:flutter/widgets.dart';
 import 'package:netease_common_ui/utils/color_utils.dart';
+import 'package:nim_chatkit/service_locator.dart';
+import 'package:nim_chatkit/services/login/im_login_service.dart';
 import 'package:nim_core_v2/nim_core.dart';
 
 import '../../../helper/chat_message_helper.dart';
@@ -27,6 +29,11 @@ class ChatKitMessageNotificationState
           widget.message.attachment as NIMMessageNotificationAttachment;
       if (attachment.type == NIMMessageNotificationType.teamUpdateTInfo) {
         if (attachment.updatedTeamInfo?.serverExtension?.isNotEmpty == true) {
+          return Container();
+        }
+      }
+      if (attachment.type == NIMMessageNotificationType.teamKick) {
+        if (getIt<IMLoginService>().userInfo?.gender != 1) {
           return Container();
         }
       }

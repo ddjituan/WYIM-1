@@ -900,6 +900,11 @@ class DemoKitClientLocalizationsVi extends DemoKitClientLocalizations {
   String get teamAnnouncementEmpty => 'Chưa có thông báo nhóm';
 
   @override
+  String teamSettingTeamId(String teamId) {
+    return 'ID nhóm: $teamId';
+  }
+
+  @override
   String get teamSettingMemberLimitReached =>
       'Số thành viên nhóm đã đạt giới hạn';
 

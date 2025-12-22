@@ -322,6 +322,14 @@
   ,"teamAnnouncementUpdated": "Announcement updated"
   ,"teamAnnouncementEdit": "Edit"
   ,"teamAnnouncementEmpty": "No announcements yet"
+  ,"teamSettingTeamId": "Group ID: {teamId}"
+  ,"@teamSettingTeamId": {
+    "placeholders": {
+      "teamId": {
+        "type": "String"
+      }
+    }
+  }
   ,"teamSettingMemberLimitReached": "This group has reached the member limit"
   ,"teamSettingTransferOwnerOnlyOwner": "Only the owner can transfer ownership"
   ,"teamSettingSelectMember": "Please select a member"

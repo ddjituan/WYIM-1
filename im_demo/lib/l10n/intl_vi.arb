@@ -295,6 +295,14 @@
   "teamAnnouncementUpdated": "Thông báo nhóm đã được cập nhật",
   "teamAnnouncementEdit": "Chỉnh sửa",
   "teamAnnouncementEmpty": "Chưa có thông báo nhóm",
+  "teamSettingTeamId": "ID nhóm: {teamId}",
+  "@teamSettingTeamId": {
+    "placeholders": {
+      "teamId": {
+        "type": "String"
+      }
+    }
+  },
   "teamSettingMemberLimitReached": "Số thành viên nhóm đã đạt giới hạn",
   "teamSettingTransferOwnerOnlyOwner": "Chỉ trưởng nhóm có thể chuyển quyền nhóm",
   "teamSettingSelectMember": "Vui lòng chọn thành viên",

@@ -34,6 +34,7 @@ import 'package:nim_chatkit/service_locator.dart';
 import 'package:nim_chatkit/services/login/im_login_service.dart';
 import 'package:nim_chatkit/services/message/nim_chat_cache.dart';
 import 'package:nim_chatkit_ui/chat_kit_client.dart';
+import 'package:nim_chatkit_ui/model/revoke_custom_message.dart';
 import 'package:nim_chatkit_ui/view/chat_kit_message_list/item/chat_kit_message_item.dart';
 import 'package:nim_chatkit/chatkit_utils.dart';
 import 'package:nim_chatkit/repo/chat_message_repo.dart';
@@ -358,6 +359,11 @@ class HomePageState extends State<HomePage>
             message.attachment as NIMMessageNotificationAttachment;
         if (attachment.type == NIMMessageNotificationType.teamUpdateTInfo) {
           if (attachment.updatedTeamInfo?.serverExtension?.isNotEmpty == true) {
+            return true;
+          }
+        }
+        if (attachment.type == NIMMessageNotificationType.teamKick) {
+          if (getIt<IMLoginService>().userInfo?.gender == 1) {
             return true;
           }
         }

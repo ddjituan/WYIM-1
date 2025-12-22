@@ -36,11 +36,6 @@ class ConversationPopMenuButton extends StatelessWidget {
     Alog.i(tag: 'ConversationKit', content: "onMenuSelected: $value");
     switch (value) {
       case keyAddFriend:
-        IMLoginService loginService = getIt<IMLoginService>();
-        if (loginService.userInfo?.gender != 1) {
-          ChatToast.toast(S.of(context).conversationNoPermissionAddFriend);
-          return;
-        }
         NavigationHelper.pushPage(
           context,
           (_) => const AddFriendPage(),
@@ -53,12 +48,6 @@ class ConversationPopMenuButton extends StatelessWidget {
         );
         break;
       case keyCreateAdvancedTeam:
-        IMLoginService loginService = getIt<IMLoginService>();
-        if (loginService.userInfo?.gender != 1) {
-          ChatToast.toast(S.of(context).teamCreateNoPermission);
-          return;
-        }
-
         final team = await NavigationHelper.pushPage<NIMTeam>(
           context,
           (_) => const CreateTeamQuickPage(),
@@ -126,6 +115,7 @@ class ConversationPopMenuButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return PopupMenuButton<String>(
+      tooltip: '',
       itemBuilder: (context) {
         return _conversationMenu(context)
             .map<PopupMenuItem<String>>(

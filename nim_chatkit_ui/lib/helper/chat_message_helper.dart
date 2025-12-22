@@ -28,6 +28,7 @@ import 'package:nim_chatkit/router/imkit_router_constants.dart';
 import 'package:nim_chatkit/router/imkit_router_factory.dart';
 import 'package:nim_chatkit/service_locator.dart';
 import 'package:nim_chatkit/services/contact/contact_provider.dart';
+import 'package:nim_chatkit/services/login/im_login_service.dart';
 import 'package:nim_chatkit/services/message/chat_message.dart';
 import 'package:nim_chatkit/services/team/team_provider.dart';
 import 'package:nim_chatkit/message/message_helper.dart';
@@ -77,6 +78,9 @@ class NotifyHelper {
           return buildInviteMemberNotification(
               teamId, message.senderId!, attachment);
         case NIMMessageNotificationType.teamKick:
+          if (getIt<IMLoginService>().userInfo?.gender != 1) {
+            return '';
+          }
           return buildKickMemberNotification(teamId, attachment);
         case NIMMessageNotificationType.teamLeave:
           return buildMemberLeaveNotification(teamId, message.senderId!);
