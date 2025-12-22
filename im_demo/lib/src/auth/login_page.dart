@@ -534,6 +534,9 @@ class _LoginPageState extends State<LoginPage> {
                         margin: const EdgeInsets.only(right: 12),
                         padding: const EdgeInsets.symmetric(
                             horizontal: 12, vertical: 8),
+                        constraints: BoxConstraints(
+                          maxWidth: 130,
+                        ),
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(22),
                           color: Colors.white,
@@ -546,6 +549,7 @@ class _LoginPageState extends State<LoginPage> {
                           ],
                         ),
                         child: Row(
+                          mainAxisSize: MainAxisSize.min,
                           children: [
                             SvgPicture.asset(
                               'assets/ic_language.svg',
@@ -556,7 +560,13 @@ class _LoginPageState extends State<LoginPage> {
                               ),
                             ),
                             const SizedBox(width: 8),
-                            Text(_serviceRemark ?? s.serviceButtonLabel),
+                            Flexible(
+                              child: Text(
+                                _serviceRemark ?? s.serviceButtonLabel,
+                                overflow: TextOverflow.ellipsis,
+                                maxLines: 1,
+                              ),
+                            ),
                           ],
                         ),
                       ),
