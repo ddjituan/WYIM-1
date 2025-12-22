@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:nim_chatkit_ui/l10n/S.dart';
 
 import 'quick_reply_models.dart' as models;
 import 'quick_reply_store.dart';
@@ -41,7 +42,7 @@ class DesktopQuickReplyPanel extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _buildHeader(),
+          _buildHeader(context),
           const Divider(height: 1, color: Color(0xffe5e6eb)),
           Expanded(
             child: entries.isEmpty
@@ -70,16 +71,16 @@ class DesktopQuickReplyPanel extends StatelessWidget {
     );
   }
 
-  Widget _buildHeader() {
+  Widget _buildHeader(BuildContext context) {
     return Container(
       height: 48,
       padding: const EdgeInsets.symmetric(horizontal: 16),
       alignment: Alignment.centerLeft,
       child: Row(
         children: [
-          const Text(
-            '快捷回复',
-            style: TextStyle(
+          Text(
+            S.of(context).quickReplyManageTitle,
+            style: const TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w600,
               color: Color(0xFF333333),
@@ -88,13 +89,13 @@ class DesktopQuickReplyPanel extends StatelessWidget {
           const Spacer(),
           IconButton(
             icon: const Icon(Icons.add, size: 18, color: Color(0xFF656A72)),
-            tooltip: '新增',
+            tooltip: S.of(context).quickReplyAddTitle,
             onPressed: onAdd,
           ),
           IconButton(
             icon: const Icon(Icons.settings_outlined,
                 size: 18, color: Color(0xFF656A72)),
-            tooltip: '管理',
+            tooltip: S.of(context).quickReplyManageTitle,
             onPressed: onManage,
           ),
         ],
@@ -167,9 +168,11 @@ class _QuickReplyTile extends StatelessWidget {
     final selected = await showMenu<String>(
       context: context,
       position: position,
-      items: const [
-        PopupMenuItem<String>(value: 'edit', child: Text('编辑')),
-        PopupMenuItem<String>(value: 'delete', child: Text('删除')),
+      items: [
+        PopupMenuItem<String>(
+            value: 'edit', child: Text(S.of(context).quickReplyEditTitle)),
+        PopupMenuItem<String>(
+            value: 'delete', child: Text(S.of(context).quickReplyDeleteTitle)),
       ],
     );
     switch (selected) {
@@ -400,9 +403,9 @@ class _QuickReplyTooltipBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (contents.isEmpty) {
-      return const Text(
-        '暂无内容',
-        style: TextStyle(color: Colors.white, fontSize: 14),
+      return Text(
+        S.of(context).quickReplyPreviewNoContent,
+        style: const TextStyle(color: Colors.white, fontSize: 14),
       );
     }
     return Column(
@@ -410,24 +413,24 @@ class _QuickReplyTooltipBody extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         for (int i = 0; i < contents.length; i++) ...[
-          _buildItem(contents[i]),
+          _buildItem(contents[i], context),
           if (i != contents.length - 1) const SizedBox(height: 8),
         ],
       ],
     );
   }
 
-  Widget _buildItem(String value) {
+  Widget _buildItem(String value, BuildContext context) {
     if (value.startsWith(kQuickReplyImagePrefix)) {
       final path = value.substring(kQuickReplyImagePrefix.length);
       if (path.isEmpty) {
-        return const Text('[无效图片]',
-            style: TextStyle(color: Colors.white70, fontSize: 14));
+        return Text(S.of(context).quickReplyImageInvalid,
+            style: const TextStyle(color: Colors.white70, fontSize: 14));
       }
       final file = File(path);
       if (!file.existsSync()) {
-        return const Text('图片不存在',
-            style: TextStyle(color: Colors.white70, fontSize: 14));
+        return Text(S.of(context).quickReplyImageNotFound,
+            style: const TextStyle(color: Colors.white70, fontSize: 14));
       }
       return ClipRRect(
         borderRadius: BorderRadius.circular(8),

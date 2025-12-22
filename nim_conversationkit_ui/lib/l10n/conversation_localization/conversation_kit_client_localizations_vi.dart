@@ -62,6 +62,41 @@ class ConversationKitClientLocalizationsVi
   String get createAdvancedTeam => 'Tạo nhóm nâng cao';
 
   @override
+  String get teamCreateTitle => 'Tạo nhóm';
+
+  @override
+  String get teamCreateNameLabel => 'Tên nhóm';
+
+  @override
+  String get teamCreateNameHint => 'Vui lòng nhập tên nhóm';
+
+  @override
+  String get teamCreateNameEmptyTip => 'Vui lòng nhập tên nhóm';
+
+  @override
+  String get teamCreateDefaultName => 'Nhóm của tôi';
+
+  @override
+  String teamCreateDefaultNameWithBase(String name) {
+    return 'Nhóm của $name';
+  }
+
+  @override
+  String get teamCreateFailed => 'Tạo nhóm thất bại';
+
+  @override
+  String get teamCreateNoPermission => 'Không có quyền tạo nhóm';
+
+  @override
+  String get teamCreateOnlyAdvanced => 'Chỉ được phép tạo nhóm nâng cao';
+
+  @override
+  String get teamCreateServiceError => 'Lỗi dịch vụ, vui lòng thử lại';
+
+  @override
+  String get conversationNoPermissionAddFriend => 'Không có quyền thêm bạn';
+
+  @override
   String get chatMessageNonsupportType => '[Chưa hỗ trợ loại tin nhắn này]';
 
   @override

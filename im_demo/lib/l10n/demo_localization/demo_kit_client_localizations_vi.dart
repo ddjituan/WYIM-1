@@ -1276,6 +1276,15 @@ class DemoKitClientLocalizationsVi extends DemoKitClientLocalizations {
   }
 
   @override
+  String get trayMenuShow => 'Hiển thị ứng dụng';
+
+  @override
+  String get trayMenuExit => 'Thoát';
+
+  @override
+  String get errorUnknown => 'Lỗi không xác định';
+
+  @override
   String get homeWindowsTitleFallback => 'LaiCai IM';
 
   @override

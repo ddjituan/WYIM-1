@@ -174,11 +174,7 @@ class RevokeCustomMessageData {
   }
 
   String _selfPronoun(ChatKitClientLocalizations i18n) {
-    final locale = i18n.localeName.toLowerCase();
-    if (locale.startsWith('zh')) {
-      return '您';
-    }
-    return 'You';
+    return i18n.chatPronounSelf;
   }
 
   String _describeMessage(ChatKitClientLocalizations i18n) {

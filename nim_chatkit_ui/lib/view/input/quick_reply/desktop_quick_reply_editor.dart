@@ -4,6 +4,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 
 import 'quick_reply_store.dart';
+import '../../../l10n/S.dart';
 
 Future<QuickReplyEntry?> showDesktopQuickReplyEditor(
   BuildContext context, {
@@ -69,6 +70,8 @@ class _DesktopQuickReplyEditorDialogState
   String? _contentError;
   int _focusedIndex = -1;
   bool _showEmojiPanel = false;
+
+  dynamic get l10n => S.of(context);
 
   @override
   void initState() {
@@ -248,8 +251,8 @@ class _DesktopQuickReplyEditorDialogState
         .toList();
 
     setState(() {
-      _titleError = title.isEmpty ? '请输入标题' : null;
-      _contentError = contents.isEmpty ? '请至少添加一条内容' : null;
+      _titleError = title.isEmpty ? l10n.quickReplyTitleRequired : null;
+      _contentError = contents.isEmpty ? l10n.quickReplyContentRequired : null;
     });
 
     if (_titleError != null || _contentError != null) {
@@ -327,7 +330,9 @@ class _DesktopQuickReplyEditorDialogState
       child: Row(
         children: [
           Text(
-            widget.entry == null ? '添加快捷回复' : '编辑快捷回复',
+            widget.entry == null
+                ? l10n.quickReplyAddTitle
+                : l10n.quickReplyEditTitle,
             style: const TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.w600,
@@ -336,7 +341,7 @@ class _DesktopQuickReplyEditorDialogState
           ),
           const Spacer(),
           IconButton(
-            tooltip: '关闭',
+            tooltip: l10n.quickReplyClose,
             onPressed: () => Navigator.of(context).pop(),
             icon: const Icon(Icons.close, size: 20, color: Color(0xFF4E5969)),
           ),
@@ -355,9 +360,9 @@ class _DesktopQuickReplyEditorDialogState
             const Text('*',
                 style: TextStyle(color: Color(0xFFD23B3B), fontSize: 16)),
             const SizedBox(width: 4),
-            const Text(
-              '标题',
-              style: TextStyle(fontSize: 16, color: Color(0xFF1D2129)),
+            Text(
+              l10n.quickReplyTitleLabel,
+              style: const TextStyle(fontSize: 16, color: Color(0xFF1D2129)),
             ),
           ],
         ),
@@ -366,7 +371,7 @@ class _DesktopQuickReplyEditorDialogState
           controller: _titleController,
           maxLength: 32,
           decoration: InputDecoration(
-            hintText: '请输入快捷回复标题',
+            hintText: l10n.quickReplyTitleHint,
             errorText: _titleError,
             counterText: '',
             contentPadding:
@@ -398,12 +403,13 @@ class _DesktopQuickReplyEditorDialogState
           children: [
             Row(
               crossAxisAlignment: CrossAxisAlignment.center,
-              children: const [
-                Text('*',
+              children: [
+                const Text('*',
                     style: TextStyle(color: Color(0xFFD23B3B), fontSize: 16)),
-                SizedBox(width: 4),
-                Text('内容',
-                    style: TextStyle(fontSize: 16, color: Color(0xFF1D2129))),
+                const SizedBox(width: 4),
+                Text(l10n.quickReplyContentLabel,
+                    style: const TextStyle(
+                        fontSize: 16, color: Color(0xFF1D2129))),
               ],
             ),
             const SizedBox(height: 8),
@@ -468,7 +474,7 @@ class _DesktopQuickReplyEditorDialogState
           TextButton.icon(
             onPressed: _addTextItem,
             icon: const Icon(Icons.text_fields, size: 16),
-            label: const Text('新增文本'),
+            label: Text(l10n.quickReplyAddText),
             style: TextButton.styleFrom(
               foregroundColor: const Color(0xFF1D2129),
             ),
@@ -477,14 +483,14 @@ class _DesktopQuickReplyEditorDialogState
           TextButton.icon(
             onPressed: _addImageItem,
             icon: const Icon(Icons.image_outlined, size: 16),
-            label: const Text('新增图片'),
+            label: Text(l10n.quickReplyAddImage),
             style: TextButton.styleFrom(
               foregroundColor: const Color(0xFF1D2129),
             ),
           ),
           const Spacer(),
           Text(
-            '共 ${_items.length} 条',
+            l10n.quickReplyItemCount(_items.length),
             style: const TextStyle(fontSize: 12, color: Color(0xFF86909C)),
           ),
         ],
@@ -578,9 +584,9 @@ class _DesktopQuickReplyEditorDialogState
                   focusNode: item.focusNode,
                   maxLines: null,
                   keyboardType: TextInputType.multiline,
-                  decoration: const InputDecoration(
+                  decoration: InputDecoration(
                     border: InputBorder.none,
-                    hintText: '请输入快捷回复内容',
+                    hintText: l10n.quickReplyContentHint,
                   ),
                 ),
               ),
@@ -620,9 +626,10 @@ class _DesktopQuickReplyEditorDialogState
                   borderRadius: BorderRadius.circular(8),
                   child: Image.file(file, fit: BoxFit.cover),
                 )
-              : const Text(
-                  '图片不存在',
-                  style: TextStyle(color: Color(0xFF86909C), fontSize: 12),
+              : Text(
+                  l10n.quickReplyImageNotFound,
+                  style:
+                      const TextStyle(color: Color(0xFF86909C), fontSize: 12),
                 ),
         ),
         const SizedBox(width: 16),
@@ -641,7 +648,7 @@ class _DesktopQuickReplyEditorDialogState
                 child: Row(
                   children: [
                     SelectableText(
-                      path.isEmpty ? '图片路径无效' : path,
+                      path.isEmpty ? l10n.quickReplyImagePathInvalid : path,
                       style: const TextStyle(
                           fontSize: 13, color: Color(0xFF4E5969)),
                     ),
@@ -659,7 +666,7 @@ class _DesktopQuickReplyEditorDialogState
               TextButton.icon(
                 onPressed: () => _replaceImage(index),
                 icon: const Icon(Icons.refresh, size: 16),
-                label: const Text('替换图片'),
+                label: Text(l10n.quickReplyReplaceImage),
               ),
             ],
           ),
@@ -687,7 +694,8 @@ class _DesktopQuickReplyEditorDialogState
       child: Row(
         children: [
           const Spacer(),
-          TextButton(onPressed: _handleCancel, child: const Text('取消')),
+          TextButton(
+              onPressed: _handleCancel, child: Text(l10n.quickReplyCancel)),
           const SizedBox(width: 12),
           ElevatedButton(
             onPressed: _validateAndSubmit,
@@ -699,7 +707,7 @@ class _DesktopQuickReplyEditorDialogState
                 borderRadius: BorderRadius.circular(6),
               ),
             ),
-            child: const Text('保存'),
+            child: Text(l10n.quickReplySave),
           ),
         ],
       ),

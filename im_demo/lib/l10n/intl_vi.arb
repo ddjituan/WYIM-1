@@ -454,6 +454,9 @@
   "searchHint": "Tìm kiếm",
   "loginFailed": "Đăng nhập thất bại",
   "homeTrayTooltip": "Tài khoản: {account} \nBiệt danh: {nickname}",
+  "trayMenuShow": "Hiển thị ứng dụng",
+  "trayMenuExit": "Thoát",
+  "errorUnknown": "Lỗi không xác định",
   "@homeTrayTooltip": {
     "placeholders": {
       "account": {

@@ -421,6 +421,20 @@ class ChatKitClientLocalizationsVi extends ChatKitClientLocalizations {
   }
 
   @override
+  String get chatMuteNicknameForbiddenUser =>
+      'Biệt danh của bạn chứa từ cấm, hãy đổi trước khi gửi.';
+
+  @override
+  String get chatMuteNicknameForbiddenTeam =>
+      'Tên nhóm chứa từ cấm, hãy chờ chủ nhóm đổi trước khi gửi.';
+
+  @override
+  String get chatMuteAllEnabled => 'Đang bật chế độ tắt tiếng toàn bộ';
+
+  @override
+  String get chatMuteYouAreMuted => 'Bạn đang bị tắt tiếng';
+
+  @override
   String chatTeamUpdate(String key, String value) {
     return '$key của nhóm được cập nhật thành $value';
   }
@@ -507,6 +521,15 @@ class ChatKitClientLocalizationsVi extends ChatKitClientLocalizations {
 
   @override
   String get messageReadStatus => 'Trạng thái đọc';
+
+  @override
+  String get messageReadLoading => 'Đang tải...';
+
+  @override
+  String get messageReadLoadFailed => 'Tải không thành công';
+
+  @override
+  String get messageReadDetailBack => 'Quay lại';
 
   @override
   String messageReadWithNumber(String num) {
@@ -726,6 +749,23 @@ class ChatKitClientLocalizationsVi extends ChatKitClientLocalizations {
   String get chatUserOffline => '[Ngoại tuyến]';
 
   @override
+  String chatUserLastOnline(String time) {
+    return 'Lần online cuối: $time';
+  }
+
+  @override
+  String get chatAnnouncementTitle => 'Thông báo nhóm';
+
+  @override
+  String get chatAnnouncementIKnow => 'Đã hiểu';
+
+  @override
+  String get chatSystemSecuritySettings => 'Cài đặt bảo mật';
+
+  @override
+  String get chatSystemOnlineDevices => 'Thiết bị trực tuyến';
+
+  @override
   String get forwardSelect => 'Chọn';
 
   @override
@@ -756,7 +796,13 @@ class ChatKitClientLocalizationsVi extends ChatKitClientLocalizations {
   String get forwardTeamEmpty => 'Chưa có nhóm';
 
   @override
+  String get forwardSelectedTitle => 'Đã chọn';
+
+  @override
   String get messageSure => 'Xác nhận';
+
+  @override
+  String get chatNewMessagesBelow => 'Tin nhắn mới bên dưới';
 
   @override
   String get chatMessageCallError => 'Lỗi cuộc gọi';
@@ -912,4 +958,215 @@ class ChatKitClientLocalizationsVi extends ChatKitClientLocalizations {
 
   @override
   String get bottomInputTooltipNamecard => 'Danh thiếp';
+
+  @override
+  String get bottomInputAttachmentAlbum => 'Album';
+
+  @override
+  String get chatTextOnlyModeToast => 'Hiện chỉ có thể gửi tin nhắn văn bản';
+
+  @override
+  String get chatQuickReplyMultiSendTip =>
+      'Nhấn đúp để gửi nhiều câu trả lời nhanh';
+
+  @override
+  String get chatQuickReplyImageAutofillUnsupported =>
+      'Trả lời nhanh bằng ảnh không hỗ trợ tự điền';
+
+  @override
+  String get chatQuickReplyImageInvalidPath =>
+      'Đường dẫn ảnh không hợp lệ, gửi thất bại';
+
+  @override
+  String get chatQuickReplyImageMissing =>
+      'Ảnh không tồn tại hoặc đã bị xóa, gửi thất bại';
+
+  @override
+  String get chatQuickReplyImageSendFailed =>
+      'Gửi ảnh thất bại, vui lòng thử lại sau';
+
+  @override
+  String get chatAitSectionOwnerAndManagers => 'Chủ nhóm và quản trị viên';
+
+  @override
+  String get chatAitSectionMembers => 'Thành viên';
+
+  @override
+  String chatUserCardId(String id) {
+    return 'ID: $id';
+  }
+
+  @override
+  String get chatRoleOwner => 'Trưởng nhóm';
+
+  @override
+  String get chatRoleManager => 'Quản trị viên';
+
+  @override
+  String get chatPronounSelf => 'Bạn';
+
+  @override
+  String get chatUnknownUserDisplayName => 'Người dùng chưa biết';
+
+  @override
+  String get quickReplyImageNotFound => 'Ảnh không tồn tại';
+
+  @override
+  String get quickReplyImageLoading => 'Đang tải...';
+
+  @override
+  String get quickReplyImageLoadFailed => 'Tải ảnh thất bại';
+
+  @override
+  String get quickReplyImageInvalid => '[Ảnh không hợp lệ]';
+
+  @override
+  String get quickReplyImagePathInvalid => 'Đường dẫn ảnh không hợp lệ';
+
+  @override
+  String get quickReplyTitleRequired => 'Vui lòng nhập tiêu đề';
+
+  @override
+  String get quickReplyContentRequired => 'Vui lòng thêm ít nhất một nội dung';
+
+  @override
+  String get quickReplyAddTitle => 'Thêm trả lời nhanh';
+
+  @override
+  String get quickReplyEditTitle => 'Sửa trả lời nhanh';
+
+  @override
+  String get quickReplyDeleteTitle => 'Xóa trả lời nhanh';
+
+  @override
+  String quickReplyDeleteConfirm(String title) {
+    return 'Xóa \"$title\"?';
+  }
+
+  @override
+  String get quickReplyClose => 'Đóng';
+
+  @override
+  String get quickReplyTitleLabel => 'Tiêu đề';
+
+  @override
+  String get quickReplyTitleHint => 'Nhập tiêu đề trả lời nhanh';
+
+  @override
+  String get quickReplyContentLabel => 'Nội dung';
+
+  @override
+  String get quickReplyAddText => 'Thêm văn bản';
+
+  @override
+  String get quickReplyAddImage => 'Thêm ảnh';
+
+  @override
+  String quickReplyItemCount(int count) {
+    return 'Tổng $count mục';
+  }
+
+  @override
+  String get quickReplyContentHint => 'Nhập nội dung trả lời nhanh';
+
+  @override
+  String get quickReplyCancel => 'Hủy';
+
+  @override
+  String get quickReplySave => 'Lưu';
+
+  @override
+  String get quickReplyReplaceImage => 'Thay ảnh';
+
+  @override
+  String get quickReplyNoData => 'Chưa có trả lời nhanh';
+
+  @override
+  String get quickReplyClearTitle => 'Xóa tất cả';
+
+  @override
+  String get quickReplyClearConfirm => 'Xóa tất cả trả lời nhanh?';
+
+  @override
+  String get quickReplyClearSuccess => 'Đã xóa hết';
+
+  @override
+  String get quickReplyImportFailedEmpty => 'Nhập thất bại: tệp rỗng';
+
+  @override
+  String get quickReplyImportFinishedEmpty =>
+      'Nhập xong: không có dữ liệu hợp lệ';
+
+  @override
+  String quickReplyImportFinishedCount(int count) {
+    return 'Nhập xong: $count mục';
+  }
+
+  @override
+  String quickReplyImportFailedMessage(String error) {
+    return 'Nhập thất bại: $error';
+  }
+
+  @override
+  String get quickReplyExportNoData => 'Không có dữ liệu để xuất';
+
+  @override
+  String get quickReplyExportDialogTitle => 'Chọn vị trí lưu';
+
+  @override
+  String get quickReplyExportFileName => 'tra_loi_nhanh.txt';
+
+  @override
+  String get quickReplyExportSuccess => 'Xuất thành công';
+
+  @override
+  String quickReplyExportFailedMessage(String error) {
+    return 'Xuất thất bại: $error';
+  }
+
+  @override
+  String get quickReplyTemplateFileName => 'mau_tra_loi_nhanh.txt';
+
+  @override
+  String get quickReplyTemplateExported => 'Đã xuất mẫu';
+
+  @override
+  String get quickReplyManageTitle => 'Trả lời nhanh';
+
+  @override
+  String get quickReplyManageIntro =>
+      'Cấu hình sẵn câu trả lời thường dùng để tăng hiệu suất.\nNhấn đúp trong cửa sổ chat để gửi, nhấn một lần để sửa rồi gửi.\nNhập hàng loạt: dùng | để tách tiêu đề và nội dung (tiêu đề|nội dung), dùng ---- để ngăn cách từng mục; trong một mục, dùng (++) để tách nhiều nội dung.';
+
+  @override
+  String get quickReplyManageSaveTemplate => 'Lưu mẫu';
+
+  @override
+  String get quickReplyManageAdd => '+ Thêm trả lời nhanh';
+
+  @override
+  String get quickReplyManageImport => '↑ Nhập trả lời nhanh';
+
+  @override
+  String get quickReplyManageExport => '↓ Xuất trả lời nhanh';
+
+  @override
+  String get quickReplyManageClear => '- Xóa tất cả';
+
+  @override
+  String get quickReplyPreviewNoContent => 'Chưa có nội dung';
+
+  @override
+  String quickReplyTemplateSampleTitle(int index) {
+    return 'Tiêu đề $index';
+  }
+
+  @override
+  String quickReplyTemplateSampleContent(int index) {
+    return 'Nội dung $index';
+  }
+
+  @override
+  String quickReplyTemplateSampleContentLine2(int index) {
+    return 'Nội dung $index dòng 2';
+  }
 }

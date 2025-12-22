@@ -8,6 +8,8 @@
 			}
 		}
 	},
+	"quickReplyCancel": "Hủy",
+	"quickReplySave": "Lưu",
 	"chatPressedToSpeak": "Nhấn để nói",
 	"chatMessageVoiceIn": "Thả để gửi, giữ và trượt ra vùng trống để hủy",
 	"chatMessagePickPhoto": "Ảnh",
@@ -397,6 +399,10 @@
 	"chatTeamAllMute": "Nhóm đang bật tắt tiếng toàn bộ",
 	"chatTeamCancelAllMute": "{name} đã tắt chế độ tắt tiếng toàn bộ",
 	"chatTeamFullMute": "{name} đã bật tắt tiếng toàn bộ",
+	"chatMuteNicknameForbiddenUser": "Biệt danh của bạn chứa từ cấm, hãy đổi trước khi gửi.",
+	"chatMuteNicknameForbiddenTeam": "Tên nhóm chứa từ cấm, hãy chờ chủ nhóm đổi trước khi gửi.",
+	"chatMuteAllEnabled": "Đang bật chế độ tắt tiếng toàn bộ",
+	"chatMuteYouAreMuted": "Bạn đang bị tắt tiếng",
 	"chatTeamUpdate": "{key} của nhóm được cập nhật thành {value}",
 	"@chatTeamUpdate": {
 		"placeholders": {
@@ -472,6 +478,9 @@
 		}
 	},
 	"messageReadStatus": "Trạng thái đọc",
+	"messageReadLoading": "Đang tải...",
+	"messageReadLoadFailed": "Tải không thành công",
+	"messageReadDetailBack": "Quay lại",
 	"messageReadWithNumber": "Đã đọc ({num})",
 	"@messageReadWithNumber": {
 		"placeholders": {
@@ -597,6 +606,18 @@
 	"chatAiErrorParameter": "Lỗi tham số",
 	"chatUserOnline": "[Trực tuyến]",
 	"chatUserOffline": "[Ngoại tuyến]",
+	"chatUserLastOnline": "Lần online cuối: {time}",
+	"@chatUserLastOnline": {
+		"placeholders": {
+			"time": {
+				"type": "String"
+			}
+		}
+	},
+	"chatAnnouncementTitle": "Thông báo nhóm",
+	"chatAnnouncementIKnow": "Đã hiểu",
+	"chatSystemSecuritySettings": "Cài đặt bảo mật",
+	"chatSystemOnlineDevices": "Thiết bị trực tuyến",
 	"forwardSelect": "Chọn",
 	"multiSelect": "Chọn nhiều",
 	"forwardSearch": "Tìm kiếm",
@@ -607,7 +628,9 @@
 	"forwardConversationEmpty": "Chưa có cuộc trò chuyện",
 	"forwardContactEmpty": "Chưa có bạn bè",
 	"forwardTeamEmpty": "Chưa có nhóm",
+	"forwardSelectedTitle": "Đã chọn",
 	"messageSure": "Xác nhận",
+	"chatNewMessagesBelow": "Tin nhắn mới bên dưới",
 	"chatMessageCallError": "Lỗi cuộc gọi",
 	"chatMessageCopyNumber": "Sao chép số",
 	"chatMessageCall": "Gọi",
@@ -683,5 +706,128 @@
 	"bottomInputTooltipSticker": "mức độ emo",
 	"bottomInputTooltipImage": "Hình ảnh",
 	"bottomInputTooltipVideo": "Băng hình",
-	"bottomInputTooltipNamecard": "Danh thiếp"
+	"bottomInputTooltipNamecard": "Danh thiếp",
+	"bottomInputAttachmentAlbum": "Album",
+	"chatTextOnlyModeToast": "Hiện chỉ có thể gửi tin nhắn văn bản",
+	"chatQuickReplyMultiSendTip": "Nhấn đúp để gửi nhiều câu trả lời nhanh",
+	"chatQuickReplyImageAutofillUnsupported": "Trả lời nhanh bằng ảnh không hỗ trợ tự điền",
+	"chatQuickReplyImageInvalidPath": "Đường dẫn ảnh không hợp lệ, gửi thất bại",
+	"chatQuickReplyImageMissing": "Ảnh không tồn tại hoặc đã bị xóa, gửi thất bại",
+	"chatQuickReplyImageSendFailed": "Gửi ảnh thất bại, vui lòng thử lại sau",
+	"chatAitSectionOwnerAndManagers": "Chủ nhóm và quản trị viên",
+	"chatAitSectionMembers": "Thành viên",
+	"chatUserCardId": "ID: {id}",
+	"@chatUserCardId": {
+		"placeholders": {
+			"id": {
+				"type": "String"
+			}
+		}
+	},
+	"chatRoleOwner": "Trưởng nhóm",
+	"chatRoleManager": "Quản trị viên",
+	"chatPronounSelf": "Bạn",
+	"chatUnknownUserDisplayName": "Người dùng chưa biết",
+	"quickReplyImageNotFound": "Ảnh không tồn tại",
+	"quickReplyImageLoading": "Đang tải...",
+	"quickReplyImageLoadFailed": "Tải ảnh thất bại",
+	"quickReplyImageInvalid": "[Ảnh không hợp lệ]",
+	"quickReplyImagePathInvalid": "Đường dẫn ảnh không hợp lệ",
+	"quickReplyTitleRequired": "Vui lòng nhập tiêu đề",
+	"quickReplyContentRequired": "Vui lòng thêm ít nhất một nội dung",
+	"quickReplyAddTitle": "Thêm trả lời nhanh",
+	"quickReplyEditTitle": "Sửa trả lời nhanh",
+	"quickReplyClose": "Đóng",
+	"quickReplyTitleLabel": "Tiêu đề",
+	"quickReplyTitleHint": "Nhập tiêu đề trả lời nhanh",
+	"quickReplyContentLabel": "Nội dung",
+	"quickReplyAddText": "Thêm văn bản",
+	"quickReplyAddImage": "Thêm ảnh",
+	"quickReplyItemCount": "Tổng {count} mục",
+	"@quickReplyItemCount": {
+		"placeholders": {
+			"count": {
+				"type": "int"
+			}
+		}
+	},
+	"quickReplyContentHint": "Nhập nội dung trả lời nhanh",
+	"quickReplyReplaceImage": "Thay ảnh",
+	"quickReplyDeleteTitle": "Xóa trả lời nhanh",
+	"quickReplyDeleteConfirm": "Xóa \"{title}\"?",
+	"@quickReplyDeleteConfirm": {
+		"placeholders": {
+			"title": {
+				"type": "String"
+			}
+		}
+	},
+	"quickReplyNoData": "Chưa có trả lời nhanh",
+	"quickReplyClearTitle": "Xóa tất cả",
+	"quickReplyClearConfirm": "Xóa tất cả trả lời nhanh?",
+	"quickReplyClearSuccess": "Đã xóa hết",
+	"quickReplyImportFailedEmpty": "Nhập thất bại: tệp rỗng",
+	"quickReplyImportFinishedEmpty": "Nhập xong: không có dữ liệu hợp lệ",
+	"quickReplyImportFinishedCount": "Nhập xong: {count} mục",
+	"@quickReplyImportFinishedCount": {
+		"placeholders": {
+			"count": {
+				"type": "int"
+			}
+		}
+	},
+	"quickReplyImportFailedMessage": "Nhập thất bại: {error}",
+	"@quickReplyImportFailedMessage": {
+		"placeholders": {
+			"error": {
+				"type": "String"
+			}
+		}
+	},
+	"quickReplyExportNoData": "Không có dữ liệu để xuất",
+	"quickReplyExportDialogTitle": "Chọn vị trí lưu",
+	"quickReplyExportFileName": "tra_loi_nhanh.txt",
+	"quickReplyExportSuccess": "Xuất thành công",
+	"quickReplyExportFailedMessage": "Xuất thất bại: {error}",
+	"@quickReplyExportFailedMessage": {
+		"placeholders": {
+			"error": {
+				"type": "String"
+			}
+		}
+	},
+	"quickReplyTemplateFileName": "mau_tra_loi_nhanh.txt",
+	"quickReplyTemplateExported": "Đã xuất mẫu",
+	"quickReplyManageTitle": "Trả lời nhanh",
+	"quickReplyManageIntro": "Cấu hình sẵn câu trả lời thường dùng để tăng hiệu suất.\nNhấn đúp trong cửa sổ chat để gửi, nhấn một lần để sửa rồi gửi.\nNhập hàng loạt: dùng | để tách tiêu đề và nội dung (tiêu đề|nội dung), dùng ---- để ngăn cách từng mục; trong một mục, dùng (++) để tách nhiều nội dung.",
+	"quickReplyManageSaveTemplate": "Lưu mẫu",
+	"quickReplyManageAdd": "+ Thêm trả lời nhanh",
+	"quickReplyManageImport": "↑ Nhập trả lời nhanh",
+	"quickReplyManageExport": "↓ Xuất trả lời nhanh",
+	"quickReplyManageClear": "- Xóa tất cả",
+	"quickReplyPreviewNoContent": "Chưa có nội dung",
+	"quickReplyTemplateSampleTitle": "Tiêu đề {index}",
+	"@quickReplyTemplateSampleTitle": {
+		"placeholders": {
+			"index": {
+				"type": "int"
+			}
+		}
+	},
+	"quickReplyTemplateSampleContent": "Nội dung {index}",
+	"@quickReplyTemplateSampleContent": {
+		"placeholders": {
+			"index": {
+				"type": "int"
+			}
+		}
+	},
+	"quickReplyTemplateSampleContentLine2": "Nội dung {index} dòng 2",
+	"@quickReplyTemplateSampleContentLine2": {
+		"placeholders": {
+			"index": {
+				"type": "int"
+			}
+		}
+	}
 }

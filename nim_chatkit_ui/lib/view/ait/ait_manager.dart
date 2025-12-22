@@ -21,6 +21,7 @@ import 'package:nim_chatkit/manager/ai_user_manager.dart';
 import 'package:nim_teamkit_ui/helper/navigation_helper.dart';
 import 'package:nim_teamkit_ui/widgets/team_az_list_view.dart';
 import 'package:nim_core_v2/nim_core.dart';
+import 'package:nim_chatkit_ui/l10n/chat_localization/chat_kit_client_localizations.dart';
 
 import '../../chat_kit_client.dart';
 import '../../l10n/S.dart';
@@ -512,7 +513,8 @@ class _AitMemberTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final roleLabel = _roleLabel(bean.teamMember?.teamInfo.memberRole);
+    final roleLabel =
+        _roleLabel(bean.teamMember?.teamInfo.memberRole, S.of(context));
     final enterpriseAccount = _enterpriseFromBean(bean);
     return Container(
       margin: Platform.isWindows || Platform.isMacOS
@@ -584,12 +586,12 @@ String _buildTagIndex(String? name) {
   return '#';
 }
 
-String? _roleLabel(NIMTeamMemberRole? role) {
+String? _roleLabel(NIMTeamMemberRole? role, ChatKitClientLocalizations l10n) {
   if (role == NIMTeamMemberRole.memberRoleOwner) {
-    return '群主';
+    return l10n.chatRoleOwner;
   }
   if (role == NIMTeamMemberRole.memberRoleManager) {
-    return '管理员';
+    return l10n.chatRoleManager;
   }
   return null;
 }

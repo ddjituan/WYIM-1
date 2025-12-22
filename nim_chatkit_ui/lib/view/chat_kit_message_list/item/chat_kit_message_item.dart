@@ -876,10 +876,10 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
 
   String? _roleLabel(NIMTeamMemberRole? role) {
     if (role == NIMTeamMemberRole.memberRoleOwner) {
-      return '群主';
+      return S.of(context).chatSearchRoleOwner;
     }
     if (role == NIMTeamMemberRole.memberRoleManager) {
-      return '管理员';
+      return S.of(context).chatSearchRoleManager;
     }
     return null;
   }

@@ -22,6 +22,24 @@
   "addFriendSearchEmptyTips": "该用户不存在",
   "createGroupTeam": "创建讨论组",
   "createAdvancedTeam": "创建群组",
+  "teamCreateTitle": "创建群组",
+  "teamCreateNameLabel": "群组名称",
+  "teamCreateNameHint": "请输入群名称",
+  "teamCreateNameEmptyTip": "请输入群名称",
+  "teamCreateDefaultName": "我的群组",
+  "teamCreateDefaultNameWithBase": "{name}的群组",
+  "@teamCreateDefaultNameWithBase": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "teamCreateFailed": "创建群组失败",
+  "teamCreateNoPermission": "无权限创建群组",
+  "teamCreateOnlyAdvanced": "只可创建高级群",
+  "teamCreateServiceError": "服务异常",
+  "conversationNoPermissionAddFriend": "无权限添加好友",
   "chatMessageNonsupportType": "[当前版本暂不支持该消息体]",
   "conversationEmpty": "暂无会话",
   "somebodyAitMe": "[有人@我]",

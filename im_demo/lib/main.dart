@@ -93,6 +93,9 @@ class _MainAppState extends State<MainApp> with TrayListener {
   // AI翻译数字人账号
   final String AI_TRANSLATION_USER_ACCOUNT = "translation";
 
+  Locale? _trayLocale;
+  Locale? _errorCodeLocale;
+
   bool get _isDesktop => !kIsWeb && (Platform.isWindows || Platform.isMacOS);
 
   Future<void> _showAndFocusMainWindow() async {
@@ -115,15 +118,37 @@ class _MainAppState extends State<MainApp> with TrayListener {
 
   Future<void> _initTray() async {
     await trayManager.setIcon('assets/app_logo.ico');
-    await trayManager.setToolTip('来财IM');
+    // Tooltip and labels are localized later in _refreshTrayMenu.
+  }
+
+  Future<void> _refreshTrayMenu(BuildContext context) async {
+    if (!_isDesktop) {
+      return;
+    }
+    final locale = Localizations.localeOf(context);
+    if (_trayLocale == locale) {
+      return;
+    }
+    _trayLocale = locale;
+    final s = S.of(context);
+    await trayManager.setToolTip(s.appName);
     final menu = Menu(
       items: [
-        MenuItem(key: 'show', label: '显示应用'),
+        MenuItem(key: 'show', label: s.trayMenuShow),
         MenuItem.separator(),
-        MenuItem(key: 'exit', label: '退出'),
+        MenuItem(key: 'exit', label: s.trayMenuExit),
       ],
     );
     await trayManager.setContextMenu(menu);
+  }
+
+  Future<void> _refreshErrorCodeFallback(BuildContext context) async {
+    final locale = Localizations.localeOf(context);
+    if (_errorCodeLocale == locale) {
+      return;
+    }
+    _errorCodeLocale = locale;
+    await ErrorCode.load(fallback: S.of(context).errorUnknown);
   }
 
   initMessageFilter() {
@@ -281,6 +306,15 @@ class _MainAppState extends State<MainApp> with TrayListener {
       });
       trayManager.addListener(this);
       unawaited(_initTray());
+    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    unawaited(_refreshErrorCodeFallback(context));
+    if (_isDesktop) {
+      unawaited(_refreshTrayMenu(context));
     }
   }
 

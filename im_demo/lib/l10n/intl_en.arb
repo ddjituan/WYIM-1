@@ -491,6 +491,9 @@
       }
     }
   }
+  ,"trayMenuShow": "Show App"
+  ,"trayMenuExit": "Exit"
+  ,"errorUnknown": "Unknown error"
   ,"homeWindowsTitleFallback": "Laicai IM"
   ,"homeQuickAccountPanelLabel": "Quick account switch"
   ,"quickAccountEmptyTitle": "No accounts added yet"

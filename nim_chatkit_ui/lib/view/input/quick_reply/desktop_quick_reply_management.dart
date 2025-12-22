@@ -8,6 +8,7 @@ import 'package:fluttertoast/fluttertoast.dart';
 
 import 'desktop_quick_reply_editor.dart';
 import 'quick_reply_store.dart';
+import '../../../l10n/S.dart';
 
 Future<void> showDesktopQuickReplyManagementDialog(BuildContext context) {
   return showDialog<void>(
@@ -29,6 +30,8 @@ class _DesktopQuickReplyManagementDialogState
     extends State<_DesktopQuickReplyManagementDialog> {
   List<QuickReplyEntry> _entries = const <QuickReplyEntry>[];
   bool _loading = true;
+
+  dynamic get l10n => S.of(context);
 
   @override
   void initState() {
@@ -82,16 +85,16 @@ class _DesktopQuickReplyManagementDialogState
     final bool confirmed = await showDialog<bool>(
           context: context,
           builder: (context) => AlertDialog(
-            title: const Text('删除快捷回复'),
-            content: Text('确定要删除 "${entry.title}" 吗？'),
+            title: Text(l10n.quickReplyDeleteTitle),
+            content: Text(l10n.quickReplyDeleteConfirm(entry.title)),
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(context).pop(false),
-                child: const Text('取消'),
+                child: Text(l10n.quickReplyCancel),
               ),
               TextButton(
                 onPressed: () => Navigator.of(context).pop(true),
-                child: const Text('删除'),
+                child: Text(l10n.quickReplyDeleteTitle),
               ),
             ],
           ),
@@ -106,22 +109,22 @@ class _DesktopQuickReplyManagementDialogState
 
   Future<void> _handleClearAll() async {
     if (_entries.isEmpty) {
-      Fluttertoast.showToast(msg: '暂无快捷回复');
+      Fluttertoast.showToast(msg: l10n.quickReplyNoData);
       return;
     }
     final bool confirmed = await showDialog<bool>(
           context: context,
           builder: (context) => AlertDialog(
-            title: const Text('确认清空'),
-            content: const Text('确认要清空所有快捷回复吗？'),
+            title: Text(l10n.quickReplyClearTitle),
+            content: Text(l10n.quickReplyClearConfirm),
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(context).pop(false),
-                child: const Text('取消'),
+                child: Text(l10n.quickReplyCancel),
               ),
               TextButton(
                 onPressed: () => Navigator.of(context).pop(true),
-                child: const Text('清空'),
+                child: Text(l10n.quickReplyClearTitle),
               ),
             ],
           ),
@@ -131,7 +134,7 @@ class _DesktopQuickReplyManagementDialogState
       return;
     }
     await _saveEntries(const <QuickReplyEntry>[]);
-    Fluttertoast.showToast(msg: '已清空');
+    Fluttertoast.showToast(msg: l10n.quickReplyClearSuccess);
   }
 
   Future<void> _handleImport() async {
@@ -152,30 +155,32 @@ class _DesktopQuickReplyManagementDialogState
         raw = await File(file.path!).readAsString();
       }
       if (raw == null || raw.isEmpty) {
-        Fluttertoast.showToast(msg: '导入失败，文件为空');
+        Fluttertoast.showToast(msg: l10n.quickReplyImportFailedEmpty);
         return;
       }
       final List<QuickReplyEntry> imported = _parseImportPayload(raw);
       if (imported.isEmpty) {
-        Fluttertoast.showToast(msg: '导入完成：无有效数据');
+        Fluttertoast.showToast(msg: l10n.quickReplyImportFinishedEmpty);
         return;
       }
       await _saveEntries(imported);
-      Fluttertoast.showToast(msg: '导入完成：共 ${imported.length} 条');
+      Fluttertoast.showToast(
+          msg: l10n.quickReplyImportFinishedCount(imported.length));
     } catch (error) {
-      Fluttertoast.showToast(msg: '导入失败：$error');
+      Fluttertoast.showToast(
+          msg: l10n.quickReplyImportFailedMessage(error.toString()));
     }
   }
 
   Future<void> _handleExport() async {
     if (_entries.isEmpty) {
-      Fluttertoast.showToast(msg: '暂无可导出的数据');
+      Fluttertoast.showToast(msg: l10n.quickReplyExportNoData);
       return;
     }
     try {
       final String? savePath = await FilePicker.platform.saveFile(
-        dialogTitle: '选择保存位置',
-        fileName: '快捷回复.txt',
+        dialogTitle: l10n.quickReplyExportDialogTitle,
+        fileName: l10n.quickReplyExportFileName,
         type: FileType.custom,
         allowedExtensions: const ['txt'],
       );
@@ -183,17 +188,18 @@ class _DesktopQuickReplyManagementDialogState
         return;
       }
       await File(savePath).writeAsString(_buildExportPayload(_entries));
-      Fluttertoast.showToast(msg: '导出成功');
+      Fluttertoast.showToast(msg: l10n.quickReplyExportSuccess);
     } catch (error) {
-      Fluttertoast.showToast(msg: '导出失败：$error');
+      Fluttertoast.showToast(
+          msg: l10n.quickReplyExportFailedMessage(error.toString()));
     }
   }
 
   Future<void> _handleExportTemplate() async {
     try {
       final String? savePath = await FilePicker.platform.saveFile(
-        dialogTitle: '选择保存位置',
-        fileName: '快捷回复模板.txt',
+        dialogTitle: l10n.quickReplyExportDialogTitle,
+        fileName: l10n.quickReplyTemplateFileName,
         type: FileType.custom,
         allowedExtensions: const ['txt'],
       );
@@ -201,15 +207,27 @@ class _DesktopQuickReplyManagementDialogState
         return;
       }
       final sample = [
-        QuickReplyEntry.create(title: '标题1', contents: ['内容1', '内容1第二行']),
-        QuickReplyEntry.create(title: '标题2', contents: ['内容2']),
-        QuickReplyEntry.create(title: '标题3', contents: ['内容3']),
-        QuickReplyEntry.create(title: '标题4', contents: ['内容4']),
+        QuickReplyEntry.create(
+            title: l10n.quickReplyTemplateSampleTitle(1),
+            contents: [
+              l10n.quickReplyTemplateSampleContent(1),
+              l10n.quickReplyTemplateSampleContentLine2(1),
+            ]),
+        QuickReplyEntry.create(
+            title: l10n.quickReplyTemplateSampleTitle(2),
+            contents: [l10n.quickReplyTemplateSampleContent(2)]),
+        QuickReplyEntry.create(
+            title: l10n.quickReplyTemplateSampleTitle(3),
+            contents: [l10n.quickReplyTemplateSampleContent(3)]),
+        QuickReplyEntry.create(
+            title: l10n.quickReplyTemplateSampleTitle(4),
+            contents: [l10n.quickReplyTemplateSampleContent(4)]),
       ];
       await File(savePath).writeAsString(_buildExportPayload(sample));
-      Fluttertoast.showToast(msg: '模板已导出');
+      Fluttertoast.showToast(msg: l10n.quickReplyTemplateExported);
     } catch (error) {
-      Fluttertoast.showToast(msg: '导出失败：$error');
+      Fluttertoast.showToast(
+          msg: l10n.quickReplyExportFailedMessage(error.toString()));
     }
   }
 
@@ -272,9 +290,9 @@ class _DesktopQuickReplyManagementDialogState
               ),
               child: Row(
                 children: [
-                  const Text(
-                    '快捷回复',
-                    style: TextStyle(
+                  Text(
+                    l10n.quickReplyManageTitle,
+                    style: const TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w600,
                       color: Color(0xFF333333),
@@ -283,7 +301,7 @@ class _DesktopQuickReplyManagementDialogState
                   const Spacer(),
                   IconButton(
                     icon: const Icon(Icons.close),
-                    tooltip: '关闭',
+                    tooltip: l10n.quickReplyClose,
                     onPressed: () {
                       Navigator.of(context).pop();
                     },
@@ -298,15 +316,12 @@ class _DesktopQuickReplyManagementDialogState
                   style:
                       const TextStyle(fontSize: 14, color: Color(0xFF666666)),
                   children: [
-                    const TextSpan(
-                      text: """预先设置一些常见问题的回复用语，帮助客服人员提高服务效率
-对话界面双击快速发送,单击编辑框编辑发送
-支持批量导入: 使用 | 分割标题与内容(标题|内容)，每项使用 ---- 分割；
-如需多条内容，请在同一项中用 (++) 分割各条内容。""",
+                    TextSpan(
+                      text: l10n.quickReplyManageIntro,
                     ),
                     const TextSpan(text: '  '),
                     TextSpan(
-                      text: '保存模板',
+                      text: l10n.quickReplyManageSaveTemplate,
                       style: const TextStyle(color: Color(0xFF337eff)),
                       recognizer: TapGestureRecognizer()
                         ..onTap = _handleExportTemplate,
@@ -323,16 +338,17 @@ class _DesktopQuickReplyManagementDialogState
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
               child: Row(
                 children: [
-                  _buildActionButton('+添加快捷回复', _handleAdd,
+                  _buildActionButton(l10n.quickReplyManageAdd, _handleAdd,
                       color: const Color(0xFF337eff)),
                   const SizedBox(width: 12),
-                  _buildActionButton('↑批量导入快捷回复', _handleImport,
+                  _buildActionButton(l10n.quickReplyManageImport, _handleImport,
                       color: const Color(0xff59b55f)),
                   const SizedBox(width: 12),
-                  _buildActionButton('↓批量导出快捷回复', _handleExport,
+                  _buildActionButton(l10n.quickReplyManageExport, _handleExport,
                       color: const Color(0xff59b55f)),
                   const SizedBox(width: 12),
-                  _buildActionButton('-全部清空', _handleClearAll,
+                  _buildActionButton(
+                      l10n.quickReplyManageClear, _handleClearAll,
                       color: const Color(0xFFD23B3B)),
                   const Spacer(),
                 ],
@@ -343,10 +359,10 @@ class _DesktopQuickReplyManagementDialogState
               child: _loading
                   ? const Center(child: CircularProgressIndicator())
                   : _entries.isEmpty
-                      ? const Center(
+                      ? Center(
                           child: Text(
-                            '暂无快捷回复',
-                            style: TextStyle(
+                            l10n.quickReplyNoData,
+                            style: const TextStyle(
                                 color: Color(0xFF999999), fontSize: 14),
                           ),
                         )
@@ -405,6 +421,7 @@ class _QuickReplyTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = S.of(context);
     return Container(
       decoration: BoxDecoration(
         border: Border.all(color: const Color(0xFFE5E6EB)),
@@ -425,9 +442,10 @@ class _QuickReplyTile extends StatelessWidget {
             ),
             child: Row(
               children: [
-                const Text(
-                  '标题',
-                  style: TextStyle(fontSize: 16, color: Color(0xFF666666)),
+                Text(
+                  l10n.quickReplyTitleLabel,
+                  style:
+                      const TextStyle(fontSize: 16, color: Color(0xFF666666)),
                 ),
                 const SizedBox(width: 8),
                 Expanded(
@@ -442,13 +460,14 @@ class _QuickReplyTile extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
-                TextButton(onPressed: onEdit, child: const Text('编辑')),
+                TextButton(
+                    onPressed: onEdit, child: Text(l10n.quickReplyEditTitle)),
                 const SizedBox(width: 4),
                 TextButton(
                   onPressed: onDelete,
                   style: TextButton.styleFrom(
                       foregroundColor: const Color(0xFFD23B3B)),
-                  child: const Text('删除'),
+                  child: Text(l10n.quickReplyDeleteTitle),
                 ),
               ],
             ),
@@ -458,9 +477,10 @@ class _QuickReplyTile extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  '内容',
-                  style: TextStyle(fontSize: 16, color: Color(0xFF666666)),
+                Text(
+                  l10n.quickReplyContentLabel,
+                  style:
+                      const TextStyle(fontSize: 16, color: Color(0xFF666666)),
                 ),
                 const SizedBox(width: 12),
                 Expanded(child: _QuickReplyPreview(contents: entry.contents)),
@@ -480,30 +500,32 @@ class _QuickReplyPreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = S.of(context);
     if (contents.isEmpty) {
-      return const Text('暂无内容',
-          style: TextStyle(fontSize: 16, color: Color(0xFF999999)));
+      return Text(l10n.quickReplyPreviewNoContent,
+          style: const TextStyle(fontSize: 16, color: Color(0xFF999999)));
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         for (int index = 0; index < contents.length; index++) ...[
-          _buildContentItem(contents[index]),
+          _buildContentItem(contents[index], context),
           if (index != contents.length - 1) const SizedBox(height: 6),
         ],
       ],
     );
   }
 
-  Widget _buildContentItem(String value) {
+  Widget _buildContentItem(String value, BuildContext context) {
+    final l10n = S.of(context);
     if (value.startsWith(kQuickReplyImagePrefix)) {
       final path = value.substring(kQuickReplyImagePrefix.length).trim();
       if (path.isEmpty) {
-        return _buildImagePlaceholder('[无效图片]');
+        return _buildImagePlaceholder(l10n.quickReplyImageInvalid);
       }
       final file = File(path);
       if (!file.existsSync()) {
-        return _buildImagePlaceholder('图片不存在');
+        return _buildImagePlaceholder(l10n.quickReplyImageNotFound);
       }
       return Container(
         constraints: const BoxConstraints(maxWidth: 180, maxHeight: 180),
@@ -516,7 +538,7 @@ class _QuickReplyPreview extends StatelessWidget {
           file,
           fit: BoxFit.cover,
           errorBuilder: (context, error, stackTrace) {
-            return _buildImagePlaceholder('图片加载失败');
+            return _buildImagePlaceholder(l10n.quickReplyImageLoadFailed);
           },
         ),
       );

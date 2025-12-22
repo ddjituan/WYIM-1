@@ -38,7 +38,7 @@ class ConversationPopMenuButton extends StatelessWidget {
       case keyAddFriend:
         IMLoginService loginService = getIt<IMLoginService>();
         if (loginService.userInfo?.gender != 1) {
-          ChatToast.toast('无权限添加好友');
+          ChatToast.toast(S.of(context).conversationNoPermissionAddFriend);
           return;
         }
         NavigationHelper.pushPage(
@@ -55,7 +55,7 @@ class ConversationPopMenuButton extends StatelessWidget {
       case keyCreateAdvancedTeam:
         IMLoginService loginService = getIt<IMLoginService>();
         if (loginService.userInfo?.gender != 1) {
-          ChatToast.toast('无权限创建群组');
+          ChatToast.toast(S.of(context).teamCreateNoPermission);
           return;
         }
 

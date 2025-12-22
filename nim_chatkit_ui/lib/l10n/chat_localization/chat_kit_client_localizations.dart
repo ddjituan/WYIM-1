@@ -754,6 +754,30 @@ abstract class ChatKitClientLocalizations {
   /// **'mute all'**
   String chatTeamFullMute(Object name);
 
+  /// No description provided for @chatMuteNicknameForbiddenUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Your nickname contains sensitive words. Please rename before sending messages.'**
+  String get chatMuteNicknameForbiddenUser;
+
+  /// No description provided for @chatMuteNicknameForbiddenTeam.
+  ///
+  /// In en, this message translates to:
+  /// **'Group name contains sensitive words. Please ask the owner to rename before sending messages.'**
+  String get chatMuteNicknameForbiddenTeam;
+
+  /// No description provided for @chatMuteAllEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Group-wide mute is enabled'**
+  String get chatMuteAllEnabled;
+
+  /// No description provided for @chatMuteYouAreMuted.
+  ///
+  /// In en, this message translates to:
+  /// **'You are muted'**
+  String get chatMuteYouAreMuted;
+
   /// No description provided for @chatTeamUpdate.
   ///
   /// In en, this message translates to:
@@ -921,6 +945,24 @@ abstract class ChatKitClientLocalizations {
   /// In en, this message translates to:
   /// **'Message read status'**
   String get messageReadStatus;
+
+  /// No description provided for @messageReadLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading...'**
+  String get messageReadLoading;
+
+  /// No description provided for @messageReadLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load'**
+  String get messageReadLoadFailed;
+
+  /// No description provided for @messageReadDetailBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get messageReadDetailBack;
 
   /// No description provided for @messageReadWithNumber.
   ///
@@ -1294,6 +1336,36 @@ abstract class ChatKitClientLocalizations {
   /// **'[Offline]'**
   String get chatUserOffline;
 
+  /// No description provided for @chatUserLastOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'Last online: {time}'**
+  String chatUserLastOnline(String time);
+
+  /// No description provided for @chatAnnouncementTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Group announcement'**
+  String get chatAnnouncementTitle;
+
+  /// No description provided for @chatAnnouncementIKnow.
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get chatAnnouncementIKnow;
+
+  /// No description provided for @chatSystemSecuritySettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Security settings'**
+  String get chatSystemSecuritySettings;
+
+  /// No description provided for @chatSystemOnlineDevices.
+  ///
+  /// In en, this message translates to:
+  /// **'Online devices'**
+  String get chatSystemOnlineDevices;
+
   /// No description provided for @forwardSelect.
   ///
   /// In en, this message translates to:
@@ -1354,11 +1426,23 @@ abstract class ChatKitClientLocalizations {
   /// **'No Team'**
   String get forwardTeamEmpty;
 
+  /// No description provided for @forwardSelectedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected'**
+  String get forwardSelectedTitle;
+
   /// No description provided for @messageSure.
   ///
   /// In en, this message translates to:
   /// **'Sure'**
   String get messageSure;
+
+  /// No description provided for @chatNewMessagesBelow.
+  ///
+  /// In en, this message translates to:
+  /// **'New messages below'**
+  String get chatNewMessagesBelow;
 
   /// No description provided for @chatMessageCallError.
   ///
@@ -1647,6 +1731,378 @@ abstract class ChatKitClientLocalizations {
   /// In en, this message translates to:
   /// **'Namecard'**
   String get bottomInputTooltipNamecard;
+
+  /// No description provided for @bottomInputAttachmentAlbum.
+  ///
+  /// In en, this message translates to:
+  /// **'Album'**
+  String get bottomInputAttachmentAlbum;
+
+  /// No description provided for @chatTextOnlyModeToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Only text messages can be sent now'**
+  String get chatTextOnlyModeToast;
+
+  /// No description provided for @chatQuickReplyMultiSendTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Double-tap to send multiple quick replies'**
+  String get chatQuickReplyMultiSendTip;
+
+  /// No description provided for @chatQuickReplyImageAutofillUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Image quick replies do not support auto-fill'**
+  String get chatQuickReplyImageAutofillUnsupported;
+
+  /// No description provided for @chatQuickReplyImageInvalidPath.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid image path, failed to send'**
+  String get chatQuickReplyImageInvalidPath;
+
+  /// No description provided for @chatQuickReplyImageMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Image does not exist or was deleted, failed to send'**
+  String get chatQuickReplyImageMissing;
+
+  /// No description provided for @chatQuickReplyImageSendFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to send image, please try again later'**
+  String get chatQuickReplyImageSendFailed;
+
+  /// No description provided for @chatAitSectionOwnerAndManagers.
+  ///
+  /// In en, this message translates to:
+  /// **'Owners & managers'**
+  String get chatAitSectionOwnerAndManagers;
+
+  /// No description provided for @chatAitSectionMembers.
+  ///
+  /// In en, this message translates to:
+  /// **'Members'**
+  String get chatAitSectionMembers;
+
+  /// No description provided for @chatUserCardId.
+  ///
+  /// In en, this message translates to:
+  /// **'ID: {id}'**
+  String chatUserCardId(String id);
+
+  /// No description provided for @chatRoleOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner'**
+  String get chatRoleOwner;
+
+  /// No description provided for @chatRoleManager.
+  ///
+  /// In en, this message translates to:
+  /// **'Manager'**
+  String get chatRoleManager;
+
+  /// No description provided for @chatPronounSelf.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get chatPronounSelf;
+
+  /// No description provided for @chatUnknownUserDisplayName.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown user'**
+  String get chatUnknownUserDisplayName;
+
+  /// No description provided for @quickReplyImageNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Image not found'**
+  String get quickReplyImageNotFound;
+
+  /// No description provided for @quickReplyImageLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading...'**
+  String get quickReplyImageLoading;
+
+  /// No description provided for @quickReplyImageLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Image failed to load'**
+  String get quickReplyImageLoadFailed;
+
+  /// No description provided for @quickReplyImageInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'[Invalid image]'**
+  String get quickReplyImageInvalid;
+
+  /// No description provided for @quickReplyImagePathInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid image path'**
+  String get quickReplyImagePathInvalid;
+
+  /// No description provided for @quickReplyTitleRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a title'**
+  String get quickReplyTitleRequired;
+
+  /// No description provided for @quickReplyContentRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please add at least one item'**
+  String get quickReplyContentRequired;
+
+  /// No description provided for @quickReplyAddTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add quick reply'**
+  String get quickReplyAddTitle;
+
+  /// No description provided for @quickReplyEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit quick reply'**
+  String get quickReplyEditTitle;
+
+  /// No description provided for @quickReplyDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete quick reply'**
+  String get quickReplyDeleteTitle;
+
+  /// No description provided for @quickReplyDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete \"{title}\"?'**
+  String quickReplyDeleteConfirm(String title);
+
+  /// No description provided for @quickReplyClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get quickReplyClose;
+
+  /// No description provided for @quickReplyTitleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get quickReplyTitleLabel;
+
+  /// No description provided for @quickReplyTitleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter quick reply title'**
+  String get quickReplyTitleHint;
+
+  /// No description provided for @quickReplyContentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Content'**
+  String get quickReplyContentLabel;
+
+  /// No description provided for @quickReplyAddText.
+  ///
+  /// In en, this message translates to:
+  /// **'Add text'**
+  String get quickReplyAddText;
+
+  /// No description provided for @quickReplyAddImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Add image'**
+  String get quickReplyAddImage;
+
+  /// No description provided for @quickReplyItemCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Total {count}'**
+  String quickReplyItemCount(int count);
+
+  /// No description provided for @quickReplyContentHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter quick reply content'**
+  String get quickReplyContentHint;
+
+  /// No description provided for @quickReplyCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get quickReplyCancel;
+
+  /// No description provided for @quickReplySave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get quickReplySave;
+
+  /// No description provided for @quickReplyReplaceImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace image'**
+  String get quickReplyReplaceImage;
+
+  /// No description provided for @quickReplyNoData.
+  ///
+  /// In en, this message translates to:
+  /// **'No quick replies'**
+  String get quickReplyNoData;
+
+  /// No description provided for @quickReplyClearTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear all'**
+  String get quickReplyClearTitle;
+
+  /// No description provided for @quickReplyClearConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear all quick replies?'**
+  String get quickReplyClearConfirm;
+
+  /// No description provided for @quickReplyClearSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Cleared'**
+  String get quickReplyClearSuccess;
+
+  /// No description provided for @quickReplyImportFailedEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Import failed: file is empty'**
+  String get quickReplyImportFailedEmpty;
+
+  /// No description provided for @quickReplyImportFinishedEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Import completed: no valid data'**
+  String get quickReplyImportFinishedEmpty;
+
+  /// No description provided for @quickReplyImportFinishedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Import completed: {count} items'**
+  String quickReplyImportFinishedCount(int count);
+
+  /// No description provided for @quickReplyImportFailedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Import failed: {error}'**
+  String quickReplyImportFailedMessage(String error);
+
+  /// No description provided for @quickReplyExportNoData.
+  ///
+  /// In en, this message translates to:
+  /// **'No data to export'**
+  String get quickReplyExportNoData;
+
+  /// No description provided for @quickReplyExportDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose save location'**
+  String get quickReplyExportDialogTitle;
+
+  /// No description provided for @quickReplyExportFileName.
+  ///
+  /// In en, this message translates to:
+  /// **'quick_reply.txt'**
+  String get quickReplyExportFileName;
+
+  /// No description provided for @quickReplyExportSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Exported successfully'**
+  String get quickReplyExportSuccess;
+
+  /// No description provided for @quickReplyExportFailedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Export failed: {error}'**
+  String quickReplyExportFailedMessage(String error);
+
+  /// No description provided for @quickReplyTemplateFileName.
+  ///
+  /// In en, this message translates to:
+  /// **'quick_reply_template.txt'**
+  String get quickReplyTemplateFileName;
+
+  /// No description provided for @quickReplyTemplateExported.
+  ///
+  /// In en, this message translates to:
+  /// **'Template exported'**
+  String get quickReplyTemplateExported;
+
+  /// No description provided for @quickReplyManageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick replies'**
+  String get quickReplyManageTitle;
+
+  /// No description provided for @quickReplyManageIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Preconfigure common replies to boost service efficiency.\nDouble-tap in the chat window to send; single-tap to edit before sending.\nBatch import: use | to split title and content (title|content), separate entries with ----; within an entry, split multiple contents with (++).'**
+  String get quickReplyManageIntro;
+
+  /// No description provided for @quickReplyManageSaveTemplate.
+  ///
+  /// In en, this message translates to:
+  /// **'Save template'**
+  String get quickReplyManageSaveTemplate;
+
+  /// No description provided for @quickReplyManageAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'+ Add quick reply'**
+  String get quickReplyManageAdd;
+
+  /// No description provided for @quickReplyManageImport.
+  ///
+  /// In en, this message translates to:
+  /// **'↑ Import quick replies'**
+  String get quickReplyManageImport;
+
+  /// No description provided for @quickReplyManageExport.
+  ///
+  /// In en, this message translates to:
+  /// **'↓ Export quick replies'**
+  String get quickReplyManageExport;
+
+  /// No description provided for @quickReplyManageClear.
+  ///
+  /// In en, this message translates to:
+  /// **'- Clear all'**
+  String get quickReplyManageClear;
+
+  /// No description provided for @quickReplyPreviewNoContent.
+  ///
+  /// In en, this message translates to:
+  /// **'No content'**
+  String get quickReplyPreviewNoContent;
+
+  /// No description provided for @quickReplyTemplateSampleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Title {index}'**
+  String quickReplyTemplateSampleTitle(int index);
+
+  /// No description provided for @quickReplyTemplateSampleContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Content {index}'**
+  String quickReplyTemplateSampleContent(int index);
+
+  /// No description provided for @quickReplyTemplateSampleContentLine2.
+  ///
+  /// In en, this message translates to:
+  /// **'Content {index} line 2'**
+  String quickReplyTemplateSampleContentLine2(int index);
 }
 
 class _ChatKitClientLocalizationsDelegate

@@ -68,7 +68,8 @@ class ChatViewModel extends ChangeNotifier {
 
   static const String typeState = "typing";
 
-  static const String _unknownUserDisplayName = '未知用户';
+  static String get _unknownUserDisplayName =>
+      S.of().chatUnknownUserDisplayName;
 
   //默认上下文的取值范围
   static const int aiMessageSize = 30;
@@ -2219,6 +2220,8 @@ class ChatViewModel extends ChangeNotifier {
       {required String? revokerId,
       required String? targetId,
       bool personalizeSelf = true}) async {
+    final l10n = S.of();
+    final String contentLabel = l10n.chatMessageRevokedContentText;
     final String? selfId = IMKitClient.account();
     final bool hasRevoker = revokerId?.isNotEmpty == true;
     final bool hasTarget = targetId?.isNotEmpty == true;
@@ -2228,7 +2231,7 @@ class ChatViewModel extends ChangeNotifier {
         hasRevoker && hasTarget && revokerId == targetId;
 
     if (revokerIsSelf && (!hasTarget || revokerMatchesTarget)) {
-      return '我撤回了一条消息';
+      return l10n.chatMessageRevokeSelfTip(contentLabel);
     }
 
     final String revokerName = await _resolveChatDisplayName(revokerId,
@@ -2236,14 +2239,15 @@ class ChatViewModel extends ChangeNotifier {
 
     if (!hasTarget || revokerMatchesTarget) {
       if (revokerIsSelf) {
-        return '我撤回了一条消息';
+        return l10n.chatMessageRevokeSelfTip(contentLabel);
       }
-      return '$revokerName撤回了一条消息';
+      return l10n.chatMessageRevokeUserTip(revokerName, contentLabel);
     }
 
     final String targetName = await _resolveChatDisplayName(targetId,
         personalizeSelf: personalizeSelf);
-    return '$revokerName撤回了$targetName的一条消息';
+    return l10n.chatMessageRevokedOperatorTip(
+        revokerName, targetName, contentLabel);
   }
 
   Future<String> _resolveChatDisplayName(String? accountId,
@@ -2254,7 +2258,7 @@ class ChatViewModel extends ChangeNotifier {
 
     final String? selfId = IMKitClient.account();
     if (personalizeSelf && selfId != null && accountId == selfId) {
-      return '我';
+      return S.of().chatPronounSelf;
     }
 
     if (conversationType == NIMConversationType.team ||

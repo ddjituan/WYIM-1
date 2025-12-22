@@ -1275,6 +1275,15 @@ class DemoKitClientLocalizationsEn extends DemoKitClientLocalizations {
   }
 
   @override
+  String get trayMenuShow => 'Show App';
+
+  @override
+  String get trayMenuExit => 'Exit';
+
+  @override
+  String get errorUnknown => 'Unknown error';
+
+  @override
   String get homeWindowsTitleFallback => 'Laicai IM';
 
   @override

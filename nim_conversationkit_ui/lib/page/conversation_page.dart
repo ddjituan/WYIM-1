@@ -12,6 +12,7 @@ import 'package:flutter/material.dart';
 import 'package:netease_common_ui/widgets/no_network_tip.dart';
 import 'package:provider/provider.dart';
 import 'package:common/utils/log_utils.dart';
+import 'package:nim_conversationkit_ui/l10n/S.dart';
 
 import '../view_model/conversation_view_model.dart';
 
@@ -113,7 +114,7 @@ class _ConversationPageState extends BaseState<ConversationPage> {
         fontWeight: FontWeight.bold);
     final listenable = widget.titleListenable;
     if (listenable == null) {
-      return Text('消息', style: style);
+      return Text(S.of(context).recentTitle, style: style);
     }
     return ValueListenableBuilder<String>(
       valueListenable: listenable,

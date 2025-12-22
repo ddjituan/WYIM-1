@@ -319,7 +319,7 @@ class _ChatSearchPageState extends State<ChatSearchPage> {
                 child: TextButton(
                   onPressed: () => Navigator.of(context).pop(temp),
                   child: Text(
-                    '确定',
+                    S.of(context).messageSure,
                     style:
                         const TextStyle(fontSize: 16, color: Color(0xFF337EFF)),
                   ),

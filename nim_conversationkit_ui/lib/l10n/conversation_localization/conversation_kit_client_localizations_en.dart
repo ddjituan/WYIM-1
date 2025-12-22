@@ -62,6 +62,42 @@ class ConversationKitClientLocalizationsEn
   String get createAdvancedTeam => 'create advanced team';
 
   @override
+  String get teamCreateTitle => 'Create team';
+
+  @override
+  String get teamCreateNameLabel => 'Team name';
+
+  @override
+  String get teamCreateNameHint => 'Please enter team name';
+
+  @override
+  String get teamCreateNameEmptyTip => 'Please enter team name';
+
+  @override
+  String get teamCreateDefaultName => 'My team';
+
+  @override
+  String teamCreateDefaultNameWithBase(String name) {
+    return "$name's team";
+  }
+
+  @override
+  String get teamCreateFailed => 'Failed to create team';
+
+  @override
+  String get teamCreateNoPermission => 'No permission to create team';
+
+  @override
+  String get teamCreateOnlyAdvanced => 'Only advanced team creation is allowed';
+
+  @override
+  String get teamCreateServiceError => 'Service error, please try again';
+
+  @override
+  String get conversationNoPermissionAddFriend =>
+      'No permission to add friends';
+
+  @override
   String get chatMessageNonsupportType => '[Nonsupport message type]';
 
   @override

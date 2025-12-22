@@ -195,6 +195,72 @@ abstract class ConversationKitClientLocalizations {
   /// **'create advanced team'**
   String get createAdvancedTeam;
 
+  /// No description provided for @teamCreateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create team'**
+  String get teamCreateTitle;
+
+  /// No description provided for @teamCreateNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Team name'**
+  String get teamCreateNameLabel;
+
+  /// No description provided for @teamCreateNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter team name'**
+  String get teamCreateNameHint;
+
+  /// No description provided for @teamCreateNameEmptyTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter team name'**
+  String get teamCreateNameEmptyTip;
+
+  /// No description provided for @teamCreateDefaultName.
+  ///
+  /// In en, this message translates to:
+  /// **'My team'**
+  String get teamCreateDefaultName;
+
+  /// No description provided for @teamCreateDefaultNameWithBase.
+  ///
+  /// In en, this message translates to:
+  /// **"{name}'s team"**
+  String teamCreateDefaultNameWithBase(String name);
+
+  /// No description provided for @teamCreateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to create team'**
+  String get teamCreateFailed;
+
+  /// No description provided for @teamCreateNoPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'No permission to create team'**
+  String get teamCreateNoPermission;
+
+  /// No description provided for @teamCreateOnlyAdvanced.
+  ///
+  /// In en, this message translates to:
+  /// **'Only advanced team creation is allowed'**
+  String get teamCreateOnlyAdvanced;
+
+  /// No description provided for @teamCreateServiceError.
+  ///
+  /// In en, this message translates to:
+  /// **'Service error, please try again'**
+  String get teamCreateServiceError;
+
+  /// No description provided for @conversationNoPermissionAddFriend.
+  ///
+  /// In en, this message translates to:
+  /// **'No permission to add friends'**
+  String get conversationNoPermissionAddFriend;
+
   /// No description provided for @chatMessageNonsupportType.
   ///
   /// In en, this message translates to:

@@ -22,6 +22,24 @@
 	"addFriendSearchEmptyTips": "Người dùng không tồn tại",
 	"createGroupTeam": "Tạo nhóm thảo luận",
 	"createAdvancedTeam": "Tạo nhóm nâng cao",
+	"teamCreateTitle": "Tạo nhóm",
+	"teamCreateNameLabel": "Tên nhóm",
+	"teamCreateNameHint": "Vui lòng nhập tên nhóm",
+	"teamCreateNameEmptyTip": "Vui lòng nhập tên nhóm",
+	"teamCreateDefaultName": "Nhóm của tôi",
+	"teamCreateDefaultNameWithBase": "Nhóm của {name}",
+	"@teamCreateDefaultNameWithBase": {
+		"placeholders": {
+			"name": {
+				"type": "String"
+			}
+		}
+	},
+	"teamCreateFailed": "Tạo nhóm thất bại",
+	"teamCreateNoPermission": "Không có quyền tạo nhóm",
+	"teamCreateOnlyAdvanced": "Chỉ được phép tạo nhóm nâng cao",
+	"teamCreateServiceError": "Lỗi dịch vụ, vui lòng thử lại",
+	"conversationNoPermissionAddFriend": "Không có quyền thêm bạn",
 	"chatMessageNonsupportType": "[Chưa hỗ trợ loại tin nhắn này]",
 	"conversationEmpty": "Chưa có cuộc trò chuyện",
 	"somebodyAitMe": "[Có người @ tôi]",

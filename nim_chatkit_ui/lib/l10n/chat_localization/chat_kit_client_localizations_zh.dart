@@ -417,6 +417,18 @@ class ChatKitClientLocalizationsZh extends ChatKitClientLocalizations {
   }
 
   @override
+  String get chatMuteNicknameForbiddenUser => '您的昵称包含违禁词，请修改后发言';
+
+  @override
+  String get chatMuteNicknameForbiddenTeam => '群昵称包含违禁词，请等群主修改后发言';
+
+  @override
+  String get chatMuteAllEnabled => '全员禁言中';
+
+  @override
+  String get chatMuteYouAreMuted => '您已被禁言';
+
+  @override
   String chatTeamUpdate(String key, String value) {
     return '群$key被更新为$value';
   }
@@ -503,6 +515,15 @@ class ChatKitClientLocalizationsZh extends ChatKitClientLocalizations {
 
   @override
   String get messageReadStatus => '消息阅读状态';
+
+  @override
+  String get messageReadLoading => '加载中...';
+
+  @override
+  String get messageReadLoadFailed => '加载失败';
+
+  @override
+  String get messageReadDetailBack => '返回';
 
   @override
   String messageReadWithNumber(String num) {
@@ -709,6 +730,23 @@ class ChatKitClientLocalizationsZh extends ChatKitClientLocalizations {
   String get chatUserOffline => '[从未上线]';
 
   @override
+  String chatUserLastOnline(String time) {
+    return '最后在线: $time';
+  }
+
+  @override
+  String get chatAnnouncementTitle => '群公告';
+
+  @override
+  String get chatAnnouncementIKnow => '我知道了';
+
+  @override
+  String get chatSystemSecuritySettings => '安全设置';
+
+  @override
+  String get chatSystemOnlineDevices => '在线设备';
+
+  @override
   String get forwardSelect => '选择';
 
   @override
@@ -739,7 +777,13 @@ class ChatKitClientLocalizationsZh extends ChatKitClientLocalizations {
   String get forwardTeamEmpty => '暂无群组';
 
   @override
+  String get forwardSelectedTitle => '已选';
+
+  @override
   String get messageSure => '确定';
+
+  @override
+  String get chatNewMessagesBelow => '以下为新消息';
 
   @override
   String get chatMessageCallError => '呼叫出错';
@@ -892,4 +936,209 @@ class ChatKitClientLocalizationsZh extends ChatKitClientLocalizations {
 
   @override
   String get bottomInputTooltipNamecard => '名片';
+
+  @override
+  String get bottomInputAttachmentAlbum => '相册';
+
+  @override
+  String get chatTextOnlyModeToast => '当前仅可发送文本消息';
+
+  @override
+  String get chatQuickReplyMultiSendTip => '多条快捷回复请双击发送';
+
+  @override
+  String get chatQuickReplyImageAutofillUnsupported => '图片类快捷回复暂不支持自动填充';
+
+  @override
+  String get chatQuickReplyImageInvalidPath => '图片路径无效，发送失败';
+
+  @override
+  String get chatQuickReplyImageMissing => '图片不存在或已删除，发送失败';
+
+  @override
+  String get chatQuickReplyImageSendFailed => '图片发送失败，请稍后重试';
+
+  @override
+  String get chatAitSectionOwnerAndManagers => '群主和管理员';
+
+  @override
+  String get chatAitSectionMembers => '群成员';
+
+  @override
+  String chatUserCardId(String id) {
+    return 'ID: $id';
+  }
+
+  @override
+  String get chatRoleOwner => '群主';
+
+  @override
+  String get chatRoleManager => '管理员';
+
+  @override
+  String get chatPronounSelf => '您';
+
+  @override
+  String get chatUnknownUserDisplayName => '未知用户';
+
+  @override
+  String get quickReplyImageNotFound => '图片不存在';
+
+  @override
+  String get quickReplyImageLoading => '加载中...';
+
+  @override
+  String get quickReplyImageLoadFailed => '图片加载失败';
+
+  @override
+  String get quickReplyImageInvalid => '[无效图片]';
+
+  @override
+  String get quickReplyImagePathInvalid => '图片路径无效';
+
+  @override
+  String get quickReplyTitleRequired => '请输入标题';
+
+  @override
+  String get quickReplyContentRequired => '请至少添加一条内容';
+
+  @override
+  String get quickReplyAddTitle => '添加快捷回复';
+
+  @override
+  String get quickReplyEditTitle => '编辑快捷回复';
+
+  @override
+  String get quickReplyDeleteTitle => '删除快捷回复';
+
+  @override
+  String quickReplyDeleteConfirm(String title) {
+    return '确定要删除 \"$title\" 吗？';
+  }
+
+  @override
+  String get quickReplyClose => '关闭';
+
+  @override
+  String get quickReplyTitleLabel => '标题';
+
+  @override
+  String get quickReplyTitleHint => '请输入快捷回复标题';
+
+  @override
+  String get quickReplyContentLabel => '内容';
+
+  @override
+  String get quickReplyAddText => '新增文本';
+
+  @override
+  String get quickReplyAddImage => '新增图片';
+
+  @override
+  String quickReplyItemCount(int count) {
+    return '共 $count 条';
+  }
+
+  @override
+  String get quickReplyContentHint => '请输入快捷回复内容';
+
+  @override
+  String get quickReplyCancel => '取消';
+
+  @override
+  String get quickReplySave => '保存';
+
+  @override
+  String get quickReplyReplaceImage => '替换图片';
+
+  @override
+  String get quickReplyNoData => '暂无快捷回复';
+
+  @override
+  String get quickReplyClearTitle => '确认清空';
+
+  @override
+  String get quickReplyClearConfirm => '确认要清空所有快捷回复吗？';
+
+  @override
+  String get quickReplyClearSuccess => '已清空';
+
+  @override
+  String get quickReplyImportFailedEmpty => '导入失败，文件为空';
+
+  @override
+  String get quickReplyImportFinishedEmpty => '导入完成：无有效数据';
+
+  @override
+  String quickReplyImportFinishedCount(int count) {
+    return '导入完成：共 $count 条';
+  }
+
+  @override
+  String quickReplyImportFailedMessage(String error) {
+    return '导入失败：$error';
+  }
+
+  @override
+  String get quickReplyExportNoData => '暂无可导出的数据';
+
+  @override
+  String get quickReplyExportDialogTitle => '选择保存位置';
+
+  @override
+  String get quickReplyExportFileName => '快捷回复.txt';
+
+  @override
+  String get quickReplyExportSuccess => '导出成功';
+
+  @override
+  String quickReplyExportFailedMessage(String error) {
+    return '导出失败：$error';
+  }
+
+  @override
+  String get quickReplyTemplateFileName => '快捷回复模板.txt';
+
+  @override
+  String get quickReplyTemplateExported => '模板已导出';
+
+  @override
+  String get quickReplyManageTitle => '快捷回复';
+
+  @override
+  String get quickReplyManageIntro =>
+      '预先设置一些常见问题的回复用语，帮助客服人员提高服务效率\n对话界面双击快速发送，单击编辑框编辑发送\n支持批量导入：使用 | 分割标题与内容(标题|内容)，每项使用 ---- 分割；如需多条内容，请在同一项中用 (++) 分割各条内容。';
+
+  @override
+  String get quickReplyManageSaveTemplate => '保存模板';
+
+  @override
+  String get quickReplyManageAdd => '+添加快捷回复';
+
+  @override
+  String get quickReplyManageImport => '↑批量导入快捷回复';
+
+  @override
+  String get quickReplyManageExport => '↓批量导出快捷回复';
+
+  @override
+  String get quickReplyManageClear => '-全部清空';
+
+  @override
+  String get quickReplyPreviewNoContent => '暂无内容';
+
+  @override
+  String quickReplyTemplateSampleTitle(int index) {
+    return '标题$index';
+  }
+
+  @override
+  String quickReplyTemplateSampleContent(int index) {
+    return '内容$index';
+  }
+
+  @override
+  String quickReplyTemplateSampleContentLine2(int index) {
+    return '内容$index第二行';
+  }
 }

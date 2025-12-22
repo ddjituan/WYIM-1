@@ -9,6 +9,7 @@ import 'package:nim_chatkit/router/imkit_router_constants.dart';
 import 'package:nim_chatkit_ui/helper/navigation_helper.dart';
 import 'package:nim_chatkit/im_kit_client.dart';
 import 'package:nim_chatkit/router/imkit_router_factory.dart';
+import 'package:nim_chatkit_ui/l10n/S.dart';
 
 class ChatKitMessageUserCardItem extends StatelessWidget {
   final NIMMessage message;
@@ -70,7 +71,7 @@ class ChatKitMessageUserCardItem extends StatelessWidget {
                       if (getIt<IMLoginService>().userInfo?.gender == 1) ...[
                         const SizedBox(height: 4),
                         Text(
-                          'ID: ${userCard.id}',
+                          S.of(context).chatUserCardId(userCard.id),
                           style: const TextStyle(
                             fontSize: 12,
                             color: CommonColors.color_999999,
@@ -86,9 +87,9 @@ class ChatKitMessageUserCardItem extends StatelessWidget {
             ),
             const SizedBox(width: 5),
             const Divider(height: 5),
-            const Text(
-              '名片',
-              style: TextStyle(
+            Text(
+              S.of(context).chatMessageNameCard,
+              style: const TextStyle(
                 fontSize: 12,
                 color: CommonColors.color_999999,
               ),

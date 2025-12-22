@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 
 import '../ne_special_text_span_builder.dart';
+import '../../../l10n/S.dart';
 
 const String kQuickReplyImagePrefix = '[image]';
 
@@ -68,6 +69,7 @@ class QuickReplyImagePreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = S.of(context);
     final double maxWidth = size.width;
     final double maxHeight = size.height;
     final File file = File(path);
@@ -87,7 +89,7 @@ class QuickReplyImagePreview extends StatelessWidget {
     }
 
     if (!file.existsSync()) {
-      return fallback('图片不存在');
+      return fallback(l10n.quickReplyImageNotFound);
     }
 
     return FutureBuilder<ui.Image>(
@@ -95,7 +97,7 @@ class QuickReplyImagePreview extends StatelessWidget {
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done ||
             !snapshot.hasData) {
-          return fallback('加载中...');
+          return fallback(l10n.quickReplyImageLoading);
         }
         return ClipRRect(
           borderRadius: BorderRadius.circular(8),
@@ -104,7 +106,8 @@ class QuickReplyImagePreview extends StatelessWidget {
             width: maxWidth,
             height: maxHeight,
             fit: BoxFit.cover,
-            errorBuilder: (context, error, stackTrace) => fallback('图片加载失败'),
+            errorBuilder: (context, error, stackTrace) =>
+                fallback(l10n.quickReplyImageLoadFailed),
           ),
         );
       },
@@ -153,12 +156,13 @@ class QuickReplyContentsViewer extends StatelessWidget {
   }
 
   Widget _renderContent(BuildContext context, String raw) {
+    final l10n = S.of(context);
     if (raw.startsWith(kQuickReplyImagePrefix)) {
       final String path = raw.substring(kQuickReplyImagePrefix.length);
       if (path.isEmpty) {
         final dimmedColor =
             textColor.withValues(alpha: (textColor.a * 0.6).clamp(0.0, 1.0));
-        return Text('[无效图片]',
+        return Text(l10n.quickReplyImageInvalid,
             style: TextStyle(color: dimmedColor, fontStyle: FontStyle.italic));
       }
       return QuickReplyImagePreview(path: path);

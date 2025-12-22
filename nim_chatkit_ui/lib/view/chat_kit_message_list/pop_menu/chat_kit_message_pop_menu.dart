@@ -510,17 +510,17 @@ class ChatKitMessagePopMenu {
           }
           content = Row(
             crossAxisAlignment: CrossAxisAlignment.center,
-            children: const [
-              SizedBox(
+            children: [
+              const SizedBox(
                 width: 18,
                 height: 18,
                 child: CircularProgressIndicator(strokeWidth: 2),
               ),
-              SizedBox(width: 8),
+              const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  '加载中...',
-                  style: TextStyle(
+                  S.of(context).messageReadLoading,
+                  style: const TextStyle(
                     decoration: TextDecoration.none,
                     fontSize: 14,
                     color: Color(0xff333333),
@@ -533,10 +533,10 @@ class ChatKitMessagePopMenu {
           if (!fallbackHasRead) {
             return const SizedBox.shrink();
           }
-          content = const Align(
+          content = Align(
             alignment: Alignment.centerLeft,
             child: Text(
-              '加载失败',
+              S.of(context).messageReadLoadFailed,
               style: TextStyle(
                 decoration: TextDecoration.none,
                 fontSize: 14,
@@ -565,7 +565,7 @@ class ChatKitMessagePopMenu {
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
-                  '$readCount人已读',
+                  S.of(context).messageReadWithNumber(readCount.toString()),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -650,9 +650,9 @@ class ChatKitMessagePopMenu {
       _readMembersState.value =
           _ReadMembersViewState(members: members, loading: false);
     } catch (_) {
-      _readMembersState.value = const _ReadMembersViewState(
+      _readMembersState.value = _ReadMembersViewState(
         loading: false,
-        error: '加载失败',
+        error: S.of(context).messageReadLoadFailed,
       );
     }
   }
@@ -692,7 +692,7 @@ class ChatKitMessagePopMenu {
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(
-                      '返回',
+                      S.of(context).messageReadDetailBack,
                       style: TextStyle(
                         decoration: TextDecoration.none,
                         fontSize: 14,

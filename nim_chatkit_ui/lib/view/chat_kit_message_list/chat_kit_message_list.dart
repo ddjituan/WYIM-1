@@ -974,7 +974,7 @@ class ChatKitMessageListState extends State<ChatKitMessageList>
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8),
-            child: Text('以下为新消息', style: textStyle),
+            child: Text(S.of(context).chatNewMessagesBelow, style: textStyle),
           ),
           Expanded(
             child: Container(

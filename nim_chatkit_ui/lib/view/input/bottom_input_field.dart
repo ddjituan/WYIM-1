@@ -226,7 +226,7 @@ class BottomInputFieldState extends State<BottomInputField>
   }
 
   void _showTextOnlyToast() {
-    ChatToast.toast('当前仅可发送文本消息');
+    ChatToast.toast(S.of(context).chatTextOnlyModeToast);
   }
 
   int _fetchSpeakIntervalLimit() {
@@ -599,12 +599,12 @@ class BottomInputFieldState extends State<BottomInputField>
     final List<ActionItem> actions = [];
     actions.add(ActionItem(
         type: ActionConstants.emoji,
-        title: '表情',
+        title: S.of(context).bottomInputTooltipSticker,
         icon: _actionIcon('images/ic_send_emoji.svg', ActionConstants.emoji),
         onTap: _onEmojiActionTap));
     actions.add(ActionItem(
         type: 'desktop_image',
-        title: '图片',
+        title: S.of(context).bottomInputTooltipImage,
         icon: SvgPicture.asset(
           'images/send_image.svg',
           package: kPackage,
@@ -616,7 +616,7 @@ class BottomInputFieldState extends State<BottomInputField>
         onTap: _onDesktopImageActionTap));
     actions.add(ActionItem(
         type: 'desktop_video',
-        title: '视频',
+        title: S.of(context).bottomInputTooltipVideo,
         icon: SvgPicture.asset(
           'images/send_video.svg',
           package: kPackage,
@@ -628,7 +628,7 @@ class BottomInputFieldState extends State<BottomInputField>
         onTap: _onDesktopVideoActionTap));
     actions.add(ActionItem(
         type: 'user_card',
-        title: '名片',
+        title: S.of(context).bottomInputTooltipNamecard,
         icon: const Icon(Icons.person, size: 18, color: Color(0xFF232832)),
         onTap: _onUserCardActionTap));
     return actions;
@@ -791,7 +791,7 @@ class BottomInputFieldState extends State<BottomInputField>
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    '相册',
+                    S.of(context).bottomInputAttachmentAlbum,
                     style: TextStyle(
                       fontSize: 14,
                       color: Color(0xff333333),
@@ -827,7 +827,7 @@ class BottomInputFieldState extends State<BottomInputField>
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    '名片',
+                    S.of(context).bottomInputTooltipNamecard,
                     style: TextStyle(
                       fontSize: 14,
                       color: Color(0xff333333),
@@ -2169,7 +2169,9 @@ class BottomInputFieldState extends State<BottomInputField>
                                 child: Align(
                                   alignment: Alignment.centerLeft,
                                   child: Text(
-                                    '群主和管理员',
+                                    S
+                                        .of(context)
+                                        .chatAitSectionOwnerAndManagers,
                                     style: const TextStyle(
                                         fontSize: 12,
                                         color: CommonColors.color_999999),
@@ -2184,7 +2186,7 @@ class BottomInputFieldState extends State<BottomInputField>
                                 child: Align(
                                   alignment: Alignment.centerLeft,
                                   child: Text(
-                                    '群成员',
+                                    S.of(context).chatAitSectionMembers,
                                     style: const TextStyle(
                                         fontSize: 12,
                                         color: CommonColors.color_999999),
@@ -2266,12 +2268,12 @@ class BottomInputFieldState extends State<BottomInputField>
       return;
     }
     if (nonEmptyContents.length > 1) {
-      ChatToast.toast('多条快捷回复请双击发送');
+      ChatToast.toast(S.of(context).chatQuickReplyMultiSendTip);
       return;
     }
     final String value = nonEmptyContents.first;
     if (value.startsWith(kQuickReplyImagePrefix)) {
-      ChatToast.toast('图片类快捷回复暂不支持自动填充');
+      ChatToast.toast(S.of(context).chatQuickReplyImageAutofillUnsupported);
       return;
     }
     inputController
@@ -2305,12 +2307,12 @@ class BottomInputFieldState extends State<BottomInputField>
       if (raw.startsWith(kQuickReplyImagePrefix)) {
         final String path = raw.substring(kQuickReplyImagePrefix.length).trim();
         if (path.isEmpty) {
-          ChatToast.toast('图片路径无效，发送失败');
+          ChatToast.toast(S.of(context).chatQuickReplyImageInvalidPath);
           continue;
         }
         final file = File(path);
         if (!file.existsSync()) {
-          ChatToast.toast('图片不存在或已删除，发送失败');
+          ChatToast.toast(S.of(context).chatQuickReplyImageMissing);
           continue;
         }
         try {
@@ -2337,7 +2339,7 @@ class BottomInputFieldState extends State<BottomInputField>
             break;
           }
         } catch (_) {
-          ChatToast.toast('图片发送失败，请稍后重试');
+          ChatToast.toast(S.of(context).chatQuickReplyImageSendFailed);
         }
         continue;
       }
@@ -3518,7 +3520,7 @@ class _DesktopAitTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final roleLabel = _roleLabel(bean.teamMember?.teamInfo.memberRole);
+    final roleLabel = _roleLabel(context, bean.teamMember?.teamInfo.memberRole);
     final enterpriseAccount = _enterpriseFromBean(bean);
     final avatarName = bean.getAvatarName();
     return ListTile(
@@ -3572,12 +3574,12 @@ class _DesktopAitTile extends StatelessWidget {
   }
 }
 
-String? _roleLabel(NIMTeamMemberRole? role) {
+String? _roleLabel(BuildContext context, NIMTeamMemberRole? role) {
   if (role == NIMTeamMemberRole.memberRoleOwner) {
-    return '群主';
+    return S.of(context).chatRoleOwner;
   }
   if (role == NIMTeamMemberRole.memberRoleManager) {
-    return '管理员';
+    return S.of(context).chatRoleManager;
   }
   return null;
 }

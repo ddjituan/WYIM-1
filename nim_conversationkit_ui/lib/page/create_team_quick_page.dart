@@ -7,6 +7,7 @@ import 'package:nim_chatkit/model/team_models.dart';
 import 'package:nim_chatkit/service_locator.dart';
 import 'package:nim_chatkit/services/login/im_login_service.dart';
 import 'package:nim_core_v2/nim_core.dart';
+import 'package:nim_conversationkit_ui/l10n/S.dart';
 
 class CreateTeamQuickPage extends StatefulWidget {
   const CreateTeamQuickPage({Key? key}) : super(key: key);
@@ -32,15 +33,16 @@ class _CreateTeamQuickPageState extends State<CreateTeamQuickPage> {
   }
 
   String _defaultGroupName() {
+    final l10n = S.of(context);
     final loginInfo = getIt<IMLoginService>().userInfo;
     final base = (loginInfo?.name?.isNotEmpty == true
             ? loginInfo!.name!
             : loginInfo?.accountId)
         ?.trim();
     if (base == null || base.isEmpty) {
-      return '我的群组';
+      return l10n.teamCreateDefaultName;
     }
-    return base.endsWith('的群组') ? base : '$base的群组';
+    return l10n.teamCreateDefaultNameWithBase(base);
   }
 
   Future<void> _createTeam() async {
@@ -50,7 +52,7 @@ class _CreateTeamQuickPageState extends State<CreateTeamQuickPage> {
 
     final name = _nameController.text.trim();
     if (name.isEmpty) {
-      ChatToast.toast('请输入群名称');
+      ChatToast.toast(S.of(context).teamCreateNameEmptyTip);
       return;
     }
 
@@ -89,25 +91,25 @@ class _CreateTeamQuickPageState extends State<CreateTeamQuickPage> {
       if (result.isSuccess && result.data?.team != null) {
         Navigator.of(context).pop<NIMTeam>(result.data!.team);
       } else {
-        String msg = result.errorDetails ?? '创建群组失败';
+        String msg = result.errorDetails ?? S.of(context).teamCreateFailed;
         // 20001：无权限创建(非内部账号)
         // 20002：只可创建高级群
 
         switch (result.code) {
           case 20002:
-            msg = '无权限创建群组';
+            msg = S.of(context).teamCreateNoPermission;
             break;
           case 20001:
-            msg = '只可创建高级群';
+            msg = S.of(context).teamCreateOnlyAdvanced;
             break;
           case 20099:
-            msg = '服务异常';
+            msg = S.of(context).teamCreateServiceError;
             break;
         }
         ChatToast.toast(msg);
       }
     } catch (error) {
-      ChatToast.toast('创建群组失败');
+      ChatToast.toast(S.of(context).teamCreateFailed);
     } finally {
       if (mounted) {
         setState(() {
@@ -121,7 +123,7 @@ class _CreateTeamQuickPageState extends State<CreateTeamQuickPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('创建群组'),
+        title: Text(S.of(context).teamCreateTitle),
         actions: [
           TextButton(
             onPressed: _creating ? null : _createTeam,
@@ -131,7 +133,7 @@ class _CreateTeamQuickPageState extends State<CreateTeamQuickPage> {
                     height: 18,
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
-                : const Text('确定'),
+                : Text(S.of(context).sureTitle),
           ),
         ],
       ),
@@ -140,16 +142,16 @@ class _CreateTeamQuickPageState extends State<CreateTeamQuickPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              '群组名称',
-              style: TextStyle(fontSize: 14, color: Color(0xFF8F9399)),
+            Text(
+              S.of(context).teamCreateNameLabel,
+              style: const TextStyle(fontSize: 14, color: Color(0xFF8F9399)),
             ),
             const SizedBox(height: 8),
             TextField(
               controller: _nameController,
               maxLength: 50,
               autofocus: true,
-              decoration: _inputDecoration('请输入群名称'),
+              decoration: _inputDecoration(S.of(context).teamCreateNameHint),
             ),
           ],
         ),

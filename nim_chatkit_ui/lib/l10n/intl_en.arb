@@ -397,6 +397,10 @@
   "chatTeamAllMute": "Mute",
   "chatTeamCancelAllMute": "cancel all mute",
   "chatTeamFullMute": "mute all",
+  "chatMuteNicknameForbiddenUser": "Your nickname contains sensitive words. Please rename before sending messages.",
+  "chatMuteNicknameForbiddenTeam": "Group name contains sensitive words. Please ask the owner to rename before sending messages.",
+  "chatMuteAllEnabled": "Group-wide mute is enabled",
+  "chatMuteYouAreMuted": "You are muted",
   "chatTeamUpdate": "team {key} updated as {value}",
   "@chatTeamUpdate": {
     "placeholders": {
@@ -472,6 +476,9 @@
     }
   },
   "messageReadStatus": "Message read status",
+  "messageReadLoading": "Loading...",
+  "messageReadLoadFailed": "Failed to load",
+  "messageReadDetailBack": "Back",
   "messageReadWithNumber": "Read ({num})",
   "@messageReadWithNumber": {
     "placeholders": {
@@ -597,6 +604,18 @@
   "chatAiErrorParameter": "Parameter error",
   "chatUserOnline": "[Online]",
   "chatUserOffline": "[Offline]",
+  "chatUserLastOnline": "Last online: {time}",
+  "@chatUserLastOnline": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "chatAnnouncementTitle": "Group announcement",
+  "chatAnnouncementIKnow": "Got it",
+  "chatSystemSecuritySettings": "Security settings",
+  "chatSystemOnlineDevices": "Online devices",
   "forwardSelect": "Select",
   "multiSelect": "Multi-Select",
   "forwardSearch": "Search",
@@ -607,7 +626,9 @@
   "forwardConversationEmpty": "No Conversation",
   "forwardContactEmpty": "No Friend",
   "forwardTeamEmpty": "No Team",
+  "forwardSelectedTitle": "Selected",
   "messageSure": "Sure",
+  "chatNewMessagesBelow": "New messages below",
   "chatMessageCallError": "Call Error",
   "chatMessageCopyNumber": "Copy Number",
   "chatMessageCall": "Call",
@@ -683,5 +704,130 @@
   "bottomInputTooltipSticker": "Emoji",
   "bottomInputTooltipImage": "Image",
   "bottomInputTooltipVideo": "Video",
-  "bottomInputTooltipNamecard": "Namecard"
+  "bottomInputTooltipNamecard": "Namecard",
+  "bottomInputAttachmentAlbum": "Album",
+  "chatTextOnlyModeToast": "Only text messages can be sent now",
+  "chatQuickReplyMultiSendTip": "Double-tap to send multiple quick replies",
+  "chatQuickReplyImageAutofillUnsupported": "Image quick replies do not support auto-fill",
+  "chatQuickReplyImageInvalidPath": "Invalid image path, failed to send",
+  "chatQuickReplyImageMissing": "Image does not exist or was deleted, failed to send",
+  "chatQuickReplyImageSendFailed": "Failed to send image, please try again later",
+  "chatAitSectionOwnerAndManagers": "Owners & managers",
+  "chatAitSectionMembers": "Members",
+  "chatUserCardId": "ID: {id}",
+  "@chatUserCardId": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "chatRoleOwner": "Owner",
+  "chatRoleManager": "Manager",
+  "chatPronounSelf": "You",
+  "chatUnknownUserDisplayName": "Unknown user",
+  "quickReplyImageNotFound": "Image not found",
+  "quickReplyImageLoading": "Loading...",
+  "quickReplyImageLoadFailed": "Image failed to load",
+  "quickReplyImageInvalid": "[Invalid image]",
+  "quickReplyImagePathInvalid": "Invalid image path",
+  "quickReplyTitleRequired": "Please enter a title",
+  "quickReplyContentRequired": "Please add at least one item",
+  "quickReplyAddTitle": "Add quick reply",
+  "quickReplyEditTitle": "Edit quick reply",
+  "quickReplyDeleteTitle": "Delete quick reply",
+  "quickReplyDeleteConfirm": "Delete \"{title}\"?",
+  "@quickReplyDeleteConfirm": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "quickReplyClose": "Close",
+  "quickReplyTitleLabel": "Title",
+  "quickReplyTitleHint": "Enter quick reply title",
+  "quickReplyContentLabel": "Content",
+  "quickReplyAddText": "Add text",
+  "quickReplyAddImage": "Add image",
+  "quickReplyItemCount": "Total {count}",
+  "@quickReplyItemCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "quickReplyContentHint": "Enter quick reply content",
+  "quickReplyCancel": "Cancel",
+  "quickReplySave": "Save",
+  "quickReplyReplaceImage": "Replace image",
+  "quickReplyNoData": "No quick replies",
+  "quickReplyClearTitle": "Clear all",
+  "quickReplyClearConfirm": "Clear all quick replies?",
+  "quickReplyClearSuccess": "Cleared",
+  "quickReplyImportFailedEmpty": "Import failed: file is empty",
+  "quickReplyImportFinishedEmpty": "Import completed: no valid data",
+  "quickReplyImportFinishedCount": "Import completed: {count} items",
+  "@quickReplyImportFinishedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "quickReplyImportFailedMessage": "Import failed: {error}",
+  "@quickReplyImportFailedMessage": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "quickReplyExportNoData": "No data to export",
+  "quickReplyExportDialogTitle": "Choose save location",
+  "quickReplyExportFileName": "quick_reply.txt",
+  "quickReplyExportSuccess": "Exported successfully",
+  "quickReplyExportFailedMessage": "Export failed: {error}",
+  "@quickReplyExportFailedMessage": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "quickReplyTemplateFileName": "quick_reply_template.txt",
+  "quickReplyTemplateExported": "Template exported",
+  "quickReplyManageTitle": "Quick replies",
+  "quickReplyManageIntro": "Preconfigure common replies to boost service efficiency.\nDouble-tap in the chat window to send; single-tap to edit before sending.\nBatch import: use | to split title and content (title|content), separate entries with ----; within an entry, split multiple contents with (++).",
+  "quickReplyManageSaveTemplate": "Save template",
+  "quickReplyManageAdd": "+ Add quick reply",
+  "quickReplyManageImport": "↑ Import quick replies",
+  "quickReplyManageExport": "↓ Export quick replies",
+  "quickReplyManageClear": "- Clear all",
+  "quickReplyPreviewNoContent": "No content",
+  "quickReplyTemplateSampleTitle": "Title {index}",
+  "@quickReplyTemplateSampleTitle": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "quickReplyTemplateSampleContent": "Content {index}",
+  "@quickReplyTemplateSampleContent": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "quickReplyTemplateSampleContentLine2": "Content {index} line 2",
+  "@quickReplyTemplateSampleContentLine2": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  }
 }

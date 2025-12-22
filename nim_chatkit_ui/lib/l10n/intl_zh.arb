@@ -397,6 +397,10 @@
   "chatTeamAllMute": "当前群主设置为禁言",
   "chatTeamCancelAllMute": "{name} 关闭了全员禁言",
   "chatTeamFullMute": "{name} 开启了全员禁言",
+  "chatMuteNicknameForbiddenUser": "您的昵称包含违禁词，请修改后发言",
+  "chatMuteNicknameForbiddenTeam": "群昵称包含违禁词，请等群主修改后发言",
+  "chatMuteAllEnabled": "全员禁言中",
+  "chatMuteYouAreMuted": "您已被禁言",
   "chatTeamUpdate": "群{key}被更新为{value}",
   "@chatTeamUpdate": {
     "placeholders": {
@@ -472,6 +476,9 @@
     }
   },
   "messageReadStatus": "消息阅读状态",
+  "messageReadLoading": "加载中...",
+  "messageReadLoadFailed": "加载失败",
+  "messageReadDetailBack": "返回",
   "messageReadWithNumber": "已读({num})",
   "@messageReadWithNumber": {
     "placeholders": {
@@ -597,6 +604,18 @@
   "chatAiErrorParameter": "参数错误",
   "chatUserOnline": "[在线]",
   "chatUserOffline": "[从未上线]",
+  "chatUserLastOnline": "最后在线: {time}",
+  "@chatUserLastOnline": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "chatAnnouncementTitle": "群公告",
+  "chatAnnouncementIKnow": "我知道了",
+  "chatSystemSecuritySettings": "安全设置",
+  "chatSystemOnlineDevices": "在线设备",
   "forwardSelect": "选择",
   "multiSelect": "多选",
   "forwardSearch": "搜索",
@@ -607,7 +626,9 @@
   "forwardConversationEmpty": "暂无会话",
   "forwardContactEmpty": "暂无好友",
   "forwardTeamEmpty": "暂无群组",
+  "forwardSelectedTitle": "已选",
   "messageSure": "确定",
+  "chatNewMessagesBelow": "以下为新消息",
   "chatMessageCallError": "呼叫出错",
   "chatMessageCopyNumber": "复制号码",
   "chatMessageCall": "呼叫",
@@ -683,5 +704,130 @@
   "bottomInputTooltipSticker": "表情",
   "bottomInputTooltipImage": "图片",
   "bottomInputTooltipVideo": "视频",
-  "bottomInputTooltipNamecard": "名片"
+  "bottomInputTooltipNamecard": "名片",
+  "bottomInputAttachmentAlbum": "相册",
+  "chatTextOnlyModeToast": "当前仅可发送文本消息",
+  "chatQuickReplyMultiSendTip": "多条快捷回复请双击发送",
+  "chatQuickReplyImageAutofillUnsupported": "图片类快捷回复暂不支持自动填充",
+  "chatQuickReplyImageInvalidPath": "图片路径无效，发送失败",
+  "chatQuickReplyImageMissing": "图片不存在或已删除，发送失败",
+  "chatQuickReplyImageSendFailed": "图片发送失败，请稍后重试",
+  "chatAitSectionOwnerAndManagers": "群主和管理员",
+  "chatAitSectionMembers": "群成员",
+  "chatUserCardId": "ID: {id}",
+  "@chatUserCardId": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "chatRoleOwner": "群主",
+  "chatRoleManager": "管理员",
+  "chatPronounSelf": "您",
+  "chatUnknownUserDisplayName": "未知用户",
+  "quickReplyImageNotFound": "图片不存在",
+  "quickReplyImageLoading": "加载中...",
+  "quickReplyImageLoadFailed": "图片加载失败",
+  "quickReplyImageInvalid": "[无效图片]",
+  "quickReplyImagePathInvalid": "图片路径无效",
+  "quickReplyTitleRequired": "请输入标题",
+  "quickReplyContentRequired": "请至少添加一条内容",
+  "quickReplyAddTitle": "添加快捷回复",
+  "quickReplyEditTitle": "编辑快捷回复",
+  "quickReplyClose": "关闭",
+  "quickReplyTitleLabel": "标题",
+  "quickReplyTitleHint": "请输入快捷回复标题",
+  "quickReplyContentLabel": "内容",
+  "quickReplyAddText": "新增文本",
+  "quickReplyAddImage": "新增图片",
+  "quickReplyItemCount": "共 {count} 条",
+  "@quickReplyItemCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "quickReplyContentHint": "请输入快捷回复内容",
+  "quickReplyCancel": "取消",
+  "quickReplySave": "保存",
+  "quickReplyReplaceImage": "替换图片",
+  "quickReplyDeleteTitle": "删除快捷回复",
+  "quickReplyDeleteConfirm": "确定要删除 \"{title}\" 吗？",
+  "@quickReplyDeleteConfirm": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "quickReplyNoData": "暂无快捷回复",
+  "quickReplyClearTitle": "确认清空",
+  "quickReplyClearConfirm": "确认要清空所有快捷回复吗？",
+  "quickReplyClearSuccess": "已清空",
+  "quickReplyImportFailedEmpty": "导入失败，文件为空",
+  "quickReplyImportFinishedEmpty": "导入完成：无有效数据",
+  "quickReplyImportFinishedCount": "导入完成：共 {count} 条",
+  "@quickReplyImportFinishedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "quickReplyImportFailedMessage": "导入失败：{error}",
+  "@quickReplyImportFailedMessage": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "quickReplyExportNoData": "暂无可导出的数据",
+  "quickReplyExportDialogTitle": "选择保存位置",
+  "quickReplyExportFileName": "快捷回复.txt",
+  "quickReplyExportSuccess": "导出成功",
+  "quickReplyExportFailedMessage": "导出失败：{error}",
+  "@quickReplyExportFailedMessage": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "quickReplyTemplateFileName": "快捷回复模板.txt",
+  "quickReplyTemplateExported": "模板已导出",
+  "quickReplyManageTitle": "快捷回复",
+  "quickReplyManageIntro": "预先设置一些常见问题的回复用语，帮助客服人员提高服务效率\n对话界面双击快速发送，单击编辑框编辑发送\n支持批量导入：使用 | 分割标题与内容(标题|内容)，每项使用 ---- 分割；如需多条内容，请在同一项中用 (++) 分割各条内容。",
+  "quickReplyManageSaveTemplate": "保存模板",
+  "quickReplyManageAdd": "+添加快捷回复",
+  "quickReplyManageImport": "↑批量导入快捷回复",
+  "quickReplyManageExport": "↓批量导出快捷回复",
+  "quickReplyManageClear": "-全部清空",
+  "quickReplyPreviewNoContent": "暂无内容",
+  "quickReplyTemplateSampleTitle": "标题{index}",
+  "@quickReplyTemplateSampleTitle": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "quickReplyTemplateSampleContent": "内容{index}",
+  "@quickReplyTemplateSampleContent": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "quickReplyTemplateSampleContentLine2": "内容{index}第二行",
+  "@quickReplyTemplateSampleContentLine2": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  }
 }

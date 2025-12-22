@@ -8,7 +8,7 @@ class ErrorCode {
   static const String _assetPath = 'packages/common/assets/error_codes.json';
 
   static Map<int, String>? _codeToMessageZh;
-  static String _defaultFallback = '未知错误';
+  static String _defaultFallback = 'Unknown error';
 
   static String? tryMessage(int code) => _codeToMessageZh?[code];
 
@@ -20,7 +20,7 @@ class ErrorCode {
     return _codeToMessageZh![code] ?? fallback ?? _defaultFallback;
   }
 
-  static Future<void> load({String fallback = '未知错误'}) async {
+  static Future<void> load({String fallback = 'Unknown error'}) async {
     if (_codeToMessageZh != null) {
       _defaultFallback = fallback;
       return;

@@ -14,13 +14,10 @@ import 'package:flutter_svg/svg.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:intl/intl.dart';
 import 'package:netease_common_ui/base/base_state.dart';
-import 'package:common/avatar.dart';
 import 'package:netease_common_ui/ui/dialog.dart';
 import 'package:netease_common_ui/utils/color_utils.dart';
 import 'package:netease_common_ui/widgets/no_network_tip.dart';
 import 'package:nim_chatkit/chatkit_utils.dart';
-import 'package:nim_chatkit/im_kit_config_center.dart';
-import 'package:nim_chatkit/manager/ai_user_manager.dart';
 import 'package:nim_chatkit/router/imkit_router.dart';
 import 'package:nim_chatkit/router/imkit_router_constants.dart';
 import 'package:nim_chatkit/router/imkit_router_factory.dart';
@@ -311,10 +308,10 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
       final teamNick = viewModel.myTeamNick;
       if (_containsForbiddenWord(userNick, sensitiveWords) ||
           _containsForbiddenWord(teamNick, sensitiveWords)) {
-        return '您的昵称包含违禁词，请修改后发言';
+        return S.of(context).chatMuteNicknameForbiddenUser;
       }
       if (_containsForbiddenWord(team.name, sensitiveWords)) {
-        return '群昵称包含违禁词，请等群主修改后发言';
+        return S.of(context).chatMuteNicknameForbiddenTeam;
       }
     }
 
@@ -323,11 +320,11 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
         (mode == NIMTeamChatBannedMode.chatBannedModeBannedAll ||
             mode == NIMTeamChatBannedMode.chatBannedModeBannedNormal);
     if (groupMuted) {
-      return '全员禁言中';
+      return S.of(context).chatMuteAllEnabled;
     }
 
     if (viewModel.mute) {
-      return '您已被禁言';
+      return S.of(context).chatMuteYouAreMuted;
     }
 
     return null;
@@ -666,9 +663,9 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
         children: [
           Row(
             children: [
-              const Text(
-                '群公告',
-                style: TextStyle(
+              Text(
+                S.of(context).chatAnnouncementTitle,
+                style: const TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
                   color: Color(0xFF333333),
@@ -698,7 +695,7 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
             alignment: Alignment.centerRight,
             child: TextButton(
               onPressed: _dismissAnnouncePopup,
-              child: const Text('我知道了'),
+              child: Text(S.of(context).chatAnnouncementIKnow),
             ),
           ),
         ],
@@ -1259,16 +1256,17 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
     final confirmed = await showDialog<bool>(
           context: context,
           builder: (context) => AlertDialog(
-            title: const Text('删除快捷回复'),
-            content: Text('确定要删除 "${entry.title}" 吗？'),
+            title: Text(S.of(context).quickReplyDeleteTitle),
+            content:
+                Text(S.of(context).quickReplyDeleteConfirm(entry.title ?? '')),
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(context).pop(false),
-                child: const Text('取消'),
+                child: Text(S.of(context).messageCancel),
               ),
               TextButton(
                 onPressed: () => Navigator.of(context).pop(true),
-                child: const Text('删除'),
+                child: Text(S.of(context).chatMessageActionDelete),
               ),
             ],
           ),
@@ -1295,7 +1293,7 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
                     padding: EdgeInsets.zero,
                   ),
                   onPressed: () => _openSecuritySettings(context),
-                  child: const Text('安全设置'),
+                  child: Text(S.of(context).chatSystemSecuritySettings),
                 ),
               ),
               Container(
@@ -1311,7 +1309,7 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
                     padding: EdgeInsets.zero,
                   ),
                   onPressed: () => _openDeviceManagement(context),
-                  child: const Text('在线设备'),
+                  child: Text(S.of(context).chatSystemOnlineDevices),
                 ),
               ),
             ],
@@ -1329,7 +1327,7 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
     final dateFormtter = DateFormat("yyyy-MM-dd HH:mm");
     final dateTime = DateTime.fromMillisecondsSinceEpoch(time * 1000);
     final formatted = dateFormtter.format(dateTime);
-    return '最后在线: $formatted';
+    return S.of(context).chatUserLastOnline(formatted);
   }
 
   @override

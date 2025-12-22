@@ -1214,6 +1214,15 @@ class DemoKitClientLocalizationsZh extends DemoKitClientLocalizations {
   }
 
   @override
+  String get trayMenuShow => '显示应用';
+
+  @override
+  String get trayMenuExit => '退出';
+
+  @override
+  String get errorUnknown => '未知错误';
+
+  @override
   String get homeWindowsTitleFallback => '来财IM';
 
   @override

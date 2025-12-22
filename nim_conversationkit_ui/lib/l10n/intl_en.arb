@@ -22,6 +22,24 @@
   "addFriendSearchEmptyTips": "This user does not exist",
   "createGroupTeam": "create group team",
   "createAdvancedTeam": "create advanced team",
+  "teamCreateTitle": "Create team",
+  "teamCreateNameLabel": "Team name",
+  "teamCreateNameHint": "Please enter team name",
+  "teamCreateNameEmptyTip": "Please enter team name",
+  "teamCreateDefaultName": "My team",
+  "teamCreateDefaultNameWithBase": "{name}'s team",
+  "@teamCreateDefaultNameWithBase": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "teamCreateFailed": "Failed to create team",
+  "teamCreateNoPermission": "No permission to create team",
+  "teamCreateOnlyAdvanced": "Only advanced team creation is allowed",
+  "teamCreateServiceError": "Service error, please try again",
+  "conversationNoPermissionAddFriend": "No permission to add friends",
   "chatMessageNonsupportType": "[Nonsupport message type]",
   "conversationEmpty": "no chat",
   "somebodyAitMe": "[somebody @ me]",

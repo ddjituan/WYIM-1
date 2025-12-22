@@ -2439,6 +2439,24 @@ abstract class DemoKitClientLocalizations {
   /// **'Account: {account}\nNickname: {nickname}'**
   String homeTrayTooltip(String account, String nickname);
 
+  /// No description provided for @trayMenuShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show App'**
+  String get trayMenuShow;
+
+  /// No description provided for @trayMenuExit.
+  ///
+  /// In en, this message translates to:
+  /// **'Exit'**
+  String get trayMenuExit;
+
+  /// No description provided for @errorUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown error'**
+  String get errorUnknown;
+
   /// No description provided for @homeWindowsTitleFallback.
   ///
   /// In en, this message translates to:

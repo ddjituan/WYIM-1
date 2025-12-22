@@ -115,7 +115,7 @@ class _MorePanelState extends BaseState<MorePanel> {
   }
 
   void _showTextOnlyToast() {
-    ChatToast.toast('当前仅可发送文本消息');
+    ChatToast.toast(S.of().chatTextOnlyModeToast);
   }
 
   List<ActionItem> getActions(NIMConversationType conversationType) {

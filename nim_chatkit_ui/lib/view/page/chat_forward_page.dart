@@ -290,7 +290,7 @@ class _ChatForwardPageState extends State<ChatForwardPage>
                   return Column(
                     children: [
                       _buildSheetHeader(
-                        title: '已选',
+                        title: S.of(context).forwardSelectedTitle,
                         onBack: () => Navigator.of(context).pop(),
                       ),
                       const Divider(height: 1),

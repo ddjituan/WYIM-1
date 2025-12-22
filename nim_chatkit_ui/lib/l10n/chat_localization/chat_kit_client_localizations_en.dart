@@ -420,6 +420,20 @@ class ChatKitClientLocalizationsEn extends ChatKitClientLocalizations {
   }
 
   @override
+  String get chatMuteNicknameForbiddenUser =>
+      'Your nickname contains sensitive words. Please rename before sending messages.';
+
+  @override
+  String get chatMuteNicknameForbiddenTeam =>
+      'Group name contains sensitive words. Please ask the owner to rename before sending messages.';
+
+  @override
+  String get chatMuteAllEnabled => 'Group-wide mute is enabled';
+
+  @override
+  String get chatMuteYouAreMuted => 'You are muted';
+
+  @override
   String chatTeamUpdate(String key, String value) {
     return 'team $key updated as $value';
   }
@@ -506,6 +520,15 @@ class ChatKitClientLocalizationsEn extends ChatKitClientLocalizations {
 
   @override
   String get messageReadStatus => 'Message read status';
+
+  @override
+  String get messageReadLoading => 'Loading...';
+
+  @override
+  String get messageReadLoadFailed => 'Failed to load';
+
+  @override
+  String get messageReadDetailBack => 'Back';
 
   @override
   String messageReadWithNumber(String num) {
@@ -724,6 +747,23 @@ class ChatKitClientLocalizationsEn extends ChatKitClientLocalizations {
   String get chatUserOffline => '[Offline]';
 
   @override
+  String chatUserLastOnline(String time) {
+    return 'Last online: $time';
+  }
+
+  @override
+  String get chatAnnouncementTitle => 'Group announcement';
+
+  @override
+  String get chatAnnouncementIKnow => 'Got it';
+
+  @override
+  String get chatSystemSecuritySettings => 'Security settings';
+
+  @override
+  String get chatSystemOnlineDevices => 'Online devices';
+
+  @override
   String get forwardSelect => 'Select';
 
   @override
@@ -754,7 +794,13 @@ class ChatKitClientLocalizationsEn extends ChatKitClientLocalizations {
   String get forwardTeamEmpty => 'No Team';
 
   @override
+  String get forwardSelectedTitle => 'Selected';
+
+  @override
   String get messageSure => 'Sure';
+
+  @override
+  String get chatNewMessagesBelow => 'New messages below';
 
   @override
   String get chatMessageCallError => 'Call Error';
@@ -911,4 +957,214 @@ class ChatKitClientLocalizationsEn extends ChatKitClientLocalizations {
 
   @override
   String get bottomInputTooltipNamecard => 'Namecard';
+
+  @override
+  String get bottomInputAttachmentAlbum => 'Album';
+
+  @override
+  String get chatTextOnlyModeToast => 'Only text messages can be sent now';
+
+  @override
+  String get chatQuickReplyMultiSendTip =>
+      'Double-tap to send multiple quick replies';
+
+  @override
+  String get chatQuickReplyImageAutofillUnsupported =>
+      'Image quick replies do not support auto-fill';
+
+  @override
+  String get chatQuickReplyImageInvalidPath =>
+      'Invalid image path, failed to send';
+
+  @override
+  String get chatQuickReplyImageMissing =>
+      'Image does not exist or was deleted, failed to send';
+
+  @override
+  String get chatQuickReplyImageSendFailed =>
+      'Failed to send image, please try again later';
+
+  @override
+  String get chatAitSectionOwnerAndManagers => 'Owners & managers';
+
+  @override
+  String get chatAitSectionMembers => 'Members';
+
+  @override
+  String chatUserCardId(String id) {
+    return 'ID: $id';
+  }
+
+  @override
+  String get chatRoleOwner => 'Owner';
+
+  @override
+  String get chatRoleManager => 'Manager';
+
+  @override
+  String get chatPronounSelf => 'You';
+
+  @override
+  String get chatUnknownUserDisplayName => 'Unknown user';
+
+  @override
+  String get quickReplyImageNotFound => 'Image not found';
+
+  @override
+  String get quickReplyImageLoading => 'Loading...';
+
+  @override
+  String get quickReplyImageLoadFailed => 'Image failed to load';
+
+  @override
+  String get quickReplyImageInvalid => '[Invalid image]';
+
+  @override
+  String get quickReplyImagePathInvalid => 'Invalid image path';
+
+  @override
+  String get quickReplyTitleRequired => 'Please enter a title';
+
+  @override
+  String get quickReplyContentRequired => 'Please add at least one item';
+
+  @override
+  String get quickReplyAddTitle => 'Add quick reply';
+
+  @override
+  String get quickReplyEditTitle => 'Edit quick reply';
+
+  @override
+  String get quickReplyDeleteTitle => 'Delete quick reply';
+
+  @override
+  String quickReplyDeleteConfirm(String title) {
+    return 'Delete \"$title\"?';
+  }
+
+  @override
+  String get quickReplyClose => 'Close';
+
+  @override
+  String get quickReplyTitleLabel => 'Title';
+
+  @override
+  String get quickReplyTitleHint => 'Enter quick reply title';
+
+  @override
+  String get quickReplyContentLabel => 'Content';
+
+  @override
+  String get quickReplyAddText => 'Add text';
+
+  @override
+  String get quickReplyAddImage => 'Add image';
+
+  @override
+  String quickReplyItemCount(int count) {
+    return 'Total $count';
+  }
+
+  @override
+  String get quickReplyContentHint => 'Enter quick reply content';
+
+  @override
+  String get quickReplyCancel => 'Cancel';
+
+  @override
+  String get quickReplySave => 'Save';
+
+  @override
+  String get quickReplyReplaceImage => 'Replace image';
+
+  @override
+  String get quickReplyNoData => 'No quick replies';
+
+  @override
+  String get quickReplyClearTitle => 'Clear all';
+
+  @override
+  String get quickReplyClearConfirm => 'Clear all quick replies?';
+
+  @override
+  String get quickReplyClearSuccess => 'Cleared';
+
+  @override
+  String get quickReplyImportFailedEmpty => 'Import failed: file is empty';
+
+  @override
+  String get quickReplyImportFinishedEmpty => 'Import completed: no valid data';
+
+  @override
+  String quickReplyImportFinishedCount(int count) {
+    return 'Import completed: $count items';
+  }
+
+  @override
+  String quickReplyImportFailedMessage(String error) {
+    return 'Import failed: $error';
+  }
+
+  @override
+  String get quickReplyExportNoData => 'No data to export';
+
+  @override
+  String get quickReplyExportDialogTitle => 'Choose save location';
+
+  @override
+  String get quickReplyExportFileName => 'quick_reply.txt';
+
+  @override
+  String get quickReplyExportSuccess => 'Exported successfully';
+
+  @override
+  String quickReplyExportFailedMessage(String error) {
+    return 'Export failed: $error';
+  }
+
+  @override
+  String get quickReplyTemplateFileName => 'quick_reply_template.txt';
+
+  @override
+  String get quickReplyTemplateExported => 'Template exported';
+
+  @override
+  String get quickReplyManageTitle => 'Quick replies';
+
+  @override
+  String get quickReplyManageIntro =>
+      'Preconfigure common replies to boost service efficiency.\nDouble-tap in the chat window to send; single-tap to edit before sending.\nBatch import: use | to split title and content (title|content), separate entries with ----; within an entry, split multiple contents with (++).';
+
+  @override
+  String get quickReplyManageSaveTemplate => 'Save template';
+
+  @override
+  String get quickReplyManageAdd => '+ Add quick reply';
+
+  @override
+  String get quickReplyManageImport => '↑ Import quick replies';
+
+  @override
+  String get quickReplyManageExport => '↓ Export quick replies';
+
+  @override
+  String get quickReplyManageClear => '- Clear all';
+
+  @override
+  String get quickReplyPreviewNoContent => 'No content';
+
+  @override
+  String quickReplyTemplateSampleTitle(int index) {
+    return 'Title $index';
+  }
+
+  @override
+  String quickReplyTemplateSampleContent(int index) {
+    return 'Content $index';
+  }
+
+  @override
+  String quickReplyTemplateSampleContentLine2(int index) {
+    return 'Content $index line 2';
+  }
 }

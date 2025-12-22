@@ -61,6 +61,41 @@ class ConversationKitClientLocalizationsZh
   String get createAdvancedTeam => '创建群组';
 
   @override
+  String get teamCreateTitle => '创建群组';
+
+  @override
+  String get teamCreateNameLabel => '群组名称';
+
+  @override
+  String get teamCreateNameHint => '请输入群名称';
+
+  @override
+  String get teamCreateNameEmptyTip => '请输入群名称';
+
+  @override
+  String get teamCreateDefaultName => '我的群组';
+
+  @override
+  String teamCreateDefaultNameWithBase(String name) {
+    return '$name的群组';
+  }
+
+  @override
+  String get teamCreateFailed => '创建群组失败';
+
+  @override
+  String get teamCreateNoPermission => '无权限创建群组';
+
+  @override
+  String get teamCreateOnlyAdvanced => '只可创建高级群';
+
+  @override
+  String get teamCreateServiceError => '服务异常';
+
+  @override
+  String get conversationNoPermissionAddFriend => '无权限添加好友';
+
+  @override
   String get chatMessageNonsupportType => '[当前版本暂不支持该消息体]';
 
   @override
