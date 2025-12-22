@@ -108,6 +108,7 @@ class HomePageState extends State<HomePage>
 
   StreamSubscription<NIMKickedOfflineDetail>? _onKickedOfflineSubscription;
   StreamSubscription<NIMLoginStatus>? _onLoginStatusSubscription;
+  StreamSubscription<NIMError>? _onLoginFailedSubscription;
   // ignore: unused_field
   bool _isShowingKickedDialog = false;
   bool _isSecurityDialogVisible = false;
@@ -378,6 +379,39 @@ class HomePageState extends State<HomePage>
         .listen(_handleKickedOffline);
     _onLoginStatusSubscription =
         NimCore.instance.loginService.onLoginStatus.listen(_handleLoginStatus);
+    _onLoginFailedSubscription =
+        NimCore.instance.loginService.onLoginFailed.listen(_handleLoginFailed);
+  }
+
+  Future<void> _handleLoginFailed(NIMError loginError) async {
+    if ((loginError.code ?? 0) < 20000) return;
+    await AutoLoginStorage.clear();
+    await IMKitClient.logoutIM();
+
+    _onKickedOfflineSubscription?.cancel();
+    _onLoginStatusSubscription?.cancel();
+    _onLoginFailedSubscription?.cancel();
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(builder: (_) => const SplashPage()),
+      (route) => false,
+    );
+    await showCupertinoDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) {
+        final message =
+            _mapLoginErrorMessage(loginError.code ?? 0, loginError.desc);
+        return CupertinoAlertDialog(
+          content: Text(message),
+          actions: [
+            CupertinoDialogAction(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: Text(S.of(dialogContext).commonConfirm),
+            ),
+          ],
+        );
+      },
+    );
   }
 
   void _initializeUserInfoTracking() {
@@ -510,6 +544,7 @@ class HomePageState extends State<HomePage>
     // }
     _onKickedOfflineSubscription?.cancel();
     _onLoginStatusSubscription?.cancel();
+    _onLoginFailedSubscription?.cancel();
     Navigator.of(context).pushAndRemoveUntil(
       MaterialPageRoute(builder: (_) => const SplashPage()),
       (route) => false,
@@ -569,6 +604,7 @@ class HomePageState extends State<HomePage>
     _localNotificationSubscription?.cancel();
     _onKickedOfflineSubscription?.cancel();
     _onLoginStatusSubscription?.cancel();
+    _onLoginFailedSubscription?.cancel();
     _onDataSyncSubscription?.cancel();
     _onUserProfileChangedSubscription?.cancel();
     ChatKitClient.instance.unregisterRevokedMessage();
@@ -1869,4 +1905,43 @@ class NavigationBarData {
     required this.title,
     required this.widget,
   });
+}
+
+String _mapLoginErrorMessage(int code, String? details) {
+  final s = S.of();
+  switch (code) {
+    case 20001:
+      return s.verifyErrorUserNotExist;
+    case 20002:
+      return s.verifyErrorPasswordIncorrect;
+    case 20004:
+      return s.verifyErrorIllegalMethod;
+    case 20005:
+      return s.verifyErrorCodeSent;
+    case 20006:
+      return s.verifyErrorCodeIncorrect;
+    case 20007:
+      return s.verifyErrorCodeFrequent;
+    case 20008:
+      return s.verifyErrorSafePasswordIncorrect;
+    case 20009:
+      return s.loginErrorClientTypeDisabled;
+    case 20090:
+      return s.loginErrorDeviceDisabled;
+    case 20091:
+      return s.loginErrorIpDisabled;
+    case 20092:
+      return s.loginErrorClientTypeDisabled;
+    case 20093:
+      return s.loginErrorInternalIpRequired;
+    case 20094:
+      return s.loginErrorAccountClientForbidden;
+    case 20099:
+      return s.commonServiceExceptionShort;
+    default:
+      if (details != null && details.isNotEmpty) {
+        return details;
+      }
+      return s.loginErrorFallback(code);
+  }
 }
