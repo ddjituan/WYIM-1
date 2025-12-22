@@ -1299,8 +1299,7 @@ class _TeamKitMemberProfilePageState extends State<TeamKitMemberProfilePage> {
       return;
     }
     if (_conversationId == null) {
-      Fluttertoast.showToast(
-          msg: S.of(context).teamMemberProfileNoConversation);
+      ChatToast.toast(S.of(context).teamMemberProfileNoConversation);
       return;
     }
     final previous = _stickTop;
@@ -1386,8 +1385,7 @@ class _TeamKitMemberProfilePageState extends State<TeamKitMemberProfilePage> {
     final conversationId = _conversationId ??
         ChatKitUtils.conversationId(widget.accountId, NIMConversationType.p2p);
     if (conversationId == null) {
-      Fluttertoast.showToast(
-          msg: S.of(context).teamMemberProfileNoConversation);
+      ChatToast.toast(S.of(context).teamMemberProfileNoConversation);
       return;
     }
     setState(() {
@@ -1402,8 +1400,8 @@ class _TeamKitMemberProfilePageState extends State<TeamKitMemberProfilePage> {
     setState(() {
       _clearHistoryProcessing = false;
     });
-    Fluttertoast.showToast(
-      msg: result.isSuccess
+    ChatToast.toast(
+      result.isSuccess
           ? S.of(context).teamMemberProfileClearHistorySuccess
           : S.of(context).teamMemberProfileClearHistoryFailed,
     );
@@ -1437,8 +1435,7 @@ class _TeamKitMemberProfilePageState extends State<TeamKitMemberProfilePage> {
       _deleteFriendProcessing = false;
     });
     if (result.isSuccess) {
-      Fluttertoast.showToast(
-          msg: S.of(context).teamMemberProfileDeleteFriendSuccess);
+      ChatToast.toast(S.of(context).teamMemberProfileDeleteFriendSuccess);
       await _checkFriendStatus();
     } else {
       ChatToast.toast(ErrorCode.message(result.code));

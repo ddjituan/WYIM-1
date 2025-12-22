@@ -4,6 +4,7 @@
 
 import 'dart:io';
 
+import 'package:common/utils/toast.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:fluttertoast/fluttertoast.dart';
@@ -71,7 +72,7 @@ class TeamKitAvatarEditorState extends State<TeamKitAvatarEditorPage> {
         }
         return path;
       } catch (_) {
-        Fluttertoast.showToast(msg: S.of(context).teamAvatarUploadFailed);
+        ChatToast.toast(S.of(context).teamAvatarUploadFailed);
         return null;
       } finally {
         _desktopAvatarPickerLocked = false;
@@ -98,14 +99,14 @@ class TeamKitAvatarEditorState extends State<TeamKitAvatarEditorPage> {
       final uploadTask =
           await NimCore.instance.storageService.createUploadFileTask(params);
       if (uploadTask.data == null) {
-        Fluttertoast.showToast(msg: S.of(context).teamAvatarUploadFailed);
+        ChatToast.toast(S.of(context).teamAvatarUploadFailed);
         return;
       }
 
       final result =
           await NimCore.instance.storageService.uploadFile(uploadTask.data!);
       if (result.data == null || result.data!.isEmpty) {
-        Fluttertoast.showToast(msg: S.of(context).teamAvatarUploadFailed);
+        ChatToast.toast(S.of(context).teamAvatarUploadFailed);
         return;
       }
 
@@ -116,7 +117,7 @@ class TeamKitAvatarEditorState extends State<TeamKitAvatarEditorPage> {
         photoAvatar = result.data;
       });
     } catch (e) {
-      Fluttertoast.showToast(msg: S.of(context).teamAvatarUploadFailed);
+      ChatToast.toast(S.of(context).teamAvatarUploadFailed);
     } finally {
       if (!mounted) {
         return;
@@ -166,7 +167,7 @@ class TeamKitAvatarEditorState extends State<TeamKitAvatarEditorPage> {
         TextButton(
             onPressed: () async {
               if (_avatarUploading) {
-                Fluttertoast.showToast(msg: S.of(context).teamAvatarUploading);
+                ChatToast.toast(S.of(context).teamAvatarUploading);
                 return;
               }
               if (!(await haveConnectivity())) {
@@ -178,11 +179,9 @@ class TeamKitAvatarEditorState extends State<TeamKitAvatarEditorPage> {
                     .then((value) {
                   if (!value) {
                     if (!NIMChatCache.instance.hasPrivilegeToModify()) {
-                      Fluttertoast.showToast(
-                          msg: S.of(context).teamPermissionDeny);
+                      ChatToast.toast(S.of(context).teamPermissionDeny);
                     } else {
-                      Fluttertoast.showToast(
-                          msg: S.of(context).teamSettingFailed);
+                      ChatToast.toast(S.of(context).teamSettingFailed);
                     }
                     Navigator.pop(context);
                   } else {

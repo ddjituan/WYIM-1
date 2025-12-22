@@ -43,6 +43,7 @@ class _SystemNotifyPageState
     var message = messageMerged.lastMsg;
     var count = messageMerged.messageUnreadCount();
     bool unread = messageMerged.unread;
+
     String getHeadMessageText(String userName) {
       if (message.applicantAccountId == IMKitClient.account()) {
         if (message.status ==

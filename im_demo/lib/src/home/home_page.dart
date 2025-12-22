@@ -34,19 +34,17 @@ import 'package:nim_chatkit/service_locator.dart';
 import 'package:nim_chatkit/services/login/im_login_service.dart';
 import 'package:nim_chatkit/services/message/nim_chat_cache.dart';
 import 'package:nim_chatkit_ui/chat_kit_client.dart';
-import 'package:nim_chatkit_ui/model/revoke_custom_message.dart';
-import 'package:nim_chatkit_ui/view/chat_kit_message_list/item/chat_kit_message_item.dart';
 import 'package:nim_chatkit/chatkit_utils.dart';
 import 'package:nim_chatkit/repo/chat_message_repo.dart';
 import 'package:nim_chatkit/repo/contact_repo.dart';
 import 'package:nim_chatkit/repo/team_repo.dart';
 import 'package:nim_contactkit_ui/page/contact_page.dart';
 import 'package:nim_chatkit/repo/conversation_repo.dart';
+import 'package:nim_contactkit_ui/page/viewmodel/validation_application_viewmodel.dart';
 import 'package:nim_conversationkit_ui/conversation_kit_client.dart';
 import 'package:nim_conversationkit_ui/page/conversation_page.dart';
 import 'package:nim_core_v2/nim_core.dart';
 import 'package:tray_manager/tray_manager.dart';
-import 'package:yunxin_alog/yunxin_alog.dart';
 import 'package:nim_chatkit_ui/helper/desktop_layout_preferences.dart';
 import 'package:nim_chatkit_ui/helper/navigation_helper.dart';
 
@@ -183,7 +181,19 @@ class HomePageState extends State<HomePage>
     });
     _contactUnreadSubscription =
         ContactRepo.addApplicationUnreadCountNotifier.listen((count) {
-      if (count > contactUnreadCount) {
+      var viewModel = ValidationMessageViewModel();
+      viewModel.init();
+      List<ValidationFriendMessageMerged> friendMessages =
+          viewModel.friendAddApplications
+              .where(
+                (e) => !(e.lastMsg.status ==
+                        NIMFriendAddApplicationStatus
+                            .nimFriendAddApplicationStatusDirectAdd &&
+                    e.lastMsg.applicantAccountId == IMKitClient.account()),
+              )
+              .toList();
+      final newCount = friendMessages.where((e) => e.unread).length;
+      if (newCount > contactUnreadCount) {
         NotificationSoundPlayer.instance.playAlertSound();
       }
       if (!mounted) {
@@ -859,6 +869,35 @@ class HomePageState extends State<HomePage>
         ],
       );
     }
+  }
+
+  Locale? _trayLocale;
+
+  Future<void> _refreshTrayMenu(BuildContext context) async {
+    if (!_isDesktop) {
+      return;
+    }
+    final locale = Localizations.localeOf(context);
+    if (_trayLocale == locale) {
+      return;
+    }
+    _trayLocale = locale;
+    final s = S.of(context);
+    await trayManager.setToolTip(s.appName);
+    final menu = Menu(
+      items: [
+        MenuItem(key: 'show', label: s.trayMenuShow),
+        MenuItem.separator(),
+        MenuItem(key: 'exit', label: s.trayMenuExit),
+      ],
+    );
+    await trayManager.setContextMenu(menu);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _refreshTrayMenu(context);
   }
 
   @override

@@ -118,28 +118,6 @@ class _MainAppState extends State<MainApp> with TrayListener {
 
   Future<void> _initTray() async {
     await trayManager.setIcon('assets/app_logo.ico');
-    // Tooltip and labels are localized later in _refreshTrayMenu.
-  }
-
-  Future<void> _refreshTrayMenu(BuildContext context) async {
-    if (!_isDesktop) {
-      return;
-    }
-    final locale = Localizations.localeOf(context);
-    if (_trayLocale == locale) {
-      return;
-    }
-    _trayLocale = locale;
-    final s = S.of(context);
-    await trayManager.setToolTip(s.appName);
-    final menu = Menu(
-      items: [
-        MenuItem(key: 'show', label: s.trayMenuShow),
-        MenuItem.separator(),
-        MenuItem(key: 'exit', label: s.trayMenuExit),
-      ],
-    );
-    await trayManager.setContextMenu(menu);
   }
 
   Future<void> _refreshErrorCodeFallback(BuildContext context) async {
@@ -313,9 +291,6 @@ class _MainAppState extends State<MainApp> with TrayListener {
   void didChangeDependencies() {
     super.didChangeDependencies();
     unawaited(_refreshErrorCodeFallback(context));
-    if (_isDesktop) {
-      unawaited(_refreshTrayMenu(context));
-    }
   }
 
   Future<void> _handleDesktopNotificationClick(

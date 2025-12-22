@@ -1936,15 +1936,13 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
                                                       if (!result.isSuccess) {
                                                         if (result.code ==
                                                             errorCodeAIRegenNone) {
-                                                          Fluttertoast.showToast(
-                                                              msg: S
-                                                                  .of(context)
-                                                                  .chatMessageRemovedTip);
+                                                          ChatToast.toast(S
+                                                              .of(context)
+                                                              .chatMessageRemovedTip);
                                                         } else {
-                                                          Fluttertoast.showToast(
-                                                              msg: S
-                                                                  .of(context)
-                                                                  .chatAiSearchError);
+                                                          ChatToast.toast(S
+                                                              .of(context)
+                                                              .chatAiSearchError);
                                                         }
                                                       }
                                                     });

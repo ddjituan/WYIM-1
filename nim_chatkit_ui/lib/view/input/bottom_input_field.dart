@@ -385,8 +385,8 @@ class BottomInputFieldState extends State<BottomInputField>
             int overSize =
                 ChatKitClient.instance.chatUIConfig.maxVideoSize ?? 200;
             if (size > overSize * 1024 * 1024) {
-              Fluttertoast.showToast(
-                  msg: S.of(context).chatMessageFileSizeOverLimit("$overSize"));
+              ChatToast.toast(
+                  S.of(context).chatMessageFileSizeOverLimit("$overSize"));
               return;
             }
             final int? allowance = _prepareSpeakIntervalAllowance();
@@ -895,8 +895,8 @@ class BottomInputFieldState extends State<BottomInputField>
                 1024 *
                 1024;
         if (size > limit) {
-          Fluttertoast.showToast(
-            msg: S.of(context).chatMessageFileSizeOverLimit(
+          ChatToast.toast(
+            S.of(context).chatMessageFileSizeOverLimit(
                 '${ChatKitClient.instance.chatUIConfig.maxVideoSize ?? 200}'),
           );
           continue;
@@ -1011,8 +1011,8 @@ class BottomInputFieldState extends State<BottomInputField>
               1024;
       final int fileSize = await file.length();
       if (fileSize > limit) {
-        Fluttertoast.showToast(
-          msg: S.of(context).chatMessageFileSizeOverLimit(
+        ChatToast.toast(
+          S.of(context).chatMessageFileSizeOverLimit(
               '${ChatKitClient.instance.chatUIConfig.maxVideoSize ?? 200}'),
         );
         return;
@@ -1333,8 +1333,7 @@ class BottomInputFieldState extends State<BottomInputField>
       return;
     }
     if (mute) {
-      Fluttertoast.showToast(
-          msg: S.of(context).chatTeamAllMute, gravity: ToastGravity.CENTER);
+      ChatToast.toast(S.of(context).chatTeamAllMute);
       return;
     }
     _isHandlingPaste = true;
@@ -2293,8 +2292,7 @@ class BottomInputFieldState extends State<BottomInputField>
       return false;
     }
     if (mute) {
-      Fluttertoast.showToast(
-          msg: S.of(context).chatTeamAllMute, gravity: ToastGravity.CENTER);
+      ChatToast.toast(S.of(context).chatTeamAllMute);
       return false;
     }
     final List<String> orderedContents =
@@ -2725,9 +2723,7 @@ class BottomInputFieldState extends State<BottomInputField>
         _focusNode.requestFocus();
       });
     } else {
-      Fluttertoast.showToast(
-          msg: S.of(context).chatMessageNotSupportEmptyMessage,
-          gravity: ToastGravity.CENTER);
+      ChatToast.toast(S.of(context).chatMessageNotSupportEmptyMessage);
     }
     _scrollToBottom();
   }

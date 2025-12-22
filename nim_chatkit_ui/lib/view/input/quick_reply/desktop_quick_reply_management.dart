@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:common/utils/toast.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart';
@@ -109,7 +110,7 @@ class _DesktopQuickReplyManagementDialogState
 
   Future<void> _handleClearAll() async {
     if (_entries.isEmpty) {
-      Fluttertoast.showToast(msg: l10n.quickReplyNoData);
+      ChatToast.toast(l10n.quickReplyNoData);
       return;
     }
     final bool confirmed = await showDialog<bool>(
@@ -134,7 +135,7 @@ class _DesktopQuickReplyManagementDialogState
       return;
     }
     await _saveEntries(const <QuickReplyEntry>[]);
-    Fluttertoast.showToast(msg: l10n.quickReplyClearSuccess);
+    ChatToast.toast(l10n.quickReplyClearSuccess);
   }
 
   Future<void> _handleImport() async {
@@ -155,26 +156,24 @@ class _DesktopQuickReplyManagementDialogState
         raw = await File(file.path!).readAsString();
       }
       if (raw == null || raw.isEmpty) {
-        Fluttertoast.showToast(msg: l10n.quickReplyImportFailedEmpty);
+        ChatToast.toast(l10n.quickReplyImportFailedEmpty);
         return;
       }
       final List<QuickReplyEntry> imported = _parseImportPayload(raw);
       if (imported.isEmpty) {
-        Fluttertoast.showToast(msg: l10n.quickReplyImportFinishedEmpty);
+        ChatToast.toast(l10n.quickReplyImportFinishedEmpty);
         return;
       }
       await _saveEntries(imported);
-      Fluttertoast.showToast(
-          msg: l10n.quickReplyImportFinishedCount(imported.length));
+      ChatToast.toast(l10n.quickReplyImportFinishedCount(imported.length));
     } catch (error) {
-      Fluttertoast.showToast(
-          msg: l10n.quickReplyImportFailedMessage(error.toString()));
+      ChatToast.toast(l10n.quickReplyImportFailedMessage(error.toString()));
     }
   }
 
   Future<void> _handleExport() async {
     if (_entries.isEmpty) {
-      Fluttertoast.showToast(msg: l10n.quickReplyExportNoData);
+      ChatToast.toast(l10n.quickReplyExportNoData);
       return;
     }
     try {
@@ -188,10 +187,9 @@ class _DesktopQuickReplyManagementDialogState
         return;
       }
       await File(savePath).writeAsString(_buildExportPayload(_entries));
-      Fluttertoast.showToast(msg: l10n.quickReplyExportSuccess);
+      ChatToast.toast(l10n.quickReplyExportSuccess);
     } catch (error) {
-      Fluttertoast.showToast(
-          msg: l10n.quickReplyExportFailedMessage(error.toString()));
+      ChatToast.toast(l10n.quickReplyExportFailedMessage(error.toString()));
     }
   }
 
@@ -224,10 +222,9 @@ class _DesktopQuickReplyManagementDialogState
             contents: [l10n.quickReplyTemplateSampleContent(4)]),
       ];
       await File(savePath).writeAsString(_buildExportPayload(sample));
-      Fluttertoast.showToast(msg: l10n.quickReplyTemplateExported);
+      ChatToast.toast(l10n.quickReplyTemplateExported);
     } catch (error) {
-      Fluttertoast.showToast(
-          msg: l10n.quickReplyExportFailedMessage(error.toString()));
+      ChatToast.toast(l10n.quickReplyExportFailedMessage(error.toString()));
     }
   }
 

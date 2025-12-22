@@ -5,6 +5,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:common/utils/toast.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
@@ -134,8 +135,7 @@ class _TeamKitManagerPageState extends State<TeamKitManagerPage> {
 
             if (NIMChatCache.instance.myTeamRole() ==
                 NIMTeamMemberRole.memberRoleNormal) {
-              Fluttertoast.showToast(
-                  msg: S.of(context).teamNoOperatePermission);
+              ChatToast.toast(S.of(context).teamNoOperatePermission);
               return;
             }
             _showTeamIdentifyDialog((value) {
@@ -175,8 +175,7 @@ class _TeamKitManagerPageState extends State<TeamKitManagerPage> {
 
             if (NIMChatCache.instance.myTeamRole() ==
                 NIMTeamMemberRole.memberRoleNormal) {
-              Fluttertoast.showToast(
-                  msg: S.of(context).teamNoOperatePermission);
+              ChatToast.toast(S.of(context).teamNoOperatePermission);
               return;
             }
             _showTeamIdentifyDialog((value) {
@@ -212,8 +211,7 @@ class _TeamKitManagerPageState extends State<TeamKitManagerPage> {
 
             if (NIMChatCache.instance.myTeamRole() ==
                 NIMTeamMemberRole.memberRoleNormal) {
-              Fluttertoast.showToast(
-                  msg: S.of(context).teamNoOperatePermission);
+              ChatToast.toast(S.of(context).teamNoOperatePermission);
               return;
             }
             _showTeamIdentifyDialog((value) {
@@ -224,8 +222,7 @@ class _TeamKitManagerPageState extends State<TeamKitManagerPage> {
                         _updateTeamExtensionByAitPrivilegeAll(aitModel))
                     .then((value) async {
                   if (value == false) {
-                    Fluttertoast.showToast(
-                        msg: S.of(context).teamSettingFailed);
+                    ChatToast.toast(S.of(context).teamSettingFailed);
                   }
                 });
               }

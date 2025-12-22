@@ -4,6 +4,7 @@
 
 import 'dart:io';
 
+import 'package:common/utils/toast.dart';
 import 'package:netease_common_ui/ui/background.dart';
 import 'package:netease_common_ui/widgets/common_list_tile.dart';
 import 'package:netease_common_ui/utils/color_utils.dart';
@@ -75,10 +76,9 @@ class _NotifySettingPageState extends State<NotifySettingPage> {
                   ConfigRepo.updateMixNotification(value,
                           showDetail: !showNoDetail)
                       .then((success) {
-                    Fluttertoast.showToast(
-                        msg: success
-                            ? S.of(context).settingSuccess
-                            : S.of(context).settingFail);
+                    ChatToast.toast(success
+                        ? S.of(context).settingSuccess
+                        : S.of(context).settingFail);
                     if (success) {
                       setState(() {
                         notify = value;
@@ -130,10 +130,9 @@ class _NotifySettingPageState extends State<NotifySettingPage> {
                     onSwitchChanged: (value) {
                       ConfigRepo.updatePushShowNoDetail(!showNoDetail)
                           .then((success) {
-                        Fluttertoast.showToast(
-                            msg: success
-                                ? S.of(context).settingSuccess
-                                : S.of(context).settingFail);
+                        ChatToast.toast(success
+                            ? S.of(context).settingSuccess
+                            : S.of(context).settingFail);
                         if (success) {
                           setState(() {
                             showNoDetail = !showNoDetail;

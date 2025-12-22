@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:common/common.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:im_demo/src/mine/setting/language_setting.dart';
@@ -14,6 +15,7 @@ import 'package:netease_common_ui/base/default_language.dart';
 
 import 'package:im_demo/desktop/windows_toolbar.dart';
 import 'package:im_demo/l10n/S.dart';
+import 'package:tray_manager/tray_manager.dart';
 
 import 'auth_input_formatters.dart';
 import 'auth_models.dart';
@@ -494,6 +496,36 @@ class _LoginPageState extends State<LoginPage> {
       _serviceRemark =
           (service?.remark.isNotEmpty == true) ? service!.remark : null;
     });
+  }
+
+  Locale? _trayLocale;
+  bool get _isDesktop => !kIsWeb && (Platform.isWindows || Platform.isMacOS);
+
+  Future<void> _refreshTrayMenu(BuildContext context) async {
+    if (!_isDesktop) {
+      return;
+    }
+    final locale = Localizations.localeOf(context);
+    if (_trayLocale == locale) {
+      return;
+    }
+    _trayLocale = locale;
+    final s = S.of(context);
+    await trayManager.setToolTip(s.appName);
+    final menu = Menu(
+      items: [
+        MenuItem(key: 'show', label: s.trayMenuShow),
+        MenuItem.separator(),
+        MenuItem(key: 'exit', label: s.trayMenuExit),
+      ],
+    );
+    await trayManager.setContextMenu(menu);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _refreshTrayMenu(context);
   }
 
   @override

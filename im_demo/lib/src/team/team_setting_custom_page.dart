@@ -758,10 +758,9 @@ class _TeamSettingCustomPageState extends State<TeamSettingCustomPage> {
                   NIMClearHistoryMessageOption(conversationId: conversationId);
               final result = await NimCore.instance.messageService
                   .clearHistoryMessage(option: option);
-              Fluttertoast.showToast(
-                  msg: result.isSuccess
-                      ? appStrings.teamSettingChatCleared
-                      : appStrings.teamSettingClearChatFailed);
+              ChatToast.toast(result.isSuccess
+                  ? appStrings.teamSettingChatCleared
+                  : appStrings.teamSettingClearChatFailed);
             }
           });
         },

@@ -227,10 +227,9 @@ class TeamKitMemberListPageState extends BaseState<TeamKitMemberListPage> {
                                   .selectedList
                                   .length >
                           managerLimit) {
-                        Fluttertoast.showToast(
-                            msg: S
-                                .of(context)
-                                .teamManagerLimit(managerLimit.toString()));
+                        ChatToast.toast(S
+                            .of(context)
+                            .teamManagerLimit(managerLimit.toString()));
                         return;
                       }
                       Navigator.pop(
@@ -241,8 +240,7 @@ class TeamKitMemberListPageState extends BaseState<TeamKitMemberListPage> {
                               .map((e) => e.teamInfo.accountId)
                               .toList());
                     } else {
-                      Fluttertoast.showToast(
-                          msg: S.of(context).teamSelectMembers);
+                      ChatToast.toast(S.of(context).teamSelectMembers);
                     }
                   },
                   child: Text(
@@ -436,12 +434,11 @@ class TeamMemberListItemState extends BaseState<TeamMemberListItem> {
           } else {
             final maxCount = widget.maxSelectCount;
             if (maxCount != null && viewModel.selectedList.length >= maxCount) {
-              Fluttertoast.showToast(
-                  msg: maxCount == 1
-                      ? S.of(context).teamMemberSelectOnlyOne
-                      : S
-                          .of(context)
-                          .teamMemberSelectMaxCount(widget.maxSelectCount!));
+              ChatToast.toast(maxCount == 1
+                  ? S.of(context).teamMemberSelectOnlyOne
+                  : S
+                      .of(context)
+                      .teamMemberSelectMaxCount(widget.maxSelectCount!));
               return;
             }
             viewModel.addSelected(widget.teamMember);
