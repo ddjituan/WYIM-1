@@ -7,6 +7,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:netease_common_ui/base/default_language.dart';
 import 'package:nim_conversationkit_ui/l10n/conversation_localization/conversation_kit_client_localizations_en.dart';
+import 'package:nim_conversationkit_ui/l10n/conversation_localization/conversation_kit_client_localizations_vi.dart';
 
 import 'conversation_localization/conversation_kit_client_localizations.dart';
 import 'conversation_localization/conversation_kit_client_localizations_zh.dart';
@@ -22,6 +23,9 @@ class S {
     }
     if (CommonUIDefaultLanguage.commonDefaultLanguage == languageEn) {
       return ConversationKitClientLocalizationsEn();
+    }
+    if (CommonUIDefaultLanguage.commonDefaultLanguage == 'vi') {
+      return ConversationKitClientLocalizationsVi();
     }
     if (context != null) {
       localizations = ConversationKitClientLocalizations.of(context);

@@ -363,7 +363,6 @@ class _SplashState extends State<SplashPage> {
         });
       }
     } catch (e) {
-      Alog.d(content: 'im init failed with error ${e.toString()}');
       if (!mounted) {
         return;
       }
@@ -536,7 +535,6 @@ class _SplashState extends State<SplashPage> {
     String? safePassword,
     String? nickname,
   ]) async {
-    Alog.d(content: 'register request account=$account');
     return registerAccount(
       context,
       account,

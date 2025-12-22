@@ -17,7 +17,7 @@ class ConversationKitClientLocalizationsZh
   String get conversationTitle => '云信IM';
 
   @override
-  String get createAdvancedTeamSuccess => '成功创建高级群';
+  String get createAdvancedTeamSuccess => '成功创建群组';
 
   @override
   String get stickTitle => '置顶';
@@ -58,7 +58,7 @@ class ConversationKitClientLocalizationsZh
   String get createGroupTeam => '创建讨论组';
 
   @override
-  String get createAdvancedTeam => '创建高级群';
+  String get createAdvancedTeam => '创建群组';
 
   @override
   String get chatMessageNonsupportType => '[当前版本暂不支持该消息体]';

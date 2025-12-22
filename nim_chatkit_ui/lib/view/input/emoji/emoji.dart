@@ -286,12 +286,6 @@ List<Map<String, Object>> emojiData = [
     "tag": "[西瓜]"
   },
   {
-    "name": "emoji/default/emoji_47.png",
-    "unicode": 128074,
-    "id": "emoticon_emoji_47",
-    "tag": "[发财]"
-  },
-  {
     "name": "emoji/default/emoji_48.png",
     "unicode": 128591,
     "id": "emoticon_emoji_48",
@@ -326,30 +320,6 @@ List<Map<String, Object>> emojiData = [
     "unicode": 9996,
     "id": "emoticon_emoji_53",
     "tag": "[庆祝]"
-  },
-  {
-    "name": "emoji/default/emoji_54.png",
-    "unicode": 128587,
-    "id": "emoticon_emoji_54",
-    "tag": "[祝福]"
-  },
-  {
-    "name": "emoji/default/emoji_55.png",
-    "unicode": 128581,
-    "id": "emoticon_emoji_55",
-    "tag": "[福气]"
-  },
-  {
-    "name": "emoji/default/emoji_56.png",
-    "unicode": 128582,
-    "id": "emoticon_emoji_56",
-    "tag": "[服气]"
-  },
-  {
-    "name": "emoji/default/emoji_57.png",
-    "unicode": 128583,
-    "id": "emoticon_emoji_57",
-    "tag": "[禁止]"
   },
   {
     "name": "emoji/default/emoji_58.png",

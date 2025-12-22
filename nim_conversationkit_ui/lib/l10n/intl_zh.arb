@@ -1,7 +1,7 @@
 {
   "@@locale": "zh",
   "conversationTitle": "云信IM",
-  "createAdvancedTeamSuccess": "成功创建高级群",
+  "createAdvancedTeamSuccess": "成功创建群组",
   "stickTitle": "置顶",
   "cancelStickTitle": "取消置顶",
   "deleteTitle": "删除",
@@ -21,7 +21,7 @@
   "addFriendSearchHint": "请输入账号",
   "addFriendSearchEmptyTips": "该用户不存在",
   "createGroupTeam": "创建讨论组",
-  "createAdvancedTeam": "创建高级群",
+  "createAdvancedTeam": "创建群组",
   "chatMessageNonsupportType": "[当前版本暂不支持该消息体]",
   "conversationEmpty": "暂无会话",
   "somebodyAitMe": "[有人@我]",
