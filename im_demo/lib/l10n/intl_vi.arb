@@ -521,6 +521,27 @@
   "registerSafePasswordDigitsRule": "Mật khẩu an toàn phải là 8 chữ số",
   "registerSafePasswordDuplicateRule": "Mật khẩu an toàn không được là số lặp lại",
   "registerSafePasswordSequenceRule": "Mật khẩu an toàn không được là số liên tiếp",
-  "languageFollowSystem": "Tuân theo hệ thống"
+  "languageFollowSystem": "Tuân theo hệ thống",
+  "serviceButtonLabel": "Dịch vụ",
+  "serviceListTitle": "Thiết lập tuyến dịch vụ",
+  "serviceListEmpty": "Chưa có dịch vụ",
+  "serviceUnnamed": "Dịch vụ chưa đặt tên",
+  "serviceIdLabel": "ID: {id}",
+  "@serviceIdLabel": {"placeholders": {"id": {"type": "String"}}},
+  "serviceCurrentTag": "Mặc định",
+  "serviceRemarkValue": "Ghi chú: {value}",
+  "@serviceRemarkValue": {"placeholders": {"value": {"type": "String"}}},
+  "serviceEditTitle": "Chỉnh sửa dịch vụ",
+  "serviceRemarkLabel": "Ghi chú",
+  "serviceRemarkHint": "Nhập ghi chú",
+  "serviceServiceIdLabel": "ID dịch vụ",
+  "serviceServiceIdHint": "Nhập ID dịch vụ",
+  "serviceSetDefault": "Đặt làm mặc định",
+  "serviceSave": "Lưu",
+  "serviceDelete": "Xóa",
+  "serviceDeleteConfirm": "Xóa dịch vụ này?",
+  "serviceToastRemarkRequired": "Vui lòng nhập ghi chú",
+  "serviceToastIdRequired": "Vui lòng nhập ID dịch vụ",
+  "serviceFetchLatest": "Nhấn để lấy cổng mới nhất"
 
 }

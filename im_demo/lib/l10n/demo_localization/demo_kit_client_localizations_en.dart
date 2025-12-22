@@ -1367,4 +1367,65 @@ class DemoKitClientLocalizationsEn extends DemoKitClientLocalizations {
 
   @override
   String get languageFollowSystem => 'Follow System';
+
+  @override
+  String get serviceButtonLabel => 'Service';
+
+  @override
+  String get serviceListTitle => 'Service routes';
+
+  @override
+  String get serviceListEmpty => 'No services yet';
+
+  @override
+  String get serviceUnnamed => 'Unnamed service';
+
+  @override
+  String serviceIdLabel(String id) {
+    return 'ID: $id';
+  }
+
+  @override
+  String get serviceCurrentTag => 'Default';
+
+  @override
+  String serviceRemarkValue(String value) {
+    return 'Remark: $value';
+  }
+
+  @override
+  String get serviceEditTitle => 'Edit service';
+
+  @override
+  String get serviceRemarkLabel => 'Remark';
+
+  @override
+  String get serviceRemarkHint => 'Enter remark';
+
+  @override
+  String get serviceServiceIdLabel => 'Service ID';
+
+  @override
+  String get serviceServiceIdHint => 'Enter service ID';
+
+  @override
+  String get serviceSetDefault => 'Set as default';
+
+  @override
+  String get serviceSave => 'Save';
+
+  @override
+  String get serviceDelete => 'Delete';
+
+  @override
+  String get serviceDeleteConfirm => 'Delete this service?';
+
+  @override
+  String get serviceToastRemarkRequired => 'Please enter remark';
+
+  @override
+  String get serviceToastIdRequired => 'Please enter service ID';
+
+  @override
+  String get serviceFetchLatest => 'Tap to fetch latest endpoint';
 }

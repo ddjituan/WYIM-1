@@ -1,8 +1,12 @@
+import 'dart:io';
+
 import 'package:common/common.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:im_demo/src/mine/setting/language_setting.dart';
 import 'package:im_demo/src/home/splash_page.dart';
+import 'package:im_demo/src/mine/service/service_list_page.dart';
+import 'package:im_demo/src/mine/service/service_repository.dart';
 import 'package:nim_chatkit/repo/config_repo.dart';
 import 'package:nim_searchkit_ui/helper/navigation_helper.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -29,6 +33,7 @@ class LoginPage extends StatefulWidget {
     this.onResetPassword,
     this.initialAccount,
     this.initialPassword,
+    this.showServiceButton = true,
   }) : super(key: key);
 
   final AuthSubmitCallback onSubmit;
@@ -37,6 +42,7 @@ class LoginPage extends StatefulWidget {
   final AuthSubmitCallback? onResetPassword;
   final String? initialAccount;
   final String? initialPassword;
+  final bool showServiceButton;
 
   @override
   State<LoginPage> createState() => _LoginPageState();
@@ -63,11 +69,13 @@ class _LoginPageState extends State<LoginPage> {
   static const double _footerScrollPadding = 96.0;
 
   String selectedLanguage = languageSystem;
+  String? _serviceRemark;
 
   @override
   void initState() {
     super.initState();
     initLanguage();
+    _loadCurrentService();
     _accountCtrl.addListener(_updateSubmitState);
     _passwordCtrl.addListener(_updateSubmitState);
     _accountFocus.addListener(() {
@@ -468,6 +476,26 @@ class _LoginPageState extends State<LoginPage> {
     );
   }
 
+  Future<void> _openServiceSetting() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => const ServiceListPage(),
+      ),
+    );
+    await _loadCurrentService();
+  }
+
+  Future<void> _loadCurrentService() async {
+    final service = await ServiceRepository.currentService();
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _serviceRemark =
+          (service?.remark.isNotEmpty == true) ? service!.remark : null;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final s = S.of(context);
@@ -499,6 +527,40 @@ class _LoginPageState extends State<LoginPage> {
                 actionText: s.loginActionNoAccount,
                 onActionTap: _openRegister,
                 actions: [
+                  if (widget.showServiceButton && isDesktop)
+                    GestureDetector(
+                      onTap: _openServiceSetting,
+                      child: Container(
+                        margin: const EdgeInsets.only(right: 12),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 8),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(22),
+                          color: Colors.white,
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.1),
+                              blurRadius: 4,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
+                        ),
+                        child: Row(
+                          children: [
+                            SvgPicture.asset(
+                              'assets/ic_language.svg',
+                              width: 24,
+                              colorFilter: const ColorFilter.mode(
+                                Colors.indigoAccent,
+                                BlendMode.srcIn,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Text(_serviceRemark ?? s.serviceButtonLabel),
+                          ],
+                        ),
+                      ),
+                    ),
                   GestureDetector(
                     onTap: _openLanguageSetting,
                     child: Container(

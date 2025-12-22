@@ -82,6 +82,7 @@ class _SwitchAccountLoginPageState extends State<SwitchAccountLoginPage> {
       onRegister: _handleRegister,
       onBack: () => Navigator.of(context).maybePop(),
       onResetPassword: _handleResetPassword,
+      showServiceButton: false,
     );
   }
 }

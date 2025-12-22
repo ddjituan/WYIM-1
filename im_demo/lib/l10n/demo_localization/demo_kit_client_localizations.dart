@@ -2612,6 +2612,120 @@ abstract class DemoKitClientLocalizations {
   /// In en, this message translates to:
   /// **'Follow System'**
   String get languageFollowSystem;
+
+  /// No description provided for @serviceButtonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Service'**
+  String get serviceButtonLabel;
+
+  /// No description provided for @serviceListTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Service routes'**
+  String get serviceListTitle;
+
+  /// No description provided for @serviceListEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No services yet'**
+  String get serviceListEmpty;
+
+  /// No description provided for @serviceUnnamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Unnamed service'**
+  String get serviceUnnamed;
+
+  /// No description provided for @serviceIdLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'ID: {id}'**
+  String serviceIdLabel(String id);
+
+  /// No description provided for @serviceCurrentTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Default'**
+  String get serviceCurrentTag;
+
+  /// No description provided for @serviceRemarkValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Remark: {value}'**
+  String serviceRemarkValue(String value);
+
+  /// No description provided for @serviceEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit service'**
+  String get serviceEditTitle;
+
+  /// No description provided for @serviceRemarkLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Remark'**
+  String get serviceRemarkLabel;
+
+  /// No description provided for @serviceRemarkHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter remark'**
+  String get serviceRemarkHint;
+
+  /// No description provided for @serviceServiceIdLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Service ID'**
+  String get serviceServiceIdLabel;
+
+  /// No description provided for @serviceServiceIdHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter service ID'**
+  String get serviceServiceIdHint;
+
+  /// No description provided for @serviceSetDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Set as default'**
+  String get serviceSetDefault;
+
+  /// No description provided for @serviceSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get serviceSave;
+
+  /// No description provided for @serviceDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get serviceDelete;
+
+  /// No description provided for @serviceDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this service?'**
+  String get serviceDeleteConfirm;
+
+  /// No description provided for @serviceToastRemarkRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter remark'**
+  String get serviceToastRemarkRequired;
+
+  /// No description provided for @serviceToastIdRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter service ID'**
+  String get serviceToastIdRequired;
+
+  /// No description provided for @serviceFetchLatest.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to fetch latest endpoint'**
+  String get serviceFetchLatest;
 }
 
 class _DemoKitClientLocalizationsDelegate

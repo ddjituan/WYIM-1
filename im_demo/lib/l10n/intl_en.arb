@@ -522,4 +522,25 @@
   ,"quickAccountMenuMoveTo": "Move to {name}"
   ,"@quickAccountMenuMoveTo": {"placeholders": {"name": {"type": "String"}}}
   ,"languageFollowSystem": "Follow System"
+  ,"serviceButtonLabel": "Service"
+  ,"serviceListTitle": "Service routes"
+  ,"serviceListEmpty": "No services yet"
+  ,"serviceUnnamed": "Unnamed service"
+  ,"serviceIdLabel": "ID: {id}"
+  ,"@serviceIdLabel": {"placeholders": {"id": {"type": "String"}}}
+  ,"serviceCurrentTag": "Default"
+  ,"serviceRemarkValue": "Remark: {value}"
+  ,"@serviceRemarkValue": {"placeholders": {"value": {"type": "String"}}}
+  ,"serviceEditTitle": "Edit service"
+  ,"serviceRemarkLabel": "Remark"
+  ,"serviceRemarkHint": "Enter remark"
+  ,"serviceServiceIdLabel": "Service ID"
+  ,"serviceServiceIdHint": "Enter service ID"
+  ,"serviceSetDefault": "Set as default"
+  ,"serviceSave": "Save"
+  ,"serviceDelete": "Delete"
+  ,"serviceDeleteConfirm": "Delete this service?"
+  ,"serviceToastRemarkRequired": "Please enter remark"
+  ,"serviceToastIdRequired": "Please enter service ID"
+  ,"serviceFetchLatest": "Tap to fetch latest endpoint"
 }

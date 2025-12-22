@@ -1366,4 +1366,65 @@ class DemoKitClientLocalizationsVi extends DemoKitClientLocalizations {
 
   @override
   String get languageFollowSystem => 'Tuân theo hệ thống';
+
+  @override
+  String get serviceButtonLabel => 'Dịch vụ';
+
+  @override
+  String get serviceListTitle => 'Thiết lập tuyến dịch vụ';
+
+  @override
+  String get serviceListEmpty => 'Chưa có dịch vụ';
+
+  @override
+  String get serviceUnnamed => 'Dịch vụ chưa đặt tên';
+
+  @override
+  String serviceIdLabel(String id) {
+    return 'ID: $id';
+  }
+
+  @override
+  String get serviceCurrentTag => 'Mặc định';
+
+  @override
+  String serviceRemarkValue(String value) {
+    return 'Ghi chú: $value';
+  }
+
+  @override
+  String get serviceEditTitle => 'Chỉnh sửa dịch vụ';
+
+  @override
+  String get serviceRemarkLabel => 'Ghi chú';
+
+  @override
+  String get serviceRemarkHint => 'Nhập ghi chú';
+
+  @override
+  String get serviceServiceIdLabel => 'ID dịch vụ';
+
+  @override
+  String get serviceServiceIdHint => 'Nhập ID dịch vụ';
+
+  @override
+  String get serviceSetDefault => 'Đặt làm mặc định';
+
+  @override
+  String get serviceSave => 'Lưu';
+
+  @override
+  String get serviceDelete => 'Xóa';
+
+  @override
+  String get serviceDeleteConfirm => 'Xóa dịch vụ này?';
+
+  @override
+  String get serviceToastRemarkRequired => 'Vui lòng nhập ghi chú';
+
+  @override
+  String get serviceToastIdRequired => 'Vui lòng nhập ID dịch vụ';
+
+  @override
+  String get serviceFetchLatest => 'Nhấn để lấy cổng mới nhất';
 }

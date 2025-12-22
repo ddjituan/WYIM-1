@@ -1303,4 +1303,65 @@ class DemoKitClientLocalizationsZh extends DemoKitClientLocalizations {
 
   @override
   String get languageFollowSystem => '跟随系统';
+
+  @override
+  String get serviceButtonLabel => '服务';
+
+  @override
+  String get serviceListTitle => '线路设置';
+
+  @override
+  String get serviceListEmpty => '暂无服务';
+
+  @override
+  String get serviceUnnamed => '未命名服务';
+
+  @override
+  String serviceIdLabel(String id) {
+    return 'ID：$id';
+  }
+
+  @override
+  String get serviceCurrentTag => '默认';
+
+  @override
+  String serviceRemarkValue(String value) {
+    return '备注：$value';
+  }
+
+  @override
+  String get serviceEditTitle => '服务编辑';
+
+  @override
+  String get serviceRemarkLabel => '备注';
+
+  @override
+  String get serviceRemarkHint => '请输入备注';
+
+  @override
+  String get serviceServiceIdLabel => '服务ID';
+
+  @override
+  String get serviceServiceIdHint => '请输入服务ID';
+
+  @override
+  String get serviceSetDefault => '设为默认';
+
+  @override
+  String get serviceSave => '保存';
+
+  @override
+  String get serviceDelete => '删除';
+
+  @override
+  String get serviceDeleteConfirm => '确认删除该服务？';
+
+  @override
+  String get serviceToastRemarkRequired => '请填写备注';
+
+  @override
+  String get serviceToastIdRequired => '请填写服务ID';
+
+  @override
+  String get serviceFetchLatest => '点击获取最新接口';
 }
