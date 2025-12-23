@@ -592,6 +592,7 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
   Widget? _buildLoginInfoBanner(ChatViewModel viewModel) {
     if (!_showLoginInfoBanner) return null;
     if (widget.conversationType != NIMConversationType.p2p) return null;
+    if (getIt<IMLoginService>().userInfo?.gender != 1) return null;
 
     final user = viewModel.contactInfo?.user;
     if (user == null) return null;
