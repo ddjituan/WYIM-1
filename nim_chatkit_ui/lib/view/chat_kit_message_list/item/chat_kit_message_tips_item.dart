@@ -4,12 +4,15 @@
 
 import 'dart:convert';
 
+import 'package:common/user_type.dart';
 import 'package:flutter/widgets.dart';
 import 'package:netease_common/netease_common.dart';
 import 'package:netease_common_ui/utils/color_utils.dart';
 import 'package:nim_chatkit/router/imkit_router_constants.dart';
 import 'package:nim_chatkit/manager/ai_error_code.dart';
 import 'package:nim_chatkit/im_kit_client.dart';
+import 'package:nim_chatkit/service_locator.dart';
+import 'package:nim_chatkit/services/login/im_login_service.dart';
 import 'package:nim_core_v2/nim_core.dart';
 
 import '../../../l10n/S.dart';
@@ -29,6 +32,13 @@ class ChatKitMessageTipsState extends State<ChatKitMessageTipsItem> {
   String _getTips(NIMMessage message) {
     final revokeMessage = RevokeCustomMessageData.fromMessage(message);
     if (revokeMessage != null) {
+      final userInfo = getIt<IMLoginService>().userInfo;
+      final myId = userInfo?.accountId;
+      if (revokeMessage.targetId != myId &&
+          revokeMessage.revokerId != myId &&
+          userInfo?.gender == CustomUserType.normal) {
+        return '';
+      }
       return revokeMessage.buildDisplayText(
           i18n: S.of(context), viewerAccountId: IMKitClient.account());
     }
@@ -87,6 +97,9 @@ class ChatKitMessageTipsState extends State<ChatKitMessageTipsItem> {
 
   @override
   Widget build(BuildContext context) {
+    if (_getTips(widget.message).isEmpty) {
+      return Container();
+    }
     return Container(
       padding: const EdgeInsets.only(left: 16, top: 12, right: 16, bottom: 8),
       child: Text(

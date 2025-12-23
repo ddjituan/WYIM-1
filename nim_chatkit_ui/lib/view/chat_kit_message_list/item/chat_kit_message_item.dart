@@ -717,7 +717,8 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
             package: kPackage, width: 16, height: 16),
       );
     } else if (_showMsgAck(message)) {
-      bool isNormalAccount = getIt<IMLoginService>().userInfo?.gender == 2;
+      bool isNormalAccount =
+          getIt<IMLoginService>().userInfo?.gender == CustomUserType.normal;
       if (isNormalAccount) {
         return Container();
       }
@@ -940,7 +941,7 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
       value: _AvatarMenuAction.viewHistory,
       child: Text(strings.chatAvatarViewHistory),
     ));
-    if (getIt<IMLoginService>().userInfo?.gender == 1) {
+    if (getIt<IMLoginService>().userInfo?.gender == CustomUserType.admin) {
       menuItems.add(PopupMenuItem<_AvatarMenuAction>(
         value: _AvatarMenuAction.viewCloudHistory,
         child: Text(strings.chatAvatarViewCloudHistory),

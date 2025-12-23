@@ -831,7 +831,8 @@ class _SearchKitGlobalState extends State<SearchKitGlobalSearchPage> {
                   color: '#8F9399'.toColor(),
                 ),
               ),
-              if (getIt<IMLoginService>().userInfo?.gender == 1) ...[
+              if (getIt<IMLoginService>().userInfo?.gender ==
+                  CustomUserType.admin) ...[
                 const SizedBox(
                   height: 12,
                 ),

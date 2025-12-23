@@ -369,6 +369,8 @@ class HomePageState extends State<HomePage>
       return false;
     }
 
+    final userInfo = getIt<IMLoginService>().userInfo;
+
     if (message.messageType == NIMMessageType.notification) {
       if (message.attachment is NIMMessageNotificationAttachment) {
         NIMMessageNotificationAttachment attachment =
@@ -378,20 +380,19 @@ class HomePageState extends State<HomePage>
             return true;
           }
         } else if (attachment.type == NIMMessageNotificationType.teamKick) {
-          if (getIt<IMLoginService>().userInfo?.gender == 1) {
+          if (userInfo?.gender == CustomUserType.normal &&
+              !(attachment.targetIds?.contains(userInfo?.accountId) ?? false)) {
             return true;
           }
         } else if (attachment.type ==
             NIMMessageNotificationType.teamBannedTeamMember) {
-          if (!(attachment.targetIds
-                  ?.contains(getIt<IMLoginService>().userInfo?.accountId) ??
-              false)) {
+          if (!(attachment.targetIds?.contains(userInfo?.accountId) ?? false)) {
             var teamId = (await NimCore.instance.conversationIdUtil
                     .conversationTargetId(message.conversationId!))
                 .data!;
             final member = (await NimCore.instance.teamService
-                    .getTeamMemberListByIds(teamId, NIMTeamType.typeNormal,
-                        [getIt<IMLoginService>().userInfo!.accountId!]))
+                    .getTeamMemberListByIds(
+                        teamId, NIMTeamType.typeNormal, [userInfo!.accountId!]))
                 .data;
             if (member == null) {
               return false;

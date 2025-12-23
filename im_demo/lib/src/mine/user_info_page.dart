@@ -657,7 +657,7 @@ class _PersonalInfoPage extends StatelessWidget {
                       .toList(),
             ),
           ),
-          if (userInfo.gender == 1) ...[
+          if (userInfo.gender == CustomUserType.admin) ...[
             CardBackground(
               child: ListTile(
                 title: Text(S.of(context).enterpriseAuthTitle),

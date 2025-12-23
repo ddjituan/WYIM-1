@@ -78,7 +78,8 @@ class NotifyHelper {
           return buildInviteMemberNotification(
               teamId, message.senderId!, attachment);
         case NIMMessageNotificationType.teamKick:
-          if (getIt<IMLoginService>().userInfo?.gender != 1) {
+          if (getIt<IMLoginService>().userInfo?.gender ==
+              CustomUserType.normal) {
             return '';
           }
           return buildKickMemberNotification(teamId, attachment);

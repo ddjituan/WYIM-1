@@ -336,7 +336,7 @@ class _TeamSettingCustomPageState extends State<TeamSettingCustomPage> {
           goToTeamChatHistoryPage(context, widget.teamId);
         },
       ),
-      if (getIt<IMLoginService>().userInfo?.gender == 1)
+      if (getIt<IMLoginService>().userInfo?.gender == CustomUserType.admin)
         _buildArrowRow(
           context,
           title: appStrings.teamSettingSearchCloudHistory,
@@ -833,7 +833,8 @@ class _TeamSettingCustomPageState extends State<TeamSettingCustomPage> {
     final appStrings = AppStrings.S.of(context);
     final hasPrivilegeToUpdate = _hasPrivilegeToModify(teamWithMember);
     final showTeamId =
-        getIt<IMLoginService>().userInfo?.gender == 1 && team.teamId.isNotEmpty;
+        getIt<IMLoginService>().userInfo?.gender == CustomUserType.admin &&
+            team.teamId.isNotEmpty;
     void _openTeamInfo() {
       NavigationHelper.pushPage(
         context,

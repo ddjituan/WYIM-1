@@ -2,10 +2,14 @@
 // Use of this source code is governed by a MIT license that can be
 // found in the LICENSE file.
 
+import 'dart:convert';
+
+import 'package:common/user_type.dart';
 import 'package:flutter/widgets.dart';
 import 'package:netease_common_ui/utils/color_utils.dart';
 import 'package:nim_chatkit/service_locator.dart';
 import 'package:nim_chatkit/services/login/im_login_service.dart';
+import 'package:nim_chatkit_ui/model/revoke_custom_message.dart';
 import 'package:nim_core_v2/nim_core.dart';
 
 import '../../../helper/chat_message_helper.dart';
@@ -33,7 +37,7 @@ class ChatKitMessageNotificationState
         }
       }
       if (attachment.type == NIMMessageNotificationType.teamKick) {
-        if (getIt<IMLoginService>().userInfo?.gender != 1) {
+        if (getIt<IMLoginService>().userInfo?.gender == CustomUserType.normal) {
           return Container();
         }
       }

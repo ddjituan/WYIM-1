@@ -60,6 +60,55 @@ class DemoKitClientLocalizationsVi extends DemoKitClientLocalizations {
   String get mineProduct => 'Giới thiệu sản phẩm';
 
   @override
+  String get mineCheckUpdate => 'Kiểm tra cập nhật';
+
+  @override
+  String get mineCheckUpdateLatest => 'Đang ở phiên bản mới nhất';
+
+  @override
+  String get mineCheckUpdateFailed => 'Kiểm tra thất bại, thử lại sau';
+
+  @override
+  String mineCheckUpdateFound(String version) {
+    return 'Phát hiện bản mới $version';
+  }
+
+  @override
+  String get desktopUpdaterTitle => 'Có bản cập nhật';
+
+  @override
+  String desktopUpdaterSubtitle(String appName, String version) {
+    return '$appName $version sẵn sàng';
+  }
+
+  @override
+  String desktopUpdaterDescription(String size) {
+    return 'Bản mới đã sẵn sàng, dung lượng tải khoảng $size MB.';
+  }
+
+  @override
+  String get desktopUpdaterRestart => 'Khởi động lại để cập nhật';
+
+  @override
+  String get desktopUpdaterRestartTitle => 'Bạn chắc chắn?';
+
+  @override
+  String get desktopUpdaterRestartDesc =>
+      'Cần khởi động lại để hoàn tất cài đặt. Mọi thay đổi chưa lưu sẽ mất. Khởi động lại ngay?';
+
+  @override
+  String get desktopUpdaterRestartLater => 'Để sau';
+
+  @override
+  String get desktopUpdaterRestartOk => 'Khởi động lại';
+
+  @override
+  String get desktopUpdaterSkip => 'Bỏ qua phiên bản này';
+
+  @override
+  String get desktopUpdaterDownload => 'Tải xuống';
+
+  @override
   String get userInfoTitle => 'Thông tin cá nhân';
 
   @override

@@ -722,7 +722,8 @@ class _TeamKitMemberProfilePageState extends State<TeamKitMemberProfilePage> {
   }
 
   Widget _buildProfileSection() {
-    final showId = getIt<IMLoginService>().userInfo?.gender != 2;
+    final showId =
+        getIt<IMLoginService>().userInfo?.gender != CustomUserType.normal;
     final alias = _alias;
     final hasAlias = alias != null;
     final primaryName = alias ?? _nickname;
@@ -985,7 +986,8 @@ class _TeamKitMemberProfilePageState extends State<TeamKitMemberProfilePage> {
   bool get _showFriendControls => !_isSelf && _friendshipChecked && _isFriend;
 
   Widget _buildAddFriendButton() {
-    final isInternal = getIt<IMLoginService>().userInfo?.gender == 1;
+    final isInternal =
+        getIt<IMLoginService>().userInfo?.gender == CustomUserType.admin;
     if (isInternal && !_friendRequestSent && !_isFriend) {
       return Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12),

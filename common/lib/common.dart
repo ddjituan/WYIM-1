@@ -6,6 +6,7 @@ export 'package:common/utils/toast.dart';
 export 'package:common/utils/log_utils.dart';
 export 'package:common/enterprise_account.dart';
 export 'package:common/global.dart';
+export 'package:common/user_type.dart';
 
 const String kTeamExtensionForbidRecall = 'yxForbidMemberRecall';
 const String kTeamExtensionForbidAddFriend = 'yxForbidMemberAddFriend';

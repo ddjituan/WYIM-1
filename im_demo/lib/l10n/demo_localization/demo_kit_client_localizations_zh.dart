@@ -60,6 +60,54 @@ class DemoKitClientLocalizationsZh extends DemoKitClientLocalizations {
   String get mineProduct => '产品介绍';
 
   @override
+  String get mineCheckUpdate => '检查更新';
+
+  @override
+  String get mineCheckUpdateLatest => '已是最新版本';
+
+  @override
+  String get mineCheckUpdateFailed => '检测失败，请稍后重试';
+
+  @override
+  String mineCheckUpdateFound(String version) {
+    return '发现新版本 $version';
+  }
+
+  @override
+  String get desktopUpdaterTitle => '发现新版本';
+
+  @override
+  String desktopUpdaterSubtitle(String appName, String version) {
+    return '$appName $version 可用';
+  }
+
+  @override
+  String desktopUpdaterDescription(String size) {
+    return '新版本已准备好，预计下载 $size MB。';
+  }
+
+  @override
+  String get desktopUpdaterRestart => '重启更新';
+
+  @override
+  String get desktopUpdaterRestartTitle => '确认重启？';
+
+  @override
+  String get desktopUpdaterRestartDesc => '需要重启以完成安装，未保存的内容将丢失，立即重启？';
+
+  @override
+  String get desktopUpdaterRestartLater => '稍后';
+
+  @override
+  String get desktopUpdaterRestartOk => '重启';
+
+  @override
+  String get desktopUpdaterSkip => '跳过此版本';
+
+  @override
+  String get desktopUpdaterDownload => '下载';
+
+  @override
   String get userInfoTitle => '个人信息';
 
   @override

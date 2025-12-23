@@ -8,6 +8,7 @@ list(APPEND FLUTTER_PLUGIN_LIST
   bitsdojo_window_windows
   connectivity_plus
   desktop_multi_window
+  desktop_updater
   file_selector_windows
   fvp
   irondash_engine_context

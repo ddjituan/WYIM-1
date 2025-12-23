@@ -79,24 +79,27 @@ class ConversationItem extends StatelessWidget {
 
   Future<_LastMessageInfo> _getLastMessageInfo(BuildContext context) async {
     final content = await _getLastMessageContent(context);
+    final lastMsg = conversationInfo.getLastMessage();
     String? senderName;
     if (_isGroupConversation) {
       bool isHideSenderName = false;
-      final revokeMessage = RevokeCustomMessageData.fromPayloadMap(jsonDecode(
-          conversationInfo.getLastMessage()?.attachment?.raw ?? '{}'));
+      RevokeCustomMessageData? revokeMessage;
+      try {
+        revokeMessage = RevokeCustomMessageData.fromPayloadMap(
+            jsonDecode(lastMsg?.attachment?.raw ?? '{}'));
+      } catch (e) {}
       if (revokeMessage != null) {
         final userInfo = getIt<IMLoginService>().userInfo;
         final myId = userInfo?.accountId;
         if (revokeMessage.targetId != myId &&
             revokeMessage.revokerId != myId &&
-            userInfo?.gender != 1) {
+            userInfo?.gender == CustomUserType.normal) {
           senderName = null;
           isHideSenderName = true;
         }
       }
       if (!isHideSenderName) {
-        final senderId =
-            conversationInfo.getLastMessage()?.messageRefer?.senderId;
+        final senderId = lastMsg?.messageRefer?.senderId;
         if (senderId?.isNotEmpty == true) {
           try {
             senderName = await NotifyHelper.getTeamMemberDisplayName(
@@ -117,7 +120,7 @@ class ConversationItem extends StatelessWidget {
       try {
         final contact = await getIt<ContactProvider>()
             .getContact(conversationInfo.targetId);
-        isSystemAccount = contact?.user.gender == 0;
+        isSystemAccount = contact?.user.gender == CustomUserType.system;
         enterpriseAccount =
             EnterpriseAccount.fromJson(jsonDecode(contact?.user.email ?? '{}'));
       } catch (_) {}
@@ -234,7 +237,7 @@ class ConversationItem extends StatelessWidget {
           final myId = userInfo?.accountId;
           if (revokeMessage.targetId != myId &&
               revokeMessage.revokerId != myId &&
-              userInfo?.gender != 1) {
+              userInfo?.gender == CustomUserType.normal) {
             return revokeMessage.buildNormalDisplayText(
               i18n: chat_l10n.S.of(context),
               viewerAccountId: myId,
@@ -275,7 +278,8 @@ class ConversationItem extends StatelessWidget {
               const _LastMessageInfo(content: '', isSystemAccount: false);
           final showSystemBadge =
               !_isGroupConversation && messageInfo.isSystemAccount;
-          bool isNormalAccount = getIt<IMLoginService>().userInfo?.gender == 2;
+          bool isNormalAccount =
+              getIt<IMLoginService>().userInfo?.gender == CustomUserType.normal;
           return Container(
             height: conversationItemHeight,
             padding: const EdgeInsets.only(
