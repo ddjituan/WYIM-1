@@ -47,6 +47,7 @@ import 'package:nim_core_v2/nim_core.dart';
 import 'package:tray_manager/tray_manager.dart';
 import 'package:nim_chatkit_ui/helper/desktop_layout_preferences.dart';
 import 'package:nim_chatkit_ui/helper/navigation_helper.dart';
+import 'package:yunxin_alog/yunxin_alog.dart';
 
 import 'widgets/conversation_search_stub.dart';
 import 'package:im_demo/desktop/desktop_conversation_page.dart';
