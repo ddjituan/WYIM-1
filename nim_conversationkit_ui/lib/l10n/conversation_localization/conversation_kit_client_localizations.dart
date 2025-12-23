@@ -255,12 +255,6 @@ abstract class ConversationKitClientLocalizations {
   /// **'Service error, please try again'**
   String get teamCreateServiceError;
 
-  /// No description provided for @conversationNoPermissionAddFriend.
-  ///
-  /// In en, this message translates to:
-  /// **'No permission to add friends'**
-  String get conversationNoPermissionAddFriend;
-
   /// No description provided for @chatMessageNonsupportType.
   ///
   /// In en, this message translates to:

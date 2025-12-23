@@ -39,7 +39,6 @@
   "teamCreateNoPermission": "无权限创建群组",
   "teamCreateOnlyAdvanced": "只可创建高级群",
   "teamCreateServiceError": "服务异常",
-  "conversationNoPermissionAddFriend": "无权限添加好友",
   "chatMessageNonsupportType": "[当前版本暂不支持该消息体]",
   "conversationEmpty": "暂无会话",
   "somebodyAitMe": "[有人@我]",

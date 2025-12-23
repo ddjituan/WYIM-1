@@ -39,7 +39,6 @@
 	"teamCreateNoPermission": "Không có quyền tạo nhóm",
 	"teamCreateOnlyAdvanced": "Chỉ được phép tạo nhóm nâng cao",
 	"teamCreateServiceError": "Lỗi dịch vụ, vui lòng thử lại",
-	"conversationNoPermissionAddFriend": "Không có quyền thêm bạn",
 	"chatMessageNonsupportType": "[Chưa hỗ trợ loại tin nhắn này]",
 	"conversationEmpty": "Chưa có cuộc trò chuyện",
 	"somebodyAitMe": "[Có người @ tôi]",

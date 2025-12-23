@@ -39,7 +39,6 @@
   "teamCreateNoPermission": "No permission to create team",
   "teamCreateOnlyAdvanced": "Only advanced team creation is allowed",
   "teamCreateServiceError": "Service error, please try again",
-  "conversationNoPermissionAddFriend": "No permission to add friends",
   "chatMessageNonsupportType": "[Nonsupport message type]",
   "conversationEmpty": "no chat",
   "somebodyAitMe": "[somebody @ me]",

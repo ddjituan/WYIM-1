@@ -94,9 +94,6 @@ class ConversationKitClientLocalizationsVi
   String get teamCreateServiceError => 'Lỗi dịch vụ, vui lòng thử lại';
 
   @override
-  String get conversationNoPermissionAddFriend => 'Không có quyền thêm bạn';
-
-  @override
   String get chatMessageNonsupportType => '[Chưa hỗ trợ loại tin nhắn này]';
 
   @override

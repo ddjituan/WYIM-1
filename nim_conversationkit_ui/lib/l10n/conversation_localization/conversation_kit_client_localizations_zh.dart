@@ -93,9 +93,6 @@ class ConversationKitClientLocalizationsZh
   String get teamCreateServiceError => '服务异常';
 
   @override
-  String get conversationNoPermissionAddFriend => '无权限添加好友';
-
-  @override
   String get chatMessageNonsupportType => '[当前版本暂不支持该消息体]';
 
   @override

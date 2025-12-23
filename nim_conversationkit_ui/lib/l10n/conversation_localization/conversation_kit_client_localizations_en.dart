@@ -94,10 +94,6 @@ class ConversationKitClientLocalizationsEn
   String get teamCreateServiceError => 'Service error, please try again';
 
   @override
-  String get conversationNoPermissionAddFriend =>
-      'No permission to add friends';
-
-  @override
   String get chatMessageNonsupportType => '[Nonsupport message type]';
 
   @override
