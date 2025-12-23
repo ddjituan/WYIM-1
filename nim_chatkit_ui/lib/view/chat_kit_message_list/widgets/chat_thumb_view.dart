@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:nim_chatkit/extension.dart';
 import 'package:nim_chatkit_ui/chat_kit_client.dart';
 import 'package:nim_chatkit_ui/helper/thumb_helper.dart';
+import 'package:nim_chatkit_ui/services/media_auto_download_policy.dart';
 import 'package:nim_chatkit_ui/services/media_settings_service.dart';
 import 'package:nim_core_v2/nim_core.dart';
 
@@ -260,6 +261,13 @@ class _ChatThumbViewState extends State<ChatThumbView> {
     }
     final attachment = widget.message.attachment;
     if (attachment is! NIMMessageAttachment) {
+      return;
+    }
+    final allowAutoDownload = await MediaAutoDownloadPolicy.shouldAutoDownload(
+      settings: _mediaSettings,
+      attachment: attachment,
+    );
+    if (!allowAutoDownload) {
       return;
     }
     if (widget.message.isFileDownload()) {
