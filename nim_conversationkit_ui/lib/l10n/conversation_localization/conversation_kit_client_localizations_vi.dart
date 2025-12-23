@@ -56,10 +56,10 @@ class ConversationKitClientLocalizationsVi
   String get addFriendSearchEmptyTips => 'Người dùng không tồn tại';
 
   @override
-  String get createGroupTeam => 'Tạo nhóm thảo luận';
+  String get createGroupTeam => 'Tạo nhóm';
 
   @override
-  String get createAdvancedTeam => 'Tạo nhóm nâng cao';
+  String get createAdvancedTeam => 'Tạo nhóm';
 
   @override
   String get teamCreateTitle => 'Tạo nhóm';

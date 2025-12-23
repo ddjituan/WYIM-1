@@ -23,6 +23,8 @@ import 'package:im_demo/src/mine/enterprise_auth_page.dart';
 import 'package:nim_core_v2/nim_core.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:nim_teamkit_ui/helper/navigation_helper.dart';
+import 'package:nim_teamkit_ui/view/pages/avatar_crop_page.dart';
 
 enum EditType { none, avatar, nick, gender, birthday, phone, email, sign }
 
@@ -178,7 +180,14 @@ class _UserInfoPageState extends State<UserInfoPage> {
     if (path == null || path.isEmpty) {
       return;
     }
-    await _uploadCustomAvatar(path);
+    final editedPath = await NavigationHelper.pushPage<String?>(
+      context,
+      (ctx) => AvatarCropPage(imagePath: path),
+    );
+    if (editedPath == null || editedPath.isEmpty) {
+      return;
+    }
+    await _uploadCustomAvatar(editedPath);
   }
 
   _onEditClick(EditType type) async {

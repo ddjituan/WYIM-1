@@ -213,5 +213,9 @@
     }
   },
   "teamAvatarUploadFailed": "头像上传失败",
-  "teamAvatarUploading": "头像上传中，请稍后"
+  "teamAvatarUploading": "头像上传中，请稍后",
+  "avatarEditTitle": "编辑头像",
+  "avatarEditDone": "完成",
+  "avatarEditFailed": "图片编辑失败",
+  "avatarLowResolutionTip": "图片分辨率较低，裁剪后可能模糊，建议选择更大图片"
 }

@@ -213,5 +213,9 @@
     }
   },
   "teamAvatarUploadFailed": "Avatar upload failed",
-  "teamAvatarUploading": "Uploading avatar, please wait"
+  "teamAvatarUploading": "Uploading avatar, please wait",
+  "avatarEditTitle": "Edit avatar",
+  "avatarEditDone": "Done",
+  "avatarEditFailed": "Image edit failed",
+  "avatarLowResolutionTip": "Image resolution is low; cropped result may be blurry. Please choose a higher-resolution image."
 }

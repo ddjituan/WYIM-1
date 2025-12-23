@@ -18,6 +18,8 @@ import 'package:nim_core_v2/nim_core.dart';
 import 'package:nim_chatkit/model/team_default_icon.dart';
 import 'package:nim_chatkit/repo/team_repo.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:nim_teamkit_ui/helper/navigation_helper.dart';
+import 'package:nim_teamkit_ui/view/pages/avatar_crop_page.dart';
 
 import '../../l10n/S.dart';
 import '../../team_kit_client.dart';
@@ -86,16 +88,23 @@ class TeamKitAvatarEditorState extends State<TeamKitAvatarEditorPage> {
     if (path == null || path.isEmpty) {
       return;
     }
+    final editedPath = await NavigationHelper.pushPage<String?>(
+      context,
+      (ctx) => AvatarCropPage(imagePath: path),
+    );
+    if (editedPath == null || editedPath.isEmpty) {
+      return;
+    }
     if (!mounted) {
       return;
     }
     setState(() {
-      _localAvatarPath = path;
+      _localAvatarPath = editedPath;
       _avatarUploading = true;
     });
 
     try {
-      final params = NIMUploadFileParams(filePath: path);
+      final params = NIMUploadFileParams(filePath: editedPath);
       final uploadTask =
           await NimCore.instance.storageService.createUploadFileTask(params);
       if (uploadTask.data == null) {

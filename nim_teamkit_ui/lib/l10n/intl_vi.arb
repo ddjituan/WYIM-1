@@ -213,5 +213,9 @@
     }
   },
   "teamAvatarUploadFailed": "Tải ảnh nhóm thất bại",
-  "teamAvatarUploading": "Đang tải ảnh nhóm, vui lòng đợi"
+  "teamAvatarUploading": "Đang tải ảnh nhóm, vui lòng đợi",
+  "avatarEditTitle": "Chỉnh sửa ảnh đại diện",
+  "avatarEditDone": "Xong",
+  "avatarEditFailed": "Chỉnh sửa ảnh thất bại",
+  "avatarLowResolutionTip": "Độ phân giải ảnh thấp, ảnh cắt có thể mờ. Vui lòng chọn ảnh có độ phân giải cao hơn."
 }

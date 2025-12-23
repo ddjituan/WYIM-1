@@ -59,7 +59,7 @@ class ConversationKitClientLocalizationsEn
   String get createGroupTeam => 'create group team';
 
   @override
-  String get createAdvancedTeam => 'create advanced team';
+  String get createAdvancedTeam => 'Create team';
 
   @override
   String get teamCreateTitle => 'Create team';
@@ -78,7 +78,7 @@ class ConversationKitClientLocalizationsEn
 
   @override
   String teamCreateDefaultNameWithBase(String name) {
-    return "$name's team";
+    return '$name\'s team';
   }
 
   @override
