@@ -195,6 +195,90 @@ abstract class DemoKitClientLocalizations {
   /// **'Product introduction'**
   String get mineProduct;
 
+  /// No description provided for @mineCheckUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Check for updates'**
+  String get mineCheckUpdate;
+
+  /// No description provided for @mineCheckUpdateLatest.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re already on the latest version'**
+  String get mineCheckUpdateLatest;
+
+  /// No description provided for @mineCheckUpdateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Update check failed, please try again later'**
+  String get mineCheckUpdateFailed;
+
+  /// No description provided for @mineCheckUpdateFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Found new version {version}'**
+  String mineCheckUpdateFound(String version);
+
+  /// No description provided for @desktopUpdaterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Update available'**
+  String get desktopUpdaterTitle;
+
+  /// No description provided for @desktopUpdaterSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{appName} {version} is available'**
+  String desktopUpdaterSubtitle(String appName, String version);
+
+  /// No description provided for @desktopUpdaterDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'New version is ready to download, estimated {size} MB.'**
+  String desktopUpdaterDescription(String size);
+
+  /// No description provided for @desktopUpdaterRestart.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart to update'**
+  String get desktopUpdaterRestart;
+
+  /// No description provided for @desktopUpdaterRestartTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure?'**
+  String get desktopUpdaterRestartTitle;
+
+  /// No description provided for @desktopUpdaterRestartDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'A restart is required to complete the update installation. Any unsaved changes will be lost. Restart now?'**
+  String get desktopUpdaterRestartDesc;
+
+  /// No description provided for @desktopUpdaterRestartLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get desktopUpdaterRestartLater;
+
+  /// No description provided for @desktopUpdaterRestartOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart'**
+  String get desktopUpdaterRestartOk;
+
+  /// No description provided for @desktopUpdaterSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip this version'**
+  String get desktopUpdaterSkip;
+
+  /// No description provided for @desktopUpdaterDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get desktopUpdaterDownload;
+
   /// No description provided for @userInfoTitle.
   ///
   /// In en, this message translates to:

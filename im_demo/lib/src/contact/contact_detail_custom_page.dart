@@ -512,10 +512,10 @@ class _ContactDetailCustomPageState extends State<ContactDetailCustomPage> {
     final displayNickname = nickname?.isNotEmpty == true
         ? nickname!
         : (contact.user.accountId ?? '');
-    final isSystemAccount = contact.user.gender == 0;
+    final isSystemAccount = contact.user.gender == CustomUserType.system;
     final isEnterpriseAccount = enterpriseAccount != null;
-    final showId = contact.user.gender != 0 &&
-        getIt<IMLoginService>().userInfo?.gender != 2;
+    final showId = contact.user.gender != CustomUserType.system &&
+        getIt<IMLoginService>().userInfo?.gender != CustomUserType.normal;
     final enterpriseShort = enterpriseAccount?.enterprise;
     final primaryName = hasRemark ? remark : displayNickname;
     final primaryLabel = hasRemark ? primaryName : displayNickname;
@@ -622,11 +622,12 @@ class _ContactDetailCustomPageState extends State<ContactDetailCustomPage> {
               const EdgeInsets.only(left: 20, right: 20, top: 0, bottom: 16),
           child: Column(
             children: [
-              if (contact.user.gender != 0) ...[
+              if (contact.user.gender != CustomUserType.system) ...[
                 const SizedBox(height: 20),
                 if (!_isFriend &&
                     !_isAIUser &&
-                    getIt<IMLoginService>().userInfo?.gender == 1)
+                    getIt<IMLoginService>().userInfo?.gender ==
+                        CustomUserType.admin)
                   Column(
                     children: [
                       Row(
@@ -1066,7 +1067,7 @@ class _ContactDetailCustomPageState extends State<ContactDetailCustomPage> {
         _buildSectionSpacing(),
       ]);
     }
-    if (_isFriend && contact.user.gender != 0) {
+    if (_isFriend && contact.user.gender != CustomUserType.system) {
       children.addAll([
         // _buildProfileGroup(contact),
         // _buildSectionSpacing(),

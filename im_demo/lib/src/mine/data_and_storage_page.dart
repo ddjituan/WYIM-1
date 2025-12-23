@@ -8,6 +8,7 @@ import 'package:nim_chatkit_ui/services/media_settings_service.dart';
 import 'package:nim_core_v2/nim_core.dart';
 import 'package:common/common.dart';
 import 'package:im_demo/l10n/S.dart';
+import 'package:nim_teamkit_ui/helper/navigation_helper.dart';
 
 import 'data_and_storage_settings.dart';
 
@@ -118,7 +119,6 @@ class _DataAndStoragePageState extends State<DataAndStoragePage> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          _buildSectionTitle(s.dataStorageWifiSection),
                           Column(
                             children: ListTile.divideTiles(
                               context: context,

@@ -1,6 +1,7 @@
 import 'package:common/utils/toast.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:netease_common_ui/base/default_language.dart';
 
 class CopyMenuHelper {
   static Future<void> showCopyMenu(
@@ -109,7 +110,8 @@ class _CopyMenuStrings {
   final String copyIdToast;
 
   static _CopyMenuStrings of(BuildContext context) {
-    final localeCode = Localizations.localeOf(context).languageCode;
+    final localeCode = CommonUIDefaultLanguage.commonDefaultLanguage;
+    print("ddd==$localeCode");
     switch (localeCode) {
       case 'zh':
         return const _CopyMenuStrings(

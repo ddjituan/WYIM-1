@@ -365,6 +365,12 @@ class HomePageState extends State<HomePage>
   }
 
   Future<bool> _messageFilter(NIMMessage message) async {
+    if (message.conversationType == NIMConversationType.p2p) {
+      return false;
+    }
+
+    final userInfo = getIt<IMLoginService>().userInfo;
+
     if (message.messageType == NIMMessageType.notification) {
       if (message.attachment is NIMMessageNotificationAttachment) {
         NIMMessageNotificationAttachment attachment =
@@ -373,10 +379,26 @@ class HomePageState extends State<HomePage>
           if (attachment.updatedTeamInfo?.serverExtension?.isNotEmpty == true) {
             return true;
           }
-        }
-        if (attachment.type == NIMMessageNotificationType.teamKick) {
-          if (getIt<IMLoginService>().userInfo?.gender == 1) {
+        } else if (attachment.type == NIMMessageNotificationType.teamKick) {
+          if (userInfo?.gender == CustomUserType.normal &&
+              !(attachment.targetIds?.contains(userInfo?.accountId) ?? false)) {
             return true;
+          }
+        } else if (attachment.type ==
+            NIMMessageNotificationType.teamBannedTeamMember) {
+          if (!(attachment.targetIds?.contains(userInfo?.accountId) ?? false)) {
+            var teamId = (await NimCore.instance.conversationIdUtil
+                    .conversationTargetId(message.conversationId!))
+                .data!;
+            final member = (await NimCore.instance.teamService
+                    .getTeamMemberListByIds(
+                        teamId, NIMTeamType.typeNormal, [userInfo!.accountId!]))
+                .data;
+            if (member == null) {
+              return false;
+            }
+            return member.first.memberRole ==
+                NIMTeamMemberRole.memberRoleNormal;
           }
         }
       }

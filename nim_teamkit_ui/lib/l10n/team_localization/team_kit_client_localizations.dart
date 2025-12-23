@@ -1010,6 +1010,30 @@ abstract class TeamKitClientLocalizations {
   /// In en, this message translates to:
   /// **'Uploading avatar, please wait'**
   String get teamAvatarUploading;
+
+  /// No description provided for @avatarEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit avatar'**
+  String get avatarEditTitle;
+
+  /// No description provided for @avatarEditDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get avatarEditDone;
+
+  /// No description provided for @avatarEditFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Image edit failed'**
+  String get avatarEditFailed;
+
+  /// No description provided for @avatarLowResolutionTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Image resolution is low; cropped result may be blurry. Please choose a higher-resolution image.'**
+  String get avatarLowResolutionTip;
 }
 
 class _TeamKitClientLocalizationsDelegate

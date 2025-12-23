@@ -1,3 +1,4 @@
+import 'package:common/user_type.dart';
 import 'package:flutter/material.dart';
 import 'package:nim_chatkit/service_locator.dart';
 import 'package:nim_chatkit/services/login/im_login_service.dart';
@@ -68,7 +69,8 @@ class ChatKitMessageUserCardItem extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
-                      if (getIt<IMLoginService>().userInfo?.gender == 1) ...[
+                      if (getIt<IMLoginService>().userInfo?.gender ==
+                          CustomUserType.admin) ...[
                         const SizedBox(height: 4),
                         Text(
                           S.of(context).chatUserCardId(userCard.id),

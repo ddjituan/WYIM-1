@@ -33,6 +33,8 @@ dependencies:
 #    path: ../../nim_core_v2/nim_core_v2
   nim_conversationkit_ui:
     path: ../nim_conversationkit_ui
+  common:
+    path: ../common
   intl: any
   yunxin_alog: ^2.0.0
   connectivity_plus: ^6.1.1

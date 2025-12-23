@@ -496,4 +496,17 @@ class TeamKitClientLocalizationsVi extends TeamKitClientLocalizations {
 
   @override
   String get teamAvatarUploading => 'Đang tải ảnh nhóm, vui lòng đợi';
+
+  @override
+  String get avatarEditTitle => 'Chỉnh sửa ảnh đại diện';
+
+  @override
+  String get avatarEditDone => 'Xong';
+
+  @override
+  String get avatarEditFailed => 'Chỉnh sửa ảnh thất bại';
+
+  @override
+  String get avatarLowResolutionTip =>
+      'Độ phân giải ảnh thấp, ảnh cắt có thể mờ. Vui lòng chọn ảnh có độ phân giải cao hơn.';
 }

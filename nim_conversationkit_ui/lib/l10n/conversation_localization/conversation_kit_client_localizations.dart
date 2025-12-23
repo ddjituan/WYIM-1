@@ -192,7 +192,7 @@ abstract class ConversationKitClientLocalizations {
   /// No description provided for @createAdvancedTeam.
   ///
   /// In en, this message translates to:
-  /// **'create advanced team'**
+  /// **'Create team'**
   String get createAdvancedTeam;
 
   /// No description provided for @teamCreateTitle.
@@ -228,7 +228,7 @@ abstract class ConversationKitClientLocalizations {
   /// No description provided for @teamCreateDefaultNameWithBase.
   ///
   /// In en, this message translates to:
-  /// **"{name}'s team"**
+  /// **'{name}\'s team'**
   String teamCreateDefaultNameWithBase(String name);
 
   /// No description provided for @teamCreateFailed.

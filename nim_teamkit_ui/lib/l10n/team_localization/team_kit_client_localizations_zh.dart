@@ -482,4 +482,16 @@ class TeamKitClientLocalizationsZh extends TeamKitClientLocalizations {
 
   @override
   String get teamAvatarUploading => '头像上传中，请稍后';
+
+  @override
+  String get avatarEditTitle => '编辑头像';
+
+  @override
+  String get avatarEditDone => '完成';
+
+  @override
+  String get avatarEditFailed => '图片编辑失败';
+
+  @override
+  String get avatarLowResolutionTip => '图片分辨率较低，裁剪后可能模糊，建议选择更大图片';
 }

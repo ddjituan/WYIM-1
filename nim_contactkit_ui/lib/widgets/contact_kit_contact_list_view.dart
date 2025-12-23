@@ -3,6 +3,7 @@
 // found in the LICENSE file.
 
 import 'package:azlistview_plus/azlistview_plus.dart';
+import 'package:common/user_type.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:intl/intl.dart';
@@ -89,7 +90,8 @@ class ContactListViewState extends State<ContactListView> {
       final bool onlineStatusEnabled = IMKitConfigCenter.enableOnlineStatus &&
           !widget.isCanSelectMemberItem &&
           !isAIUser;
-      bool isNormalAccount = getIt<IMLoginService>().userInfo?.gender == 2;
+      bool isNormalAccount =
+          getIt<IMLoginService>().userInfo?.gender == CustomUserType.normal;
       final bool showOnlineIndicator =
           onlineStatusEnabled && contact.isOnline == true && !isNormalAccount;
 

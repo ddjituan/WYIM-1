@@ -22,6 +22,44 @@
   "mineSetting": "设置",
   "mineVersion": "版本号",
   "mineProduct": "产品介绍",
+  "mineCheckUpdate": "检查更新",
+  "mineCheckUpdateLatest": "已是最新版本",
+  "mineCheckUpdateFailed": "检测失败，请稍后重试",
+  "mineCheckUpdateFound": "发现新版本 {version}",
+  "@mineCheckUpdateFound": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "desktopUpdaterTitle": "发现新版本",
+  "desktopUpdaterSubtitle": "{appName} {version} 可用",
+  "@desktopUpdaterSubtitle": {
+    "placeholders": {
+      "appName": {
+        "type": "String"
+      },
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "desktopUpdaterDescription": "新版本已准备好，预计下载 {size} MB。",
+  "@desktopUpdaterDescription": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "desktopUpdaterRestart": "重启更新",
+  "desktopUpdaterRestartTitle": "确认重启？",
+  "desktopUpdaterRestartDesc": "需要重启以完成安装，未保存的内容将丢失，立即重启？",
+  "desktopUpdaterRestartLater": "稍后",
+  "desktopUpdaterRestartOk": "重启",
+  "desktopUpdaterSkip": "跳过此版本",
+  "desktopUpdaterDownload": "下载",
   "userInfoTitle": "个人信息",
   "userInfoAvatar": "头像",
   "userInfoAccount": "账号",

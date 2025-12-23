@@ -22,6 +22,44 @@
   "mineSetting": "Cài đặt",
   "mineVersion": "Phiên bản",
   "mineProduct": "Giới thiệu sản phẩm",
+  "mineCheckUpdate": "Kiểm tra cập nhật",
+  "mineCheckUpdateLatest": "Đang ở phiên bản mới nhất",
+  "mineCheckUpdateFailed": "Kiểm tra thất bại, thử lại sau",
+  "mineCheckUpdateFound": "Phát hiện bản mới {version}",
+  "@mineCheckUpdateFound": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "desktopUpdaterTitle": "Có bản cập nhật",
+  "desktopUpdaterSubtitle": "{appName} {version} sẵn sàng",
+  "@desktopUpdaterSubtitle": {
+    "placeholders": {
+      "appName": {
+        "type": "String"
+      },
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "desktopUpdaterDescription": "Bản mới đã sẵn sàng, dung lượng tải khoảng {size} MB.",
+  "@desktopUpdaterDescription": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "desktopUpdaterRestart": "Khởi động lại để cập nhật",
+  "desktopUpdaterRestartTitle": "Bạn chắc chắn?",
+  "desktopUpdaterRestartDesc": "Cần khởi động lại để hoàn tất cài đặt. Mọi thay đổi chưa lưu sẽ mất. Khởi động lại ngay?",
+  "desktopUpdaterRestartLater": "Để sau",
+  "desktopUpdaterRestartOk": "Khởi động lại",
+  "desktopUpdaterSkip": "Bỏ qua phiên bản này",
+  "desktopUpdaterDownload": "Tải xuống",
   "userInfoTitle": "Thông tin cá nhân",
   "userInfoAvatar": "Ảnh đại diện",
   "userInfoAccount": "Tài khoản",

@@ -2,19 +2,92 @@
 // Use of this source code is governed by a MIT license that can be
 // found in the LICENSE file.
 
+import 'package:common/utils/toast.dart';
+import 'package:desktop_updater/desktop_updater.dart';
+import 'package:desktop_updater/updater_controller.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/svg.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:netease_common_ui/utils/color_utils.dart';
-import 'package:netease_common_ui/widgets/common_browse_page.dart';
 
 import '../../l10n/S.dart';
 
-class AboutPage extends StatelessWidget {
+class AboutPage extends StatefulWidget {
   const AboutPage({Key? key}) : super(key: key);
 
-  static const String _versionNumber = 'V1.0.0';
-  static const String _buildNumber = '';
+  static const String _appArchiveUrl = 'https://xxx.com/app-archive.json';
   static const String _copyrightText = 'COPYRIGHT © 2025';
+
+  @override
+  State<AboutPage> createState() => _AboutPageState();
+}
+
+class _AboutPageState extends State<AboutPage> {
+  late final Future<String> _versionFuture;
+  late final DesktopUpdaterController _updaterController;
+  bool _checkingUpdate = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _versionFuture = _loadVersion();
+    _updaterController = DesktopUpdaterController(
+      appArchiveUrl: Uri.tryParse(AboutPage._appArchiveUrl),
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _updaterController.localization = DesktopUpdateLocalization(
+      updateAvailableText: S.of(context).desktopUpdaterTitle,
+      newVersionAvailableText: S.of(context).desktopUpdaterSubtitle('{}', '{}'),
+      newVersionLongText: S.of(context).desktopUpdaterDescription('{}'),
+      restartText: S.of(context).desktopUpdaterRestart,
+      warningTitleText: S.of(context).desktopUpdaterRestartTitle,
+      restartWarningText: S.of(context).desktopUpdaterRestartDesc,
+      warningCancelText: S.of(context).desktopUpdaterRestartLater,
+      warningConfirmText: S.of(context).desktopUpdaterRestartOk,
+      skipThisVersionText: S.of(context).desktopUpdaterSkip,
+      downloadText: S.of(context).desktopUpdaterDownload,
+    );
+  }
+
+  @override
+  void dispose() {
+    _updaterController.dispose();
+    super.dispose();
+  }
+
+  Future<String> _loadVersion() async {
+    final info = await PackageInfo.fromPlatform();
+    final buildNumber =
+        info.buildNumber.isNotEmpty ? '+${info.buildNumber}' : '';
+    return '${info.version}$buildNumber';
+  }
+
+  Future<void> _handleCheckUpdate() async {
+    setState(() => _checkingUpdate = true);
+    String? message;
+    try {
+      await _updaterController.checkVersion();
+      final needUpdate =
+          _updaterController.needUpdate && !_updaterController.skipUpdate;
+      final newVersion = _updaterController.appVersion;
+      if (needUpdate && newVersion != null) {
+        message = S.of(context).mineCheckUpdateFound(newVersion);
+      } else {
+        message = S.of(context).mineCheckUpdateLatest;
+      }
+    } catch (e) {
+      message = S.of(context).mineCheckUpdateFailed;
+    } finally {
+      if (!mounted) return;
+      setState(() => _checkingUpdate = false);
+      if (message != null) {
+        ChatToast.toast(message);
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -85,51 +158,56 @@ class AboutPage extends StatelessWidget {
                 _buildInfoTile(
                   context,
                   title: S.of(context).mineVersion,
-                  trailing: Text(
-                    '$_versionNumber',
-                    style: titleStyle,
+                  trailing: FutureBuilder<String>(
+                    future: _versionFuture,
+                    builder: (context, snapshot) {
+                      if (snapshot.hasData) {
+                        return Text(
+                          snapshot.data ?? '',
+                          style: titleStyle,
+                        );
+                      }
+                      return const SizedBox(
+                        height: 16,
+                        width: 16,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      );
+                    },
                   ),
                   onTap: () {},
                 ),
                 const Divider(height: 1, color: CommonColors.color_f5f8fc),
-                // _buildInfoTile(
-                //   context,
-                //   title: S.of(context).mineProduct,
-                //   trailing: Row(
-                //     mainAxisSize: MainAxisSize.min,
-                //     children: [
-                //       Text(
-                //         S.of(context).mineAbout,
-                //         style: titleStyle,
-                //       ),
-                //       const SizedBox(width: 6),
-                //       SvgPicture.asset(
-                //         'assets/ic_right_arrow.svg',
-                //         width: 16,
-                //         height: 16,
-                //       ),
-                //     ],
-                //   ),
-                //   onTap: () {
-                //     Navigator.push(
-                //       context,
-                //       MaterialPageRoute(
-                //         builder: (context) => CommonBrowser(
-                //           title: S.of(context).mineAbout,
-                //           url: 'https://netease.im/m/',
-                //         ),
-                //       ),
-                //     );
-                //   },
-                // ),
+                _buildInfoTile(
+                  context,
+                  title: S.of(context).mineCheckUpdate,
+                  trailing: _checkingUpdate
+                      ? const SizedBox(
+                          height: 16,
+                          width: 16,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(
+                          Icons.chevron_right,
+                          color: CommonColors.color_999999,
+                        ),
+                  onTap: _checkingUpdate ? null : _handleCheckUpdate,
+                ),
               ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: DesktopUpdateDirectCard(
+              controller: _updaterController,
+              child: const SizedBox.shrink(),
             ),
           ),
           const Spacer(),
           Padding(
             padding: const EdgeInsets.only(bottom: 24),
             child: Text(
-              _copyrightText,
+              AboutPage._copyrightText,
               style: const TextStyle(
                 fontSize: 12,
                 color: CommonColors.color_999999,

@@ -414,7 +414,8 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
       colorSeed = viewModel.teamInfo?.teamId ?? colorSeed;
     }
 
-    bool isNormalAccount = getIt<IMLoginService>().userInfo?.gender == 2;
+    bool isNormalAccount =
+        getIt<IMLoginService>().userInfo?.gender == CustomUserType.normal;
 
     return ChangeNotifierProvider.value(
       value: Global.conversationViewModel!,
@@ -1374,7 +1375,7 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
                 widget.conversationType == NIMConversationType.p2p;
             final bool isDesktopLayout = NavigationHelper.isDesktop;
             final bool isSystemAccount = isP2PConversation &&
-                chatViewModel.contactInfo?.user.gender == 0;
+                chatViewModel.contactInfo?.user.gender == CustomUserType.system;
             final bool showEarIcon = !chatViewModel.voiceFromSpeaker;
             final Widget earIconWidget = SvgPicture.asset(
               "images/ic_ear.svg",
@@ -1403,11 +1404,15 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
                   .replaceAll('[', '')
                   .replaceAll(']', '');
               bool isNormalAccount =
-                  (getIt<IMLoginService>().userInfo?.gender ?? 2) == 2;
+                  (getIt<IMLoginService>().userInfo?.gender ??
+                          CustomUserType.normal) ==
+                      CustomUserType.normal;
               if (isNormalAccount) {
                 statusLabel = '';
               }
-              if ((chatViewModel.contactInfo?.user.gender ?? 0) == 0) {
+              if ((chatViewModel.contactInfo?.user.gender ??
+                      CustomUserType.system) ==
+                  CustomUserType.system) {
                 statusLabel = null;
               }
               statusColor = isOnline

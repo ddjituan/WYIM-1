@@ -18,6 +18,7 @@ import 'package:nim_chatkit_ui/helper/navigation_helper.dart';
 import 'package:nim_chatkit_ui/media/audio_player.dart';
 import 'package:nim_chatkit_ui/media/video.dart';
 import 'package:nim_chatkit_ui/media/desktop/desktop_video_viewer.dart';
+import 'package:nim_chatkit_ui/services/media_auto_download_policy.dart';
 import 'package:nim_chatkit_ui/services/media_settings_service.dart';
 import 'package:nim_chatkit_ui/view/chat_kit_message_list/widgets/chat_thumb_view.dart';
 import 'package:nim_chatkit_ui/view/chat_kit_message_list/widgets/chat_media_size_helper.dart';
@@ -484,6 +485,13 @@ class _ChatKitMessageVideoState extends State<ChatKitMessageVideoItem>
     if ((attachment.url ?? '').isEmpty) {
       return;
     }
+    final allowAutoDownload = await MediaAutoDownloadPolicy.shouldAutoDownload(
+      settings: _mediaSettings,
+      attachment: attachment,
+    );
+    if (!allowAutoDownload) {
+      return;
+    }
     final params = NIMDownloadMessageAttachmentParams(
         attachment: attachment,
         type: NIMDownloadAttachmentType.nimDownloadAttachmentTypeSource,
@@ -636,7 +644,7 @@ class _ChatKitMessageVideoState extends State<ChatKitMessageVideoItem>
     );
   }
 
-  Future<String?> _ensureLocalPath() async {
+  Future<String?> _ensureLocalPath({bool allowDownload = true}) async {
     LogUtils.instance
         .i('VideoItem', '检测本地路径. msgId: ${widget.message.messageClientId}');
     final cachedPath = _localPath;
@@ -645,12 +653,14 @@ class _ChatKitMessageVideoState extends State<ChatKitMessageVideoItem>
       LogUtils.instance.i('VideoItem', '使用缓存: $resolvedCache');
       return _processDownloadedFile(resolvedCache);
     }
+
     final attachmentPath = attachment.path;
     final resolvedAttachment = _resolveExistingLocalPath(attachmentPath);
     if (resolvedAttachment != null) {
       LogUtils.instance.i('VideoItem', '使用附件: $resolvedAttachment');
       return _processDownloadedFile(resolvedAttachment);
     }
+
     final pending = _downloadFuture;
     if (pending != null) {
       LogUtils.instance.i('VideoItem', '正在下载');
@@ -660,10 +670,16 @@ class _ChatKitMessageVideoState extends State<ChatKitMessageVideoItem>
       }
       return result;
     }
+
     if ((attachment.url ?? '').isEmpty) {
       LogUtils.instance.w('VideoItem', '附件 URL 为空');
       return null;
     }
+
+    if (!allowDownload) {
+      return null;
+    }
+
     final params = _createDownloadParams();
     _emitProgress(0);
     LogUtils.instance.i('VideoItem', '开始下载，URL: ${attachment.url}');
@@ -900,7 +916,12 @@ class _ChatKitMessageVideoState extends State<ChatKitMessageVideoItem>
       }
       LogUtils.instance
           .i('VideoItem', '尝试自动播放. msgId: ${widget.message.messageClientId}');
-      final path = await _ensureLocalPath();
+      final allowAutoDownload =
+          await MediaAutoDownloadPolicy.shouldAutoDownload(
+        settings: _mediaSettings,
+        attachment: attachment,
+      );
+      final path = await _ensureLocalPath(allowDownload: allowAutoDownload);
       if (!mounted || path == null || path.isEmpty) {
         LogUtils.instance.w('VideoItem', '自动播放中止: path 无效');
         return;

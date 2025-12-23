@@ -22,6 +22,44 @@
   "mineSetting": "Setting",
   "mineVersion": "Version",
   "mineProduct": "Product introduction",
+  "mineCheckUpdate": "Check for updates",
+  "mineCheckUpdateLatest": "You're already on the latest version",
+  "mineCheckUpdateFailed": "Update check failed, please try again later",
+  "mineCheckUpdateFound": "Found new version {version}",
+  "@mineCheckUpdateFound": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "desktopUpdaterTitle": "Update available",
+  "desktopUpdaterSubtitle": "{appName} {version} is available",
+  "@desktopUpdaterSubtitle": {
+    "placeholders": {
+      "appName": {
+        "type": "String"
+      },
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "desktopUpdaterDescription": "New version is ready to download, estimated {size} MB.",
+  "@desktopUpdaterDescription": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "desktopUpdaterRestart": "Restart to update",
+  "desktopUpdaterRestartTitle": "Are you sure?",
+  "desktopUpdaterRestartDesc": "A restart is required to complete the update installation. Any unsaved changes will be lost. Restart now?",
+  "desktopUpdaterRestartLater": "Not now",
+  "desktopUpdaterRestartOk": "Restart",
+  "desktopUpdaterSkip": "Skip this version",
+  "desktopUpdaterDownload": "Download",
   "userInfoTitle": "User info",
   "userInfoAvatar": "Avatar",
   "userInfoAccount": "Account",

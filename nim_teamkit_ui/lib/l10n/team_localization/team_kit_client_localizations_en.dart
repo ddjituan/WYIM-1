@@ -496,4 +496,17 @@ class TeamKitClientLocalizationsEn extends TeamKitClientLocalizations {
 
   @override
   String get teamAvatarUploading => 'Uploading avatar, please wait';
+
+  @override
+  String get avatarEditTitle => 'Edit avatar';
+
+  @override
+  String get avatarEditDone => 'Done';
+
+  @override
+  String get avatarEditFailed => 'Image edit failed';
+
+  @override
+  String get avatarLowResolutionTip =>
+      'Image resolution is low; cropped result may be blurry. Please choose a higher-resolution image.';
 }

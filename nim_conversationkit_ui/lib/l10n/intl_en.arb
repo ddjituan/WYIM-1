@@ -21,7 +21,7 @@
   "addFriendSearchHint": "Please enter account",
   "addFriendSearchEmptyTips": "This user does not exist",
   "createGroupTeam": "create group team",
-  "createAdvancedTeam": "create advanced team",
+  "createAdvancedTeam": "Create team",
   "teamCreateTitle": "Create team",
   "teamCreateNameLabel": "Team name",
   "teamCreateNameHint": "Please enter team name",

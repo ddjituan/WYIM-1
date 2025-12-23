@@ -60,6 +60,56 @@ class DemoKitClientLocalizationsEn extends DemoKitClientLocalizations {
   String get mineProduct => 'Product introduction';
 
   @override
+  String get mineCheckUpdate => 'Check for updates';
+
+  @override
+  String get mineCheckUpdateLatest => 'You\'re already on the latest version';
+
+  @override
+  String get mineCheckUpdateFailed =>
+      'Update check failed, please try again later';
+
+  @override
+  String mineCheckUpdateFound(String version) {
+    return 'Found new version $version';
+  }
+
+  @override
+  String get desktopUpdaterTitle => 'Update available';
+
+  @override
+  String desktopUpdaterSubtitle(String appName, String version) {
+    return '$appName $version is available';
+  }
+
+  @override
+  String desktopUpdaterDescription(String size) {
+    return 'New version is ready to download, estimated $size MB.';
+  }
+
+  @override
+  String get desktopUpdaterRestart => 'Restart to update';
+
+  @override
+  String get desktopUpdaterRestartTitle => 'Are you sure?';
+
+  @override
+  String get desktopUpdaterRestartDesc =>
+      'A restart is required to complete the update installation. Any unsaved changes will be lost. Restart now?';
+
+  @override
+  String get desktopUpdaterRestartLater => 'Not now';
+
+  @override
+  String get desktopUpdaterRestartOk => 'Restart';
+
+  @override
+  String get desktopUpdaterSkip => 'Skip this version';
+
+  @override
+  String get desktopUpdaterDownload => 'Download';
+
+  @override
   String get userInfoTitle => 'User info';
 
   @override
