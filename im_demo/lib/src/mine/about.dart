@@ -176,22 +176,22 @@ class _AboutPageState extends State<AboutPage> {
                   ),
                   onTap: () {},
                 ),
-                const Divider(height: 1, color: CommonColors.color_f5f8fc),
-                _buildInfoTile(
-                  context,
-                  title: S.of(context).mineCheckUpdate,
-                  trailing: _checkingUpdate
-                      ? const SizedBox(
-                          height: 16,
-                          width: 16,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Icon(
-                          Icons.chevron_right,
-                          color: CommonColors.color_999999,
-                        ),
-                  onTap: _checkingUpdate ? null : _handleCheckUpdate,
-                ),
+                // const Divider(height: 1, color: CommonColors.color_f5f8fc),
+                // _buildInfoTile(
+                //   context,
+                //   title: S.of(context).mineCheckUpdate,
+                //   trailing: _checkingUpdate
+                //       ? const SizedBox(
+                //           height: 16,
+                //           width: 16,
+                //           child: CircularProgressIndicator(strokeWidth: 2),
+                //         )
+                //       : const Icon(
+                //           Icons.chevron_right,
+                //           color: CommonColors.color_999999,
+                //         ),
+                //   onTap: _checkingUpdate ? null : _handleCheckUpdate,
+                // ),
               ],
             ),
           ),

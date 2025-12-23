@@ -141,7 +141,7 @@
   "contactSave": "Lưu",
   "contactHaveSendApply": "Đã gửi yêu cầu",
   "systemVerifyMessageEmpty": "Chưa có tin nhắn xác minh",
-  "verifyAgreeMessageText": "Chúng ta đã là bạn, bắt đầu trò chuyện nhé~",
+  "verifyAgreeMessageText": "Tôi đã đồng ý lời mời kết bạn, chúng ta có thể bắt đầu trò chuyện",
   "verifyMessageHaveBeenHandled": "Tin nhắn này đã được xử lý trên thiết bị khác",
   "operationFailed": "Thao tác thất bại:{code}",
   "@operationFailed": {

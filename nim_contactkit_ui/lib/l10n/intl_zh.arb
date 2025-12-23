@@ -141,7 +141,7 @@
   "contactSave": "保存",
   "contactHaveSendApply": "已发送申请",
   "systemVerifyMessageEmpty": "暂无验证消息",
-  "verifyAgreeMessageText": "我们已经是好友了,现在开始聊天吧~",
+  "verifyAgreeMessageText": "我通过了你的好友申请，现在可以开始聊天了",
   "verifyMessageHaveBeenHandled":"该验证消息已在其他端处理",
   "operationFailed":"操作失败:{code}",
   "@operationFailed": {

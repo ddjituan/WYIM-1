@@ -1248,8 +1248,7 @@ class DemoKitClientLocalizationsEn extends DemoKitClientLocalizations {
   String get contactAddFriendSuccess => 'Friend added successfully';
 
   @override
-  String get verifyAgreeMessageText =>
-      'I accepted your friend request. Let\'s chat!';
+  String get verifyAgreeMessageText => 'Nice to meet you，let\'s chat';
 
   @override
   String get contactNoPermissionAddFriend => 'No permission to add this friend';

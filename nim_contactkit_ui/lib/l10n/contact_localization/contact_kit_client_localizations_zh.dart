@@ -172,7 +172,7 @@ class ContactKitClientLocalizationsZh extends ContactKitClientLocalizations {
   String get systemVerifyMessageEmpty => '暂无验证消息';
 
   @override
-  String get verifyAgreeMessageText => '我们已经是好友了,现在开始聊天吧~';
+  String get verifyAgreeMessageText => '我通过了你的好友申请，现在可以开始聊天了';
 
   @override
   String get verifyMessageHaveBeenHandled => '该验证消息已在其他端处理';

@@ -43,6 +43,7 @@ class _SystemNotifyPageState
     var message = messageMerged.lastMsg;
     var count = messageMerged.messageUnreadCount();
     bool unread = messageMerged.unread;
+    print("ddd==${message.toJson()}");
 
     String getHeadMessageText(String userName) {
       if (message.applicantAccountId == IMKitClient.account()) {
@@ -589,12 +590,12 @@ class _SystemNotifyPageState
       List<ValidationFriendMessageMerged> friendMessages = context
           .watch<ValidationMessageViewModel>()
           .friendAddApplications
-          .where(
-            (e) => !(e.lastMsg.status ==
-                    NIMFriendAddApplicationStatus
-                        .nimFriendAddApplicationStatusDirectAdd &&
-                e.lastMsg.applicantAccountId == IMKitClient.account()),
-          )
+          // .where(
+          //   (e) => !(e.lastMsg.status ==
+          //           NIMFriendAddApplicationStatus
+          //               .nimFriendAddApplicationStatusDirectAdd &&
+          //       e.lastMsg.applicantAccountId == IMKitClient.account()),
+          // )
           .toList();
 
       List<ValidationTeamMessageMerged> teamMessages =

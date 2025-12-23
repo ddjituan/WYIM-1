@@ -173,7 +173,7 @@ class ContactKitClientLocalizationsVi extends ContactKitClientLocalizations {
 
   @override
   String get verifyAgreeMessageText =>
-      'Chúng ta đã là bạn, bắt đầu trò chuyện nhé~';
+      'Tôi đã đồng ý lời mời kết bạn, chúng ta có thể bắt đầu trò chuyện';
 
   @override
   String get verifyMessageHaveBeenHandled =>

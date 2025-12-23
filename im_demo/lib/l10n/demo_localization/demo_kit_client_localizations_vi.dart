@@ -1249,7 +1249,7 @@ class DemoKitClientLocalizationsVi extends DemoKitClientLocalizations {
 
   @override
   String get verifyAgreeMessageText =>
-      'Tôi đã đồng ý lời mời kết bạn, chúng ta có thể bắt đầu trò chuyện';
+      'Chúng ta đã là bạn, bắt đầu trò chuyện nhé~';
 
   @override
   String get contactNoPermissionAddFriend => 'Không có quyền thêm bạn';

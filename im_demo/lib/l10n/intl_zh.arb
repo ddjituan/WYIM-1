@@ -468,7 +468,7 @@
   "contactDelete": "删除",
   "contactFriendRequestSent": "好友请求已发送",
   "contactAddFriendSuccess": "添加好友成功",
-  "verifyAgreeMessageText": "我通过了你的好友申请，现在可以开始聊天了",
+  "verifyAgreeMessageText": "我们已经是好友了,现在开始聊天吧~",
   "contactNoPermissionAddFriend": "无权限添加好友",
   "contactServiceException": "服务异常",
   "contactNoChatHistory": "暂无聊天记录",

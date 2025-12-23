@@ -172,7 +172,8 @@ class ContactKitClientLocalizationsEn extends ContactKitClientLocalizations {
   String get systemVerifyMessageEmpty => 'Verify Message Empty';
 
   @override
-  String get verifyAgreeMessageText => 'Nice to meet you，let\'s chat';
+  String get verifyAgreeMessageText =>
+      'I accepted your friend request. Let\'s chat!';
 
   @override
   String get verifyMessageHaveBeenHandled => 'Already done on other devices';
