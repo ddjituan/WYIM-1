@@ -372,7 +372,7 @@ abstract class ContactKitClientLocalizations {
   /// No description provided for @verifyAgreeMessageText.
   ///
   /// In en, this message translates to:
-  /// **'Nice to meet you，let\'s chat'**
+  /// **'I accepted your friend request. Let\'s chat!'**
   String get verifyAgreeMessageText;
 
   /// No description provided for @verifyMessageHaveBeenHandled.

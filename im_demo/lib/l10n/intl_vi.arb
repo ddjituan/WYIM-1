@@ -468,7 +468,7 @@
   "contactDelete": "Xóa",
   "contactFriendRequestSent": "Đã gửi yêu cầu kết bạn",
   "contactAddFriendSuccess": "Thêm bạn thành công",
-  "verifyAgreeMessageText": "Tôi đã đồng ý lời mời kết bạn, chúng ta có thể bắt đầu trò chuyện",
+  "verifyAgreeMessageText": "Chúng ta đã là bạn, bắt đầu trò chuyện nhé~",
   "contactNoPermissionAddFriend": "Không có quyền thêm bạn",
   "contactServiceException": "Dịch vụ lỗi",
   "contactNoChatHistory": "Không có lịch sử trò chuyện",

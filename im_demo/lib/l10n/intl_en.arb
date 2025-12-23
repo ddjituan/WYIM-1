@@ -495,7 +495,7 @@
   ,"contactDelete": "Delete"
   ,"contactFriendRequestSent": "Friend request sent"
   ,"contactAddFriendSuccess": "Friend added successfully"
-  ,"verifyAgreeMessageText": "I accepted your friend request. Let's chat!"
+  ,"verifyAgreeMessageText": "Nice to meet you，let's chat"
   ,"contactNoPermissionAddFriend": "No permission to add this friend"
   ,"contactServiceException": "Service error"
   ,"contactNoChatHistory": "No chat history"

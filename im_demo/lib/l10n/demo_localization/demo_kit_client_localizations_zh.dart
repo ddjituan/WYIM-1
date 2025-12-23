@@ -1188,7 +1188,7 @@ class DemoKitClientLocalizationsZh extends DemoKitClientLocalizations {
   String get contactAddFriendSuccess => '添加好友成功';
 
   @override
-  String get verifyAgreeMessageText => '我通过了你的好友申请，现在可以开始聊天了';
+  String get verifyAgreeMessageText => '我们已经是好友了,现在开始聊天吧~';
 
   @override
   String get contactNoPermissionAddFriend => '无权限添加好友';

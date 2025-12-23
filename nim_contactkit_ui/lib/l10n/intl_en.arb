@@ -141,7 +141,7 @@
   "contactSave": "Save",
   "contactHaveSendApply": "Apply have been sent",
   "systemVerifyMessageEmpty": "Verify Message Empty",
-  "verifyAgreeMessageText": "Nice to meet you，let's chat",
+  "verifyAgreeMessageText": "I accepted your friend request. Let's chat!",
   "verifyMessageHaveBeenHandled":"Already done on other devices",
   "operationFailed":"Handle Fail:{code}",
   "@operationFailed": {

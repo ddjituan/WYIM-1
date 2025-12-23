@@ -2382,7 +2382,7 @@ abstract class DemoKitClientLocalizations {
   /// No description provided for @verifyAgreeMessageText.
   ///
   /// In en, this message translates to:
-  /// **'I accepted your friend request. Let\'s chat!'**
+  /// **'Nice to meet you，let\'s chat'**
   String get verifyAgreeMessageText;
 
   /// No description provided for @contactNoPermissionAddFriend.
