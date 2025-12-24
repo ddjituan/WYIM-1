@@ -11,10 +11,16 @@ class AuthLogo extends StatelessWidget {
     return Center(
       child: Column(
         children: [
-          Image.asset(
-            'assets/app_logo.png',
-            width: 120,
-            height: 120,
+          Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(16),
+            ),
+            clipBehavior: Clip.hardEdge,
+            child: Image.asset(
+              'assets/app_logo.png',
+              width: 120,
+              height: 120,
+            ),
           ),
           const SizedBox(height: 12),
         ],
@@ -75,7 +81,7 @@ class AuthHeader extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
       child: Row(
         children: [
-          leading ?? const SizedBox(width: 44),
+          leading ?? const SizedBox(),
           TextButton(
             onPressed: onActionTap,
             child: Text(

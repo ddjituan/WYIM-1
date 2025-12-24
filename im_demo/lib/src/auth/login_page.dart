@@ -3,11 +3,14 @@ import 'dart:io';
 import 'package:common/common.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:im_demo/src/mine/setting/language_setting.dart';
 import 'package:im_demo/src/home/splash_page.dart';
 import 'package:im_demo/src/mine/service/service_list_page.dart';
 import 'package:im_demo/src/mine/service/service_repository.dart';
+import 'package:im_demo/desktop/quick_switch/quick_account_store.dart';
+import 'package:im_demo/src/mine/switch_account/quick_account_model.dart';
 import 'package:nim_chatkit/repo/config_repo.dart';
 import 'package:nim_searchkit_ui/helper/navigation_helper.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -70,6 +73,13 @@ class _LoginPageState extends State<LoginPage> {
   bool _showPassword = false;
   static const double _footerScrollPadding = 96.0;
 
+  QuickAccountStore? _quickAccountStore;
+  OverlayEntry? _accountOverlayEntry;
+  final LayerLink _accountFieldLink = LayerLink();
+  final GlobalKey _accountFieldKey = GlobalKey();
+  Size? _accountFieldSize;
+  QuickAccount? _matchedAccount;
+
   String selectedLanguage = languageSystem;
   String? _serviceRemark;
 
@@ -79,19 +89,25 @@ class _LoginPageState extends State<LoginPage> {
     initLanguage();
     _loadCurrentService();
     _accountCtrl.addListener(_updateSubmitState);
+    _accountCtrl.addListener(_handleAccountTextChanged);
     _passwordCtrl.addListener(_updateSubmitState);
     _accountFocus.addListener(() {
       if (_accountFocus.hasFocus) {
         _validateAccount();
         _ensureFieldVisible(_accountFocus);
+        _showAccountOverlay();
+      } else {
+        _hideAccountOverlay();
       }
     });
     _passwordFocus.addListener(() {
       if (_passwordFocus.hasFocus) {
         _validatePassword();
         _ensureFieldVisible(_passwordFocus);
+        _hideAccountOverlay();
       }
     });
+    _initQuickAccountStore();
     if (widget.initialAccount != null) {
       _accountCtrl.text = widget.initialAccount!;
     }
@@ -121,7 +137,11 @@ class _LoginPageState extends State<LoginPage> {
   @override
   void dispose() {
     _accountCtrl.removeListener(_updateSubmitState);
+    _accountCtrl.removeListener(_handleAccountTextChanged);
     _passwordCtrl.removeListener(_updateSubmitState);
+    _hideAccountOverlay();
+    _quickAccountStore?.removeListener(_onQuickAccountsChanged);
+    _quickAccountStore?.dispose();
     _accountCtrl.dispose();
     _passwordCtrl.dispose();
     _scrollController.dispose();
@@ -146,6 +166,41 @@ class _LoginPageState extends State<LoginPage> {
     }
     if (_passwordFocus.hasFocus) {
       _validatePassword();
+    }
+  }
+
+  void _initQuickAccountStore() {
+    if (!_isDesktop) {
+      return;
+    }
+    _quickAccountStore = QuickAccountStore()
+      ..addListener(_onQuickAccountsChanged);
+    _quickAccountStore!.refresh();
+  }
+
+  void _onQuickAccountsChanged() {
+    if (!mounted) {
+      return;
+    }
+    final hasAccounts = (_quickAccountStore?.accounts.isNotEmpty ?? false) &&
+        (_quickAccountStore?.isReady ?? false);
+    if (!hasAccounts) {
+      _hideAccountOverlay();
+      _refreshMatchedAccount();
+      return;
+    }
+    _refreshMatchedAccount();
+    if (_accountFocus.hasFocus) {
+      _showAccountOverlay();
+    } else {
+      _hideAccountOverlay();
+    }
+  }
+
+  void _handleAccountTextChanged() {
+    _refreshMatchedAccount();
+    if (_accountOverlayEntry != null) {
+      _accountOverlayEntry!.markNeedsBuild();
     }
   }
 
@@ -210,6 +265,268 @@ class _LoginPageState extends State<LoginPage> {
     await prefs.remove(_passwordKey);
   }
 
+  List<QuickAccount> _sortedQuickAccounts() {
+    final store = _quickAccountStore;
+    if (store == null || !store.isReady) {
+      return const [];
+    }
+    final keyword = _accountCtrl.text.trim().toLowerCase();
+    final list = List<QuickAccount>.from(store.accounts)
+      ..sort((a, b) => b.lastLoginMs.compareTo(a.lastLoginMs));
+    if (keyword.isEmpty) {
+      return list;
+    }
+    return list
+        .where(
+          (e) =>
+              e.account.toLowerCase().contains(keyword) ||
+              (e.nickname?.toLowerCase().contains(keyword) ?? false) ||
+              (e.remark?.toLowerCase().contains(keyword) ?? false),
+        )
+        .toList();
+  }
+
+  void _updateAccountFieldSize() {
+    final renderBox =
+        _accountFieldKey.currentContext?.findRenderObject() as RenderBox?;
+    if (renderBox != null) {
+      _accountFieldSize = renderBox.size;
+    }
+  }
+
+  void _refreshMatchedAccount() {
+    if (!_isDesktop) {
+      if (_matchedAccount != null) {
+        setState(() => _matchedAccount = null);
+      }
+      return;
+    }
+    final store = _quickAccountStore;
+    if (store == null || !store.isReady) {
+      if (_matchedAccount != null) {
+        setState(() => _matchedAccount = null);
+      }
+      return;
+    }
+    final input = _accountCtrl.text.trim().toLowerCase();
+    QuickAccount? match;
+    if (input.isNotEmpty) {
+      for (final item in store.accounts) {
+        if (item.account.toLowerCase() == input) {
+          match = item;
+          break;
+        }
+      }
+    }
+    final current = _matchedAccount;
+    final isSame = (current == null && match == null) ||
+        (current != null &&
+            match != null &&
+            current.account.toLowerCase() == match.account.toLowerCase());
+    if (isSame) {
+      return;
+    }
+    setState(() {
+      _matchedAccount = match;
+    });
+  }
+
+  OverlayEntry _createAccountOverlay() {
+    return OverlayEntry(
+      builder: (context) {
+        final accounts = _sortedQuickAccounts();
+        if (accounts.isEmpty) {
+          return const SizedBox.shrink();
+        }
+        final width = _accountFieldSize?.width ?? 320;
+        final yOffset = (_accountFieldSize?.height ?? 56) + 4;
+        return Stack(
+          children: [
+            Positioned.fill(
+              child: GestureDetector(
+                behavior: HitTestBehavior.translucent,
+                onTap: _hideAccountOverlay,
+              ),
+            ),
+            CompositedTransformFollower(
+              link: _accountFieldLink,
+              offset: Offset(0, yOffset),
+              showWhenUnlinked: false,
+              child: Material(
+                color: Colors.white,
+                elevation: 8,
+                borderRadius: BorderRadius.circular(12),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxHeight: 280),
+                  child: SizedBox(
+                    width: width,
+                    child: ListView.separated(
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      shrinkWrap: true,
+                      itemCount: accounts.length,
+                      separatorBuilder: (_, __) => const Divider(
+                        height: 1,
+                        thickness: 0.5,
+                        color: Color(0xFFE5E7EB),
+                      ),
+                      itemBuilder: (context, index) {
+                        final account = accounts[index];
+                        return InkWell(
+                          onTap: () => _handleSelectQuickAccount(account),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 8,
+                            ),
+                            child: Row(
+                              children: [
+                                CustomAvatar(
+                                  width: 32,
+                                  height: 32,
+                                  avatar: account.avatar,
+                                  name: account.displayName,
+                                  bgCode: CustomAvatarColor.avatarColor(
+                                    content: account.account,
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        account.displayName,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(
+                                          fontSize: 14,
+                                          color: Color(0xFF111927),
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        account.account,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(
+                                          fontSize: 12,
+                                          color: Color(0xFF6B7280),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                IconButton(
+                                  padding: EdgeInsets.zero,
+                                  constraints: const BoxConstraints(),
+                                  iconSize: 18,
+                                  splashRadius: 18,
+                                  icon: const Icon(
+                                    Icons.close,
+                                    color: Color(0xFF9CA3AF),
+                                    size: 18,
+                                  ),
+                                  onPressed: () => _deleteQuickAccount(account),
+                                  tooltip:
+                                      S.of(context).switchAccountRemoveTitle,
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  void _showAccountOverlay() {
+    if (!_isDesktop) {
+      return;
+    }
+    final store = _quickAccountStore;
+    final overlay = Overlay.of(context);
+    if (store == null || !store.isReady) {
+      return;
+    }
+    if (store.accounts.isEmpty) {
+      _hideAccountOverlay();
+      return;
+    }
+    _updateAccountFieldSize();
+    if (_accountOverlayEntry == null) {
+      _accountOverlayEntry = _createAccountOverlay();
+      overlay.insert(_accountOverlayEntry!);
+    } else {
+      _accountOverlayEntry!.markNeedsBuild();
+    }
+  }
+
+  void _hideAccountOverlay() {
+    _accountOverlayEntry?.remove();
+    _accountOverlayEntry = null;
+  }
+
+  Widget _buildLogo() {
+    if (_isDesktop && _matchedAccount != null) {
+      final account = _matchedAccount!;
+      return Center(
+        child: Column(
+          children: [
+            CustomAvatar(
+              width: 120,
+              height: 120,
+              avatar: account.avatar,
+              name: account.displayName,
+              bgCode: CustomAvatarColor.avatarColor(
+                content: account.account,
+              ),
+            ),
+            const SizedBox(height: 12),
+          ],
+        ),
+      );
+    }
+    return const AuthLogo();
+  }
+
+  void _handleSelectQuickAccount(QuickAccount account) {
+    _accountCtrl.text = account.account;
+    _passwordCtrl.text = account.password;
+    if (mounted) {
+      setState(() {
+        _accountError = null;
+        _passwordError = null;
+      });
+    }
+    _refreshMatchedAccount();
+    _updateSubmitState();
+    _hideAccountOverlay();
+    _passwordFocus.requestFocus();
+  }
+
+  Future<void> _deleteQuickAccount(QuickAccount account) async {
+    await _quickAccountStore?.deleteAccount(account.account);
+    // 如果当前输入框就是被删账号，清空并刷新校验。
+    if (_accountCtrl.text.trim() == account.account) {
+      _accountCtrl.clear();
+      _passwordCtrl.clear();
+      _updateSubmitState();
+    }
+    // 刷新列表展示。
+    _refreshMatchedAccount();
+    _accountOverlayEntry?.markNeedsBuild();
+  }
+
   Future<void> _handleSubmit() async {
     FocusScope.of(context).unfocus();
     final accountValid = _validateAccount(force: true);
@@ -227,7 +544,6 @@ class _LoginPageState extends State<LoginPage> {
     try {
       result = await widget.onSubmit(account, password);
     } catch (e) {
-      print("ddd==$e");
       result = AuthResult.failure(
         '${S.of(context).loginErrorPrefix}${e.toString()}',
       );
@@ -652,22 +968,27 @@ class _LoginPageState extends State<LoginPage> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const SizedBox(height: 40),
-                        const AuthLogo(),
+                        _buildLogo(),
                         const SizedBox(height: 24),
                         Column(
                           children: [
-                            TextField(
-                              controller: _accountCtrl,
-                              focusNode: _accountFocus,
-                              decoration: _inputDecoration(
-                                s.loginHintAccount,
-                              ).copyWith(
-                                suffixIcon: _buildClearSuffix(_accountCtrl),
+                            CompositedTransformTarget(
+                              link: _accountFieldLink,
+                              child: TextField(
+                                key: _accountFieldKey,
+                                controller: _accountCtrl,
+                                focusNode: _accountFocus,
+                                decoration: _inputDecoration(
+                                  s.loginHintAccount,
+                                ).copyWith(
+                                  suffixIcon: _buildClearSuffix(_accountCtrl),
+                                ),
+                                textInputAction: TextInputAction.next,
+                                keyboardType: TextInputType.text,
+                                inputFormatters: [AuthInputFormatters.account],
+                                onSubmitted: (_) =>
+                                    _passwordFocus.requestFocus(),
                               ),
-                              textInputAction: TextInputAction.next,
-                              keyboardType: TextInputType.text,
-                              inputFormatters: [AuthInputFormatters.account],
-                              onSubmitted: (_) => _passwordFocus.requestFocus(),
                             ),
                             _buildFieldError(_accountError),
                             const SizedBox(height: 12),

@@ -13,6 +13,8 @@ import 'package:nim_chatkit/model/system_notify_info.dart';
 import 'package:nim_chatkit/repo/config_repo.dart';
 import 'package:nim_chatkit/repo/contact_repo.dart';
 import 'package:nim_chatkit/repo/team_repo.dart';
+import 'package:nim_chatkit/service_locator.dart';
+import 'package:nim_chatkit/services/login/im_login_service.dart';
 import 'package:nim_contactkit_ui/contact_kit_client.dart';
 import 'package:nim_contactkit_ui/page/viewmodel/validation_application_viewmodel.dart';
 import 'package:nim_core_v2/nim_core.dart';
@@ -38,12 +40,50 @@ class _SystemNotifyPageState
 
   late TabController _tabController;
 
+  Future<NotifyExtension> getNotifyExt(NIMFriendAddApplication message) async {
+    var user = await getFromUser(message);
+    return NotifyExtension(fromUser: user);
+  }
+
+  Future<NIMUserInfo?> getFromUser(NIMFriendAddApplication message) async {
+    if (message.applicantAccountId == null) {
+      return null;
+    } else {
+      var accountId = message.applicantAccountId;
+      final myId = getIt<IMLoginService>().userInfo?.accountId;
+      if (message.operatorAccountId == myId &&
+          message.status ==
+              NIMFriendAddApplicationStatus
+                  .nimFriendAddApplicationStatusDirectAdd) {
+        accountId = message.recipientAccountId;
+      }
+
+      if (accountId != null) {
+        var userResult =
+            await NimCore.instance.userService.getUserList([accountId]);
+        if (userResult.isSuccess &&
+            userResult.data != null &&
+            userResult.data!.isNotEmpty) {
+          return userResult.data!.first;
+        } else {
+          final userCloudResult = await NimCore.instance.userService
+              .getUserListFromCloud([accountId]);
+          if (userCloudResult.isSuccess &&
+              userCloudResult.data != null &&
+              userCloudResult.data!.isNotEmpty) {
+            return userCloudResult.data!.first;
+          }
+        }
+      }
+    }
+    return null;
+  }
+
   Widget _buildFriendItem(
       BuildContext context, ValidationFriendMessageMerged messageMerged) {
     var message = messageMerged.lastMsg;
     var count = messageMerged.messageUnreadCount();
     bool unread = messageMerged.unread;
-    print("ddd==${message.toJson()}");
 
     String getHeadMessageText(String userName) {
       if (message.applicantAccountId == IMKitClient.account()) {
@@ -56,6 +96,11 @@ class _SystemNotifyPageState
             NIMFriendAddApplicationStatus
                 .nimFriendAddApplicationStatusRejected) {
           return S.of(context).contactSomeRejectYourApply(userName);
+        }
+        if (message.status ==
+            NIMFriendAddApplicationStatus
+                .nimFriendAddApplicationStatusDirectAdd) {
+          return S.of(context).contactHeIsNowFriends;
         }
       } else {
         if (message.status ==
@@ -116,7 +161,7 @@ class _SystemNotifyPageState
         children: [
           Expanded(
             child: FutureBuilder<NotifyExtension>(
-                future: message.getNotifyExt(),
+                future: getNotifyExt(message),
                 builder: (context, snapShot) {
                   if (snapShot.data != null) {
                     messageMerged.user = snapShot.data?.fromUser;

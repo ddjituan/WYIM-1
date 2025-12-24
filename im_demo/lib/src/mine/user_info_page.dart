@@ -25,6 +25,7 @@ import 'package:flutter_svg/svg.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:nim_teamkit_ui/helper/navigation_helper.dart';
 import 'package:nim_teamkit_ui/view/pages/avatar_crop_page.dart';
+import 'package:netease_common_ui/base/default_language.dart';
 
 enum EditType { none, avatar, nick, gender, birthday, phone, email, sign }
 
@@ -657,7 +658,8 @@ class _PersonalInfoPage extends StatelessWidget {
                       .toList(),
             ),
           ),
-          if (userInfo.gender == CustomUserType.admin) ...[
+          if (userInfo.gender == CustomUserType.admin &&
+              CommonUIDefaultLanguage.commonDefaultLanguage == languageZh) ...[
             CardBackground(
               child: ListTile(
                 title: Text(S.of(context).enterpriseAuthTitle),

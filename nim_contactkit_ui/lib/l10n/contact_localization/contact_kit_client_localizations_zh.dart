@@ -118,6 +118,9 @@ class ContactKitClientLocalizationsZh extends ContactKitClientLocalizations {
   String get contactYouAreNowFriends => '已添加你为好友';
 
   @override
+  String get contactHeIsNowFriends => '已添加对方为好友';
+
+  @override
   String contactApplyFrom(String user) {
     return '$user好友申请';
   }

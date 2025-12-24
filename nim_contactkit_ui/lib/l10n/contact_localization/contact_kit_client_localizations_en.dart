@@ -118,6 +118,10 @@ class ContactKitClientLocalizationsEn extends ContactKitClientLocalizations {
   String get contactYouAreNowFriends => 'I have added you as a friend';
 
   @override
+  String get contactHeIsNowFriends =>
+      'You have added the other person as a friend.';
+
+  @override
   String contactApplyFrom(String user) {
     return 'Friend apply $user';
   }

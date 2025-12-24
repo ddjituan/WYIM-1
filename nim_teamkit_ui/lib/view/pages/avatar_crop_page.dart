@@ -105,13 +105,16 @@ class _AvatarCropPageState extends State<AvatarCropPage> {
               initEditorConfigHandler: (state) {
                 return EditorConfig(
                   maxScale: 1,
-                  cropRectPadding: const EdgeInsets.all(20),
+                  cropRectPadding: const EdgeInsets.all(0),
                   cropAspectRatio: 1,
-                  cornerColor: Colors.white,
+                  cornerColor: Colors.black45,
                   lineColor: Colors.white,
                   cornerSize: const Size(24, 2),
                   hitTestSize: 24,
                   initCropRectType: InitCropRectType.imageRect,
+                  editorMaskColorHandler: (context, pointerDown) {
+                    return Colors.black54;
+                  },
                 );
               },
             ),

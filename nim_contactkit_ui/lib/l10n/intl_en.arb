@@ -60,6 +60,7 @@
   "contactExpired": "Expired",
   "contactReject": "Reject",
   "contactYouAreNowFriends": "I have added you as a friend",
+  "contactHeIsNowFriends": "You have added the other person as a friend.",
   "contactApplyFrom": "Friend apply {user}",
   "@contactApplyFrom": {
     "placeholders": {

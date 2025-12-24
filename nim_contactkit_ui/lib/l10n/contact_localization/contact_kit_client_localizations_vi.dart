@@ -118,6 +118,9 @@ class ContactKitClientLocalizationsVi extends ContactKitClientLocalizations {
   String get contactYouAreNowFriends => 'Tôi đã thêm bạn vào danh sách bạn bè.';
 
   @override
+  String get contactHeIsNowFriends => 'Đã thêm người kia vào danh sách bạn bè.';
+
+  @override
   String contactApplyFrom(String user) {
     return 'Yêu cầu kết bạn từ $user';
   }
