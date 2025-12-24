@@ -1199,8 +1199,15 @@ class _TeamMemberMessageSearchPageState
           filtered.add(msg);
         }
         final String? nextToken = result.data!.nextPageToken;
-        print("ddd==nextToken=$nextToken");
         final bool hasMore = nextToken != null && nextToken.isNotEmpty;
+        if (filtered.length < 20 && hasMore) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (!mounted) {
+              return;
+            }
+            _fetchMessages(reset: false);
+          });
+        }
         setState(() {
           if (reset) {
             _messages
@@ -1541,10 +1548,18 @@ class _TeamCategoryMessageSearchPageState
         }
       }
 
+      final String? nextToken = localHasMore ? localPageToken : null;
+      final bool hasMore =
+          localHasMore && nextToken != null && nextToken.isNotEmpty;
+      if (filteredMessages.length < 20 && hasMore) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) {
+            return;
+          }
+          _fetchMessages(reset: false);
+        });
+      }
       setState(() {
-        final String? nextToken = localHasMore ? localPageToken : null;
-        final bool hasMore =
-            localHasMore && nextToken != null && nextToken.isNotEmpty;
         if (reset) {
           _messages
             ..clear()
