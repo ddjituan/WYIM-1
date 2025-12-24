@@ -17,16 +17,12 @@ import 'package:im_demo/src/auth/verify_way_page.dart';
 import 'quick_account_model.dart';
 import 'quick_account_storage.dart';
 
-/// Result of a single login attempt with optional error message.
-/// Success means the credentials were accepted; message is filled only on failure.
 class LoginAttemptResult {
   const LoginAttemptResult({required this.success, this.message});
   final bool success;
   final String? message;
 }
 
-/// Result of a switch attempt. On success, [account] is the logged-in account snapshot.
-/// On failure, [errorMessage] contains the last error to display.
 class SwitchAccountResult {
   const SwitchAccountResult({this.account, this.errorMessage});
   final QuickAccount? account;

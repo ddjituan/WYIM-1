@@ -96,8 +96,6 @@ class _LoginPageState extends State<LoginPage> {
         _validateAccount();
         _ensureFieldVisible(_accountFocus);
         _showAccountOverlay();
-      } else {
-        _hideAccountOverlay();
       }
     });
     _passwordFocus.addListener(() {
@@ -372,7 +370,9 @@ class _LoginPageState extends State<LoginPage> {
                       itemBuilder: (context, index) {
                         final account = accounts[index];
                         return InkWell(
-                          onTap: () => _handleSelectQuickAccount(account),
+                          onTap: () {
+                            _handleSelectQuickAccount(account);
+                          },
                           child: Padding(
                             padding: const EdgeInsets.symmetric(
                               horizontal: 12,
