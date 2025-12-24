@@ -1094,6 +1094,27 @@ class _TeamMemberMessageSearchPageState
     }
   }
 
+  void _maybePrefetchMore() {
+    if (!_hasMore || _isLoadingMore || _initialLoading) {
+      return;
+    }
+    if (!_scrollController.hasClients) {
+      return;
+    }
+    // Auto-fetch another page when the list is shorter than the viewport so
+    // users are not stuck with a loading tile they cannot scroll to trigger.
+    if (_scrollController.position.maxScrollExtent <= 0) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) {
+          return;
+        }
+        if (_hasMore && !_isLoadingMore) {
+          _fetchMessages();
+        }
+      });
+    }
+  }
+
   Future<void> _ensureConversationId() async {
     if (_conversationId != null) {
       return;
@@ -1178,6 +1199,7 @@ class _TeamMemberMessageSearchPageState
           filtered.add(msg);
         }
         final String? nextToken = result.data!.nextPageToken;
+        print("ddd==nextToken=$nextToken");
         final bool hasMore = nextToken != null && nextToken.isNotEmpty;
         setState(() {
           if (reset) {
@@ -1210,6 +1232,10 @@ class _TeamMemberMessageSearchPageState
           _isLoadingMore = false;
         }
       });
+    }
+
+    if (mounted) {
+      _maybePrefetchMore();
     }
   }
 
@@ -1367,6 +1393,25 @@ class _TeamCategoryMessageSearchPageState
     if (_scrollController.position.pixels >=
         _scrollController.position.maxScrollExtent - 80) {
       _fetchMessages();
+    }
+  }
+
+  void _maybePrefetchMore() {
+    if (!_hasMore || _isLoadingMore || _initialLoading) {
+      return;
+    }
+    if (!_scrollController.hasClients) {
+      return;
+    }
+    if (_scrollController.position.maxScrollExtent <= 0) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) {
+          return;
+        }
+        if (_hasMore && !_isLoadingMore) {
+          _fetchMessages();
+        }
+      });
     }
   }
 
@@ -1530,6 +1575,10 @@ class _TeamCategoryMessageSearchPageState
           _isLoadingMore = false;
         }
       });
+    }
+
+    if (mounted) {
+      _maybePrefetchMore();
     }
   }
 
