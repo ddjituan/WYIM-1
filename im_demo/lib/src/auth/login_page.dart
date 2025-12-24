@@ -96,8 +96,6 @@ class _LoginPageState extends State<LoginPage> {
         _validateAccount();
         _ensureFieldVisible(_accountFocus);
         _showAccountOverlay();
-      } else {
-        _hideAccountOverlay();
       }
     });
     _passwordFocus.addListener(() {
@@ -373,7 +371,6 @@ class _LoginPageState extends State<LoginPage> {
                         final account = accounts[index];
                         return InkWell(
                           onTap: () {
-                            print("ddd==select quick account");
                             _handleSelectQuickAccount(account);
                           },
                           child: Padding(
@@ -503,8 +500,6 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   void _handleSelectQuickAccount(QuickAccount account) {
-    print("ddd==select account");
-    print(account.toJson());
     _accountCtrl.text = account.account;
     _passwordCtrl.text = account.password;
     if (mounted) {
