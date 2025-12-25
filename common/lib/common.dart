@@ -8,11 +8,17 @@ export 'package:common/enterprise_account.dart';
 export 'package:common/global.dart';
 export 'package:common/user_type.dart';
 
+// 禁止撤回
 const String kTeamExtensionForbidRecall = 'yxForbidMemberRecall';
+// 禁止加好友
 const String kTeamExtensionForbidAddFriend = 'yxForbidMemberAddFriend';
+// 仅文本消息
 const String kTeamExtensionTextOnlyMode = 'yxTextOnlyMode';
+// 群公告弹窗
 const String kTeamExtensionAnnouncePopupRemind = 'yxAnnouncePopupRemind';
+// 群公告更新时间戳
 const String kTeamExtensionAnnounceTimestamp = 'yxAnnouncePopupTimestamp';
+// 发送消息间隔
 const String kTeamExtensionSpeakInterval = 'yxSpeakIntervalSeconds';
 
 const String kCustomMessageNamecardKey = 'namecard';

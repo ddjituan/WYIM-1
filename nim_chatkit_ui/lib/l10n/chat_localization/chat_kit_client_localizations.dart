@@ -333,6 +333,24 @@ abstract class ChatKitClientLocalizations {
   /// **'{count} Unseen'**
   String chatMessagePopUnseen(String count);
 
+  /// No description provided for @chatMessageAckAllUnread.
+  ///
+  /// In en, this message translates to:
+  /// **'All members unread'**
+  String get chatMessageAckAllUnread;
+
+  /// No description provided for @chatMessageAckAllRead.
+  ///
+  /// In en, this message translates to:
+  /// **'All members read'**
+  String get chatMessageAckAllRead;
+
+  /// No description provided for @chatMessageAckReadCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} members read'**
+  String chatMessageAckReadCount(int count);
+
   /// No description provided for @chatMessageCopySuccess.
   ///
   /// In en, this message translates to:
@@ -2103,6 +2121,12 @@ abstract class ChatKitClientLocalizations {
   /// In en, this message translates to:
   /// **'Content {index} line 2'**
   String quickReplyTemplateSampleContentLine2(int index);
+
+  /// No description provided for @newMessagePush.
+  ///
+  /// In en, this message translates to:
+  /// **'You have a new message.'**
+  String get newMessagePush;
 }
 
 class _ChatKitClientLocalizationsDelegate

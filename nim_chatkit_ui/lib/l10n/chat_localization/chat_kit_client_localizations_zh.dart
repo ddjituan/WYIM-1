@@ -133,6 +133,17 @@ class ChatKitClientLocalizationsZh extends ChatKitClientLocalizations {
   }
 
   @override
+  String get chatMessageAckAllUnread => '全部成员未读';
+
+  @override
+  String get chatMessageAckAllRead => '全部成员已读';
+
+  @override
+  String chatMessageAckReadCount(int count) {
+    return '$count个成员已读';
+  }
+
+  @override
   String get chatMessageCopySuccess => '复制成功';
 
   @override
@@ -1141,4 +1152,7 @@ class ChatKitClientLocalizationsZh extends ChatKitClientLocalizations {
   String quickReplyTemplateSampleContentLine2(int index) {
     return '内容$index第二行';
   }
+
+  @override
+  String get newMessagePush => '你有一条新消息';
 }

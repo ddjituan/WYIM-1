@@ -2381,6 +2381,10 @@ class BottomInputFieldState extends State<BottomInputField>
   }
 
   void _handleStickerSelected(String path, String name) {
+    if (_isTextOnlyRestricted()) {
+      _showTextOnlyToast();
+      return;
+    }
     final int? allowance = _prepareSpeakIntervalAllowance();
     if (allowance == null) {
       return;

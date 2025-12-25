@@ -134,6 +134,17 @@ class ChatKitClientLocalizationsEn extends ChatKitClientLocalizations {
   }
 
   @override
+  String get chatMessageAckAllUnread => 'All members unread';
+
+  @override
+  String get chatMessageAckAllRead => 'All members read';
+
+  @override
+  String chatMessageAckReadCount(int count) {
+    return '$count members read';
+  }
+
+  @override
   String get chatMessageCopySuccess => 'Copy Success';
 
   @override
@@ -1167,4 +1178,7 @@ class ChatKitClientLocalizationsEn extends ChatKitClientLocalizations {
   String quickReplyTemplateSampleContentLine2(int index) {
     return 'Content $index line 2';
   }
+
+  @override
+  String get newMessagePush => 'You have a new message.';
 }

@@ -61,6 +61,16 @@
 			}
 		}
 	},
+	"chatMessageAckAllUnread": "Tất cả thành viên chưa đọc",
+	"chatMessageAckAllRead": "Tất cả thành viên đã đọc",
+	"chatMessageAckReadCount": "{count} thành viên đã đọc",
+	"@chatMessageAckReadCount": {
+		"placeholders": {
+			"count": {
+				"type": "int"
+			}
+		}
+	},
 	"chatMessageCopySuccess": "Sao chép thành công",
 	"chatMessageCollectSuccess": "Lưu trữ thành công",
 	"chatMessageDeleteConfirm": "Xóa tin nhắn này?",
@@ -830,4 +840,5 @@
 			}
 		}
 	}
+	,"newMessagePush":"Bạn có tin nhắn mới"
 }

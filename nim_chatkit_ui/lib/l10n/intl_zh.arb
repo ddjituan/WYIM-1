@@ -59,6 +59,16 @@
       }
     }
   },
+  "chatMessageAckAllUnread": "全部成员未读",
+  "chatMessageAckAllRead": "全部成员已读",
+  "chatMessageAckReadCount": "{count}个成员已读",
+  "@chatMessageAckReadCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "chatMessageCopySuccess": "复制成功",
   "chatMessageCollectSuccess": "收藏成功",
   "chatMessageDeleteConfirm": "删除此消息？",
@@ -830,4 +840,5 @@
       }
     }
   }
+  ,"newMessagePush":"你有一条新消息"
 }

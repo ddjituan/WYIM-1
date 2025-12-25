@@ -524,7 +524,11 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
                 message: message.nimMessage, userCard: userCard);
           }
           final sticker = StickerAttachment.fromMessage(message.nimMessage);
+          if (sticker == null) {
+            print("ddd==sticker is null -- ${message.nimMessage.toJson()}");
+          }
           if (sticker != null) {
+            print("ddd==sticker is not null -- ${message.nimMessage.toJson()}");
             return ChatKitMessageStickerItem(
                 message: message.nimMessage, sticker: sticker);
           }
@@ -596,6 +600,46 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
         message.nimMessage.sendingState == NIMMessageSendingState.failed ||
         message.nimMessage.conversationType == NIMConversationType.p2p ||
         message.nimMessage.messageConfig?.unreadEnabled == true;
+  }
+
+  String? _messageAckTooltip(ChatMessage message) {
+    final type = message.nimMessage.conversationType;
+    final isTeamConversation = type == NIMConversationType.team ||
+        type == NIMConversationType.superTeam;
+    if (!isTeamConversation) {
+      return null;
+    }
+
+    final ackCount = message.ackCount ?? 0;
+    final unAckCount = message.unAckCount;
+    final strings = S.of(context);
+
+    if (unAckCount != null) {
+      if (ackCount <= 0 && unAckCount > 0) {
+        return strings.chatMessageAckAllUnread;
+      }
+      if (unAckCount == 0 && ackCount > 0) {
+        return strings.chatMessageAckAllRead;
+      }
+    }
+
+    if (ackCount <= 0) {
+      return strings.chatMessageAckAllUnread;
+    }
+
+    return strings.chatMessageAckReadCount(ackCount);
+  }
+
+  Widget _wrapMessageAckTooltip(ChatMessage message, Widget child) {
+    final tooltip = _messageAckTooltip(message);
+    if (tooltip == null || tooltip.isEmpty) {
+      return child;
+    }
+    return Tooltip(
+      message: tooltip,
+      preferBelow: false,
+      child: child,
+    );
   }
 
   bool _shouldUseMessageHero(ChatMessage message) {
@@ -746,14 +790,17 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
             await _openMessageAckPage(message, receiptDetail);
           }
         },
-        child: ProgressRing(
-          size: 16,
-          progress: _getProcess(widget.chatMessage),
-          max: _getAllAck(widget.chatMessage),
-          startImage:
-              SvgPicture.asset('images/ic_unread.svg', package: kPackage),
-          finishImage:
-              SvgPicture.asset('images/ic_read.svg', package: kPackage),
+        child: _wrapMessageAckTooltip(
+          message,
+          ProgressRing(
+            size: 16,
+            progress: _getProcess(message),
+            max: _getAllAck(message),
+            startImage:
+                SvgPicture.asset('images/ic_unread.svg', package: kPackage),
+            finishImage:
+                SvgPicture.asset('images/ic_read.svg', package: kPackage),
+          ),
         ),
       );
     } else {

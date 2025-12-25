@@ -59,6 +59,16 @@
       }
     }
   },
+  "chatMessageAckAllUnread": "All members unread",
+  "chatMessageAckAllRead": "All members read",
+  "chatMessageAckReadCount": "{count} members read",
+  "@chatMessageAckReadCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "chatMessageCopySuccess": "Copy Success",
   "chatMessageCollectSuccess": "Collect Success",
   "chatMessageDeleteConfirm": "Delete this message?",
@@ -830,4 +840,5 @@
       }
     }
   }
+  ,"newMessagePush":"You have a new message."
 }

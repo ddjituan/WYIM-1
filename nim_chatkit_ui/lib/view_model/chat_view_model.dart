@@ -1484,7 +1484,7 @@ class ChatViewModel extends ChangeNotifier {
     NIMMessageTargetConfig? targetConfig,
   }) async {
     var pc = pushConfig ?? NIMMessagePushConfig();
-    pc.pushContent = '你有一条新消息';
+    pc.pushContent = S.of().newMessagePush;
 
     bool basePushEnabled = false;
     switch (message.messageType) {
@@ -1492,6 +1492,7 @@ class ChatViewModel extends ChangeNotifier {
       case NIMMessageType.image:
       case NIMMessageType.video:
       case NIMMessageType.text:
+      case NIMMessageType.custom:
         basePushEnabled = true;
         break;
       default:

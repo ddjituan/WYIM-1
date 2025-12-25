@@ -135,6 +135,17 @@ class ChatKitClientLocalizationsVi extends ChatKitClientLocalizations {
   }
 
   @override
+  String get chatMessageAckAllUnread => 'Tất cả thành viên chưa đọc';
+
+  @override
+  String get chatMessageAckAllRead => 'Tất cả thành viên đã đọc';
+
+  @override
+  String chatMessageAckReadCount(int count) {
+    return '$count thành viên đã đọc';
+  }
+
+  @override
   String get chatMessageCopySuccess => 'Sao chép thành công';
 
   @override
@@ -1169,4 +1180,7 @@ class ChatKitClientLocalizationsVi extends ChatKitClientLocalizations {
   String quickReplyTemplateSampleContentLine2(int index) {
     return 'Nội dung $index dòng 2';
   }
+
+  @override
+  String get newMessagePush => 'Bạn có tin nhắn mới';
 }
