@@ -4,12 +4,12 @@
   "items": [
     {
       "version": "1.0.0",
-      "shortVersion": 28,
+      "shortVersion": 30,
       "changes": [
       ],
-      "date": "2025-12-23",
+      "date": "2025-12-25",
       "mandatory": false,
-      "url": "https://xxx.com",
+      "url": "https://vip.laicai.chat/update/pc",
       "platform": "windows",
       "changedFiles": [
         {"path": "im_demo.exe", "calculatedHash": "REPLACE_WITH_SHA256", "length": 0}
@@ -17,12 +17,12 @@
     },
     {
       "version": "1.0.0",
-      "shortVersion": 28,
+      "shortVersion": 30,
       "changes": [
       ],
-      "date": "2025-12-23",
+      "date": "2025-12-25",
       "mandatory": false,
-      "url": "https://xxx.com",
+      "url": "https://vip.laicai.chat/update/macos",
       "platform": "macos"
     }
   ]
