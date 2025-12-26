@@ -287,6 +287,11 @@ class HomePageState extends State<HomePage>
     }
   }
 
+  initPushConfig() {
+    NimCore.instance.settingsService
+        .setDndConfig(NIMDndConfig(showDetail: false));
+  }
+
   @override
   void initState() {
     super.initState();
@@ -295,6 +300,7 @@ class HomePageState extends State<HomePage>
     WidgetsBinding.instance.addObserver(this);
     Alog.i(tag: 'HomePage', content: 'Calling initMessageFilter');
     initMessageFilter();
+    initPushConfig();
     final lifecycleState = WidgetsBinding.instance.lifecycleState;
     _isAppForeground =
         lifecycleState == null || lifecycleState == AppLifecycleState.resumed;
