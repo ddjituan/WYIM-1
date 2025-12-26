@@ -270,10 +270,26 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
     required TextEditingController controller,
     required BuildContext context,
   }) {
+    if (controller.text.isEmpty) {
+      return const SizedBox.shrink();
+    }
     final widgets = <Widget>[
-      SizedBox(
-        width: 4,
+      InkWell(
+        onTap: () {
+          controller.clear();
+          _updateSubmitState();
+        },
+        child: Container(
+          color: Colors.transparent,
+          height: 40,
+          child: const Icon(
+            Icons.close,
+            size: 18,
+            color: Color(0xFFB8BCC4),
+          ),
+        ),
       ),
+      const SizedBox(width: 4),
       InkWell(
         onTap: () {
           setState(onToggle);
@@ -292,26 +308,6 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
       ),
       const SizedBox(width: 12),
     ];
-    if (controller.text.isNotEmpty) {
-      widgets.insert(
-        0,
-        InkWell(
-          onTap: () {
-            controller.clear();
-            _updateSubmitState();
-          },
-          child: Container(
-            color: Colors.transparent,
-            height: 40,
-            child: const Icon(
-              Icons.close,
-              size: 18,
-              color: Color(0xFFB8BCC4),
-            ),
-          ),
-        ),
-      );
-    }
     return Row(
       mainAxisSize: MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.end,

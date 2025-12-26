@@ -205,10 +205,26 @@ class _SecurityChangePasswordBySafeState
     required TextEditingController controller,
     required BuildContext context,
   }) {
+    if (controller.text.isEmpty) {
+      return const SizedBox.shrink();
+    }
     final List<Widget> actions = [
-      SizedBox(
-        width: 4,
+      InkWell(
+        onTap: () {
+          controller.clear();
+          _updateSubmitState();
+        },
+        child: Container(
+          color: Colors.transparent,
+          height: 40,
+          child: const Icon(
+            Icons.close,
+            size: 18,
+            color: Color(0xFFB8BCC4),
+          ),
+        ),
       ),
+      const SizedBox(width: 4),
       InkWell(
         onTap: () {
           setState(onToggle);
@@ -225,30 +241,8 @@ class _SecurityChangePasswordBySafeState
           ),
         ),
       ),
-      SizedBox(
-        width: 12,
-      ),
+      const SizedBox(width: 12),
     ];
-    if (controller.text.isNotEmpty) {
-      actions.insert(
-        0,
-        InkWell(
-          onTap: () {
-            controller.clear();
-            _updateSubmitState();
-          },
-          child: Container(
-            color: Colors.transparent,
-            height: 40,
-            child: const Icon(
-              Icons.close,
-              size: 18,
-              color: Color(0xFFB8BCC4),
-            ),
-          ),
-        ),
-      );
-    }
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: actions,

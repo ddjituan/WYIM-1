@@ -4,7 +4,7 @@
  * found in the LICENSE file.
  */
 
-package com.netease.yunxin.app.flutter.im
+package com.laicai.im
 
 import android.content.Intent
 import android.os.Bundle
@@ -24,7 +24,7 @@ const val EXTRA_NOTIFY_SESSION_CONTENT = "com.netease.nim.EXTRA.NOTIFY_SESSION_C
 class MainActivity : FlutterActivity() {
 
     // MethodChannel的名称
-    private val channelName = "com.netease.yunxin.app.flutter.im/channel"
+    private val channelName = "com.laicai.im/channel"
 
     private val methodName = "pushMessage"
     private val toggleNotificationMethod = "toggleAndroidNotification"
@@ -71,11 +71,7 @@ class MainActivity : FlutterActivity() {
                     val firstObj = jsonArray.getJSONObject(0)
                     val sessionId = firstObj[SESSION_ID] as String
                     val sessionType = firstObj[SESSION_TYPE] as Int
-                    // 注意，此处需要将sessionType转成String传到dart层，示例仅考虑p2p 和 team，如有其他业务场景，请参考
-                    // int P2P = 0; int Team = 1; int Ysf = 2;  int CUSTOM_PERSON = 2; int CUSTOM_TEAM = 3;
-                    // int TEMP = 4; int SUPER_TEAM = 5;
                     val sessionTypeStr = if (sessionType == 0) "p2p" else "team"
-                    // 将数据传递给Flutter端
                     flutterEngine?.dartExecutor?.let {
                         if (fromCreate) {
                             registerMethodHandler(sessionId, sessionTypeStr)

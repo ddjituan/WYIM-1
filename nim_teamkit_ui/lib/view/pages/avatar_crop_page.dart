@@ -37,6 +37,9 @@ class _AvatarCropPageState extends State<AvatarCropPage> {
         ChatToast.toast(S.of(context).avatarEditFailed);
         return;
       }
+      if (!mounted) {
+        return;
+      }
       final extIndex = widget.imagePath.lastIndexOf('.');
       final ext = (extIndex != -1 && extIndex < widget.imagePath.length - 1)
           ? widget.imagePath.substring(extIndex)
@@ -139,46 +142,37 @@ class _AvatarCropPageState extends State<AvatarCropPage> {
       }
     }
     final Rect? cropRect = state.getCropRect();
-    final EditActionDetails? action = state.editAction;
     final Uint8List? rawImageData = state.rawImageData;
 
-    if (cropRect == null || action == null || rawImageData == null) {
+    if (cropRect == null || rawImageData == null) {
       return null;
     }
 
-    img.Image? originalImage = img.decodeImage(rawImageData);
-    if (originalImage == null) {
+    img.Image? image = img.decodeImage(rawImageData);
+    if (image == null) {
       return null;
     }
+    image = img.bakeOrientation(image);
 
-    final Rect? layoutRect = action.layoutRect;
-    if (layoutRect == null) {
-      return null;
-    }
-    final double scale = action.totalScale;
-    final double displayWidth = originalImage.width / scale;
-    final double displayHeight = originalImage.height / scale;
-    final double imageOffsetX = (layoutRect.width - displayWidth) / 2.0;
-    final double imageOffsetY = (layoutRect.height - displayHeight) / 2.0;
+    final double left = cropRect.left.clamp(0, image.width.toDouble());
+    final double top = cropRect.top.clamp(0, image.height.toDouble());
+    final double width = cropRect.width.clamp(1, image.width.toDouble() - left);
+    final double height =
+        cropRect.height.clamp(1, image.height.toDouble() - top);
 
-    final double cropLeft = (cropRect.left - imageOffsetX) * scale;
-    final double cropTop = (cropRect.top - imageOffsetY) * scale;
-    final double cropWidth = cropRect.width * scale;
-    final double cropHeight = cropRect.height * scale;
+    int x = left.round();
+    int y = top.round();
+    int w = width.round();
+    int h = height.round();
 
-    int x = cropLeft.round().clamp(0, originalImage.width - 1);
-    int y = cropTop.round().clamp(0, originalImage.height - 1);
-    int w = cropWidth.round().clamp(1, originalImage.width - x);
-    int h = cropHeight.round().clamp(1, originalImage.height - y);
-
-    final croppedImage = img.copyCrop(
-      originalImage,
+    img.Image cropped = img.copyCrop(
+      image,
       x: x,
       y: y,
       width: w,
       height: h,
     );
 
-    return Uint8List.fromList(img.encodeJpg(croppedImage, quality: 95));
+    return Uint8List.fromList(img.encodeJpg(cropped, quality: 95));
   }
 }

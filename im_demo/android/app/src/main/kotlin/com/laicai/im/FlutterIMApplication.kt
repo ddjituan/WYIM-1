@@ -4,7 +4,7 @@
  * found in the LICENSE file.
  */
 
-package com.netease.yunxin.app.flutter.im
+package com.laicai.im
 
 import android.app.Application
 import com.heytap.msp.push.HeytapPushManager

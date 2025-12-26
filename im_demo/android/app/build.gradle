@@ -47,7 +47,7 @@ android {
 
     buildToolsVersion "35.0.0"
 
-    namespace 'com.netease.yunxin.app.flutter.im'
+    namespace 'com.laicai.im'
 
     sourceSets {
         main.java.srcDirs += 'src/main/kotlin'
@@ -75,7 +75,7 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId "com.netease.yunxin.app.flutter.im"
+        applicationId "com.laicai.im"
         minSdkVersion 24
         targetSdkVersion flutter.targetSdkVersion
         versionCode flutterVersionCode.toInteger()

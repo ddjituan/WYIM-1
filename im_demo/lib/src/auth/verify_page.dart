@@ -528,10 +528,26 @@ class _SafePasswordVerifyPageState extends State<SafePasswordVerifyPage> {
   }
 
   Widget _buildSuffixIcons() {
+    if (_controller.text.isEmpty) {
+      return const SizedBox.shrink();
+    }
     final List<Widget> actions = [
-      SizedBox(
-        width: 4,
+      InkWell(
+        onTap: () {
+          _controller.clear();
+          setState(() {});
+        },
+        child: Container(
+          color: Colors.transparent,
+          height: 40,
+          child: const Icon(
+            Icons.close,
+            size: 18,
+            color: Color(0xFFB8BCC4),
+          ),
+        ),
       ),
+      const SizedBox(width: 4),
       InkWell(
         onTap: () {
           setState(() {
@@ -550,30 +566,8 @@ class _SafePasswordVerifyPageState extends State<SafePasswordVerifyPage> {
           ),
         ),
       ),
-      SizedBox(
-        width: 12,
-      ),
+      const SizedBox(width: 12),
     ];
-    if (_controller.text.isNotEmpty) {
-      actions.insert(
-        0,
-        InkWell(
-          onTap: () {
-            _controller.clear();
-            setState(() {});
-          },
-          child: Container(
-            color: Colors.transparent,
-            height: 40,
-            child: const Icon(
-              Icons.close,
-              size: 18,
-              color: Color(0xFFB8BCC4),
-            ),
-          ),
-        ),
-      );
-    }
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: actions,
