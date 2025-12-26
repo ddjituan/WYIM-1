@@ -39,7 +39,18 @@ add_definitions(-DUNICODE -D_UNICODE)
 # of modifying this function.
 function(APPLY_STANDARD_SETTINGS TARGET)
   target_compile_features(${TARGET} PUBLIC cxx_std_17)
-  target_compile_options(${TARGET} PRIVATE /W4 /WX /wd"4100")
+  # Suppress upstream plugin warnings that fail builds under /WX on Windows.
+  target_compile_options(${TARGET} PRIVATE
+    /W4 /WX
+    /wd"4100" # unreferenced formal parameter
+    /wd"4244" # narrowing conversion
+    /wd"4267" # size_t to int truncation
+    /wd"4458" # local hides class member
+    /wd"4505" # unreferenced function removed
+    /wd"4701" # potentially uninitialized local
+    /wd"4101" # unreferenced local variable
+    /wd"4996" # deprecated std::codecvt/_wgetenv
+  )
   target_compile_options(${TARGET} PRIVATE /EHsc)
   target_compile_definitions(${TARGET} PRIVATE "_HAS_EXCEPTIONS=0")
   target_compile_definitions(${TARGET} PRIVATE "$<$<CONFIG:Debug>:_DEBUG>")
