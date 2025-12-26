@@ -27,6 +27,7 @@
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES"/>
     <uses-permission android:name="android.permission.READ_MEDIA_VIDEO"/>
     <uses-permission android:name="android.permission.READ_MEDIA_AUDIO"/>
+    <uses-permission android:name="com.google.android.c2dm.permission.RECEIVE"/>
 
     <uses-sdk tools:overrideLibrary="com.huawei.android.hms.base,com.huawei.android.hms.push"/>
     <!-- xiaomi push -->
@@ -102,6 +103,15 @@
 
         <!-- 配置高德定位Service -->
         <service android:name="com.amap.api.location.APSService"/>
+
+        <service 
+            android:name="com.netease.nimlib.mixpush.fcm.FCMTokenService"
+            android:exported="true"
+        >
+            <intent-filter>
+                <action android:name="com.google.firebase.INSTANCE_ID_EVENT" />
+            </intent-filter>
+        </service>
 
         <!-- 小米推送配置 -->
         <service
