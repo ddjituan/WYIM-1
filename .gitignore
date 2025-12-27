@@ -5,3 +5,4 @@
 .idea/
 **/local_plugins/
 **/dist/
+**/config/

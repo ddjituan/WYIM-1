@@ -2,6 +2,7 @@ import 'package:common/common.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:im_demo/l10n/S.dart';
+import 'package:nim_searchkit_ui/helper/navigation_helper.dart';
 
 import 'service_repository.dart';
 
@@ -50,10 +51,9 @@ class _ServiceListPageState extends State<ServiceListPage> {
   }
 
   Future<void> _openEdit({ServiceConfig? service}) async {
-    final changed = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(
-        builder: (_) => ServiceEditPage(service: service),
-      ),
+    final changed = await NavigationHelper.pushPage<bool>(
+      context,
+      (context) => ServiceEditPage(service: service),
     );
     if (changed == true) {
       await _load();
@@ -66,27 +66,13 @@ class _ServiceListPageState extends State<ServiceListPage> {
       return const Center(child: CircularProgressIndicator());
     }
     if (_services.isEmpty) {
-      return Column(
-        children: [
-          _buildBanner(),
-          const SizedBox(height: 12),
-          Expanded(
-            child: Center(child: Text(s.serviceListEmpty)),
-          ),
-        ],
-      );
+      return Center(child: Text(s.serviceListEmpty));
     }
     return ListView.builder(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-      itemCount: _services.length + 1,
+      itemCount: _services.length,
       itemBuilder: (context, index) {
-        if (index == 0) {
-          return Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: _buildBanner(),
-          );
-        }
-        final item = _services[index - 1];
+        final item = _services[index];
         return Padding(
           padding: const EdgeInsets.only(bottom: 12),
           child: InkWell(
@@ -131,7 +117,7 @@ class _ServiceListPageState extends State<ServiceListPage> {
                           ),
                           const SizedBox(height: 6),
                           Text(
-                            s.serviceIdLabel(item.serviceId),
+                            s.serviceIdLabel(StringOffset.decode(item.id)),
                             style: const TextStyle(
                               fontSize: 14,
                               color: Color(0xFF8D8D8D),
@@ -179,56 +165,6 @@ class _ServiceListPageState extends State<ServiceListPage> {
     );
   }
 
-  Widget _buildBanner() {
-    final s = S.of(context);
-    return GestureDetector(
-      onTap: _fetching
-          ? null
-          : () async {
-              setState(() {
-                _fetching = true;
-              });
-              await Future.delayed(const Duration(seconds: 3));
-              if (!mounted) {
-                return;
-              }
-              setState(() {
-                _fetching = false;
-              });
-            },
-      child: Container(
-        width: double.infinity,
-        height: 60,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        decoration: BoxDecoration(
-          color: const Color(0xFFEFF4FF),
-          borderRadius: BorderRadius.circular(10),
-        ),
-        child: Center(
-          child: _fetching
-              ? const SizedBox(
-                  height: 20,
-                  width: 20,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    valueColor: AlwaysStoppedAnimation<Color>(
-                      Color(0xFF337EFF),
-                    ),
-                  ),
-                )
-              : Text(
-                  s.serviceFetchLatest,
-                  style: const TextStyle(
-                    color: Color(0xFF337EFF),
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final s = S.of(context);
@@ -267,8 +203,11 @@ class _ServiceEditPageState extends State<ServiceEditPage> {
     super.initState();
     _remarkController =
         TextEditingController(text: widget.service?.remark ?? '');
-    _serviceIdController =
-        TextEditingController(text: widget.service?.serviceId ?? '');
+
+    _serviceIdController = TextEditingController();
+    if (widget.service != null) {
+      _serviceIdController.text = StringOffset.decode(widget.service!.id);
+    }
     _setDefault = widget.service?.isDefault ?? false;
   }
 
@@ -294,10 +233,8 @@ class _ServiceEditPageState extends State<ServiceEditPage> {
     }
 
     final model = ServiceConfig(
-      id: widget.service?.id ?? ServiceRepository.newId(),
+      id: StringOffset.encode(serviceId),
       remark: remark,
-      serviceId: serviceId,
-      endpoint: widget.service?.endpoint,
       isDefault: _setDefault,
     );
 

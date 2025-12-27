@@ -1422,13 +1422,13 @@ class DemoKitClientLocalizationsVi extends DemoKitClientLocalizations {
   String get languageFollowSystem => 'Tuân theo hệ thống';
 
   @override
-  String get serviceButtonLabel => 'Dịch vụ';
+  String get serviceButtonLabel => 'Vui lòng chọn máy chủ';
 
   @override
-  String get serviceListTitle => 'Thiết lập tuyến dịch vụ';
+  String get serviceListTitle => 'Tiêu đề danh sách dịch vụ';
 
   @override
-  String get serviceListEmpty => 'Chưa có dịch vụ';
+  String get serviceListEmpty => 'Không có máy chủ nào khả dụng.';
 
   @override
   String get serviceUnnamed => 'Dịch vụ chưa đặt tên';
@@ -1447,7 +1447,7 @@ class DemoKitClientLocalizationsVi extends DemoKitClientLocalizations {
   }
 
   @override
-  String get serviceEditTitle => 'Chỉnh sửa dịch vụ';
+  String get serviceEditTitle => 'Chỉnh sửa máy chủ';
 
   @override
   String get serviceRemarkLabel => 'Ghi chú';
@@ -1456,10 +1456,10 @@ class DemoKitClientLocalizationsVi extends DemoKitClientLocalizations {
   String get serviceRemarkHint => 'Nhập ghi chú';
 
   @override
-  String get serviceServiceIdLabel => 'ID dịch vụ';
+  String get serviceServiceIdLabel => 'ID máy chủ';
 
   @override
-  String get serviceServiceIdHint => 'Nhập ID dịch vụ';
+  String get serviceServiceIdHint => 'Vui lòng nhập ID máy chủ.';
 
   @override
   String get serviceSetDefault => 'Đặt làm mặc định';
@@ -1471,13 +1471,13 @@ class DemoKitClientLocalizationsVi extends DemoKitClientLocalizations {
   String get serviceDelete => 'Xóa';
 
   @override
-  String get serviceDeleteConfirm => 'Xóa dịch vụ này?';
+  String get serviceDeleteConfirm => 'Xác nhận xóa máy chủ này?';
 
   @override
   String get serviceToastRemarkRequired => 'Vui lòng nhập ghi chú';
 
   @override
-  String get serviceToastIdRequired => 'Vui lòng nhập ID dịch vụ';
+  String get serviceToastIdRequired => 'Vui lòng nhập ID máy chủ';
 
   @override
   String get serviceFetchLatest => 'Nhấn để lấy cổng mới nhất';

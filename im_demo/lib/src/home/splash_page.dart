@@ -200,11 +200,11 @@ class _SplashState extends State<SplashPage> {
     final snapshot = QuickAccount(
       account: account,
       password: password,
+      rememberPassword: existing?.rememberPassword ?? true,
       nickname: info?.name ?? existing?.nickname,
       avatar: info?.avatar ?? existing?.avatar,
       groupId: existing?.groupId,
       remark: existing?.remark,
-      lastLoginMs: existing?.lastLoginMs,
     );
     await QuickAccountStorage.upsertAccount(
       snapshot,

@@ -652,6 +652,18 @@ class _DesktopQuickAccountPanelState extends State<DesktopQuickAccountPanel> {
     setState(() {
       _switchingAccount = null;
     });
+    if (result.needsPassword) {
+      await Navigator.of(context).push<QuickAccount?>(
+        MaterialPageRoute(
+          builder: (_) => SwitchAccountLoginPage(
+            initialAccount: account.account,
+            initialPassword: '',
+          ),
+        ),
+      );
+      return;
+    }
+
     final msg = result.errorMessage;
     if (!result.isSuccess) {
       final text = msg ?? S.of(context).quickAccountSwitchFailed;
@@ -662,7 +674,7 @@ class _DesktopQuickAccountPanelState extends State<DesktopQuickAccountPanel> {
         MaterialPageRoute(
           builder: (_) => SwitchAccountLoginPage(
             initialAccount: account.account,
-            initialPassword: account.password,
+            initialPassword: account.rememberPassword ? account.password : '',
           ),
         ),
       );

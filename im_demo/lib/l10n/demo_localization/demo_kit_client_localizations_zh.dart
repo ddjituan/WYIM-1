@@ -1358,16 +1358,16 @@ class DemoKitClientLocalizationsZh extends DemoKitClientLocalizations {
   String get languageFollowSystem => '跟随系统';
 
   @override
-  String get serviceButtonLabel => '服务';
+  String get serviceButtonLabel => '请选择服务器';
 
   @override
-  String get serviceListTitle => '线路设置';
+  String get serviceListTitle => '服务器设置';
 
   @override
-  String get serviceListEmpty => '暂无服务';
+  String get serviceListEmpty => '暂无服务器';
 
   @override
-  String get serviceUnnamed => '未命名服务';
+  String get serviceUnnamed => '未命名服务器';
 
   @override
   String serviceIdLabel(String id) {
@@ -1383,7 +1383,7 @@ class DemoKitClientLocalizationsZh extends DemoKitClientLocalizations {
   }
 
   @override
-  String get serviceEditTitle => '服务编辑';
+  String get serviceEditTitle => '服务器编辑';
 
   @override
   String get serviceRemarkLabel => '备注';
@@ -1392,10 +1392,10 @@ class DemoKitClientLocalizationsZh extends DemoKitClientLocalizations {
   String get serviceRemarkHint => '请输入备注';
 
   @override
-  String get serviceServiceIdLabel => '服务ID';
+  String get serviceServiceIdLabel => '服务器ID';
 
   @override
-  String get serviceServiceIdHint => '请输入服务ID';
+  String get serviceServiceIdHint => '请输入服务器ID';
 
   @override
   String get serviceSetDefault => '设为默认';
@@ -1407,13 +1407,13 @@ class DemoKitClientLocalizationsZh extends DemoKitClientLocalizations {
   String get serviceDelete => '删除';
 
   @override
-  String get serviceDeleteConfirm => '确认删除该服务？';
+  String get serviceDeleteConfirm => '确认删除该服务器？';
 
   @override
   String get serviceToastRemarkRequired => '请填写备注';
 
   @override
-  String get serviceToastIdRequired => '请填写服务ID';
+  String get serviceToastIdRequired => '请填写服务器ID';
 
   @override
   String get serviceFetchLatest => '点击获取最新接口';

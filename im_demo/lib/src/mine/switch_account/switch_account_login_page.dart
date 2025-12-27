@@ -21,6 +21,7 @@ class SwitchAccountLoginPage extends StatefulWidget {
 
 class _SwitchAccountLoginPageState extends State<SwitchAccountLoginPage> {
   late final SwitchAccountManager _manager;
+  bool _rememberPassword = false;
 
   @override
   void initState() {
@@ -30,12 +31,17 @@ class _SwitchAccountLoginPageState extends State<SwitchAccountLoginPage> {
 
   Future<AuthResult> _handleSubmit(
     String account,
-    String password, [
+    String password,
+    bool rememberPassword, [
     String? safePassword,
     String? nickname,
   ]) async {
-    final QuickAccount? quickAccount =
-        await _manager.loginAndCache(account, password);
+    _rememberPassword = rememberPassword;
+    final QuickAccount? quickAccount = await _manager.loginAndCache(
+      account,
+      password,
+      rememberPassword: rememberPassword,
+    );
     if (quickAccount != null && mounted) {
       Navigator.of(context).pop(quickAccount);
       return const AuthResult(success: true);
@@ -78,7 +84,8 @@ class _SwitchAccountLoginPageState extends State<SwitchAccountLoginPage> {
     return LoginPage(
       initialAccount: widget.initialAccount,
       initialPassword: widget.initialPassword,
-      onSubmit: _handleSubmit,
+      onSubmit: (a, p, [s, n]) => _handleSubmit(a, p, _rememberPassword, s, n),
+      onSubmitWithRemember: _handleSubmit,
       onRegister: _handleRegister,
       onBack: () => Navigator.of(context).maybePop(),
       onResetPassword: _handleResetPassword,

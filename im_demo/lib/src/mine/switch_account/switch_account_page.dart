@@ -120,7 +120,16 @@ class _SwitchAccountPageState extends State<SwitchAccountPage> {
       _editingController.loading = false;
     });
 
-    if (result.isSuccess) {
+    if (result.needsPassword) {
+      await Navigator.of(context).push<QuickAccount?>(
+        MaterialPageRoute(
+          builder: (_) => SwitchAccountLoginPage(
+            initialAccount: account.account,
+            initialPassword: '',
+          ),
+        ),
+      );
+    } else if (result.isSuccess) {
       final updated = result.account;
       await _loadAccounts();
       if (!mounted) {
@@ -133,7 +142,7 @@ class _SwitchAccountPageState extends State<SwitchAccountPage> {
         MaterialPageRoute(
           builder: (_) => SwitchAccountLoginPage(
             initialAccount: account.account,
-            initialPassword: account.password,
+            initialPassword: account.rememberPassword ? account.password : '',
           ),
         ),
       );
