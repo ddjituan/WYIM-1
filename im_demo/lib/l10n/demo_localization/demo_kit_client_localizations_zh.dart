@@ -1416,5 +1416,17 @@ class DemoKitClientLocalizationsZh extends DemoKitClientLocalizations {
   String get serviceToastIdRequired => '请填写服务器ID';
 
   @override
+  String get serviceRestartTitle => '需要重启';
+
+  @override
+  String get serviceRestartContent => '服务已切换，需要重启应用以生效，是否立即重启？';
+
+  @override
+  String get serviceRestartLater => '暂不';
+
+  @override
+  String get serviceRestartNow => '立即重启';
+
+  @override
   String get serviceFetchLatest => '点击获取最新接口';
 }

@@ -930,7 +930,6 @@ class HomePageState extends State<HomePage>
   Widget build(BuildContext context) {
     // final a = StringOffset.encode("https://bing.com");
     // print("ddd==$a");
-    print("ddd==${Directory.current.path}");
     final tabs = bottomNavigatorList(context);
     if (_isDesktop) {
       updateToolTip();

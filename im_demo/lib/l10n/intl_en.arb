@@ -588,5 +588,9 @@
   ,"serviceDeleteConfirm": "Delete this server?"
   ,"serviceToastRemarkRequired": "Please enter remark"
   ,"serviceToastIdRequired": "Please enter server ID"
+  ,"serviceRestartTitle": "Restart required"
+  ,"serviceRestartContent": "Service changed. Restart the app to apply the new service now?"
+  ,"serviceRestartLater": "Not now"
+  ,"serviceRestartNow": "Restart now"
   ,"serviceFetchLatest": "Tap to fetch latest endpoint"
 }

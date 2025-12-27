@@ -2811,6 +2811,30 @@ abstract class DemoKitClientLocalizations {
   /// **'Please enter server ID'**
   String get serviceToastIdRequired;
 
+  /// No description provided for @serviceRestartTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart required'**
+  String get serviceRestartTitle;
+
+  /// No description provided for @serviceRestartContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Service changed. Restart the app to apply the new service now?'**
+  String get serviceRestartContent;
+
+  /// No description provided for @serviceRestartLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get serviceRestartLater;
+
+  /// No description provided for @serviceRestartNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart now'**
+  String get serviceRestartNow;
+
   /// No description provided for @serviceFetchLatest.
   ///
   /// In en, this message translates to:

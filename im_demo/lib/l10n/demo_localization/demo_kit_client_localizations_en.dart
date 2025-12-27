@@ -1481,5 +1481,18 @@ class DemoKitClientLocalizationsEn extends DemoKitClientLocalizations {
   String get serviceToastIdRequired => 'Please enter server ID';
 
   @override
+  String get serviceRestartTitle => 'Restart required';
+
+  @override
+  String get serviceRestartContent =>
+      'Service changed. Restart the app to apply the new service now?';
+
+  @override
+  String get serviceRestartLater => 'Not now';
+
+  @override
+  String get serviceRestartNow => 'Restart now';
+
+  @override
   String get serviceFetchLatest => 'Tap to fetch latest endpoint';
 }

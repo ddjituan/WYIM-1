@@ -588,6 +588,10 @@
   "serviceDeleteConfirm": "Xác nhận xóa máy chủ này?",
   "serviceToastRemarkRequired": "Vui lòng nhập ghi chú",
   "serviceToastIdRequired": "Vui lòng nhập ID máy chủ",
+  "serviceRestartTitle": "Cần khởi động lại",
+  "serviceRestartContent": "Bạn đã chuyển dịch vụ. Khởi động lại ứng dụng để áp dụng cấu hình mới?",
+  "serviceRestartLater": "Để sau",
+  "serviceRestartNow": "Khởi động lại ngay",
   "serviceFetchLatest": "Nhấn để lấy cổng mới nhất"
 
 }

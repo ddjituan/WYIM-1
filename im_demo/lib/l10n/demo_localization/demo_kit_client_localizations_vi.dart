@@ -1480,5 +1480,18 @@ class DemoKitClientLocalizationsVi extends DemoKitClientLocalizations {
   String get serviceToastIdRequired => 'Vui lòng nhập ID máy chủ';
 
   @override
+  String get serviceRestartTitle => 'Cần khởi động lại';
+
+  @override
+  String get serviceRestartContent =>
+      'Bạn đã chuyển dịch vụ. Khởi động lại ứng dụng để áp dụng cấu hình mới?';
+
+  @override
+  String get serviceRestartLater => 'Để sau';
+
+  @override
+  String get serviceRestartNow => 'Khởi động lại ngay';
+
+  @override
   String get serviceFetchLatest => 'Nhấn để lấy cổng mới nhất';
 }

@@ -587,6 +587,10 @@
   "serviceDeleteConfirm": "确认删除该服务器？",
   "serviceToastRemarkRequired": "请填写备注",
   "serviceToastIdRequired": "请填写服务器ID",
+  "serviceRestartTitle": "需要重启",
+  "serviceRestartContent": "服务已切换，需要重启应用以生效，是否立即重启？",
+  "serviceRestartLater": "暂不",
+  "serviceRestartNow": "立即重启",
   "serviceRemarkHint": "请输入备注",
   "serviceFetchLatest": "点击获取最新接口"
 }

@@ -89,7 +89,8 @@ class DataAndStorageSettingsStore {
   }
 
   static String _currentAccountKey() {
-    final acc = getIt<IMLoginService>().userInfo?.accountId ?? '';
+    final acc =
+        isInitialized ? getIt<IMLoginService>().userInfo?.accountId ?? '' : '';
     if (acc.trim().isEmpty) {
       return _defaultAccountKey;
     }

@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:common/common.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:im_demo/l10n/S.dart';
@@ -46,17 +49,80 @@ class _ServiceListPageState extends State<ServiceListPage> {
   }
 
   Future<void> _select(ServiceConfig service) async {
+    if (_currentId == service.id) {
+      return;
+    }
     await ServiceRepository.setCurrentService(service.id);
     await _load();
+    await _promptRestartIfDesktop();
+  }
+
+  bool get _isDesktop => !kIsWeb && (Platform.isWindows || Platform.isMacOS);
+
+  Future<void> _promptRestartIfDesktop() async {
+    if (!_isDesktop) {
+      return;
+    }
+    final s = S.of(context);
+    final confirmed = await showCupertinoDialog<bool>(
+          context: context,
+          builder: (context) {
+            return CupertinoAlertDialog(
+              title: Text(s.serviceRestartTitle),
+              content: Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(s.serviceRestartContent),
+              ),
+              actions: [
+                CupertinoDialogAction(
+                  onPressed: () => Navigator.of(context).pop(false),
+                  child: Text(s.serviceRestartLater),
+                ),
+                CupertinoDialogAction(
+                  isDefaultAction: true,
+                  onPressed: () => Navigator.of(context).pop(true),
+                  child: Text(s.serviceRestartNow),
+                ),
+              ],
+            );
+          },
+        ) ??
+        false;
+
+    if (!confirmed) {
+      return;
+    }
+
+    await _restartAppProcess();
+  }
+
+  Future<void> _restartAppProcess() async {
+    try {
+      await Process.start(
+        Platform.resolvedExecutable,
+        Platform.executableArguments,
+        workingDirectory: Directory.current.path,
+        mode: ProcessStartMode.detached,
+      );
+    } catch (_) {
+      // Best-effort restart; ignore failures and still exit.
+    }
+    exit(0);
   }
 
   Future<void> _openEdit({ServiceConfig? service}) async {
+    final previousCurrentId = _currentId;
     final changed = await NavigationHelper.pushPage<bool>(
       context,
       (context) => ServiceEditPage(service: service),
     );
     if (changed == true) {
       await _load();
+      if (previousCurrentId != null &&
+          _currentId != null &&
+          previousCurrentId != _currentId) {
+        await _promptRestartIfDesktop();
+      }
     }
   }
 
