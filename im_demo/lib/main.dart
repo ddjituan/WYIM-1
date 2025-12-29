@@ -129,25 +129,6 @@ class _MainAppState extends State<MainApp> with TrayListener {
     await ErrorCode.load(fallback: S.of(context).errorUnknown);
   }
 
-  initMessageFilter() {
-    NimCore.instance.messageService.setMessageFilter(_messageFilter);
-  }
-
-  Future<bool> _messageFilter(NIMMessage message) async {
-    if (message.messageType == NIMMessageType.notification) {
-      if (message.attachment is NIMMessageNotificationAttachment) {
-        NIMMessageNotificationAttachment attachment =
-            message.attachment as NIMMessageNotificationAttachment;
-        if (attachment.type == NIMMessageNotificationType.teamUpdateTInfo) {
-          if (attachment.updatedTeamInfo?.serverExtension?.isNotEmpty == true) {
-            return true;
-          }
-        }
-      }
-    }
-    return false;
-  }
-
   ///init all plugin here
   void _initPlugins() {
     LogUtils.instance.init();
@@ -156,7 +137,6 @@ class _MainAppState extends State<MainApp> with TrayListener {
     ConversationKitClient.init();
     ContactKitClient.init();
     SearchKitClient.init();
-    initMessageFilter();
 
     IMKitRouter.instance.registerRouter(
         RouterConstants.PATH_MINE_INFO_PAGE, (context) => UserInfoPage());
