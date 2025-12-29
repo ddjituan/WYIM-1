@@ -205,7 +205,9 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
             ChatToast.toast(S.of(context).chatUserNotInTeam);
             return;
           }
-          goToContactDetail(tapContext, userId);
+          NavigationHelper.pushNamed(
+              tapContext, RouterConstants.PATH_USER_INFO_PAGE,
+              arguments: {'accId': userId});
           return;
         }
         ChatViewModel? chatViewModel;
@@ -236,7 +238,9 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
           ),
         );
       } else {
-        goToContactDetail(tapContext, userId!);
+        NavigationHelper.pushNamed(
+            tapContext, RouterConstants.PATH_USER_INFO_PAGE,
+            arguments: {'accId': userId});
       }
     }
   }
