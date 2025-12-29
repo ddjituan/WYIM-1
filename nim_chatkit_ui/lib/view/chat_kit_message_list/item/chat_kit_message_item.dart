@@ -524,11 +524,7 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
                 message: message.nimMessage, userCard: userCard);
           }
           final sticker = StickerAttachment.fromMessage(message.nimMessage);
-          if (sticker == null) {
-            print("ddd==sticker is null -- ${message.nimMessage.toJson()}");
-          }
           if (sticker != null) {
-            print("ddd==sticker is not null -- ${message.nimMessage.toJson()}");
             return ChatKitMessageStickerItem(
                 message: message.nimMessage, sticker: sticker);
           }
