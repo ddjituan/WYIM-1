@@ -2706,13 +2706,13 @@ abstract class DemoKitClientLocalizations {
   /// No description provided for @serviceButtonLabel.
   ///
   /// In en, this message translates to:
-  /// **'Service'**
+  /// **'Please select a server.'**
   String get serviceButtonLabel;
 
   /// No description provided for @serviceListTitle.
   ///
   /// In en, this message translates to:
-  /// **'Service routes'**
+  /// **'Server Settings'**
   String get serviceListTitle;
 
   /// No description provided for @serviceListEmpty.
@@ -2724,7 +2724,7 @@ abstract class DemoKitClientLocalizations {
   /// No description provided for @serviceUnnamed.
   ///
   /// In en, this message translates to:
-  /// **'Unnamed service'**
+  /// **'Unnamed server'**
   String get serviceUnnamed;
 
   /// No description provided for @serviceIdLabel.
@@ -2748,7 +2748,7 @@ abstract class DemoKitClientLocalizations {
   /// No description provided for @serviceEditTitle.
   ///
   /// In en, this message translates to:
-  /// **'Edit service'**
+  /// **'Edit server'**
   String get serviceEditTitle;
 
   /// No description provided for @serviceRemarkLabel.
@@ -2766,13 +2766,13 @@ abstract class DemoKitClientLocalizations {
   /// No description provided for @serviceServiceIdLabel.
   ///
   /// In en, this message translates to:
-  /// **'Service ID'**
+  /// **'Server ID'**
   String get serviceServiceIdLabel;
 
   /// No description provided for @serviceServiceIdHint.
   ///
   /// In en, this message translates to:
-  /// **'Enter service ID'**
+  /// **'Enter server ID'**
   String get serviceServiceIdHint;
 
   /// No description provided for @serviceSetDefault.
@@ -2796,7 +2796,7 @@ abstract class DemoKitClientLocalizations {
   /// No description provided for @serviceDeleteConfirm.
   ///
   /// In en, this message translates to:
-  /// **'Delete this service?'**
+  /// **'Delete this server?'**
   String get serviceDeleteConfirm;
 
   /// No description provided for @serviceToastRemarkRequired.
@@ -2808,8 +2808,32 @@ abstract class DemoKitClientLocalizations {
   /// No description provided for @serviceToastIdRequired.
   ///
   /// In en, this message translates to:
-  /// **'Please enter service ID'**
+  /// **'Please enter server ID'**
   String get serviceToastIdRequired;
+
+  /// No description provided for @serviceRestartTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart required'**
+  String get serviceRestartTitle;
+
+  /// No description provided for @serviceRestartContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Service changed. Restart the app to apply the new service now?'**
+  String get serviceRestartContent;
+
+  /// No description provided for @serviceRestartLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get serviceRestartLater;
+
+  /// No description provided for @serviceRestartNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart now'**
+  String get serviceRestartNow;
 
   /// No description provided for @serviceFetchLatest.
   ///

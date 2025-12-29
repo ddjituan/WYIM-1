@@ -2,40 +2,40 @@ class QuickAccount {
   QuickAccount({
     required this.account,
     required this.password,
+    this.rememberPassword = true,
     this.nickname,
     this.avatar,
     this.groupId,
     this.remark,
-    int? lastLoginMs,
-  }) : lastLoginMs = lastLoginMs ?? DateTime.now().millisecondsSinceEpoch;
+  });
 
   final String account;
   final String password;
+  final bool rememberPassword;
   final String? nickname;
   final String? avatar;
   final String? groupId;
   final String? remark;
-  final int lastLoginMs;
 
   QuickAccount copyWith({
     String? account,
     String? password,
+    bool? rememberPassword,
     String? nickname,
     String? avatar,
     String? groupId,
     bool clearGroupId = false,
     String? remark,
     bool clearRemark = false,
-    int? lastLoginMs,
   }) {
     return QuickAccount(
       account: account ?? this.account,
       password: password ?? this.password,
+      rememberPassword: rememberPassword ?? this.rememberPassword,
       nickname: nickname ?? this.nickname,
       avatar: avatar ?? this.avatar,
       groupId: clearGroupId ? null : (groupId ?? this.groupId),
       remark: clearRemark ? null : (remark ?? this.remark),
-      lastLoginMs: lastLoginMs ?? this.lastLoginMs,
     );
   }
 
@@ -53,23 +53,24 @@ class QuickAccount {
     return {
       'account': account,
       'password': password,
+      'rememberPassword': rememberPassword,
       'nickname': nickname,
       'avatar': avatar,
       'groupId': groupId,
       'remark': remark,
-      'lastLoginMs': lastLoginMs,
     };
   }
 
   factory QuickAccount.fromJson(Map<String, dynamic> json) {
     return QuickAccount(
       account: json['account'] as String,
-      password: json['password'] as String,
+      password: (json['password'] as String?) ?? '',
+      rememberPassword: json['rememberPassword'] as bool? ??
+          ((json['password'] as String?)?.isNotEmpty ?? false),
       nickname: json['nickname'] as String?,
       avatar: json['avatar'] as String?,
       groupId: json['groupId'] as String?,
       remark: json['remark'] as String?,
-      lastLoginMs: json['lastLoginMs'] as int?,
     );
   }
 }

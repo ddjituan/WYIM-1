@@ -1,84 +1,44 @@
 import 'dart:async';
-import 'dart:convert';
 
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:im_demo/src/mine/service/service_repository.dart';
 
 import 'quick_account_model.dart';
 
 class QuickAccountStorage {
-  static const String _accountsKey = 'im_demo_quick_account_list';
-  static const String _groupsKey = 'im_demo_quick_account_groups';
   static const int maxAccounts = 5;
   static final StreamController<QuickAccountSnapshot> _snapshotController =
       StreamController<QuickAccountSnapshot>.broadcast();
 
   static Future<List<QuickAccount>> loadAccounts() async {
-    final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString(_accountsKey);
-    if (raw == null || raw.isEmpty) {
-      return [];
-    }
-    try {
-      final decoded = jsonDecode(raw);
-      if (decoded is List) {
-        return decoded
-            .map((e) {
-              if (e is Map) {
-                return QuickAccount.fromJson(
-                  Map<String, dynamic>.from(e),
-                );
-              }
-              return null;
-            })
-            .whereType<QuickAccount>()
-            .toList();
-      }
-    } catch (_) {
-      // ignore corrupt cache
-    }
-    return [];
+    final bundle = await ServiceRepository.loadCurrentBundle();
+    return List<QuickAccount>.from(bundle?.accounts ?? <QuickAccount>[]);
   }
 
   static Future<List<QuickAccountGroup>> loadGroups() async {
-    final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString(_groupsKey);
-    if (raw == null || raw.isEmpty) {
-      return [];
-    }
-    try {
-      final decoded = jsonDecode(raw);
-      if (decoded is List) {
-        final groups = decoded
-            .map((e) {
-              if (e is Map) {
-                return QuickAccountGroup.fromJson(
-                  Map<String, dynamic>.from(e),
-                );
-              }
-              return null;
-            })
-            .whereType<QuickAccountGroup>()
-            .toList();
-        groups.sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
-        return groups;
-      }
-    } catch (_) {
-      // ignore corrupt cache
-    }
-    return [];
+    final bundle = await ServiceRepository.loadCurrentBundle();
+    final groups = bundle?.groups ?? <QuickAccountGroup>[];
+    return List<QuickAccountGroup>.from(groups);
   }
 
   static Future<void> _persist(List<QuickAccount> accounts) async {
-    final prefs = await SharedPreferences.getInstance();
-    final payload = jsonEncode(accounts.map((e) => e.toJson()).toList());
-    await prefs.setString(_accountsKey, payload);
+    final bundle = await ServiceRepository.loadCurrentBundle();
+    if (bundle == null) {
+      return;
+    }
+    await ServiceRepository.saveBundle(
+      bundle.copyWith(accounts: accounts),
+    );
     _scheduleSnapshot();
   }
 
   static Future<void> _persistGroups(List<QuickAccountGroup> groups) async {
-    final prefs = await SharedPreferences.getInstance();
-    final payload = jsonEncode(groups.map((e) => e.toJson()).toList());
-    await prefs.setString(_groupsKey, payload);
+    final bundle = await ServiceRepository.loadCurrentBundle();
+    if (bundle == null) {
+      return;
+    }
+    await ServiceRepository.saveBundle(
+      bundle.copyWith(groups: groups),
+    );
     _scheduleSnapshot();
   }
 
@@ -115,9 +75,13 @@ class QuickAccountStorage {
   }
 
   static Future<void> clear() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.remove(_accountsKey);
-    await prefs.remove(_groupsKey);
+    final bundle = await ServiceRepository.loadCurrentBundle();
+    if (bundle == null) {
+      return;
+    }
+    await ServiceRepository.saveBundle(
+      bundle.copyWith(accounts: const [], groups: const []),
+    );
     _scheduleSnapshot();
   }
 

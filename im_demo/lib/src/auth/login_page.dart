@@ -11,9 +11,9 @@ import 'package:im_demo/src/mine/service/service_list_page.dart';
 import 'package:im_demo/src/mine/service/service_repository.dart';
 import 'package:im_demo/desktop/quick_switch/quick_account_store.dart';
 import 'package:im_demo/src/mine/switch_account/quick_account_model.dart';
+import 'package:im_demo/src/mine/switch_account/quick_account_storage.dart';
 import 'package:nim_chatkit/repo/config_repo.dart';
 import 'package:nim_searchkit_ui/helper/navigation_helper.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:netease_common_ui/base/default_language.dart';
 
 import 'package:im_demo/desktop/windows_toolbar.dart';
@@ -39,9 +39,11 @@ class LoginPage extends StatefulWidget {
     this.initialAccount,
     this.initialPassword,
     this.showServiceButton = true,
+    this.onSubmitWithRemember,
   }) : super(key: key);
 
   final AuthSubmitCallback onSubmit;
+  final AuthSubmitWithRememberCallback? onSubmitWithRemember;
   final AuthSubmitCallback onRegister;
   final VoidCallback? onBack;
   final AuthSubmitCallback? onResetPassword;
@@ -54,10 +56,6 @@ class LoginPage extends StatefulWidget {
 }
 
 class _LoginPageState extends State<LoginPage> {
-  static const String _rememberKey = 'auth_remember_password';
-  static const String _accountKey = 'auth_saved_account';
-  static const String _passwordKey = 'auth_saved_password';
-
   final TextEditingController _accountCtrl = TextEditingController();
   final TextEditingController _passwordCtrl = TextEditingController();
   final ScrollController _scrollController = ScrollController();
@@ -79,9 +77,11 @@ class _LoginPageState extends State<LoginPage> {
   final GlobalKey _accountFieldKey = GlobalKey();
   Size? _accountFieldSize;
   QuickAccount? _matchedAccount;
+  bool _hasInitialPrefill = false;
 
   String selectedLanguage = languageSystem;
   String? _serviceRemark;
+  String? _currentServiceId;
 
   @override
   void initState() {
@@ -106,16 +106,19 @@ class _LoginPageState extends State<LoginPage> {
       }
     });
     _initQuickAccountStore();
+    _hasInitialPrefill =
+        widget.initialAccount != null || widget.initialPassword != null;
     if (widget.initialAccount != null) {
       _accountCtrl.text = widget.initialAccount!;
     }
     if (widget.initialPassword != null) {
       _passwordCtrl.text = widget.initialPassword!;
+      _rememberPassword = widget.initialPassword!.isNotEmpty;
     }
-    if (widget.initialAccount != null || widget.initialPassword != null) {
+    if (_hasInitialPrefill) {
       _updateSubmitState();
     } else {
-      _loadRememberedCredentials();
+      _loadLatestAccountForService(clearOnEmpty: true);
     }
   }
 
@@ -228,39 +231,31 @@ class _LoginPageState extends State<LoginPage> {
     return error == null;
   }
 
-  Future<void> _loadRememberedCredentials() async {
-    final prefs = await SharedPreferences.getInstance();
-    final remember = prefs.getBool(_rememberKey) ?? false;
-    final account = remember ? prefs.getString(_accountKey) : null;
-    final password = remember ? prefs.getString(_passwordKey) : null;
+  Future<void> _loadLatestAccountForService({bool clearOnEmpty = false}) async {
+    final accounts = await QuickAccountStorage.loadAccounts();
     if (!mounted) {
       return;
     }
+    if (accounts.isEmpty) {
+      if (clearOnEmpty) {
+        setState(() {
+          _accountCtrl.clear();
+          _passwordCtrl.clear();
+          _rememberPassword = false;
+          _matchedAccount = null;
+        });
+        _updateSubmitState();
+      }
+      return;
+    }
+    final latest = accounts.first;
     setState(() {
-      _rememberPassword = remember;
-      if (account != null) {
-        _accountCtrl.text = account;
-      }
-      if (password != null) {
-        _passwordCtrl.text = password;
-      }
+      _accountCtrl.text = latest.account;
+      _passwordCtrl.text = latest.rememberPassword ? latest.password : '';
+      _rememberPassword = latest.rememberPassword;
+      _matchedAccount = latest;
     });
     _updateSubmitState();
-  }
-
-  Future<void> _saveRememberedCredentials(
-      String account, String password) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(_rememberKey, true);
-    await prefs.setString(_accountKey, account);
-    await prefs.setString(_passwordKey, password);
-  }
-
-  Future<void> _clearRememberedCredentials() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(_rememberKey, false);
-    await prefs.remove(_accountKey);
-    await prefs.remove(_passwordKey);
   }
 
   List<QuickAccount> _sortedQuickAccounts() {
@@ -269,8 +264,7 @@ class _LoginPageState extends State<LoginPage> {
       return const [];
     }
     final keyword = _accountCtrl.text.trim().toLowerCase();
-    final list = List<QuickAccount>.from(store.accounts)
-      ..sort((a, b) => b.lastLoginMs.compareTo(a.lastLoginMs));
+    final list = List<QuickAccount>.from(store.accounts)..toList();
     if (keyword.isEmpty) {
       return list;
     }
@@ -501,7 +495,8 @@ class _LoginPageState extends State<LoginPage> {
 
   void _handleSelectQuickAccount(QuickAccount account) {
     _accountCtrl.text = account.account;
-    _passwordCtrl.text = account.password;
+    _passwordCtrl.text = account.rememberPassword ? account.password : '';
+    _rememberPassword = account.rememberPassword;
     if (mounted) {
       setState(() {
         _accountError = null;
@@ -542,7 +537,15 @@ class _LoginPageState extends State<LoginPage> {
 
     late AuthResult result;
     try {
-      result = await widget.onSubmit(account, password);
+      if (widget.onSubmitWithRemember != null) {
+        result = await widget.onSubmitWithRemember!(
+          account,
+          password,
+          _rememberPassword,
+        );
+      } else {
+        result = await widget.onSubmit(account, password);
+      }
     } catch (e) {
       result = AuthResult.failure(
         '${S.of(context).loginErrorPrefix}${e.toString()}',
@@ -552,11 +555,6 @@ class _LoginPageState extends State<LoginPage> {
       return;
     }
     if (result.success) {
-      if (_rememberPassword) {
-        await _saveRememberedCredentials(account, password);
-      } else {
-        await _clearRememberedCredentials();
-      }
     } else if (result.message != null && result.message!.isNotEmpty) {
       ChatToast.toast(result.message!);
     }
@@ -630,9 +628,6 @@ class _LoginPageState extends State<LoginPage> {
     setState(() {
       _rememberPassword = newValue;
     });
-    if (!newValue) {
-      _clearRememberedCredentials();
-    }
   }
 
   void _ensureFieldVisible(FocusNode node) {
@@ -789,10 +784,9 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   Future<void> _openServiceSetting() async {
-    await Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => const ServiceListPage(),
-      ),
+    await NavigationHelper.pushPage(
+      context,
+      (context) => const ServiceListPage(),
     );
     await _loadCurrentService();
   }
@@ -802,10 +796,17 @@ class _LoginPageState extends State<LoginPage> {
     if (!mounted) {
       return;
     }
+    final prevServiceId = _currentServiceId;
+    final nextServiceId = service?.id;
     setState(() {
       _serviceRemark =
           (service?.remark.isNotEmpty == true) ? service!.remark : null;
+      _currentServiceId = nextServiceId;
     });
+    if (prevServiceId != nextServiceId && !_hasInitialPrefill) {
+      await _loadLatestAccountForService(clearOnEmpty: true);
+      _quickAccountStore?.refresh();
+    }
   }
 
   Locale? _trayLocale;

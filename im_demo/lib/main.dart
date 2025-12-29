@@ -60,9 +60,9 @@ void main(List<String> args) async {
   }
 
   if (Platform.isMacOS || Platform.isWindows) {
-    // fvp.registerWith(options: {
-    //   'platforms': ['windows', 'macos']
-    // });
+    fvp.registerWith(options: {
+      'platforms': ['windows', 'macos']
+    });
     try {
       doWhenWindowReady(() {
         const initialSize = Size(1300, 820);

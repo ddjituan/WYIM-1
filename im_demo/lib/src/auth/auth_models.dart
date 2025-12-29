@@ -18,3 +18,11 @@ typedef AuthSubmitCallback = Future<AuthResult> Function(
   String? safePassword,
   String? nickname,
 ]);
+
+typedef AuthSubmitWithRememberCallback = Future<AuthResult> Function(
+  String account,
+  String password,
+  bool rememberPassword, [
+  String? safePassword,
+  String? nickname,
+]);

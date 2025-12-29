@@ -24,9 +24,11 @@ class LoginAttemptResult {
 }
 
 class SwitchAccountResult {
-  const SwitchAccountResult({this.account, this.errorMessage});
+  const SwitchAccountResult(
+      {this.account, this.errorMessage, this.needsPassword = false});
   final QuickAccount? account;
   final String? errorMessage;
+  final bool needsPassword;
 
   bool get isSuccess => account != null;
 }
@@ -39,37 +41,64 @@ class SwitchAccountManager {
   bool _isLoggingIn = false;
   bool _forceNextLogin = false;
 
-  Future<QuickAccount?> loginAndCache(String account, String password) async {
+  Future<QuickAccount?> loginAndCache(
+    String account,
+    String password, {
+    bool rememberPassword = true,
+  }) async {
     final LoginAttemptResult attempt =
         await _loginWithCredentials(account, password);
     if (!attempt.success) {
       return null;
     }
-    await _handleLoginSuccess(account, password);
-    return _refreshSnapshot(account, password);
+    await _handleLoginSuccess(account, password, rememberPassword);
+    return _refreshSnapshot(account, password,
+        rememberPassword: rememberPassword);
   }
 
   Future<SwitchAccountResult> switchToAccount(QuickAccount account) async {
+    final bool missingPassword =
+        !account.rememberPassword || account.password.isEmpty;
+    if (missingPassword) {
+      return const SwitchAccountResult(needsPassword: true);
+    }
+
     final LoginAttemptResult attempt = await _loginWithCredentials(
       account.account,
       account.password,
       showToastOnError: false,
     );
     if (attempt.success) {
-      await _handleLoginSuccess(account.account, account.password);
-      final snapshot =
-          await _refreshSnapshot(account.account, account.password);
+      await _handleLoginSuccess(
+          account.account, account.password, account.rememberPassword);
+      final snapshot = await _refreshSnapshot(
+        account.account,
+        account.password,
+        rememberPassword: account.rememberPassword,
+      );
       return SwitchAccountResult(account: snapshot);
     }
 
     return SwitchAccountResult(errorMessage: attempt.message);
   }
 
-  Future<void> _handleLoginSuccess(String account, String password) async {
-    await AutoLoginStorage.save(account, password);
+  Future<void> _handleLoginSuccess(
+    String account,
+    String password,
+    bool rememberPassword,
+  ) async {
+    if (rememberPassword) {
+      await AutoLoginStorage.save(account, password);
+    } else {
+      await AutoLoginStorage.clear();
+    }
   }
 
-  Future<QuickAccount> _refreshSnapshot(String account, String password) async {
+  Future<QuickAccount> _refreshSnapshot(
+    String account,
+    String password, {
+    bool rememberPassword = true,
+  }) async {
     NIMUserInfo? info;
     try {
       info = await _loginService.getUserInfo();
@@ -86,7 +115,8 @@ class SwitchAccountManager {
     } catch (_) {}
     final snapshot = QuickAccount(
       account: account,
-      password: password,
+      password: rememberPassword ? password : '',
+      rememberPassword: rememberPassword,
       nickname: info?.name ?? existing?.nickname,
       avatar: info?.avatar ?? existing?.avatar,
       groupId: existing?.groupId,

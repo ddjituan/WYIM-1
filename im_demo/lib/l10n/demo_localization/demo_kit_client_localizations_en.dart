@@ -1423,16 +1423,16 @@ class DemoKitClientLocalizationsEn extends DemoKitClientLocalizations {
   String get languageFollowSystem => 'Follow System';
 
   @override
-  String get serviceButtonLabel => 'Service';
+  String get serviceButtonLabel => 'Please select a server.';
 
   @override
-  String get serviceListTitle => 'Service routes';
+  String get serviceListTitle => 'Server Settings';
 
   @override
   String get serviceListEmpty => 'No services yet';
 
   @override
-  String get serviceUnnamed => 'Unnamed service';
+  String get serviceUnnamed => 'Unnamed server';
 
   @override
   String serviceIdLabel(String id) {
@@ -1448,7 +1448,7 @@ class DemoKitClientLocalizationsEn extends DemoKitClientLocalizations {
   }
 
   @override
-  String get serviceEditTitle => 'Edit service';
+  String get serviceEditTitle => 'Edit server';
 
   @override
   String get serviceRemarkLabel => 'Remark';
@@ -1457,10 +1457,10 @@ class DemoKitClientLocalizationsEn extends DemoKitClientLocalizations {
   String get serviceRemarkHint => 'Enter remark';
 
   @override
-  String get serviceServiceIdLabel => 'Service ID';
+  String get serviceServiceIdLabel => 'Server ID';
 
   @override
-  String get serviceServiceIdHint => 'Enter service ID';
+  String get serviceServiceIdHint => 'Enter server ID';
 
   @override
   String get serviceSetDefault => 'Set as default';
@@ -1472,13 +1472,26 @@ class DemoKitClientLocalizationsEn extends DemoKitClientLocalizations {
   String get serviceDelete => 'Delete';
 
   @override
-  String get serviceDeleteConfirm => 'Delete this service?';
+  String get serviceDeleteConfirm => 'Delete this server?';
 
   @override
   String get serviceToastRemarkRequired => 'Please enter remark';
 
   @override
-  String get serviceToastIdRequired => 'Please enter service ID';
+  String get serviceToastIdRequired => 'Please enter server ID';
+
+  @override
+  String get serviceRestartTitle => 'Restart required';
+
+  @override
+  String get serviceRestartContent =>
+      'Service changed. Restart the app to apply the new service now?';
+
+  @override
+  String get serviceRestartLater => 'Not now';
+
+  @override
+  String get serviceRestartNow => 'Restart now';
 
   @override
   String get serviceFetchLatest => 'Tap to fetch latest endpoint';

@@ -21,6 +21,7 @@ import 'package:im_demo/src/config.dart';
 import 'package:im_demo/src/home/home_page.dart';
 import 'package:im_demo/src/mine/switch_account/quick_account_model.dart';
 import 'package:im_demo/src/mine/switch_account/quick_account_storage.dart';
+import 'package:im_demo/src/mine/service/service_repository.dart';
 import 'package:nim_chatkit/im_kit_client.dart';
 import 'package:nim_chatkit/service_locator.dart';
 import 'package:nim_chatkit/services/login/im_login_service.dart';
@@ -79,7 +80,7 @@ class _SplashState extends State<SplashPage> {
                       _initFailed = false;
                       _initError = null;
                     });
-                    _doInit(IMDemoConfig.AppKey);
+                    _doInit();
                   },
                   child: Text(s.splashRetryButton),
                 ),
@@ -108,7 +109,7 @@ class _SplashState extends State<SplashPage> {
     //init IM SDK
     // unawaited(_requestAndroidNotificationPermission());
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _doInit(IMDemoConfig.AppKey);
+      _doInit();
     });
   }
 
@@ -200,11 +201,11 @@ class _SplashState extends State<SplashPage> {
     final snapshot = QuickAccount(
       account: account,
       password: password,
+      rememberPassword: existing?.rememberPassword ?? true,
       nickname: info?.name ?? existing?.nickname,
       avatar: info?.avatar ?? existing?.avatar,
       groupId: existing?.groupId,
       remark: existing?.remark,
-      lastLoginMs: existing?.lastLoginMs,
     );
     await QuickAccountStorage.upsertAccount(
       snapshot,
@@ -335,9 +336,28 @@ class _SplashState extends State<SplashPage> {
     }
   }
 
+  Future<String> _loadCurrentAppKey() async {
+    try {
+      final service = await ServiceRepository.currentService();
+      final raw = service?.id;
+      if (raw != null && raw.isNotEmpty) {
+        try {
+          return StringOffset.decode(raw);
+        } catch (_) {
+          return raw;
+        }
+      }
+    } catch (_) {}
+    return IMDemoConfig.AppKey;
+  }
+
   /// init depends package for app
-  Future<void> _doInit(String appKey) async {
+  Future<void> _doInit() async {
     final s = S.of(context);
+    final appKey = await _loadCurrentAppKey();
+    // if (NimCore.instance.isInitialized) {
+    //   final r = await NimCore.instance.releaseDesktop();
+    // }
     try {
       var options = await NIMSDKOptionsConfig.getSDKOptions(appKey);
       final success = await IMKitClient.init(appKey, options);
@@ -394,7 +414,7 @@ class _SplashState extends State<SplashPage> {
     String? _safePassword,
     String? _nickname,
   ]) async {
-    await _doInit(IMDemoConfig.AppKey);
+    await _doInit();
     return _loginWithCredentials(account, password);
   }
 
