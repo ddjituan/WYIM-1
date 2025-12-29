@@ -25,6 +25,7 @@ import 'package:im_demo/src/mine/service/service_repository.dart';
 import 'package:nim_chatkit/im_kit_client.dart';
 import 'package:nim_chatkit/service_locator.dart';
 import 'package:nim_chatkit/services/login/im_login_service.dart';
+import 'package:nim_chatkit_ui/helper/navigation_helper.dart';
 import 'package:nim_core_v2/nim_core.dart';
 
 class SplashPage extends StatefulWidget {
@@ -163,7 +164,9 @@ class _SplashState extends State<SplashPage> {
   Future<void> _handleLoginSuccess(String account, String password) async {
     updateAPNsToken();
     await AutoLoginStorage.save(account, password);
-    await _updateQuickAccountCache(account, password);
+    if (NavigationHelper.isDesktop) {
+      await _updateQuickAccountCache(account, password);
+    }
     if (!mounted) {
       return;
     }
@@ -337,6 +340,9 @@ class _SplashState extends State<SplashPage> {
   }
 
   Future<String> _loadCurrentAppKey() async {
+    if (Platform.isAndroid || Platform.isIOS) {
+      return IMDemoConfig.AppKey;
+    }
     try {
       final service = await ServiceRepository.currentService();
       final raw = service?.id;

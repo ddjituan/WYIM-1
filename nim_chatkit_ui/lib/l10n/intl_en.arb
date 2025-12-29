@@ -841,4 +841,5 @@
     }
   }
   ,"newMessagePush":"You have a new message."
+  ,"chatUserNotInTeam": "This member is no longer in the group!"
 }

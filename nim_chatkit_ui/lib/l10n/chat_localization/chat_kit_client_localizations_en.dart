@@ -1181,4 +1181,7 @@ class ChatKitClientLocalizationsEn extends ChatKitClientLocalizations {
 
   @override
   String get newMessagePush => 'You have a new message.';
+
+  @override
+  String get chatUserNotInTeam => 'This member is no longer in the group!';
 }

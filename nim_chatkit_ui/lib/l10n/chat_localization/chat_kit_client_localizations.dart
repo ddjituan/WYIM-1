@@ -2127,6 +2127,12 @@ abstract class ChatKitClientLocalizations {
   /// In en, this message translates to:
   /// **'You have a new message.'**
   String get newMessagePush;
+
+  /// No description provided for @chatUserNotInTeam.
+  ///
+  /// In en, this message translates to:
+  /// **'This member is no longer in the group!'**
+  String get chatUserNotInTeam;
 }
 
 class _ChatKitClientLocalizationsDelegate

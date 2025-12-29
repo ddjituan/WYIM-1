@@ -183,7 +183,7 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
   }
 
   void _defaultAvatarTap(BuildContext tapContext, String? userId,
-      {bool isSelf = false}) {
+      {bool isSelf = false}) async {
     if (isSelf) {
       gotoMineInfoPage(tapContext);
     } else {
@@ -195,6 +195,19 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
         }
         final teamId =
             ChatKitUtils.getConversationTargetId(widget.conversationId);
+        final teamResult = await NimCore.instance.teamService
+            .getTeamMemberListByIds(teamId, NIMTeamType.typeNormal, [userId]);
+        final isInTeam = teamResult.data?.firstOrNull?.inTeam ?? false;
+        if (!isInTeam) {
+          final isInContact =
+              await NimCore.instance.friendService.getFriendByIds([userId]);
+          if (isInContact.data == null || isInContact.data!.isEmpty) {
+            ChatToast.toast(S.of(context).chatUserNotInTeam);
+            return;
+          }
+          goToContactDetail(tapContext, userId);
+          return;
+        }
         ChatViewModel? chatViewModel;
         try {
           chatViewModel = tapContext.read<ChatViewModel>();
@@ -650,6 +663,11 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
 
   Widget _buildAnnouncePopup() {
     final content = _announceContent ?? '';
+    const double announceFontSize = 13;
+    const double announceLineHeight = 1.4;
+    const int announceMaxLines = 10;
+    final double maxContentHeight =
+        announceFontSize * announceLineHeight * announceMaxLines;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -686,11 +704,27 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
             ],
           ),
           const SizedBox(height: 8),
-          Text(
-            content,
-            style: const TextStyle(
-              fontSize: 13,
-              color: Color(0xFF4C4C4C),
+          ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: maxContentHeight),
+            child: Scrollbar(
+              child: SingleChildScrollView(
+                primary: false,
+                physics: const BouncingScrollPhysics(),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        content,
+                        style: const TextStyle(
+                          fontSize: announceFontSize,
+                          height: announceLineHeight,
+                          color: Color(0xFF4C4C4C),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
           ),
           const SizedBox(height: 8),

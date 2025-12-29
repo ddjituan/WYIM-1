@@ -1183,4 +1183,7 @@ class ChatKitClientLocalizationsVi extends ChatKitClientLocalizations {
 
   @override
   String get newMessagePush => 'Bạn có tin nhắn mới';
+
+  @override
+  String get chatUserNotInTeam => 'Thành viên này không còn thuộc nhóm nữa!';
 }

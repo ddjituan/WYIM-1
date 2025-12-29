@@ -60,9 +60,9 @@ void main(List<String> args) async {
   }
 
   if (Platform.isMacOS || Platform.isWindows) {
-    fvp.registerWith(options: {
-      'platforms': ['windows', 'macos']
-    });
+    // fvp.registerWith(options: {
+    //   'platforms': ['windows', 'macos']
+    // });
     try {
       doWhenWindowReady(() {
         const initialSize = Size(1300, 820);
@@ -121,8 +121,8 @@ class _MainAppState extends State<MainApp> with TrayListener {
   }
 
   Future<void> _refreshErrorCodeFallback(BuildContext context) async {
-    final locale = Localizations.localeOf(context);
-    if (_errorCodeLocale == locale) {
+    final locale = Localizations.maybeLocaleOf(context);
+    if (locale == null || _errorCodeLocale == locale) {
       return;
     }
     _errorCodeLocale = locale;

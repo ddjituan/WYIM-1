@@ -1155,4 +1155,7 @@ class ChatKitClientLocalizationsZh extends ChatKitClientLocalizations {
 
   @override
   String get newMessagePush => '你有一条新消息';
+
+  @override
+  String get chatUserNotInTeam => '该成员已不在群内！';
 }

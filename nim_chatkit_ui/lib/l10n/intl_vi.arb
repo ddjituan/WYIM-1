@@ -841,4 +841,5 @@
 		}
 	}
 	,"newMessagePush":"Bạn có tin nhắn mới"
+	,"chatUserNotInTeam": "Thành viên này không còn thuộc nhóm nữa!"
 }
