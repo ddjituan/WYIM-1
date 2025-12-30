@@ -67,7 +67,10 @@ class _UserInfoPageState extends State<UserInfoPage> {
       return true;
     }
     final s = S.of(context);
-    String msg = ErrorCode.message(value.code);
+    String msg = ErrorCode.message(
+      value.code,
+      locale: CommonUIDefaultLanguage.commonDefaultLanguage,
+    );
     switch (value.code) {
       case 20099:
         msg = s.commonServiceExceptionShort;
@@ -100,6 +103,7 @@ class _UserInfoPageState extends State<UserInfoPage> {
           ErrorCode.message(
             task.code,
             fallback: s.userInfoAvatarUploadFailed,
+            locale: CommonUIDefaultLanguage.commonDefaultLanguage,
           ),
         );
         return;
@@ -112,6 +116,7 @@ class _UserInfoPageState extends State<UserInfoPage> {
           ErrorCode.message(
             uploadUrl.code,
             fallback: s.userInfoAvatarUploadFailed,
+            locale: CommonUIDefaultLanguage.commonDefaultLanguage,
           ),
         );
         return;

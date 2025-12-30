@@ -18,6 +18,7 @@ import 'package:nim_chatkit/services/login/im_login_service.dart';
 import 'package:nim_chatkit/services/user_info/user_info_provider.dart';
 import 'package:nim_chatkit_ui/helper/navigation_helper.dart';
 import 'package:nim_core_v2/nim_core.dart';
+import 'package:netease_common_ui/base/default_language.dart';
 
 class EnterpriseAuthPage extends StatefulWidget {
   const EnterpriseAuthPage({Key? key}) : super(key: key);
@@ -119,7 +120,10 @@ class _EnterpriseAuthPageState extends State<EnterpriseAuthPage> {
       return;
     }
     final s = S.of(context);
-    String msg = ErrorCode.message(value.code);
+    String msg = ErrorCode.message(
+      value.code,
+      locale: CommonUIDefaultLanguage.commonDefaultLanguage,
+    );
     switch (value.code) {
       case 20099:
         msg = s.commonServiceExceptionShort;

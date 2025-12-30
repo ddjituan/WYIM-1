@@ -28,6 +28,7 @@ import 'package:nim_core_v2/nim_core.dart';
 import 'package:provider/provider.dart';
 import 'package:scroll_to_index/scroll_to_index.dart';
 import 'package:scrollview_observer/scrollview_observer.dart';
+import 'package:netease_common_ui/base/default_language.dart';
 
 import '../../chat_kit_client.dart';
 import '../../helper/chat_message_helper.dart';
@@ -1054,7 +1055,10 @@ class ChatKitMessageListState extends State<ChatKitMessageList>
         final removeResult = await NimCore.instance.messageService
             .removeQuickComment(messageRefer: refer, index: quickCommentIndex);
         if (!removeResult.isSuccess) {
-          final error = ErrorCode.message(removeResult.code);
+          final error = ErrorCode.message(
+            removeResult.code,
+            locale: CommonUIDefaultLanguage.commonDefaultLanguage,
+          );
           ChatToast.toast(error);
         }
         return;
@@ -1063,7 +1067,10 @@ class ChatKitMessageListState extends State<ChatKitMessageList>
       final addResult = await NimCore.instance.messageService.addQuickComment(
           message: message.nimMessage, index: quickCommentIndex);
       if (!addResult.isSuccess) {
-        final error = ErrorCode.message(addResult.code);
+        final error = ErrorCode.message(
+          addResult.code,
+          locale: CommonUIDefaultLanguage.commonDefaultLanguage,
+        );
         ChatToast.toast(error);
       }
     } catch (error) {

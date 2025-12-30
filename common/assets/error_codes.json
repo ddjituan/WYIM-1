@@ -1,1646 +1,1920 @@
 [
-    {
-        "code": "0",
-        "message_en": "unknown error",
-        "message_zh": "发生未知错误，请稍后重试或联系管理员。",
-        "section": "通用状态码"
-    },
-    {
-        "code": "200",
-        "message_en": "success",
-        "message_zh": "操作已成功完成。",
-        "section": "通用状态码"
-    },
-    {
-        "code": "190001",
-        "message_en": "internal error",
-        "message_zh": "系统内部出现异常，请稍后重试。",
-        "section": "通用错误码"
-    },
-    {
-        "code": "190002",
-        "message_en": "illegal state",
-        "message_zh": "当前状态不支持此操作，请稍后再试。",
-        "section": "通用错误码"
-    },
-    {
-        "code": "191001",
-        "message_en": "misuse",
-        "message_zh": "请求方式不正确，请参考文档调整后重试。",
-        "section": "通用错误码"
-    },
-    {
-        "code": "191002",
-        "message_en": "cancelled",
-        "message_zh": "操作已取消，如需继续请重新发起。",
-        "section": "通用错误码"
-    },
-    {
-        "code": "191003",
-        "message_en": "callback failed",
-        "message_zh": "回调处理失败，请稍后重试。",
-        "section": "通用错误码"
-    },
-    {
-        "code": "191004",
-        "message_en": "invalid parameter",
-        "message_zh": "提交的参数不符合要求，请核对后重试。",
-        "section": "通用错误码"
-    },
-    {
-        "code": "191005",
-        "message_en": "timeout",
-        "message_zh": "请求超时，请检查网络后重试。",
-        "section": "通用错误码"
-    },
-    {
-        "code": "191006",
-        "message_en": "resource not exist",
-        "message_zh": "未找到对应资源，请确认信息后重试。",
-        "section": "通用错误码"
-    },
-    {
-        "code": "191007",
-        "message_en": "resource already exist",
-        "message_zh": "资源已存在，无需重复创建。",
-        "section": "通用错误码"
-    },
-    {
-        "code": "192001",
-        "message_en": "connect failed",
-        "message_zh": "连接出现异常，请稍后重试。",
-        "section": "连接错误码"
-    },
-    {
-        "code": "192002",
-        "message_en": "connect timeout",
-        "message_zh": "连接超时，请检查网络后重试。",
-        "section": "连接错误码"
-    },
-    {
-        "code": "192003",
-        "message_en": "disconnected",
-        "message_zh": "连接已断开，请检查网络后重连。",
-        "section": "连接错误码"
-    },
-    {
-        "code": "192004",
-        "message_en": "protocol timeout",
-        "message_zh": "请求处理超时，请检查网络后重试。",
-        "section": "连接错误码"
-    },
-    {
-        "code": "192005",
-        "message_en": "protocol send failed",
-        "message_zh": "协议发送失败，请检查网络或稍后重试。",
-        "section": "连接错误码"
-    },
-    {
-        "code": "192006",
-        "message_en": "request failed",
-        "message_zh": "请求处理失败，请稍后再试。",
-        "section": "连接错误码"
-    },
-    {
-        "code": "193001",
-        "message_en": "database open failed",
-        "message_zh": "数据库打开失败，请稍后重试。",
-        "section": "数据库错误码"
-    },
-    {
-        "code": "193002",
-        "message_en": "database upgrade failed",
-        "message_zh": "数据库升级失败，请稍后重试或联系管理员。",
-        "section": "数据库错误码"
-    },
-    {
-        "code": "193003",
-        "message_en": "database write failed",
-        "message_zh": "数据写入失败，请稍后重试。",
-        "section": "数据库错误码"
-    },
-    {
-        "code": "193004",
-        "message_en": "database read failed",
-        "message_zh": "数据库读取失败，请稍后重试。",
-        "section": "数据库错误码"
-    },
-    {
-        "code": "194001",
-        "message_en": "file not found",
-        "message_zh": "未找到指定文件，请确认路径后重试。",
-        "section": "文件错误码"
-    },
-    {
-        "code": "194002",
-        "message_en": "file create failed",
-        "message_zh": "文件创建失败，请稍后重试。",
-        "section": "文件错误码"
-    },
-    {
-        "code": "194003",
-        "message_en": "file open failed",
-        "message_zh": "文件打开失败，请稍后重试。",
-        "section": "文件错误码"
-    },
-    {
-        "code": "194004",
-        "message_en": "file write failed",
-        "message_zh": "文件写入失败，请稍后重试。",
-        "section": "文件错误码"
-    },
-    {
-        "code": "194005",
-        "message_en": "file read failed",
-        "message_zh": "文件读取失败，请稍后重试。",
-        "section": "文件错误码"
-    },
-    {
-        "code": "194006",
-        "message_en": "file upload failed",
-        "message_zh": "文件上传失败，请检查网络后重试。",
-        "section": "文件错误码"
-    },
-    {
-        "code": "194007",
-        "message_en": "file download failed",
-        "message_zh": "文件下载失败，请检查网络后重试。",
-        "section": "文件错误码"
-    },
-    {
-        "code": "101301",
-        "message_en": "IM disabled",
-        "message_zh": "IM 服务尚未开通，请按照“开始使用 IM 产品”指引在网易云信控制台完成开通后再试。",
-        "section": "应用错误码"
-    },
-    {
-        "code": "101302",
-        "message_en": "service address invalid",
-        "message_zh": "服务地址配置有误，请确认后重试。",
-        "section": "应用错误码"
-    },
-    {
-        "code": "101303",
-        "message_en": "appkey not exist",
-        "message_zh": "未找到对应的 App Key，请核对配置或联系管理员。",
-        "section": "应用错误码"
-    },
-    {
-        "code": "101304",
-        "message_en": "bundleid check failed",
-        "message_zh": "当前客户端标识未通过校验，请在网易云信控制台的“应用管理 > App Key 管理 > 标识管理”中确认已配置正确的 Bundle Identifier 或 Package Name。",
-        "section": "应用错误码"
-    },
-    {
-        "code": "101305",
-        "message_en": "illegal auth type",
-        "message_zh": "鉴权方式无效，请确认设置后重试。",
-        "section": "应用错误码"
-    },
-    {
-        "code": "201",
-        "message_en": "handshake error",
-        "message_zh": "握手过程中发生错误，请刷新连接后再试。",
-        "section": "登录错误码"
-    },
-    {
-        "code": "202",
-        "message_en": "asymmetric encryption algorithm error",
-        "message_zh": "非对称加密发生错误，请稍后重试。",
-        "section": "登录错误码"
-    },
-    {
-        "code": "203",
-        "message_en": "symmetric encryption algorithm error",
-        "message_zh": "对称加密出现异常，请稍后重试。",
-        "section": "登录错误码"
-    },
-    {
-        "code": "204",
-        "message_en": "handshake protocol version need fallback",
-        "message_zh": "握手协议需要降级，请稍后重试或更新客户端。",
-        "section": "登录错误码"
-    },
-    {
-        "code": "398",
-        "message_en": "request temporary forbidden",
-        "message_zh": "请求暂时被服务器拒绝，请稍后再试。",
-        "section": "登录错误码"
-    },
-    {
-        "code": "399",
-        "message_en": "server unit error",
-        "message_zh": "服务器节点异常，请稍后重试。",
-        "section": "登录错误码"
-    },
-    {
-        "code": "403",
-        "message_en": "forbidden",
-        "message_zh": "暂无执行权限，请联系管理员开通。",
-        "section": "登录错误码"
-    },
-    {
-        "code": "414",
-        "message_en": "parameter error",
-        "message_zh": "提交的参数不符合要求，请核对后重试。",
-        "section": "登录错误码"
-    },
-    {
-        "code": "416",
-        "message_en": "rate limit exceeded",
-        "message_zh": "请求频率超过限制，请稍后再试。",
-        "section": "登录错误码"
-    },
-    {
-        "code": "417",
-        "message_en": "multi login forbidden",
-        "message_zh": "已限制多端同时登录，请在其他设备退出后重试。",
-        "section": "登录错误码"
-    },
-    {
-        "code": "463",
-        "message_en": "callback forbidden",
-        "message_zh": "第三方回调被拒绝，请检查回调配置后重试。",
-        "section": "登录错误码"
-    },
-    {
-        "code": "500",
-        "message_en": "internal server error",
-        "message_zh": "服务器内部出现异常，请稍后重试。",
-        "section": "登录错误码"
-    },
-    {
-        "code": "503",
-        "message_en": "server busy",
-        "message_zh": "服务器繁忙，请稍后重试。",
-        "section": "登录错误码"
-    },
-    {
-        "code": "511",
-        "message_en": "app server unreachable",
-        "message_zh": "无法访问业务服务，请检查服务状态或稍后重试。",
-        "section": "登录错误码"
-    },
-    {
-        "code": "101301",
-        "message_en": "IM disabled",
-        "message_zh": "IM 服务尚未开通，请按照“开始使用 IM 产品”指引在网易云信控制台完成开通后再试。",
-        "section": "登录错误码"
-    },
-    {
-        "code": "101302",
-        "message_en": "service address invalid",
-        "message_zh": "服务地址配置有误，请确认后重试。",
-        "section": "登录错误码"
-    },
-    {
-        "code": "101303",
-        "message_en": "appkey not exist",
-        "message_zh": "未找到对应的 App Key，请核对配置或联系管理员。",
-        "section": "登录错误码"
-    },
-    {
-        "code": "101304",
-        "message_en": "bundleid check failed",
-        "message_zh": "当前客户端标识未通过校验，请在网易云信控制台的“应用管理 > App Key 管理 > 标识管理”中确认已配置正确的 Bundle Identifier 或 Package Name。",
-        "section": "登录错误码"
-    },
-    {
-        "code": "101305",
-        "message_en": "illegal auth type",
-        "message_zh": "鉴权方式无效，请确认设置后重试。",
-        "section": "登录错误码"
-    },
-    {
-        "code": "102302",
-        "message_en": "invalid token",
-        "message_zh": "Token 已失效或无效，请重新登录。",
-        "section": "登录错误码"
-    },
-    {
-        "code": "102303",
-        "message_en": "robot not allowed",
-        "message_zh": "机器人账号不允许登录，请切换为普通账号。",
-        "section": "登录错误码"
-    },
-    {
-        "code": "102404",
-        "message_en": "%s not exist",
-        "message_zh": "未找到该用户，请确认账号后重试。",
-        "section": "登录错误码"
-    },
-    {
-        "code": "102422",
-        "message_en": "account banned",
-        "message_zh": "用户账号已被禁用，请联系管理员。",
-        "section": "登录错误码"
-    },
-    {
-        "code": "102404",
-        "message_en": "account not exist",
-        "message_zh": "未找到该网易云信 IM 账号，请确认后再试。",
-        "section": "账号错误码"
-    },
-    {
-        "code": "102301",
-        "message_en": "login record not found",
-        "message_zh": "未找到设备登录记录，请检查设备信息后重试。",
-        "section": "账号错误码"
-    },
-    {
-        "code": "102302",
-        "message_en": "invalid token",
-        "message_zh": "密码错误",
-        "section": "账号错误码"
-    },
-    {
-        "code": "102303",
-        "message_en": "robot not allowed",
-        "message_zh": "机器人账号不允许登录，请切换为普通账号。",
-        "section": "账号错误码"
-    },
-    {
-        "code": "102422",
-        "message_en": "account banned",
-        "message_zh": "用户账号已被禁用，请联系管理员。",
-        "section": "账号错误码"
-    },
-    {
-        "code": "102426",
-        "message_en": "account in block list",
-        "message_zh": "用户已被加入黑名单，请先解除限制。",
-        "section": "账号错误码"
-    },
-    {
-        "code": "102421",
-        "message_en": "account chat banned",
-        "message_zh": "您已被禁言，请稍后再试。",
-        "section": "账号错误码"
-    },
-    {
-        "code": "102434",
-        "message_en": "limit of accounts exceeded",
-        "message_zh": "用户数量已超过许可范围，请减少后再试。",
-        "section": "账号错误码"
-    },
-    {
-        "code": "102449",
-        "message_en": "account operation need retry",
-        "message_zh": "账号操作暂时失败，请稍后重试。",
-        "section": "账号错误码"
-    },
-    {
-        "code": "102405",
-        "message_en": "account already exists",
-        "message_zh": "网易云信 IM 账号已存在，无需重复创建。",
-        "section": "账号错误码"
-    },
-    {
-        "code": "110301",
-        "message_en": "accounts for conversations not unique",
-        "message_zh": "会话关联的账号不唯一，请核对账号配置。",
-        "section": "会话错误码"
-    },
-    {
-        "code": "110302",
-        "message_en": "conversation and account mismatch",
-        "message_zh": "会话与账号不匹配，请确认账号信息后重试。",
-        "section": "会话错误码"
-    },
-    {
-        "code": "110303",
-        "message_en": "conversation stick top limit",
-        "message_zh": "置顶会话已达 100 个上限，请取消部分置顶后再操作。",
-        "section": "会话错误码"
-    },
-    {
-        "code": "110304",
-        "message_en": "conversation belonged group limit",
-        "message_zh": "该会话已加入 5 个分组，无法继续添加，请调整现有分组。",
-        "section": "会话错误码"
-    },
-    {
-        "code": "110404",
-        "message_en": "conversation not exist",
-        "message_zh": "未找到该会话，请确认信息后重试。",
-        "section": "会话错误码"
-    },
-    {
-        "code": "110449",
-        "message_en": "conversation operation need retry",
-        "message_zh": "会话操作暂时失败，请稍后重试。",
-        "section": "会话错误码"
-    },
-    {
-        "code": "102404",
-        "message_en": "%s not exist",
-        "message_zh": "未找到该用户，请确认账号后重试。",
-        "section": "AI 数字人错误码"
-    },
-    {
-        "code": "189308",
-        "message_en": "Failed request to the LLM",
-        "message_zh": "调用大语言模型失败，请稍后重试。",
-        "section": "AI 数字人错误码"
-    },
-    {
-        "code": "189451",
-        "message_en": "AI request hit antispam",
-        "message_zh": "AI 请求触发反垃圾策略，请稍后重试或联系管理员处理。",
-        "section": "AI 数字人错误码"
-    },
-    {
-        "code": "107337",
-        "message_en": "AI messages function disabled",
-        "message_zh": "AI 消息功能尚未开通，请在控制台完成配置后再试。",
-        "section": "AI 数字人错误码"
-    },
-    {
-        "code": "102422",
-        "message_en": "%s banned",
-        "message_zh": "用户账号已被禁用，请联系管理员。",
-        "section": "AI 数字人错误码"
-    },
-    {
-        "code": "102421",
-        "message_en": "%s chat banned",
-        "message_zh": "您已被禁言，请稍后再试。",
-        "section": "AI 数字人错误码"
-    },
-    {
-        "code": "104404",
-        "message_en": "friend not exist",
-        "message_zh": "未找到该好友，请确认账号后重试。",
-        "section": "AI 数字人错误码"
-    },
-    {
-        "code": "107451",
-        "message_en": "message hit antispam",
-        "message_zh": "消息触发反垃圾策略，请稍后重试或优化内容。",
-        "section": "AI 数字人错误码"
-    },
-    {
-        "code": "102304",
-        "message_en": "It's not an AI account",
-        "message_zh": "目标账号不是数字人账号，请确认后再试。",
-        "section": "AI 数字人错误码"
-    },
-    {
-        "code": "109404",
-        "message_en": "team member not exist",
-        "message_zh": "未找到该群成员，请确认后重试。",
-        "section": "AI 数字人错误码"
-    },
-    {
-        "code": "108306",
-        "message_en": "team normal member chat banned",
-        "message_zh": "群普通成员已被禁言，请联系管理员。",
-        "section": "AI 数字人错误码"
-    },
-    {
-        "code": "109424",
-        "message_en": "team member chat banned",
-        "message_zh": "该群成员已被禁言，请联系管理员解除限制。",
-        "section": "AI 数字人错误码"
-    },
-    {
-        "code": "106403",
-        "message_en": "You cannot blocklist an AI account",
-        "message_zh": "暂不支持将数字人加入黑名单。",
-        "section": "AI 数字人错误码"
-    },
-    {
-        "code": "416",
-        "message_en": "rate limit exceeded",
-        "message_zh": "请求频率超过限制，请稍后再试。",
-        "section": "AI 数字人错误码"
-    },
-    {
-        "code": "414",
-        "message_en": "Parameter setting error: {name}",
-        "message_zh": "提交的参数不符合要求，请核对后重试。",
-        "section": "AI 数字人错误码"
-    },
-    {
-        "code": "116404",
-        "message_en": "conversation group not exist",
-        "message_zh": "未找到该会话分组，请刷新后重试。",
-        "section": "会话分组错误码"
-    },
-    {
-        "code": "116435",
-        "message_en": "conversation group limit",
-        "message_zh": "会话分组数量已满（最多 50 个），请整理后再创建。",
-        "section": "会话分组错误码"
-    },
-    {
-        "code": "116437",
-        "message_en": "conversations in group limit",
-        "message_zh": "会话分组内的会话已达 1000 个上限，请清理后再添加。",
-        "section": "会话分组错误码"
-    },
-    {
-        "code": "103404",
-        "message_en": "user profile not exist",
-        "message_zh": "未找到用户资料，请确认账号后重试。",
-        "section": "用户资料错误码"
-    },
-    {
-        "code": "103451",
-        "message_en": "user profile hit antispam",
-        "message_zh": "用户资料触发反垃圾策略，请稍后重试或联系管理员。",
-        "section": "用户资料错误码"
-    },
-    {
-        "code": "104301",
-        "message_en": "peer friend limit exceeded",
-        "message_zh": "对方好友数量已满，无法继续添加。",
-        "section": "好友错误码"
-    },
-    {
-        "code": "103451",
-        "message_en": "friend application not exist",
-        "message_zh": "未找到对应的好友申请，请刷新后再试。",
-        "section": "好友错误码"
-    },
-    {
-        "code": "104404",
-        "message_en": "friend not exist",
-        "message_zh": "未找到该好友，请确认账号后重试。",
-        "section": "好友错误码"
-    },
-    {
-        "code": "104405",
-        "message_en": "friend already exist",
-        "message_zh": "该好友已添加，无需重复操作。",
-        "section": "好友错误码"
-    },
-    {
-        "code": "104429",
-        "message_en": "self friend operation not allowed",
-        "message_zh": "无法对自己的账号执行好友操作，请选择其他账号。",
-        "section": "好友错误码"
-    },
-    {
-        "code": "104435",
-        "message_en": "friend accounts limit exceeded",
-        "message_zh": "好友数量已达上限，请清理后再添加。",
-        "section": "好友错误码"
-    },
-    {
-        "code": "104449",
-        "message_en": "friend operation rate limit exceeded",
-        "message_zh": "好友操作过于频繁，请稍后再试。",
-        "section": "好友错误码"
-    },
-    {
-        "code": "104451",
-        "message_en": "friend hit antispam",
-        "message_zh": "好友操作触发反垃圾策略，请稍后再尝试。",
-        "section": "好友错误码"
-    },
-    {
-        "code": "105435",
-        "message_en": "mute list limit exceeded",
-        "message_zh": "免打扰列表已达上限，请移除部分条目后再添加。",
-        "section": "免打扰错误码"
-    },
-    {
-        "code": "105429",
-        "message_en": "self mute operation not allowed",
-        "message_zh": "个人账号无法设置为单聊免打扰对象，请选择其它账号。",
-        "section": "免打扰错误码"
-    },
-    {
-        "code": "106435",
-        "message_en": "blocklist limit exceeded",
-        "message_zh": "黑名单数量已达上限，请清理后再添加。",
-        "section": "黑名单错误码"
-    },
-    {
-        "code": "106429",
-        "message_en": "self blocklist operation not allowed",
-        "message_zh": "无法将自己的账号加入黑名单，请检查后重试。",
-        "section": "黑名单错误码"
-    },
-    {
-        "code": "107410",
-        "message_en": "messaging function disabled",
-        "message_zh": "当前应用未开启发消息功能，请在控制台启用后再试。",
-        "section": "消息错误码"
-    },
-    {
-        "code": "107451",
-        "message_en": "message hit antispam",
-        "message_zh": "消息被反垃圾策略拦截，请稍后重试或调整内容。",
-        "section": "消息错误码"
-    },
-    {
-        "code": "107404",
-        "message_en": "message not exist",
-        "message_zh": "未找到该消息，请刷新后重试。",
-        "section": "消息错误码"
-    },
-    {
-        "code": "107429",
-        "message_en": "revoke message to self not allowed",
-        "message_zh": "暂不支持撤回发给自己的消息。",
-        "section": "消息错误码"
-    },
-    {
-        "code": "107439",
-        "message_en": "invalid time range",
-        "message_zh": "时间范围无效，请调整后重试。",
-        "section": "消息错误码"
-    },
-    {
-        "code": "107301",
-        "message_en": "revoke third party message not allowed",
-        "message_zh": "第三方业务消息不可撤回，请确认后再试。",
-        "section": "消息错误码"
-    },
-    {
-        "code": "107302",
-        "message_en": "sending message failed for marking message read failed for too many team members",
-        "message_zh": "群成员较多导致标记已读失败，消息发送未成功，请稍后重试。",
-        "section": "消息错误码"
-    },
-    {
-        "code": "107303",
-        "message_en": "only sender or manager can revoke message",
-        "message_zh": "仅发件人或管理员可撤回该消息，请联系对应人员操作。",
-        "section": "消息错误码"
-    },
-    {
-        "code": "107304",
-        "message_en": "rate limit of high-priority messages exceeded",
-        "message_zh": "高优消息发送过于频繁，请稍后再试。",
-        "section": "消息错误码"
-    },
-    {
-        "code": "107305",
-        "message_en": "ack message should be high-priority",
-        "message_zh": "需要将 ACK 消息设置为高优级别，请调整后再发送。",
-        "section": "消息错误码"
-    },
-    {
-        "code": "107306",
-        "message_en": "duplicate client message ID",
-        "message_zh": "消息客户端 ID 已存在，请更换 ID 后再发送。",
-        "section": "消息错误码"
-    },
-    {
-        "code": "107307",
-        "message_en": "short to long URL failed",
-        "message_zh": "短链转换失败，请稍后重试。",
-        "section": "消息错误码"
-    },
-    {
-        "code": "107308",
-        "message_en": "URL invalid",
-        "message_zh": "URL 无效，请确认链接后重试。",
-        "section": "消息错误码"
-    },
-    {
-        "code": "107309",
-        "message_en": "duration out of range",
-        "message_zh": "时长超出允许范围，请调整参数后再试。",
-        "section": "消息错误码"
-    },
-    {
-        "code": "107310",
-        "message_en": "get file meta info failed",
-        "message_zh": "获取文件信息失败，请稍后重试。",
-        "section": "消息错误码"
-    },
-    {
-        "code": "107311",
-        "message_en": "audio file size limit exceeded",
-        "message_zh": "音频文件超出大小限制，请压缩后重试。",
-        "section": "消息错误码"
-    },
-    {
-        "code": "107312",
-        "message_en": "voice to text timeout",
-        "message_zh": "语音转文字处理超时，请稍后再试。",
-        "section": "消息错误码"
-    },
-    {
-        "code": "107313",
-        "message_en": "voice to text failed",
-        "message_zh": "语音转文字失败，请稍后重试。",
-        "section": "消息错误码"
-    },
-    {
-        "code": "107314",
-        "message_en": "revoke message exceeded time limit",
-        "message_zh": "消息已超过默认 2 分钟的撤回时限，如需调整请在控制台“IM 即时通讯 > 基础功能 > 消息撤回时长”中修改设置。",
-        "section": "消息错误码"
-    },
-    {
-        "code": "107315",
-        "message_en": "revoke specified message not allowed",
-        "message_zh": "仅发件人或管理员可撤回该消息，请联系对应人员操作。",
-        "section": "消息错误码"
-    },
-    {
-        "code": "107316",
-        "message_en": "force push list limit exceeded",
-        "message_zh": "群消息强推名单超过上限，请精简名单后再试。",
-        "section": "消息错误码"
-    },
-    {
-        "code": "107317",
-        "message_en": "team message receipt rate limit exceeded",
-        "message_zh": "群消息已读操作过于频繁，请稍后再试。",
-        "section": "消息错误码"
-    },
-    {
-        "code": "107318",
-        "message_en": "snapshot not exist",
-        "message_zh": "未找到相关快照，请确认后重试。",
-        "section": "消息错误码"
-    },
-    {
-        "code": "107319",
-        "message_en": "PIN limit exceeded",
-        "message_zh": "PIN 消息数量已达上限，请清理后再操作。",
-        "section": "消息错误码"
-    },
-    {
-        "code": "107320",
-        "message_en": "PIN not exist",
-        "message_zh": "未找到对应的 PIN 消息，请确认后重试。",
-        "section": "消息错误码"
-    },
-    {
-        "code": "107321",
-        "message_en": "quick comment limit exceeded",
-        "message_zh": "快捷评论数量已达上限，请清理后再添加。",
-        "section": "消息错误码"
-    },
-    {
-        "code": "107322",
-        "message_en": "PIN already exist",
-        "message_zh": "该 PIN 消息已存在，无需重复操作。",
-        "section": "消息错误码"
-    },
-    {
-        "code": "107323",
-        "message_en": "rate limit for messaging exceeded",
-        "message_zh": "消息操作过于频繁，请稍后再试。",
-        "section": "消息错误码"
-    },
-    {
-        "code": "107325",
-        "message_en": "read receipt for p2p messages function disabled",
-        "message_zh": "单聊消息已读功能尚未启用，请提交工单联系网易云信技术支持开通。",
-        "section": "消息错误码"
-    },
-    {
-        "code": "107326",
-        "message_en": "quick comment function disabled",
-        "message_zh": "快捷评论功能尚未启用，请在控制台“IM 即时通讯 > 全局功能 > 消息快捷评论”中开通后再试。",
-        "section": "消息错误码"
-    },
-    {
-        "code": "107327",
-        "message_en": "PIN function disabled",
-        "message_zh": "消息 PIN 功能尚未启用，请在控制台“IM 即时通讯 > 全局功能 > 会话消息标记”中开启。",
-        "section": "消息错误码"
-    },
-    {
-        "code": "107328",
-        "message_en": "delete self message not allowed",
-        "message_zh": "暂不支持删除发给自己的消息。",
-        "section": "消息错误码"
-    },
-    {
-        "code": "107329",
-        "message_en": "%s is not chatbot account",
-        "message_zh": "目标账号不是机器人，请确认后再试。",
-        "section": "消息错误码"
-    },
-    {
-        "code": "107330",
-        "message_en": "sender or receiver must sense message",
-        "message_zh": "发送方与接收方至少一方需要有消息感知权限，请调整后再试。",
-        "section": "消息错误码"
-    },
-    {
-        "code": "107331",
-        "message_en": "read receipt for team messages function disabled",
-        "message_zh": "群消息已读功能尚未启用，请在控制台“IM 即时通讯 > 群聊 > 群组已读”中开启后重试。",
-        "section": "消息错误码"
-    },
-    {
-        "code": "107332",
-        "message_en": "read receipt record for the team message not found",
-        "message_zh": "未找到群消息已读记录，请稍后重试。",
-        "section": "消息错误码"
-    },
-    {
-        "code": "107333",
-        "message_en": "voice to text function disabled",
-        "message_zh": "语音转文字功能尚未开启，请在控制台“IM 即时通讯 > 全局功能 > 语音识别”中启用后再试。",
-        "section": "消息错误码"
-    },
-    {
-        "code": "107334",
-        "message_en": "server search function disabled",
-        "message_zh": "云端搜索尚未开通，请在控制台“IM 即时通讯 > 全局功能 > 全文云端消息检索”中启用后再试。",
-        "section": "消息错误码"
-    },
-    {
-        "code": "107335",
-        "message_en": "one-way delete function disabled",
-        "message_zh": "单向删除功能尚未开通，请在控制台“IM 即时通讯 > 全局功能 > 单向消息删除”中启用后再试。",
-        "section": "消息错误码"
-    },
-    {
-        "code": "107341",
-        "message_en": "modify msg function disabled",
-        "message_zh": "更新消息功能尚未开通，请在控制台启用后再试。",
-        "section": "消息错误码"
-    },
-    {
-        "code": "107342",
-        "message_en": "modify msg type disabled",
-        "message_zh": "该类型的消息不支持更新操作。",
-        "section": "消息错误码"
-    },
-    {
-        "code": "107343",
-        "message_en": "modify msg param disabled",
-        "message_zh": "该消息参数不支持更新，请检查配置。",
-        "section": "消息错误码"
-    },
-    {
-        "code": "107344",
-        "message_en": "not allowed to modify messages",
-        "message_zh": "当前消息不支持更新操作。",
-        "section": "消息错误码"
-    },
-    {
-        "code": "111301",
-        "message_en": "resent message not exist",
-        "message_zh": "未找到需重发的消息，请确认后重试。",
-        "section": "消息错误码"
-    },
-    {
-        "code": "189301",
-        "message_en": "collection limit exceeded",
-        "message_zh": "收藏数量已达上限，请清理后再添加。",
-        "section": "消息错误码"
-    },
-    {
-        "code": "189302",
-        "message_en": "collection not exist",
-        "message_zh": "未找到对应的收藏内容，请确认后重试。",
-        "section": "消息错误码"
-    },
-    {
-        "code": "189449",
-        "message_en": "collection concurrent operation failed",
-        "message_zh": "收藏操作并发冲突，请稍后重试。",
-        "section": "消息错误码"
-    },
-    {
-        "code": "107338",
-        "message_en": "One-way deletion is not allowed for target messages",
-        "message_zh": "定向消息不支持单向删除，请谨慎操作。",
-        "section": "群定向消息错误码"
-    },
-    {
-        "code": "107339",
-        "message_en": "The message sender cannot be included in the receiver_account_ids",
-        "message_zh": "定向消息列表中不能包含发送者，请调整后重试。",
-        "section": "群定向消息错误码"
-    },
-    {
-        "code": "108318",
-        "message_en": "Targeting messages for group chat is disabled",
-        "message_zh": "群定向消息功能尚未开启，请在控制台启用后再试。",
-        "section": "群定向消息错误码"
-    },
-    {
-        "code": "108319",
-        "message_en": "Setting 'inclusive' to false for super teams is not allowed",
-        "message_zh": "超大群定向消息暂不支持反选模式，请调整设置。",
-        "section": "群定向消息错误码"
-    },
-    {
-        "code": "108320",
-        "message_en": "Cannot make super team targeted messages visible to new members",
-        "message_zh": "超大群定向消息无法对新成员可见，请确认配置。",
-        "section": "群定向消息错误码"
-    },
-    {
-        "code": "108321",
-        "message_en": "Cannot allow targeted messages inclusive to new members",
-        "message_zh": "定向消息的正选成员无法对新成员可见，请确认设置。",
-        "section": "群定向消息错误码"
-    },
-    {
-        "code": "109318",
-        "message_en": "The forced push list includes non-targeted accounts",
-        "message_zh": "强推名单中包含非定向成员，请调整名单后再试。",
-        "section": "群定向消息错误码"
-    },
-    {
-        "code": "107340",
-        "message_en": "robot can not send target message",
-        "message_zh": "机器人消息暂不支持定向发送，请调整策略。",
-        "section": "群定向消息错误码"
-    },
-    {
-        "code": "107345",
-        "message_en": "pin target message is not allowed",
-        "message_zh": "定向消息暂不支持使用 PIN，请调整后再试。",
-        "section": "群定向消息错误码"
-    },
-    {
-        "code": "107346",
-        "message_en": "Target message not allowed reply",
-        "message_zh": "定向消息暂不支持回复，请改用其他方式沟通。",
-        "section": "群定向消息错误码"
-    },
-    {
-        "code": "107347",
-        "message_en": "target message not allowed quick comment",
-        "message_zh": "定向消息暂不支持快捷评论功能。",
-        "section": "群定向消息错误码"
-    },
-    {
-        "code": "108404",
-        "message_en": "team not exist",
-        "message_zh": "未找到该群组，请确认群号后重试。",
-        "section": "群组错误码"
-    },
-    {
-        "code": "108406",
-        "message_en": "get online users count disabled",
-        "message_zh": "高级群在线人数统计功能尚未开启，请提交工单联系网易云信技术支持开通。",
-        "section": "群组错误码"
-    },
-    {
-        "code": "108423",
-        "message_en": "all team members chat banned",
-        "message_zh": "群内已开启全员禁言，请联系管理员解除。",
-        "section": "群组错误码"
-    },
-    {
-        "code": "108430",
-        "message_en": "assign team owner manager role not allowed",
-        "message_zh": "无法将群主重复设置为管理员。",
-        "section": "群组错误码"
-    },
-    {
-        "code": "108434",
-        "message_en": "extended super team limit",
-        "message_zh": "大容量超大群数量已达上限（默认 20 个），请在控制台“IM 即时通讯 > 群聊 > 超大群”中调整配置。",
-        "section": "群组错误码"
-    },
-    {
-        "code": "108435",
-        "message_en": "created team limit",
-        "message_zh": "已达到可创建群组的上限（默认 100 个），请在控制台“IM 即时通讯 > 群聊 > 创建群数量”中调整或清理后再试。",
-        "section": "群组错误码"
-    },
-    {
-        "code": "108437",
-        "message_en": "team invitation limit",
-        "message_zh": "群成员数量已超过限制（高级群默认 200，超大群默认 2000），请在控制台“IM 即时通讯 > 群聊 > 群容量或超大群”中调整配置。",
-        "section": "群组错误码"
-    },
-    {
-        "code": "108451",
-        "message_en": "team hit antispam",
-        "message_zh": "群组操作触发反垃圾策略，请稍后再试。",
-        "section": "群组错误码"
-    },
-    {
-        "code": "108449",
-        "message_en": "team operation need retry",
-        "message_zh": "群组操作暂时失败，请稍后再试。",
-        "section": "群组错误码"
-    },
-    {
-        "code": "108302",
-        "message_en": "not advanced team",
-        "message_zh": "当前群组不是高级群，请检查群类型。",
-        "section": "群组错误码"
-    },
-    {
-        "code": "108303",
-        "message_en": "team manager limit exceeded",
-        "message_zh": "群管理员数量已达上限，请调整后再操作。",
-        "section": "群组错误码"
-    },
-    {
-        "code": "108304",
-        "message_en": "extended super team limit not configured",
-        "message_zh": "尚未配置大容量超大群数量，请在控制台完善设置。",
-        "section": "群组错误码"
-    },
-    {
-        "code": "108305",
-        "message_en": "joined team limit exceeded",
-        "message_zh": "您加入的群组数量已达上限（默认 5000 个），请退出部分群组后再加入。",
-        "section": "群组错误码"
-    },
-    {
-        "code": "108306",
-        "message_en": "team normal member chat banned",
-        "message_zh": "群内普通成员已被禁言，请联系管理员处理。",
-        "section": "群组错误码"
-    },
-    {
-        "code": "108307",
-        "message_en": "invited account not friend",
-        "message_zh": "被邀请者与您不是好友，请先添加好友后再试。",
-        "section": "群组错误码"
-    },
-    {
-        "code": "108308",
-        "message_en": "reject all team applications",
-        "message_zh": "已设置为拒绝所有入群申请。",
-        "section": "群组错误码"
-    },
-    {
-        "code": "108309",
-        "message_en": "create team with more than %s users not allowed",
-        "message_zh": "群成员数量超过限制（%s 人），请减少成员后重试。",
-        "section": "群组错误码"
-    },
-    {
-        "code": "108310",
-        "message_en": "operator is already team owner",
-        "message_zh": "当前账号已是群主，无需再次设置。",
-        "section": "群组错误码"
-    },
-    {
-        "code": "108311",
-        "message_en": "super team service disabled",
-        "message_zh": "超大群服务尚未开通，请在控制台“IM 即时通讯 > 群聊 > 超大群”中启用后再试。",
-        "section": "群组错误码"
-    },
-    {
-        "code": "108313",
-        "message_en": "create extended super team not allowed",
-        "message_zh": "当前配置不支持创建大容量超大群，请联系管理员确认权限。",
-        "section": "群组错误码"
-    },
-    {
-        "code": "108314",
-        "message_en": "team limit per query exceeded",
-        "message_zh": "查询的群组数量超过限制，请缩小范围后重试。",
-        "section": "群组错误码"
-    },
-    {
-        "code": "109301",
-        "message_en": "list of chat banned users contains non team members",
-        "message_zh": "禁言列表中包含非群成员，请清理后再提交。",
-        "section": "群成员错误码"
-    },
-    {
-        "code": "109303",
-        "message_en": "list of chat banned users contains the operator",
-        "message_zh": "禁言列表中包含当前操作者，请调整后重试。",
-        "section": "群成员错误码"
-    },
-    {
-        "code": "109304",
-        "message_en": "list of chat banned users contains the team owner",
-        "message_zh": "禁言列表中包含群主，请调整名单后重试。",
-        "section": "群成员错误码"
-    },
-    {
-        "code": "109305",
-        "message_en": "operation on team manager not allowed",
-        "message_zh": "该操作不支持作用于管理员账号，请联系更高权限人员处理。",
-        "section": "群成员错误码"
-    },
-    {
-        "code": "109306",
-        "message_en": "no team invite permission",
-        "message_zh": "您没有群邀请权限，请联系群主或管理员。",
-        "section": "群成员错误码"
-    },
-    {
-        "code": "109307",
-        "message_en": "team owner quit not allowed",
-        "message_zh": "群主无法退出群组，请先转移群主身份。",
-        "section": "群成员错误码"
-    },
-    {
-        "code": "109308",
-        "message_en": "list of kicked user contains the team owner",
-        "message_zh": "移除名单中包含群主，请调整名单后再试。",
-        "section": "群成员错误码"
-    },
-    {
-        "code": "109309",
-        "message_en": "invite robot account not allowed",
-        "message_zh": "暂不支持邀请机器人账号加入群组。",
-        "section": "群成员错误码"
-    },
-    {
-        "code": "109310",
-        "message_en": "kick operator not allowed",
-        "message_zh": "移除名单中包含当前操作者，请调整后重试。",
-        "section": "群成员错误码"
-    },
-    {
-        "code": "109311",
-        "message_en": "team member already exist",
-        "message_zh": "该成员已在群中，无需重复添加。",
-        "section": "群成员错误码"
-    },
-    {
-        "code": "109312",
-        "message_en": "operation on self not allowed",
-        "message_zh": "无法对自己的账号执行此操作，请更换目标后再试。",
-        "section": "群成员错误码"
-    },
-    {
-        "code": "109313",
-        "message_en": "team invitation or application not exist",
-        "message_zh": "未找到对应的入群申请，请确认后重试。",
-        "section": "群成员错误码"
-    },
-    {
-        "code": "109314",
-        "message_en": "operation on team owner not allowed",
-        "message_zh": "群主无法执行此操作，请联系其他管理员协助。",
-        "section": "群成员错误码"
-    },
-    {
-        "code": "109404",
-        "message_en": "team member not exist",
-        "message_zh": "未找到该群成员，请确认后重试。",
-        "section": "群成员错误码"
-    },
-    {
-        "code": "109424",
-        "message_en": "team member chat banned",
-        "message_zh": "该群成员已被禁言，请联系管理员解除限制。",
-        "section": "群成员错误码"
-    },
-    {
-        "code": "109427",
-        "message_en": "team owner operation permission required",
-        "message_zh": "该操作仅群主可执行，请联系群主处理。",
-        "section": "群成员错误码"
-    },
-    {
-        "code": "109432",
-        "message_en": "team owner or manager operation permission required",
-        "message_zh": "该操作仅限群主或管理员执行，请联系有权限的成员。",
-        "section": "群成员错误码"
-    },
-    {
-        "code": "109449",
-        "message_en": "team member concurrent operation failed",
-        "message_zh": "群成员操作发生并发冲突，请稍后重试。",
-        "section": "群成员错误码"
-    },
-    {
-        "code": "109451",
-        "message_en": "team member hit antispam",
-        "message_zh": "群成员操作触发反垃圾策略，请稍后重试。",
-        "section": "群成员错误码"
-    },
-    {
-        "code": "111410",
-        "message_en": "broadcasting notification service disabled",
-        "message_zh": "广播通知功能尚未开启，请在控制台“IM 即时通讯 > 全局功能 > 全员广播”中启用后再试。",
-        "section": "广播通知错误码"
-    },
-    {
-        "code": "111404",
-        "message_en": "broadcasting notification not exist",
-        "message_zh": "未找到该广播通知，请确认后重试。",
-        "section": "广播通知错误码"
-    },
-    {
-        "code": "111451",
-        "message_en": "hit antispam",
-        "message_zh": "操作触发反垃圾策略，请稍后重试或联系客服。",
-        "section": "广播通知错误码"
-    },
-    {
-        "code": "113309",
-        "message_en": "broadcasting notification hit antispam",
-        "message_zh": "广播通知触发反垃圾策略，请稍后重试或优化内容。",
-        "section": "广播通知错误码"
-    },
-    {
-        "code": "113310",
-        "message_en": "broadcasting notification service disabled",
-        "message_zh": "广播通知服务未开启，请在控制台启用该服务后重试。",
-        "section": "广播通知错误码"
-    },
-    {
-        "code": "113304",
-        "message_en": "failed to get chatroom link",
-        "message_zh": "未能获取有效的聊天室连接地址，请稍后重试。",
-        "section": "聊天室错误码"
-    },
-    {
-        "code": "113305",
-        "message_en": "IM connection abnormal",
-        "message_zh": "IM 连接状态异常，请检查网络或重新登录后重试。",
-        "section": "聊天室错误码"
-    },
-    {
-        "code": "113404",
-        "message_en": "chatroom not exist",
-        "message_zh": "未找到该聊天室，请确认 ID 后重试。",
-        "section": "聊天室错误码"
-    },
-    {
-        "code": "113406",
-        "message_en": "chatroom closed",
-        "message_zh": "聊天室已关闭，请选择其他聊天室。",
-        "section": "聊天室错误码"
-    },
-    {
-        "code": "113409",
-        "message_en": "operation on chatroom repeated",
-        "message_zh": "聊天室操作重复执行，请稍后重试。",
-        "section": "聊天室错误码"
-    },
-    {
-        "code": "113410",
-        "message_en": "chatroom service disabled",
-        "message_zh": "聊天室服务尚未开通，请在控制台“IM 即时通讯 > 聊天室”模块中启用后再试。",
-        "section": "聊天室错误码"
-    },
-    {
-        "code": "113423",
-        "message_en": "all chatroom members chat banned",
-        "message_zh": "聊天室已开启全员禁言，请联系管理员解除。",
-        "section": "聊天室错误码"
-    },
-    {
-        "code": "113451",
-        "message_en": "chatroom info hit antispam",
-        "message_zh": "聊天室信息触发反垃圾策略，请稍后重试或优化内容。",
-        "section": "聊天室错误码"
-    },
-    {
-        "code": "113306",
-        "message_en": "chatroom illegal auth type",
-        "message_zh": "聊天室鉴权方式无效，请检查配置。",
-        "section": "聊天室错误码"
-    },
-    {
-        "code": "113307",
-        "message_en": "identical field values",
-        "message_zh": "聊天室属性未变化，无需重复更新。",
-        "section": "聊天室错误码"
-    },
-    {
-        "code": "113428",
-        "message_en": "chatroom manager operation permission required",
-        "message_zh": "该操作仅限聊天室管理员执行，请联系管理员协助。",
-        "section": "聊天室错误码"
-    },
-    {
-        "code": "113434",
-        "message_en": "chatroom count limit exceeded",
-        "message_zh": "创建的聊天室数量已达上限，请在控制台“IM 即时通讯 > 聊天室 > 子功能配置 > 单用户可创建聊天室数”中调整额度。",
-        "section": "聊天室错误码"
-    },
-    {
-        "code": "113308",
-        "message_en": "notification for joining or leaving chatrooms disabled",
-        "message_zh": "聊天室成员进出通知功能尚未开启，请在控制台“IM 即时通讯 > 聊天室 > 子功能配置 > 聊天室用户进出消息系统下发”中启用。",
-        "section": "聊天室错误码"
-    },
-    {
-        "code": "113301",
-        "message_en": "chatroom temporarily chat banned",
-        "message_zh": "聊天室已被临时禁言，请稍后再试。",
-        "section": "聊天室错误码"
-    },
-    {
-        "code": "113302",
-        "message_en": "chatroom tagged members chat banned",
-        "message_zh": "聊天室标签成员已被禁言，请联系管理员解除。",
-        "section": "聊天室错误码"
-    },
-    {
-        "code": "113303",
-        "message_en": "chat room closing, reopen not allowed",
-        "message_zh": "聊天室已被关闭且无法重新开启，请创建新的聊天室。",
-        "section": "聊天室错误码"
-    },
-    {
-        "code": "114404",
-        "message_en": "chatroom member not exist",
-        "message_zh": "未找到该聊天室成员，请确认后重试。",
-        "section": "聊天室成员错误码"
-    },
-    {
-        "code": "114405",
-        "message_en": "chatroom member repeated operation",
-        "message_zh": "聊天室成员操作重复，请稍后再试。",
-        "section": "聊天室成员错误码"
-    },
-    {
-        "code": "114421",
-        "message_en": "chatroom member chat banned",
-        "message_zh": "该聊天室成员已被禁言，请联系管理员解除。",
-        "section": "聊天室成员错误码"
-    },
-    {
-        "code": "114426",
-        "message_en": "account in chatroom block list",
-        "message_zh": "账号处于聊天室黑名单中，请解除后重试。",
-        "section": "聊天室成员错误码"
-    },
-    {
-        "code": "114427",
-        "message_en": "chatroom owner operation permission required",
-        "message_zh": "该操作仅聊天室所有者可执行，请联系所有者处理。",
-        "section": "聊天室成员错误码"
-    },
-    {
-        "code": "114429",
-        "message_en": "operator in chatroom member operation list",
-        "message_zh": "操作列表中包含当前操作者，请调整后再提交。",
-        "section": "聊天室成员错误码"
-    },
-    {
-        "code": "114432",
-        "message_en": "chatroom owner or manager operation permission required",
-        "message_zh": "只有聊天室所有者或管理员可以执行此操作，请联系相关人员。",
-        "section": "聊天室成员错误码"
-    },
-    {
-        "code": "114437",
-        "message_en": "chatroom member limit",
-        "message_zh": "聊天室成员数量已达上限，请清理后再添加。",
-        "section": "聊天室成员错误码"
-    },
-    {
-        "code": "114449",
-        "message_en": "chatroom member concurrent operation failed",
-        "message_zh": "聊天室成员操作发生并发冲突，请稍后重试。",
-        "section": "聊天室成员错误码"
-    },
-    {
-        "code": "114451",
-        "message_en": "chatroom member info hit antispam",
-        "message_zh": "聊天室成员操作触发反垃圾策略，请稍后重试。",
-        "section": "聊天室成员错误码"
-    },
-    {
-        "code": "114408",
-        "message_en": "Member: %s was already deleted",
-        "message_zh": "该成员已从聊天室移除，请刷新后查看。",
-        "section": "聊天室成员错误码"
-    },
-    {
-        "code": "114301",
-        "message_en": "target account in blocklist or chat banned list of chatroom",
-        "message_zh": "目标账号处于禁言或黑名单状态，请解除限制后再试。",
-        "section": "聊天室成员错误码"
-    },
-    {
-        "code": "114303",
-        "message_en": "anonymous member operation forbidden",
-        "message_zh": "匿名成员无法执行此操作，请先登录或切换身份。",
-        "section": "聊天室成员错误码"
-    },
-    {
-        "code": "114304",
-        "message_en": "Target chatroom member offline",
-        "message_zh": "目标成员当前离线，请稍后再试。",
-        "section": "聊天室成员错误码"
-    },
-    {
-        "code": "119410",
-        "message_en": "Subscription service disabled",
-        "message_zh": "订阅服务尚未开通，请在控制台启用后再试。",
-        "section": "用户订阅错误码"
-    },
-    {
-        "code": "119434",
-        "message_en": "Subscription event limit reached",
-        "message_zh": "订阅事件数量已达上限，请减少订阅后再尝试。",
-        "section": "用户订阅错误码"
-    },
-    {
-        "code": "119301",
-        "message_en": "account ID list is not subscribed",
-        "message_zh": "账号列表尚未订阅任何事件，请先完成订阅后再试。",
-        "section": "用户订阅错误码"
-    },
-    {
-        "code": "119302",
-        "message_en": "Repeated subscription",
-        "message_zh": "已订阅该事件，无需重复操作。",
-        "section": "用户订阅错误码"
-    },
-    {
-        "code": "119303",
-        "message_en": "Subscription failed",
-        "message_zh": "订阅失败，请稍后重试。",
-        "section": "用户订阅错误码"
-    },
-    {
-        "code": "195001",
-        "message_en": "client anti-spam",
-        "message_zh": "请求被客户端反垃圾策略拦截，请稍后重试或调整内容。",
-        "section": "反垃圾错误码"
-    },
-    {
-        "code": "195002",
-        "message_en": "server anti-spam",
-        "message_zh": "请求触发云端反垃圾策略，请稍后重试或联系管理员处理。",
-        "section": "反垃圾错误码"
-    },
-    {
-        "code": "201",
-        "message_en": "handshake error",
-        "message_zh": "握手过程中发生错误，请刷新连接后再试。",
-        "section": "全局错误码"
-    },
-    {
-        "code": "202",
-        "message_en": "asymmetric encryption algorithm error",
-        "message_zh": "非对称加密发生错误，请稍后重试。",
-        "section": "全局错误码"
-    },
-    {
-        "code": "203",
-        "message_en": "symmetric encryption algorithm error",
-        "message_zh": "对称加密出现异常，请稍后重试。",
-        "section": "全局错误码"
-    },
-    {
-        "code": "204",
-        "message_en": "handshake protocol version need fallback",
-        "message_zh": "握手协议需要降级，请稍后重试或更新客户端。",
-        "section": "全局错误码"
-    },
-    {
-        "code": "398",
-        "message_en": "request temporary forbidden",
-        "message_zh": "请求暂时被服务器拒绝，请稍后再试。",
-        "section": "全局错误码"
-    },
-    {
-        "code": "399",
-        "message_en": "server unit error",
-        "message_zh": "服务器节点异常，请稍后重试。",
-        "section": "全局错误码"
-    },
-    {
-        "code": "403",
-        "message_en": "forbidden",
-        "message_zh": "暂无执行权限，请联系管理员开通。",
-        "section": "全局错误码"
-    },
-    {
-        "code": "404",
-        "message_en": "not found",
-        "message_zh": "未找到对应资源，请确认信息后重试。",
-        "section": "全局错误码"
-    },
-    {
-        "code": "414",
-        "message_en": "parameter error",
-        "message_zh": "提交的参数不符合要求，请核对后重试。",
-        "section": "全局错误码"
-    },
-    {
-        "code": "416",
-        "message_en": "rate limit exceeded",
-        "message_zh": "请求频率超过限制，请稍后再试。",
-        "section": "全局错误码"
-    },
-    {
-        "code": "417",
-        "message_en": "multi login forbidden",
-        "message_zh": "已限制多端同时登录，请在其他设备退出后重试。",
-        "section": "全局错误码"
-    },
-    {
-        "code": "449",
-        "message_en": "need retry",
-        "message_zh": "请求暂时未完成，请稍后重试。",
-        "section": "全局错误码"
-    },
-    {
-        "code": "463",
-        "message_en": "callback forbidden",
-        "message_zh": "第三方回调被拒绝，请检查回调配置后重试。",
-        "section": "全局错误码"
-    },
-    {
-        "code": "500",
-        "message_en": "internal server error",
-        "message_zh": "服务器内部出现异常，请稍后重试。",
-        "section": "全局错误码"
-    },
-    {
-        "code": "503",
-        "message_en": "server busy",
-        "message_zh": "服务器繁忙，请稍后重试。",
-        "section": "全局错误码"
-    },
-    {
-        "code": "511",
-        "message_en": "app server unreachable",
-        "message_zh": "无法访问业务服务，请检查服务状态或稍后重试。",
-        "section": "全局错误码"
-    },
-    {
-        "code": "514",
-        "message_en": "service unavailable",
-        "message_zh": "服务暂时不可用，请稍后再试。",
-        "section": "全局错误码"
-    },
-    {
-        "code": "599",
-        "message_en": "protocol filtered by blackhole rule",
-        "message_zh": "请求被安全策略拦截，请稍后重试或联系管理员。",
-        "section": "全局错误码"
-    },
-    {
-        "code": "997",
-        "message_en": "appid has no permission to call the protocol",
-        "message_zh": "当前 AppID 无权调用该接口，请在控制台开通权限后再试。",
-        "section": "全局错误码"
-    },
-    {
-        "code": "998",
-        "message_en": "unpack error",
-        "message_zh": "数据解包失败，请稍后重试。",
-        "section": "全局错误码"
-    },
-    {
-        "code": "999",
-        "message_en": "pack error",
-        "message_zh": "打包过程出现错误，请稍后重试。",
-        "section": "全局错误码"
-    },
-    {
-        "code": "403",
-        "message_en": "request header for authentication missing",
-        "message_zh": "请求缺少鉴权信息，请补全后重试。",
-        "section": "服务端错误码"
-    },
-    {
-        "code": "403",
-        "message_en": "invalid AppKey",
-        "message_zh": "App Key 无效，请核对配置后重试。",
-        "section": "服务端错误码"
-    },
-    {
-        "code": "403",
-        "message_en": "CurTime five minutes greater than server time",
-        "message_zh": "请求时间与服务器差异过大（超出 5 分钟），请校准设备时间后重试。",
-        "section": "服务端错误码"
-    },
-    {
-        "code": "403",
-        "message_en": "CurTime five minutes less than server time",
-        "message_zh": "请求时间滞后服务器超过 5 分钟，请校准设备时间后重试。",
-        "section": "服务端错误码"
-    },
-    {
-        "code": "403",
-        "message_en": "authentication failed",
-        "message_zh": "请求鉴权失败，请检查校验信息后重新提交。",
-        "section": "服务端错误码"
-    },
-    {
-        "code": "403",
-        "message_en": "access forbidden",
-        "message_zh": "访问被拒绝，请确认权限后重试。",
-        "section": "服务端错误码"
-    },
-    {
-        "code": "400",
-        "message_en": "incorrect request method",
-        "message_zh": "HTTP 请求方法不符合接口要求，请更换为正确的方法后重试。",
-        "section": "服务端错误码"
-    },
-    {
-        "code": "414",
-        "message_en": "invalid request body",
-        "message_zh": "请求体格式不符合要求，请按接口规范调整。",
-        "section": "服务端错误码"
-    },
-    {
-        "code": "414",
-        "message_en": "invalid path or request parameter",
-        "message_zh": "路径或请求参数不合法，请检查后重试。",
-        "section": "服务端错误码"
-    }
+  {
+    "code": "0",
+    "message_en": "unknown error",
+    "message_zh": "发生未知错误，请稍后重试或联系管理员。",
+    "section": "通用状态码",
+    "message_vi": "Đã xảy ra lỗi không xác định, vui lòng thử lại sau hoặc liên hệ quản trị viên."
+  },
+  {
+    "code": "200",
+    "message_en": "success",
+    "message_zh": "操作已成功完成。",
+    "section": "通用状态码",
+    "message_vi": "Thao tác đã hoàn thành thành công."
+  },
+  {
+    "code": "190001",
+    "message_en": "internal error",
+    "message_zh": "系统内部出现异常，请稍后重试。",
+    "section": "通用错误码",
+    "message_vi": "Hệ thống xảy ra lỗi nội bộ, vui lòng thử lại sau."
+  },
+  {
+    "code": "190002",
+    "message_en": "illegal state",
+    "message_zh": "当前状态不支持此操作，请稍后再试。",
+    "section": "通用错误码",
+    "message_vi": "Trạng thái hiện tại không hỗ trợ thao tác này, vui lòng thử lại sau."
+  },
+  {
+    "code": "191001",
+    "message_en": "misuse",
+    "message_zh": "请求方式不正确，请参考文档调整后重试。",
+    "section": "通用错误码",
+    "message_vi": "Phương thức yêu cầu không chính xác, vui lòng tham khảo tài liệu và điều chỉnh trước khi thử lại."
+  },
+  {
+    "code": "191002",
+    "message_en": "cancelled",
+    "message_zh": "操作已取消，如需继续请重新发起。",
+    "section": "通用错误码",
+    "message_vi": "Thao tác đã bị hủy, nếu cần tiếp tục vui lòng khởi tạo lại."
+  },
+  {
+    "code": "191003",
+    "message_en": "callback failed",
+    "message_zh": "回调处理失败，请稍后重试。",
+    "section": "通用错误码",
+    "message_vi": "Xử lý callback thất bại, vui lòng thử lại sau."
+  },
+  {
+    "code": "191004",
+    "message_en": "invalid parameter",
+    "message_zh": "提交的参数不符合要求，请核对后重试。",
+    "section": "通用错误码",
+    "message_vi": "Tham số gửi lên không đáp ứng yêu cầu, vui lòng kiểm tra và thử lại."
+  },
+  {
+    "code": "191005",
+    "message_en": "timeout",
+    "message_zh": "请求超时，请检查网络后重试。",
+    "section": "通用错误码",
+    "message_vi": "Yêu cầu quá thời gian, vui lòng kiểm tra mạng và thử lại."
+  },
+  {
+    "code": "191006",
+    "message_en": "resource not exist",
+    "message_zh": "未找到对应资源，请确认信息后重试。",
+    "section": "通用错误码",
+    "message_vi": "Không tìm thấy tài nguyên tương ứng, vui lòng xác nhận thông tin và thử lại."
+  },
+  {
+    "code": "191007",
+    "message_en": "resource already exist",
+    "message_zh": "资源已存在，无需重复创建。",
+    "section": "通用错误码",
+    "message_vi": "Tài nguyên đã tồn tại, không cần tạo lại."
+  },
+  {
+    "code": "192001",
+    "message_en": "connect failed",
+    "message_zh": "连接出现异常，请稍后重试。",
+    "section": "连接错误码",
+    "message_vi": "Kết nối gặp sự cố, vui lòng thử lại sau."
+  },
+  {
+    "code": "192002",
+    "message_en": "connect timeout",
+    "message_zh": "连接超时，请检查网络后重试。",
+    "section": "连接错误码",
+    "message_vi": "Kết nối quá thời gian, vui lòng kiểm tra mạng và thử lại."
+  },
+  {
+    "code": "192003",
+    "message_en": "disconnected",
+    "message_zh": "连接已断开，请检查网络后重连。",
+    "section": "连接错误码",
+    "message_vi": "Kết nối đã bị ngắt, vui lòng kiểm tra mạng và kết nối lại."
+  },
+  {
+    "code": "192004",
+    "message_en": "protocol timeout",
+    "message_zh": "请求处理超时，请检查网络后重试。",
+    "section": "连接错误码",
+    "message_vi": "Xử lý yêu cầu quá thời gian, vui lòng kiểm tra mạng và thử lại."
+  },
+  {
+    "code": "192005",
+    "message_en": "protocol send failed",
+    "message_zh": "协议发送失败，请检查网络或稍后重试。",
+    "section": "连接错误码",
+    "message_vi": "Gửi giao thức thất bại, vui lòng kiểm tra mạng hoặc thử lại sau."
+  },
+  {
+    "code": "192006",
+    "message_en": "request failed",
+    "message_zh": "请求处理失败，请稍后再试。",
+    "section": "连接错误码",
+    "message_vi": "Xử lý yêu cầu thất bại, vui lòng thử lại sau."
+  },
+  {
+    "code": "193001",
+    "message_en": "database open failed",
+    "message_zh": "数据库打开失败，请稍后重试。",
+    "section": "数据库错误码",
+    "message_vi": "Mở cơ sở dữ liệu thất bại, vui lòng thử lại sau."
+  },
+  {
+    "code": "193002",
+    "message_en": "database upgrade failed",
+    "message_zh": "数据库升级失败，请稍后重试或联系管理员。",
+    "section": "数据库错误码",
+    "message_vi": "Nâng cấp cơ sở dữ liệu thất bại, vui lòng thử lại sau hoặc liên hệ quản trị viên."
+  },
+  {
+    "code": "193003",
+    "message_en": "database write failed",
+    "message_zh": "数据写入失败，请稍后重试。",
+    "section": "数据库错误码",
+    "message_vi": "Ghi dữ liệu thất bại, vui lòng thử lại sau."
+  },
+  {
+    "code": "193004",
+    "message_en": "database read failed",
+    "message_zh": "数据库读取失败，请稍后重试。",
+    "section": "数据库错误码",
+    "message_vi": "Đọc cơ sở dữ liệu thất bại, vui lòng thử lại sau."
+  },
+  {
+    "code": "194001",
+    "message_en": "file not found",
+    "message_zh": "未找到指定文件，请确认路径后重试。",
+    "section": "文件错误码",
+    "message_vi": "Không tìm thấy tệp được chỉ định, vui lòng xác nhận đường dẫn và thử lại."
+  },
+  {
+    "code": "194002",
+    "message_en": "file create failed",
+    "message_zh": "文件创建失败，请稍后重试。",
+    "section": "文件错误码",
+    "message_vi": "Tạo tệp thất bại, vui lòng thử lại sau."
+  },
+  {
+    "code": "194003",
+    "message_en": "file open failed",
+    "message_zh": "文件打开失败，请稍后重试。",
+    "section": "文件错误码",
+    "message_vi": "Mở tệp thất bại, vui lòng thử lại sau."
+  },
+  {
+    "code": "194004",
+    "message_en": "file write failed",
+    "message_zh": "文件写入失败，请稍后重试。",
+    "section": "文件错误码",
+    "message_vi": "Ghi tệp thất bại, vui lòng thử lại sau."
+  },
+  {
+    "code": "194005",
+    "message_en": "file read failed",
+    "message_zh": "文件读取失败，请稍后重试。",
+    "section": "文件错误码",
+    "message_vi": "Đọc tệp thất bại, vui lòng thử lại sau."
+  },
+  {
+    "code": "194006",
+    "message_en": "file upload failed",
+    "message_zh": "文件上传失败，请检查网络后重试。",
+    "section": "文件错误码",
+    "message_vi": "Tải tệp lên thất bại, vui lòng kiểm tra mạng và thử lại."
+  },
+  {
+    "code": "194007",
+    "message_en": "file download failed",
+    "message_zh": "文件下载失败，请检查网络后重试。",
+    "section": "文件错误码",
+    "message_vi": "Tải tệp xuống thất bại, vui lòng kiểm tra mạng và thử lại."
+  },
+  {
+    "code": "101301",
+    "message_en": "IM disabled",
+    "message_zh": "IM 服务尚未开通，请按照“开始使用 IM 产品”指引在网易云信控制台完成开通后再试。",
+    "section": "应用错误码",
+    "message_vi": "Dịch vụ IM chưa được kích hoạt, vui lòng làm theo hướng dẫn \"Bắt đầu sử dụng sản phẩm IM\" trong bảng điều khiển NETEASE YunXin để hoàn tất kích hoạt trước khi thử lại."
+  },
+  {
+    "code": "101302",
+    "message_en": "service address invalid",
+    "message_zh": "服务地址配置有误，请确认后重试。",
+    "section": "应用错误码",
+    "message_vi": "Cấu hình địa chỉ dịch vụ không chính xác, vui lòng xác nhận và thử lại."
+  },
+  {
+    "code": "101303",
+    "message_en": "appkey not exist",
+    "message_zh": "未找到对应的 App Key，请核对配置或联系管理员。",
+    "section": "应用错误码",
+    "message_vi": "Không tìm thấy App Key tương ứng, vui lòng kiểm tra cấu hình hoặc liên hệ quản trị viên."
+  },
+  {
+    "code": "101304",
+    "message_en": "bundleid check failed",
+    "message_zh": "当前客户端标识未通过校验，请在网易云信控制台的“应用管理 > App Key 管理 > 标识管理”中确认已配置正确的 Bundle Identifier 或 Package Name。",
+    "section": "应用错误码",
+    "message_vi": "Định danh client hiện tại không vượt qua kiểm tra, vui lòng xác nhận đã cấu hình đúng Bundle Identifier hoặc Package Name trong phần \"Quản lý ứng dụng > Quản lý App Key > Quản lý định danh\" của bảng điều khiển NETEASE YunXin."
+  },
+  {
+    "code": "101305",
+    "message_en": "illegal auth type",
+    "message_zh": "鉴权方式无效，请确认设置后重试。",
+    "section": "应用错误码",
+    "message_vi": "Phương thức xác thực không hợp lệ, vui lòng xác nhận cài đặt và thử lại."
+  },
+  {
+    "code": "201",
+    "message_en": "handshake error",
+    "message_zh": "握手过程中发生错误，请刷新连接后再试。",
+    "section": "登录错误码",
+    "message_vi": "Xảy ra lỗi trong quá trình bắt tay, vui lòng làm mới kết nối và thử lại."
+  },
+  {
+    "code": "202",
+    "message_en": "asymmetric encryption algorithm error",
+    "message_zh": "非对称加密发生错误，请稍后重试。",
+    "section": "登录错误码",
+    "message_vi": "Xảy ra lỗi với thuật toán mã hóa bất đối xứng, vui lòng thử lại sau."
+  },
+  {
+    "code": "203",
+    "message_en": "symmetric encryption algorithm error",
+    "message_zh": "对称加密出现异常，请稍后重试。",
+    "section": "登录错误码",
+    "message_vi": "Xảy ra lỗi với thuật toán mã hóa đối xứng, vui lòng thử lại sau."
+  },
+  {
+    "code": "204",
+    "message_en": "handshake protocol version need fallback",
+    "message_zh": "握手协议需要降级，请稍后重试或更新客户端。",
+    "section": "登录错误码",
+    "message_vi": "Phiên bản giao thức bắt tay cần được hạ cấp, vui lòng thử lại sau hoặc cập nhật client."
+  },
+  {
+    "code": "398",
+    "message_en": "request temporary forbidden",
+    "message_zh": "请求暂时被服务器拒绝，请稍后再试。",
+    "section": "登录错误码",
+    "message_vi": "Yêu cầu tạm thời bị máy chủ từ chối, vui lòng thử lại sau."
+  },
+  {
+    "code": "399",
+    "message_en": "server unit error",
+    "message_zh": "服务器节点异常，请稍后重试。",
+    "section": "登录错误码",
+    "message_vi": "Nút máy chủ gặp sự cố, vui lòng thử lại sau."
+  },
+  {
+    "code": "403",
+    "message_en": "forbidden",
+    "message_zh": "暂无执行权限，请联系管理员开通。",
+    "section": "登录错误码",
+    "message_vi": "Hiện không có quyền thực thi, vui lòng liên hệ quản trị viên để mở quyền."
+  },
+  {
+    "code": "414",
+    "message_en": "parameter error",
+    "message_zh": "提交的参数不符合要求，请核对后重试。",
+    "section": "登录错误码",
+    "message_vi": "Tham số gửi lên không đáp ứng yêu cầu, vui lòng kiểm tra và thử lại."
+  },
+  {
+    "code": "416",
+    "message_en": "rate limit exceeded",
+    "message_zh": "请求频率超过限制，请稍后再试。",
+    "section": "登录错误码",
+    "message_vi": "Tần suất yêu cầu vượt quá giới hạn, vui lòng thử lại sau."
+  },
+  {
+    "code": "417",
+    "message_en": "multi login forbidden",
+    "message_zh": "已限制多端同时登录，请在其他设备退出后重试。",
+    "section": "登录错误码",
+    "message_vi": "Đã giới hạn đăng nhập đồng thời trên nhiều thiết bị, vui lòng thoát trên thiết bị khác trước khi thử lại."
+  },
+  {
+    "code": "463",
+    "message_en": "callback forbidden",
+    "message_zh": "第三方回调被拒绝，请检查回调配置后重试。",
+    "section": "登录错误码",
+    "message_vi": "Callback của bên thứ ba bị từ chối, vui lòng kiểm tra cấu hình callback và thử lại."
+  },
+  {
+    "code": "500",
+    "message_en": "internal server error",
+    "message_zh": "服务器内部出现异常，请稍后重试。",
+    "section": "登录错误码",
+    "message_vi": "Máy chủ xảy ra lỗi nội bộ, vui lòng thử lại sau."
+  },
+  {
+    "code": "503",
+    "message_en": "server busy",
+    "message_zh": "服务器繁忙，请稍后重试。",
+    "section": "登录错误码",
+    "message_vi": "Máy chủ đang bận, vui lòng thử lại sau."
+  },
+  {
+    "code": "511",
+    "message_en": "app server unreachable",
+    "message_zh": "无法访问业务服务，请检查服务状态或稍后重试。",
+    "section": "登录错误码",
+    "message_vi": "Không thể truy cập dịch vụ nghiệp vụ, vui lòng kiểm tra trạng thái dịch vụ hoặc thử lại sau."
+  },
+  {
+    "code": "101301",
+    "message_en": "IM disabled",
+    "message_zh": "IM 服务尚未开通，请按照“开始使用 IM 产品”指引在网易云信控制台完成开通后再试。",
+    "section": "登录错误码",
+    "message_vi": "Dịch vụ IM chưa được kích hoạt, vui lòng làm theo hướng dẫn \"Bắt đầu sử dụng sản phẩm IM\" trong bảng điều khiển NETEASE YunXin để hoàn tất kích hoạt trước khi thử lại."
+  },
+  {
+    "code": "101302",
+    "message_en": "service address invalid",
+    "message_zh": "服务地址配置有误，请确认后重试。",
+    "section": "登录错误码",
+    "message_vi": "Cấu hình địa chỉ dịch vụ không chính xác, vui lòng xác nhận và thử lại."
+  },
+  {
+    "code": "101303",
+    "message_en": "appkey not exist",
+    "message_zh": "未找到对应的 App Key，请核对配置或联系管理员。",
+    "section": "登录错误码",
+    "message_vi": "Không tìm thấy App Key tương ứng, vui lòng kiểm tra cấu hình hoặc liên hệ quản trị viên."
+  },
+  {
+    "code": "101304",
+    "message_en": "bundleid check failed",
+    "message_zh": "当前客户端标识未通过校验，请在网易云信控制台的“应用管理 > App Key 管理 > 标识管理”中确认已配置正确的 Bundle Identifier 或 Package Name。",
+    "section": "登录错误码",
+    "message_vi": "Định danh client hiện tại không vượt qua kiểm tra, vui lòng xác nhận đã cấu hình đúng Bundle Identifier hoặc Package Name trong phần \"Quản lý ứng dụng > Quản lý App Key > Quản lý định danh\" của bảng điều khiển NETEASE YunXin."
+  },
+  {
+    "code": "101305",
+    "message_en": "illegal auth type",
+    "message_zh": "鉴权方式无效，请确认设置后重试。",
+    "section": "登录错误码",
+    "message_vi": "Phương thức xác thực không hợp lệ, vui lòng xác nhận cài đặt và thử lại."
+  },
+  {
+    "code": "102302",
+    "message_en": "invalid token",
+    "message_zh": "Token 已失效或无效，请重新登录。",
+    "section": "登录错误码",
+    "message_vi": "Token đã hết hạn hoặc không hợp lệ, vui lòng đăng nhập lại."
+  },
+  {
+    "code": "102303",
+    "message_en": "robot not allowed",
+    "message_zh": "机器人账号不允许登录，请切换为普通账号。",
+    "section": "登录错误码",
+    "message_vi": "Tài khoản robot không được phép đăng nhập, vui lòng chuyển sang tài khoản thông thường."
+  },
+  {
+    "code": "102404",
+    "message_en": " not exist",
+    "message_zh": "未找到该用户，请确认账号后重试。",
+    "section": "登录错误码",
+    "message_vi": "Không tìm thấy người dùng này, vui lòng xác nhận tài khoản và thử lại."
+  },
+  {
+    "code": "102422",
+    "message_en": "account banned",
+    "message_zh": "用户账号已被禁用，请联系管理员。",
+    "section": "登录错误码",
+    "message_vi": "Tài khoản người dùng đã bị vô hiệu hóa, vui lòng liên hệ quản trị viên."
+  },
+  {
+    "code": "102404",
+    "message_en": "account not exist",
+    "message_zh": "未找到该网易云信 IM 账号，请确认后再试。",
+    "section": "账号错误码",
+    "message_vi": "Không tìm thấy tài khoản IM NETEASE YunXin này, vui lòng xác nhận và thử lại."
+  },
+  {
+    "code": "102301",
+    "message_en": "login record not found",
+    "message_zh": "未找到设备登录记录，请检查设备信息后重试。",
+    "section": "账号错误码",
+    "message_vi": "Không tìm thấy bản ghi đăng nhập thiết bị, vui lòng kiểm tra thông tin thiết bị và thử lại."
+  },
+  {
+    "code": "102302",
+    "message_en": "invalid token",
+    "message_zh": "密码错误",
+    "section": "账号错误码",
+    "message_vi": "Mật khẩu sai"
+  },
+  {
+    "code": "102303",
+    "message_en": "robot not allowed",
+    "message_zh": "机器人账号不允许登录，请切换为普通账号。",
+    "section": "账号错误码",
+    "message_vi": "Tài khoản robot không được phép đăng nhập, vui lòng chuyển sang tài khoản thông thường."
+  },
+  {
+    "code": "102422",
+    "message_en": "account banned",
+    "message_zh": "用户账号已被禁用，请联系管理员。",
+    "section": "账号错误码",
+    "message_vi": "Tài khoản người dùng đã bị vô hiệu hóa, vui lòng liên hệ quản trị viên."
+  },
+  {
+    "code": "102426",
+    "message_en": "account in block list",
+    "message_zh": "用户已被加入黑名单，请先解除限制。",
+    "section": "账号错误码",
+    "message_vi": "Người dùng đã bị đưa vào danh sách đen, vui lòng gỡ bỏ hạn chế trước."
+  },
+  {
+    "code": "102421",
+    "message_en": "account chat banned",
+    "message_zh": "您已被禁言，请稍后再试。",
+    "section": "账号错误码",
+    "message_vi": "Bạn đã bị cấm trò chuyện, vui lòng thử lại sau."
+  },
+  {
+    "code": "102434",
+    "message_en": "limit of accounts exceeded",
+    "message_zh": "用户数量已超过许可范围，请减少后再试。",
+    "section": "账号错误码",
+    "message_vi": "Số lượng người dùng đã vượt quá phạm vi cho phép, vui lòng giảm bớt và thử lại."
+  },
+  {
+    "code": "102449",
+    "message_en": "account operation need retry",
+    "message_zh": "账号操作暂时失败，请稍后重试。",
+    "section": "账号错误码",
+    "message_vi": "Thao tác tài khoản tạm thời thất bại, vui lòng thử lại sau."
+  },
+  {
+    "code": "102405",
+    "message_en": "account already exists",
+    "message_zh": "网易云信 IM 账号已存在，无需重复创建。",
+    "section": "账号错误码",
+    "message_vi": "Tài khoản IM NETEASE YunXin đã tồn tại, không cần tạo lại."
+  },
+  {
+    "code": "110301",
+    "message_en": "accounts for conversations not unique",
+    "message_zh": "会话关联的账号不唯一，请核对账号配置。",
+    "section": "会话错误码",
+    "message_vi": "Tài khoản liên kết với hội thoại không duy nhất, vui lòng kiểm tra cấu hình tài khoản."
+  },
+  {
+    "code": "110302",
+    "message_en": "conversation and account mismatch",
+    "message_zh": "会话与账号不匹配，请确认账号信息后重试。",
+    "section": "会话错误码",
+    "message_vi": "Hội thoại và tài khoản không khớp, vui lòng xác nhận thông tin tài khoản và thử lại."
+  },
+  {
+    "code": "110303",
+    "message_en": "conversation stick top limit",
+    "message_zh": "置顶会话已达 100 个上限，请取消部分置顶后再操作。",
+    "section": "会话错误码",
+    "message_vi": "Số lượng hội thoại ghim đã đạt giới hạn 100, vui lòng bỏ ghim một số và thao tác lại."
+  },
+  {
+    "code": "110304",
+    "message_en": "conversation belonged group limit",
+    "message_zh": "该会话已加入 5 个分组，无法继续添加，请调整现有分组。",
+    "section": "会话错误码",
+    "message_vi": "Hội thoại này đã tham gia 5 nhóm, không thể tiếp tục thêm, vui lòng điều chỉnh nhóm hiện có."
+  },
+  {
+    "code": "110404",
+    "message_en": "conversation not exist",
+    "message_zh": "未找到该会话，请确认信息后重试。",
+    "section": "会话错误码",
+    "message_vi": "Không tìm thấy hội thoại này, vui lòng xác nhận thông tin và thử lại."
+  },
+  {
+    "code": "110449",
+    "message_en": "conversation operation need retry",
+    "message_zh": "会话操作暂时失败，请稍后重试。",
+    "section": "会话错误码",
+    "message_vi": "Thao tác hội thoại tạm thời thất bại, vui lòng thử lại sau."
+  },
+  {
+    "code": "102404",
+    "message_en": " not exist",
+    "message_zh": "未找到该用户，请确认账号后重试。",
+    "section": "AI 数字人错误码",
+    "message_vi": "Không tìm thấy người dùng này, vui lòng xác nhận tài khoản và thử lại."
+  },
+  {
+    "code": "189308",
+    "message_en": "Failed request to the LLM",
+    "message_zh": "调用大语言模型失败，请稍后重试。",
+    "section": "AI 数字人错误码",
+    "message_vi": "Gọi mô hình ngôn ngữ lớn thất bại, vui lòng thử lại sau."
+  },
+  {
+    "code": "189451",
+    "message_en": "AI request hit antispam",
+    "message_zh": "AI 请求触发反垃圾策略，请稍后重试或联系管理员处理。",
+    "section": "AI 数字人错误码",
+    "message_vi": "Yêu cầu AI kích hoạt chính sách chống spam, vui lòng thử lại sau hoặc liên hệ quản trị viên xử lý."
+  },
+  {
+    "code": "107337",
+    "message_en": "AI messages function disabled",
+    "message_zh": "AI 消息功能尚未开通，请在控制台完成配置后再试。",
+    "section": "AI 数字人错误码",
+    "message_vi": "Chức năng tin nhắn AI chưa được kích hoạt, vui lòng hoàn tất cấu hình trong bảng điều khiển trước khi thử lại."
+  },
+  {
+    "code": "102422",
+    "message_en": " banned",
+    "message_zh": "用户账号已被禁用，请联系管理员。",
+    "section": "AI 数字人错误码",
+    "message_vi": "Tài khoản người dùng đã bị vô hiệu hóa, vui lòng liên hệ quản trị viên."
+  },
+  {
+    "code": "102421",
+    "message_en": " chat banned",
+    "message_zh": "您已被禁言，请稍后再试。",
+    "section": "AI 数字人错误码",
+    "message_vi": "Bạn đã bị cấm trò chuyện, vui lòng thử lại sau."
+  },
+  {
+    "code": "104404",
+    "message_en": "friend not exist",
+    "message_zh": "未找到该好友，请确认账号后重试。",
+    "section": "AI 数字人错误码",
+    "message_vi": "Không tìm thấy bạn bè này, vui lòng xác nhận tài khoản và thử lại."
+  },
+  {
+    "code": "107451",
+    "message_en": "message hit antispam",
+    "message_zh": "消息触发反垃圾策略，请稍后重试或优化内容。",
+    "section": "AI 数字人错误码",
+    "message_vi": "Tin nhắn kích hoạt chính sách chống spam, vui lòng thử lại sau hoặc tối ưu nội dung."
+  },
+  {
+    "code": "102304",
+    "message_en": "It's not an AI account",
+    "message_zh": "目标账号不是数字人账号，请确认后再试。",
+    "section": "AI 数字人错误码",
+    "message_vi": "Tài khoản mục tiêu không phải là tài khoản người số hóa, vui lòng xác nhận và thử lại."
+  },
+  {
+    "code": "109404",
+    "message_en": "team member not exist",
+    "message_zh": "未找到该群成员，请确认后重试。",
+    "section": "AI 数字人错误码",
+    "message_vi": "Không tìm thấy thành viên nhóm này, vui lòng xác nhận và thử lại."
+  },
+  {
+    "code": "108306",
+    "message_en": "team normal member chat banned",
+    "message_zh": "群普通成员已被禁言，请联系管理员。",
+    "section": "AI 数字人错误码",
+    "message_vi": "Thành viên thông thường của nhóm đã bị cấm trò chuyện, vui lòng liên hệ quản trị viên."
+  },
+  {
+    "code": "109424",
+    "message_en": "team member chat banned",
+    "message_zh": "该群成员已被禁言，请联系管理员解除限制。",
+    "section": "AI 数字人错误码",
+    "message_vi": "Thành viên nhóm này đã bị cấm trò chuyện, vui lòng liên hệ quản trị viên để gỡ bỏ hạn chế."
+  },
+  {
+    "code": "106403",
+    "message_en": "You cannot blocklist an AI account",
+    "message_zh": "暂不支持将数字人加入黑名单。",
+    "section": "AI 数字人错误码",
+    "message_vi": "Tạm thời không hỗ trợ thêm người số hóa vào danh sách đen."
+  },
+  {
+    "code": "416",
+    "message_en": "rate limit exceeded",
+    "message_zh": "请求频率超过限制，请稍后再试。",
+    "section": "AI 数字人错误码",
+    "message_vi": "Tần suất yêu cầu vượt quá giới hạn, vui lòng thử lại sau."
+  },
+  {
+    "code": "414",
+    "message_en": "Parameter setting error: {name}",
+    "message_zh": "提交的参数不符合要求，请核对后重试。",
+    "section": "AI 数字人错误码",
+    "message_vi": "Tham số gửi lên không đáp ứng yêu cầu, vui lòng kiểm tra và thử lại."
+  },
+  {
+    "code": "116404",
+    "message_en": "conversation group not exist",
+    "message_zh": "未找到该会话分组，请刷新后重试。",
+    "section": "会话分组错误码",
+    "message_vi": "Không tìm thấy nhóm hội thoại này, vui lòng làm mới và thử lại."
+  },
+  {
+    "code": "116435",
+    "message_en": "conversation group limit",
+    "message_zh": "会话分组数量已满（最多 50 个），请整理后再创建。",
+    "section": "会话分组错误码",
+    "message_vi": "Số lượng nhóm hội thoại đã đầy (tối đa 50), vui lòng sắp xếp lại trước khi tạo mới."
+  },
+  {
+    "code": "116437",
+    "message_en": "conversations in group limit",
+    "message_zh": "会话分组内的会话已达 1000 个上限，请清理后再添加。",
+    "section": "会话分组错误码",
+    "message_vi": "Số lượng hội thoại trong nhóm đã đạt giới hạn 1000, vui lòng dọn dẹp trước khi thêm."
+  },
+  {
+    "code": "103404",
+    "message_en": "user profile not exist",
+    "message_zh": "未找到用户资料，请确认账号后重试。",
+    "section": "用户资料错误码",
+    "message_vi": "Không tìm thấy hồ sơ người dùng, vui lòng xác nhận tài khoản và thử lại."
+  },
+  {
+    "code": "103451",
+    "message_en": "user profile hit antispam",
+    "message_zh": "用户资料触发反垃圾策略，请稍后重试或联系管理员。",
+    "section": "用户资料错误码",
+    "message_vi": "Hồ sơ người dùng kích hoạt chính sách chống spam, vui lòng thử lại sau hoặc liên hệ quản trị viên."
+  },
+  {
+    "code": "104301",
+    "message_en": "peer friend limit exceeded",
+    "message_zh": "对方好友数量已满，无法继续添加。",
+    "section": "好友错误码",
+    "message_vi": "Số lượng bạn bè của đối phương đã đầy, không thể tiếp tục thêm."
+  },
+  {
+    "code": "103451",
+    "message_en": "friend application not exist",
+    "message_zh": "未找到对应的好友申请，请刷新后再试。",
+    "section": "好友错误码",
+    "message_vi": "Không tìm thấy yêu cầu kết bạn tương ứng, vui lòng làm mới và thử lại."
+  },
+  {
+    "code": "104404",
+    "message_en": "friend not exist",
+    "message_zh": "未找到该好友，请确认账号后重试。",
+    "section": "好友错误码",
+    "message_vi": "Không tìm thấy bạn bè này, vui lòng xác nhận tài khoản và thử lại."
+  },
+  {
+    "code": "104405",
+    "message_en": "friend already exist",
+    "message_zh": "该好友已添加，无需重复操作。",
+    "section": "好友错误码",
+    "message_vi": "Bạn bè này đã được thêm, không cần thao tác lại."
+  },
+  {
+    "code": "104429",
+    "message_en": "self friend operation not allowed",
+    "message_zh": "无法对自己的账号执行好友操作，请选择其他账号。",
+    "section": "好友错误码",
+    "message_vi": "Không thể thực hiện thao tác bạn bè trên tài khoản của chính mình, vui lòng chọn tài khoản khác."
+  },
+  {
+    "code": "104435",
+    "message_en": "friend accounts limit exceeded",
+    "message_zh": "好友数量已达上限，请清理后再添加。",
+    "section": "好友错误码",
+    "message_vi": "Số lượng bạn bè đã đạt giới hạn, vui lòng dọn dẹp trước khi thêm."
+  },
+  {
+    "code": "104449",
+    "message_en": "friend operation rate limit exceeded",
+    "message_zh": "好友操作过于频繁，请稍后再试。",
+    "section": "好友错误码",
+    "message_vi": "Thao tác bạn bè quá thường xuyên, vui lòng thử lại sau."
+  },
+  {
+    "code": "104451",
+    "message_en": "friend hit antispam",
+    "message_zh": "好友操作触发反垃圾策略，请稍后再尝试。",
+    "section": "好友错误码",
+    "message_vi": "Thao tác bạn bè kích hoạt chính sách chống spam, vui lòng thử lại sau."
+  },
+  {
+    "code": "105435",
+    "message_en": "mute list limit exceeded",
+    "message_zh": "免打扰列表已达上限，请移除部分条目后再添加。",
+    "section": "免打扰错误码",
+    "message_vi": "Danh sách không làm phiền đã đạt giới hạn, vui lòng xóa bớt một số mục trước khi thêm."
+  },
+  {
+    "code": "105429",
+    "message_en": "self mute operation not allowed",
+    "message_zh": "个人账号无法设置为单聊免打扰对象，请选择其它账号。",
+    "section": "免打扰错误码",
+    "message_vi": "Không thể đặt tài khoản cá nhân làm đối tượng không làm phiền cho trò chuyện một-một, vui lòng chọn tài khoản khác."
+  },
+  {
+    "code": "106435",
+    "message_en": "blocklist limit exceeded",
+    "message_zh": "黑名单数量已达上限，请清理后再添加。",
+    "section": "黑名单错误码",
+    "message_vi": "Số lượng danh sách đen đã đạt giới hạn, vui lòng dọn dẹp trước khi thêm."
+  },
+  {
+    "code": "106429",
+    "message_en": "self blocklist operation not allowed",
+    "message_zh": "无法将自己的账号加入黑名单，请检查后重试。",
+    "section": "黑名单错误码",
+    "message_vi": "Không thể thêm tài khoản của chính mình vào danh sách đen, vui lòng kiểm tra và thử lại."
+  },
+  {
+    "code": "107410",
+    "message_en": "messaging function disabled",
+    "message_zh": "当前应用未开启发消息功能，请在控制台启用后再试。",
+    "section": "消息错误码",
+    "message_vi": "Chức năng gửi tin nhắn chưa được bật cho ứng dụng hiện tại, vui lòng kích hoạt trong bảng điều khiển trước khi thử lại."
+  },
+  {
+    "code": "107451",
+    "message_en": "message hit antispam",
+    "message_zh": "消息被反垃圾策略拦截，请稍后重试或调整内容。",
+    "section": "消息错误码",
+    "message_vi": "Tin nhắn bị chặn bởi chính sách chống spam, vui lòng thử lại sau hoặc điều chỉnh nội dung."
+  },
+  {
+    "code": "107404",
+    "message_en": "message not exist",
+    "message_zh": "未找到该消息，请刷新后重试。",
+    "section": "消息错误码",
+    "message_vi": "Không tìm thấy tin nhắn này, vui lòng làm mới và thử lại."
+  },
+  {
+    "code": "107429",
+    "message_en": "revoke message to self not allowed",
+    "message_zh": "暂不支持撤回发给自己的消息。",
+    "section": "消息错误码",
+    "message_vi": "Tạm thời không hỗ trợ thu hồi tin nhắn gửi cho chính mình."
+  },
+  {
+    "code": "107439",
+    "message_en": "invalid time range",
+    "message_zh": "时间范围无效，请调整后重试。",
+    "section": "消息错误码",
+    "message_vi": "Phạm vi thời gian không hợp lệ, vui lòng điều chỉnh và thử lại."
+  },
+  {
+    "code": "107301",
+    "message_en": "revoke third party message not allowed",
+    "message_zh": "第三方业务消息不可撤回，请确认后再试。",
+    "section": "消息错误码",
+    "message_vi": "Tin nhắn nghiệp vụ của bên thứ ba không thể thu hồi, vui lòng xác nhận và thử lại."
+  },
+  {
+    "code": "107302",
+    "message_en": "sending message failed for marking message read failed for too many team members",
+    "message_zh": "群成员较多导致标记已读失败，消息发送未成功，请稍后重试。",
+    "section": "消息错误码",
+    "message_vi": "Đánh dấu đã đọc thất bại do có quá nhiều thành viên nhóm, gửi tin nhắn không thành công, vui lòng thử lại sau."
+  },
+  {
+    "code": "107303",
+    "message_en": "only sender or manager can revoke message",
+    "message_zh": "仅发件人或管理员可撤回该消息，请联系对应人员操作。",
+    "section": "消息错误码",
+    "message_vi": "Chỉ người gửi hoặc quản trị viên mới có thể thu hồi tin nhắn này, vui lòng liên hệ người tương ứng để thao tác."
+  },
+  {
+    "code": "107304",
+    "message_en": "rate limit of high-priority messages exceeded",
+    "message_zh": "高优消息发送过于频繁，请稍后再试。",
+    "section": "消息错误码",
+    "message_vi": "Gửi tin nhắn ưu tiên cao quá thường xuyên, vui lòng thử lại sau."
+  },
+  {
+    "code": "107305",
+    "message_en": "ack message should be high-priority",
+    "message_zh": "需要将 ACK 消息设置为高优级别，请调整后再发送。",
+    "section": "消息错误码",
+    "message_vi": "Tin nhắn ACK cần được đặt ở mức ưu tiên cao, vui lòng điều chỉnh trước khi gửi."
+  },
+  {
+    "code": "107306",
+    "message_en": "duplicate client message ID",
+    "message_zh": "消息客户端 ID 已存在，请更换 ID 后再发送。",
+    "section": "消息错误码",
+    "message_vi": "ID tin nhắn client đã tồn tại, vui lòng thay đổi ID trước khi gửi."
+  },
+  {
+    "code": "107307",
+    "message_en": "short to long URL failed",
+    "message_zh": "短链转换失败，请稍后重试。",
+    "section": "消息错误码",
+    "message_vi": "Chuyển đổi liên kết ngắn thành dài thất bại, vui lòng thử lại sau."
+  },
+  {
+    "code": "107308",
+    "message_en": "URL invalid",
+    "message_zh": "URL 无效，请确认链接后重试。",
+    "section": "消息错误码",
+    "message_vi": "URL không hợp lệ, vui lòng xác nhận liên kết và thử lại."
+  },
+  {
+    "code": "107309",
+    "message_en": "duration out of range",
+    "message_zh": "时长超出允许范围，请调整参数后再试。",
+    "section": "消息错误码",
+    "message_vi": "Thời lượng vượt quá phạm vi cho phép, vui lòng điều chỉnh tham số và thử lại."
+  },
+  {
+    "code": "107310",
+    "message_en": "get file meta info failed",
+    "message_zh": "获取文件信息失败，请稍后重试。",
+    "section": "消息错误码",
+    "message_vi": "Lấy thông tin meta của tệp thất bại, vui lòng thử lại sau."
+  },
+  {
+    "code": "107311",
+    "message_en": "audio file size limit exceeded",
+    "message_zh": "音频文件超出大小限制，请压缩后重试。",
+    "section": "消息错误码",
+    "message_vi": "Tệp âm thanh vượt quá giới hạn kích thước, vui lòng nén lại và thử lại."
+  },
+  {
+    "code": "107312",
+    "message_en": "voice to text timeout",
+    "message_zh": "语音转文字处理超时，请稍后再试。",
+    "section": "消息错误码",
+    "message_vi": "Xử lý chuyển giọng nói thành văn bản quá thời gian, vui lòng thử lại sau."
+  },
+  {
+    "code": "107313",
+    "message_en": "voice to text failed",
+    "message_zh": "语音转文字失败，请稍后重试。",
+    "section": "消息错误码",
+    "message_vi": "Chuyển giọng nói thành văn bản thất bại, vui lòng thử lại sau."
+  },
+  {
+    "code": "107314",
+    "message_en": "revoke message exceeded time limit",
+    "message_zh": "消息已超过默认 2 分钟的撤回时限，如需调整请在控制台“IM 即时通讯 > 基础功能 > 消息撤回时长”中修改设置。",
+    "section": "消息错误码",
+    "message_vi": "Tin nhắn đã vượt quá thời hạn thu hồi mặc định 2 phút, nếu cần điều chỉnh, vui lòng thay đổi cài đặt trong \"IM nhắn tin tức thời > Chức năng cơ bản > Thời gian thu hồi tin nhắn\" của bảng điều khiển."
+  },
+  {
+    "code": "107315",
+    "message_en": "revoke specified message not allowed",
+    "message_zh": "仅发件人或管理员可撤回该消息，请联系对应人员操作。",
+    "section": "消息错误码",
+    "message_vi": "Chỉ người gửi hoặc quản trị viên mới có thể thu hồi tin nhắn này, vui lòng liên hệ người tương ứng để thao tác."
+  },
+  {
+    "code": "107316",
+    "message_en": "force push list limit exceeded",
+    "message_zh": "群消息强推名单超过上限，请精简名单后再试。",
+    "section": "消息错误码",
+    "message_vi": "Danh sách đẩy mạnh tin nhắn nhóm vượt quá giới hạn, vui lòng tinh giản danh sách trước khi thử lại."
+  },
+  {
+    "code": "107317",
+    "message_en": "team message receipt rate limit exceeded",
+    "message_zh": "群消息已读操作过于频繁，请稍后再试。",
+    "section": "消息错误码",
+    "message_vi": "Thao tác đã đọc tin nhắn nhóm quá thường xuyên, vui lòng thử lại sau."
+  },
+  {
+    "code": "107318",
+    "message_en": "snapshot not exist",
+    "message_zh": "未找到相关快照，请确认后重试。",
+    "section": "消息错误码",
+    "message_vi": "Không tìm thấy ảnh chụp nhanh liên quan, vui lòng xác nhận và thử lại."
+  },
+  {
+    "code": "107319",
+    "message_en": "PIN limit exceeded",
+    "message_zh": "PIN 消息数量已达上限，请清理后再操作。",
+    "section": "消息错误码",
+    "message_vi": "Số lượng tin nhắn PIN đã đạt giới hạn, vui lòng dọn dẹp trước khi thao tác."
+  },
+  {
+    "code": "107320",
+    "message_en": "PIN not exist",
+    "message_zh": "未找到对应的 PIN 消息，请确认后重试。",
+    "section": "消息错误码",
+    "message_vi": "Không tìm thấy tin nhắn PIN tương ứng, vui lòng xác nhận và thử lại."
+  },
+  {
+    "code": "107321",
+    "message_en": "quick comment limit exceeded",
+    "message_zh": "快捷评论数量已达上限，请清理后再添加。",
+    "section": "消息错误码",
+    "message_vi": "Số lượng bình luận nhanh đã đạt giới hạn, vui lòng dọn dẹp trước khi thêm."
+  },
+  {
+    "code": "107322",
+    "message_en": "PIN already exist",
+    "message_zh": "该 PIN 消息已存在，无需重复操作。",
+    "section": "消息错误码",
+    "message_vi": "Tin nhắn PIN này đã tồn tại, không cần thao tác lại."
+  },
+  {
+    "code": "107323",
+    "message_en": "rate limit for messaging exceeded",
+    "message_zh": "消息操作过于频繁，请稍后再试。",
+    "section": "消息错误码",
+    "message_vi": "Thao tác tin nhắn quá thường xuyên, vui lòng thử lại sau."
+  },
+  {
+    "code": "107325",
+    "message_en": "read receipt for p2p messages function disabled",
+    "message_zh": "单聊消息已读功能尚未启用，请提交工单联系网易云信技术支持开通。",
+    "section": "消息错误码",
+    "message_vi": "Chức năng đã đọc cho tin nhắn một-một chưa được bật, vui lòng gửi phiếu hỗ trợ để liên hệ bộ phận kỹ thuật NETEASE YunXin mở."
+  },
+  {
+    "code": "107326",
+    "message_en": "quick comment function disabled",
+    "message_zh": "快捷评论功能尚未启用，请在控制台“IM 即时通讯 > 全局功能 > 消息快捷评论”中开通后再试。",
+    "section": "消息错误码",
+    "message_vi": "Chức năng bình luận nhanh chưa được bật, vui lòng kích hoạt trong \"IM nhắn tin tức thời > Chức năng toàn cục > Bình luận nhanh tin nhắn\" của bảng điều khiển trước khi thử lại."
+  },
+  {
+    "code": "107327",
+    "message_en": "PIN function disabled",
+    "message_zh": "消息 PIN 功能尚未启用，请在控制台“IM 即时通讯 > 全局功能 > 会话消息标记”中开启。",
+    "section": "消息错误码",
+    "message_vi": "Chức năng PIN tin nhắn chưa được bật, vui lòng bật trong \"IM nhắn tin tức thời > Chức năng toàn cục > Đánh dấu tin nhắn hội thoại\" của bảng điều khiển."
+  },
+  {
+    "code": "107328",
+    "message_en": "delete self message not allowed",
+    "message_zh": "暂不支持删除发给自己的消息。",
+    "section": "消息错误码",
+    "message_vi": "Tạm thời không hỗ trợ xóa tin nhắn gửi cho chính mình."
+  },
+  {
+    "code": "107329",
+    "message_en": " is not chatbot account",
+    "message_zh": "目标账号不是机器人，请确认后再试。",
+    "section": "消息错误码",
+    "message_vi": "Tài khoản mục tiêu không phải là chatbot, vui lòng xác nhận và thử lại."
+  },
+  {
+    "code": "107330",
+    "message_en": "sender or receiver must sense message",
+    "message_zh": "发送方与接收方至少一方需要有消息感知权限，请调整后再试。",
+    "section": "消息错误码",
+    "message_vi": "Ít nhất một trong hai bên gửi hoặc nhận cần có quyền cảm nhận tin nhắn, vui lòng điều chỉnh và thử lại."
+  },
+  {
+    "code": "107331",
+    "message_en": "read receipt for team messages function disabled",
+    "message_zh": "群消息已读功能尚未启用，请在控制台“IM 即时通讯 > 群聊 > 群组已读”中开启后重试。",
+    "section": "消息错误码",
+    "message_vi": "Chức năng đã đọc cho tin nhắn nhóm chưa được bật, vui lòng bật trong \"IM nhắn tin tức thời > Trò chuyện nhóm > Nhóm đã đọc\" của bảng điều khiển trước khi thử lại."
+  },
+  {
+    "code": "107332",
+    "message_en": "read receipt record for the team message not found",
+    "message_zh": "未找到群消息已读记录，请稍后重试。",
+    "section": "消息错误码",
+    "message_vi": "Không tìm thấy bản ghi đã đọc tin nhắn nhóm, vui lòng thử lại sau."
+  },
+  {
+    "code": "107333",
+    "message_en": "voice to text function disabled",
+    "message_zh": "语音转文字功能尚未开启，请在控制台“IM 即时通讯 > 全局功能 > 语音识别”中启用后再试。",
+    "section": "消息错误码",
+    "message_vi": "Chức năng chuyển giọng nói thành văn bản chưa được bật, vui lòng kích hoạt trong \"IM nhắn tin tức thời > Chức năng toàn cục > Nhận dạng giọng nói\" của bảng điều khiển trước khi thử lại."
+  },
+  {
+    "code": "107334",
+    "message_en": "server search function disabled",
+    "message_zh": "云端搜索尚未开通，请在控制台“IM 即时通讯 > 全局功能 > 全文云端消息检索”中启用后再试。",
+    "section": "消息错误码",
+    "message_vi": "Tìm kiếm trên đám mây chưa được mở, vui lòng kích hoạt trong \"IM nhắn tin tức thời > Chức năng toàn cục > Truy xuất tin nhắn toàn văn trên đám mây\" của bảng điều khiển trước khi thử lại."
+  },
+  {
+    "code": "107335",
+    "message_en": "one-way delete function disabled",
+    "message_zh": "单向删除功能尚未开通，请在控制台“IM 即时通讯 > 全局功能 > 单向消息删除”中启用后再试。",
+    "section": "消息错误码",
+    "message_vi": "Chức năng xóa một chiều chưa được mở, vui lòng kích hoạt trong \"IM nhắn tin tức thời > Chức năng toàn cục > Xóa tin nhắn một chiều\" của bảng điều khiển trước khi thử lại."
+  },
+  {
+    "code": "107341",
+    "message_en": "modify msg function disabled",
+    "message_zh": "更新消息功能尚未开通，请在控制台启用后再试。",
+    "section": "消息错误码",
+    "message_vi": "Chức năng sửa tin nhắn chưa được mở, vui lòng kích hoạt trong bảng điều khiển trước khi thử lại."
+  },
+  {
+    "code": "107342",
+    "message_en": "modify msg type disabled",
+    "message_zh": "该类型的消息不支持更新操作。",
+    "section": "消息错误码",
+    "message_vi": "Loại tin nhắn này không hỗ trợ thao tác cập nhật."
+  },
+  {
+    "code": "107343",
+    "message_en": "modify msg param disabled",
+    "message_zh": "该消息参数不支持更新，请检查配置。",
+    "section": "消息错误码",
+    "message_vi": "Tham số tin nhắn này không hỗ trợ cập nhật, vui lòng kiểm tra cấu hình."
+  },
+  {
+    "code": "107344",
+    "message_en": "not allowed to modify messages",
+    "message_zh": "当前消息不支持更新操作。",
+    "section": "消息错误码",
+    "message_vi": "Tin nhắn hiện tại không hỗ trợ thao tác sửa đổi."
+  },
+  {
+    "code": "111301",
+    "message_en": "resent message not exist",
+    "message_zh": "未找到需重发的消息，请确认后重试。",
+    "section": "消息错误码",
+    "message_vi": "Không tìm thấy tin nhắn cần gửi lại, vui lòng xác nhận và thử lại."
+  },
+  {
+    "code": "189301",
+    "message_en": "collection limit exceeded",
+    "message_zh": "收藏数量已达上限，请清理后再添加。",
+    "section": "消息错误码",
+    "message_vi": "Số lượng bộ sưu tập đã đạt giới hạn, vui lòng dọn dẹp trước khi thêm."
+  },
+  {
+    "code": "189302",
+    "message_en": "collection not exist",
+    "message_zh": "未找到对应的收藏内容，请确认后重试。",
+    "section": "消息错误码",
+    "message_vi": "Không tìm thấy nội dung bộ sưu tập tương ứng, vui lòng xác nhận và thử lại."
+  },
+  {
+    "code": "189449",
+    "message_en": "collection concurrent operation failed",
+    "message_zh": "收藏操作并发冲突，请稍后重试。",
+    "section": "消息错误码",
+    "message_vi": "Xung đột đồng thời thao tác bộ sưu tập, vui lòng thử lại sau."
+  },
+  {
+    "code": "107338",
+    "message_en": "One-way deletion is not allowed for target messages",
+    "message_zh": "定向消息不支持单向删除，请谨慎操作。",
+    "section": "群定向消息错误码",
+    "message_vi": "Tin nhắn mục tiêu không hỗ trợ xóa một chiều, vui lòng thao tác cẩn thận."
+  },
+  {
+    "code": "107339",
+    "message_en": "The message sender cannot be included in the receiver_account_ids",
+    "message_zh": "定向消息列表中不能包含发送者，请调整后重试。",
+    "section": "群定向消息错误码",
+    "message_vi": "Danh sách tin nhắn mục tiêu không thể chứa người gửi, vui lòng điều chỉnh và thử lại."
+  },
+  {
+    "code": "108318",
+    "message_en": "Targeting messages for group chat is disabled",
+    "message_zh": "群定向消息功能尚未开启，请在控制台启用后再试。",
+    "section": "群定向消息错误码",
+    "message_vi": "Chức năng tin nhắn mục tiêu nhóm chưa được bật, vui lòng kích hoạt trong bảng điều khiển trước khi thử lại."
+  },
+  {
+    "code": "108319",
+    "message_en": "Setting 'inclusive' to false for super teams is not allowed",
+    "message_zh": "超大群定向消息暂不支持反选模式，请调整设置。",
+    "section": "群定向消息错误码",
+    "message_vi": "Tin nhắn mục tiêu siêu nhóm tạm thời không hỗ trợ chế độ loại trừ, vui lòng điều chỉnh cài đặt."
+  },
+  {
+    "code": "108320",
+    "message_en": "Cannot make super team targeted messages visible to new members",
+    "message_zh": "超大群定向消息无法对新成员可见，请确认配置。",
+    "section": "群定向消息错误码",
+    "message_vi": "Tin nhắn mục tiêu siêu nhóm không thể hiển thị cho thành viên mới, vui lòng xác nhận cấu hình."
+  },
+  {
+    "code": "108321",
+    "message_en": "Cannot allow targeted messages inclusive to new members",
+    "message_zh": "定向消息的正选成员无法对新成员可见，请确认设置。",
+    "section": "群定向消息错误码",
+    "message_vi": "Thành viên được chọn trong tin nhắn mục tiêu không thể hiển thị cho thành viên mới, vui lòng xác nhận cài đặt."
+  },
+  {
+    "code": "109318",
+    "message_en": "The forced push list includes non-targeted accounts",
+    "message_zh": "强推名单中包含非定向成员，请调整名单后再试。",
+    "section": "群定向消息错误码",
+    "message_vi": "Danh sách đẩy mạnh chứa thành viên không phải mục tiêu, vui lòng điều chỉnh danh sách và thử lại."
+  },
+  {
+    "code": "107340",
+    "message_en": "robot can not send target message",
+    "message_zh": "机器人消息暂不支持定向发送，请调整策略。",
+    "section": "群定向消息错误码",
+    "message_vi": "Tin nhắn robot tạm thời không hỗ trợ gửi mục tiêu, vui lòng điều chỉnh chiến lược."
+  },
+  {
+    "code": "107345",
+    "message_en": "pin target message is not allowed",
+    "message_zh": "定向消息暂不支持使用 PIN，请调整后再试。",
+    "section": "群定向消息错误码",
+    "message_vi": "Tin nhắn mục tiêu tạm thời không hỗ trợ sử dụng PIN, vui lòng điều chỉnh và thử lại."
+  },
+  {
+    "code": "107346",
+    "message_en": "Target message not allowed reply",
+    "message_zh": "定向消息暂不支持回复，请改用其他方式沟通。",
+    "section": "群定向消息错误码",
+    "message_vi": "Tin nhắn mục tiêu tạm thời không hỗ trợ trả lời, vui lòng sử dụng phương thức khác để giao tiếp."
+  },
+  {
+    "code": "107347",
+    "message_en": "target message not allowed quick comment",
+    "message_zh": "定向消息暂不支持快捷评论功能。",
+    "section": "群定向消息错误码",
+    "message_vi": "Tin nhắn mục tiêu tạm thời không hỗ trợ chức năng bình luận nhanh."
+  },
+  {
+    "code": "108404",
+    "message_en": "team not exist",
+    "message_zh": "未找到该群组，请确认群号后重试。",
+    "section": "群组错误码",
+    "message_vi": "Không tìm thấy nhóm này, vui lòng xác nhận số nhóm và thử lại."
+  },
+  {
+    "code": "108406",
+    "message_en": "get online users count disabled",
+    "message_zh": "高级群在线人数统计功能尚未开启，请提交工单联系网易云信技术支持开通。",
+    "section": "群组错误码",
+    "message_vi": "Chức năng thống kê số người trực tuyến nhóm nâng cao chưa được bật, vui lòng gửi phiếu hỗ trợ liên hệ bộ phận kỹ thuật NETEASE YunXin để mở."
+  },
+  {
+    "code": "108423",
+    "message_en": "all team members chat banned",
+    "message_zh": "群内已开启全员禁言，请联系管理员解除。",
+    "section": "群组错误码",
+    "message_vi": "Đã bật cấm trò chuyện toàn bộ thành viên trong nhóm, vui lòng liên hệ quản trị viên để gỡ bỏ."
+  },
+  {
+    "code": "108430",
+    "message_en": "assign team owner manager role not allowed",
+    "message_zh": "无法将群主重复设置为管理员。",
+    "section": "群组错误码",
+    "message_vi": "Không thể đặt chủ nhóm làm quản trị viên lặp lại."
+  },
+  {
+    "code": "108434",
+    "message_en": "extended super team limit",
+    "message_zh": "大容量超大群数量已达上限（默认 20 个），请在控制台“IM 即时通讯 > 群聊 > 超大群”中调整配置。",
+    "section": "群组错误码",
+    "message_vi": "Số lượng siêu nhóm dung lượng lớn đã đạt giới hạn (mặc định 20), vui lòng điều chỉnh cấu hình trong \"IM nhắn tin tức thời > Trò chuyện nhóm > Siêu nhóm\" của bảng điều khiển."
+  },
+  {
+    "code": "108435",
+    "message_en": "created team limit",
+    "message_zh": "已达到可创建群组的上限（默认 100 个），请在控制台“IM 即时通讯 > 群聊 > 创建群数量”中调整或清理后再试。",
+    "section": "群组错误码",
+    "message_vi": "Đã đạt giới hạn số nhóm có thể tạo (mặc định 100), vui lòng điều chỉnh trong \"IM nhắn tin tức thời > Trò chuyện nhóm > Số lượng tạo nhóm\" của bảng điều khiển hoặc dọn dẹp trước khi thử lại."
+  },
+  {
+    "code": "108437",
+    "message_en": "team invitation limit",
+    "message_zh": "群成员数量已超过限制（高级群默认 200，超大群默认 2000），请在控制台“IM 即时通讯 > 群聊 > 群容量或超大群”中调整配置。",
+    "section": "群组错误码",
+    "message_vi": "Số lượng thành viên nhóm đã vượt quá giới hạn (nhóm nâng cao mặc định 200, siêu nhóm mặc định 2000), vui lòng điều chỉnh cấu hình trong \"IM nhắn tin tức thời > Trò chuyện nhóm > Dung lượng nhóm hoặc Siêu nhóm\" của bảng điều khiển."
+  },
+  {
+    "code": "108451",
+    "message_en": "team hit antispam",
+    "message_zh": "群组操作触发反垃圾策略，请稍后再试。",
+    "section": "群组错误码",
+    "message_vi": "Thao tác nhóm kích hoạt chính sách chống spam, vui lòng thử lại sau."
+  },
+  {
+    "code": "108449",
+    "message_en": "team operation need retry",
+    "message_zh": "群组操作暂时失败，请稍后再试。",
+    "section": "群组错误码",
+    "message_vi": "Thao tác nhóm tạm thời thất bại, vui lòng thử lại sau."
+  },
+  {
+    "code": "108302",
+    "message_en": "not advanced team",
+    "message_zh": "当前群组不是高级群，请检查群类型。",
+    "section": "群组错误码",
+    "message_vi": "Nhóm hiện tại không phải là nhóm nâng cao, vui lòng kiểm tra loại nhóm."
+  },
+  {
+    "code": "108303",
+    "message_en": "team manager limit exceeded",
+    "message_zh": "群管理员数量已达上限，请调整后再操作。",
+    "section": "群组错误码",
+    "message_vi": "Số lượng quản trị viên nhóm đã đạt giới hạn, vui lòng điều chỉnh trước khi thao tác."
+  },
+  {
+    "code": "108304",
+    "message_en": "extended super team limit not configured",
+    "message_zh": "尚未配置大容量超大群数量，请在控制台完善设置。",
+    "section": "群组错误码",
+    "message_vi": "Chưa cấu hình số lượng siêu nhóm dung lượng lớn, vui lòng hoàn thiện cài đặt trong bảng điều khiển."
+  },
+  {
+    "code": "108305",
+    "message_en": "joined team limit exceeded",
+    "message_zh": "您加入的群组数量已达上限（默认 5000 个），请退出部分群组后再加入。",
+    "section": "群组错误码",
+    "message_vi": "Số lượng nhóm bạn đã tham gia đạt giới hạn (mặc định 5000), vui lòng rời khỏi một số nhóm trước khi tham gia lại."
+  },
+  {
+    "code": "108306",
+    "message_en": "team normal member chat banned",
+    "message_zh": "群内普通成员已被禁言，请联系管理员处理。",
+    "section": "群组错误码",
+    "message_vi": "Thành viên thông thường trong nhóm đã bị cấm trò chuyện, vui lòng liên hệ quản trị viên xử lý."
+  },
+  {
+    "code": "108307",
+    "message_en": "invited account not friend",
+    "message_zh": "被邀请者与您不是好友，请先添加好友后再试。",
+    "section": "群组错误码",
+    "message_vi": "Người được mời không phải là bạn bè của bạn, vui lòng thêm bạn bè trước khi thử lại."
+  },
+  {
+    "code": "108308",
+    "message_en": "reject all team applications",
+    "message_zh": "已设置为拒绝所有入群申请。",
+    "section": "群组错误码",
+    "message_vi": "Đã đặt từ chối tất cả đơn xin tham gia nhóm."
+  },
+  {
+    "code": "108309",
+    "message_en": "create team with more than  users not allowed",
+    "message_zh": "群成员数量超过限制（ 人），请减少成员后重试。",
+    "section": "群组错误码",
+    "message_vi": "Số lượng thành viên nhóm vượt quá giới hạn ( người), vui lòng giảm thành viên và thử lại."
+  },
+  {
+    "code": "108310",
+    "message_en": "operator is already team owner",
+    "message_zh": "当前账号已是群主，无需再次设置。",
+    "section": "群组错误码",
+    "message_vi": "Tài khoản hiện tại đã là chủ nhóm, không cần đặt lại."
+  },
+  {
+    "code": "108311",
+    "message_en": "super team service disabled",
+    "message_zh": "超大群服务尚未开通，请在控制台“IM 即时通讯 > 群聊 > 超大群”中启用后再试。",
+    "section": "群组错误码",
+    "message_vi": "Dịch vụ siêu nhóm chưa được mở, vui lòng kích hoạt trong \"IM nhắn tin tức thời > Trò chuyện nhóm > Siêu nhóm\" của bảng điều khiển trước khi thử lại."
+  },
+  {
+    "code": "108313",
+    "message_en": "create extended super team not allowed",
+    "message_zh": "当前配置不支持创建大容量超大群，请联系管理员确认权限。",
+    "section": "群组错误码",
+    "message_vi": "Cấu hình hiện tại không hỗ trợ tạo siêu nhóm dung lượng lớn, vui lòng liên hệ quản trị viên xác nhận quyền."
+  },
+  {
+    "code": "108314",
+    "message_en": "team limit per query exceeded",
+    "message_zh": "查询的群组数量超过限制，请缩小范围后重试。",
+    "section": "群组错误码",
+    "message_vi": "Số lượng nhóm truy vấn vượt quá giới hạn, vui lòng thu hẹp phạm vi và thử lại."
+  },
+  {
+    "code": "109301",
+    "message_en": "list of chat banned users contains non team members",
+    "message_zh": "禁言列表中包含非群成员，请清理后再提交。",
+    "section": "群成员错误码",
+    "message_vi": "Danh sách cấm trò chuyện chứa thành viên không thuộc nhóm, vui lòng dọn dẹp trước khi gửi."
+  },
+  {
+    "code": "109303",
+    "message_en": "list of chat banned users contains the operator",
+    "message_zh": "禁言列表中包含当前操作者，请调整后重试。",
+    "section": "群成员错误码",
+    "message_vi": "Danh sách cấm trò chuyện chứa người thao tác hiện tại, vui lòng điều chỉnh và thử lại."
+  },
+  {
+    "code": "109304",
+    "message_en": "list of chat banned users contains the team owner",
+    "message_zh": "禁言列表中包含群主，请调整名单后重试。",
+    "section": "群成员错误码",
+    "message_vi": "Danh sách cấm trò chuyện chứa chủ nhóm, vui lòng điều chỉnh danh sách và thử lại."
+  },
+  {
+    "code": "109305",
+    "message_en": "operation on team manager not allowed",
+    "message_zh": "该操作不支持作用于管理员账号，请联系更高权限人员处理。",
+    "section": "群成员错误码",
+    "message_vi": "Thao tác này không hỗ trợ tác động lên tài khoản quản trị viên, vui lòng liên hệ người có quyền cao hơn xử lý."
+  },
+  {
+    "code": "109306",
+    "message_en": "no team invite permission",
+    "message_zh": "您没有群邀请权限，请联系群主或管理员。",
+    "section": "群成员错误码",
+    "message_vi": "Bạn không có quyền mời vào nhóm, vui lòng liên hệ chủ nhóm hoặc quản trị viên."
+  },
+  {
+    "code": "109307",
+    "message_en": "team owner quit not allowed",
+    "message_zh": "群主无法退出群组，请先转移群主身份。",
+    "section": "群成员错误码",
+    "message_vi": "Chủ nhóm không thể rời nhóm, vui lòng chuyển quyền chủ nhóm trước."
+  },
+  {
+    "code": "109308",
+    "message_en": "list of kicked user contains the team owner",
+    "message_zh": "移除名单中包含群主，请调整名单后再试。",
+    "section": "群成员错误码",
+    "message_vi": "Danh sách xóa chứa chủ nhóm, vui lòng điều chỉnh danh sách và thử lại."
+  },
+  {
+    "code": "109309",
+    "message_en": "invite robot account not allowed",
+    "message_zh": "暂不支持邀请机器人账号加入群组。",
+    "section": "群成员错误码",
+    "message_vi": "Tạm thời không hỗ trợ mời tài khoản robot tham gia nhóm."
+  },
+  {
+    "code": "109310",
+    "message_en": "kick operator not allowed",
+    "message_zh": "移除名单中包含当前操作者，请调整后重试。",
+    "section": "群成员错误码",
+    "message_vi": "Danh sách xóa chứa người thao tác hiện tại, vui lòng điều chỉnh và thử lại."
+  },
+  {
+    "code": "109311",
+    "message_en": "team member already exist",
+    "message_zh": "该成员已在群中，无需重复添加。",
+    "section": "群成员错误码",
+    "message_vi": "Thành viên này đã có trong nhóm, không cần thêm lại."
+  },
+  {
+    "code": "109312",
+    "message_en": "operation on self not allowed",
+    "message_zh": "无法对自己的账号执行此操作，请更换目标后再试。",
+    "section": "群成员错误码",
+    "message_vi": "Không thể thực hiện thao tác này trên tài khoản của chính mình, vui lòng đổi mục tiêu và thử lại."
+  },
+  {
+    "code": "109313",
+    "message_en": "team invitation or application not exist",
+    "message_zh": "未找到对应的入群申请，请确认后重试。",
+    "section": "群成员错误码",
+    "message_vi": "Không tìm thấy lời mời hoặc đơn xin tham gia nhóm tương ứng, vui lòng xác nhận và thử lại."
+  },
+  {
+    "code": "109314",
+    "message_en": "operation on team owner not allowed",
+    "message_zh": "群主无法执行此操作，请联系其他管理员协助。",
+    "section": "群成员错误码",
+    "message_vi": "Chủ nhóm không thể thực hiện thao tác này, vui lòng liên hệ quản trị viên khác hỗ trợ."
+  },
+  {
+    "code": "109404",
+    "message_en": "team member not exist",
+    "message_zh": "未找到该群成员，请确认后重试。",
+    "section": "群成员错误码",
+    "message_vi": "Không tìm thấy thành viên nhóm này, vui lòng xác nhận và thử lại."
+  },
+  {
+    "code": "109424",
+    "message_en": "team member chat banned",
+    "message_zh": "该群成员已被禁言，请联系管理员解除限制。",
+    "section": "群成员错误码",
+    "message_vi": "Thành viên nhóm này đã bị cấm trò chuyện, vui lòng liên hệ quản trị viên để gỡ bỏ hạn chế."
+  },
+  {
+    "code": "109427",
+    "message_en": "team owner operation permission required",
+    "message_zh": "该操作仅群主可执行，请联系群主处理。",
+    "section": "群成员错误码",
+    "message_vi": "Thao tác này chỉ có thể thực hiện bởi chủ nhóm, vui lòng liên hệ chủ nhóm xử lý."
+  },
+  {
+    "code": "109432",
+    "message_en": "team owner or manager operation permission required",
+    "message_zh": "该操作仅限群主或管理员执行，请联系有权限的成员。",
+    "section": "群成员错误码",
+    "message_vi": "Thao tác này chỉ giới hạn cho chủ nhóm hoặc quản trị viên thực hiện, vui lòng liên hệ thành viên có quyền."
+  },
+  {
+    "code": "109449",
+    "message_en": "team member concurrent operation failed",
+    "message_zh": "群成员操作发生并发冲突，请稍后重试。",
+    "section": "群成员错误码",
+    "message_vi": "Xung đột đồng thời thao tác thành viên nhóm, vui lòng thử lại sau."
+  },
+  {
+    "code": "109451",
+    "message_en": "team member hit antispam",
+    "message_zh": "群成员操作触发反垃圾策略，请稍后重试。",
+    "section": "群成员错误码",
+    "message_vi": "Thao tác thành viên nhóm kích hoạt chính sách chống spam, vui lòng thử lại sau."
+  },
+  {
+    "code": "111410",
+    "message_en": "broadcasting notification service disabled",
+    "message_zh": "广播通知功能尚未开启，请在控制台“IM 即时通讯 > 全局功能 > 全员广播”中启用后再试。",
+    "section": "广播通知错误码",
+    "message_vi": "Chức năng thông báo phát sóng chưa được bật, vui lòng kích hoạt trong \"IM nhắn tin tức thời > Chức năng toàn cục > Phát sóng toàn bộ\" của bảng điều khiển trước khi thử lại."
+  },
+  {
+    "code": "111404",
+    "message_en": "broadcasting notification not exist",
+    "message_zh": "未找到该广播通知，请确认后重试。",
+    "section": "广播通知错误码",
+    "message_vi": "Không tìm thấy thông báo phát sóng này, vui lòng xác nhận và thử lại."
+  },
+  {
+    "code": "111451",
+    "message_en": "hit antispam",
+    "message_zh": "操作触发反垃圾策略，请稍后重试或联系客服。",
+    "section": "广播通知错误码",
+    "message_vi": "Thao tác kích hoạt chính sách chống spam, vui lòng thử lại sau hoặc liên hệ dịch vụ khách hàng."
+  },
+  {
+    "code": "113309",
+    "message_en": "broadcasting notification hit antispam",
+    "message_zh": "广播通知触发反垃圾策略，请稍后重试或优化内容。",
+    "section": "广播通知错误码",
+    "message_vi": "Thông báo phát sóng kích hoạt chính sách chống spam, vui lòng thử lại sau hoặc tối ưu nội dung."
+  },
+  {
+    "code": "113310",
+    "message_en": "broadcasting notification service disabled",
+    "message_zh": "广播通知服务未开启，请在控制台启用该服务后重试。",
+    "section": "广播通知错误码",
+    "message_vi": "Dịch vụ thông báo phát sóng chưa được mở, vui lòng kích hoạt dịch vụ trong bảng điều khiển trước khi thử lại."
+  },
+  {
+    "code": "113304",
+    "message_en": "failed to get chatroom link",
+    "message_zh": "未能获取有效的聊天室连接地址，请稍后重试。",
+    "section": "聊天室错误码",
+    "message_vi": "Không thể lấy địa chỉ kết nối phòng chat hợp lệ, vui lòng thử lại sau."
+  },
+  {
+    "code": "113305",
+    "message_en": "IM connection abnormal",
+    "message_zh": "IM 连接状态异常，请检查网络或重新登录后重试。",
+    "section": "聊天室错误码",
+    "message_vi": "Trạng thái kết nối IM bất thường, vui lòng kiểm tra mạng hoặc đăng nhập lại và thử lại."
+  },
+  {
+    "code": "113404",
+    "message_en": "chatroom not exist",
+    "message_zh": "未找到该聊天室，请确认 ID 后重试。",
+    "section": "聊天室错误码",
+    "message_vi": "Không tìm thấy phòng chat này, vui lòng xác nhận ID và thử lại."
+  },
+  {
+    "code": "113406",
+    "message_en": "chatroom closed",
+    "message_zh": "聊天室已关闭，请选择其他聊天室。",
+    "section": "聊天室错误码",
+    "message_vi": "Phòng chat đã đóng, vui lòng chọn phòng chat khác."
+  },
+  {
+    "code": "113409",
+    "message_en": "operation on chatroom repeated",
+    "message_zh": "聊天室操作重复执行，请稍后重试。",
+    "section": "聊天室错误码",
+    "message_vi": "Thao tác phòng chat được thực hiện lặp lại, vui lòng thử lại sau."
+  },
+  {
+    "code": "113410",
+    "message_en": "chatroom service disabled",
+    "message_zh": "聊天室服务尚未开通，请在控制台“IM 即时通讯 > 聊天室”模块中启用后再试。",
+    "section": "聊天室错误码",
+    "message_vi": "Dịch vụ phòng chat chưa được mở, vui lòng kích hoạt trong module \"IM nhắn tin tức thời > Phòng chat\" của bảng điều khiển trước khi thử lại."
+  },
+  {
+    "code": "113423",
+    "message_en": "all chatroom members chat banned",
+    "message_zh": "聊天室已开启全员禁言，请联系管理员解除。",
+    "section": "聊天室错误码",
+    "message_vi": "Phòng chat đã bật cấm trò chuyện toàn bộ thành viên, vui lòng liên hệ quản trị viên để gỡ bỏ."
+  },
+  {
+    "code": "113451",
+    "message_en": "chatroom info hit antispam",
+    "message_zh": "聊天室信息触发反垃圾策略，请稍后重试或优化内容。",
+    "section": "聊天室错误码",
+    "message_vi": "Thông tin phòng chat kích hoạt chính sách chống spam, vui lòng thử lại sau hoặc tối ưu nội dung."
+  },
+  {
+    "code": "113306",
+    "message_en": "chatroom illegal auth type",
+    "message_zh": "聊天室鉴权方式无效，请检查配置。",
+    "section": "聊天室错误码",
+    "message_vi": "Phương thức xác thực phòng chat không hợp lệ, vui lòng kiểm tra cấu hình."
+  },
+  {
+    "code": "113307",
+    "message_en": "identical field values",
+    "message_zh": "聊天室属性未变化，无需重复更新。",
+    "section": "聊天室错误码",
+    "message_vi": "Thuộc tính phòng chat không thay đổi, không cần cập nhật lại."
+  },
+  {
+    "code": "113428",
+    "message_en": "chatroom manager operation permission required",
+    "message_zh": "该操作仅限聊天室管理员执行，请联系管理员协助。",
+    "section": "聊天室错误码",
+    "message_vi": "Thao tác này chỉ giới hạn cho quản trị viên phòng chat thực hiện, vui lòng liên hệ quản trị viên hỗ trợ."
+  },
+  {
+    "code": "113434",
+    "message_en": "chatroom count limit exceeded",
+    "message_zh": "创建的聊天室数量已达上限，请在控制台“IM 即时通讯 > 聊天室 > 子功能配置 > 单用户可创建聊天室数”中调整额度。",
+    "section": "聊天室错误码",
+    "message_vi": "Số lượng phòng chat đã tạo đạt giới hạn, vui lòng điều chỉnh hạn mức trong \"IM nhắn tin tức thời > Phòng chat > Cấu hình chức năng con > Số phòng chat một người dùng có thể tạo\" của bảng điều khiển."
+  },
+  {
+    "code": "113308",
+    "message_en": "notification for joining or leaving chatrooms disabled",
+    "message_zh": "聊天室成员进出通知功能尚未开启，请在控制台“IM 即时通讯 > 聊天室 > 子功能配置 > 聊天室用户进出消息系统下发”中启用。",
+    "section": "聊天室错误码",
+    "message_vi": "Chức năng thông báo vào/ra phòng chat chưa được bật, vui lòng kích hoạt trong \"IM nhắn tin tức thời > Phòng chat > Cấu hình chức năng con > Hệ thống gửi tin nhắn vào/ra phòng chat\" của bảng điều khiển."
+  },
+  {
+    "code": "113301",
+    "message_en": "chatroom temporarily chat banned",
+    "message_zh": "聊天室已被临时禁言，请稍后再试。",
+    "section": "聊天室错误码",
+    "message_vi": "Phòng chat đã bị cấm trò chuyện tạm thời, vui lòng thử lại sau."
+  },
+  {
+    "code": "113302",
+    "message_en": "chatroom tagged members chat banned",
+    "message_zh": "聊天室标签成员已被禁言，请联系管理员解除。",
+    "section": "聊天室错误码",
+    "message_vi": "Thành viên được gắn thẻ phòng chat đã bị cấm trò chuyện, vui lòng liên hệ quản trị viên để gỡ bỏ."
+  },
+  {
+    "code": "113303",
+    "message_en": "chat room closing, reopen not allowed",
+    "message_zh": "聊天室已被关闭且无法重新开启，请创建新的聊天室。",
+    "section": "聊天室错误码",
+    "message_vi": "Phòng chat đã bị đóng và không thể mở lại, vui lòng tạo phòng chat mới."
+  },
+  {
+    "code": "114404",
+    "message_en": "chatroom member not exist",
+    "message_zh": "未找到该聊天室成员，请确认后重试。",
+    "section": "聊天室成员错误码",
+    "message_vi": "Không tìm thấy thành viên phòng chat này, vui lòng xác nhận và thử lại."
+  },
+  {
+    "code": "114405",
+    "message_en": "chatroom member repeated operation",
+    "message_zh": "聊天室成员操作重复，请稍后再试。",
+    "section": "聊天室成员错误码",
+    "message_vi": "Thao tác thành viên phòng chat lặp lại, vui lòng thử lại sau."
+  },
+  {
+    "code": "114421",
+    "message_en": "chatroom member chat banned",
+    "message_zh": "该聊天室成员已被禁言，请联系管理员解除。",
+    "section": "聊天室成员错误码",
+    "message_vi": "Thành viên phòng chat này đã bị cấm trò chuyện, vui lòng liên hệ quản trị viên để gỡ bỏ."
+  },
+  {
+    "code": "114426",
+    "message_en": "account in chatroom block list",
+    "message_zh": "账号处于聊天室黑名单中，请解除后重试。",
+    "section": "聊天室成员错误码",
+    "message_vi": "Tài khoản nằm trong danh sách đen phòng chat, vui lòng gỡ bỏ và thử lại."
+  },
+  {
+    "code": "114427",
+    "message_en": "chatroom owner operation permission required",
+    "message_zh": "该操作仅聊天室所有者可执行，请联系所有者处理。",
+    "section": "聊天室成员错误码",
+    "message_vi": "Thao tác này chỉ có thể thực hiện bởi chủ sở hữu phòng chat, vui lòng liên hệ chủ sở hữu xử lý."
+  },
+  {
+    "code": "114429",
+    "message_en": "operator in chatroom member operation list",
+    "message_zh": "操作列表中包含当前操作者，请调整后再提交。",
+    "section": "聊天室成员错误码",
+    "message_vi": "Danh sách thao tác thành viên phòng chat chứa người thao tác hiện tại, vui lòng điều chỉnh trước khi gửi."
+  },
+  {
+    "code": "114432",
+    "message_en": "chatroom owner or manager operation permission required",
+    "message_zh": "只有聊天室所有者或管理员可以执行此操作，请联系相关人员。",
+    "section": "聊天室成员错误码",
+    "message_vi": "Chỉ chủ sở hữu hoặc quản trị viên phòng chat mới có thể thực hiện thao tác này, vui lòng liên hệ người liên quan."
+  },
+  {
+    "code": "114437",
+    "message_en": "chatroom member limit",
+    "message_zh": "聊天室成员数量已达上限，请清理后再添加。",
+    "section": "聊天室成员错误码",
+    "message_vi": "Số lượng thành viên phòng chat đã đạt giới hạn, vui lòng dọn dẹp trước khi thêm."
+  },
+  {
+    "code": "114449",
+    "message_en": "chatroom member concurrent operation failed",
+    "message_zh": "聊天室成员操作发生并发冲突，请稍后重试。",
+    "section": "聊天室成员错误码",
+    "message_vi": "Xung đột đồng thời thao tác thành viên phòng chat, vui lòng thử lại sau."
+  },
+  {
+    "code": "114451",
+    "message_en": "chatroom member info hit antispam",
+    "message_zh": "聊天室成员操作触发反垃圾策略，请稍后重试。",
+    "section": "聊天室成员错误码",
+    "message_vi": "Thao tác thành viên phòng chat kích hoạt chính sách chống spam, vui lòng thử lại sau."
+  },
+  {
+    "code": "114408",
+    "message_en": "Member:  was already deleted",
+    "message_zh": "该成员已从聊天室移除，请刷新后查看。",
+    "section": "聊天室成员错误码",
+    "message_vi": "Thành viên này đã bị xóa khỏi phòng chat, vui lòng làm mới và xem."
+  },
+  {
+    "code": "114301",
+    "message_en": "target account in blocklist or chat banned list of chatroom",
+    "message_zh": "目标账号处于禁言或黑名单状态，请解除限制后再试。",
+    "section": "聊天室成员错误码",
+    "message_vi": "Tài khoản mục tiêu đang ở trạng thái cấm trò chuyện hoặc trong danh sách đen, vui lòng gỡ bỏ hạn chế và thử lại."
+  },
+  {
+    "code": "114303",
+    "message_en": "anonymous member operation forbidden",
+    "message_zh": "匿名成员无法执行此操作，请先登录或切换身份。",
+    "section": "聊天室成员错误码",
+    "message_vi": "Thành viên ẩn danh không thể thực hiện thao tác này, vui lòng đăng nhập hoặc chuyển đổi danh tính trước."
+  },
+  {
+    "code": "114304",
+    "message_en": "Target chatroom member offline",
+    "message_zh": "目标成员当前离线，请稍后再试。",
+    "section": "聊天室成员错误码",
+    "message_vi": "Thành viên mục tiêu hiện đang ngoại tuyến, vui lòng thử lại sau."
+  },
+  {
+    "code": "119410",
+    "message_en": "Subscription service disabled",
+    "message_zh": "订阅服务尚未开通，请在控制台启用后再试。",
+    "section": "用户订阅错误码",
+    "message_vi": "Dịch vụ đăng ký chưa được mở, vui lòng kích hoạt trong bảng điều khiển trước khi thử lại."
+  },
+  {
+    "code": "119434",
+    "message_en": "Subscription event limit reached",
+    "message_zh": "订阅事件数量已达上限，请减少订阅后再尝试。",
+    "section": "用户订阅错误码",
+    "message_vi": "Số lượng sự kiện đăng ký đã đạt giới hạn, vui lòng giảm đăng ký và thử lại."
+  },
+  {
+    "code": "119301",
+    "message_en": "account ID list is not subscribed",
+    "message_zh": "账号列表尚未订阅任何事件，请先完成订阅后再试。",
+    "section": "用户订阅错误码",
+    "message_vi": "Danh sách ID tài khoản chưa đăng ký bất kỳ sự kiện nào, vui lòng hoàn tất đăng ký trước khi thử lại."
+  },
+  {
+    "code": "119302",
+    "message_en": "Repeated subscription",
+    "message_zh": "已订阅该事件，无需重复操作。",
+    "section": "用户订阅错误码",
+    "message_vi": "Đã đăng ký sự kiện này, không cần thao tác lại."
+  },
+  {
+    "code": "119303",
+    "message_en": "Subscription failed",
+    "message_zh": "订阅失败，请稍后重试。",
+    "section": "用户订阅错误码",
+    "message_vi": "Đăng ký thất bại, vui lòng thử lại sau."
+  },
+  {
+    "code": "195001",
+    "message_en": "client anti-spam",
+    "message_zh": "请求被客户端反垃圾策略拦截，请稍后重试或调整内容。",
+    "section": "反垃圾错误码",
+    "message_vi": "Yêu cầu bị chặn bởi chính sách chống spam phía client, vui lòng thử lại sau hoặc điều chỉnh nội dung."
+  },
+  {
+    "code": "195002",
+    "message_en": "server anti-spam",
+    "message_zh": "请求触发云端反垃圾策略，请稍后重试或联系管理员处理。",
+    "section": "反垃圾错误码",
+    "message_vi": "Yêu cầu kích hoạt chính sách chống spam trên đám mây, vui lòng thử lại sau hoặc liên hệ quản trị viên xử lý."
+  },
+  {
+    "code": "201",
+    "message_en": "handshake error",
+    "message_zh": "握手过程中发生错误，请刷新连接后再试。",
+    "section": "全局错误码",
+    "message_vi": "Xảy ra lỗi trong quá trình bắt tay, vui lòng làm mới kết nối và thử lại."
+  },
+  {
+    "code": "202",
+    "message_en": "asymmetric encryption algorithm error",
+    "message_zh": "非对称加密发生错误，请稍后重试。",
+    "section": "全局错误码",
+    "message_vi": "Xảy ra lỗi với thuật toán mã hóa bất đối xứng, vui lòng thử lại sau."
+  },
+  {
+    "code": "203",
+    "message_en": "symmetric encryption algorithm error",
+    "message_zh": "对称加密出现异常，请稍后重试。",
+    "section": "全局错误码",
+    "message_vi": "Xảy ra lỗi với thuật toán mã hóa đối xứng, vui lòng thử lại sau."
+  },
+  {
+    "code": "204",
+    "message_en": "handshake protocol version need fallback",
+    "message_zh": "握手协议需要降级，请稍后重试或更新客户端。",
+    "section": "全局错误码",
+    "message_vi": "Phiên bản giao thức bắt tay cần được hạ cấp, vui lòng thử lại sau hoặc cập nhật client."
+  },
+  {
+    "code": "398",
+    "message_en": "request temporary forbidden",
+    "message_zh": "请求暂时被服务器拒绝，请稍后再试。",
+    "section": "全局错误码",
+    "message_vi": "Yêu cầu tạm thời bị máy chủ từ chối, vui lòng thử lại sau."
+  },
+  {
+    "code": "399",
+    "message_en": "server unit error",
+    "message_zh": "服务器节点异常，请稍后重试。",
+    "section": "全局错误码",
+    "message_vi": "Nút máy chủ gặp sự cố, vui lòng thử lại sau."
+  },
+  {
+    "code": "403",
+    "message_en": "forbidden",
+    "message_zh": "暂无执行权限，请联系管理员开通。",
+    "section": "全局错误码",
+    "message_vi": "Hiện không có quyền thực thi, vui lòng liên hệ quản trị viên để mở quyền."
+  },
+  {
+    "code": "404",
+    "message_en": "not found",
+    "message_zh": "未找到对应资源，请确认信息后重试。",
+    "section": "全局错误码",
+    "message_vi": "Không tìm thấy tài nguyên tương ứng, vui lòng xác nhận thông tin và thử lại."
+  },
+  {
+    "code": "414",
+    "message_en": "parameter error",
+    "message_zh": "提交的参数不符合要求，请核对后重试。",
+    "section": "全局错误码",
+    "message_vi": "Tham số gửi lên không đáp ứng yêu cầu, vui lòng kiểm tra và thử lại."
+  },
+  {
+    "code": "416",
+    "message_en": "rate limit exceeded",
+    "message_zh": "请求频率超过限制，请稍后再试。",
+    "section": "全局错误码",
+    "message_vi": "Tần suất yêu cầu vượt quá giới hạn, vui lòng thử lại sau."
+  },
+  {
+    "code": "417",
+    "message_en": "multi login forbidden",
+    "message_zh": "已限制多端同时登录，请在其他设备退出后重试。",
+    "section": "全局错误码",
+    "message_vi": "Đã giới hạn đăng nhập đồng thời trên nhiều thiết bị, vui lòng thoát trên thiết bị khác trước khi thử lại."
+  },
+  {
+    "code": "449",
+    "message_en": "need retry",
+    "message_zh": "请求暂时未完成，请稍后重试。",
+    "section": "全局错误码",
+    "message_vi": "Yêu cầu tạm thời chưa hoàn thành, vui lòng thử lại sau."
+  },
+  {
+    "code": "463",
+    "message_en": "callback forbidden",
+    "message_zh": "第三方回调被拒绝，请检查回调配置后重试。",
+    "section": "全局错误码",
+    "message_vi": "Callback của bên thứ ba bị từ chối, vui lòng kiểm tra cấu hình callback và thử lại."
+  },
+  {
+    "code": "500",
+    "message_en": "internal server error",
+    "message_zh": "服务器内部出现异常，请稍后重试。",
+    "section": "全局错误码",
+    "message_vi": "Máy chủ xảy ra lỗi nội bộ, vui lòng thử lại sau."
+  },
+  {
+    "code": "503",
+    "message_en": "server busy",
+    "message_zh": "服务器繁忙，请稍后重试。",
+    "section": "全局错误码",
+    "message_vi": "Máy chủ đang bận, vui lòng thử lại sau."
+  },
+  {
+    "code": "511",
+    "message_en": "app server unreachable",
+    "message_zh": "无法访问业务服务，请检查服务状态或稍后重试。",
+    "section": "全局错误码",
+    "message_vi": "Không thể truy cập dịch vụ nghiệp vụ, vui lòng kiểm tra trạng thái dịch vụ hoặc thử lại sau."
+  },
+  {
+    "code": "514",
+    "message_en": "service unavailable",
+    "message_zh": "服务暂时不可用，请稍后再试。",
+    "section": "全局错误码",
+    "message_vi": "Dịch vụ tạm thời không khả dụng, vui lòng thử lại sau."
+  },
+  {
+    "code": "599",
+    "message_en": "protocol filtered by blackhole rule",
+    "message_zh": "请求被安全策略拦截，请稍后重试或联系管理员。",
+    "section": "全局错误码",
+    "message_vi": "Yêu cầu bị chặn bởi quy tắc bảo mật, vui lòng thử lại sau hoặc liên hệ quản trị viên."
+  },
+  {
+    "code": "997",
+    "message_en": "appid has no permission to call the protocol",
+    "message_zh": "当前 AppID 无权调用该接口，请在控制台开通权限后再试。",
+    "section": "全局错误码",
+    "message_vi": "AppID hiện tại không có quyền gọi giao diện này, vui lòng mở quyền trong bảng điều khiển trước khi thử lại."
+  },
+  {
+    "code": "998",
+    "message_en": "unpack error",
+    "message_zh": "数据解包失败，请稍后重试。",
+    "section": "全局错误码",
+    "message_vi": "Giải nén dữ liệu thất bại, vui lòng thử lại sau."
+  },
+  {
+    "code": "999",
+    "message_en": "pack error",
+    "message_zh": "打包过程出现错误，请稍后重试。",
+    "section": "全局错误码",
+    "message_vi": "Xảy ra lỗi trong quá trình đóng gói, vui lòng thử lại sau."
+  },
+  {
+    "code": "403",
+    "message_en": "request header for authentication missing",
+    "message_zh": "请求缺少鉴权信息，请补全后重试。",
+    "section": "服务端错误码",
+    "message_vi": "Thiếu tiêu đề xác thực trong yêu cầu, vui lòng bổ sung và thử lại."
+  },
+  {
+    "code": "403",
+    "message_en": "invalid AppKey",
+    "message_zh": "App Key 无效，请核对配置后重试。",
+    "section": "服务端错误码",
+    "message_vi": "App Key không hợp lệ, vui lòng kiểm tra cấu hình và thử lại."
+  },
+  {
+    "code": "403",
+    "message_en": "CurTime five minutes greater than server time",
+    "message_zh": "请求时间与服务器差异过大（超出 5 分钟），请校准设备时间后重试。",
+    "section": "服务端错误码",
+    "message_vi": "Thời gian yêu cầu chênh lệch quá lớn so với máy chủ (vượt quá 5 phút), vui lòng hiệu chỉnh thời gian thiết bị và thử lại."
+  },
+  {
+    "code": "403",
+    "message_en": "CurTime five minutes less than server time",
+    "message_zh": "请求时间滞后服务器超过 5 分钟，请校准设备时间后重试。",
+    "section": "服务端错误码",
+    "message_vi": "Thời gian yêu cầu chậm hơn máy chủ quá 5 phút, vui lòng hiệu chỉnh thời gian thiết bị và thử lại."
+  },
+  {
+    "code": "403",
+    "message_en": "authentication failed",
+    "message_zh": "请求鉴权失败，请检查校验信息后重新提交。",
+    "section": "服务端错误码",
+    "message_vi": "Xác thực yêu cầu thất bại, vui lòng kiểm tra thông tin xác minh và gửi lại."
+  },
+  {
+    "code": "403",
+    "message_en": "access forbidden",
+    "message_zh": "访问被拒绝，请确认权限后重试。",
+    "section": "服务端错误码",
+    "message_vi": "Truy cập bị từ chối, vui lòng xác nhận quyền và thử lại."
+  },
+  {
+    "code": "400",
+    "message_en": "incorrect request method",
+    "message_zh": "HTTP 请求方法不符合接口要求，请更换为正确的方法后重试。",
+    "section": "服务端错误码",
+    "message_vi": "Phương thức yêu cầu HTTP không phù hợp với yêu cầu giao diện, vui lòng đổi sang phương thức đúng và thử lại."
+  },
+  {
+    "code": "414",
+    "message_en": "invalid request body",
+    "message_zh": "请求体格式不符合要求，请按接口规范调整。",
+    "section": "服务端错误码",
+    "message_vi": "Định dạng thân yêu cầu không đáp ứng yêu cầu, vui lòng điều chỉnh theo quy chuẩn giao diện."
+  },
+  {
+    "code": "414",
+    "message_en": "invalid path or request parameter",
+    "message_zh": "路径或请求参数不合法，请检查后重试。",
+    "section": "服务端错误码",
+    "message_vi": "Đường dẫn hoặc tham số yêu cầu không hợp lệ, vui lòng kiểm tra và thử lại."
+  }
 ]

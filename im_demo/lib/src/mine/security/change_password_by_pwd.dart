@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:nim_chatkit/im_kit_client.dart';
 import 'package:nim_core_v2/nim_core.dart';
 import 'package:im_demo/l10n/S.dart';
+import 'package:netease_common_ui/base/default_language.dart';
 
 import '../../auth/auth_validators.dart';
 import '../../auth/credential_storage.dart';
@@ -169,7 +170,10 @@ class _SecurityChangePasswordByPwdState
         return;
       }
 
-      String msg = ErrorCode.message(result.code);
+      String msg = ErrorCode.message(
+        result.code,
+        locale: CommonUIDefaultLanguage.commonDefaultLanguage,
+      );
       switch (result.code) {
         case 20001:
           msg = s.verifyErrorIllegalMethod;

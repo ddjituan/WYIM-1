@@ -32,6 +32,7 @@ import 'package:common/utils/copy_menu_helper.dart';
 import 'license_preview_page.dart';
 import 'enterprise_info_page.dart';
 import 'real_name_info_page.dart';
+import 'package:netease_common_ui/base/default_language.dart';
 
 class ContactDetailCustomPage extends StatefulWidget {
   const ContactDetailCustomPage({
@@ -175,7 +176,10 @@ class _ContactDetailCustomPageState extends State<ContactDetailCustomPage> {
       final trimmed = alias.trim();
       final result = await ContactRepo.updateAlias(widget.accId, trimmed);
       if (!result.isSuccess) {
-        ChatToast.toast(ErrorCode.message(result.code));
+        ChatToast.toast(ErrorCode.message(
+          result.code,
+          locale: CommonUIDefaultLanguage.commonDefaultLanguage,
+        ));
       }
       return result.isSuccess;
     }
@@ -221,7 +225,10 @@ class _ContactDetailCustomPageState extends State<ContactDetailCustomPage> {
       setState(() {
         _notifyEnabled = previous;
       });
-      ChatToast.toast(ErrorCode.message(result.code));
+      ChatToast.toast(ErrorCode.message(
+        result.code,
+        locale: CommonUIDefaultLanguage.commonDefaultLanguage,
+      ));
     }
   }
 
@@ -248,7 +255,10 @@ class _ContactDetailCustomPageState extends State<ContactDetailCustomPage> {
       setState(() {
         _stickTop = previous;
       });
-      ChatToast.toast(ErrorCode.message(result.code));
+      ChatToast.toast(ErrorCode.message(
+        result.code,
+        locale: CommonUIDefaultLanguage.commonDefaultLanguage,
+      ));
     }
   }
 
@@ -268,7 +278,10 @@ class _ContactDetailCustomPageState extends State<ContactDetailCustomPage> {
           _isBlackList = true;
         });
       } else {
-        ChatToast.toast(ErrorCode.message(result.code));
+        ChatToast.toast(ErrorCode.message(
+          result.code,
+          locale: CommonUIDefaultLanguage.commonDefaultLanguage,
+        ));
       }
     } else {
       final result = await ContactRepo.removeBlocklist(accountId);
@@ -277,7 +290,10 @@ class _ContactDetailCustomPageState extends State<ContactDetailCustomPage> {
           _isBlackList = false;
         });
       } else {
-        ChatToast.toast(ErrorCode.message(result.code));
+        ChatToast.toast(ErrorCode.message(
+          result.code,
+          locale: CommonUIDefaultLanguage.commonDefaultLanguage,
+        ));
       }
     }
   }
@@ -295,7 +311,10 @@ class _ContactDetailCustomPageState extends State<ContactDetailCustomPage> {
         }
         final result = await ContactRepo.deleteFriend(accountId);
         if (!result.isSuccess) {
-          ChatToast.toast(ErrorCode.message(result.code));
+          ChatToast.toast(ErrorCode.message(
+            result.code,
+            locale: CommonUIDefaultLanguage.commonDefaultLanguage,
+          ));
           return;
         }
         _deleteP2PConversationIfExist();
@@ -369,7 +388,10 @@ class _ContactDetailCustomPageState extends State<ContactDetailCustomPage> {
       }
     } else {
       //  20001：无权限创建(非内部账号)
-      String msg = ErrorCode.message(result.code);
+      String msg = ErrorCode.message(
+        result.code,
+        locale: CommonUIDefaultLanguage.commonDefaultLanguage,
+      );
       switch (result.code) {
         case 20001:
           msg = s.contactNoPermissionAddFriend;

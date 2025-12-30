@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:common/error_code.dart';
 import 'package:flutter/widgets.dart';
 import 'package:nim_core_v2/nim_core.dart';
+import 'package:netease_common_ui/base/default_language.dart';
 
 import 'package:im_demo/l10n/S.dart';
 
@@ -68,7 +69,10 @@ Future<AuthResult> registerAccount(
       msg = s.commonServiceExceptionShort;
       break;
     default:
-      msg = ErrorCode.message(result.code);
+      msg = ErrorCode.message(
+        result.code,
+        locale: CommonUIDefaultLanguage.commonDefaultLanguage,
+      );
   }
 
   return AuthResult(
@@ -124,7 +128,10 @@ Future<AuthResult> resetPassword(
       msg = s.commonServiceExceptionShort;
       break;
     default:
-      msg = ErrorCode.message(result.code);
+      msg = ErrorCode.message(
+        result.code,
+        locale: CommonUIDefaultLanguage.commonDefaultLanguage,
+      );
   }
 
   return AuthResult(

@@ -47,7 +47,7 @@ class ContactViewModel extends ChangeNotifier {
           tag: 'ContactKit',
           moduleName: 'ContactViewModel',
           content: 'fetchContacts size:${value.length}');
-      // print("ContactViewModel fetchContacts size:${value.length}");
+      print("ContactViewModel fetchContacts size:${value.length}");
       contacts.clear();
       value.removeWhere((e) => e.isInBlack == true);
       contacts.addAll(value);
@@ -72,7 +72,7 @@ class ContactViewModel extends ChangeNotifier {
           .where((contact) => contact.isOnline)
           .map((e) => e.user.accountId!)
           .toList();
-      // print("ContactViewModel onContactListComplete size:${value.length}");
+      print("ContactViewModel onContactListComplete size:${value.length}");
       contacts.clear();
       value.removeWhere((e) => e.isInBlack == true);
       contacts.addAll(value);
@@ -90,7 +90,7 @@ class ContactViewModel extends ChangeNotifier {
     subscriptions
         .add(getIt<ContactProvider>().onContactInfoUpdated?.listen((event) {
       //仅需好友
-      // print("ContactViewModel onContactInfoUpdated ${event.user.accountId}");
+      print("ContactViewModel onContactInfoUpdated ${event.user.accountId}");
       if (event.friend != null) {
         var index = contacts.indexWhere(
             (element) => element.user.accountId == event.user.accountId);
@@ -109,16 +109,16 @@ class ContactViewModel extends ChangeNotifier {
       }
     }));
 
-    // subscriptions
-    //     .add(NimCore.instance.friendService.onFriendAdded.listen((event) {
-    //   print("ContactViewModel contact added ${event.accountId}");
-    // }));
+    subscriptions
+        .add(NimCore.instance.friendService.onFriendAdded.listen((event) {
+      print("ContactViewModel contact added ${event.accountId}");
+    }));
 
     //处理好友申请未读数
     subscriptions
         .add(ContactRepo.registerFriendAddApplicationObserver().listen((event) {
       ContactRepo.getAddApplicationUnreadCount().then((value) {
-        // print("ContactViewModel friendAddApplicationUnreadCount:${value.data}");
+        print("ContactViewModel friendAddApplicationUnreadCount:${value.data}");
         if (value.isSuccess && value.data != null) {
           _friendAddApplicationCount = value.data!;
           unReadCount = _friendAddApplicationCount + _teamActionUnReadCount;
@@ -129,7 +129,7 @@ class ContactViewModel extends ChangeNotifier {
     subscriptions
         .add(ContactRepo.registerFriendAddRejectedObserver().listen((event) {
       ContactRepo.getAddApplicationUnreadCount().then((value) {
-        // print("ContactViewModel friendAddApplicationUnreadCount:${value.data}");
+        print("ContactViewModel friendAddApplicationUnreadCount:${value.data}");
         if (value.isSuccess && value.data != null) {
           _friendAddApplicationCount = value.data!;
           unReadCount = _friendAddApplicationCount + _teamActionUnReadCount;
@@ -140,7 +140,7 @@ class ContactViewModel extends ChangeNotifier {
     //监听好友删除回调
     subscriptions
         .add(ContactRepo.registerFriendDeleteObserver().listen((removedFriend) {
-      // print("ContactViewModel contact delete ${removedFriend.accountId}");
+      print("ContactViewModel contact delete ${removedFriend.accountId}");
       Alog.d(tag: logTag, content: 'contact delete ${removedFriend.accountId}');
       contacts.removeWhere((e) => e.user.accountId == removedFriend.accountId);
       notifyListeners();
@@ -149,7 +149,7 @@ class ContactViewModel extends ChangeNotifier {
     if (IMKitConfigCenter.enableTeam) {
       subscriptions.add(NimCore.instance.teamService.onReceiveTeamJoinActionInfo
           .listen((action) {
-        // print("ContactViewModel onReceiveTeamJoinActionInfo");
+        print("ContactViewModel onReceiveTeamJoinActionInfo");
         _teamActionUnReadCount = _teamActionUnReadCount + 1;
         unReadCount = _friendAddApplicationCount + _teamActionUnReadCount;
         //通过重新获取未读数，更新tab 小红点
@@ -160,7 +160,7 @@ class ContactViewModel extends ChangeNotifier {
 
     subscriptions.add(NimCore.instance.subscriptionService.onUserStatusChanged
         .listen((List<NIMUserStatus> userList) {
-      // print("ContactViewModel onUserStatusChanged");
+      print("ContactViewModel onUserStatusChanged");
       final Map<String, NIMUserStatus> userMap = {};
       for (final user in userList) {
         userMap[user.accountId] = user; // 直接以 id 为键，user 对象为值

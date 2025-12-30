@@ -13,6 +13,7 @@ import 'package:nim_core_v2/nim_core.dart';
 import 'package:im_demo/l10n/S.dart';
 import 'package:im_demo/src/auth/auto_login_storage.dart';
 import 'package:im_demo/src/auth/verify_way_page.dart';
+import 'package:netease_common_ui/base/default_language.dart';
 
 import 'quick_account_model.dart';
 import 'quick_account_storage.dart';
@@ -174,7 +175,10 @@ class SwitchAccountManager {
 
     final message = _mapLoginErrorMessage(
       result.code,
-      ErrorCode.message(result.code),
+      ErrorCode.message(
+        result.code,
+        locale: CommonUIDefaultLanguage.commonDefaultLanguage,
+      ),
     );
     if (showToastOnError) {
       ChatToast.toast(message);

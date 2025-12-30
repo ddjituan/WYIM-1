@@ -8,6 +8,7 @@ import 'dart:io';
 import 'package:common/common.dart';
 import 'package:flutter/services.dart';
 import 'package:im_demo/src/auth/auto_login_storage.dart';
+import 'package:im_demo/src/mine/mobile_about.dart';
 import 'package:im_demo/src/mine/setting/language_setting.dart';
 import 'package:netease_common_ui/utils/color_utils.dart';
 import 'package:nim_chatkit/service_locator.dart';
@@ -332,7 +333,9 @@ class _MinePageState extends State<MinePage> {
                 onTap: () {
                   NavigationHelper.pushPage(
                     context,
-                    (context) => const AboutPage(),
+                    (context) => NavigationHelper.isDesktop
+                        ? const AboutPage()
+                        : const MobileAboutPage(),
                   );
                 },
               ),

@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:im_demo/l10n/S.dart';
 import 'package:nim_core_v2/nim_core.dart';
+import 'package:netease_common_ui/base/default_language.dart';
 
 import 'auth_input_formatters.dart';
 import 'auth_widgets.dart';
@@ -744,6 +745,9 @@ String _mapVerifyMessage(NIMResult<void> result) {
     case 20099:
       return s.verifyErrorService;
     default:
-      return ErrorCode.message(result.code);
+      return ErrorCode.message(
+        result.code,
+        locale: CommonUIDefaultLanguage.commonDefaultLanguage,
+      );
   }
 }

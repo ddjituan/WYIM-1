@@ -39,6 +39,7 @@ import 'package:nim_chatkit/utils/preference_utils.dart';
 import 'package:nim_teamkit_ui/utils/team_extension_utils.dart';
 import 'package:yunxin_alog/yunxin_alog.dart';
 import 'package:uuid/uuid.dart';
+import 'package:netease_common_ui/base/default_language.dart';
 
 import '../chat_kit_client.dart';
 import '../l10n/S.dart';
@@ -1209,7 +1210,12 @@ class ChatViewModel extends ChangeNotifier {
         } else {
           _logI(
               '_fetchMoreMessage failed, code = ${value.code}, error = ${value.errorDetails}');
-          _onListFetchFailed(value.code, ErrorCode.message(value.code));
+          _onListFetchFailed(
+              value.code,
+              ErrorCode.message(
+                value.code,
+                locale: CommonUIDefaultLanguage.commonDefaultLanguage,
+              ));
         }
       }
     });

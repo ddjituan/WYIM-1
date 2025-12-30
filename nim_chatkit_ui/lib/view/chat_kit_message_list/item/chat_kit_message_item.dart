@@ -57,6 +57,7 @@ import 'package:nim_chatkit_ui/view_model/chat_view_model.dart';
 import 'package:nim_core_v2/nim_core.dart';
 import 'package:provider/provider.dart';
 import 'package:visibility_detector/visibility_detector.dart';
+import 'package:netease_common_ui/base/default_language.dart';
 
 import '../../../helper/merge_message_helper.dart';
 import 'chat_kit_message_avChat_item.dart';
@@ -1144,7 +1145,10 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
       mute,
     );
     if (!result.isSuccess) {
-      ChatToast.toast(ErrorCode.message(result.code));
+      ChatToast.toast(ErrorCode.message(
+        result.code,
+        locale: CommonUIDefaultLanguage.commonDefaultLanguage,
+      ));
     } else {
       final strings = S.of(context);
       ChatToast.toast(
@@ -1181,7 +1185,10 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
     final result = await TeamRepo.removeTeamMembers(
         teamId, _currentTeamType(), [accountId]);
     if (!result.isSuccess) {
-      ChatToast.toast(ErrorCode.message(result.code));
+      ChatToast.toast(ErrorCode.message(
+        result.code,
+        locale: CommonUIDefaultLanguage.commonDefaultLanguage,
+      ));
     } else {
       ChatToast.toast(S.of(context).chatAvatarRemoveMember);
     }
@@ -1702,14 +1709,20 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
         final result = await NimCore.instance.messageService
             .removeQuickComment(messageRefer: refer, index: quickCommentIndex);
         if (!result.isSuccess) {
-          final error = ErrorCode.message(result.code);
+          final error = ErrorCode.message(
+            result.code,
+            locale: CommonUIDefaultLanguage.commonDefaultLanguage,
+          );
           ChatToast.toast(error);
         }
       } else {
         final result = await NimCore.instance.messageService
             .addQuickComment(message: message, index: quickCommentIndex);
         if (!result.isSuccess) {
-          final error = ErrorCode.message(result.code);
+          final error = ErrorCode.message(
+            result.code,
+            locale: CommonUIDefaultLanguage.commonDefaultLanguage,
+          );
           ChatToast.toast(error);
         }
       }

@@ -1,57 +1,127 @@
 import 'dart:convert';
 
 import 'package:flutter/services.dart' show rootBundle;
+import 'package:intl/intl.dart';
 
 class ErrorCode {
   ErrorCode._();
 
   static const String _assetPath = 'packages/common/assets/error_codes.json';
 
-  static Map<int, String>? _codeToMessageZh;
+  static final Map<String, Map<int, String>> _messagesByLocale =
+      <String, Map<int, String>>{};
+  static final Map<String, String> _fallbackByLocale = <String, String>{};
   static String _defaultFallback = 'Unknown error';
 
-  static String? tryMessage(int code) => _codeToMessageZh?[code];
+  static String? tryMessage(int code, {String? locale}) {
+    final Map<int, String>? map = _messagesForLocale(
+      locale ?? Intl.getCurrentLocale(),
+    );
+    return map?[code];
+  }
 
-  static String message(int code, {String? fallback}) {
-    if (_codeToMessageZh == null) {
+  static String message(int code, {String? fallback, String? locale}) {
+    if (_messagesByLocale.isEmpty) {
       throw StateError('ErrorCodeLookup 尚未初始化，请先调用 load()。');
     }
 
-    return _codeToMessageZh![code] ?? fallback ?? _defaultFallback;
+    final String resolvedLocale = locale ?? Intl.getCurrentLocale();
+    final Map<int, String>? map = _messagesForLocale(resolvedLocale);
+    final String normalizedLocale = _normalizeLocale(resolvedLocale);
+
+    return map?[code] ??
+        fallback ??
+        _fallbackByLocale[normalizedLocale] ??
+        _defaultFallback;
   }
 
-  static Future<void> load({String fallback = 'Unknown error'}) async {
-    if (_codeToMessageZh != null) {
-      _defaultFallback = fallback;
+  static Future<void> load({
+    String fallback = 'Unknown error',
+    String? locale,
+  }) async {
+    final String localeCode = _normalizeLocale(
+      locale ?? Intl.getCurrentLocale(),
+    );
+    _fallbackByLocale[localeCode] = fallback;
+
+    if (_messagesByLocale.isNotEmpty) {
+      _defaultFallback = _fallbackByLocale['en'] ?? fallback;
       return;
     }
 
     final String rawJson = await rootBundle.loadString(_assetPath);
     final List<dynamic> parsed = jsonDecode(rawJson) as List<dynamic>;
 
-    final Map<int, String> lookup = <int, String>{};
     for (final dynamic entry in parsed) {
       if (entry is! Map<String, dynamic>) {
         continue;
       }
 
       final int? code = int.tryParse('${entry['code']}');
-      final String? message = entry['message_zh']?.toString();
-      if (code == null || message == null || message.isEmpty) {
+      if (code == null) {
         continue;
       }
 
-      lookup[code] = message.trim();
+      for (final MapEntry<String, dynamic> field in entry.entries) {
+        final String key = field.key;
+        if (!key.startsWith('message_')) {
+          continue;
+        }
+
+        final String localeKey = _normalizeLocale(
+          key.substring('message_'.length),
+        );
+        final String? message = field.value?.toString();
+        if (message == null || message.isEmpty) {
+          continue;
+        }
+
+        final Map<int, String> localeMap = _messagesByLocale.putIfAbsent(
+          localeKey,
+          () => <int, String>{},
+        );
+        localeMap[code] = message.trim();
+      }
     }
 
-    _defaultFallback = fallback;
-    _codeToMessageZh = lookup;
+    _defaultFallback = _fallbackByLocale['en'] ?? fallback;
   }
 
-  static Map<int, String> allMessages() {
-    if (_codeToMessageZh == null) {
+  static Map<int, String> allMessages({String? locale}) {
+    if (_messagesByLocale.isEmpty) {
       throw StateError('ErrorCodeLookup 尚未初始化，请先调用 load()。');
     }
-    return Map.unmodifiable(_codeToMessageZh!);
+    final Map<int, String>? map = _messagesForLocale(
+      locale ?? Intl.getCurrentLocale(),
+    );
+    if (map == null) {
+      return Map.unmodifiable(<int, String>{});
+    }
+    return Map.unmodifiable(map);
+  }
+
+  static Map<int, String>? _messagesForLocale(String locale) {
+    final String normalized = _normalizeLocale(locale);
+    if (_messagesByLocale.containsKey(normalized)) {
+      return _messagesByLocale[normalized];
+    }
+    if (normalized != 'en' && _messagesByLocale.containsKey('en')) {
+      return _messagesByLocale['en'];
+    }
+    if (_messagesByLocale.isNotEmpty) {
+      return _messagesByLocale.values.first;
+    }
+    return null;
+  }
+
+  static String _normalizeLocale(String? locale) {
+    if (locale == null || locale.isEmpty) {
+      return 'en';
+    }
+    final int separatorIndex = locale.indexOf(RegExp('[_-]'));
+    if (separatorIndex == -1) {
+      return locale.toLowerCase();
+    }
+    return locale.substring(0, separatorIndex).toLowerCase();
   }
 }

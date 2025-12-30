@@ -711,6 +711,7 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
           ConstrainedBox(
             constraints: BoxConstraints(maxHeight: maxContentHeight),
             child: Scrollbar(
+              thumbVisibility: true,
               child: SingleChildScrollView(
                 primary: false,
                 physics: const BouncingScrollPhysics(),

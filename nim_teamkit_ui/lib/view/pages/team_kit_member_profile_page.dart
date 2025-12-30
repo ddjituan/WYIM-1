@@ -29,6 +29,7 @@ import 'package:nim_chatkit/services/contact/contact_provider.dart';
 import 'package:nim_core_v2/nim_core.dart';
 import 'package:nim_teamkit_ui/helper/navigation_helper.dart';
 import 'package:common/utils/copy_menu_helper.dart';
+import 'package:netease_common_ui/base/default_language.dart';
 
 import '../../l10n/S.dart';
 
@@ -491,7 +492,10 @@ class _TeamKitMemberProfilePageState extends State<TeamKitMemberProfilePage> {
       final trimmed = alias.trim();
       final result = await ContactRepo.updateAlias(widget.accountId, trimmed);
       if (!result.isSuccess) {
-        ChatToast.toast(ErrorCode.message(result.code));
+        ChatToast.toast(ErrorCode.message(
+          result.code,
+          locale: CommonUIDefaultLanguage.commonDefaultLanguage,
+        ));
       }
       return result.isSuccess;
     }
@@ -559,7 +563,10 @@ class _TeamKitMemberProfilePageState extends State<TeamKitMemberProfilePage> {
       );
       await _checkFriendStatus();
     } else {
-      ChatToast.toast(ErrorCode.message(result.code));
+      ChatToast.toast(ErrorCode.message(
+        result.code,
+        locale: CommonUIDefaultLanguage.commonDefaultLanguage,
+      ));
     }
   }
 
@@ -1326,7 +1333,10 @@ class _TeamKitMemberProfilePageState extends State<TeamKitMemberProfilePage> {
       setState(() {
         _stickTop = previous;
       });
-      ChatToast.toast(ErrorCode.message(result.code));
+      ChatToast.toast(ErrorCode.message(
+        result.code,
+        locale: CommonUIDefaultLanguage.commonDefaultLanguage,
+      ));
     }
     setState(() {
       _stickTopProcessing = false;
@@ -1359,7 +1369,10 @@ class _TeamKitMemberProfilePageState extends State<TeamKitMemberProfilePage> {
       setState(() {
         _isBlackList = previous;
       });
-      ChatToast.toast(ErrorCode.message(result.code));
+      ChatToast.toast(ErrorCode.message(
+        result.code,
+        locale: CommonUIDefaultLanguage.commonDefaultLanguage,
+      ));
     }
     setState(() {
       _blacklistProcessing = false;
@@ -1440,7 +1453,10 @@ class _TeamKitMemberProfilePageState extends State<TeamKitMemberProfilePage> {
       ChatToast.toast(S.of(context).teamMemberProfileDeleteFriendSuccess);
       await _checkFriendStatus();
     } else {
-      ChatToast.toast(ErrorCode.message(result.code));
+      ChatToast.toast(ErrorCode.message(
+        result.code,
+        locale: CommonUIDefaultLanguage.commonDefaultLanguage,
+      ));
     }
   }
 

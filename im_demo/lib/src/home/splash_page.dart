@@ -27,6 +27,7 @@ import 'package:nim_chatkit/service_locator.dart';
 import 'package:nim_chatkit/services/login/im_login_service.dart';
 import 'package:nim_chatkit_ui/helper/navigation_helper.dart';
 import 'package:nim_core_v2/nim_core.dart';
+import 'package:netease_common_ui/base/default_language.dart';
 
 class SplashPage extends StatefulWidget {
   final Uint8List? deviceToken;
@@ -550,7 +551,10 @@ class _SplashState extends State<SplashPage> {
 
     final message = _mapLoginErrorMessage(
       result.code,
-      ErrorCode.message(result.code),
+      ErrorCode.message(
+        result.code,
+        locale: CommonUIDefaultLanguage.commonDefaultLanguage,
+      ),
     );
     return AuthResult.failure(message);
   }

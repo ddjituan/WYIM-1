@@ -11,6 +11,7 @@ import 'package:netease_common_ui/widgets/transparent_scaffold.dart';
 import 'package:nim_core_v2/nim_core.dart';
 import 'package:common/common.dart';
 import 'package:im_demo/l10n/S.dart';
+import 'package:netease_common_ui/base/default_language.dart';
 
 class DeviceManagementPage extends StatefulWidget {
   const DeviceManagementPage({Key? key}) : super(key: key);
@@ -90,7 +91,12 @@ class _DeviceManagementPageState extends State<DeviceManagementPage> {
           _clients.insert(0, current);
         }
       }
-      _errorMessage = result.isSuccess ? null : ErrorCode.message(result.code);
+      _errorMessage = result.isSuccess
+          ? null
+          : ErrorCode.message(
+              result.code,
+              locale: CommonUIDefaultLanguage.commonDefaultLanguage,
+            );
     });
   }
 
@@ -139,7 +145,10 @@ class _DeviceManagementPageState extends State<DeviceManagementPage> {
       ChatToast.toast(s.deviceKickSuccess);
       await _loadClients(showLoading: false);
     } else {
-      ChatToast.toast(ErrorCode.message(result.code));
+      ChatToast.toast(ErrorCode.message(
+        result.code,
+        locale: CommonUIDefaultLanguage.commonDefaultLanguage,
+      ));
     }
   }
 
