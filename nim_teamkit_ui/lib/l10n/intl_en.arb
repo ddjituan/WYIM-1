@@ -217,5 +217,13 @@
   "avatarEditTitle": "Edit avatar",
   "avatarEditDone": "Done",
   "avatarEditFailed": "Image edit failed",
-  "avatarLowResolutionTip": "Image resolution is low; cropped result may be blurry. Please choose a higher-resolution image."
+  "avatarLowResolutionTip": "Image resolution is low; cropped result may be blurry. Please choose a higher-resolution image.",
+  "teamUnmuteConfirmContent": "Do you want to lift the ban on {name}?",
+  "@teamUnmuteConfirmContent": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

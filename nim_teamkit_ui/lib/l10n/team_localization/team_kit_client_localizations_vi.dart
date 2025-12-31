@@ -509,4 +509,9 @@ class TeamKitClientLocalizationsVi extends TeamKitClientLocalizations {
   @override
   String get avatarLowResolutionTip =>
       'Độ phân giải ảnh thấp, ảnh cắt có thể mờ. Vui lòng chọn ảnh có độ phân giải cao hơn.';
+
+  @override
+  String teamUnmuteConfirmContent(String name) {
+    return 'Hủy lệnh cấm đối với $name?';
+  }
 }

@@ -509,4 +509,9 @@ class TeamKitClientLocalizationsEn extends TeamKitClientLocalizations {
   @override
   String get avatarLowResolutionTip =>
       'Image resolution is low; cropped result may be blurry. Please choose a higher-resolution image.';
+
+  @override
+  String teamUnmuteConfirmContent(String name) {
+    return 'Do you want to lift the ban on $name?';
+  }
 }

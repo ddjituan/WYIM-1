@@ -494,4 +494,9 @@ class TeamKitClientLocalizationsZh extends TeamKitClientLocalizations {
 
   @override
   String get avatarLowResolutionTip => '图片分辨率较低，裁剪后可能模糊，建议选择更大图片';
+
+  @override
+  String teamUnmuteConfirmContent(String name) {
+    return '是否取消 $name 的禁言';
+  }
 }

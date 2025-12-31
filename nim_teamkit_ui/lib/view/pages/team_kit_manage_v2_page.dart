@@ -7,6 +7,7 @@ import 'dart:async';
 import 'package:common/common.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:netease_common_ui/ui/dialog.dart';
 import 'package:netease_common_ui/utils/color_utils.dart';
 import 'package:netease_common_ui/utils/connectivity_checker.dart';
 import 'package:netease_common_ui/widgets/transparent_scaffold.dart';
@@ -331,6 +332,18 @@ class _TeamKitManageV2PageState extends State<TeamKitManageV2Page> {
     return true;
   }
 
+  void _showUnmuteConfirmDialog(BuildContext context, UserInfoWithTeam member) {
+    showCommonDialog(
+      context: context,
+      content: S.of(context).teamUnmuteConfirmContent(
+          member.getName(needAlias: false, needTeamNick: false)),
+      positiveContent: S.of(context).teamManageUnmuteAction,
+      navigateContent: S.of(context).teamCancel,
+    ).then((value) {
+      _handleUnmuteMember(member);
+    });
+  }
+
   Widget _buildMutedMembersSection() {
     if (_loadingMutedMembers) {
       return Container(
@@ -459,6 +472,24 @@ class _TeamKitManageV2PageState extends State<TeamKitManageV2Page> {
                 ),
               ),
             ),
+          TextButton(
+            onPressed: () {
+              _showUnmuteConfirmDialog(context, member);
+            },
+            child: Container(
+              alignment: Alignment.center,
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+              margin: const EdgeInsets.only(right: 14),
+              decoration: BoxDecoration(
+                  border: Border.all(color: '#E6605C'.toColor(), width: 1),
+                  borderRadius: BorderRadius.circular(10)),
+              child: Text(
+                S.of(context).teamManageUnmuteAction,
+                maxLines: 1,
+                style: TextStyle(fontSize: 12, color: '#E6605C'.toColor()),
+              ),
+            ),
+          ),
           if (processing)
             const SizedBox(
               width: 18,

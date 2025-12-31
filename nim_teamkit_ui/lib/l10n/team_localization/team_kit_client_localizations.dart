@@ -1034,6 +1034,12 @@ abstract class TeamKitClientLocalizations {
   /// In en, this message translates to:
   /// **'Image resolution is low; cropped result may be blurry. Please choose a higher-resolution image.'**
   String get avatarLowResolutionTip;
+
+  /// No description provided for @teamUnmuteConfirmContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Do you want to lift the ban on {name}?'**
+  String teamUnmuteConfirmContent(String name);
 }
 
 class _TeamKitClientLocalizationsDelegate

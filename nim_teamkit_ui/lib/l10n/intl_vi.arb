@@ -217,5 +217,13 @@
   "avatarEditTitle": "Chỉnh sửa ảnh đại diện",
   "avatarEditDone": "Xong",
   "avatarEditFailed": "Chỉnh sửa ảnh thất bại",
-  "avatarLowResolutionTip": "Độ phân giải ảnh thấp, ảnh cắt có thể mờ. Vui lòng chọn ảnh có độ phân giải cao hơn."
+  "avatarLowResolutionTip": "Độ phân giải ảnh thấp, ảnh cắt có thể mờ. Vui lòng chọn ảnh có độ phân giải cao hơn.",
+  "teamUnmuteConfirmContent": "Hủy lệnh cấm đối với {name}?",
+  "@teamUnmuteConfirmContent": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }
