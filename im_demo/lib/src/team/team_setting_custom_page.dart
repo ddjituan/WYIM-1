@@ -329,7 +329,10 @@ class _TeamSettingCustomPageState extends State<TeamSettingCustomPage> {
           if (Platform.isWindows || Platform.isMacOS) {
             NavigationHelper.pushNamed(
                 context, RouterConstants.PATH_CHAT_SEARCH_PAGE,
-                arguments: {'teamId': widget.teamId});
+                arguments: {
+                  'teamId': widget.teamId,
+                  'searchInCloud': false,
+                });
             return;
           }
 

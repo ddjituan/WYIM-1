@@ -257,6 +257,7 @@ class _ChatSearchPageState extends State<ChatSearchPage> {
         (_) => TeamMemberMessageSearchPage(
           teamId: widget.teamId,
           memberAccountId: accountId,
+          searchInCloud: widget.searchInCloud,
         ),
       );
     } finally {
@@ -1046,7 +1047,7 @@ class TeamMemberMessageSearchPage extends StatefulWidget {
     Key? key,
     required this.teamId,
     required this.memberAccountId,
-    this.searchInCloud = true,
+    this.searchInCloud = false,
   }) : super(key: key);
 
   final String teamId;
@@ -1161,13 +1162,19 @@ class _TeamMemberMessageSearchPageState
 
     try {
       final params = NIMMessageSearchExParams(
-        conversationId: _conversationId,
-        senderAccountIds: [widget.memberAccountId],
-        limit: 20,
-        pageToken: reset ? null : _nextPageToken,
-        direction: NIMSearchDirection.V2NIM_SEARCH_DIRECTION_BACKWARD,
-        strategy: NIMSearchStrategy.V2NIM_SEARCH_STRATEGY_FTS,
-      );
+          conversationId: _conversationId,
+          senderAccountIds: [widget.memberAccountId],
+          limit: 20,
+          pageToken: reset ? null : _nextPageToken,
+          direction: NIMSearchDirection.V2NIM_SEARCH_DIRECTION_BACKWARD,
+          strategy: NIMSearchStrategy.V2NIM_SEARCH_STRATEGY_FTS,
+          messageTypes: [
+            NIMMessageType.custom,
+            NIMMessageType.audio,
+            NIMMessageType.image,
+            NIMMessageType.text,
+            NIMMessageType.video,
+          ]);
 
       final result = widget.searchInCloud
           ? await NimCore.instance.messageService.searchCloudMessagesEx(params)
@@ -1199,7 +1206,9 @@ class _TeamMemberMessageSearchPageState
           filtered.add(msg);
         }
         final String? nextToken = result.data!.nextPageToken;
-        final bool hasMore = nextToken != null && nextToken.isNotEmpty;
+        final bool hasMore = nextToken != null &&
+            nextToken.isNotEmpty &&
+            (result.data?.hasMore ?? false);
         if (filtered.length < 20 && hasMore) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (!mounted) {
@@ -1531,7 +1540,8 @@ class _TeamCategoryMessageSearchPageState
             earliestTime < widget.stopBeforeTime!;
 
         localPageToken = result.data?.nextPageToken;
-        localHasMore = (localPageToken != null && localPageToken!.isNotEmpty);
+        localHasMore = (localPageToken != null && localPageToken.isNotEmpty) &&
+            (result.data?.hasMore ?? false);
         if (stopDueToTime) {
           localHasMore = false;
         }
