@@ -23,7 +23,7 @@ class ChatKitMessageNotificationItem extends StatefulWidget {
 
 class ChatKitMessageNotificationState
     extends State<ChatKitMessageNotificationItem> {
-  bool showContent = false;
+  bool showContent = true;
 
   @override
   initState() {
@@ -35,9 +35,6 @@ class ChatKitMessageNotificationState
     NIMMessageNotificationAttachment attachment =
         widget.message.attachment as NIMMessageNotificationAttachment;
     if (attachment.type != NIMMessageNotificationType.teamBannedTeamMember) {
-      setState(() {
-        showContent = true;
-      });
       return;
     }
 
@@ -52,12 +49,12 @@ class ChatKitMessageNotificationState
           .data;
       if (member?.firstOrNull?.memberRole ==
           NIMTeamMemberRole.memberRoleNormal) {
+        setState(() {
+          showContent = false;
+        });
         return;
       }
     }
-    setState(() {
-      showContent = true;
-    });
   }
 
   @override

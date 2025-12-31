@@ -32,14 +32,6 @@ class ServiceConfig {
   }
 
   factory ServiceConfig.fromJson(Map<String, dynamic> json) {
-    String _decodeSafe(String value) {
-      try {
-        return StringOffset.decode(value);
-      } catch (_) {
-        return value;
-      }
-    }
-
     return ServiceConfig(
       id: json['id'] as String,
       remark: json['remark'] as String? ?? '',
@@ -53,6 +45,48 @@ class ServiceConfig {
       'remark': remark,
       'isDefault': isDefault,
     };
+  }
+}
+
+class ServiceEntry {
+  ServiceEntry({
+    required this.service,
+    required this.fileName,
+  });
+
+  final ServiceConfig service;
+  final String fileName;
+
+  ServiceEntry copyWith({
+    ServiceConfig? service,
+    String? fileName,
+  }) {
+    return ServiceEntry(
+      service: service ?? this.service,
+      fileName: fileName ?? this.fileName,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': service.id,
+      'remark': service.remark,
+      'isDefault': service.isDefault,
+      'fileName': fileName,
+    };
+  }
+
+  static ServiceEntry? fromJson(Map<String, dynamic> json) {
+    try {
+      final fileName = json['fileName'] as String?;
+      if (fileName == null || fileName.isEmpty) {
+        return null;
+      }
+      final service = ServiceConfig.fromJson(json);
+      return ServiceEntry(service: service, fileName: fileName);
+    } catch (_) {
+      return null;
+    }
   }
 }
 
@@ -85,13 +119,46 @@ class ServiceDataBundle {
 
   Map<String, dynamic> toJson() {
     return {
-      'service': service.toJson(),
       'accounts': accounts.map((e) => e.toJson()).toList(),
       'groups': groups.map((e) => e.toJson()).toList(),
     };
   }
 
-  static ServiceDataBundle? fromJson(
+  static ServiceDataBundle fromAccountJson(
+    Map<String, dynamic> json, {
+    required ServiceConfig service,
+    required String fileName,
+  }) {
+    final accounts = (json['accounts'] as List? ?? <dynamic>[])
+        .map((e) {
+          if (e is Map<String, dynamic>) {
+            return QuickAccount.fromJson(Map<String, dynamic>.from(e));
+          }
+          return null;
+        })
+        .whereType<QuickAccount>()
+        .toList();
+    final groups = (json['groups'] as List? ?? <dynamic>[])
+        .map((e) {
+          if (e is Map<String, dynamic>) {
+            return QuickAccountGroup.fromJson(
+              Map<String, dynamic>.from(e),
+            );
+          }
+          return null;
+        })
+        .whereType<QuickAccountGroup>()
+        .toList()
+      ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
+    return ServiceDataBundle(
+      service: service,
+      fileName: fileName,
+      accounts: accounts,
+      groups: groups,
+    );
+  }
+
+  static ServiceDataBundle? fromLegacyJson(
     Map<String, dynamic> json, {
     required String fileName,
   }) {
@@ -143,6 +210,7 @@ class ServiceRepository {
   static const String _builtInRemark = '来财';
   static const String _builtInAppKey = '283771062d958a957bd3d229c56a584c';
   static const String _builtInFileSuffix = '_default';
+  static const String _serviceListFile = 'service.json';
 
   static String newId() => DateTime.now().microsecondsSinceEpoch.toString();
 
@@ -152,6 +220,15 @@ class ServiceRepository {
       await dir.create(recursive: true);
     }
     return dir;
+  }
+
+  static File _serviceListFilePath(Directory dir) {
+    return File(p.join(dir.path, _serviceListFile));
+  }
+
+  static Future<File> _accountsFile(String fileName) async {
+    final dir = await _configDirectory();
+    return File(p.join(dir.path, fileName));
   }
 
   static String _sanitizeRemark(String remark) {
@@ -185,7 +262,28 @@ class ServiceRepository {
     }
   }
 
-  static Future<String> _renameBundleFile(
+  static Future<void> _writeServiceEntries(List<ServiceEntry> entries) async {
+    final dir = await _configDirectory();
+    final file = _serviceListFilePath(dir);
+    final payload = {
+      'services': entries.map((e) => e.toJson()).toList(),
+    };
+    await file.writeAsString(jsonEncode(payload));
+  }
+
+  static Future<void> _ensureAccountsFile(String fileName) async {
+    final file = await _accountsFile(fileName);
+    if (!await file.exists()) {
+      await file.writeAsString(
+        jsonEncode({
+          'accounts': <dynamic>[],
+          'groups': <dynamic>[],
+        }),
+      );
+    }
+  }
+
+  static Future<String> _renameAccountsFile(
     String oldFileName,
     String remark,
   ) async {
@@ -199,69 +297,26 @@ class ServiceRepository {
     return newName;
   }
 
-  static Future<void> _writeBundle(ServiceDataBundle bundle) async {
-    final dir = await _configDirectory();
-    final file = File(p.join(dir.path, bundle.fileName));
+  static Future<void> _writeAccountsFile(ServiceDataBundle bundle) async {
+    final file = await _accountsFile(bundle.fileName);
     await file.writeAsString(jsonEncode(bundle.toJson()));
   }
 
-  static Future<void> _deleteBundleFile(String fileName) async {
-    final dir = await _configDirectory();
-    final file = File(p.join(dir.path, fileName));
+  static Future<void> _deleteAccountsFile(String fileName) async {
+    final file = await _accountsFile(fileName);
     if (await file.exists()) {
       await file.delete();
     }
   }
 
-  static Future<void> _ensureBuiltInService(
-    List<ServiceDataBundle> bundles,
-  ) async {
-    final builtInFileName =
-        '${_sanitizeRemark(_builtInRemark)}$_builtInFileSuffix$_fileExtension';
-    final builtInId = StringOffset.encode(_builtInAppKey);
-    final dir = await _configDirectory();
-    final builtInFile = File(p.join(dir.path, builtInFileName));
-
-    final existsInBundles = bundles.any((b) => b.service.id == builtInId);
-    if (existsInBundles && await builtInFile.exists()) {
-      return;
-    }
-
-    final shouldBeDefault = bundles.isEmpty;
-    final fileName = builtInFileName;
-    final builtIn = ServiceDataBundle(
-      service: ServiceConfig(
-        id: builtInId,
-        remark: _builtInRemark,
-        isDefault: shouldBeDefault,
-      ),
-      fileName: fileName,
-      accounts: const [],
-      groups: const [],
-    );
-    bundles.add(builtIn);
-
-    if (shouldBeDefault) {
-      for (var i = 0; i < bundles.length; i++) {
-        final bundle = bundles[i];
-        final isDefault = bundle.service.id == builtInId;
-        if (bundle.service.isDefault != isDefault) {
-          bundles[i] = bundle.copyWith(
-            service: bundle.service.copyWith(isDefault: isDefault),
-          );
-        }
-      }
-    }
-
-    await _writeBundle(builtIn);
-  }
-
-  static Future<List<ServiceDataBundle>> _loadAllBundles() async {
+  static Future<List<ServiceDataBundle>> _loadLegacyBundles() async {
     final dir = await _configDirectory();
     final files = dir
         .listSync()
         .whereType<File>()
-        .where((f) => p.extension(f.path).toLowerCase() == _fileExtension)
+        .where((f) =>
+            p.extension(f.path).toLowerCase() == _fileExtension &&
+            p.basename(f.path) != _serviceListFile)
         .toList();
     final bundles = <ServiceDataBundle>[];
     for (final file in files) {
@@ -272,7 +327,7 @@ class ServiceRepository {
         }
         final decoded = jsonDecode(raw);
         if (decoded is Map<String, dynamic>) {
-          final bundle = ServiceDataBundle.fromJson(
+          final bundle = ServiceDataBundle.fromLegacyJson(
             decoded,
             fileName: p.basename(file.path),
           );
@@ -280,44 +335,158 @@ class ServiceRepository {
             bundles.add(bundle);
           }
         }
-      } catch (_) {}
+      } catch (_) {
+        // ignore legacy parse errors
+      }
+    }
+    return bundles;
+  }
+
+  static Future<List<ServiceEntry>> _loadServiceEntries() async {
+    final dir = await _configDirectory();
+    final serviceFile = _serviceListFilePath(dir);
+    var entries = <ServiceEntry>[];
+    var changed = false;
+
+    if (await serviceFile.exists()) {
+      try {
+        final raw = await serviceFile.readAsString();
+        if (raw.trim().isNotEmpty) {
+          final decoded = jsonDecode(raw);
+          final list =
+              decoded is Map<String, dynamic> ? decoded['services'] : decoded;
+          if (list is List) {
+            entries = list
+                .map((e) =>
+                    e is Map<String, dynamic> ? ServiceEntry.fromJson(e) : null)
+                .whereType<ServiceEntry>()
+                .toList();
+          }
+        }
+      } catch (_) {
+        // ignore and fall back to migration
+      }
     }
 
-    if (bundles.isEmpty) {
-      await _ensureBuiltInService(bundles);
-      return bundles;
+    if (entries.isEmpty) {
+      final legacyBundles = await _loadLegacyBundles();
+      if (legacyBundles.isNotEmpty) {
+        entries = legacyBundles
+            .map(
+              (bundle) => ServiceEntry(
+                  service: bundle.service, fileName: bundle.fileName),
+            )
+            .toList();
+        changed = true;
+        // 覆盖旧文件，移除服务字段，保持账号数据。
+        for (final bundle in legacyBundles) {
+          await _writeAccountsFile(bundle);
+        }
+      }
     }
 
-    final hasDefault = bundles.any((element) => element.service.isDefault);
-    if (!hasDefault) {
-      final first = bundles.first;
-      bundles[0] = first.copyWith(
+    final builtInId = StringOffset.encode(_builtInAppKey);
+    final builtInFileName =
+        '${_sanitizeRemark(_builtInRemark)}$_builtInFileSuffix$_fileExtension';
+    final hasBuiltIn = entries.any((e) => e.service.id == builtInId);
+    if (!hasBuiltIn) {
+      final builtIn = ServiceEntry(
+        service: ServiceConfig(
+          id: builtInId,
+          remark: _builtInRemark,
+          isDefault: entries.isEmpty,
+        ),
+        fileName: builtInFileName,
+      );
+      entries.add(builtIn);
+      changed = true;
+      await _ensureAccountsFile(builtInFileName);
+    }
+
+    if (entries.isNotEmpty && !entries.any((e) => e.service.isDefault)) {
+      final first = entries.first;
+      entries[0] = entries[0].copyWith(
         service: first.service.copyWith(isDefault: true),
       );
-      await _writeBundle(bundles[0]);
+      changed = true;
     }
 
+    if (changed) {
+      await _writeServiceEntries(entries);
+    }
+
+    return entries;
+  }
+
+  static Future<ServiceDataBundle> _loadBundle(ServiceEntry entry) async {
+    final file = await _accountsFile(entry.fileName);
+    if (!await file.exists()) {
+      await _ensureAccountsFile(entry.fileName);
+      return ServiceDataBundle(
+        service: entry.service,
+        fileName: entry.fileName,
+        accounts: const [],
+        groups: const [],
+      );
+    }
+
+    try {
+      final raw = await file.readAsString();
+      if (raw.trim().isEmpty) {
+        return ServiceDataBundle(
+          service: entry.service,
+          fileName: entry.fileName,
+          accounts: const [],
+          groups: const [],
+        );
+      }
+      final decoded = jsonDecode(raw);
+      if (decoded is Map<String, dynamic>) {
+        return ServiceDataBundle.fromAccountJson(
+          decoded,
+          service: entry.service,
+          fileName: entry.fileName,
+        );
+      }
+    } catch (_) {
+      // ignore parse errors and return empty data
+    }
+    return ServiceDataBundle(
+      service: entry.service,
+      fileName: entry.fileName,
+      accounts: const [],
+      groups: const [],
+    );
+  }
+
+  static Future<List<ServiceDataBundle>> _loadAllBundles() async {
+    final entries = await _loadServiceEntries();
+    final bundles = <ServiceDataBundle>[];
+    for (final entry in entries) {
+      bundles.add(await _loadBundle(entry));
+    }
     return bundles;
   }
 
   static Future<ServiceDataBundle?> loadCurrentBundle() async {
-    final bundles = await _loadAllBundles();
-    if (bundles.isEmpty) {
+    final entries = await _loadServiceEntries();
+    if (entries.isEmpty) {
       return null;
     }
-    return bundles.firstWhere(
+    final current = entries.firstWhere(
       (element) => element.service.isDefault,
-      orElse: () => bundles.first,
+      orElse: () => entries.first,
     );
+    return _loadBundle(current);
   }
 
   static Future<void> saveBundle(ServiceDataBundle bundle) async {
-    await _writeBundle(bundle);
+    await _writeAccountsFile(bundle);
   }
 
   static Future<List<ServiceConfig>> loadServices() async {
-    final bundles = await _loadAllBundles();
-    return bundles.map((bundle) => bundle.service).toList();
+    final entries = await _loadServiceEntries();
+    return entries.map((entry) => entry.service).toList();
   }
 
   static Future<ServiceConfig?> currentService() async {
@@ -331,107 +500,107 @@ class ServiceRepository {
   }
 
   static Future<void> setCurrentService(String serviceId) async {
-    final bundles = await _loadAllBundles();
-    if (bundles.isEmpty) {
+    final entries = await _loadServiceEntries();
+    if (entries.isEmpty) {
       return;
     }
     var changed = false;
-    for (var i = 0; i < bundles.length; i++) {
-      final bundle = bundles[i];
-      final isDefault = bundle.service.id == serviceId;
-      if (bundle.service.isDefault != isDefault) {
-        bundles[i] = bundle.copyWith(
-          service: bundle.service.copyWith(isDefault: isDefault),
+    for (var i = 0; i < entries.length; i++) {
+      final entry = entries[i];
+      final isDefault = entry.service.id == serviceId;
+      if (entry.service.isDefault != isDefault) {
+        entries[i] = entry.copyWith(
+          service: entry.service.copyWith(isDefault: isDefault),
         );
         changed = true;
       }
     }
-    if (!changed) {
-      return;
+    if (changed) {
+      await _writeServiceEntries(entries);
     }
-    await Future.wait(bundles.map(_writeBundle));
   }
 
   static Future<void> upsert(ServiceConfig config,
       {bool setDefault = false}) async {
-    final bundles = await _loadAllBundles();
+    final entries = await _loadServiceEntries();
     final index =
-        bundles.indexWhere((element) => element.service.id == config.id);
-    final shouldBeDefault = setDefault || config.isDefault || bundles.isEmpty;
+        entries.indexWhere((element) => element.service.id == config.id);
+    final shouldBeDefault = setDefault || config.isDefault || entries.isEmpty;
 
     if (index >= 0) {
-      var bundle = bundles[index];
-      var fileName = bundle.fileName;
-      if (bundle.service.remark != config.remark) {
-        fileName = await _renameBundleFile(bundle.fileName, config.remark);
+      var entry = entries[index];
+      var fileName = entry.fileName;
+      if (entry.service.remark != config.remark) {
+        fileName = await _renameAccountsFile(entry.fileName, config.remark);
+        await _ensureAccountsFile(fileName);
       }
-      bundle = bundle.copyWith(
+      entry = entry.copyWith(
         service: config.copyWith(isDefault: shouldBeDefault),
         fileName: fileName,
       );
-      bundles[index] = bundle;
+      entries[index] = entry;
     } else {
       final fileName = await _uniqueFileName(config.remark);
-      final bundle = ServiceDataBundle(
-        service: config.copyWith(isDefault: shouldBeDefault),
-        fileName: fileName,
-        accounts: const [],
-        groups: const [],
+      entries.add(
+        ServiceEntry(
+          service: config.copyWith(isDefault: shouldBeDefault),
+          fileName: fileName,
+        ),
       );
-      bundles.add(bundle);
+      await _ensureAccountsFile(fileName);
     }
 
-    String? currentId;
-    if (shouldBeDefault) {
-      currentId = config.id;
-    } else {
-      final defaultBundle = bundles.firstWhere(
-        (element) => element.service.isDefault,
-        orElse: () => bundles.first,
-      );
-      currentId = defaultBundle.service.id;
-    }
+    final currentId = shouldBeDefault
+        ? config.id
+        : entries
+            .firstWhere(
+              (element) => element.service.isDefault,
+              orElse: () => entries.first,
+            )
+            .service
+            .id;
 
-    for (var i = 0; i < bundles.length; i++) {
-      final bundle = bundles[i];
-      final isDefault = bundle.service.id == currentId;
-      if (bundle.service.isDefault != isDefault) {
-        bundles[i] = bundle.copyWith(
-          service: bundle.service.copyWith(isDefault: isDefault),
+    for (var i = 0; i < entries.length; i++) {
+      final entry = entries[i];
+      final isDefault = entry.service.id == currentId;
+      if (entry.service.isDefault != isDefault) {
+        entries[i] = entry.copyWith(
+          service: entry.service.copyWith(isDefault: isDefault),
         );
       }
     }
 
-    await Future.wait(bundles.map(_writeBundle));
+    await _writeServiceEntries(entries);
   }
 
   static Future<void> delete(String id) async {
-    final bundles = await _loadAllBundles();
-    final index = bundles.indexWhere((element) => element.service.id == id);
+    final entries = await _loadServiceEntries();
+    final index = entries.indexWhere((element) => element.service.id == id);
     if (index == -1) {
       return;
     }
-    final removed = bundles.removeAt(index);
-    await _deleteBundleFile(removed.fileName);
+    final removed = entries.removeAt(index);
+    await _deleteAccountsFile(removed.fileName);
 
-    if (bundles.isEmpty) {
+    if (entries.isEmpty) {
+      await _writeServiceEntries(entries);
       return;
     }
 
-    final defaultId = bundles.any((element) => element.service.isDefault)
-        ? bundles.firstWhere((element) => element.service.isDefault).service.id
-        : bundles.first.service.id;
+    final defaultId = entries.any((element) => element.service.isDefault)
+        ? entries.firstWhere((element) => element.service.isDefault).service.id
+        : entries.first.service.id;
 
-    for (var i = 0; i < bundles.length; i++) {
-      final bundle = bundles[i];
-      final isDefault = bundle.service.id == defaultId;
-      if (bundle.service.isDefault != isDefault) {
-        bundles[i] = bundle.copyWith(
-          service: bundle.service.copyWith(isDefault: isDefault),
+    for (var i = 0; i < entries.length; i++) {
+      final entry = entries[i];
+      final isDefault = entry.service.id == defaultId;
+      if (entry.service.isDefault != isDefault) {
+        entries[i] = entry.copyWith(
+          service: entry.service.copyWith(isDefault: isDefault),
         );
       }
     }
 
-    await Future.wait(bundles.map(_writeBundle));
+    await _writeServiceEntries(entries);
   }
 }

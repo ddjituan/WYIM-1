@@ -713,7 +713,7 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
             child: Scrollbar(
               thumbVisibility: true,
               child: SingleChildScrollView(
-                primary: false,
+                primary: true,
                 physics: const BouncingScrollPhysics(),
                 child: Row(
                   children: [
