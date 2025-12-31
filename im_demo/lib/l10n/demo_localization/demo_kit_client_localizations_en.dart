@@ -1494,5 +1494,52 @@ class DemoKitClientLocalizationsEn extends DemoKitClientLocalizations {
   String get serviceRestartNow => 'Restart now';
 
   @override
-  String get serviceFetchLatest => 'Tap to fetch latest endpoint';
+  String get desktopSettingsCleanAccountsData =>
+      'Delete all accounts (but retain the data)';
+
+  @override
+  String get desktopSettingsCleanMediaMessage =>
+      'Clear all multimedia messages.';
+
+  @override
+  String get desktopSettingsCleanAllData => 'Clear all information.';
+
+  @override
+  String get desktopSettingsCleanAccountsDataConfirm =>
+      'Clear cached accounts?';
+
+  @override
+  String get desktopSettingsCleanAccountsDataSuccess => 'Account cache cleared';
+
+  @override
+  String get desktopSettingsCleanAccountsDataFailed =>
+      'Failed to clear account cache';
+
+  @override
+  String get desktopSettingsCleanMediaMessageConfirm =>
+      'Are you sure you want to delete the media messages?';
+
+  @override
+  String get desktopSettingsCleanMediaMessageSuccess =>
+      'Media messages cleared';
+
+  @override
+  String get desktopSettingsCleanMediaMessageFailed =>
+      'Failed to clear media messages';
+
+  @override
+  String get desktopSettingsCleanAllDataConfirm =>
+      'Are you sure you want to clear all data?';
+
+  @override
+  String get desktopSettingsCleanAllDataSuccess => 'All data cleared';
+
+  @override
+  String get desktopSettingsCleanAllDataFailed => 'Failed to clear all data';
+
+  @override
+  String get cancel => 'cancel';
+
+  @override
+  String get ok => 'confirm';
 }

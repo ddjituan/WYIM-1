@@ -60,6 +60,15 @@
   "desktopUpdaterRestartOk": "重启",
   "desktopUpdaterSkip": "跳过此版本",
   "desktopUpdaterDownload": "下载",
+  "desktopSettingsCleanAccountsDataConfirm": "确定要清除账号缓存吗？",
+  "desktopSettingsCleanAccountsDataSuccess": "清除账号缓存成功",
+  "desktopSettingsCleanAccountsDataFailed": "清除账号缓存失败",
+  "desktopSettingsCleanMediaMessageConfirm": "确定要清除媒体消息吗？",
+  "desktopSettingsCleanMediaMessageSuccess": "清除媒体消息成功",
+  "desktopSettingsCleanMediaMessageFailed": "清除媒体消息失败",
+  "desktopSettingsCleanAllDataConfirm": "确定要清除所有数据吗？",
+  "desktopSettingsCleanAllDataSuccess": "清除所有数据成功",
+  "desktopSettingsCleanAllDataFailed": "清除所有数据失败",
   "userInfoTitle": "个人信息",
   "userInfoAvatar": "头像",
   "userInfoAccount": "账号",
@@ -592,5 +601,9 @@
   "serviceRestartLater": "暂不",
   "serviceRestartNow": "立即重启",
   "serviceRemarkHint": "请输入备注",
-  "serviceFetchLatest": "点击获取最新接口"
+  "desktopSettingsCleanAccountsData": "清除所有账号(保留数据)",
+  "desktopSettingsCleanMediaMessage": "清除所有多媒体消息",
+  "desktopSettingsCleanAllData": "清除所有信息",
+  "cancel": "取消",
+  "ok": "确定"
 }

@@ -592,5 +592,18 @@
   ,"serviceRestartContent": "Service changed. Restart the app to apply the new service now?"
   ,"serviceRestartLater": "Not now"
   ,"serviceRestartNow": "Restart now"
-  ,"serviceFetchLatest": "Tap to fetch latest endpoint"
+  ,"desktopSettingsCleanAccountsData": "Delete all accounts (but retain the data)",
+  "desktopSettingsCleanMediaMessage": "Clear all multimedia messages.",
+  "desktopSettingsCleanAllData": "Clear all information."
+  ,"desktopSettingsCleanAccountsDataConfirm": "Clear cached accounts?"
+  ,"desktopSettingsCleanAccountsDataSuccess": "Account cache cleared"
+  ,"desktopSettingsCleanAccountsDataFailed": "Failed to clear account cache"
+  ,"desktopSettingsCleanMediaMessageConfirm": "Are you sure you want to delete the media messages?"
+  ,"desktopSettingsCleanMediaMessageSuccess": "Media messages cleared"
+  ,"desktopSettingsCleanMediaMessageFailed": "Failed to clear media messages"
+  ,"desktopSettingsCleanAllDataConfirm": "Are you sure you want to clear all data?"
+  ,"desktopSettingsCleanAllDataSuccess": "All data cleared"
+  ,"desktopSettingsCleanAllDataFailed": "Failed to clear all data",
+  "cancel": "cancel",
+  "ok": "confirm"
 }

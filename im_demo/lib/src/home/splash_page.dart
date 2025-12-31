@@ -47,7 +47,7 @@ class _SplashState extends State<SplashPage> {
   }
 
   bool haveLogin = false;
-  bool _sdkReady = false;
+  bool _sdkReady = true;
   bool _initFailed = false;
   String? _initError;
   bool _isLoggingIn = false;
@@ -111,7 +111,9 @@ class _SplashState extends State<SplashPage> {
     //init IM SDK
     // unawaited(_requestAndroidNotificationPermission());
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _doInit();
+      if (!Platform.isWindows) {
+        _doInit();
+      }
     });
   }
 

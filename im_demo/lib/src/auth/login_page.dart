@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:im_demo/desktop/desktop_settings.dart';
 import 'package:im_demo/src/mine/setting/language_setting.dart';
 import 'package:im_demo/src/home/splash_page.dart';
 import 'package:im_demo/src/mine/service/service_list_page.dart';
@@ -791,6 +792,13 @@ class _LoginPageState extends State<LoginPage> {
     await _loadCurrentService();
   }
 
+  Future<void> _openSettings() async {
+    await NavigationHelper.pushPage(
+      context,
+      (context) => const DesktopSettingsPage(),
+    );
+  }
+
   Future<void> _loadCurrentService() async {
     final service = await ServiceRepository.currentService();
     if (!mounted) {
@@ -946,7 +954,37 @@ class _LoginPageState extends State<LoginPage> {
                         ],
                       ),
                     ),
-                  )
+                  ),
+                  if (widget.showServiceButton && isDesktop)
+                    GestureDetector(
+                      onTap: _openSettings,
+                      child: Container(
+                        margin: const EdgeInsets.only(right: 12),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 8),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(22),
+                          color: Colors.white,
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.1),
+                              blurRadius: 4,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
+                        ),
+                        child: Row(
+                          children: [
+                            SvgPicture.asset(
+                              'assets/ic_user_setting.svg',
+                              width: 24,
+                            ),
+                            SizedBox(width: 8),
+                            Text(S.of(context).mineSetting)
+                          ],
+                        ),
+                      ),
+                    ),
                 ],
               ),
               Expanded(

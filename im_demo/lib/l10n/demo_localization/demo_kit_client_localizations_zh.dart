@@ -1428,5 +1428,44 @@ class DemoKitClientLocalizationsZh extends DemoKitClientLocalizations {
   String get serviceRestartNow => '立即重启';
 
   @override
-  String get serviceFetchLatest => '点击获取最新接口';
+  String get desktopSettingsCleanAccountsData => '清除所有账号(保留数据)';
+
+  @override
+  String get desktopSettingsCleanMediaMessage => '清除所有多媒体消息';
+
+  @override
+  String get desktopSettingsCleanAllData => '清除所有信息';
+
+  @override
+  String get desktopSettingsCleanAccountsDataConfirm => '确定要清除账号缓存吗？';
+
+  @override
+  String get desktopSettingsCleanAccountsDataSuccess => '清除账号缓存成功';
+
+  @override
+  String get desktopSettingsCleanAccountsDataFailed => '清除账号缓存失败';
+
+  @override
+  String get desktopSettingsCleanMediaMessageConfirm => '确定要清除媒体消息吗？';
+
+  @override
+  String get desktopSettingsCleanMediaMessageSuccess => '清除媒体消息成功';
+
+  @override
+  String get desktopSettingsCleanMediaMessageFailed => '清除媒体消息失败';
+
+  @override
+  String get desktopSettingsCleanAllDataConfirm => '确定要清除所有数据吗？';
+
+  @override
+  String get desktopSettingsCleanAllDataSuccess => '清除所有数据成功';
+
+  @override
+  String get desktopSettingsCleanAllDataFailed => '清除所有数据失败';
+
+  @override
+  String get cancel => '取消';
+
+  @override
+  String get ok => '确定';
 }

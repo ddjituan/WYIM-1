@@ -60,6 +60,15 @@
   "desktopUpdaterRestartOk": "Khởi động lại",
   "desktopUpdaterSkip": "Bỏ qua phiên bản này",
   "desktopUpdaterDownload": "Tải xuống",
+  "desktopSettingsCleanAccountsDataConfirm": "Xóa bộ nhớ đệm tài khoản?",
+  "desktopSettingsCleanAccountsDataSuccess": "Đã xóa bộ nhớ đệm tài khoản",
+  "desktopSettingsCleanAccountsDataFailed": "Xóa bộ nhớ đệm tài khoản thất bại",
+  "desktopSettingsCleanMediaMessageConfirm": "Are you sure you want to delete the media messages?",
+  "desktopSettingsCleanMediaMessageSuccess": "Đã xóa dữ liệu media",
+  "desktopSettingsCleanMediaMessageFailed": "Xóa dữ liệu media thất bại",
+  "desktopSettingsCleanAllDataConfirm": "Bạn có chắc chắn muốn xóa tất cả dữ liệu không?",
+  "desktopSettingsCleanAllDataSuccess": "Đã xóa toàn bộ dữ liệu",
+  "desktopSettingsCleanAllDataFailed": "Xóa toàn bộ dữ liệu thất bại",
   "userInfoTitle": "Thông tin cá nhân",
   "userInfoAvatar": "Ảnh đại diện",
   "userInfoAccount": "Tài khoản",
@@ -592,6 +601,9 @@
   "serviceRestartContent": "Bạn đã chuyển dịch vụ. Khởi động lại ứng dụng để áp dụng cấu hình mới?",
   "serviceRestartLater": "Để sau",
   "serviceRestartNow": "Khởi động lại ngay",
-  "serviceFetchLatest": "Nhấn để lấy cổng mới nhất"
-
+"desktopSettingsCleanAccountsData": "Xóa tất cả tài khoản (bảo toàn dữ liệu)",
+  "desktopSettingsCleanMediaMessage": "Xóa tất cả tin nhắn đa phương tiện",
+  "desktopSettingsCleanAllData": "Xóa tất cả thông tin",
+  "cancel": "Hủy bỏ",
+  "ok": "Chắc chắn"
 }

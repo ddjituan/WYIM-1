@@ -1493,5 +1493,53 @@ class DemoKitClientLocalizationsVi extends DemoKitClientLocalizations {
   String get serviceRestartNow => 'Khởi động lại ngay';
 
   @override
-  String get serviceFetchLatest => 'Nhấn để lấy cổng mới nhất';
+  String get desktopSettingsCleanAccountsData =>
+      'Xóa tất cả tài khoản (bảo toàn dữ liệu)';
+
+  @override
+  String get desktopSettingsCleanMediaMessage =>
+      'Xóa tất cả tin nhắn đa phương tiện';
+
+  @override
+  String get desktopSettingsCleanAllData => 'Xóa tất cả thông tin';
+
+  @override
+  String get desktopSettingsCleanAccountsDataConfirm =>
+      'Xóa bộ nhớ đệm tài khoản?';
+
+  @override
+  String get desktopSettingsCleanAccountsDataSuccess =>
+      'Đã xóa bộ nhớ đệm tài khoản';
+
+  @override
+  String get desktopSettingsCleanAccountsDataFailed =>
+      'Xóa bộ nhớ đệm tài khoản thất bại';
+
+  @override
+  String get desktopSettingsCleanMediaMessageConfirm =>
+      'Are you sure you want to delete the media messages?';
+
+  @override
+  String get desktopSettingsCleanMediaMessageSuccess => 'Đã xóa dữ liệu media';
+
+  @override
+  String get desktopSettingsCleanMediaMessageFailed =>
+      'Xóa dữ liệu media thất bại';
+
+  @override
+  String get desktopSettingsCleanAllDataConfirm =>
+      'Bạn có chắc chắn muốn xóa tất cả dữ liệu không?';
+
+  @override
+  String get desktopSettingsCleanAllDataSuccess => 'Đã xóa toàn bộ dữ liệu';
+
+  @override
+  String get desktopSettingsCleanAllDataFailed =>
+      'Xóa toàn bộ dữ liệu thất bại';
+
+  @override
+  String get cancel => 'Hủy bỏ';
+
+  @override
+  String get ok => 'Chắc chắn';
 }

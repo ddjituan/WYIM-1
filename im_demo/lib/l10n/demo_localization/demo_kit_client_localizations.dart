@@ -2835,11 +2835,89 @@ abstract class DemoKitClientLocalizations {
   /// **'Restart now'**
   String get serviceRestartNow;
 
-  /// No description provided for @serviceFetchLatest.
+  /// No description provided for @desktopSettingsCleanAccountsData.
   ///
   /// In en, this message translates to:
-  /// **'Tap to fetch latest endpoint'**
-  String get serviceFetchLatest;
+  /// **'Delete all accounts (but retain the data)'**
+  String get desktopSettingsCleanAccountsData;
+
+  /// No description provided for @desktopSettingsCleanMediaMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear all multimedia messages.'**
+  String get desktopSettingsCleanMediaMessage;
+
+  /// No description provided for @desktopSettingsCleanAllData.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear all information.'**
+  String get desktopSettingsCleanAllData;
+
+  /// No description provided for @desktopSettingsCleanAccountsDataConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear cached accounts?'**
+  String get desktopSettingsCleanAccountsDataConfirm;
+
+  /// No description provided for @desktopSettingsCleanAccountsDataSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Account cache cleared'**
+  String get desktopSettingsCleanAccountsDataSuccess;
+
+  /// No description provided for @desktopSettingsCleanAccountsDataFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to clear account cache'**
+  String get desktopSettingsCleanAccountsDataFailed;
+
+  /// No description provided for @desktopSettingsCleanMediaMessageConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete the media messages?'**
+  String get desktopSettingsCleanMediaMessageConfirm;
+
+  /// No description provided for @desktopSettingsCleanMediaMessageSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Media messages cleared'**
+  String get desktopSettingsCleanMediaMessageSuccess;
+
+  /// No description provided for @desktopSettingsCleanMediaMessageFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to clear media messages'**
+  String get desktopSettingsCleanMediaMessageFailed;
+
+  /// No description provided for @desktopSettingsCleanAllDataConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to clear all data?'**
+  String get desktopSettingsCleanAllDataConfirm;
+
+  /// No description provided for @desktopSettingsCleanAllDataSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'All data cleared'**
+  String get desktopSettingsCleanAllDataSuccess;
+
+  /// No description provided for @desktopSettingsCleanAllDataFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to clear all data'**
+  String get desktopSettingsCleanAllDataFailed;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'cancel'**
+  String get cancel;
+
+  /// No description provided for @ok.
+  ///
+  /// In en, this message translates to:
+  /// **'confirm'**
+  String get ok;
 }
 
 class _DemoKitClientLocalizationsDelegate
