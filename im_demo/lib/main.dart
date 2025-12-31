@@ -45,14 +45,15 @@ import 'package:netease_common_ui/base/default_language.dart';
 import 'package:nim_chatkit/repo/config_repo.dart';
 import 'package:nim_chatkit_ui/services/media_settings_service.dart';
 import 'package:tray_manager/tray_manager.dart';
-import 'package:fvp/fvp.dart' as fvp;
+// import 'package:fvp/fvp.dart' as fvp;
 
 const String languageSystem = 'system';
 
 void main(List<String> args) async {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setSystemUIOverlayStyle(
-      const SystemUiOverlayStyle(statusBarColor: Colors.transparent));
+    const SystemUiOverlayStyle(statusBarColor: Colors.transparent),
+  );
 
   if (args.isNotEmpty && args.first == 'multi_window') {
     runApp(DesktopNotificationWindow.fromLaunchArgs(args));
@@ -60,9 +61,9 @@ void main(List<String> args) async {
   }
 
   if (Platform.isMacOS || Platform.isWindows) {
-    fvp.registerWith(options: {
-      'platforms': ['windows', 'macos']
-    });
+    // fvp.registerWith(options: {
+    //   'platforms': ['windows', 'macos']
+    // });
     try {
       doWhenWindowReady(() {
         const initialSize = Size(1300, 820);
@@ -139,7 +140,9 @@ class _MainAppState extends State<MainApp> with TrayListener {
     SearchKitClient.init();
 
     IMKitRouter.instance.registerRouter(
-        RouterConstants.PATH_MINE_INFO_PAGE, (context) => UserInfoPage());
+      RouterConstants.PATH_MINE_INFO_PAGE,
+      (context) => UserInfoPage(),
+    );
     IMKitRouter.instance.registerRouter(
       RouterConstants.PATH_TEAM_SETTING_PAGE,
       (context) => TeamSettingCustomPage(
@@ -153,7 +156,7 @@ class _MainAppState extends State<MainApp> with TrayListener {
         accId: IMKitRouter.getArgumentFormMap<String>(context, 'accId')!,
         fromP2PChat:
             IMKitRouter.getArgumentFormMap<bool>(context, 'fromP2PChat') ??
-                false,
+            false,
       ),
       cover: true,
     );
@@ -188,8 +191,8 @@ class _MainAppState extends State<MainApp> with TrayListener {
     };
     AIUserManager.instance.aiTranslateLanguagesProvider =
         (List<NIMAIUser> users) {
-      return ["简体中文", "English", "Tiếng Việt"];
-    };
+          return ["简体中文", "English", "Tiếng Việt"];
+        };
   }
 
   Uint8List? _deviceToken;
@@ -219,8 +222,8 @@ class _MainAppState extends State<MainApp> with TrayListener {
   }
 
   String _resolveSystemLanguage() {
-    final systemCode =
-        PlatformDispatcher.instance.locale.languageCode.toLowerCase();
+    final systemCode = PlatformDispatcher.instance.locale.languageCode
+        .toLowerCase();
     if (systemCode == 'zh' || systemCode == 'vi') {
       return systemCode;
     }
@@ -229,12 +232,14 @@ class _MainAppState extends State<MainApp> with TrayListener {
 
   void _initDataAndStorageSettings() {
     DataAndStorageSettingsStore.load().then((config) {
-      MediaSettingsService.instance.update(MediaSettings(
-        autoDownload: config.autoDownload,
-        autoPrecache: config.autoPrecache,
-        autoPlayGif: config.autoPlayGif,
-        autoPlayVideo: config.autoPlayVideo,
-      ));
+      MediaSettingsService.instance.update(
+        MediaSettings(
+          autoDownload: config.autoDownload,
+          autoPrecache: config.autoPrecache,
+          autoPlayGif: config.autoPlayGif,
+          autoPlayVideo: config.autoPlayVideo,
+        ),
+      );
     });
   }
 
@@ -274,7 +279,9 @@ class _MainAppState extends State<MainApp> with TrayListener {
   }
 
   Future<void> _handleDesktopNotificationClick(
-      String? userID, String? groupID) async {
+    String? userID,
+    String? groupID,
+  ) async {
     if (!_isDesktop) {
       return;
     }
@@ -323,20 +330,26 @@ class _MainAppState extends State<MainApp> with TrayListener {
       builder: (context, child) {
         final botToastBuilder = BotToastInit();
         final theme = ThemeData(
-            primaryColor: CommonColors.color_337eff,
-            fontFamily: Platform.isWindows ? 'Microsoft YaHei' : null,
-            pageTransitionsTheme: const PageTransitionsTheme(builders: {
+          primaryColor: CommonColors.color_337eff,
+          fontFamily: Platform.isWindows ? 'Microsoft YaHei' : null,
+          pageTransitionsTheme: const PageTransitionsTheme(
+            builders: {
               TargetPlatform.android: CupertinoPageTransitionsBuilder(),
               TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
-            }),
-            appBarTheme: const AppBarTheme(
-                backgroundColor: Colors.white,
-                elevation: 1,
-                iconTheme: IconThemeData(color: CommonColors.color_333333),
-                titleTextStyle:
-                    TextStyle(fontSize: 16, color: CommonColors.color_333333),
-                systemOverlayStyle: SystemUiOverlayStyle.dark),
-            useMaterial3: false);
+            },
+          ),
+          appBarTheme: const AppBarTheme(
+            backgroundColor: Colors.white,
+            elevation: 1,
+            iconTheme: IconThemeData(color: CommonColors.color_333333),
+            titleTextStyle: TextStyle(
+              fontSize: 16,
+              color: CommonColors.color_333333,
+            ),
+            systemOverlayStyle: SystemUiOverlayStyle.dark,
+          ),
+          useMaterial3: false,
+        );
         return MaterialApp(
           onGenerateTitle: (BuildContext context) => S.of(context).appName,
           navigatorKey: ChatNavigation.navigatorKey,
@@ -355,19 +368,13 @@ class _MainAppState extends State<MainApp> with TrayListener {
             BotToastNavigatorObserver(),
             IMKitRouter.instance.routeObserver,
           ],
-          supportedLocales: const [
-            Locale('en'),
-            Locale('zh'),
-            Locale('vi'),
-          ],
+          supportedLocales: const [Locale('en'), Locale('zh'), Locale('vi')],
           theme: theme,
           routes: IMKitRouter.instance.routes,
           home: child,
         );
       },
-      child: SplashPage(
-        deviceToken: _deviceToken,
-      ),
+      child: SplashPage(deviceToken: _deviceToken),
     );
   }
 }
