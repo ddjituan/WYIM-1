@@ -382,20 +382,23 @@ class HomePageState extends State<HomePage>
           }
         } else if (attachment.type ==
             NIMMessageNotificationType.teamBannedTeamMember) {
-          // if (!(attachment.targetIds?.contains(userInfo?.accountId) ?? false)) {
-          //   var teamId = (await NimCore.instance.conversationIdUtil
-          //           .conversationTargetId(message.conversationId!))
-          //       .data!;
-          //   final member = (await NimCore.instance.teamService
-          //           .getTeamMemberListByIds(
-          //               teamId, NIMTeamType.typeNormal, [userInfo!.accountId!]))
-          //       .data;
-          //   if (member == null) {
-          //     return false;
-          //   }
-          //   return member.first.memberRole ==
-          //       NIMTeamMemberRole.memberRoleNormal;
-          // }
+          if (Platform.isWindows) {
+            return false;
+          }
+          if (!(attachment.targetIds?.contains(userInfo?.accountId) ?? false)) {
+            var teamId = (await NimCore.instance.conversationIdUtil
+                    .conversationTargetId(message.conversationId!))
+                .data!;
+            final member = (await NimCore.instance.teamService
+                    .getTeamMemberListByIds(
+                        teamId, NIMTeamType.typeNormal, [userInfo!.accountId!]))
+                .data;
+            if (member == null) {
+              return false;
+            }
+            return member.first.memberRole ==
+                NIMTeamMemberRole.memberRoleNormal;
+          }
         }
       }
     }

@@ -2,14 +2,11 @@
 // Use of this source code is governed by a MIT license that can be
 // found in the LICENSE file.
 
-import 'dart:convert';
-
 import 'package:common/user_type.dart';
 import 'package:flutter/widgets.dart';
 import 'package:netease_common_ui/utils/color_utils.dart';
 import 'package:nim_chatkit/service_locator.dart';
 import 'package:nim_chatkit/services/login/im_login_service.dart';
-import 'package:nim_chatkit_ui/model/revoke_custom_message.dart';
 import 'package:nim_core_v2/nim_core.dart';
 
 import '../../../helper/chat_message_helper.dart';
@@ -26,8 +23,48 @@ class ChatKitMessageNotificationItem extends StatefulWidget {
 
 class ChatKitMessageNotificationState
     extends State<ChatKitMessageNotificationItem> {
+  bool showContent = false;
+
+  @override
+  initState() {
+    super.initState();
+    _checkMessageAttachment();
+  }
+
+  _checkMessageAttachment() async {
+    NIMMessageNotificationAttachment attachment =
+        widget.message.attachment as NIMMessageNotificationAttachment;
+    if (attachment.type != NIMMessageNotificationType.teamBannedTeamMember) {
+      setState(() {
+        showContent = true;
+      });
+      return;
+    }
+
+    var teamId = (await NimCore.instance.conversationIdUtil
+            .conversationTargetId(widget.message.conversationId!))
+        .data!;
+
+    final userInfo = getIt<IMLoginService>().userInfo;
+    if (!(attachment.targetIds?.contains(userInfo?.accountId) ?? false)) {
+      final member = (await NimCore.instance.teamService.getTeamMemberListByIds(
+              teamId, NIMTeamType.typeNormal, [userInfo!.accountId!]))
+          .data;
+      if (member?.firstOrNull?.memberRole ==
+          NIMTeamMemberRole.memberRoleNormal) {
+        return;
+      }
+    }
+    setState(() {
+      showContent = true;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (!showContent) {
+      return Container();
+    }
     if (widget.message.attachment is NIMMessageNotificationAttachment) {
       NIMMessageNotificationAttachment attachment =
           widget.message.attachment as NIMMessageNotificationAttachment;

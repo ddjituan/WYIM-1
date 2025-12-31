@@ -1311,9 +1311,40 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
     }
   }
 
+  _checkMessageAttachment() async {
+    if (widget.chatMessage.nimMessage.messageType !=
+        NIMMessageNotificationType.teamBannedTeamMember) {
+      return;
+    }
+
+    var teamId = (await NimCore.instance.conversationIdUtil
+            .conversationTargetId(
+                widget.chatMessage.nimMessage.conversationId!))
+        .data!;
+
+    NIMMessageNotificationAttachment attachment = widget
+        .chatMessage.nimMessage.attachment as NIMMessageNotificationAttachment;
+    final userInfo = getIt<IMLoginService>().userInfo;
+    if (!(attachment.targetIds?.contains(userInfo?.accountId) ?? false)) {
+      final member = (await NimCore.instance.teamService.getTeamMemberListByIds(
+              teamId, NIMTeamType.typeNormal, [userInfo!.accountId!]))
+          .data;
+      if (member?.firstOrNull?.memberRole ==
+          NIMTeamMemberRole.memberRoleNormal) {
+        setState(() {
+          showContent = false;
+        });
+        return;
+      }
+    }
+  }
+
+  bool showContent = true;
+
   @override
   void initState() {
     super.initState();
+    _checkMessageAttachment();
     if (_isDesktopPlatform) {
       _desktopLayoutPreferences.addListener(_handleDesktopLayoutChanged);
     }
@@ -1794,7 +1825,7 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          if (_showTime(widget.chatMessage, widget.lastMessage))
+          if (_showTime(widget.chatMessage, widget.lastMessage) && showContent)
             Text(
               _timeFormat(widget.chatMessage.nimMessage.createTime!),
               style: TextStyle(
