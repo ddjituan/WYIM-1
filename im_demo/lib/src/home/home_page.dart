@@ -296,10 +296,8 @@ class HomePageState extends State<HomePage>
   @override
   void initState() {
     super.initState();
-    Alog.i(tag: 'HomePage', content: 'initState start');
     ChatToast.init(context);
     WidgetsBinding.instance.addObserver(this);
-    Alog.i(tag: 'HomePage', content: 'Calling initMessageFilter');
     initMessageFilter();
     initPushConfig();
     final lifecycleState = WidgetsBinding.instance.lifecycleState;
@@ -311,20 +309,15 @@ class HomePageState extends State<HomePage>
       _desktopLayoutPreferences.quickAccountPanelExpanded =
           _showQuickAccountPanel;
     }
-    Alog.i(tag: 'HomePage', content: 'Calling _initializeUserInfoTracking');
     _initializeUserInfoTracking();
-    Alog.i(tag: 'HomePage', content: 'Calling initUnread');
     initUnread();
-    Alog.i(tag: 'HomePage', content: 'Calling _updateAppBadge');
     _updateAppBadge();
     unawaited(_syncAndroidNotificationState());
     //注册撤回消息监听
-    Alog.i(tag: 'HomePage', content: 'Calling registerRevokedMessage');
     ChatKitClient.instance.registerRevokedMessage();
     //设置pushPayload
     ChatKitClient.instance.chatUIConfig.getPushPayload = _getPushPayload;
     //处理native端传递过来的消息
-    Alog.i(tag: 'HomePage', content: 'Calling _handleMessageFromNative');
     _handleMessageFromNative();
 
     //如果需要自己设置的更多按钮覆盖默认的，请设置keepDefaultMoreAction = false
@@ -343,10 +336,8 @@ class HomePageState extends State<HomePage>
       return null;
     }));
 
-    Alog.i(tag: 'HomePage', content: 'Calling _observeIncomingMessages');
     _observeIncomingMessages();
 
-    Alog.i(tag: 'HomePage', content: 'Calling LocalNotificationService.init');
     LocalNotificationService.instance.init();
     _localNotificationSubscription =
         LocalNotificationService.instance.responses.listen((payload) {
@@ -361,9 +352,7 @@ class HomePageState extends State<HomePage>
       }
     });
 
-    Alog.i(tag: 'HomePage', content: 'Calling initKickedOfflineListener');
     initKickedOfflineListener();
-    Alog.i(tag: 'HomePage', content: 'initState end');
   }
 
   initMessageFilter() {
@@ -393,20 +382,20 @@ class HomePageState extends State<HomePage>
           }
         } else if (attachment.type ==
             NIMMessageNotificationType.teamBannedTeamMember) {
-          if (!(attachment.targetIds?.contains(userInfo?.accountId) ?? false)) {
-            var teamId = (await NimCore.instance.conversationIdUtil
-                    .conversationTargetId(message.conversationId!))
-                .data!;
-            final member = (await NimCore.instance.teamService
-                    .getTeamMemberListByIds(
-                        teamId, NIMTeamType.typeNormal, [userInfo!.accountId!]))
-                .data;
-            if (member == null) {
-              return false;
-            }
-            return member.first.memberRole ==
-                NIMTeamMemberRole.memberRoleNormal;
-          }
+          // if (!(attachment.targetIds?.contains(userInfo?.accountId) ?? false)) {
+          //   var teamId = (await NimCore.instance.conversationIdUtil
+          //           .conversationTargetId(message.conversationId!))
+          //       .data!;
+          //   final member = (await NimCore.instance.teamService
+          //           .getTeamMemberListByIds(
+          //               teamId, NIMTeamType.typeNormal, [userInfo!.accountId!]))
+          //       .data;
+          //   if (member == null) {
+          //     return false;
+          //   }
+          //   return member.first.memberRole ==
+          //       NIMTeamMemberRole.memberRoleNormal;
+          // }
         }
       }
     }
@@ -458,13 +447,17 @@ class HomePageState extends State<HomePage>
     Alog.i(tag: 'HomePage', content: '_initializeUserInfoTracking start');
     _userInfo = _loginService.userInfo;
     _refreshUserInfo();
+
     _onDataSyncSubscription =
         NimCore.instance.loginService.onDataSync.listen((event) {
+      print("ddd==data sync home page == ${event.toJson()}");
       if (event.type == NIMDataSyncType.nimDataSyncMain &&
           event.state == NIMDataSyncState.nimDataSyncStateCompleted) {
         _refreshUserInfo();
       }
     });
+    print(
+        "ddd==data sync home page set up listener == ${_onDataSyncSubscription}");
     _onUserProfileChangedSubscription =
         NimCore.instance.userService.onUserProfileChanged.listen((event) {
       final accountId =

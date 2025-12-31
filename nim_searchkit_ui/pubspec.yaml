@@ -19,7 +19,7 @@ dependencies:
     ">=10.5.0 <10.6.0"
 #    path: ../../common/netease_common_ui
   nim_chatkit:
-     ">=10.5.0 <10.6.0"
+     ">=10.6.1 <10.7.0"
 #    path: ../nim_chatkit
   nim_chatkit_ui:
     path: ../nim_chatkit_ui
