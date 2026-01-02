@@ -16,6 +16,7 @@ import 'package:flutter_svg/svg.dart';
 import 'package:im_demo/l10n/S.dart';
 // import 'package:im_demo/src/home/widgets/in_app_notification.dart';
 import 'package:im_demo/src/auth/auto_login_storage.dart';
+import 'package:im_demo/src/auth/login_failure_silencer.dart';
 import 'package:im_demo/desktop/desktop_navigation.dart';
 import 'package:im_demo/src/home/notification_sound_player.dart';
 import 'package:im_demo/src/home/notification_vibrator.dart';
@@ -416,6 +417,9 @@ class HomePageState extends State<HomePage>
   }
 
   Future<void> _handleLoginFailed(NIMError loginError) async {
+    if (LoginFailureSilencer.isActive) {
+      return;
+    }
     if ((loginError.code ?? 0) < 20000) return;
     await AutoLoginStorage.clear();
     await IMKitClient.logoutIM();
@@ -431,8 +435,11 @@ class HomePageState extends State<HomePage>
       context: context,
       barrierDismissible: false,
       builder: (dialogContext) {
-        final message =
-            _mapLoginErrorMessage(loginError.code ?? 0, loginError.desc);
+        final message = _mapLoginErrorMessage(
+          loginError.code ?? 0,
+          loginError.desc,
+          context: dialogContext,
+        );
         return CupertinoAlertDialog(
           content: Text(message),
           actions: [
@@ -1969,8 +1976,9 @@ class NavigationBarData {
   });
 }
 
-String _mapLoginErrorMessage(int code, String? details) {
-  final s = S.of();
+String _mapLoginErrorMessage(int code, String? details,
+    {BuildContext? context}) {
+  final s = S.of(context);
   switch (code) {
     case 20001:
       return s.verifyErrorUserNotExist;

@@ -12,6 +12,7 @@ import 'package:nim_core_v2/nim_core.dart';
 
 import 'package:im_demo/l10n/S.dart';
 import 'package:im_demo/src/auth/auto_login_storage.dart';
+import 'package:im_demo/src/auth/login_failure_silencer.dart';
 import 'package:im_demo/src/auth/verify_way_page.dart';
 import 'package:netease_common_ui/base/default_language.dart';
 
@@ -139,51 +140,54 @@ class SwitchAccountManager {
       return const LoginAttemptResult(success: false);
     }
     _isLoggingIn = true;
+    try {
+      return await LoginFailureSilencer.runSilenced(() async {
+        final bool forceMode =
+            _forceNextLogin || Platform.isWindows || Platform.isMacOS;
+        _forceNextLogin = false;
 
-    final bool forceMode =
-        _forceNextLogin || Platform.isWindows || Platform.isMacOS;
-    _forceNextLogin = false;
+        final result = await IMKitClient.loginIMWithResult(
+          account,
+          password,
+          option: NIMLoginOption(
+            syncLevel: NIMDataSyncLevel.dataSyncLevelBasic,
+            authType: NIMLoginAuthType.authTypeDefault,
+            retryCount: 0,
+            forceMode: forceMode,
+          ),
+        );
 
-    final result = await IMKitClient.loginIMWithResult(
-      account,
-      password,
-      option: NIMLoginOption(
-        syncLevel: NIMDataSyncLevel.dataSyncLevelBasic,
-        authType: NIMLoginAuthType.authTypeDefault,
-        retryCount: 0,
-        forceMode: forceMode,
-      ),
-    );
+        if (result.code == 417) {
+          _forceNextLogin = true;
+          await AutoLoginStorage.clear();
+          await _showForceLoginDialog();
+          return const LoginAttemptResult(success: false);
+        }
 
-    _isLoggingIn = false;
+        if (result.code == 20003) {
+          final verified = await _startVerificationFlow(account, password);
+          return LoginAttemptResult(success: verified);
+        }
 
-    if (result.code == 417) {
-      _forceNextLogin = true;
-      await AutoLoginStorage.clear();
-      await _showForceLoginDialog();
-      return const LoginAttemptResult(success: false);
+        if (result.isSuccess) {
+          return const LoginAttemptResult(success: true);
+        }
+
+        final message = _mapLoginErrorMessage(
+          result.code,
+          ErrorCode.message(
+            result.code,
+            locale: CommonUIDefaultLanguage.commonDefaultLanguage,
+          ),
+        );
+        if (showToastOnError) {
+          ChatToast.toast(message);
+        }
+        return LoginAttemptResult(success: false, message: message);
+      });
+    } finally {
+      _isLoggingIn = false;
     }
-
-    if (result.code == 20003) {
-      final verified = await _startVerificationFlow(account, password);
-      return LoginAttemptResult(success: verified);
-    }
-
-    if (result.isSuccess) {
-      return const LoginAttemptResult(success: true);
-    }
-
-    final message = _mapLoginErrorMessage(
-      result.code,
-      ErrorCode.message(
-        result.code,
-        locale: CommonUIDefaultLanguage.commonDefaultLanguage,
-      ),
-    );
-    if (showToastOnError) {
-      ChatToast.toast(message);
-    }
-    return LoginAttemptResult(success: false, message: message);
   }
 
   Future<void> _showForceLoginDialog() async {
@@ -238,35 +242,37 @@ class SwitchAccountManager {
     String? code,
     String? safePassword,
   }) async {
-    NimCore.instance.loginService.loginExtensionProvider = (String _) async {
-      final payload = <String, String>{
-        'verify_way': verifyWay,
+    return LoginFailureSilencer.runSilenced(() async {
+      NimCore.instance.loginService.loginExtensionProvider = (String _) async {
+        final payload = <String, String>{
+          'verify_way': verifyWay,
+        };
+        if (code != null) {
+          payload['code'] = code;
+        }
+        if (safePassword != null) {
+          payload['safe_pwd'] = safePassword;
+        }
+        return jsonEncode(payload);
       };
-      if (code != null) {
-        payload['code'] = code;
-      }
-      if (safePassword != null) {
-        payload['safe_pwd'] = safePassword;
-      }
-      return jsonEncode(payload);
-    };
 
-    try {
-      final result = await NimCore.instance.loginService.login(
-        account,
-        password,
-        NIMLoginOption(
-          authType: NIMLoginAuthType.authTypeDefault,
-          retryCount: 0,
-        ),
-      );
-      if (result.isSuccess) {
-        await getIt<IMLoginService>().syncUserInfo(account);
+      try {
+        final result = await NimCore.instance.loginService.login(
+          account,
+          password,
+          NIMLoginOption(
+            authType: NIMLoginAuthType.authTypeDefault,
+            retryCount: 0,
+          ),
+        );
+        if (result.isSuccess) {
+          await getIt<IMLoginService>().syncUserInfo(account);
+        }
+        return result;
+      } finally {
+        NimCore.instance.loginService.loginExtensionProvider = null;
       }
-      return result;
-    } finally {
-      NimCore.instance.loginService.loginExtensionProvider = null;
-    }
+    });
   }
 
   String _mapLoginErrorMessage(int code, String? details) {
