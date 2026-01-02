@@ -9,6 +9,7 @@ import 'dart:io';
 import 'package:app_badge_plus/app_badge_plus.dart';
 import 'package:bitsdojo_window/bitsdojo_window.dart';
 import 'package:common/common.dart';
+import 'package:common/error_code.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -290,6 +291,9 @@ class HomePageState extends State<HomePage>
   }
 
   initPushConfig() {
+    if (Platform.isWindows || Platform.isMacOS) {
+      return;
+    }
     NimCore.instance.settingsService
         .setDndConfig(NIMDndConfig(showDetail: false));
   }
@@ -315,7 +319,7 @@ class HomePageState extends State<HomePage>
     _updateAppBadge();
     unawaited(_syncAndroidNotificationState());
     //注册撤回消息监听
-    ChatKitClient.instance.registerRevokedMessage();
+    // ChatKitClient.instance.registerRevokedMessage();
     //设置pushPayload
     ChatKitClient.instance.chatUIConfig.getPushPayload = _getPushPayload;
     //处理native端传递过来的消息
@@ -358,7 +362,37 @@ class HomePageState extends State<HomePage>
 
   initMessageFilter() {
     Alog.i(tag: 'HomePage', content: 'initMessageFilter start');
+    if (Platform.isWindows) {
+      NimCore.instance.messageService.setMessageFilter(_windowsMessageFilter);
+      return;
+    }
     NimCore.instance.messageService.setMessageFilter(_messageFilter);
+  }
+
+  Future<bool> _windowsMessageFilter(NIMMessage message) async {
+    if (message.conversationType == NIMConversationType.p2p) {
+      return false;
+    }
+
+    final userInfo = getIt<IMLoginService>().userInfo;
+
+    if (message.messageType == NIMMessageType.notification) {
+      if (message.attachment is NIMMessageNotificationAttachment) {
+        NIMMessageNotificationAttachment attachment =
+            message.attachment as NIMMessageNotificationAttachment;
+        if (attachment.type == NIMMessageNotificationType.teamUpdateTInfo) {
+          if (attachment.updatedTeamInfo?.serverExtension?.isNotEmpty == true) {
+            return true;
+          }
+        } else if (attachment.type == NIMMessageNotificationType.teamKick) {
+          if (userInfo?.gender == CustomUserType.normal &&
+              !(attachment.targetIds?.contains(userInfo?.accountId) ?? false)) {
+            return true;
+          }
+        }
+      }
+    }
+    return false;
   }
 
   Future<bool> _messageFilter(NIMMessage message) async {
@@ -466,8 +500,6 @@ class HomePageState extends State<HomePage>
         _refreshUserInfo();
       }
     });
-    print(
-        "ddd==data sync home page set up listener == ${_onDataSyncSubscription}");
     _onUserProfileChangedSubscription =
         NimCore.instance.userService.onUserProfileChanged.listen((event) {
       final accountId =
@@ -776,6 +808,9 @@ class HomePageState extends State<HomePage>
   //获取pushPayload
   Future<Map<String, dynamic>> _getPushPayload(
       NIMMessage message, String conversationId) async {
+    if (Platform.isWindows || Platform.isMacOS) {
+      return {};
+    }
     final config = await NotificationAndSoundSettingsStore.load();
     final pushPayload = <String, dynamic>{};
 
@@ -2009,9 +2044,6 @@ String _mapLoginErrorMessage(int code, String? details,
     case 20099:
       return s.commonServiceExceptionShort;
     default:
-      if (details != null && details.isNotEmpty) {
-        return details;
-      }
-      return s.loginErrorFallback(code);
+      return ErrorCode.message(code);
   }
 }

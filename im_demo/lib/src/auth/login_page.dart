@@ -688,6 +688,13 @@ class _LoginPageState extends State<LoginPage> {
       onPressed: () {
         controller.clear();
         _updateSubmitState();
+        if (_isDesktop && _accountFocus.hasFocus) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) {
+              _showAccountOverlay();
+            }
+          });
+        }
       },
       icon: const Icon(Icons.close, size: 18, color: Color(0xFFB8BCC4)),
     );
