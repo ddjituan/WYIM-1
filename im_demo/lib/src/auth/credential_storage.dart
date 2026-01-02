@@ -10,11 +10,20 @@ class CredentialStorage {
   static const String _passwordKey = 'auth_saved_password';
 
   /// 清理本地保存的登录凭证和密码信息。
-  static Future<void> clearSavedPasswords() async {
+  /// 可选传入账号以便保留账号并清空密码。
+  static Future<void> clearSavedPasswords({String? account}) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_rememberKey, false);
-    await prefs.remove(_accountKey);
+    if (account == null) {
+      await prefs.remove(_accountKey);
+    } else {
+      await prefs.setString(_accountKey, account);
+    }
     await prefs.remove(_passwordKey);
-    await AutoLoginStorage.clear();
+    if (account == null) {
+      await AutoLoginStorage.clear();
+    } else {
+      await AutoLoginStorage.saveAccountOnly(account);
+    }
   }
 }

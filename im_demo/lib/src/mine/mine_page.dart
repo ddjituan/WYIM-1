@@ -373,7 +373,7 @@ class _MinePageState extends State<MinePage> {
                   if (!mounted) {
                     return;
                   }
-                  await AutoLoginStorage.clear();
+                  await AutoLoginStorage.disableAutoLogin();
                   Navigator.of(context).pushAndRemoveUntil(
                     MaterialPageRoute(builder: (_) => const SplashPage()),
                     (route) => false,

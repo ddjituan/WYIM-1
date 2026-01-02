@@ -447,12 +447,10 @@ class _RegisterPageState extends State<RegisterPage> {
           child: Column(
             children: [
               AuthHeader(
-                leading: IconButton(
-                  onPressed:
+                leading: GestureDetector(
+                  onTap:
                       widget.onBack ?? () => Navigator.of(context).maybePop(),
-                  splashRadius: 20,
-                  padding: EdgeInsets.zero,
-                  icon: const Icon(
+                  child: const Icon(
                     Icons.arrow_back_ios_new,
                     color: Color(0xFF337EFF),
                     size: 20,

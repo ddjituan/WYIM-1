@@ -123,6 +123,28 @@ class _LoginPageState extends State<LoginPage> {
     }
   }
 
+  @override
+  void didUpdateWidget(covariant LoginPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final newAccount = widget.initialAccount;
+    final newPassword = widget.initialPassword;
+    final accountChanged =
+        newAccount != null && newAccount != oldWidget.initialAccount;
+    final passwordChanged =
+        newPassword != null && newPassword != oldWidget.initialPassword;
+    if (accountChanged && _accountCtrl.text.isEmpty) {
+      _accountCtrl.text = newAccount;
+    }
+    if (passwordChanged && _passwordCtrl.text.isEmpty) {
+      _passwordCtrl.text = newPassword;
+      _rememberPassword = newPassword.isNotEmpty;
+    }
+    if (accountChanged || passwordChanged) {
+      _hasInitialPrefill = true;
+      _updateSubmitState();
+    }
+  }
+
   void initLanguage() async {
     final saveLanguage = await ConfigRepo.getLanguage();
     if (!mounted) {
@@ -233,6 +255,9 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   Future<void> _loadLatestAccountForService({bool clearOnEmpty = false}) async {
+    if (Platform.isAndroid || Platform.isIOS) {
+      return;
+    }
     final accounts = await QuickAccountStorage.loadAccounts();
     if (!mounted) {
       return;
@@ -687,6 +712,12 @@ class _LoginPageState extends State<LoginPage> {
       splashRadius: 18,
       onPressed: () {
         controller.clear();
+        if (identical(controller, _accountCtrl)) {
+          _passwordCtrl.clear();
+          setState(() {
+            _matchedAccount = null;
+          });
+        }
         _updateSubmitState();
         if (_isDesktop && _accountFocus.hasFocus) {
           WidgetsBinding.instance.addPostFrameCallback((_) {

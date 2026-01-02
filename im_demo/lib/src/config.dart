@@ -9,6 +9,7 @@ import 'package:nim_chatkit/repo/config_repo.dart';
 import 'package:nim_core_v2/nim_core.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:nim_chatkit/im_kit_client.dart';
+import 'package:netease_common_ui/base/default_language.dart';
 
 class IMDemoConfig {
   //云信IM appKey
@@ -25,6 +26,20 @@ class IMDemoConfig {
 }
 
 class NIMSDKOptionsConfig {
+  static String getCustomPushContentKey() {
+    if (CommonUIDefaultLanguage.commonDefaultLanguage == languageZh) {
+      return 'cn';
+    }
+    if (CommonUIDefaultLanguage.commonDefaultLanguage == languageEn) {
+      return 'en';
+    }
+    if (CommonUIDefaultLanguage.commonDefaultLanguage == 'vi') {
+      return 'vn';
+    }
+
+    return 'en';
+  }
+
   static Future<NIMSDKOptions?> getSDKOptions(String appKey) async {
     NIMSDKOptions? options;
     final enableCloudConversation = await IMKitClient.enableCloudConversation;
@@ -54,8 +69,9 @@ class NIMSDKOptionsConfig {
             MessageNotificationHelper.buildDisplayNameForMessageNotifier,
         displayTitleForMessageNotifierProvider:
             MessageNotificationHelper.buildTitleForMessageNotifier,
-        customPushContentType: '中文',
+        customPushContentType: getCustomPushContentKey(),
       );
+      print("ddd==${getCustomPushContentKey()}");
       ConfigRepo.saveStatusBarNotificationConfig(config, saveToNative: false);
     } else if (Platform.isIOS) {
       final directory = await getApplicationDocumentsDirectory();

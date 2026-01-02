@@ -198,7 +198,7 @@ class _MineSettingPageState extends State<MineSettingPage> {
                     return;
                   }
                   if (success) {
-                    await AutoLoginStorage.clear();
+                    await AutoLoginStorage.disableAutoLogin();
                     Navigator.of(context).pushAndRemoveUntil(
                       MaterialPageRoute(builder: (_) => const SplashPage()),
                       (route) => false,

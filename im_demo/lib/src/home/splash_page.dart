@@ -53,6 +53,7 @@ class _SplashState extends State<SplashPage> {
   bool _isLoggingIn = false;
   bool _checkingAutoLogin = false;
   bool _forceNextLogin = false;
+  AutoLoginCredentials? _savedCredentials;
   // ignore: unused_field
   bool _notificationPermissionRequested = false;
 
@@ -99,7 +100,10 @@ class _SplashState extends State<SplashPage> {
     }
 
     return LoginPage(
+      initialAccount: _savedCredentials?.account,
+      initialPassword: _savedCredentials?.password,
       onSubmit: _handleLogin,
+      onSubmitWithRemember: _handleLoginWithRemember,
       onRegister: _handleRegister,
       onResetPassword: _handleResetPassword,
     );
@@ -108,6 +112,7 @@ class _SplashState extends State<SplashPage> {
   @override
   void initState() {
     super.initState();
+    _preloadSavedCredentials();
     //init IM SDK
     // unawaited(_requestAndroidNotificationPermission());
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -117,12 +122,22 @@ class _SplashState extends State<SplashPage> {
     });
   }
 
+  Future<void> _preloadSavedCredentials() async {
+    final saved = await AutoLoginStorage.loadSaved();
+    if (!mounted || saved == null) {
+      return;
+    }
+    setState(() {
+      _savedCredentials = saved;
+    });
+  }
+
   void updateAPNsToken() async {
     if (NimCore.instance.isInitialized &&
         Platform.isIOS &&
         widget.deviceToken != null) {
-      NimCore.instance.apnsService
-          .updateApnsTokenWithCustomKey(widget.deviceToken!, '中文');
+      NimCore.instance.apnsService.updateApnsTokenWithCustomKey(
+          widget.deviceToken!, NIMSDKOptionsConfig.getCustomPushContentKey());
       String str = widget.deviceToken!
           .map((byte) => byte.toRadixString(16).padLeft(2, '0'))
           .join();
@@ -165,11 +180,33 @@ class _SplashState extends State<SplashPage> {
     );
   }
 
-  Future<void> _handleLoginSuccess(String account, String password) async {
+  Future<void> _clearAutoLoginCache() async {
+    await AutoLoginStorage.clear();
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _savedCredentials = null;
+    });
+  }
+
+  Future<void> _handleLoginSuccess(
+    String account,
+    String password, {
+    bool rememberPassword = true,
+  }) async {
     updateAPNsToken();
-    await AutoLoginStorage.save(account, password);
+    if (rememberPassword) {
+      await AutoLoginStorage.save(account, password);
+    } else {
+      await AutoLoginStorage.saveAccountOnly(account);
+    }
     if (NavigationHelper.isDesktop) {
-      await _updateQuickAccountCache(account, password);
+      await _updateQuickAccountCache(
+        account,
+        rememberPassword ? password : '',
+        rememberPassword: rememberPassword,
+      );
     }
     if (!mounted) {
       return;
@@ -177,13 +214,18 @@ class _SplashState extends State<SplashPage> {
     setState(() {
       haveLogin = true;
       _checkingAutoLogin = false;
+      _savedCredentials = AutoLoginCredentials(
+        account: account,
+        password: rememberPassword ? password : '',
+      );
     });
   }
 
   Future<void> _updateQuickAccountCache(
     String account,
-    String password,
-  ) async {
+    String password, {
+    bool rememberPassword = true,
+  }) async {
     NIMUserInfo? info;
     try {
       final loginService = _loginServiceOrNull;
@@ -208,7 +250,7 @@ class _SplashState extends State<SplashPage> {
     final snapshot = QuickAccount(
       account: account,
       password: password,
-      rememberPassword: existing?.rememberPassword ?? true,
+      rememberPassword: rememberPassword,
       nickname: info?.name ?? existing?.nickname,
       avatar: info?.avatar ?? existing?.avatar,
       groupId: existing?.groupId,
@@ -260,6 +302,7 @@ class _SplashState extends State<SplashPage> {
     String account,
     String password, {
     required bool isAutoLogin,
+    required bool rememberPassword,
   }) async {
     if (!mounted) {
       return false;
@@ -292,7 +335,11 @@ class _SplashState extends State<SplashPage> {
     );
 
     if (success == true) {
-      await _handleLoginSuccess(account, password);
+      await _handleLoginSuccess(
+        account,
+        password,
+        rememberPassword: rememberPassword,
+      );
       return true;
     }
 
@@ -376,12 +423,14 @@ class _SplashState extends State<SplashPage> {
       }
       if (success) {
         final credentials = await AutoLoginStorage.load();
+        final savedCredentials = await AutoLoginStorage.loadSaved();
         if (!mounted) {
           return;
         }
         setState(() {
           _sdkReady = true;
           _checkingAutoLogin = credentials != null;
+          _savedCredentials = savedCredentials ?? credentials;
         });
         if (credentials != null) {
           await _tryAutoLogin(credentials);
@@ -421,11 +470,47 @@ class _SplashState extends State<SplashPage> {
   Future<AuthResult> _handleLogin(
     String account,
     String password, [
-    String? _safePassword,
-    String? _nickname,
+    String? safePassword,
+    String? nickname,
   ]) async {
+    return _handleLoginInternal(
+      account,
+      password,
+      safePassword: safePassword,
+      nickname: nickname,
+      rememberPassword: true,
+    );
+  }
+
+  Future<AuthResult> _handleLoginWithRemember(
+    String account,
+    String password,
+    bool rememberPassword, [
+    String? safePassword,
+    String? nickname,
+  ]) async {
+    return _handleLoginInternal(
+      account,
+      password,
+      safePassword: safePassword,
+      nickname: nickname,
+      rememberPassword: rememberPassword,
+    );
+  }
+
+  Future<AuthResult> _handleLoginInternal(
+    String account,
+    String password, {
+    String? safePassword,
+    String? nickname,
+    bool rememberPassword = true,
+  }) async {
     await _doInit();
-    return _loginWithCredentials(account, password);
+    return _loginWithCredentials(
+      account,
+      password,
+      rememberPassword: rememberPassword,
+    );
   }
 
   Future<void> _tryAutoLogin(AutoLoginCredentials credentials) async {
@@ -458,6 +543,7 @@ class _SplashState extends State<SplashPage> {
     String account,
     String password, {
     bool isAutoLogin = false,
+    bool rememberPassword = true,
   }) async {
     final s = S.of(context);
     if (_isLoggingIn) {
@@ -497,7 +583,7 @@ class _SplashState extends State<SplashPage> {
     if (result.code == 417) {
       if (isAutoLogin) {
         _forceNextLogin = true;
-        await AutoLoginStorage.clear();
+        await _clearAutoLoginCache();
         if (mounted) {
           setState(() {
             _checkingAutoLogin = false;
@@ -524,7 +610,11 @@ class _SplashState extends State<SplashPage> {
     }
 
     if (result.isSuccess) {
-      await _handleLoginSuccess(account, password);
+      await _handleLoginSuccess(
+        account,
+        password,
+        rememberPassword: rememberPassword,
+      );
       return const AuthResult(success: true);
     }
 
@@ -533,18 +623,19 @@ class _SplashState extends State<SplashPage> {
         account,
         password,
         isAutoLogin: isAutoLogin,
+        rememberPassword: rememberPassword,
       );
       if (verified) {
         return const AuthResult(success: true);
       }
       if (isAutoLogin) {
-        await AutoLoginStorage.clear();
+        await _clearAutoLoginCache();
       }
       return AuthResult(success: false, message: s.loginVerificationIncomplete);
     }
 
     if (isAutoLogin) {
-      await AutoLoginStorage.clear();
+      await _clearAutoLoginCache();
       if (mounted) {
         setState(() {
           _checkingAutoLogin = false;

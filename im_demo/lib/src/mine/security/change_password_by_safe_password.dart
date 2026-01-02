@@ -356,9 +356,10 @@ class _SecurityChangePasswordBySafeState
           actions: [
             CupertinoDialogAction(
               onPressed: () async {
+                final account = IMKitClient.account();
                 Navigator.of(dialogContext).pop();
                 await IMKitClient.logoutIM();
-                await CredentialStorage.clearSavedPasswords();
+                await CredentialStorage.clearSavedPasswords(account: account);
                 if (!mounted) {
                   return;
                 }

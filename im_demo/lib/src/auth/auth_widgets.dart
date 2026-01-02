@@ -82,13 +82,16 @@ class AuthHeader extends StatelessWidget {
       child: Row(
         children: [
           leading ?? const SizedBox(),
-          TextButton(
-            onPressed: onActionTap,
-            child: Text(
-              actionText,
-              style: const TextStyle(
-                color: Color(0xFF337EFF),
-                fontSize: 14,
+          GestureDetector(
+            onTap: onActionTap,
+            child: Container(
+              color: Colors.transparent,
+              child: Text(
+                actionText,
+                style: const TextStyle(
+                  color: Color(0xFF337EFF),
+                  fontSize: 14,
+                ),
               ),
             ),
           ),
