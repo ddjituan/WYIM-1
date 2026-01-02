@@ -121,7 +121,8 @@ class _SplashState extends State<SplashPage> {
     if (NimCore.instance.isInitialized &&
         Platform.isIOS &&
         widget.deviceToken != null) {
-      NimCore.instance.apnsService.updateApnsToken(widget.deviceToken!);
+      NimCore.instance.apnsService
+          .updateApnsTokenWithCustomKey(widget.deviceToken!, '中文');
       String str = widget.deviceToken!
           .map((byte) => byte.toRadixString(16).padLeft(2, '0'))
           .join();

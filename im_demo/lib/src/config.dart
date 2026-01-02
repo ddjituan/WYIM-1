@@ -54,6 +54,7 @@ class NIMSDKOptionsConfig {
             MessageNotificationHelper.buildDisplayNameForMessageNotifier,
         displayTitleForMessageNotifierProvider:
             MessageNotificationHelper.buildTitleForMessageNotifier,
+        customPushContentType: '中文',
       );
       ConfigRepo.saveStatusBarNotificationConfig(config, saveToNative: false);
     } else if (Platform.isIOS) {
@@ -63,7 +64,7 @@ class NIMSDKOptionsConfig {
         shouldSyncStickTopSessionInfos: true,
         enableTeamMessageReadReceipt: true,
         sdkRootDir: '${directory.path}/NIMFlutter',
-        apnsCername: 'com.laicai.im2',
+        apnsCername: 'product',
         pkCername: '',
         shouldConsiderRevokedMessageUnreadCount: true,
         shouldSyncUnreadCount: true,
