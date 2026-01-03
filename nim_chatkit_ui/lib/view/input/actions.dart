@@ -100,19 +100,8 @@ Future<bool> requestActionPermissions(
   if (action.permissions == null) {
     return true;
   }
-  final bool showNotice = action.permissionDesc?.isNotEmpty == true;
-  if (showNotice) {
-    showTopWarningDialog(
-      context: context,
-      title: action.permissionTitle,
-      content: action.permissionDesc ?? '',
-    );
-  }
   final bool granted =
       await PermissionsHelper.requestPermission(action.permissions!);
-  if (showNotice && context.mounted) {
-    Navigator.of(context).pop();
-  }
   if (!granted) {
     await PermissionDialogHelper.showPermissionDeniedDialog(
       context,

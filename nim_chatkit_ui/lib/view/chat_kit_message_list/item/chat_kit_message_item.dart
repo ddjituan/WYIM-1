@@ -11,7 +11,7 @@ import 'package:common/common.dart';
 import 'package:common/error_code.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:fluttertoast/fluttertoast.dart';
+
 import 'package:intl/intl.dart' as Intl;
 import 'package:netease_common_ui/ui/dialog.dart';
 import 'package:netease_common_ui/ui/progress_ring.dart';

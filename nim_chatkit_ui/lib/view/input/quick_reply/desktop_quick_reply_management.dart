@@ -5,7 +5,6 @@ import 'package:common/utils/toast.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart';
-import 'package:fluttertoast/fluttertoast.dart';
 
 import 'desktop_quick_reply_editor.dart';
 import 'quick_reply_store.dart';

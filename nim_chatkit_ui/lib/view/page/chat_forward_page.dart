@@ -2,9 +2,10 @@
 // Use of this source code is governed by a MIT license that can be
 // found in the LICENSE file.
 
+import 'package:common/utils/toast.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:fluttertoast/fluttertoast.dart';
+
 import 'package:common/avatar.dart';
 import 'package:netease_common_ui/utils/text_search.dart';
 import 'package:netease_common_ui/widgets/transparent_scaffold.dart';
@@ -492,10 +493,9 @@ class _ChatForwardPageState extends State<ChatForwardPage>
 
   void addSelected(List<SelectedBeam> selectedList, SelectedBeam selected) {
     if (selectedList.length >= widget.maxSelectedCount) {
-      Fluttertoast.showToast(
-          msg: S
-              .of(context)
-              .maxSelectConversationLimit(widget.maxSelectedCount.toString()));
+      ChatToast.toast(S
+          .of(context)
+          .maxSelectConversationLimit(widget.maxSelectedCount.toString()));
     } else {
       _model.addSelected(selected);
     }

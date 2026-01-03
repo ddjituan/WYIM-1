@@ -2,9 +2,10 @@
 // Use of this source code is governed by a MIT license that can be
 // found in the LICENSE file.
 
+import 'package:common/common.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:fluttertoast/fluttertoast.dart';
+
 import 'package:netease_common_ui/base/base_state.dart';
 import 'package:common/avatar.dart';
 import 'package:netease_common_ui/ui/dialog.dart';
@@ -164,8 +165,7 @@ class TeamMemberListItemState extends BaseState<TeamMemberListItem> {
               .removeTeamManager(tid, account)
               .then((value) {
             if (!value.isSuccess) {
-              Fluttertoast.showToast(
-                  msg: S.of(context).teamManagerRemoveFailed);
+              ChatToast.toast(S.of(context).teamManagerRemoveFailed);
             }
           });
         }

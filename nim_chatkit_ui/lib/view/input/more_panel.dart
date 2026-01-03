@@ -11,7 +11,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:fluttertoast/fluttertoast.dart';
+
 import 'package:image_picker/image_picker.dart';
 import 'package:netease_common_ui/ui/dialog.dart';
 import 'package:netease_common_ui/utils/color_utils.dart';
@@ -328,8 +328,8 @@ class _MorePanelState extends BaseState<MorePanel> {
             int overSize =
                 ChatKitClient.instance.chatUIConfig.maxVideoSize ?? 200;
             if (size > overSize * 1024 * 1024) {
-              Fluttertoast.showToast(
-                  msg: S.of(context).chatMessageFileSizeOverLimit("$overSize"));
+              ChatToast.toast(
+                  S.of(context).chatMessageFileSizeOverLimit("$overSize"));
               return;
             }
             context.read<ChatViewModel>().sendVideoMessage(

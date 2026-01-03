@@ -5,7 +5,6 @@
 import 'dart:async';
 import 'dart:ffi';
 
-import 'package:fluttertoast/fluttertoast.dart';
 import 'package:lottie/lottie.dart';
 import 'package:netease_common_ui/utils/connectivity_checker.dart';
 import 'package:nim_chatkit/service_locator.dart';
@@ -182,7 +181,7 @@ class _TranslatePanelState extends State<TranslatePanel> {
   }
 
   _onTranslateSureClick() async {
-    if (!(await haveConnectivity(gravity: ToastGravity.CENTER))) {
+    if (!(await haveConnectivity())) {
       return;
     }
 

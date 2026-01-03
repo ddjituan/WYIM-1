@@ -11,7 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:fluttertoast/fluttertoast.dart';
+
 import 'package:intl/intl.dart';
 import 'package:netease_common_ui/base/base_state.dart';
 import 'package:netease_common_ui/ui/dialog.dart';
@@ -932,10 +932,9 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
     var selectedMessages = context.read<ChatViewModel>().selectedMessages;
     //判断选择消息的数量
     if (selectedMessages.length > mergedMessageLimit) {
-      Fluttertoast.showToast(
-          msg: S
-              .of(context)
-              .chatMessageMergedForwardLimitOut(mergedMessageLimit.toString()));
+      ChatToast.toast(S
+          .of(context)
+          .chatMessageMergedForwardLimitOut(mergedMessageLimit.toString()));
       return;
     }
     //判断不能合并转发的
@@ -986,9 +985,9 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
     }
     var selectedMessages = context.read<ChatViewModel>().selectedMessages;
     if (selectedMessages.length > forwardMessageLimit) {
-      Fluttertoast.showToast(
-          msg: S.of(context).chatMessageForwardOneByOneLimitOut(
-              forwardMessageLimit.toString()));
+      ChatToast.toast(S
+          .of(context)
+          .chatMessageForwardOneByOneLimitOut(forwardMessageLimit.toString()));
       return;
     }
 
