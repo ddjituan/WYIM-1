@@ -1324,8 +1324,9 @@ class DemoKitClientLocalizationsEn extends DemoKitClientLocalizations {
   String get loginFailed => 'Login failed';
 
   @override
-  String homeTrayTooltip(String account, String nickname) {
-    return 'Account: $account\nNickname: $nickname';
+  String homeTrayTooltip(
+      String service, String account, String remark, String nickname) {
+    return 'Server:  $service\nAccount:  $account\nRemark:  $remark\nNickname:  $nickname';
   }
 
   @override

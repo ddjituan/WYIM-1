@@ -508,13 +508,19 @@
   },
   "searchHint": "搜索",
   "loginFailed": "登录失败",
-  "homeTrayTooltip": "账号: {account} \n昵称: {nickname}",
+  "homeTrayTooltip": "服务器:  {service}\n账号:  {account}\n备注:  {remark}\n昵称:  {nickname}",
   "trayMenuShow": "显示应用",
   "trayMenuExit": "退出",
   "errorUnknown": "未知错误",
   "@homeTrayTooltip": {
     "placeholders": {
+      "service": {
+        "type": "String"
+      },
       "account": {
+        "type": "String"
+      },
+      "remark": {
         "type": "String"
       },
       "nickname": {

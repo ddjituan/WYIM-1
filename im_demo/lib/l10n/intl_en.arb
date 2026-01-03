@@ -526,10 +526,16 @@
   }
   ,"searchHint": "Search"
   ,"loginFailed": "Login failed"
-  ,"homeTrayTooltip": "Account: {account}\nNickname: {nickname}"
+  ,"homeTrayTooltip": "Server:  {service}\nAccount:  {account}\nRemark:  {remark}\nNickname:  {nickname}"
   ,"@homeTrayTooltip": {
     "placeholders": {
+      "service": {
+        "type": "String"
+      },
       "account": {
+        "type": "String"
+      },
+      "remark": {
         "type": "String"
       },
       "nickname": {

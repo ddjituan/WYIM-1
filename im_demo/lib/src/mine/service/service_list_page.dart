@@ -183,7 +183,7 @@ class _ServiceListPageState extends State<ServiceListPage> {
                           ),
                           const SizedBox(height: 6),
                           Text(
-                            s.serviceIdLabel(StringOffset.decode(item.id)),
+                            s.serviceIdLabel(item.id),
                             style: const TextStyle(
                               fontSize: 14,
                               color: Color(0xFF8D8D8D),
@@ -272,7 +272,7 @@ class _ServiceEditPageState extends State<ServiceEditPage> {
 
     _serviceIdController = TextEditingController();
     if (widget.service != null) {
-      _serviceIdController.text = StringOffset.decode(widget.service!.id);
+      _serviceIdController.text = widget.service!.id;
     }
     _setDefault = widget.service?.isDefault ?? false;
   }
@@ -299,7 +299,7 @@ class _ServiceEditPageState extends State<ServiceEditPage> {
     }
 
     final model = ServiceConfig(
-      id: StringOffset.encode(serviceId),
+      id: serviceId,
       remark: remark,
       isDefault: _setDefault,
     );

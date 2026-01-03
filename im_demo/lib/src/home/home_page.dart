@@ -29,6 +29,8 @@ import 'package:im_demo/src/mine/security/security_change_password_page.dart';
 import 'package:im_demo/src/notifications/local_notification_service.dart';
 import 'package:im_demo/src/notifications/notification_and_sound_settings.dart';
 import 'package:im_demo/src/notifications/message_notification_helper.dart';
+import 'package:im_demo/src/mine/service/service_repository.dart';
+import 'package:im_demo/src/mine/switch_account/quick_account_storage.dart';
 import 'package:netease_common_ui/utils/color_utils.dart';
 import 'package:nim_chatkit/im_kit_client.dart';
 import 'package:nim_chatkit/router/imkit_router_factory.dart';
@@ -550,39 +552,103 @@ class HomePageState extends State<HomePage>
 
   String account = '';
   String nickname = '';
+  String _serviceName = '';
+  String _accountRemark = '';
 
-  void updateToolTip() {
-    final s = S.of(context);
-    final userInfo = getIt<IMLoginService>().userInfo;
-    if (userInfo != null) {
-      final account = userInfo.accountId ?? '';
-      final nickname = userInfo.name ?? '';
-      if (this.account == account && this.nickname == nickname) {
-        return;
-      }
-      this.account = account;
-      this.nickname = nickname;
-      final toolTip = s.homeTrayTooltip(account, nickname);
-      trayManager.setToolTip(toolTip);
-      _updateWindowsTaskbarTitle(account, nickname);
+  Future<void> updateToolTip() async {
+    if (!_isDesktop) {
+      return;
     }
+    final s = S.of(context);
+    final userInfo = _loginService.userInfo;
+    if (userInfo == null) {
+      return;
+    }
+
+    final nextAccount = userInfo.accountId ?? '';
+    final nextNickname = userInfo.name ?? '';
+    final service = await ServiceRepository.currentService();
+    final nextServiceName = (() {
+      final remark = service?.remark.trim() ?? '';
+      if (remark.isNotEmpty) {
+        return remark;
+      }
+      final id = service?.id.trim() ?? '';
+      return id;
+    })();
+
+    final accounts = await QuickAccountStorage.loadAccounts();
+    String nextRemark = '';
+    for (final item in accounts) {
+      if (item.account == nextAccount) {
+        nextRemark = item.remark?.trim() ?? '';
+        break;
+      }
+    }
+
+    if (!mounted) {
+      return;
+    }
+
+    final hasNoChanges = account == nextAccount &&
+        nickname == nextNickname &&
+        _serviceName == nextServiceName &&
+        _accountRemark == nextRemark;
+    if (hasNoChanges) {
+      return;
+    }
+
+    account = nextAccount;
+    nickname = nextNickname;
+    _serviceName = nextServiceName;
+    _accountRemark = nextRemark;
+
+    final resolvedService = _serviceName.isNotEmpty ? _serviceName : s.appName;
+    final resolvedRemark = _accountRemark.isNotEmpty ? _accountRemark : '-';
+    final resolvedNickname = nickname.isNotEmpty ? nickname : '-';
+    final resolvedAccount = account.isNotEmpty ? account : '-';
+
+    final tooltip = s.homeTrayTooltip(
+      resolvedService,
+      resolvedAccount,
+      resolvedRemark,
+      resolvedNickname,
+    );
+    await trayManager.setToolTip(tooltip);
+    _updateWindowsTaskbarTitle(
+      serviceName: resolvedService,
+      remark: _accountRemark,
+      nickname: nickname,
+      account: account,
+    );
   }
 
-  void _updateWindowsTaskbarTitle(String account, String nickname) {
+  void _updateWindowsTaskbarTitle({
+    required String serviceName,
+    required String remark,
+    required String nickname,
+    required String account,
+  }) {
     if (!Platform.isWindows) {
       return;
     }
+    final serviceTitle = serviceName.trim().isNotEmpty
+        ? serviceName.trim()
+        : S.of(context).homeWindowsTitleFallback;
     final trimmedAccount = account.trim();
+    final trimmedRemark = remark.trim();
     final trimmedNickname = nickname.trim();
     String title;
-    if (trimmedNickname.isNotEmpty && trimmedAccount.isNotEmpty) {
-      title = '$trimmedNickname($trimmedAccount)';
+    if (trimmedRemark.isNotEmpty && trimmedNickname.isNotEmpty) {
+      title = '$serviceTitle-${trimmedRemark}(${trimmedNickname})';
+    } else if (trimmedRemark.isNotEmpty) {
+      title = '$serviceTitle-$trimmedRemark';
     } else if (trimmedNickname.isNotEmpty) {
-      title = trimmedNickname;
+      title = '$serviceTitle-$trimmedNickname';
     } else if (trimmedAccount.isNotEmpty) {
-      title = trimmedAccount;
+      title = '$serviceTitle-$trimmedAccount';
     } else {
-      title = S.of(context).homeWindowsTitleFallback;
+      title = serviceTitle;
     }
     try {
       appWindow.title = title;
@@ -967,8 +1033,6 @@ class HomePageState extends State<HomePage>
 
   @override
   Widget build(BuildContext context) {
-    // final a = StringOffset.encode("https://bing.com");
-    // print("ddd==$a");
     final tabs = bottomNavigatorList(context);
     if (_isDesktop) {
       updateToolTip();

@@ -508,13 +508,19 @@
   },
   "searchHint": "Tìm kiếm",
   "loginFailed": "Đăng nhập thất bại",
-  "homeTrayTooltip": "Tài khoản: {account} \nBiệt danh: {nickname}",
+  "homeTrayTooltip": "Máy chủ:  {service}\nTài khoản:  {account}\nGhi chú:  {remark}\nBiệt danh:  {nickname}",
   "trayMenuShow": "Hiển thị ứng dụng",
   "trayMenuExit": "Thoát",
   "errorUnknown": "Lỗi không xác định",
   "@homeTrayTooltip": {
     "placeholders": {
+      "service": {
+        "type": "String"
+      },
       "account": {
+        "type": "String"
+      },
+      "remark": {
         "type": "String"
       },
       "nickname": {

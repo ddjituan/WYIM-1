@@ -1325,8 +1325,9 @@ class DemoKitClientLocalizationsVi extends DemoKitClientLocalizations {
   String get loginFailed => 'Đăng nhập thất bại';
 
   @override
-  String homeTrayTooltip(String account, String nickname) {
-    return 'Tài khoản: $account \nBiệt danh: $nickname';
+  String homeTrayTooltip(
+      String service, String account, String remark, String nickname) {
+    return 'Máy chủ:  $service\nTài khoản:  $account\nGhi chú:  $remark\nBiệt danh:  $nickname';
   }
 
   @override

@@ -385,7 +385,7 @@ class ServiceRepository {
       }
     }
 
-    final builtInId = StringOffset.encode(_builtInAppKey);
+    final builtInId = _builtInAppKey;
     final builtInFileName =
         '${_sanitizeRemark(_builtInRemark)}$_builtInFileSuffix$_fileExtension';
     final hasBuiltIn = entries.any((e) => e.service.id == builtInId);

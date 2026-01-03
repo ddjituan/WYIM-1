@@ -2526,8 +2526,9 @@ abstract class DemoKitClientLocalizations {
   /// No description provided for @homeTrayTooltip.
   ///
   /// In en, this message translates to:
-  /// **'Account: {account}\nNickname: {nickname}'**
-  String homeTrayTooltip(String account, String nickname);
+  /// **'Server:  {service}\nAccount:  {account}\nRemark:  {remark}\nNickname:  {nickname}'**
+  String homeTrayTooltip(
+      String service, String account, String remark, String nickname);
 
   /// No description provided for @trayMenuShow.
   ///
