@@ -68,6 +68,7 @@
         android:name=".FlutterIMApplication"
         android:usesCleartextTraffic="true"
         android:allowNativeHeapPointerTagging="false"
+        android:extractNativeLibs="true"
         android:icon="@mipmap/ic_logo">
         <activity
             android:name=".MainActivity"

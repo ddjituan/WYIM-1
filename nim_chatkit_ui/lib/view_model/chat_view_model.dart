@@ -1379,15 +1379,17 @@ class ChatViewModel extends ChangeNotifier {
     if (msgBuildResult.isSuccess && msgBuildResult.data != null) {
       if (conversationType == NIMConversationType.team && pushList != null) {
         pushConfig = NIMMessagePushConfig(
-            pushContent: trimmedTitle ?? effectiveContent,
-            forcePush: true,
-            forcePushContent: trimmedTitle ?? effectiveContent,
-            forcePushAccountIds: pushList);
+          pushContent: trimmedTitle ?? effectiveContent,
+          forcePush: true,
+          forcePushContent: trimmedTitle ?? effectiveContent,
+          forcePushAccountIds: pushList,
+        );
       } else {
         //兼容单聊@ 数字人的case，此处forcePush 不生效，只用于获取数字人agent
         pushConfig = NIMMessagePushConfig(
-            pushContent: trimmedTitle ?? effectiveContent,
-            forcePushAccountIds: pushList);
+          pushContent: trimmedTitle ?? effectiveContent,
+          forcePushAccountIds: pushList,
+        );
       }
       if (aitMap != null) {
         msgBuildResult.data!.serverExtension = jsonEncode({
@@ -1490,7 +1492,7 @@ class ChatViewModel extends ChangeNotifier {
     NIMMessageTargetConfig? targetConfig,
   }) async {
     var pc = pushConfig ?? NIMMessagePushConfig();
-    pc.pushContent = S.of().newMessagePush;
+    pc.pushContent = Global.pushContent;
 
     bool basePushEnabled = false;
     switch (message.messageType) {
@@ -1635,6 +1637,7 @@ class ChatViewModel extends ChangeNotifier {
         }
       });
     } else {
+      print("ddd==${params.toJson()}");
       ChatMessageRepo.sendMessage(
               message: message, conversationId: conversationId, params: params)
           .then((result) {

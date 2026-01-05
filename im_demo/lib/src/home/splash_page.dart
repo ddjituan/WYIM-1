@@ -28,6 +28,7 @@ import 'package:nim_chatkit/services/login/im_login_service.dart';
 import 'package:nim_chatkit_ui/helper/navigation_helper.dart';
 import 'package:nim_core_v2/nim_core.dart';
 import 'package:netease_common_ui/base/default_language.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 class SplashPage extends StatefulWidget {
   final Uint8List? deviceToken;
@@ -114,7 +115,7 @@ class _SplashState extends State<SplashPage> {
     super.initState();
     _preloadSavedCredentials();
     //init IM SDK
-    // unawaited(_requestAndroidNotificationPermission());
+    unawaited(_requestAndroidNotificationPermission());
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!Platform.isWindows) {
         _doInit();
@@ -136,8 +137,7 @@ class _SplashState extends State<SplashPage> {
     if (NimCore.instance.isInitialized &&
         Platform.isIOS &&
         widget.deviceToken != null) {
-      NimCore.instance.apnsService.updateApnsTokenWithCustomKey(
-          widget.deviceToken!, NIMSDKOptionsConfig.getCustomPushContentKey());
+      NimCore.instance.apnsService.updateApnsToken(widget.deviceToken!);
       String str = widget.deviceToken!
           .map((byte) => byte.toRadixString(16).padLeft(2, '0'))
           .join();
@@ -145,29 +145,20 @@ class _SplashState extends State<SplashPage> {
     }
   }
 
-  // Future<void> _requestAndroidNotificationPermission() async {
-  //   if (!Platform.isAndroid || _notificationPermissionRequested) {
-  //     return;
-  //   }
-  //   _notificationPermissionRequested = true;
-  //   try {
-  //     final status = await Permission.notification.status;
-  //     if (status == PermissionStatus.granted ||
-  //         status == PermissionStatus.provisional) {
-  //       return;
-  //     }
-  //     await Permission.notification.request();
-  //   } catch (error) {
-  //     Alog.w(
-  //       tag: 'SplashPage',
-  //       content: 'Failed to request notification permission: $error',
-  //     );
-  //     setState(() {
-  //       _initFailed = true;
-  //       _initError = '权限请求失败：$error';
-  //     });
-  //   }
-  // }
+  Future<void> _requestAndroidNotificationPermission() async {
+    if (!Platform.isAndroid || _notificationPermissionRequested) {
+      return;
+    }
+    _notificationPermissionRequested = true;
+    try {
+      final status = await Permission.notification.status;
+      if (status == PermissionStatus.granted ||
+          status == PermissionStatus.provisional) {
+        return;
+      }
+      await Permission.notification.request();
+    } catch (error) {}
+  }
 
   Widget _buildLogoLoading() {
     return Scaffold(

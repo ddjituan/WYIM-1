@@ -292,13 +292,13 @@ class HomePageState extends State<HomePage>
     }
   }
 
-  initPushConfig() {
-    if (Platform.isWindows || Platform.isMacOS) {
-      return;
-    }
-    NimCore.instance.settingsService
-        .setDndConfig(NIMDndConfig(showDetail: false));
-  }
+  // initPushConfig() {
+  //   if (Platform.isWindows || Platform.isMacOS) {
+  //     return;
+  //   }
+  //   NimCore.instance.settingsService
+  //       .setDndConfig(NIMDndConfig(showDetail: false));
+  // }
 
   @override
   void initState() {
@@ -306,7 +306,7 @@ class HomePageState extends State<HomePage>
     ChatToast.init(context);
     WidgetsBinding.instance.addObserver(this);
     initMessageFilter();
-    initPushConfig();
+    // initPushConfig();
     final lifecycleState = WidgetsBinding.instance.lifecycleState;
     _isAppForeground =
         lifecycleState == null || lifecycleState == AppLifecycleState.resumed;
