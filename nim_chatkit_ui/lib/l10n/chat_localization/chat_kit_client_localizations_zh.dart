@@ -1163,4 +1163,7 @@ class ChatKitClientLocalizationsZh extends ChatKitClientLocalizations {
   String pendingNewMessageCountTips(int count) {
     return '$count条未读消息';
   }
+
+  @override
+  String get notFriendLocalTips => '你还不是他(她)的好友，请重新申请添加对方，对方通过后，才能聊天。';
 }

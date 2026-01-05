@@ -2139,6 +2139,12 @@ abstract class ChatKitClientLocalizations {
   /// In en, this message translates to:
   /// **'{count}unread messages'**
   String pendingNewMessageCountTips(int count);
+
+  /// No description provided for @notFriendLocalTips.
+  ///
+  /// In en, this message translates to:
+  /// **'You are not yet friends with this person. Please send a new friend request. You can only chat after they accept your request.'**
+  String get notFriendLocalTips;
 }
 
 class _ChatKitClientLocalizationsDelegate

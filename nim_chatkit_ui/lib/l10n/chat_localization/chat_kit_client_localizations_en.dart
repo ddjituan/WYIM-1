@@ -1189,4 +1189,8 @@ class ChatKitClientLocalizationsEn extends ChatKitClientLocalizations {
   String pendingNewMessageCountTips(int count) {
     return '${count}unread messages';
   }
+
+  @override
+  String get notFriendLocalTips =>
+      'You are not yet friends with this person. Please send a new friend request. You can only chat after they accept your request.';
 }

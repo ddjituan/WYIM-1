@@ -303,7 +303,7 @@ class _ChatKitPinMessageItemState extends State<ChatKitPinMessageItem> {
               }
               if (value.code == 104404) {
                 ChatMessageRepo.saveTipsMessage(
-                    conversationId, '你还不是他(她)的好友，请重新申请添加对方，对方通过后，才能聊天。');
+                    conversationId, S.of(context).notFriendLocalTips);
               }
             });
           }
