@@ -416,7 +416,7 @@ class _TeamKitMemberProfilePageState extends State<TeamKitMemberProfilePage> {
     if (role == NIMTeamMemberRole.memberRoleManager) {
       return S.of(context).teamManager;
     }
-    return "成员";
+    return S.of(context).teamMemberTitle;
   }
 
   void _openTeamNickEditor() {

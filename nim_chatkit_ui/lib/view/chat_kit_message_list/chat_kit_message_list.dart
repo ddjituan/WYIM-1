@@ -944,7 +944,9 @@ class ChatKitMessageListState extends State<ChatKitMessageList>
               const Icon(Icons.arrow_upward, size: 16, color: arrowColor),
               const SizedBox(width: 6),
               Text(
-                '${_pendingNewMessageCount}条未读消息',
+                S
+                    .of(context)
+                    .pendingNewMessageCountTips(_pendingNewMessageCount),
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: textColor,
                 ),

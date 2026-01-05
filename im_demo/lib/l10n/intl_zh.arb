@@ -307,7 +307,7 @@
   "deviceInfoLoginTime": "登录时间：",
   "deviceTypeAndroid": "Android 设备",
   "deviceTypeIOS": "iOS 设备",
-  "deviceTypePC": "PC 客户端",
+  "deviceTypePC": "Windows 客户端",
   "deviceTypeMac": "Mac 客户端",
   "deviceTypeWeb": "Web 客户端",
   "deviceTypeRest": "REST 接入",
@@ -611,5 +611,7 @@
   "desktopSettingsCleanMediaMessage": "清除所有多媒体消息",
   "desktopSettingsCleanAllData": "清除所有信息",
   "cancel": "取消",
-  "ok": "确定"
+  "ok": "确定",
+  "notificationMessageTypeSticker":"[贴纸表情]",
+  "notificationMessageTypeUserCard":"[名片]"
 }

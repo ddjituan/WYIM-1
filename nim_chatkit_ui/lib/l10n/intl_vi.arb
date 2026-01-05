@@ -842,4 +842,12 @@
 	}
 	,"newMessagePush":"Bạn có tin nhắn mới"
 	,"chatUserNotInTeam": "Thành viên này không còn thuộc nhóm nữa!"
+	,"pendingNewMessageCountTips":"{count}tin nhắn chưa đọc"
+	,"@pendingNewMessageCountTips": {
+		"placeholders": {
+		"count": {
+			"type": "int"
+		}
+		}
+	}
 }

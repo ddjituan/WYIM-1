@@ -795,7 +795,7 @@ class DemoKitClientLocalizationsZh extends DemoKitClientLocalizations {
   String get deviceTypeIOS => 'iOS 设备';
 
   @override
-  String get deviceTypePC => 'PC 客户端';
+  String get deviceTypePC => 'Windows 客户端';
 
   @override
   String get deviceTypeMac => 'Mac 客户端';
@@ -1469,4 +1469,10 @@ class DemoKitClientLocalizationsZh extends DemoKitClientLocalizations {
 
   @override
   String get ok => '确定';
+
+  @override
+  String get notificationMessageTypeSticker => '[贴纸表情]';
+
+  @override
+  String get notificationMessageTypeUserCard => '[名片]';
 }

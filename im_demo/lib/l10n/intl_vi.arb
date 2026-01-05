@@ -611,5 +611,7 @@
   "desktopSettingsCleanMediaMessage": "Xóa tất cả tin nhắn đa phương tiện",
   "desktopSettingsCleanAllData": "Xóa tất cả thông tin",
   "cancel": "Hủy bỏ",
-  "ok": "Chắc chắn"
+  "ok": "Chắc chắn",
+  "notificationMessageTypeSticker":"[Nhãn dán]",
+  "notificationMessageTypeUserCard":"[Danh thiếp]"
 }

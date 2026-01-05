@@ -2133,6 +2133,12 @@ abstract class ChatKitClientLocalizations {
   /// In en, this message translates to:
   /// **'This member is no longer in the group!'**
   String get chatUserNotInTeam;
+
+  /// No description provided for @pendingNewMessageCountTips.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}unread messages'**
+  String pendingNewMessageCountTips(int count);
 }
 
 class _ChatKitClientLocalizationsDelegate

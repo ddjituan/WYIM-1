@@ -1184,4 +1184,9 @@ class ChatKitClientLocalizationsEn extends ChatKitClientLocalizations {
 
   @override
   String get chatUserNotInTeam => 'This member is no longer in the group!';
+
+  @override
+  String pendingNewMessageCountTips(int count) {
+    return '${count}unread messages';
+  }
 }

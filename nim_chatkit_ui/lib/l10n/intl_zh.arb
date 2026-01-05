@@ -842,4 +842,12 @@
   }
   ,"newMessagePush":"你有一条新消息"
   ,"chatUserNotInTeam": "该成员已不在群内！"
+  ,"pendingNewMessageCountTips":"{count}条未读消息"
+  ,"@pendingNewMessageCountTips": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

@@ -1543,4 +1543,10 @@ class DemoKitClientLocalizationsVi extends DemoKitClientLocalizations {
 
   @override
   String get ok => 'Chắc chắn';
+
+  @override
+  String get notificationMessageTypeSticker => '[Nhãn dán]';
+
+  @override
+  String get notificationMessageTypeUserCard => '[Danh thiếp]';
 }
