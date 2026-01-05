@@ -45,7 +45,7 @@ import 'package:netease_common_ui/base/default_language.dart';
 import 'package:nim_chatkit/repo/config_repo.dart';
 import 'package:nim_chatkit_ui/services/media_settings_service.dart';
 import 'package:tray_manager/tray_manager.dart';
-// import 'package:fvp/fvp.dart' as fvp;
+import 'package:fvp/fvp.dart' as fvp;
 
 const String languageSystem = 'system';
 
@@ -61,9 +61,9 @@ void main(List<String> args) async {
   }
 
   if (Platform.isMacOS || Platform.isWindows) {
-    // fvp.registerWith(options: {
-    //   'platforms': ['windows', 'macos']
-    // });
+    fvp.registerWith(options: {
+      'platforms': ['windows', 'macos']
+    });
     try {
       doWhenWindowReady(() {
         const initialSize = Size(1300, 820);
@@ -156,7 +156,7 @@ class _MainAppState extends State<MainApp> with TrayListener {
         accId: IMKitRouter.getArgumentFormMap<String>(context, 'accId')!,
         fromP2PChat:
             IMKitRouter.getArgumentFormMap<bool>(context, 'fromP2PChat') ??
-            false,
+                false,
       ),
       cover: true,
     );
@@ -191,8 +191,8 @@ class _MainAppState extends State<MainApp> with TrayListener {
     };
     AIUserManager.instance.aiTranslateLanguagesProvider =
         (List<NIMAIUser> users) {
-          return ["简体中文", "English", "Tiếng Việt"];
-        };
+      return ["简体中文", "English", "Tiếng Việt"];
+    };
   }
 
   Uint8List? _deviceToken;
@@ -222,8 +222,8 @@ class _MainAppState extends State<MainApp> with TrayListener {
   }
 
   String _resolveSystemLanguage() {
-    final systemCode = PlatformDispatcher.instance.locale.languageCode
-        .toLowerCase();
+    final systemCode =
+        PlatformDispatcher.instance.locale.languageCode.toLowerCase();
     if (systemCode == 'zh' || systemCode == 'vi') {
       return systemCode;
     }
