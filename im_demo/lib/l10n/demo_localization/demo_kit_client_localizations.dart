@@ -2919,6 +2919,18 @@ abstract class DemoKitClientLocalizations {
   /// In en, this message translates to:
   /// **'confirm'**
   String get ok;
+
+  /// No description provided for @notificationMessageTypeSticker.
+  ///
+  /// In en, this message translates to:
+  /// **'[Sticker emoji]'**
+  String get notificationMessageTypeSticker;
+
+  /// No description provided for @notificationMessageTypeUserCard.
+  ///
+  /// In en, this message translates to:
+  /// **'[business card]'**
+  String get notificationMessageTypeUserCard;
 }
 
 class _DemoKitClientLocalizationsDelegate

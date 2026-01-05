@@ -1525,6 +1525,9 @@ class HomePageState extends State<HomePage>
           }
           if (Platform.isIOS) {
             for (final message in notificationCandidates) {
+              if (message.messageType == NIMMessageType.notification) {
+                continue;
+              }
               LocalNotificationService.instance.showIncomingMessage(message);
             }
           }

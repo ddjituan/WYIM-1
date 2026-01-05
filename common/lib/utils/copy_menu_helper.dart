@@ -111,7 +111,6 @@ class _CopyMenuStrings {
 
   static _CopyMenuStrings of(BuildContext context) {
     final localeCode = CommonUIDefaultLanguage.commonDefaultLanguage;
-    print("ddd==$localeCode");
     switch (localeCode) {
       case 'zh':
         return const _CopyMenuStrings(

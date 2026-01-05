@@ -462,14 +462,12 @@ class _TeamSettingCustomPageState extends State<TeamSettingCustomPage> {
       children: [
         InkWell(
           onTap: () {
-            if (restrictMemberInfo) {
-              return;
-            }
             NavigationHelper.pushPage(
               context,
               (_) => TeamKitMemberListPage(
                 tId: team.teamId,
                 isGroupTeam: getIt<TeamProvider>().isGroupTeam(team),
+                disableClickMember: restrictMemberInfo,
               ),
             );
           },

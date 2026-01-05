@@ -71,7 +71,6 @@ class NIMSDKOptionsConfig {
             MessageNotificationHelper.buildTitleForMessageNotifier,
         customPushContentType: getCustomPushContentKey(),
       );
-      print("ddd==${getCustomPushContentKey()}");
       ConfigRepo.saveStatusBarNotificationConfig(config, saveToNative: false);
     } else if (Platform.isIOS) {
       final directory = await getApplicationDocumentsDirectory();

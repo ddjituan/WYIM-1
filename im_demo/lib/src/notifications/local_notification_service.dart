@@ -9,6 +9,7 @@ import 'package:im_demo/desktop/native_toast.dart';
 import 'package:im_demo/src/notifications/message_notification_helper.dart';
 import 'package:im_demo/src/notifications/notification_and_sound_settings.dart';
 import 'package:nim_chatkit/im_kit_client.dart';
+import 'package:nim_chatkit_ui/model/revoke_custom_message.dart';
 import 'package:nim_core_v2/nim_core.dart';
 
 class LocalNotificationService {
@@ -105,6 +106,12 @@ class LocalNotificationService {
     }
     await init();
     if (!_permissionsGranted) {
+      return;
+    }
+
+    final isRevokeMessage = message.messageType == NIMMessageType.custom &&
+        RevokeCustomMessageData.fromMessage(message) != null;
+    if (isRevokeMessage) {
       return;
     }
 

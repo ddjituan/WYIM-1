@@ -1158,4 +1158,9 @@ class ChatKitClientLocalizationsZh extends ChatKitClientLocalizations {
 
   @override
   String get chatUserNotInTeam => '该成员已不在群内！';
+
+  @override
+  String pendingNewMessageCountTips(int count) {
+    return '$count条未读消息';
+  }
 }

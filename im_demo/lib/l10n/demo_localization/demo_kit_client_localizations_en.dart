@@ -1543,4 +1543,10 @@ class DemoKitClientLocalizationsEn extends DemoKitClientLocalizations {
 
   @override
   String get ok => 'confirm';
+
+  @override
+  String get notificationMessageTypeSticker => '[Sticker emoji]';
+
+  @override
+  String get notificationMessageTypeUserCard => '[business card]';
 }

@@ -409,7 +409,7 @@ class _AitMemberSelectorState extends State<_AitMemberSelector> {
                               padding: const EdgeInsets.symmetric(
                                   horizontal: 16, vertical: 6),
                               child: Text(
-                                '群主和管理员',
+                                S.of(context).chatAitSectionOwnerAndManagers,
                                 style: const TextStyle(
                                     fontSize: 13,
                                     color: CommonColors.color_999999),
@@ -424,7 +424,7 @@ class _AitMemberSelectorState extends State<_AitMemberSelector> {
                               padding: const EdgeInsets.symmetric(
                                   horizontal: 16, vertical: 6),
                               child: Text(
-                                '群成员',
+                                S.of(context).chatAitSectionMembers,
                                 style: const TextStyle(
                                     fontSize: 13,
                                     color: CommonColors.color_999999),

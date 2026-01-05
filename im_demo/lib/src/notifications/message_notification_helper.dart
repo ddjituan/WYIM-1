@@ -7,6 +7,8 @@ import 'package:nim_chatkit/model/contact_info.dart';
 import 'package:nim_chatkit/service_locator.dart';
 import 'package:nim_chatkit/services/contact/contact_provider.dart';
 import 'package:nim_chatkit_ui/helper/chat_message_user_helper.dart';
+import 'package:nim_chatkit_ui/model/sticker_attachment.dart';
+import 'package:nim_chatkit_ui/model/user_card_attachment.dart';
 import 'package:nim_core_v2/nim_core.dart';
 
 class MessageNotificationHelper {
@@ -34,6 +36,15 @@ class MessageNotificationHelper {
         displayText = Encrypt.shared.decrypt(raw);
       } catch (_) {
         displayText = raw;
+      }
+    } else if (message.messageType == NIMMessageType.custom) {
+      final isStickerMessage = StickerAttachment.fromMessage(message) != null;
+      if (isStickerMessage) {
+        displayText = S.of().notificationMessageTypeSticker;
+      }
+      final isUserCardMessage = UserCardAttachment.fromMessage(message) != null;
+      if (isUserCardMessage) {
+        displayText = S.of().notificationMessageTypeUserCard;
       }
     }
 

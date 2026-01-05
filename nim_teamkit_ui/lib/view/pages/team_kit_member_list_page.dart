@@ -49,6 +49,8 @@ class TeamKitMemberListPage extends StatefulWidget {
 
   final bool hideOwner;
 
+  final bool disableClickMember;
+
   const TeamKitMemberListPage({
     Key? key,
     required this.tId,
@@ -58,6 +60,7 @@ class TeamKitMemberListPage extends StatefulWidget {
     this.showAIMember = true,
     this.maxSelectCount,
     this.hideOwner = false,
+    this.disableClickMember = false,
   }) : super(key: key);
 
   @override
@@ -301,6 +304,7 @@ class TeamKitMemberListPageState extends BaseState<TeamKitMemberListPage> {
                               isGroupTeam: widget.isGroupTeam,
                               isSelectModel: widget.isSelectModel,
                               maxSelectCount: widget.maxSelectCount,
+                              disableClickMember: widget.disableClickMember,
                             );
                           },
                         ),
@@ -343,13 +347,16 @@ class TeamMemberListItem extends StatefulWidget {
 
   final int? maxSelectCount;
 
-  const TeamMemberListItem(
-      {Key? key,
-      required this.teamMember,
-      this.isGroupTeam = false,
-      this.isSelectModel = false,
-      this.maxSelectCount})
-      : super(key: key);
+  final bool disableClickMember;
+
+  const TeamMemberListItem({
+    Key? key,
+    required this.teamMember,
+    this.isGroupTeam = false,
+    this.isSelectModel = false,
+    this.maxSelectCount,
+    this.disableClickMember = false,
+  }) : super(key: key);
 
   @override
   State<StatefulWidget> createState() => TeamMemberListItemState();
@@ -427,6 +434,9 @@ class TeamMemberListItemState extends BaseState<TeamMemberListItem> {
         isPrivileged ? const Color(0xFFE6605C) : '#333333'.toColor();
     return InkWell(
       onTap: () {
+        if (widget.disableClickMember) {
+          return;
+        }
         final viewModel = context.read<TeamSettingViewModel>();
         if (widget.isSelectModel) {
           if (viewModel.isSelected(widget.teamMember)) {

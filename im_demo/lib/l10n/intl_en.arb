@@ -611,5 +611,7 @@
   ,"desktopSettingsCleanAllDataSuccess": "All data cleared"
   ,"desktopSettingsCleanAllDataFailed": "Failed to clear all data",
   "cancel": "cancel",
-  "ok": "confirm"
+  "ok": "confirm",
+  "notificationMessageTypeSticker":"[Sticker emoji]",
+  "notificationMessageTypeUserCard":"[business card]"
 }
