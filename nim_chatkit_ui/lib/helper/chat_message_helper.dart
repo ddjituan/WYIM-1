@@ -1139,7 +1139,6 @@ class ChatMessageHelper {
     if (ChatKitClient.instance.chatUIConfig.getPushPayload != null) {
       final pushPayload = await ChatKitClient
           .instance.chatUIConfig.getPushPayload!(message, conversationId);
-      pushConfig.pushPayload = jsonEncode(pushPayload);
     }
     //message config
     final readEnable = await ConfigRepo.getShowReadStatus();

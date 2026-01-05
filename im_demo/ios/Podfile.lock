@@ -65,9 +65,12 @@ PODS:
     - Flutter
   - nim_core_v2 (10.9.56):
     - Flutter
+    - NIMSDK/QChat (= 10.9.56)
     - NIMSDK_LITE/FCS (= 10.9.56)
     - NIMSDK_LITE/FTS (= 10.9.56)
     - YXAlog
+  - NIMSDK/QChat (10.9.56):
+    - YXArtemis_XCFramework
   - NIMSDK_LITE/FCS (10.9.56):
     - YXArtemis_XCFramework
   - NIMSDK_LITE/FTS (10.9.56):
@@ -150,6 +153,7 @@ SPEC REPOS:
     - DKPhotoGallery
     - flutter_sound_core
     - GCDWebServer
+    - NIMSDK
     - NIMSDK_LITE
     - SDWebImage
     - SwiftyGif
@@ -231,7 +235,8 @@ SPEC CHECKSUMS:
   image_gallery_saver_plus: e597bf65a7846979417a3eae0763b71b6dfec6c3
   image_picker_ios: 7fe1ff8e34c1790d6fff70a32484959f563a928a
   irondash_engine_context: 8e58ca8e0212ee9d1c7dc6a42121849986c88486
-  nim_core_v2: a472ecf8c159935f705960d3eb73af8d72dc3f8f
+  nim_core_v2: 65d0c42884001b89f0746053d5bee7215dc47e8b
+  NIMSDK: d9f75d48b1ec6ad3cf489f319648c8c03f630721
   NIMSDK_LITE: 924b66c8359ac6c02289a2bd2a30af8764651123
   open_filex: 432f3cd11432da3e39f47fcc0df2b1603854eff1
   package_info_plus: af8e2ca6888548050f16fa2f1938db7b5a5df499

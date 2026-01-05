@@ -69,7 +69,7 @@ class NIMSDKOptionsConfig {
             MessageNotificationHelper.buildDisplayNameForMessageNotifier,
         displayTitleForMessageNotifierProvider:
             MessageNotificationHelper.buildTitleForMessageNotifier,
-        customPushContentType: getCustomPushContentKey(),
+        // customPushContentType: getCustomPushContentKey(),
       );
       ConfigRepo.saveStatusBarNotificationConfig(config, saveToNative: false);
     } else if (Platform.isIOS) {
