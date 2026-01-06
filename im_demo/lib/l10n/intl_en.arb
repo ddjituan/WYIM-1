@@ -123,6 +123,7 @@
   "commonConfirm": "Confirm",
   "commonCancel": "Cancel",
   "homeConversationStatusOnline": "Messages (online)",
+  "homeConversationStatusSynchronizing":"Messages (synchronizing...)",
   "homeConversationStatusOffline": "Messages (offline)",
   "homeConversationStatusConnecting": "Messages (connecting)",
   "homeKickedOfflineOtherDevice": "Your account is logged in on another device. Please log in again.",

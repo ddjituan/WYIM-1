@@ -615,6 +615,12 @@ abstract class DemoKitClientLocalizations {
   /// **'Messages (online)'**
   String get homeConversationStatusOnline;
 
+  /// No description provided for @homeConversationStatusSynchronizing.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages (synchronizing...)'**
+  String get homeConversationStatusSynchronizing;
+
   /// No description provided for @homeConversationStatusOffline.
   ///
   /// In en, this message translates to:

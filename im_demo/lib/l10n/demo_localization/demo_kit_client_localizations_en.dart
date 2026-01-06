@@ -284,6 +284,10 @@ class DemoKitClientLocalizationsEn extends DemoKitClientLocalizations {
   String get homeConversationStatusOnline => 'Messages (online)';
 
   @override
+  String get homeConversationStatusSynchronizing =>
+      'Messages (synchronizing...)';
+
+  @override
   String get homeConversationStatusOffline => 'Messages (offline)';
 
   @override

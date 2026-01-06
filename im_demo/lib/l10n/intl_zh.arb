@@ -132,6 +132,7 @@
   "commonConfirm": "确定",
   "commonCancel": "取消",
   "homeConversationStatusOnline": "消息(在线)",
+  "homeConversationStatusSynchronizing":"消息(同步中...)",
   "homeConversationStatusOffline": "消息(已离线)",
   "homeConversationStatusConnecting": "消息(正在连接)",
   "homeKickedOfflineOtherDevice": "您的账号已在其他设备登录，请重新登录。",

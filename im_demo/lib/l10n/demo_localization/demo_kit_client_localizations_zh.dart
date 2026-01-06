@@ -279,6 +279,9 @@ class DemoKitClientLocalizationsZh extends DemoKitClientLocalizations {
   String get homeConversationStatusOnline => '消息(在线)';
 
   @override
+  String get homeConversationStatusSynchronizing => '消息(同步中...)';
+
+  @override
   String get homeConversationStatusOffline => '消息(已离线)';
 
   @override

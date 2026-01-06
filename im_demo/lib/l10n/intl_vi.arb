@@ -132,6 +132,7 @@
   "commonConfirm": "Xác nhận",
   "commonCancel": "Hủy",
   "homeConversationStatusOnline": "Tin nhắn (trực tuyến)",
+  "homeConversationStatusSynchronizing":"Tin nhắn (đang đồng bộ hóa...)",
   "homeConversationStatusOffline": "Tin nhắn (ngoại tuyến)",
   "homeConversationStatusConnecting": "Tin nhắn (đang kết nối)",
   "homeKickedOfflineOtherDevice": "Tài khoản của bạn đã đăng nhập trên thiết bị khác, vui lòng đăng nhập lại.",

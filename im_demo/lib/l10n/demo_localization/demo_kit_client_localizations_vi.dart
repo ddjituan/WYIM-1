@@ -282,6 +282,10 @@ class DemoKitClientLocalizationsVi extends DemoKitClientLocalizations {
   String get homeConversationStatusOnline => 'Tin nhắn (trực tuyến)';
 
   @override
+  String get homeConversationStatusSynchronizing =>
+      'Tin nhắn (đang đồng bộ hóa...)';
+
+  @override
   String get homeConversationStatusOffline => 'Tin nhắn (ngoại tuyến)';
 
   @override

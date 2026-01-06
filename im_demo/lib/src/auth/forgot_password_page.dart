@@ -459,7 +459,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
                                       suffixIcon:
                                           _buildClearSuffix(_accountCtrl),
                                     ),
-                                    textInputAction: TextInputAction.next,
+                                    textInputAction: TextInputAction.none,
                                     inputFormatters: [
                                       AuthInputFormatters.account,
                                     ],
@@ -490,7 +490,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
                                       decimal: false,
                                       signed: false,
                                     ),
-                                    textInputAction: TextInputAction.next,
+                                    textInputAction: TextInputAction.none,
                                     inputFormatters: [
                                       AuthInputFormatters.safePassword,
                                     ],
@@ -515,7 +515,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
                                       ),
                                     ),
                                     obscureText: !_showPassword,
-                                    textInputAction: TextInputAction.next,
+                                    textInputAction: TextInputAction.none,
                                     onSubmitted: (_) =>
                                         _confirmFocus.requestFocus(),
                                   ),
@@ -538,7 +538,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
                                       ),
                                     ),
                                     obscureText: !_showConfirmPassword,
-                                    textInputAction: TextInputAction.done,
+                                    textInputAction: TextInputAction.none,
                                     onSubmitted: (_) => _handleSubmit(),
                                   ),
                                   _buildFieldError(_confirmError),
