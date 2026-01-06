@@ -41,6 +41,8 @@ class DiscoverPageState extends State<DiscoverPage> with RouteAware {
   WebViewController? _webViewController;
   windows_webview.WebviewController? _windowsWebViewController;
   StreamSubscription<windows_webview.LoadingState>? _windowsLoadingSubscription;
+  StreamSubscription<windows_webview.WebErrorStatus>?
+      _windowsLoadErrorSubscription;
   bool _windowsInitialized = false;
   String? _currentUrl;
   String? _currentCode;
@@ -75,6 +77,7 @@ class DiscoverPageState extends State<DiscoverPage> with RouteAware {
   void dispose() {
     IMKitRouter.instance.routeObserver.unsubscribe(this);
     _windowsLoadingSubscription?.cancel();
+    _windowsLoadErrorSubscription?.cancel();
     _windowsWebViewController?.dispose();
     _urlController.dispose();
     super.dispose();
@@ -279,7 +282,9 @@ class DiscoverPageState extends State<DiscoverPage> with RouteAware {
       _currentCode = null;
       _webViewController = null;
       _windowsLoadingSubscription?.cancel();
+      _windowsLoadErrorSubscription?.cancel();
       _windowsLoadingSubscription = null;
+      _windowsLoadErrorSubscription = null;
       _windowsWebViewController?.dispose();
       _windowsWebViewController = null;
       _windowsInitialized = false;
@@ -474,7 +479,7 @@ class DiscoverPageState extends State<DiscoverPage> with RouteAware {
     }
     _windowsWebViewController ??= windows_webview.WebviewController();
     final controller = _windowsWebViewController!;
-    _windowsWebViewController!.onLoadError.listen((error) {
+    _windowsLoadErrorSubscription ??= controller.onLoadError.listen((error) {
       if (!mounted) {
         return;
       }
