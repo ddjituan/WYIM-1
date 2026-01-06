@@ -418,14 +418,14 @@ class _SplashState extends State<SplashPage> {
         if (!mounted) {
           return;
         }
+        if (credentials != null) {
+          await _tryAutoLogin(credentials);
+        }
         setState(() {
           _sdkReady = true;
           _checkingAutoLogin = credentials != null;
           _savedCredentials = savedCredentials ?? credentials;
         });
-        if (credentials != null) {
-          await _tryAutoLogin(credentials);
-        }
       } else {
         setState(() {
           _initFailed = true;
