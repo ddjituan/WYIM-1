@@ -474,6 +474,15 @@ class DiscoverPageState extends State<DiscoverPage> with RouteAware {
     }
     _windowsWebViewController ??= windows_webview.WebviewController();
     final controller = _windowsWebViewController!;
+    _windowsWebViewController!.onLoadError.listen((error) {
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _isLoading = false;
+        _lastWebError = _invalidActivationMessage;
+      });
+    });
     _windowsLoadingSubscription ??=
         controller.loadingState.listen(_handleWindowsLoadingState);
     if (_windowsInitialized) {
@@ -647,12 +656,6 @@ class DiscoverPageState extends State<DiscoverPage> with RouteAware {
 
   bool _hasRequiredChineseMarkers(String input) {
     return true;
-    final matches = RegExp(r'[\u4e00-\u9fff]').allMatches(input);
-    if (matches.isEmpty) {
-      return false;
-    }
-    final extracted = matches.map((match) => match.group(0) ?? '').join();
-    return extracted == '京东多快好省';
   }
 
   bool _isValidActivationUrl(String url) {

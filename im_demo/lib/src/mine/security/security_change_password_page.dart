@@ -389,7 +389,7 @@ class _SecurityChangeSafePasswordPageState
                     decimal: false,
                     signed: false,
                   ),
-                  textInputAction: TextInputAction.next,
+                  textInputAction: TextInputAction.none,
                   inputFormatters: [
                     FilteringTextInputFormatter.digitsOnly,
                     LengthLimitingTextInputFormatter(8),
@@ -417,7 +417,7 @@ class _SecurityChangeSafePasswordPageState
                     decimal: false,
                     signed: false,
                   ),
-                  textInputAction: TextInputAction.next,
+                  textInputAction: TextInputAction.none,
                   inputFormatters: [
                     FilteringTextInputFormatter.digitsOnly,
                     LengthLimitingTextInputFormatter(8),
@@ -445,7 +445,7 @@ class _SecurityChangeSafePasswordPageState
                     decimal: false,
                     signed: false,
                   ),
-                  textInputAction: TextInputAction.done,
+                  textInputAction: TextInputAction.none,
                   inputFormatters: [
                     FilteringTextInputFormatter.digitsOnly,
                     LengthLimitingTextInputFormatter(8),

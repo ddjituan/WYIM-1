@@ -284,6 +284,10 @@ class DemoKitClientLocalizationsEn extends DemoKitClientLocalizations {
   String get homeConversationStatusOnline => 'Messages (online)';
 
   @override
+  String get homeConversationStatusSynchronizing =>
+      'Messages (synchronizing...)';
+
+  @override
   String get homeConversationStatusOffline => 'Messages (offline)';
 
   @override
@@ -396,16 +400,16 @@ class DemoKitClientLocalizationsEn extends DemoKitClientLocalizations {
       'Some chats failed to clear. Try again later.';
 
   @override
-  String get discoverInvalidActivationMessage => 'Activation code expired';
+  String get discoverInvalidActivationMessage => 'invitation code expired';
 
   @override
-  String get discoverActivationErrorToast => 'Invalid activation code';
+  String get discoverActivationErrorToast => 'Invalid invitation code';
 
   @override
-  String get discoverBindDialogTitle => 'Bind activation code';
+  String get discoverBindDialogTitle => 'Bind invitation code';
 
   @override
-  String get discoverBindHint => 'Enter activation code';
+  String get discoverBindHint => 'Enter invitation code';
 
   @override
   String get discoverDialogCancel => 'Cancel';
@@ -414,10 +418,10 @@ class DemoKitClientLocalizationsEn extends DemoKitClientLocalizations {
   String get discoverDialogConfirm => 'Confirm';
 
   @override
-  String get discoverChangeCode => 'Change activation code';
+  String get discoverChangeCode => 'Change invitation code';
 
   @override
-  String get discoverUnbindCode => 'Unbind activation code';
+  String get discoverUnbindCode => 'Unbind the invitation code';
 
   @override
   String get discoverUnableToOpenTitle => 'Unable to open page';

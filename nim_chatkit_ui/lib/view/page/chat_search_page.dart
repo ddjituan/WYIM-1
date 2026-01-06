@@ -1176,6 +1176,8 @@ class _TeamMemberMessageSearchPageState
             NIMMessageType.video,
           ]);
 
+      print("ddd==${params.toJson()}");
+
       final result = widget.searchInCloud
           ? await NimCore.instance.messageService.searchCloudMessagesEx(params)
           : await NimCore.instance.messageService.searchLocalMessages(params);

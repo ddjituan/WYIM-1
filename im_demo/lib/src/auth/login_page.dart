@@ -1054,7 +1054,7 @@ class _LoginPageState extends State<LoginPage> {
                                 ).copyWith(
                                   suffixIcon: _buildClearSuffix(_accountCtrl),
                                 ),
-                                textInputAction: TextInputAction.next,
+                                textInputAction: TextInputAction.none,
                                 keyboardType: TextInputType.text,
                                 inputFormatters: [AuthInputFormatters.account],
                                 onSubmitted: (_) =>
@@ -1072,7 +1072,7 @@ class _LoginPageState extends State<LoginPage> {
                                 suffixIcon: _buildPasswordSuffix(),
                               ),
                               obscureText: !_showPassword,
-                              textInputAction: TextInputAction.done,
+                              textInputAction: TextInputAction.none,
                               onSubmitted: (_) => _handleSubmit(),
                             ),
                             _buildFieldError(_passwordError),

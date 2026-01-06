@@ -486,7 +486,7 @@ class _RegisterPageState extends State<RegisterPage> {
                                       .copyWith(
                                 suffixIcon: _buildClearSuffix(_accountCtrl),
                               ),
-                              textInputAction: TextInputAction.next,
+                              textInputAction: TextInputAction.none,
                               inputFormatters: [AuthInputFormatters.account],
                               onSubmitted: (_) => _passwordFocus.requestFocus(),
                             ),
@@ -508,7 +508,7 @@ class _RegisterPageState extends State<RegisterPage> {
                                 ),
                               ),
                               obscureText: !_showPassword,
-                              textInputAction: TextInputAction.next,
+                              textInputAction: TextInputAction.none,
                               onSubmitted: (_) =>
                                   _safePasswordFocus.requestFocus(),
                             ),
@@ -535,7 +535,7 @@ class _RegisterPageState extends State<RegisterPage> {
                                 decimal: false,
                                 signed: false,
                               ),
-                              textInputAction: TextInputAction.next,
+                              textInputAction: TextInputAction.none,
                               inputFormatters: [
                                 AuthInputFormatters.safePassword,
                               ],
@@ -559,7 +559,7 @@ class _RegisterPageState extends State<RegisterPage> {
                                       .copyWith(
                                 suffixIcon: _buildClearSuffix(_nicknameCtrl),
                               ),
-                              textInputAction: TextInputAction.done,
+                              textInputAction: TextInputAction.none,
                               onSubmitted: (_) => _handleSubmit(),
                             ),
                             _buildFieldError(_nicknameError),

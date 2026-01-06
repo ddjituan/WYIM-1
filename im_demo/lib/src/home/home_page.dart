@@ -102,7 +102,8 @@ class HomePageState extends State<HomePage>
       GlobalKey<DiscoverPageState>();
 
   final ValueNotifier<String> _conversationTitleNotifier =
-      ValueNotifier<String>(S.of().homeConversationStatusOnline);
+      ValueNotifier<String>(S.of().homeConversationStatusSynchronizing);
+  NIMLoginStatus _loginStatus = NIMLoginStatus.loginStatusLogined;
 
   StreamSubscription<List<NIMMessage>>? _messageSubscription;
   StreamSubscription<int>? _contactUnreadSubscription;
@@ -305,6 +306,7 @@ class HomePageState extends State<HomePage>
     super.initState();
     ChatToast.init(context);
     WidgetsBinding.instance.addObserver(this);
+    initKickedOfflineListener();
     initMessageFilter();
     // initPushConfig();
     final lifecycleState = WidgetsBinding.instance.lifecycleState;
@@ -358,8 +360,6 @@ class HomePageState extends State<HomePage>
         _dispatchMessage(payload.toNavigationArguments());
       }
     });
-
-    initKickedOfflineListener();
   }
 
   initMessageFilter() {
@@ -495,11 +495,12 @@ class HomePageState extends State<HomePage>
     _refreshUserInfo();
 
     _onDataSyncSubscription =
-        NimCore.instance.loginService.onDataSync.listen((event) {
-      print("ddd==data sync home page == ${event.toJson()}");
+        NimCore.instance.loginService.onDataSync.listen((event) async {
       if (event.type == NIMDataSyncType.nimDataSyncMain &&
           event.state == NIMDataSyncState.nimDataSyncStateCompleted) {
         _refreshUserInfo();
+        _conversationTitleNotifier.value =
+            _resolveConversationTitle(_loginStatus);
       }
     });
     _onUserProfileChangedSubscription =
@@ -545,6 +546,8 @@ class HomePageState extends State<HomePage>
       return;
     }
     final nextTitle = _resolveConversationTitle(status);
+
+    _loginStatus = status;
     if (_conversationTitleNotifier.value != nextTitle) {
       _conversationTitleNotifier.value = nextTitle;
     }
