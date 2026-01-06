@@ -8,6 +8,7 @@ import 'dart:io';
 import 'package:common/common.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:netease_common_ui/base/default_language.dart';
 import 'package:netease_common_ui/utils/color_utils.dart';
 import 'package:netease_common_ui/widgets/unread_message.dart';
 import 'package:nim_chatkit/model/custom_type_constant.dart';
@@ -24,12 +25,36 @@ import 'package:nim_chatkit_ui/helper/chat_message_helper.dart';
 import 'package:nim_chatkit_ui/helper/chat_message_user_helper.dart';
 import 'package:nim_chatkit_ui/l10n/S.dart' as chat_l10n;
 import 'package:nim_chatkit_ui/model/revoke_custom_message.dart';
+import 'package:nim_chatkit_ui/view/input/emoji/emoji.dart';
 import 'package:nim_conversationkit_ui/conversation_kit_client.dart';
 import 'package:nim_conversationkit_ui/l10n/S.dart';
 import 'package:nim_core_v2/nim_core.dart';
 import 'package:nim_chatkit/message/message_helper.dart';
 
 import '../model/conversation_info.dart';
+
+Map<String, String> _buildEmojiTagMap(String targetKey) {
+  final result = <String, String>{};
+  for (final item in emojiData) {
+    final tag = item['tag'];
+    final localizedTag = item[targetKey];
+    if (tag is String && localizedTag is String && tag.isNotEmpty) {
+      result[tag] = localizedTag;
+    }
+  }
+  return result;
+}
+
+final Map<String, String> _emojiTagEnMap = _buildEmojiTagMap('tagEn');
+final Map<String, String> _emojiTagViMap = _buildEmojiTagMap('tagVi');
+
+String _replaceEmojiTags(String text, Map<String, String> replacements) {
+  var result = text;
+  replacements.forEach((sourceTag, targetTag) {
+    result = result.replaceAll(sourceTag, targetTag);
+  });
+  return result;
+}
 
 bool isSupportMessageType(NIMMessageType? type) {
   return type == NIMMessageType.text ||
@@ -141,8 +166,18 @@ class ConversationItem extends StatelessWidget {
     }
     switch (conversationInfo.getLastMessage()?.messageType) {
       case NIMMessageType.text:
-        return Encrypt.shared
+        var text = Encrypt.shared
             .decrypt(conversationInfo.getLastMessage()?.text ?? '');
+
+        final currentLanguage = CommonUIDefaultLanguage.commonDefaultLanguage;
+        if (text.isNotEmpty) {
+          if (currentLanguage == languageEn) {
+            text = _replaceEmojiTags(text, _emojiTagEnMap);
+          } else if (currentLanguage == 'vi') {
+            text = _replaceEmojiTags(text, _emojiTagViMap);
+          }
+        }
+        return text;
       case NIMMessageType.tip:
         var remoteExtension = null;
         final msg = conversationInfo.getLastMessage();
