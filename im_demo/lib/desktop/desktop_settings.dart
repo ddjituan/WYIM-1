@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:common/utils/toast.dart';
 import 'package:desktop_updater/desktop_updater.dart';
 import 'package:desktop_updater/updater_controller.dart';
-import 'package:desktop_updater/widget/update_direct_card.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:netease_common_ui/ui/background.dart';
@@ -286,6 +285,22 @@ class _DesktopSettingsPageState extends State<DesktopSettingsPage> {
     exit(0);
   }
 
+  Future<void> _openLogDirectory() async {
+    try {
+      final localAppData = Platform.environment['LOCALAPPDATA'];
+      if (localAppData == null || localAppData.isEmpty) {
+        return;
+      }
+      final logDir = Directory(p.join(localAppData, 'NIM', 'log'));
+      if (!await logDir.exists()) {
+        await logDir.create(recursive: true);
+      }
+      await Process.run('explorer', [logDir.path]);
+    } catch (_) {
+      // Silently fail
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final s = S.of(context);
@@ -313,6 +328,15 @@ class _DesktopSettingsPageState extends State<DesktopSettingsPage> {
                       _DangerListTile(
                         title: s.desktopSettingsCleanAllData,
                         onTap: showCleanAllDataDialog,
+                      ),
+                      _buildInfoTile(
+                        context,
+                        title: S.of(context).desktopSettingOpenLogDirectory,
+                        trailing: const Icon(
+                          Icons.chevron_right,
+                          color: CommonColors.color_999999,
+                        ),
+                        onTap: _openLogDirectory,
                       ),
                     ],
                   ).toList(),
@@ -389,7 +413,7 @@ class _DesktopSettingsPageState extends State<DesktopSettingsPage> {
     VoidCallback? onTap,
   }) {
     return ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 20),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16),
       hoverColor: Colors.transparent,
       selectedColor: Colors.transparent,
       focusColor: Colors.transparent,

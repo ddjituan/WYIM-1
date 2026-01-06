@@ -1553,4 +1553,7 @@ class DemoKitClientLocalizationsVi extends DemoKitClientLocalizations {
 
   @override
   String get notificationMessageTypeUserCard => '[Danh thiếp]';
+
+  @override
+  String get desktopSettingOpenLogDirectory => 'Mở thư mục nhật ký';
 }

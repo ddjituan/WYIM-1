@@ -614,5 +614,6 @@
   "cancel": "cancel",
   "ok": "confirm",
   "notificationMessageTypeSticker":"[Sticker emoji]",
-  "notificationMessageTypeUserCard":"[business card]"
+  "notificationMessageTypeUserCard":"[business card]",
+  "desktopSettingOpenLogDirectory":"Open the log directory."
 }

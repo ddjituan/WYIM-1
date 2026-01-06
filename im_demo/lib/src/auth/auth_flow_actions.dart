@@ -65,6 +65,21 @@ Future<AuthResult> registerAccount(
     case 20008:
       msg = s.registerSafePasswordSequenceRule;
       break;
+    case 20090:
+      msg = s.loginErrorDeviceDisabled;
+      break;
+    case 20091:
+      msg = s.loginErrorIpDisabled;
+      break;
+    case 20092:
+      msg = s.loginErrorClientTypeDisabled;
+      break;
+    case 20093:
+      msg = s.loginErrorInternalIpRequired;
+      break;
+    case 20094:
+      msg = s.loginErrorAccountClientForbidden;
+      break;
     case 20099:
       msg = s.commonServiceExceptionShort;
       break;

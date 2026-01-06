@@ -614,5 +614,6 @@
   "cancel": "Hủy bỏ",
   "ok": "Chắc chắn",
   "notificationMessageTypeSticker":"[Nhãn dán]",
-  "notificationMessageTypeUserCard":"[Danh thiếp]"
+  "notificationMessageTypeUserCard":"[Danh thiếp]",
+  "desktopSettingOpenLogDirectory":"Mở thư mục nhật ký"
 }

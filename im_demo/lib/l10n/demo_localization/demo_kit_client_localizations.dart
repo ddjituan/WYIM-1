@@ -2937,6 +2937,12 @@ abstract class DemoKitClientLocalizations {
   /// In en, this message translates to:
   /// **'[business card]'**
   String get notificationMessageTypeUserCard;
+
+  /// No description provided for @desktopSettingOpenLogDirectory.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the log directory.'**
+  String get desktopSettingOpenLogDirectory;
 }
 
 class _DemoKitClientLocalizationsDelegate

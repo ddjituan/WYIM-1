@@ -117,9 +117,7 @@ class _SplashState extends State<SplashPage> {
     //init IM SDK
     unawaited(_requestAndroidNotificationPermission());
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!Platform.isWindows) {
-        _doInit();
-      }
+      _doInit();
     });
   }
 
@@ -423,7 +421,7 @@ class _SplashState extends State<SplashPage> {
         }
         setState(() {
           _sdkReady = true;
-          _checkingAutoLogin = credentials != null;
+          _checkingAutoLogin = credentials != null && !Platform.isWindows;
           _savedCredentials = savedCredentials ?? credentials;
         });
       } else {

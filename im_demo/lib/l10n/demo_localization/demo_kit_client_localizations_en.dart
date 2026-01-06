@@ -1553,4 +1553,7 @@ class DemoKitClientLocalizationsEn extends DemoKitClientLocalizations {
 
   @override
   String get notificationMessageTypeUserCard => '[business card]';
+
+  @override
+  String get desktopSettingOpenLogDirectory => 'Open the log directory.';
 }
