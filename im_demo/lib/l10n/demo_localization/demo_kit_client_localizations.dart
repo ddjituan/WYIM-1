@@ -822,25 +822,25 @@ abstract class DemoKitClientLocalizations {
   /// No description provided for @discoverInvalidActivationMessage.
   ///
   /// In en, this message translates to:
-  /// **'Activation code expired'**
+  /// **'invitation code expired'**
   String get discoverInvalidActivationMessage;
 
   /// No description provided for @discoverActivationErrorToast.
   ///
   /// In en, this message translates to:
-  /// **'Invalid activation code'**
+  /// **'Invalid invitation code'**
   String get discoverActivationErrorToast;
 
   /// No description provided for @discoverBindDialogTitle.
   ///
   /// In en, this message translates to:
-  /// **'Bind activation code'**
+  /// **'Bind invitation code'**
   String get discoverBindDialogTitle;
 
   /// No description provided for @discoverBindHint.
   ///
   /// In en, this message translates to:
-  /// **'Enter activation code'**
+  /// **'Enter invitation code'**
   String get discoverBindHint;
 
   /// No description provided for @discoverDialogCancel.
@@ -858,13 +858,13 @@ abstract class DemoKitClientLocalizations {
   /// No description provided for @discoverChangeCode.
   ///
   /// In en, this message translates to:
-  /// **'Change activation code'**
+  /// **'Change invitation code'**
   String get discoverChangeCode;
 
   /// No description provided for @discoverUnbindCode.
   ///
   /// In en, this message translates to:
-  /// **'Unbind activation code'**
+  /// **'Unbind the invitation code'**
   String get discoverUnbindCode;
 
   /// No description provided for @discoverUnableToOpenTitle.

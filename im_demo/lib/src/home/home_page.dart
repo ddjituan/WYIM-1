@@ -496,7 +496,6 @@ class HomePageState extends State<HomePage>
 
     _onDataSyncSubscription =
         NimCore.instance.loginService.onDataSync.listen((event) {
-      print("ddd==data sync home page == ${event.toJson()}");
       if (event.type == NIMDataSyncType.nimDataSyncMain &&
           event.state == NIMDataSyncState.nimDataSyncStateCompleted) {
         _refreshUserInfo();

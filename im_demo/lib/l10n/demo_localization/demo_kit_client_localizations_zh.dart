@@ -382,16 +382,16 @@ class DemoKitClientLocalizationsZh extends DemoKitClientLocalizations {
   String get dataStoragePartialFailureToast => '部分聊天记录清理失败，请稍后重试';
 
   @override
-  String get discoverInvalidActivationMessage => '口令已失效';
+  String get discoverInvalidActivationMessage => '邀请码已失效';
 
   @override
-  String get discoverActivationErrorToast => '口令错误';
+  String get discoverActivationErrorToast => '邀请码错误';
 
   @override
-  String get discoverBindDialogTitle => '绑定口令';
+  String get discoverBindDialogTitle => '绑定邀请码';
 
   @override
-  String get discoverBindHint => '请输入口令';
+  String get discoverBindHint => '请输入邀请码';
 
   @override
   String get discoverDialogCancel => '取消';
@@ -400,10 +400,10 @@ class DemoKitClientLocalizationsZh extends DemoKitClientLocalizations {
   String get discoverDialogConfirm => '确定';
 
   @override
-  String get discoverChangeCode => '更换口令';
+  String get discoverChangeCode => '更换邀请码';
 
   @override
-  String get discoverUnbindCode => '解绑口令';
+  String get discoverUnbindCode => '解绑邀请码';
 
   @override
   String get discoverUnableToOpenTitle => '无法打开页面';

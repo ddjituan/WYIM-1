@@ -394,16 +394,16 @@ class DemoKitClientLocalizationsVi extends DemoKitClientLocalizations {
       'Một số cuộc trò chuyện xóa thất bại, hãy thử lại sau';
 
   @override
-  String get discoverInvalidActivationMessage => 'Khẩu lệnh đã hết hạn';
+  String get discoverInvalidActivationMessage => 'mã mời đã hết hạn';
 
   @override
-  String get discoverActivationErrorToast => 'Khẩu lệnh sai';
+  String get discoverActivationErrorToast => 'mã mời sai';
 
   @override
-  String get discoverBindDialogTitle => 'Ràng buộc khẩu lệnh';
+  String get discoverBindDialogTitle => 'Ràng buộc mã mời';
 
   @override
-  String get discoverBindHint => 'Vui lòng nhập khẩu lệnh';
+  String get discoverBindHint => 'Vui lòng nhập mã mời';
 
   @override
   String get discoverDialogCancel => 'Hủy';
@@ -412,10 +412,10 @@ class DemoKitClientLocalizationsVi extends DemoKitClientLocalizations {
   String get discoverDialogConfirm => 'Xác nhận';
 
   @override
-  String get discoverChangeCode => 'Đổi khẩu lệnh';
+  String get discoverChangeCode => 'Đổi mã mời';
 
   @override
-  String get discoverUnbindCode => 'Hủy liên kết khẩu lệnh';
+  String get discoverUnbindCode => 'Hủy liên kết mã mời';
 
   @override
   String get discoverUnableToOpenTitle => 'Không thể mở trang';
