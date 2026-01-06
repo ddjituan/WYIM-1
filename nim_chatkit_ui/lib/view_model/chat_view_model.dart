@@ -1637,7 +1637,6 @@ class ChatViewModel extends ChangeNotifier {
         }
       });
     } else {
-      print("ddd==${params.toJson()}");
       ChatMessageRepo.sendMessage(
               message: message, conversationId: conversationId, params: params)
           .then((result) {

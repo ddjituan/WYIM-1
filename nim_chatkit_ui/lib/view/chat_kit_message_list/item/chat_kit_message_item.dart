@@ -1814,8 +1814,6 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    print(
-        "ddd==${widget.chatMessage.nimMessage.messageServerId} === ${Encrypt.shared.decrypt(widget.chatMessage.nimMessage.text ?? "")}");
     var pinTextStyle = TextStyle(color: '#3EAF96'.toColor(), fontSize: 11);
 
     var chatViewModel = context.watch<ChatViewModel>();

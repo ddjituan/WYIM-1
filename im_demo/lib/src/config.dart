@@ -117,8 +117,8 @@ class NIMSDKOptionsConfig {
       // xmAppKey: 'xmAppKey',
       // xmCertificateName: 'xmCertificateName',
       // // huawei
-      // hwAppId: 'hwAppId',
-      // hwCertificateName: 'hwCertificateName',
+      hwAppId: '116583155',
+      hwCertificateName: 'com.laical.im.hw',
       // // meizu
       // mzAppId: 'mzAppId',
       // mzAppKey: 'mzAppKey',
