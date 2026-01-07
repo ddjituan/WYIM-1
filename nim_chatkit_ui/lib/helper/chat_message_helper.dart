@@ -1145,10 +1145,18 @@ class ChatMessageHelper {
       {NIMMessagePushConfig? pushConfig}) async {
     //push Config
     pushConfig ??= NIMMessagePushConfig();
+    Map<String, dynamic> pushPayload =
+        jsonDecode(pushConfig.pushPayload ?? '{}');
     if (ChatKitClient.instance.chatUIConfig.getPushPayload != null) {
-      final pushPayload = await ChatKitClient
-          .instance.chatUIConfig.getPushPayload!(message, conversationId);
+      final payload = await ChatKitClient.instance.chatUIConfig.getPushPayload!(
+          message, conversationId);
+      pushPayload.addAll(payload);
     }
+    pushPayload['fcmFieldV1'] = {
+      "android": {
+        "priority": "high",
+      }
+    };
     //message config
     final readEnable = await ConfigRepo.getShowReadStatus();
 

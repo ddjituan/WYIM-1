@@ -52,7 +52,7 @@ class _SplashState extends State<SplashPage> {
   bool _initFailed = false;
   String? _initError;
   bool _isLoggingIn = false;
-  bool _checkingAutoLogin = false;
+  bool _checkingAutoLogin = true;
   bool _forceNextLogin = false;
   AutoLoginCredentials? _savedCredentials;
   // ignore: unused_field
@@ -63,6 +63,10 @@ class _SplashState extends State<SplashPage> {
     final s = S.of(context);
     if (haveLogin) {
       return const HomePage();
+    }
+
+    if (_checkingAutoLogin) {
+      return _buildLogoLoading();
     }
 
     if (!_sdkReady) {
@@ -93,10 +97,6 @@ class _SplashState extends State<SplashPage> {
           ),
         );
       }
-      return _buildLogoLoading();
-    }
-
-    if (_checkingAutoLogin) {
       return _buildLogoLoading();
     }
 
@@ -185,11 +185,11 @@ class _SplashState extends State<SplashPage> {
     bool rememberPassword = true,
   }) async {
     updateAPNsToken();
-    if (rememberPassword) {
-      await AutoLoginStorage.save(account, password);
-    } else {
-      await AutoLoginStorage.saveAccountOnly(account);
-    }
+    await AutoLoginStorage.save(
+      account,
+      password,
+      rememberPassword: rememberPassword,
+    );
     if (NavigationHelper.isDesktop) {
       await _updateQuickAccountCache(
         account,
@@ -207,6 +207,7 @@ class _SplashState extends State<SplashPage> {
       _savedCredentials = AutoLoginCredentials(
         account: account,
         password: rememberPassword ? password : '',
+        rememberPassword: rememberPassword,
       );
     });
   }
@@ -417,14 +418,14 @@ class _SplashState extends State<SplashPage> {
         if (!mounted) {
           return;
         }
-        if (credentials != null) {
-          await _tryAutoLogin(credentials);
-        }
         setState(() {
           _sdkReady = true;
           _checkingAutoLogin = credentials != null && !Platform.isWindows;
           _savedCredentials = savedCredentials ?? credentials;
         });
+        if (credentials != null) {
+          await _tryAutoLogin(credentials);
+        }
       } else {
         setState(() {
           _initFailed = true;
