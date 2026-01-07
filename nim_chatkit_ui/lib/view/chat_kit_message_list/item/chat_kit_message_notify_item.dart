@@ -38,21 +38,12 @@ class ChatKitMessageNotificationState
       return;
     }
 
-    var teamId = (await NimCore.instance.conversationIdUtil
-            .conversationTargetId(widget.message.conversationId!))
-        .data!;
-
     final userInfo = getIt<IMLoginService>().userInfo;
     if (!(attachment.targetIds?.contains(userInfo?.accountId) ?? false)) {
-      final member = (await NimCore.instance.teamService.getTeamMemberListByIds(
-              teamId, NIMTeamType.typeNormal, [userInfo!.accountId!]))
-          .data;
-      if (member?.firstOrNull?.memberRole ==
-          NIMTeamMemberRole.memberRoleNormal) {
+      if (userInfo?.gender == CustomUserType.normal) {
         setState(() {
           showContent = false;
         });
-        return;
       }
     }
   }
