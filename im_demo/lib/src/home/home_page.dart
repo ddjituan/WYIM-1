@@ -48,6 +48,7 @@ import 'package:nim_contactkit_ui/page/viewmodel/validation_application_viewmode
 import 'package:nim_conversationkit_ui/conversation_kit_client.dart';
 import 'package:nim_conversationkit_ui/page/conversation_page.dart';
 import 'package:nim_core_v2/nim_core.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:tray_manager/tray_manager.dart';
 import 'package:nim_chatkit_ui/helper/desktop_layout_preferences.dart';
 import 'package:nim_chatkit_ui/helper/navigation_helper.dart';
@@ -365,37 +366,7 @@ class HomePageState extends State<HomePage>
 
   initMessageFilter() {
     Alog.i(tag: 'HomePage', content: 'initMessageFilter start');
-    if (Platform.isWindows) {
-      NimCore.instance.messageService.setMessageFilter(_windowsMessageFilter);
-      return;
-    }
     NimCore.instance.messageService.setMessageFilter(_messageFilter);
-  }
-
-  Future<bool> _windowsMessageFilter(NIMMessage message) async {
-    if (message.conversationType == NIMConversationType.p2p) {
-      return false;
-    }
-
-    final userInfo = getIt<IMLoginService>().userInfo;
-
-    if (message.messageType == NIMMessageType.notification) {
-      if (message.attachment is NIMMessageNotificationAttachment) {
-        NIMMessageNotificationAttachment attachment =
-            message.attachment as NIMMessageNotificationAttachment;
-        if (attachment.type == NIMMessageNotificationType.teamUpdateTInfo) {
-          if (attachment.updatedTeamInfo?.serverExtension?.isNotEmpty == true) {
-            return true;
-          }
-        } else if (attachment.type == NIMMessageNotificationType.teamKick) {
-          if (userInfo?.gender == CustomUserType.normal &&
-              !(attachment.targetIds?.contains(userInfo?.accountId) ?? false)) {
-            return true;
-          }
-        }
-      }
-    }
-    return false;
   }
 
   Future<bool> _messageFilter(NIMMessage message) async {
@@ -404,47 +375,31 @@ class HomePageState extends State<HomePage>
     }
 
     final userInfo = getIt<IMLoginService>().userInfo;
+    final normalUser = userInfo?.gender == CustomUserType.normal;
+    if (message.messageType != NIMMessageType.notification) {
+      return false;
+    }
+    if (!(message.attachment is NIMMessageNotificationAttachment)) {
+      return false;
+    }
 
-    if (message.messageType == NIMMessageType.notification) {
-      if (message.attachment is NIMMessageNotificationAttachment) {
-        NIMMessageNotificationAttachment attachment =
-            message.attachment as NIMMessageNotificationAttachment;
-        if (attachment.type == NIMMessageNotificationType.teamUpdateTInfo) {
-          if (attachment.updatedTeamInfo?.serverExtension?.isNotEmpty == true) {
-            return true;
-          }
-        } else if (attachment.type == NIMMessageNotificationType.teamKick) {
-          if (userInfo?.gender == CustomUserType.normal &&
-              !(attachment.targetIds?.contains(userInfo?.accountId) ?? false)) {
-            return true;
-          }
-        } else if (attachment.type ==
-            NIMMessageNotificationType.teamBannedTeamMember) {
-          if (Platform.isWindows) {
-            return false;
-          }
-          if (!(attachment.targetIds?.contains(userInfo?.accountId) ?? false)) {
-            var teamId = (await NimCore.instance.conversationIdUtil
-                    .conversationTargetId(message.conversationId!))
-                .data!;
-            final member = (await NimCore.instance.teamService
-                    .getTeamMemberListByIds(
-                        teamId, NIMTeamType.typeNormal, [userInfo!.accountId!]))
-                .data;
-            if (member == null) {
-              return false;
-            }
-            return member.first.memberRole ==
-                NIMTeamMemberRole.memberRoleNormal;
-          }
-        }
-      }
+    NIMMessageNotificationAttachment attachment =
+        message.attachment as NIMMessageNotificationAttachment;
+    final containsUser =
+        attachment.targetIds?.contains(userInfo?.accountId) ?? false;
+
+    if (attachment.type == NIMMessageNotificationType.teamUpdateTInfo) {
+      return attachment.updatedTeamInfo?.serverExtension?.isNotEmpty ?? false;
+    } else if (attachment.type == NIMMessageNotificationType.teamKick) {
+      return normalUser && !containsUser;
+    } else if (attachment.type ==
+        NIMMessageNotificationType.teamBannedTeamMember) {
+      return normalUser && !containsUser;
     }
     return false;
   }
 
   initKickedOfflineListener() {
-    Alog.i(tag: 'HomePage', content: 'initKickedOfflineListener start');
     _onKickedOfflineSubscription = NimCore.instance.loginService.onKickedOffline
         .listen(_handleKickedOffline);
     _onLoginStatusSubscription =
@@ -458,7 +413,7 @@ class HomePageState extends State<HomePage>
       return;
     }
     if ((loginError.code ?? 0) < 20000) return;
-    await AutoLoginStorage.clear();
+    await AutoLoginStorage.disableAutoLogin();
     await IMKitClient.logoutIM();
 
     _onKickedOfflineSubscription?.cancel();
@@ -677,24 +632,16 @@ class HomePageState extends State<HomePage>
   }
 
   Future<void> _handleKickedOffline(NIMKickedOfflineDetail detail) async {
-    // if (!mounted || _isShowingKickedDialog) {
-    //   return;
-    // }
-    // _isShowingKickedDialog = true;
-    // var shouldResetDialogFlag = true;
-    // try {
-    await AutoLoginStorage.clear();
+    await AutoLoginStorage.disableAutoLogin();
     await IMKitClient.logoutIM();
-    // if (!mounted) {
-    //   return;
-    // }
     _onKickedOfflineSubscription?.cancel();
     _onLoginStatusSubscription?.cancel();
     _onLoginFailedSubscription?.cancel();
-    Navigator.of(context).pushAndRemoveUntil(
+    await Navigator.of(context).pushAndRemoveUntil(
       MaterialPageRoute(builder: (_) => const SplashPage()),
       (route) => false,
     );
+    await Future.delayed(Duration(milliseconds: 300));
     await showCupertinoDialog<void>(
       context: context,
       barrierDismissible: false,

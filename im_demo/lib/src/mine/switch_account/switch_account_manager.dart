@@ -89,11 +89,11 @@ class SwitchAccountManager {
     String password,
     bool rememberPassword,
   ) async {
-    if (rememberPassword) {
-      await AutoLoginStorage.save(account, password);
-    } else {
-      await AutoLoginStorage.clear();
-    }
+    await AutoLoginStorage.save(
+      account,
+      password,
+      rememberPassword: rememberPassword,
+    );
   }
 
   Future<QuickAccount> _refreshSnapshot(
