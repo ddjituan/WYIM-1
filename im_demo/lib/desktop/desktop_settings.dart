@@ -88,7 +88,8 @@ class _DesktopSettingsPageState extends State<DesktopSettingsPage> {
   Future<void> cleanAccountsData() async {
     final s = S.of(context);
     try {
-      final configDir = Directory(p.join(Directory.current.path, 'config'));
+      final supportDir = await getApplicationSupportDirectory();
+      final configDir = Directory(p.join(supportDir.path, 'config'));
       if (!await configDir.exists()) {
         ChatToast.toast(s.desktopSettingsCleanAccountsDataSuccess);
         return;
@@ -192,7 +193,7 @@ class _DesktopSettingsPageState extends State<DesktopSettingsPage> {
         await _deleteDirSafe(supportDir);
       }
 
-      final configDir = Directory(p.join(Directory.current.path, 'config'));
+      final configDir = Directory(p.join(supportDir.path, 'config'));
       if (await configDir.exists()) {
         for (final entity in configDir.listSync()) {
           if (entity is Directory) {

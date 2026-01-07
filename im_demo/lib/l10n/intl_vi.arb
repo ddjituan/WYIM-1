@@ -530,7 +530,7 @@
     }
   },
   "homeWindowsTitleFallback": "LaiCai IM",
-  "homeQuickAccountPanelLabel": "Quản lý tài khoản nhanh",
+  "homeQuickAccountPanelLabel": "Chuyển đổi tài khoản",
   "quickAccountEmptyTitle": "Chưa thêm tài khoản nào",
   "quickAccountEmptySubtitle": "Tài khoản sẽ được lưu sau khi đăng nhập, hoặc nhấn dấu + góc trên phải để thêm nhanh.",
   "quickAccountRefresh": "Làm mới",

@@ -9,7 +9,9 @@ import 'package:nim_chatkit/services/contact/contact_provider.dart';
 import 'package:nim_chatkit_ui/helper/chat_message_user_helper.dart';
 import 'package:nim_chatkit_ui/model/sticker_attachment.dart';
 import 'package:nim_chatkit_ui/model/user_card_attachment.dart';
+import 'package:nim_chatkit_ui/view/input/emoji/emoji.dart';
 import 'package:nim_core_v2/nim_core.dart';
+import 'package:netease_common_ui/base/default_language.dart';
 
 class MessageNotificationHelper {
   MessageNotificationHelper._();
@@ -34,6 +36,14 @@ class MessageNotificationHelper {
       }
       try {
         displayText = Encrypt.shared.decrypt(raw);
+        final currentLanguage = CommonUIDefaultLanguage.commonDefaultLanguage;
+        if (displayText.isNotEmpty) {
+          if (currentLanguage == languageEn) {
+            displayText = _replaceEmojiTags(displayText, _emojiTagEnMap);
+          } else if (currentLanguage == 'vi') {
+            displayText = _replaceEmojiTags(displayText, _emojiTagViMap);
+          }
+        }
       } catch (_) {
         displayText = raw;
       }
@@ -187,8 +197,17 @@ class MessageNotificationHelper {
     final s = S.of();
     final type = message.messageType;
     if (type == NIMMessageType.text) {
-      final text = message.text;
+      var text = message.text;
+
       if (text != null && text.trim().isNotEmpty) {
+        final currentLanguage = CommonUIDefaultLanguage.commonDefaultLanguage;
+        if (text.isNotEmpty) {
+          if (currentLanguage == languageEn) {
+            text = _replaceEmojiTags(text, _emojiTagEnMap);
+          } else if (currentLanguage == 'vi') {
+            text = _replaceEmojiTags(text, _emojiTagViMap);
+          }
+        }
         return text;
       }
     }
@@ -396,4 +415,27 @@ class MessageNotificationData {
   final String senderId;
   final String? displayName;
   final String? subtitle;
+}
+
+Map<String, String> _buildEmojiTagMap(String targetKey) {
+  final result = <String, String>{};
+  for (final item in emojiData) {
+    final tag = item['tag'];
+    final localizedTag = item[targetKey];
+    if (tag is String && localizedTag is String && tag.isNotEmpty) {
+      result[tag] = localizedTag;
+    }
+  }
+  return result;
+}
+
+final Map<String, String> _emojiTagEnMap = _buildEmojiTagMap('tagEn');
+final Map<String, String> _emojiTagViMap = _buildEmojiTagMap('tagVi');
+
+String _replaceEmojiTags(String text, Map<String, String> replacements) {
+  var result = text;
+  replacements.forEach((sourceTag, targetTag) {
+    result = result.replaceAll(sourceTag, targetTag);
+  });
+  return result;
 }

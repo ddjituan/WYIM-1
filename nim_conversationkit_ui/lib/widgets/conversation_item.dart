@@ -315,6 +315,38 @@ class ConversationItem extends StatelessWidget {
               !_isGroupConversation && messageInfo.isSystemAccount;
           bool isNormalAccount =
               getIt<IMLoginService>().userInfo?.gender == CustomUserType.normal;
+
+          final text = messageInfo.content;
+          var matches = RegExp("\\[[^\\[]{1,10}\\]").allMatches(text);
+          List<InlineSpan> spans = [];
+          int preIndex = 0;
+          var remoteExtension = null;
+          if (matches.isNotEmpty) {
+            for (final match in matches) {
+              if (match.start > preIndex) {
+                spans.addAll(_buildTextSpans(
+                    context, text.substring(preIndex, match.start), preIndex,
+                    end: match.start, remoteExtension: remoteExtension));
+              }
+              var span = ChatMessageHelper.imageSpan(match.group(0));
+              if (span != null) {
+                spans.add(span);
+              } else if (match.group(0)?.isNotEmpty == true) {
+                spans.addAll(_buildTextSpans(context, match.group(0)!, 0,
+                    remoteExtension: remoteExtension));
+              }
+              preIndex = match.end;
+            }
+            if (preIndex < text.length) {
+              spans.addAll(_buildTextSpans(
+                  context, text.substring(preIndex, text.length), preIndex,
+                  remoteExtension: remoteExtension));
+            }
+          } else {
+            spans.addAll(_buildTextSpans(context, text, 0,
+                remoteExtension: remoteExtension));
+          }
+
           return Container(
             height: conversationItemHeight,
             padding: const EdgeInsets.only(
@@ -483,14 +515,15 @@ class ConversationItem extends StatelessWidget {
                                   height: 1.3,
                                 ),
                               ),
-                            TextSpan(
-                              text: messageInfo.content,
-                              style: TextStyle(
-                                fontSize: config.itemContentSize,
-                                color: config.itemContentColor,
-                                height: 1.3,
-                              ),
-                            )
+                            // TextSpan(
+                            //   text: messageInfo.content,
+                            //   style: TextStyle(
+                            //     fontSize: config.itemContentSize,
+                            //     color: config.itemContentColor,
+                            //     height: 1.3,
+                            //   ),
+                            // )
+                            ...spans
                           ]),
                           overflow: TextOverflow.ellipsis,
                           maxLines: 1,
@@ -570,4 +603,22 @@ class MuteUnreadMessage extends StatelessWidget {
           )
         : Container();
   }
+}
+
+List<InlineSpan> _buildTextSpans(
+  BuildContext context,
+  String text,
+  int startIndex, {
+  int? end,
+  dynamic remoteExtension,
+}) {
+  return ChatMessageHelper.buildTextSpansWithPhoneAndUrlDetection(
+    context,
+    false,
+    text,
+    startIndex,
+    end: end,
+    remoteExtension: remoteExtension,
+    isConversationSpan: true,
+  );
 }

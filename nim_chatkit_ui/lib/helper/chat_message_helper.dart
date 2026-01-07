@@ -641,6 +641,7 @@ class ChatMessageHelper {
     int? end,
     ChatUIConfig? chatUIConfig,
     dynamic remoteExtension,
+    bool isConversationSpan = false,
   }) {
     List<InlineSpan> spans = [];
 
@@ -677,6 +678,7 @@ class ChatMessageHelper {
         end: end,
         chatUIConfig: chatUIConfig,
         remoteExtension: remoteExtension,
+        isConversationSpan: isConversationSpan,
       );
     }
 
@@ -702,6 +704,7 @@ class ChatMessageHelper {
           startIndex + lastEnd,
           chatUIConfig: chatUIConfig,
           remoteExtension: remoteExtension,
+          isConversationSpan: isConversationSpan,
         ));
       }
 
@@ -735,6 +738,7 @@ class ChatMessageHelper {
         startIndex + lastEnd,
         chatUIConfig: chatUIConfig,
         remoteExtension: remoteExtension,
+        isConversationSpan: isConversationSpan,
       ));
     }
 
@@ -980,16 +984,21 @@ class ChatMessageHelper {
       BuildContext context, bool isSelf, String text, int start,
       {int? end,
       ChatUIConfig? chatUIConfig,
-      Map<String, dynamic>? remoteExtension}) {
+      Map<String, dynamic>? remoteExtension,
+      bool isConversationSpan = false}) {
     //定义文本字体大小和颜色
-    final textSize = (isSelf
+    var textSize = (isSelf
             ? chatUIConfig?.sendMessageTextSize
             : chatUIConfig?.receiveMessageTextSize) ??
         16;
-    final textColor = (isSelf
+    var textColor = (isSelf
             ? chatUIConfig?.sendMessageTextColor
             : chatUIConfig?.receiveMessageTextColor) ??
         CommonColors.color_333333;
+    if (isConversationSpan) {
+      textSize = 13;
+      textColor = CommonColors.color_999999;
+    }
     final textAitColor =
         chatUIConfig?.messageLinkColor ?? CommonColors.color_007aff;
 

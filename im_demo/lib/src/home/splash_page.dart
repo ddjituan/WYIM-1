@@ -200,6 +200,7 @@ class _SplashState extends State<SplashPage> {
     if (!mounted) {
       return;
     }
+    Global.startDataSync = true;
     setState(() {
       haveLogin = true;
       _checkingAutoLogin = false;

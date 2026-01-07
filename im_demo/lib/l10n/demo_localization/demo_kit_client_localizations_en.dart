@@ -1346,7 +1346,7 @@ class DemoKitClientLocalizationsEn extends DemoKitClientLocalizations {
   String get homeWindowsTitleFallback => 'Laicai IM';
 
   @override
-  String get homeQuickAccountPanelLabel => 'Quick account switch';
+  String get homeQuickAccountPanelLabel => 'Switch account';
 
   @override
   String get quickAccountEmptyTitle => 'No accounts added yet';

@@ -2563,7 +2563,7 @@ abstract class DemoKitClientLocalizations {
   /// No description provided for @homeQuickAccountPanelLabel.
   ///
   /// In en, this message translates to:
-  /// **'Quick account switch'**
+  /// **'Switch account'**
   String get homeQuickAccountPanelLabel;
 
   /// No description provided for @quickAccountEmptyTitle.

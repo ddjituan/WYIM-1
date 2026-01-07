@@ -548,7 +548,7 @@
   ,"trayMenuExit": "Exit"
   ,"errorUnknown": "Unknown error"
   ,"homeWindowsTitleFallback": "Laicai IM"
-  ,"homeQuickAccountPanelLabel": "Quick account switch"
+  ,"homeQuickAccountPanelLabel": "Switch account"
   ,"quickAccountEmptyTitle": "No accounts added yet"
   ,"quickAccountEmptySubtitle": "Accounts will be saved after login, or click the + in the top right to add quickly."
   ,"quickAccountRefresh": "Refresh"
