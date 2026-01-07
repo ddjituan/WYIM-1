@@ -115,7 +115,7 @@ class ContactListViewState extends State<ContactListView> {
           children: [
             CustomAvatar(
               avatar: contact.user.avatar,
-              name: contact.getName(needAlias: false),
+              name: contact.getName(needAlias: true),
               width: avatarSize,
               height: avatarSize,
               bgCode: CustomAvatarColor.avatarColor(

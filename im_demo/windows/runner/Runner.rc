@@ -89,7 +89,7 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "com.netease.yunxin.app.flutter" "\0"
+            VALUE "CompanyName", "com.laicai.im" "\0"
             VALUE "FileDescription", "来财IM" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "来财IM" "\0"

@@ -502,7 +502,7 @@ class TeamMemberListItemState extends BaseState<TeamMemberListItem> {
               height: 42,
               avatar: widget.teamMember.getAvatar(),
               name: widget.teamMember
-                  .getName(needAlias: false, needTeamNick: false),
+                  .getName(needAlias: true, needTeamNick: true),
               bgCode: CustomAvatarColor.avatarColor(
                   content: widget.teamMember.teamInfo.accountId),
             ),

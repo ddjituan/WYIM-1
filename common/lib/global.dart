@@ -17,4 +17,6 @@ class Global {
         return '你收到一条新消息';
     }
   }
+
+  static bool startDataSync = false;
 }

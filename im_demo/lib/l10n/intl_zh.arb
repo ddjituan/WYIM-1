@@ -614,5 +614,6 @@
   "cancel": "取消",
   "ok": "确定",
   "notificationMessageTypeSticker":"[贴纸表情]",
-  "notificationMessageTypeUserCard":"[名片]"
+  "notificationMessageTypeUserCard":"[名片]",
+  "desktopSettingOpenLogDirectory":"打开日志目录"
 }

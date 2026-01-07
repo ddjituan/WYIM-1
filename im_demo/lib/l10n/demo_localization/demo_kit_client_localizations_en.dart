@@ -1346,7 +1346,7 @@ class DemoKitClientLocalizationsEn extends DemoKitClientLocalizations {
   String get homeWindowsTitleFallback => 'Laicai IM';
 
   @override
-  String get homeQuickAccountPanelLabel => 'Quick account switch';
+  String get homeQuickAccountPanelLabel => 'Switch account';
 
   @override
   String get quickAccountEmptyTitle => 'No accounts added yet';
@@ -1553,4 +1553,7 @@ class DemoKitClientLocalizationsEn extends DemoKitClientLocalizations {
 
   @override
   String get notificationMessageTypeUserCard => '[business card]';
+
+  @override
+  String get desktopSettingOpenLogDirectory => 'Open the log directory.';
 }

@@ -1478,4 +1478,7 @@ class DemoKitClientLocalizationsZh extends DemoKitClientLocalizations {
 
   @override
   String get notificationMessageTypeUserCard => '[名片]';
+
+  @override
+  String get desktopSettingOpenLogDirectory => '打开日志目录';
 }

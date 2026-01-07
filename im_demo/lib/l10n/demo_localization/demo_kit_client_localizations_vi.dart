@@ -1347,7 +1347,7 @@ class DemoKitClientLocalizationsVi extends DemoKitClientLocalizations {
   String get homeWindowsTitleFallback => 'LaiCai IM';
 
   @override
-  String get homeQuickAccountPanelLabel => 'Quản lý tài khoản nhanh';
+  String get homeQuickAccountPanelLabel => 'Chuyển đổi tài khoản';
 
   @override
   String get quickAccountEmptyTitle => 'Chưa thêm tài khoản nào';
@@ -1553,4 +1553,7 @@ class DemoKitClientLocalizationsVi extends DemoKitClientLocalizations {
 
   @override
   String get notificationMessageTypeUserCard => '[Danh thiếp]';
+
+  @override
+  String get desktopSettingOpenLogDirectory => 'Mở thư mục nhật ký';
 }

@@ -52,7 +52,6 @@ import 'package:tray_manager/tray_manager.dart';
 import 'package:nim_chatkit_ui/helper/desktop_layout_preferences.dart';
 import 'package:nim_chatkit_ui/helper/navigation_helper.dart';
 import 'package:nim_core_v2_platform_interface/nim_core_v2_platform_interface.dart';
-import 'package:yunxin_alog/yunxin_alog.dart';
 
 import 'widgets/conversation_search_stub.dart';
 import 'package:im_demo/desktop/desktop_conversation_page.dart';
@@ -101,8 +100,7 @@ class HomePageState extends State<HomePage>
   final GlobalKey<DiscoverPageState> _discoverPageKey =
       GlobalKey<DiscoverPageState>();
 
-  final ValueNotifier<String> _conversationTitleNotifier =
-      ValueNotifier<String>(S.of().homeConversationStatusSynchronizing);
+  late final ValueNotifier<String> _conversationTitleNotifier;
   NIMLoginStatus _loginStatus = NIMLoginStatus.loginStatusLogined;
 
   StreamSubscription<List<NIMMessage>>? _messageSubscription;
@@ -304,6 +302,9 @@ class HomePageState extends State<HomePage>
   @override
   void initState() {
     super.initState();
+    _conversationTitleNotifier = ValueNotifier<String>(Global.startDataSync
+        ? S.of().homeConversationStatusSynchronizing
+        : S.of().homeConversationStatusOnline);
     ChatToast.init(context);
     WidgetsBinding.instance.addObserver(this);
     initKickedOfflineListener();

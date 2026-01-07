@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 
 import 'package:common/string_offset.dart';
 
@@ -215,7 +216,8 @@ class ServiceRepository {
   static String newId() => DateTime.now().microsecondsSinceEpoch.toString();
 
   static Future<Directory> _configDirectory() async {
-    final dir = Directory(p.join(Directory.current.path, 'config'));
+    final supportDir = await getApplicationSupportDirectory();
+    final dir = Directory(p.join(supportDir.path, 'config'));
     if (!await dir.exists()) {
       await dir.create(recursive: true);
     }
