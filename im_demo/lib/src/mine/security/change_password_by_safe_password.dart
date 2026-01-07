@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:common/error_code.dart';
 import 'package:common/utils/toast.dart';
@@ -450,7 +451,9 @@ class _SecurityChangePasswordBySafeState
                     decimal: false,
                     signed: false,
                   ),
-                  textInputAction: TextInputAction.none,
+                  textInputAction: Platform.isIOS
+                      ? TextInputAction.done
+                      : TextInputAction.none,
                   inputFormatters: [
                     FilteringTextInputFormatter.digitsOnly,
                     LengthLimitingTextInputFormatter(8),
@@ -474,7 +477,9 @@ class _SecurityChangePasswordBySafeState
                     ),
                   ),
                   obscureText: !_showNewPwd,
-                  textInputAction: TextInputAction.none,
+                  textInputAction: Platform.isIOS
+                      ? TextInputAction.done
+                      : TextInputAction.none,
                   onSubmitted: (_) => _confirmFocus.requestFocus(),
                 ),
                 _buildError(_newError),
@@ -494,7 +499,9 @@ class _SecurityChangePasswordBySafeState
                     ),
                   ),
                   obscureText: !_showConfirmPwd,
-                  textInputAction: TextInputAction.none,
+                  textInputAction: Platform.isIOS
+                      ? TextInputAction.done
+                      : TextInputAction.none,
                   onSubmitted: (_) => _handleSubmit(),
                 ),
                 _buildError(_confirmError),

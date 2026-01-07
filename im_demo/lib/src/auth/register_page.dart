@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:common/common.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -486,7 +488,9 @@ class _RegisterPageState extends State<RegisterPage> {
                                       .copyWith(
                                 suffixIcon: _buildClearSuffix(_accountCtrl),
                               ),
-                              textInputAction: TextInputAction.none,
+                              textInputAction: Platform.isIOS
+                                  ? TextInputAction.done
+                                  : TextInputAction.none,
                               inputFormatters: [AuthInputFormatters.account],
                               onSubmitted: (_) => _passwordFocus.requestFocus(),
                             ),
@@ -508,7 +512,9 @@ class _RegisterPageState extends State<RegisterPage> {
                                 ),
                               ),
                               obscureText: !_showPassword,
-                              textInputAction: TextInputAction.none,
+                              textInputAction: Platform.isIOS
+                                  ? TextInputAction.done
+                                  : TextInputAction.none,
                               onSubmitted: (_) =>
                                   _safePasswordFocus.requestFocus(),
                             ),
@@ -535,7 +541,9 @@ class _RegisterPageState extends State<RegisterPage> {
                                 decimal: false,
                                 signed: false,
                               ),
-                              textInputAction: TextInputAction.none,
+                              textInputAction: Platform.isIOS
+                                  ? TextInputAction.done
+                                  : TextInputAction.none,
                               inputFormatters: [
                                 AuthInputFormatters.safePassword,
                               ],
@@ -559,7 +567,9 @@ class _RegisterPageState extends State<RegisterPage> {
                                       .copyWith(
                                 suffixIcon: _buildClearSuffix(_nicknameCtrl),
                               ),
-                              textInputAction: TextInputAction.none,
+                              textInputAction: Platform.isIOS
+                                  ? TextInputAction.done
+                                  : TextInputAction.none,
                               onSubmitted: (_) => _handleSubmit(),
                             ),
                             _buildFieldError(_nicknameError),

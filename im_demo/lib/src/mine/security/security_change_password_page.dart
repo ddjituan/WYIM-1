@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:common/common.dart';
 import 'package:common/error_code.dart';
@@ -389,7 +390,9 @@ class _SecurityChangeSafePasswordPageState
                     decimal: false,
                     signed: false,
                   ),
-                  textInputAction: TextInputAction.none,
+                  textInputAction: Platform.isIOS
+                      ? TextInputAction.done
+                      : TextInputAction.none,
                   inputFormatters: [
                     FilteringTextInputFormatter.digitsOnly,
                     LengthLimitingTextInputFormatter(8),
@@ -417,7 +420,9 @@ class _SecurityChangeSafePasswordPageState
                     decimal: false,
                     signed: false,
                   ),
-                  textInputAction: TextInputAction.none,
+                  textInputAction: Platform.isIOS
+                      ? TextInputAction.done
+                      : TextInputAction.none,
                   inputFormatters: [
                     FilteringTextInputFormatter.digitsOnly,
                     LengthLimitingTextInputFormatter(8),
@@ -445,7 +450,9 @@ class _SecurityChangeSafePasswordPageState
                     decimal: false,
                     signed: false,
                   ),
-                  textInputAction: TextInputAction.none,
+                  textInputAction: Platform.isIOS
+                      ? TextInputAction.done
+                      : TextInputAction.none,
                   inputFormatters: [
                     FilteringTextInputFormatter.digitsOnly,
                     LengthLimitingTextInputFormatter(8),

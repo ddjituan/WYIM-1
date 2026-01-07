@@ -169,14 +169,14 @@ class ConversationItem extends StatelessWidget {
         var text = Encrypt.shared
             .decrypt(conversationInfo.getLastMessage()?.text ?? '');
 
-        final currentLanguage = CommonUIDefaultLanguage.commonDefaultLanguage;
-        if (text.isNotEmpty) {
-          if (currentLanguage == languageEn) {
-            text = _replaceEmojiTags(text, _emojiTagEnMap);
-          } else if (currentLanguage == 'vi') {
-            text = _replaceEmojiTags(text, _emojiTagViMap);
-          }
-        }
+        // final currentLanguage = CommonUIDefaultLanguage.commonDefaultLanguage;
+        // if (text.isNotEmpty) {
+        //   if (currentLanguage == languageEn) {
+        //     text = _replaceEmojiTags(text, _emojiTagEnMap);
+        //   } else if (currentLanguage == 'vi') {
+        //     text = _replaceEmojiTags(text, _emojiTagViMap);
+        //   }
+        // }
         return text;
       case NIMMessageType.tip:
         var remoteExtension = null;

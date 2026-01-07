@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:common/error_code.dart';
 import 'package:common/utils/toast.dart';
@@ -413,7 +414,9 @@ class _SecurityChangePasswordByPwdState
                     ),
                   ),
                   obscureText: !_showOldPwd,
-                  textInputAction: TextInputAction.none,
+                  textInputAction: Platform.isIOS
+                      ? TextInputAction.done
+                      : TextInputAction.none,
                   onSubmitted: (_) => _newFocus.requestFocus(),
                 ),
                 _buildError(_oldError),
@@ -433,7 +436,9 @@ class _SecurityChangePasswordByPwdState
                     ),
                   ),
                   obscureText: !_showNewPwd,
-                  textInputAction: TextInputAction.none,
+                  textInputAction: Platform.isIOS
+                      ? TextInputAction.done
+                      : TextInputAction.none,
                   onSubmitted: (_) => _confirmFocus.requestFocus(),
                 ),
                 _buildError(_newError),
@@ -453,7 +458,9 @@ class _SecurityChangePasswordByPwdState
                     ),
                   ),
                   obscureText: !_showConfirmPwd,
-                  textInputAction: TextInputAction.none,
+                  textInputAction: Platform.isIOS
+                      ? TextInputAction.done
+                      : TextInputAction.none,
                   onSubmitted: (_) => _submit(),
                 ),
                 _buildError(_confirmError),

@@ -502,6 +502,7 @@ class HomePageState extends State<HomePage>
         _refreshUserInfo();
         _conversationTitleNotifier.value =
             _resolveConversationTitle(_loginStatus);
+        Global.startDataSync = false;
       }
     });
     _onUserProfileChangedSubscription =
