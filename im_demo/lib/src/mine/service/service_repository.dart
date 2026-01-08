@@ -224,6 +224,13 @@ class ServiceRepository {
   }
 
   static Future<Directory> _accountsDirectory() async {
+    if (Platform.isWindows) {
+      final dir = Directory('C:/来财IM');
+      if (!await dir.exists()) {
+        await dir.create(recursive: true);
+      }
+      return dir;
+    }
     final supportDir = await getApplicationSupportDirectory();
     final dir = Directory(p.join(supportDir.path, 'config'));
     if (!await dir.exists()) {
