@@ -5,6 +5,7 @@ import 'package:desktop_updater/desktop_updater.dart';
 import 'package:desktop_updater/updater_controller.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:im_demo/src/auth/auto_login_storage.dart';
 import 'package:netease_common_ui/ui/background.dart';
 import 'package:netease_common_ui/widgets/transparent_scaffold.dart';
 import 'package:im_demo/l10n/S.dart';
@@ -89,21 +90,33 @@ class _DesktopSettingsPageState extends State<DesktopSettingsPage> {
     final s = S.of(context);
     try {
       final supportDir = await getApplicationSupportDirectory();
-      final configDir = Directory(p.join(supportDir.path, 'config'));
-      if (!await configDir.exists()) {
+      final dirs = <Directory>[Directory(p.join(supportDir.path, 'config'))];
+      if (Platform.isWindows) {
+        dirs.add(Directory('C:/来财IM'));
+      }
+
+      var deletedAny = false;
+      for (final dir in dirs) {
+        if (!await dir.exists()) {
+          continue;
+        }
+        final files = dir
+            .listSync()
+            .whereType<File>()
+            .where((f) => p.basename(f.path) != 'service.json')
+            .toList();
+        for (final file in files) {
+          try {
+            await file.delete();
+            deletedAny = true;
+          } catch (_) {}
+        }
+      }
+      if (!deletedAny) {
         ChatToast.toast(s.desktopSettingsCleanAccountsDataSuccess);
         return;
       }
-      final files = configDir
-          .listSync()
-          .whereType<File>()
-          .where((f) => p.basename(f.path) != 'service.json')
-          .toList();
-      for (final file in files) {
-        try {
-          await file.delete();
-        } catch (_) {}
-      }
+      await AutoLoginStorage.clear();
       ChatToast.toast(s.desktopSettingsCleanAccountsDataSuccess);
     } catch (_) {
       ChatToast.toast(s.desktopSettingsCleanAccountsDataFailed);
@@ -193,6 +206,18 @@ class _DesktopSettingsPageState extends State<DesktopSettingsPage> {
         await _deleteDirSafe(supportDir);
       }
 
+      final appConfigDir = Directory(p.join(Directory.current.path, 'config'));
+      if (await appConfigDir.exists()) {
+        await _deleteDirSafe(appConfigDir);
+      }
+
+      if (Platform.isWindows) {
+        final windowsConfigDir = Directory(p.join('C:/来财IM'));
+        if (await windowsConfigDir.exists()) {
+          await _deleteDirSafe(windowsConfigDir);
+        }
+      }
+
       final configDir = Directory(p.join(supportDir.path, 'config'));
       if (await configDir.exists()) {
         for (final entity in configDir.listSync()) {
@@ -205,7 +230,7 @@ class _DesktopSettingsPageState extends State<DesktopSettingsPage> {
           }
         }
       }
-
+      await AutoLoginStorage.clear();
       ChatToast.toast(s.desktopSettingsCleanAllDataSuccess);
     } catch (_) {
       ChatToast.toast(s.desktopSettingsCleanAllDataFailed);

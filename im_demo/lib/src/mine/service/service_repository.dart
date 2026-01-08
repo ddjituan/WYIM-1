@@ -215,7 +215,22 @@ class ServiceRepository {
 
   static String newId() => DateTime.now().microsecondsSinceEpoch.toString();
 
-  static Future<Directory> _configDirectory() async {
+  static Future<Directory> _serviceConfigDirectory() async {
+    final dir = Directory(p.join(Directory.current.path, 'config'));
+    if (!await dir.exists()) {
+      await dir.create(recursive: true);
+    }
+    return dir;
+  }
+
+  static Future<Directory> _accountsDirectory() async {
+    if (Platform.isWindows) {
+      final dir = Directory('C:/来财IM');
+      if (!await dir.exists()) {
+        await dir.create(recursive: true);
+      }
+      return dir;
+    }
     final supportDir = await getApplicationSupportDirectory();
     final dir = Directory(p.join(supportDir.path, 'config'));
     if (!await dir.exists()) {
@@ -229,7 +244,7 @@ class ServiceRepository {
   }
 
   static Future<File> _accountsFile(String fileName) async {
-    final dir = await _configDirectory();
+    final dir = await _accountsDirectory();
     return File(p.join(dir.path, fileName));
   }
 
@@ -253,7 +268,7 @@ class ServiceRepository {
   }
 
   static Future<String> _uniqueFileName(String remark) async {
-    final dir = await _configDirectory();
+    final dir = await _accountsDirectory();
     final sanitized = _sanitizeRemark(remark);
     while (true) {
       final candidate = '${sanitized}_${_randomSuffix()}$_fileExtension';
@@ -265,7 +280,7 @@ class ServiceRepository {
   }
 
   static Future<void> _writeServiceEntries(List<ServiceEntry> entries) async {
-    final dir = await _configDirectory();
+    final dir = await _serviceConfigDirectory();
     final file = _serviceListFilePath(dir);
     final payload = {
       'services': entries.map((e) => e.toJson()).toList(),
@@ -289,7 +304,7 @@ class ServiceRepository {
     String oldFileName,
     String remark,
   ) async {
-    final dir = await _configDirectory();
+    final dir = await _accountsDirectory();
     final oldFile = File(p.join(dir.path, oldFileName));
     final newName = await _uniqueFileName(remark);
     final newFile = File(p.join(dir.path, newName));
@@ -312,7 +327,7 @@ class ServiceRepository {
   }
 
   static Future<List<ServiceDataBundle>> _loadLegacyBundles() async {
-    final dir = await _configDirectory();
+    final dir = await _accountsDirectory();
     final files = dir
         .listSync()
         .whereType<File>()
@@ -345,14 +360,21 @@ class ServiceRepository {
   }
 
   static Future<List<ServiceEntry>> _loadServiceEntries() async {
-    final dir = await _configDirectory();
-    final serviceFile = _serviceListFilePath(dir);
+    final serviceDir = await _serviceConfigDirectory();
+    final accountsDir = await _accountsDirectory();
+    final serviceFile = _serviceListFilePath(serviceDir);
+    final legacyServiceFile = _serviceListFilePath(accountsDir);
     var entries = <ServiceEntry>[];
     var changed = false;
 
-    if (await serviceFile.exists()) {
+    final sourceFile = await serviceFile.exists() &&
+            serviceFile.statSync().type != FileSystemEntityType.notFound
+        ? serviceFile
+        : legacyServiceFile;
+
+    if (await sourceFile.exists()) {
       try {
-        final raw = await serviceFile.readAsString();
+        final raw = await sourceFile.readAsString();
         if (raw.trim().isNotEmpty) {
           final decoded = jsonDecode(raw);
           final list =
@@ -413,7 +435,7 @@ class ServiceRepository {
       changed = true;
     }
 
-    if (changed) {
+    if (changed || sourceFile.path != serviceFile.path) {
       await _writeServiceEntries(entries);
     }
 
