@@ -170,13 +170,7 @@ class _SplashState extends State<SplashPage> {
   }
 
   Future<void> _clearAutoLoginCache() async {
-    await AutoLoginStorage.clear();
-    if (!mounted) {
-      return;
-    }
-    setState(() {
-      _savedCredentials = null;
-    });
+    await AutoLoginStorage.disableAutoLogin();
   }
 
   Future<void> _handleLoginSuccess(
@@ -526,7 +520,9 @@ class _SplashState extends State<SplashPage> {
       setState(() {
         _checkingAutoLogin = false;
       });
-      ChatToast.toast(result.message ?? S.of(context).loginFailed);
+      if (result.needToast) {
+        ChatToast.toast(result.message ?? S.of(context).loginFailed);
+      }
     }
   }
 
@@ -579,23 +575,24 @@ class _SplashState extends State<SplashPage> {
           setState(() {
             _checkingAutoLogin = false;
           });
-          await showCupertinoDialog<void>(
-            context: context,
-            barrierDismissible: false,
-            builder: (dialogContext) => CupertinoAlertDialog(
-              content: Text(s.loginForceDialogContent),
-              actions: [
-                CupertinoDialogAction(
-                  onPressed: () => Navigator.of(dialogContext).pop(),
-                  child: Text(s.commonConfirm),
-                ),
-              ],
-            ),
-          );
         }
+        await showCupertinoDialog<void>(
+          context: context,
+          barrierDismissible: false,
+          builder: (dialogContext) => CupertinoAlertDialog(
+            content: Text(s.loginForceDialogContent),
+            actions: [
+              CupertinoDialogAction(
+                onPressed: () => Navigator.of(dialogContext).pop(),
+                child: Text(s.commonConfirm),
+              ),
+            ],
+          ),
+        );
         return AuthResult(
           success: false,
           message: s.loginForceDialogContent,
+          needToast: false,
         );
       }
     }

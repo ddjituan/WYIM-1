@@ -2480,9 +2480,17 @@ class BottomInputFieldState extends State<BottomInputField>
 
   double _getPanelHeight() {
     if (_currentType == ActionConstants.record ||
-        _currentType == ActionConstants.more ||
-        _currentType == ActionConstants.emoji) {
+        _currentType == ActionConstants.more) {
       return 220;
+    }
+    if (_currentType == ActionConstants.emoji) {
+      if (_isDesktopPlatform) {
+        return 220;
+      }
+
+      final screenHeight = MediaQuery.of(context).size.height;
+      final radio = 4.327272727272727;
+      return screenHeight / radio; // 约 220
     }
     return 0;
   }

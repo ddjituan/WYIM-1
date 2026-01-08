@@ -1157,6 +1157,7 @@ class ChatMessageHelper {
         "priority": "high",
       }
     };
+    // pushConfig.pushPayload = jsonEncode(pushPayload);
     //message config
     final readEnable = await ConfigRepo.getShowReadStatus();
 

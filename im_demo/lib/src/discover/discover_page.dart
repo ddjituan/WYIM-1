@@ -120,7 +120,6 @@ class DiscoverPageState extends State<DiscoverPage> with RouteAware {
             if (mounted) {
               setState(() {
                 _isLoading = true;
-                _lastWebError = null;
               });
             }
           },
@@ -251,7 +250,11 @@ class DiscoverPageState extends State<DiscoverPage> with RouteAware {
         _webViewController != null) {
       return true;
     }
-    _applyBinding(encodedCode: encoded, decodedUrl: normalized);
+    _applyBinding(
+      encodedCode: encoded,
+      decodedUrl: normalized,
+      removeErr: !forceReload,
+    );
     return true;
   }
 
@@ -329,6 +332,10 @@ class DiscoverPageState extends State<DiscoverPage> with RouteAware {
                       child: Text(s.discoverBindDialogTitle),
                     ),
                   ),
+                if (hasUrl && _lastWebError != null)
+                  Positioned.fill(
+                    child: _buildErrorOverlay(),
+                  ),
                 if (hasUrl && _isLoading)
                   const Positioned(
                     left: 0,
@@ -337,10 +344,6 @@ class DiscoverPageState extends State<DiscoverPage> with RouteAware {
                     child: LinearProgressIndicator(
                       minHeight: 2,
                     ),
-                  ),
-                if (hasUrl && _lastWebError != null)
-                  Positioned.fill(
-                    child: _buildErrorOverlay(),
                   ),
                 Positioned(
                   left: effectiveOffset.dx,
@@ -620,15 +623,20 @@ class DiscoverPageState extends State<DiscoverPage> with RouteAware {
     return Offset(dx, dy);
   }
 
-  void _applyBinding(
-      {required String encodedCode, required String decodedUrl}) {
+  void _applyBinding({
+    required String encodedCode,
+    required String decodedUrl,
+    removeErr = true,
+  }) {
     final normalizedUrl = _normalizeUrl(decodedUrl);
     if (_isWindows) {
       setState(() {
         _currentCode = encodedCode;
         _currentUrl = normalizedUrl;
         _isLoading = true;
-        _lastWebError = null;
+        if (removeErr) {
+          _lastWebError = null;
+        }
       });
       unawaited(_loadWindowsUrl(normalizedUrl));
       return;
@@ -639,7 +647,9 @@ class DiscoverPageState extends State<DiscoverPage> with RouteAware {
       _currentUrl = normalizedUrl;
       _isLoading = true;
       _webViewController = controller;
-      _lastWebError = null;
+      if (removeErr) {
+        _lastWebError = null;
+      }
     });
     controller.loadRequest(Uri.parse(normalizedUrl));
   }

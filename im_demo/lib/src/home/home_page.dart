@@ -637,11 +637,10 @@ class HomePageState extends State<HomePage>
     _onKickedOfflineSubscription?.cancel();
     _onLoginStatusSubscription?.cancel();
     _onLoginFailedSubscription?.cancel();
-    await Navigator.of(context).pushAndRemoveUntil(
+    Navigator.of(context).pushAndRemoveUntil(
       MaterialPageRoute(builder: (_) => const SplashPage()),
       (route) => false,
     );
-    await Future.delayed(Duration(milliseconds: 300));
     await showCupertinoDialog<void>(
       context: context,
       barrierDismissible: false,
