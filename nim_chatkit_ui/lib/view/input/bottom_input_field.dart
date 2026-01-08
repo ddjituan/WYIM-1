@@ -118,6 +118,7 @@ class BottomInputFieldState extends State<BottomInputField>
   bool _inputHasFocus = false;
 
   AitManager? _aitManager;
+  String? _currentConversationId;
 
   bool _isExpanded = false;
 
@@ -1868,45 +1869,6 @@ class BottomInputFieldState extends State<BottomInputField>
     return _aitManager!.newSelectMember(context);
   }
 
-  Future<dynamic> _showDesktopMentionSelector(int triggerIndex) {
-    final overlayState = Overlay.of(context);
-    _finishDesktopMentionSelection();
-    _desktopMentionTriggerIndex = triggerIndex;
-    _desktopMentionFilter = '';
-    if (_aitManager != null) {
-      _desktopMentionPanelHeight =
-          _calculatePanelHeight(_aitManager!.memberListenable.value, '');
-    }
-    _desktopMentionCaretOffset =
-        _calculateDesktopMentionCaretOffset() ?? Offset.zero;
-    final completer = Completer<dynamic>();
-    _desktopMentionCompleter = completer;
-    _desktopMentionOverlay = OverlayEntry(builder: (context) {
-      return Stack(
-        children: [
-          Positioned.fill(
-            child: GestureDetector(
-              behavior: HitTestBehavior.translucent,
-              onTap: () => _finishDesktopMentionSelection(),
-            ),
-          ),
-          CompositedTransformFollower(
-            link: _desktopMentionLink,
-            showWhenUnlinked: false,
-            offset: _desktopMentionFollowerOffset(),
-            child: _buildDesktopMentionPanel(),
-          ),
-        ],
-      );
-    });
-    overlayState.insert(_desktopMentionOverlay!);
-    return completer.future;
-  }
-
-  double _calculatePanelHeight(List<AitBean>? members, String filter) {
-    return _kDesktopMentionPanelMaxHeight;
-  }
-
   void _finishDesktopMentionSelection([dynamic result]) {
     _desktopMentionOverlay?.remove();
     _desktopMentionOverlay = null;
@@ -2620,8 +2582,6 @@ class BottomInputFieldState extends State<BottomInputField>
         return;
       }
     } else if (inputText.length < len) {
-      // 新增字符，尝试触发 @ 选择框（兼容半角/全角以及输入法组合态 selection 异常）
-
       bool _isAtSymbol(String text, int index) {
         if (index < 0 || index >= text.length) {
           return false;
@@ -2631,12 +2591,13 @@ class BottomInputFieldState extends State<BottomInputField>
       }
 
       int? triggerIndex;
-      if (endIndex > 0 &&
+      if (len == 1 && _isAtSymbol(value, 0)) {
+        triggerIndex = 0;
+      } else if (endIndex > 0 &&
           endIndex <= value.length &&
           _isAtSymbol(value, endIndex - 1)) {
         triggerIndex = endIndex - 1;
       } else if (endIndex < 0 && len > 0 && _isAtSymbol(value, len - 1)) {
-        // selection 无效时，回退到末尾字符判断
         triggerIndex = len - 1;
       }
 
@@ -2988,6 +2949,7 @@ class BottomInputFieldState extends State<BottomInputField>
       _viewModel.sessionId.then((sessionId) {
         _aitManager = AitManager(sessionId);
       });
+      _currentConversationId = widget.conversationId;
     }
     if (_isDesktopPlatform) {
       RawKeyboard.instance.addListener(_handleRawKeyEvent);
@@ -3013,6 +2975,29 @@ class BottomInputFieldState extends State<BottomInputField>
       return true;
     }
     return false;
+  }
+
+  @override
+  void didUpdateWidget(BottomInputField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.conversationId != widget.conversationId) {
+      _finishDesktopMentionSelection();
+      _removeDesktopEmojiPanel(withSetState: false);
+
+      if (enableAit()) {
+        _aitManager?.dispose();
+        _viewModel.sessionId.then((sessionId) {
+          if (mounted) {
+            _aitManager = AitManager(sessionId);
+          }
+        });
+        _currentConversationId = widget.conversationId;
+      } else {
+        _aitManager?.dispose();
+        _aitManager = null;
+        _currentConversationId = null;
+      }
+    }
   }
 
   @override
