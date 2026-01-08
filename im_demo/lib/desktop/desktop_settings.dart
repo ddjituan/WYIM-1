@@ -193,6 +193,11 @@ class _DesktopSettingsPageState extends State<DesktopSettingsPage> {
         await _deleteDirSafe(supportDir);
       }
 
+      final appConfigDir = Directory(p.join(Directory.current.path, 'config'));
+      if (await appConfigDir.exists()) {
+        await _deleteDirSafe(appConfigDir);
+      }
+
       final configDir = Directory(p.join(supportDir.path, 'config'));
       if (await configDir.exists()) {
         for (final entity in configDir.listSync()) {
