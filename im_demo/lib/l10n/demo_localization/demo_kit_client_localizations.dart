@@ -1218,7 +1218,7 @@ abstract class DemoKitClientLocalizations {
   /// No description provided for @registerSuccess.
   ///
   /// In en, this message translates to:
-  /// **'Registration successful. Please log in with your account'**
+  /// **'Registration successful'**
   String get registerSuccess;
 
   /// No description provided for @registerErrorPrefix.

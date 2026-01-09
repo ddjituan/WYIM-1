@@ -393,13 +393,9 @@ class _SplashState extends State<SplashPage> {
     return IMDemoConfig.AppKey;
   }
 
-  /// init depends package for app
   Future<void> _doInit() async {
     final s = S.of(context);
     final appKey = await _loadCurrentAppKey();
-    // if (NimCore.instance.isInitialized) {
-    //   final r = await NimCore.instance.releaseDesktop();
-    // }
     try {
       var options = await NIMSDKOptionsConfig.getSDKOptions(appKey);
       final success = await IMKitClient.init(appKey, options);

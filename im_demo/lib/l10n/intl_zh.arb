@@ -239,7 +239,7 @@
   "registerAgreementLink": "《用户协议》",
   "registerAgreementToast": "请先阅读并同意用户协议",
   "registerButtonText": "注册",
-  "registerSuccess": "注册成功，请使用账号登录",
+  "registerSuccess": "注册成功",
   "registerErrorPrefix": "注册失败：",
   "verifyDeviceSendSuccessToast": "验证码已发送",
   "verifyDeviceCodeRequiredToast": "请输入6位验证码",

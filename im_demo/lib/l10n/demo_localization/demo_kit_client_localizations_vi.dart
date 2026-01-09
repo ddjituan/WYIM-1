@@ -608,8 +608,7 @@ class DemoKitClientLocalizationsVi extends DemoKitClientLocalizations {
   String get registerButtonText => 'Đăng ký';
 
   @override
-  String get registerSuccess =>
-      'Đăng ký thành công, vui lòng dùng tài khoản để đăng nhập';
+  String get registerSuccess => 'Đăng ký thành công';
 
   @override
   String get registerErrorPrefix => 'Đăng ký thất bại：';
