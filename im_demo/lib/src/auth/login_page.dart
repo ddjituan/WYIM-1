@@ -860,6 +860,23 @@ class _LoginPageState extends State<LoginPage> {
     }
     final prevServiceId = _currentServiceId;
     final nextServiceId = service?.id;
+
+    if (service == null) {
+      setState(() {
+        _serviceRemark = null;
+        _currentServiceId = null;
+        _accountCtrl.clear();
+        _passwordCtrl.clear();
+        _matchedAccount = null;
+        _accountError = null;
+        _passwordError = null;
+      });
+      _hideAccountOverlay();
+      _updateSubmitState();
+      _quickAccountStore?.refresh();
+      return;
+    }
+
     setState(() {
       _serviceRemark =
           (service?.remark.isNotEmpty == true) ? service!.remark : null;
@@ -940,7 +957,7 @@ class _LoginPageState extends State<LoginPage> {
                         padding: const EdgeInsets.symmetric(
                             horizontal: 12, vertical: 8),
                         constraints: BoxConstraints(
-                          maxWidth: 130,
+                          maxWidth: 150,
                         ),
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(22),

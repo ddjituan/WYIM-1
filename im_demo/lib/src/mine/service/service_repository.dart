@@ -5,8 +5,6 @@ import 'dart:math';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
-import 'package:common/string_offset.dart';
-
 import 'package:im_demo/src/mine/switch_account/quick_account_model.dart';
 
 class ServiceConfig {
@@ -212,6 +210,7 @@ class ServiceRepository {
   static const String _builtInAppKey = '283771062d958a957bd3d229c56a584c';
   static const String _builtInFileSuffix = '_default';
   static const String _serviceListFile = 'service.json';
+  static bool enableBuiltInService = false;
 
   static String newId() => DateTime.now().microsecondsSinceEpoch.toString();
 
@@ -241,6 +240,14 @@ class ServiceRepository {
 
   static File _serviceListFilePath(Directory dir) {
     return File(p.join(dir.path, _serviceListFile));
+  }
+
+  static Future<bool> hasServiceConfigFile() async {
+    final entries = await _loadServiceEntries();
+    if (entries.isEmpty) {
+      return false;
+    }
+    return entries.any((e) => e.service.isDefault);
   }
 
   static Future<File> _accountsFile(String fileName) async {
@@ -409,22 +416,24 @@ class ServiceRepository {
       }
     }
 
-    final builtInId = _builtInAppKey;
-    final builtInFileName =
-        '${_sanitizeRemark(_builtInRemark)}$_builtInFileSuffix$_fileExtension';
-    final hasBuiltIn = entries.any((e) => e.service.id == builtInId);
-    if (!hasBuiltIn) {
-      final builtIn = ServiceEntry(
-        service: ServiceConfig(
-          id: builtInId,
-          remark: _builtInRemark,
-          isDefault: entries.isEmpty,
-        ),
-        fileName: builtInFileName,
-      );
-      entries.add(builtIn);
-      changed = true;
-      await _ensureAccountsFile(builtInFileName);
+    if (enableBuiltInService) {
+      final builtInId = _builtInAppKey;
+      final builtInFileName =
+          '${_sanitizeRemark(_builtInRemark)}$_builtInFileSuffix$_fileExtension';
+      final hasBuiltIn = entries.any((e) => e.service.id == builtInId);
+      if (!hasBuiltIn) {
+        final builtIn = ServiceEntry(
+          service: ServiceConfig(
+            id: builtInId,
+            remark: _builtInRemark,
+            isDefault: entries.isEmpty,
+          ),
+          fileName: builtInFileName,
+        );
+        entries.add(builtIn);
+        changed = true;
+        await _ensureAccountsFile(builtInFileName);
+      }
     }
 
     if (entries.isNotEmpty && !entries.any((e) => e.service.isDefault)) {

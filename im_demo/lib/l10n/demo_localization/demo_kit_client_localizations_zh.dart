@@ -1481,4 +1481,7 @@ class DemoKitClientLocalizationsZh extends DemoKitClientLocalizations {
 
   @override
   String get desktopSettingOpenLogDirectory => '打开日志目录';
+
+  @override
+  String get pleaseAddSeverDialogContent => '请添加服务器';
 }
