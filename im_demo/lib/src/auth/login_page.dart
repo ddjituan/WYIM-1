@@ -537,13 +537,11 @@ class _LoginPageState extends State<LoginPage> {
 
   Future<void> _deleteQuickAccount(QuickAccount account) async {
     await _quickAccountStore?.deleteAccount(account.account);
-    // 如果当前输入框就是被删账号，清空并刷新校验。
     if (_accountCtrl.text.trim() == account.account) {
       _accountCtrl.clear();
       _passwordCtrl.clear();
       _updateSubmitState();
     }
-    // 刷新列表展示。
     _refreshMatchedAccount();
     _accountOverlayEntry?.markNeedsBuild();
   }
@@ -593,7 +591,7 @@ class _LoginPageState extends State<LoginPage> {
 
   Future<void> _openRegister() async {
     final account = _accountCtrl.text.trim();
-    final resultAccount = await Navigator.of(context).push<String>(
+    final result = await Navigator.of(context).push<Map<String, String>>(
       MaterialPageRoute(
         builder: (_) => RegisterPage(
           initialAccount: account,
@@ -602,14 +600,32 @@ class _LoginPageState extends State<LoginPage> {
         ),
       ),
     );
-    if (resultAccount != null && resultAccount.isNotEmpty) {
+    if (result != null &&
+        result['account'] != null &&
+        result['account']!.isNotEmpty) {
+      final resultAccount = result['account']!;
+      final resultPassword = result['password'] ?? '';
+
       setState(() {
         _accountCtrl.text = resultAccount;
-        if (_rememberPassword) {
-          _passwordCtrl.clear();
+        _passwordCtrl.text = resultPassword;
+
+        if (Platform.isIOS || Platform.isAndroid) {
+          _rememberPassword = true;
+        } else {
+          _rememberPassword = resultPassword.isNotEmpty;
         }
       });
       _updateSubmitState();
+
+      if ((Platform.isIOS || Platform.isAndroid) && resultPassword.isNotEmpty) {
+        await _handleSubmit();
+      }
+
+      if (Platform.isWindows || Platform.isMacOS) {
+        _quickAccountStore?.refresh();
+        _refreshMatchedAccount();
+      }
     }
   }
 

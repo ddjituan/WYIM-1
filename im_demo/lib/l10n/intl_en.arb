@@ -230,7 +230,7 @@
   "registerAgreementLink": "User Agreement",
   "registerAgreementToast": "Please read and agree to the User Agreement first",
   "registerButtonText": "Register",
-  "registerSuccess": "Registration successful. Please log in with your account",
+  "registerSuccess": "Registration successful",
   "registerErrorPrefix": "Registration failed: ",
   "verifyDeviceSendSuccessToast": "Verification code sent",
   "verifyDeviceCodeRequiredToast": "Please enter the 6-digit verification code",

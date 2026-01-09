@@ -612,8 +612,7 @@ class DemoKitClientLocalizationsEn extends DemoKitClientLocalizations {
   String get registerButtonText => 'Register';
 
   @override
-  String get registerSuccess =>
-      'Registration successful. Please log in with your account';
+  String get registerSuccess => 'Registration successful';
 
   @override
   String get registerErrorPrefix => 'Registration failed: ';

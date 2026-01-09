@@ -585,7 +585,7 @@ class DemoKitClientLocalizationsZh extends DemoKitClientLocalizations {
   String get registerButtonText => '注册';
 
   @override
-  String get registerSuccess => '注册成功，请使用账号登录';
+  String get registerSuccess => '注册成功';
 
   @override
   String get registerErrorPrefix => '注册失败：';

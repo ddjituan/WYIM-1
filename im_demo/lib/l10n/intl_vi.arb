@@ -239,7 +239,7 @@
   "registerAgreementLink": "《Thỏa thuận người dùng》",
   "registerAgreementToast": "Vui lòng đọc và đồng ý thỏa thuận người dùng trước",
   "registerButtonText": "Đăng ký",
-  "registerSuccess": "Đăng ký thành công, vui lòng dùng tài khoản để đăng nhập",
+  "registerSuccess": "Đăng ký thành công",
   "registerErrorPrefix": "Đăng ký thất bại：",
   "verifyDeviceSendSuccessToast": "Mã xác minh đã được gửi",
   "verifyDeviceCodeRequiredToast": "Vui lòng nhập mã xác minh 6 chữ số",

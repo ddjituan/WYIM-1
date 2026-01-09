@@ -6,6 +6,9 @@ import 'package:flutter/services.dart';
 
 import 'package:im_demo/desktop/windows_toolbar.dart';
 import 'package:im_demo/l10n/S.dart';
+import 'package:im_demo/src/auth/auto_login_storage.dart';
+import 'package:im_demo/src/mine/switch_account/quick_account_model.dart';
+import 'package:im_demo/src/mine/switch_account/quick_account_storage.dart';
 
 import 'auth_input_formatters.dart';
 import 'auth_models.dart';
@@ -51,6 +54,10 @@ class _RegisterPageState extends State<RegisterPage> {
   bool _showPassword = false;
   bool _showSafePassword = false;
   static const double _footerScrollPadding = 96.0;
+
+  static const bool _autoFillOnBackToLogin = true;
+  String? _lastRegisteredAccount;
+  String? _lastRegisteredPassword;
 
   @override
   void initState() {
@@ -399,7 +406,37 @@ class _RegisterPageState extends State<RegisterPage> {
 
     if (result.success) {
       ChatToast.toast(S.of(context).registerSuccess);
-      Navigator.of(context).pop(account);
+      if (Platform.isIOS || Platform.isAndroid) {
+        Navigator.of(context).pop({
+          'account': account,
+          'password': password,
+        });
+      } else {
+        await AutoLoginStorage.save(
+          account,
+          password,
+          rememberPassword: true,
+        );
+        final quickAccount = QuickAccount(
+          account: account,
+          password: password,
+          rememberPassword: true,
+          nickname: nickname,
+          avatar: null,
+          groupId: null,
+          remark: null,
+        );
+        await QuickAccountStorage.upsertAccount(
+          quickAccount,
+          moveToTop: true,
+        );
+        if (_autoFillOnBackToLogin) {
+          setState(() {
+            _lastRegisteredAccount = account;
+            _lastRegisteredPassword = password;
+          });
+        }
+      }
     } else if (result.message != null && result.message!.isNotEmpty) {
       ChatToast.toast(result.message!);
     }
@@ -414,6 +451,23 @@ class _RegisterPageState extends State<RegisterPage> {
       _agreed = value ?? false;
     });
     _updateSubmitState();
+  }
+
+  void _handleBackToLogin() {
+    if ((Platform.isWindows || Platform.isMacOS) &&
+        _autoFillOnBackToLogin &&
+        _lastRegisteredAccount != null) {
+      Navigator.of(context).pop({
+        'account': _lastRegisteredAccount!,
+        'password': _lastRegisteredPassword ?? '',
+      });
+    } else {
+      if (widget.onBack != null) {
+        widget.onBack!();
+      } else {
+        Navigator.of(context).maybePop();
+      }
+    }
   }
 
   void _ensureFieldVisible(FocusNode node) {
@@ -450,8 +504,7 @@ class _RegisterPageState extends State<RegisterPage> {
             children: [
               AuthHeader(
                 leading: GestureDetector(
-                  onTap:
-                      widget.onBack ?? () => Navigator.of(context).maybePop(),
+                  onTap: () => _handleBackToLogin(),
                   child: const Icon(
                     Icons.arrow_back_ios_new,
                     color: Color(0xFF337EFF),
@@ -459,7 +512,7 @@ class _RegisterPageState extends State<RegisterPage> {
                   ),
                 ),
                 actionText: s.registerActionHasAccount,
-                onActionTap: () => Navigator.of(context).maybePop(),
+                onActionTap: () => _handleBackToLogin(),
               ),
               Expanded(
                 child: SingleChildScrollView(
