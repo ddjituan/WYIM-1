@@ -1,7 +1,9 @@
 import 'dart:convert';
 
 import 'package:common/common.dart';
+import 'package:common/error_code.dart';
 import 'package:flutter/material.dart';
+import 'package:netease_common_ui/base/default_language.dart';
 import 'package:netease_common_ui/utils/connectivity_checker.dart';
 import 'package:nim_chatkit/model/team_models.dart';
 import 'package:nim_chatkit/service_locator.dart';
@@ -91,7 +93,10 @@ class _CreateTeamQuickPageState extends State<CreateTeamQuickPage> {
       if (result.isSuccess && result.data?.team != null) {
         Navigator.of(context).pop<NIMTeam>(result.data!.team);
       } else {
-        String msg = result.errorDetails ?? S.of(context).teamCreateFailed;
+        String msg = ErrorCode.message(
+          result.code,
+          locale: CommonUIDefaultLanguage.commonDefaultLanguage,
+        );
         // 20001：无权限创建(非内部账号)
         // 20002：只可创建高级群
 

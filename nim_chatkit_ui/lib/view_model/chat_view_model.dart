@@ -1643,7 +1643,10 @@ class ChatViewModel extends ChangeNotifier {
         if (!result.isSuccess) {
           LogUtils.instance.e(logTag,
               'sendMessage failed code:${result.code} msg:${result.errorDetails}');
-          ChatToast.toast(ErrorCode.message(result.code));
+          ChatToast.toast(ErrorCode.message(
+            result.code,
+            locale: CommonUIDefaultLanguage.commonDefaultLanguage,
+          ));
         }
         //如果是被拉黑，则提示
         if (result.code == ChatMessageRepo.errorInBlackList) {

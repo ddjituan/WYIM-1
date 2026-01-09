@@ -4,9 +4,11 @@
 
 import 'dart:async';
 
+import 'package:common/error_code.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:netease_common_ui/base/default_language.dart';
 import 'package:netease_common_ui/ui/dialog.dart';
 import 'package:netease_common_ui/utils/color_utils.dart';
 import 'package:netease_common_ui/utils/connectivity_checker.dart';
@@ -196,7 +198,10 @@ class _ContactKitDetailPageState extends State<ContactKitDetailPage> {
         ContactRepo.deleteFriend(contact.user.accountId!).then((value) {
           Navigator.pop(context);
           if (!value.isSuccess) {
-            ChatToast.toast(value.errorDetails ?? '');
+            ChatToast.toast(ErrorCode.message(
+              value.code,
+              locale: CommonUIDefaultLanguage.commonDefaultLanguage,
+            ));
           }
         });
       }
@@ -223,7 +228,10 @@ class _ContactKitDetailPageState extends State<ContactKitDetailPage> {
         Navigator.pop(context);
         ChatToast.toast(S.of(context).contactHaveSendApply);
       } else {
-        ChatToast.toast(value.errorDetails ?? '');
+        ChatToast.toast(ErrorCode.message(
+          value.code,
+          locale: CommonUIDefaultLanguage.commonDefaultLanguage,
+        ));
       }
     });
   }

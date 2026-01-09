@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:intl/intl.dart';
+import 'package:netease_common_ui/base/default_language.dart';
 
 class ErrorCode {
   ErrorCode._();
@@ -15,7 +16,9 @@ class ErrorCode {
 
   static String? tryMessage(int code, {String? locale}) {
     final Map<int, String>? map = _messagesForLocale(
-      locale ?? Intl.getCurrentLocale(),
+      locale ??
+          CommonUIDefaultLanguage.commonDefaultLanguage ??
+          Intl.getCurrentLocale(),
     );
     return map?[code];
   }
@@ -25,7 +28,10 @@ class ErrorCode {
       throw StateError('ErrorCodeLookup 尚未初始化，请先调用 load()。');
     }
 
-    final String resolvedLocale = locale ?? Intl.getCurrentLocale();
+    final String resolvedLocale =
+        locale ??
+        CommonUIDefaultLanguage.commonDefaultLanguage ??
+        Intl.getCurrentLocale();
     final Map<int, String>? map = _messagesForLocale(resolvedLocale);
     final String normalizedLocale = _normalizeLocale(resolvedLocale);
 
@@ -40,7 +46,9 @@ class ErrorCode {
     String? locale,
   }) async {
     final String localeCode = _normalizeLocale(
-      locale ?? Intl.getCurrentLocale(),
+      locale ??
+          CommonUIDefaultLanguage.commonDefaultLanguage ??
+          Intl.getCurrentLocale(),
     );
     _fallbackByLocale[localeCode] = fallback;
 
@@ -92,7 +100,9 @@ class ErrorCode {
       throw StateError('ErrorCodeLookup 尚未初始化，请先调用 load()。');
     }
     final Map<int, String>? map = _messagesForLocale(
-      locale ?? Intl.getCurrentLocale(),
+      locale ??
+          CommonUIDefaultLanguage.commonDefaultLanguage ??
+          Intl.getCurrentLocale(),
     );
     if (map == null) {
       return Map.unmodifiable(<int, String>{});
