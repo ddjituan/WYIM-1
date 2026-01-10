@@ -2,8 +2,13 @@
 // Use of this source code is governed by a MIT license that can be
 // found in the LICENSE file.
 
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:webview_flutter/webview_flutter.dart';
+import 'package:webview_windows/webview_windows.dart' as windows_webview;
 
 class CustomCommonBrowser extends StatefulWidget {
   const CustomCommonBrowser({
@@ -33,13 +38,37 @@ class _CustomCommonBrowserState extends State<CustomCommonBrowser> {
     Radius.circular(_floatingSize / 2),
   );
 
-  late WebViewController controller;
+  late final bool _isWindows =
+      !kIsWeb && defaultTargetPlatform == TargetPlatform.windows;
+  WebViewController? _controller;
+  windows_webview.WebviewController? _windowsController;
+  StreamSubscription<windows_webview.LoadingState>? _windowsLoadingSubscription;
+  StreamSubscription<windows_webview.WebErrorStatus>?
+  _windowsLoadErrorSubscription;
+  bool _windowsInitialized = false;
+  bool _isLoading = false;
+  String? _lastWebError;
 
   @override
   void initState() {
     super.initState();
-    // Enable virtual display.
-    controller = WebViewController()
+    if (_isWindows) {
+      unawaited(_setupWindowsController());
+    } else {
+      _setupMobileController();
+    }
+  }
+
+  @override
+  void dispose() {
+    _windowsLoadingSubscription?.cancel();
+    _windowsLoadErrorSubscription?.cancel();
+    _windowsController?.dispose();
+    super.dispose();
+  }
+
+  void _setupMobileController() {
+    final controller = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..setNavigationDelegate(
         NavigationDelegate(
@@ -60,6 +89,29 @@ class _CustomCommonBrowserState extends State<CustomCommonBrowser> {
         ),
       )
       ..loadRequest(Uri.parse(widget.url));
+    _controller = controller;
+  }
+
+  Future<void> _setupWindowsController() async {
+    final controller = await _ensureWindowsController();
+    if (!mounted || controller == null) {
+      return;
+    }
+    setState(() {
+      _isLoading = true;
+      _lastWebError = null;
+    });
+    try {
+      await controller.loadUrl(widget.url);
+    } on PlatformException catch (e) {
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _isLoading = false;
+        _lastWebError = e.message ?? 'Failed to load page.';
+      });
+    }
   }
 
   @override
@@ -69,7 +121,22 @@ class _CustomCommonBrowserState extends State<CustomCommonBrowser> {
       body: SafeArea(
         child: Stack(
           children: [
-            Positioned.fill(child: WebViewWidget(controller: controller)),
+            Positioned.fill(child: _buildWebView()),
+            if (_isLoading)
+              const Positioned.fill(
+                child: IgnorePointer(
+                  child: Center(child: CircularProgressIndicator()),
+                ),
+              ),
+            if (_lastWebError != null)
+              Positioned.fill(
+                child: Container(
+                  color: (widget.backgroundColor ?? Colors.white).withOpacity(
+                    0.9,
+                  ),
+                  child: Center(child: Text(_lastWebError!)),
+                ),
+              ),
             Positioned(
               top: _floatingMargin,
               left: _floatingMargin,
@@ -79,6 +146,98 @@ class _CustomCommonBrowserState extends State<CustomCommonBrowser> {
         ),
       ),
     );
+  }
+
+  Widget _buildWebView() {
+    if (_isWindows) {
+      final controller = _windowsController;
+      if (controller == null || !controller.value.isInitialized) {
+        return const Center(child: CircularProgressIndicator());
+      }
+      return windows_webview.Webview(
+        controller,
+        permissionRequested: _handleWindowsPermissionRequested,
+      );
+    }
+    final controller = _controller;
+    if (controller == null) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    return WebViewWidget(controller: controller);
+  }
+
+  Future<windows_webview.WebviewController?> _ensureWindowsController() async {
+    if (!_isWindows) {
+      return null;
+    }
+    _windowsController ??= windows_webview.WebviewController();
+    final controller = _windowsController!;
+    _windowsLoadErrorSubscription ??= controller.onLoadError.listen((
+      windows_webview.WebErrorStatus error,
+    ) {
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _isLoading = false;
+        _lastWebError = error.toString();
+      });
+      widget.onWebResourceError?.call(
+        const WebResourceError(
+          errorCode: -1,
+          description: 'Windows webview load error',
+          errorType: WebResourceErrorType.unknown,
+          isForMainFrame: true,
+        ),
+      );
+    });
+    _windowsLoadingSubscription ??= controller.loadingState.listen((
+      windows_webview.LoadingState state,
+    ) {
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _isLoading = state == windows_webview.LoadingState.loading;
+      });
+    });
+    if (_windowsInitialized) {
+      return controller;
+    }
+    try {
+      await controller.initialize();
+      await controller.setBackgroundColor(
+        widget.backgroundColor ?? Colors.white,
+      );
+      await controller.setPopupWindowPolicy(
+        windows_webview.WebviewPopupWindowPolicy.deny,
+      );
+      if (!mounted) {
+        return controller;
+      }
+      setState(() {
+        _windowsInitialized = true;
+      });
+    } on PlatformException catch (e) {
+      if (!mounted) {
+        return controller;
+      }
+      setState(() {
+        _windowsInitialized = false;
+        _isLoading = false;
+        _lastWebError = e.message ?? 'Failed to initialize webview.';
+      });
+    }
+    return controller;
+  }
+
+  Future<windows_webview.WebviewPermissionDecision>
+  _handleWindowsPermissionRequested(
+    String url,
+    windows_webview.WebviewPermissionKind kind,
+    bool isUserInitiated,
+  ) async {
+    return windows_webview.WebviewPermissionDecision.allow;
   }
 
   Widget _buildBackButton(BuildContext context) {
