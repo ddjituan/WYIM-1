@@ -88,9 +88,16 @@ class DiscoverPageState extends State<DiscoverPage> with RouteAware {
     if (!mounted) {
       return;
     }
-    final cachedUrl = prefs.getString(_discoverUrlKey);
+    String? cachedUrl = prefs.getString(_discoverUrlKey);
     if (cachedUrl?.isNotEmpty == true) {
       String? encodedToUse;
+
+      for (final prefix in validKeyStart) {
+        if (cachedUrl!.startsWith(prefix)) {
+          cachedUrl = cachedUrl.replaceAll(prefix, "");
+          break;
+        }
+      }
       final decoded = _decodeActivationCode(cachedUrl!);
       if (decoded != null && _isValidActivationUrl(decoded)) {
         encodedToUse = cachedUrl;

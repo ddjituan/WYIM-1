@@ -120,7 +120,7 @@ class CustomAvatar extends StatelessWidget {
                     width: width,
                     child: ClipRRect(
                       borderRadius: BorderRadius.all(
-                        Radius.circular(min(width - 33, 10)),
+                        Radius.circular(min(width - 33, 4)),
                       ),
                       child: _isAvatarEmpty() ? Container(color: bg) : img,
                     ),
