@@ -615,5 +615,6 @@
   "ok": "Chắc chắn",
   "notificationMessageTypeSticker":"[Nhãn dán]",
   "notificationMessageTypeUserCard":"[Danh thiếp]",
-  "desktopSettingOpenLogDirectory":"Mở thư mục nhật ký"
+  "desktopSettingOpenLogDirectory":"Mở thư mục nhật ký",
+  "pleaseAddSeverDialogContent":"Vui lòng thêm máy chủ."
 }

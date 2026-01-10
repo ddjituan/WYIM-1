@@ -1555,4 +1555,7 @@ class DemoKitClientLocalizationsVi extends DemoKitClientLocalizations {
 
   @override
   String get desktopSettingOpenLogDirectory => 'Mở thư mục nhật ký';
+
+  @override
+  String get pleaseAddSeverDialogContent => 'Vui lòng thêm máy chủ.';
 }

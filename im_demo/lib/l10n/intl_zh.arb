@@ -615,5 +615,6 @@
   "ok": "确定",
   "notificationMessageTypeSticker":"[贴纸表情]",
   "notificationMessageTypeUserCard":"[名片]",
-  "desktopSettingOpenLogDirectory":"打开日志目录"
+  "desktopSettingOpenLogDirectory":"打开日志目录",
+  "pleaseAddSeverDialogContent":"请添加服务器"
 }

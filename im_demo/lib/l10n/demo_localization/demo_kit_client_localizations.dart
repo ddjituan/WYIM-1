@@ -2943,6 +2943,12 @@ abstract class DemoKitClientLocalizations {
   /// In en, this message translates to:
   /// **'Open the log directory.'**
   String get desktopSettingOpenLogDirectory;
+
+  /// No description provided for @pleaseAddSeverDialogContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Please add a server.'**
+  String get pleaseAddSeverDialogContent;
 }
 
 class _DemoKitClientLocalizationsDelegate

@@ -54,6 +54,7 @@ class _SplashState extends State<SplashPage> {
   bool _isLoggingIn = false;
   bool _checkingAutoLogin = true;
   bool _forceNextLogin = false;
+  bool _serviceConfigPromptShown = false;
   AutoLoginCredentials? _savedCredentials;
   // ignore: unused_field
   bool _notificationPermissionRequested = false;
@@ -118,7 +119,38 @@ class _SplashState extends State<SplashPage> {
     unawaited(_requestAndroidNotificationPermission());
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _doInit();
+      _checkServiceConfig();
     });
+  }
+
+  Future<void> _checkServiceConfig() async {
+    await _ensureServiceConfigAvailable();
+  }
+
+  Future<bool> _ensureServiceConfigAvailable({bool showDialog = true}) async {
+    final exists = await ServiceRepository.hasServiceConfigFile();
+    if (exists) {
+      return true;
+    }
+    if (!mounted) {
+      return false;
+    }
+    if (showDialog && !_serviceConfigPromptShown) {
+      _serviceConfigPromptShown = true;
+      // await showCupertinoDialog<void>(
+      //   context: context,
+      //   builder: (dialogContext) => CupertinoAlertDialog(
+      //     content: Text(S.of(dialogContext).pleaseAddSeverDialogContent),
+      //     actions: [
+      //       CupertinoDialogAction(
+      //         onPressed: () => Navigator.of(dialogContext).pop(),
+      //         child: Text(S.of(dialogContext).commonConfirm),
+      //       ),
+      //     ],
+      //   ),
+      // );
+    }
+    return false;
   }
 
   Future<void> _preloadSavedCredentials() async {
@@ -375,7 +407,7 @@ class _SplashState extends State<SplashPage> {
     }
   }
 
-  Future<String> _loadCurrentAppKey() async {
+  Future<String?> _loadCurrentAppKey() async {
     if (Platform.isAndroid || Platform.isIOS) {
       return IMDemoConfig.AppKey;
     }
@@ -389,13 +421,18 @@ class _SplashState extends State<SplashPage> {
           return raw;
         }
       }
-    } catch (_) {}
+    } catch (_) {
+      return null;
+    }
     return IMDemoConfig.AppKey;
   }
 
   Future<void> _doInit() async {
     final s = S.of(context);
     final appKey = await _loadCurrentAppKey();
+    if (appKey == null || appKey.isEmpty) {
+      return;
+    }
     try {
       var options = await NIMSDKOptionsConfig.getSDKOptions(appKey);
       final success = await IMKitClient.init(appKey, options);
@@ -486,6 +523,13 @@ class _SplashState extends State<SplashPage> {
     String? nickname,
     bool rememberPassword = true,
   }) async {
+    final hasConfig = await _ensureServiceConfigAvailable();
+    if (!hasConfig) {
+      return AuthResult.failure(
+        S.of(context).pleaseAddSeverDialogContent,
+        needToast: false,
+      );
+    }
     await _doInit();
     return _loginWithCredentials(
       account,
@@ -643,6 +687,13 @@ class _SplashState extends State<SplashPage> {
     String? safePassword,
     String? nickname,
   ]) async {
+    final hasConfig = await _ensureServiceConfigAvailable();
+    if (!hasConfig) {
+      return AuthResult.failure(
+        S.of(context).pleaseAddSeverDialogContent,
+        needToast: false,
+      );
+    }
     return registerAccount(
       context,
       account,

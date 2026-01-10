@@ -1555,4 +1555,7 @@ class DemoKitClientLocalizationsEn extends DemoKitClientLocalizations {
 
   @override
   String get desktopSettingOpenLogDirectory => 'Open the log directory.';
+
+  @override
+  String get pleaseAddSeverDialogContent => 'Please add a server.';
 }
