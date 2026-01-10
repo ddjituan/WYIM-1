@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:common/common.dart';
+import 'package:common/global.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
@@ -262,7 +263,10 @@ class ServiceEditPage extends StatefulWidget {
 class _ServiceEditPageState extends State<ServiceEditPage> {
   late final TextEditingController _remarkController;
   late final TextEditingController _serviceIdController;
+  String _locale = 'en';
   bool _setDefault = false;
+
+  static const List<String> _localeOptions = <String>['zh', 'en', 'vi'];
 
   @override
   void initState() {
@@ -274,6 +278,7 @@ class _ServiceEditPageState extends State<ServiceEditPage> {
     if (widget.service != null) {
       _serviceIdController.text = widget.service!.id;
     }
+    _locale = widget.service?.locale ?? 'en';
     _setDefault = widget.service?.isDefault ?? false;
   }
 
@@ -288,6 +293,7 @@ class _ServiceEditPageState extends State<ServiceEditPage> {
     final s = S.of(context);
     final remark = _remarkController.text.trim();
     final serviceId = _serviceIdController.text.trim();
+    final locale = _locale.trim().isEmpty ? 'en' : _locale;
 
     if (remark.isEmpty) {
       ChatToast.toast(s.serviceToastRemarkRequired);
@@ -301,10 +307,14 @@ class _ServiceEditPageState extends State<ServiceEditPage> {
     final model = ServiceConfig(
       id: serviceId,
       remark: remark,
+      locale: locale,
       isDefault: _setDefault,
     );
 
     await ServiceRepository.upsert(model, setDefault: _setDefault);
+    if (_setDefault || widget.service?.isDefault == true) {
+      Global.currentServerLocale = locale;
+    }
     if (!mounted) {
       return;
     }
@@ -407,6 +417,8 @@ class _ServiceEditPageState extends State<ServiceEditPage> {
               hint: s.serviceServiceIdHint,
               keyboardType: TextInputType.text,
             ),
+            const SizedBox(height: 12),
+            _buildLocaleSelector(),
             const SizedBox(height: 12),
             Container(
               decoration: BoxDecoration(
@@ -516,6 +528,71 @@ class _ServiceEditPageState extends State<ServiceEditPage> {
                 hintText: hint,
                 border: InputBorder.none,
                 isDense: true,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildLocaleSelector() {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 90,
+            child: Text(
+              S.of(context).serverLocale,
+              style: TextStyle(
+                fontSize: 15,
+                color: Color(0xFF222222),
+              ),
+            ),
+          ),
+          const Spacer(),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: PopupMenuButton<String>(
+              initialValue: _locale,
+              onSelected: (value) => setState(() => _locale = value),
+              itemBuilder: (context) => _localeOptions
+                  .map(
+                    (value) => PopupMenuItem<String>(
+                      value: value,
+                      child: Text(value.toLowerCase()),
+                    ),
+                  )
+                  .toList(),
+              child: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: const Color(0xFFE0E0E0)),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      _locale.toLowerCase(),
+                      style: const TextStyle(
+                        fontSize: 15,
+                        color: Color(0xFF222222),
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    const Icon(
+                      Icons.arrow_drop_down,
+                      color: Color(0xFF8D8D8D),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

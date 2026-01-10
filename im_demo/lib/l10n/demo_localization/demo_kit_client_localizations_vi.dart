@@ -1558,4 +1558,7 @@ class DemoKitClientLocalizationsVi extends DemoKitClientLocalizations {
 
   @override
   String get pleaseAddSeverDialogContent => 'Vui lòng thêm máy chủ.';
+
+  @override
+  String get serverLocale => 'Ngôn ngữ đẩy';
 }

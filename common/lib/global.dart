@@ -15,7 +15,21 @@ class Global {
       case 'vi':
         return 'Bạn có một tin nhắn mới';
       default:
+        return 'You have a new message';
+    }
+  }
+
+  static String? currentServerLocale;
+  static String pushContentByLocale() {
+    switch (currentServerLocale?.toLowerCase()) {
+      case 'zh':
         return '你收到一条新消息';
+      case 'en':
+        return 'You have a new message';
+      case 'vi':
+        return 'Bạn có một tin nhắn mới';
+      default:
+        return 'You have a new message';
     }
   }
 

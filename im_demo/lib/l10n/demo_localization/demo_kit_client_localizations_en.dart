@@ -1558,4 +1558,7 @@ class DemoKitClientLocalizationsEn extends DemoKitClientLocalizations {
 
   @override
   String get pleaseAddSeverDialogContent => 'Please add a server.';
+
+  @override
+  String get serverLocale => 'Notification Language';
 }

@@ -2949,6 +2949,12 @@ abstract class DemoKitClientLocalizations {
   /// In en, this message translates to:
   /// **'Please add a server.'**
   String get pleaseAddSeverDialogContent;
+
+  /// No description provided for @serverLocale.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification Language'**
+  String get serverLocale;
 }
 
 class _DemoKitClientLocalizationsDelegate

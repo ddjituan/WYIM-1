@@ -616,5 +616,6 @@
   "notificationMessageTypeSticker":"[Nhãn dán]",
   "notificationMessageTypeUserCard":"[Danh thiếp]",
   "desktopSettingOpenLogDirectory":"Mở thư mục nhật ký",
-  "pleaseAddSeverDialogContent":"Vui lòng thêm máy chủ."
+  "pleaseAddSeverDialogContent":"Vui lòng thêm máy chủ.",
+  "serverLocale":"Ngôn ngữ đẩy"
 }

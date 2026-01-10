@@ -4,6 +4,7 @@
 
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 import 'dart:math';
 
 import 'package:collection/collection.dart';
@@ -1492,7 +1493,11 @@ class ChatViewModel extends ChangeNotifier {
     NIMMessageTargetConfig? targetConfig,
   }) async {
     var pc = pushConfig ?? NIMMessagePushConfig();
-    pc.pushContent = Global.pushContent;
+    if (Platform.isWindows || Platform.isMacOS) {
+      pc.pushContent = Global.pushContentByLocale();
+    } else if (Platform.isAndroid || Platform.isIOS) {
+      pc.pushContent = Global.pushContent;
+    }
 
     bool basePushEnabled = false;
     switch (message.messageType) {

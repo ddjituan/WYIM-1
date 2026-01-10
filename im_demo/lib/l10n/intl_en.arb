@@ -616,5 +616,6 @@
   "notificationMessageTypeSticker":"[Sticker emoji]",
   "notificationMessageTypeUserCard":"[business card]",
   "desktopSettingOpenLogDirectory":"Open the log directory.",
-  "pleaseAddSeverDialogContent":"Please add a server."
+  "pleaseAddSeverDialogContent":"Please add a server.",
+  "serverLocale":"Notification Language"
 }

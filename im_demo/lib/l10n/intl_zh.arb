@@ -616,5 +616,6 @@
   "notificationMessageTypeSticker":"[贴纸表情]",
   "notificationMessageTypeUserCard":"[名片]",
   "desktopSettingOpenLogDirectory":"打开日志目录",
-  "pleaseAddSeverDialogContent":"请添加服务器"
+  "pleaseAddSeverDialogContent":"请添加服务器",
+  "serverLocale":"推送语言"
 }

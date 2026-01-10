@@ -1484,4 +1484,7 @@ class DemoKitClientLocalizationsZh extends DemoKitClientLocalizations {
 
   @override
   String get pleaseAddSeverDialogContent => '请添加服务器';
+
+  @override
+  String get serverLocale => '推送语言';
 }

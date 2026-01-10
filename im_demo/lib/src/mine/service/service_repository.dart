@@ -5,35 +5,42 @@ import 'dart:math';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
+import 'package:common/global.dart';
 import 'package:im_demo/src/mine/switch_account/quick_account_model.dart';
 
 class ServiceConfig {
   ServiceConfig({
     required this.id,
     required this.remark,
+    this.locale = 'en',
     this.isDefault = false,
   });
 
   final String id;
   final String remark;
+  final String locale;
   final bool isDefault;
 
   ServiceConfig copyWith({
     String? id,
     String? remark,
+    String? locale,
     bool? isDefault,
   }) {
     return ServiceConfig(
       id: id ?? this.id,
       remark: remark ?? this.remark,
+      locale: locale ?? this.locale,
       isDefault: isDefault ?? this.isDefault,
     );
   }
 
   factory ServiceConfig.fromJson(Map<String, dynamic> json) {
+    final locale = json['locale'] as String? ?? json['region'] as String?;
     return ServiceConfig(
       id: json['id'] as String,
       remark: json['remark'] as String? ?? '',
+      locale: locale ?? 'en',
       isDefault: json['isDefault'] as bool? ?? false,
     );
   }
@@ -42,6 +49,7 @@ class ServiceConfig {
     return {
       'id': id,
       'remark': remark,
+      'locale': locale,
       'isDefault': isDefault,
     };
   }
@@ -70,6 +78,7 @@ class ServiceEntry {
     return {
       'id': service.id,
       'remark': service.remark,
+      'locale': service.locale,
       'isDefault': service.isDefault,
       'fileName': fileName,
     };
@@ -255,6 +264,27 @@ class ServiceRepository {
     return File(p.join(dir.path, fileName));
   }
 
+  static void _syncGlobalLocale(List<ServiceEntry> entries,
+      {String? preferredId}) {
+    if (entries.isEmpty) {
+      Global.currentServerLocale = null;
+      return;
+    }
+    ServiceEntry entry;
+    if (preferredId != null) {
+      entry = entries.firstWhere(
+        (e) => e.service.id == preferredId,
+        orElse: () => entries.first,
+      );
+    } else {
+      entry = entries.firstWhere(
+        (e) => e.service.isDefault,
+        orElse: () => entries.first,
+      );
+    }
+    Global.currentServerLocale = entry.service.locale;
+  }
+
   static String _sanitizeRemark(String remark) {
     final trimmed = remark.trim();
     if (trimmed.isEmpty) {
@@ -359,9 +389,7 @@ class ServiceRepository {
             bundles.add(bundle);
           }
         }
-      } catch (_) {
-        // ignore legacy parse errors
-      }
+      } catch (_) {}
     }
     return bundles;
   }
@@ -394,9 +422,7 @@ class ServiceRepository {
                 .toList();
           }
         }
-      } catch (_) {
-        // ignore and fall back to migration
-      }
+      } catch (_) {}
     }
 
     if (entries.isEmpty) {
@@ -409,7 +435,6 @@ class ServiceRepository {
             )
             .toList();
         changed = true;
-        // 覆盖旧文件，移除服务字段，保持账号数据。
         for (final bundle in legacyBundles) {
           await _writeAccountsFile(bundle);
         }
@@ -481,9 +506,7 @@ class ServiceRepository {
           fileName: entry.fileName,
         );
       }
-    } catch (_) {
-      // ignore parse errors and return empty data
-    }
+    } catch (_) {}
     return ServiceDataBundle(
       service: entry.service,
       fileName: entry.fileName,
@@ -551,6 +574,7 @@ class ServiceRepository {
     if (changed) {
       await _writeServiceEntries(entries);
     }
+    _syncGlobalLocale(entries, preferredId: serviceId);
   }
 
   static Future<void> upsert(ServiceConfig config,
@@ -604,6 +628,7 @@ class ServiceRepository {
     }
 
     await _writeServiceEntries(entries);
+    _syncGlobalLocale(entries, preferredId: currentId);
   }
 
   static Future<void> delete(String id) async {
@@ -617,6 +642,7 @@ class ServiceRepository {
 
     if (entries.isEmpty) {
       await _writeServiceEntries(entries);
+      _syncGlobalLocale(entries);
       return;
     }
 
@@ -635,5 +661,6 @@ class ServiceRepository {
     }
 
     await _writeServiceEntries(entries);
+    _syncGlobalLocale(entries, preferredId: defaultId);
   }
 }
