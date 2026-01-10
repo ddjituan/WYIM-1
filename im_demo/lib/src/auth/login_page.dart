@@ -854,6 +854,9 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   Future<void> _loadCurrentService() async {
+    if (Platform.isAndroid || Platform.isIOS) {
+      return;
+    }
     final service = await ServiceRepository.currentService();
     if (!mounted) {
       return;

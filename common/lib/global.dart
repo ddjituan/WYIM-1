@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:nim_conversationkit_ui/view_model/conversation_view_model.dart';
 
 class Global {
@@ -19,4 +20,6 @@ class Global {
   }
 
   static bool startDataSync = false;
+  static final ValueNotifier<String> conversationTitleNotifier =
+      ValueNotifier<String>('');
 }

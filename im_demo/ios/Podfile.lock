@@ -226,7 +226,7 @@ SPEC CHECKSUMS:
   DKImagePickerController: 946cec48c7873164274ecc4624d19e3da4c1ef3c
   DKPhotoGallery: b3834fecb755ee09a593d7c9e389d8b5d6deed60
   file_picker: a0560bc09d61de87f12d246fc47d2119e6ef37be
-  Flutter: cabc95a1d2626b1b06e7179b784ebcf0c0cde467
+  Flutter: e0871f40cf51350855a761d2e70bf5af5b9b5de7
   flutter_local_notifications: 395056b3175ba4f08480a7c5de30cd36d69827e4
   flutter_sound: fabdc933a54acb3f9cf1b7ca946398743f0287e2
   flutter_sound_core: 50f98a00756d0853cc1e38336515f30e8577dff2
@@ -236,8 +236,8 @@ SPEC CHECKSUMS:
   image_picker_ios: 7fe1ff8e34c1790d6fff70a32484959f563a928a
   irondash_engine_context: 8e58ca8e0212ee9d1c7dc6a42121849986c88486
   nim_core_v2: 65d0c42884001b89f0746053d5bee7215dc47e8b
-  NIMSDK: d9f75d48b1ec6ad3cf489f319648c8c03f630721
-  NIMSDK_LITE: 924b66c8359ac6c02289a2bd2a30af8764651123
+  NIMSDK: 6e6d57349bcd303b952f6df04106d2e1ef4509af
+  NIMSDK_LITE: f8934b5ed28c6ba77053087fc5a25478249484ac
   open_filex: 432f3cd11432da3e39f47fcc0df2b1603854eff1
   package_info_plus: af8e2ca6888548050f16fa2f1938db7b5a5df499
   pasteboard: 49088aeb6119d51f976a421db60d8e1ab079b63c

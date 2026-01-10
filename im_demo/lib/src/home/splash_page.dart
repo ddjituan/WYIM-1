@@ -128,6 +128,9 @@ class _SplashState extends State<SplashPage> {
   }
 
   Future<bool> _ensureServiceConfigAvailable({bool showDialog = true}) async {
+    if (Platform.isAndroid || Platform.isIOS) {
+      return true;
+    }
     final exists = await ServiceRepository.hasServiceConfigFile();
     if (exists) {
       return true;

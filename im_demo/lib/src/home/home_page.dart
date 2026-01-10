@@ -102,7 +102,6 @@ class HomePageState extends State<HomePage>
   final GlobalKey<DiscoverPageState> _discoverPageKey =
       GlobalKey<DiscoverPageState>();
 
-  late final ValueNotifier<String> _conversationTitleNotifier;
   NIMLoginStatus _loginStatus = NIMLoginStatus.loginStatusLogined;
 
   StreamSubscription<List<NIMMessage>>? _messageSubscription;
@@ -304,9 +303,9 @@ class HomePageState extends State<HomePage>
   @override
   void initState() {
     super.initState();
-    _conversationTitleNotifier = ValueNotifier<String>(Global.startDataSync
+    Global.conversationTitleNotifier.value = Global.startDataSync
         ? S.of().homeConversationStatusSynchronizing
-        : S.of().homeConversationStatusOnline);
+        : S.of().homeConversationStatusOnline;
     ChatToast.init(context);
     WidgetsBinding.instance.addObserver(this);
     initKickedOfflineListener();
@@ -453,12 +452,17 @@ class HomePageState extends State<HomePage>
 
     _onDataSyncSubscription =
         NimCore.instance.loginService.onDataSync.listen((event) async {
-      if (event.type == NIMDataSyncType.nimDataSyncMain &&
-          event.state == NIMDataSyncState.nimDataSyncStateCompleted) {
-        _refreshUserInfo();
-        _conversationTitleNotifier.value =
-            _resolveConversationTitle(_loginStatus);
-        Global.startDataSync = false;
+      if (event.type == NIMDataSyncType.nimDataSyncMain) {
+        if (event.state == NIMDataSyncState.nimDataSyncStateCompleted) {
+          _refreshUserInfo();
+          Global.conversationTitleNotifier.value =
+              _resolveConversationTitle(_loginStatus);
+          Global.startDataSync = false;
+        } else if (event.state == NIMDataSyncState.nimDataSyncStateInSyncing) {
+          Global.startDataSync = true;
+          Global.conversationTitleNotifier.value =
+              S.of().homeConversationStatusSynchronizing;
+        }
       }
     });
     _onUserProfileChangedSubscription =
@@ -506,8 +510,8 @@ class HomePageState extends State<HomePage>
     final nextTitle = _resolveConversationTitle(status);
 
     _loginStatus = status;
-    if (_conversationTitleNotifier.value != nextTitle) {
-      _conversationTitleNotifier.value = nextTitle;
+    if (Global.conversationTitleNotifier.value != nextTitle) {
+      Global.conversationTitleNotifier.value = nextTitle;
     }
   }
 
@@ -707,7 +711,6 @@ class HomePageState extends State<HomePage>
     if (_isDesktop) {
       DesktopNavigatorRegistry.instance.unregister(this);
     }
-    _conversationTitleNotifier.dispose();
     super.dispose();
   }
 
@@ -1828,14 +1831,14 @@ class HomePageState extends State<HomePage>
       key: _desktopConversationKey,
       onUnreadCountChanged: _handleConversationUnreadChanged,
       topWidget: const ConversationSearchStub(),
-      titleListenable: _conversationTitleNotifier,
+      titleListenable: Global.conversationTitleNotifier,
     );
     final messageWidget = _isDesktop
         ? desktopConversation
         : ConversationPage(
             onUnreadCountChanged: _handleConversationUnreadChanged,
             topWidget: const ConversationSearchStub(),
-            titleListenable: _conversationTitleNotifier,
+            titleListenable: Global.conversationTitleNotifier,
           );
     final List<NavigationBarData> bottomNavigatorList = [
       NavigationBarData(

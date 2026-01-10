@@ -156,7 +156,7 @@ class DiscoverPageState extends State<DiscoverPage> with RouteAware {
 
         final newUrl = await _showUrlDialog(force: force);
 
-        final trimmed = newUrl?.trim() ?? '';
+        String trimmed = newUrl?.trim() ?? '';
         if (trimmed.isEmpty) {
           if (force && (_currentUrl?.isEmpty ?? true)) {
             WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -169,7 +169,16 @@ class DiscoverPageState extends State<DiscoverPage> with RouteAware {
           break;
         }
 
-        final decoded = _decodeActivationCode(trimmed);
+        String origin = trimmed;
+
+        for (final prefix in validKeyStart) {
+          if (trimmed.startsWith(prefix)) {
+            origin = trimmed.replaceAll(prefix, "");
+            break;
+          }
+        }
+
+        final decoded = _decodeActivationCode(origin);
         if (decoded == null || !_isValidActivationUrl(decoded)) {
           if (mounted) {
             ChatToast.toast(s.discoverActivationErrorToast);

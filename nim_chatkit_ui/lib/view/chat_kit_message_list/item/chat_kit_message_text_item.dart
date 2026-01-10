@@ -17,11 +17,8 @@ import 'package:nim_core_v2/nim_core.dart';
 import 'package:nim_chatkit/service_locator.dart';
 import 'package:nim_chatkit/services/login/im_login_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:provider/provider.dart';
 
 import '../../../helper/chat_message_helper.dart';
-import '../../../view_model/chat_view_model.dart';
-import 'package:nim_chatkit_ui/l10n/S.dart';
 
 class ChatKitMessageTextItem extends StatefulWidget {
   final NIMMessage message;

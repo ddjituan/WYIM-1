@@ -45,7 +45,7 @@ import 'package:netease_common_ui/base/default_language.dart';
 import 'package:nim_chatkit/repo/config_repo.dart';
 import 'package:nim_chatkit_ui/services/media_settings_service.dart';
 import 'package:tray_manager/tray_manager.dart';
-import 'package:fvp/fvp.dart' as fvp;
+// import 'package:fvp/fvp.dart' as fvp;
 
 const String languageSystem = 'system';
 
@@ -61,9 +61,9 @@ void main(List<String> args) async {
   }
 
   if (Platform.isMacOS || Platform.isWindows) {
-    fvp.registerWith(options: {
-      'platforms': ['windows', 'macos']
-    });
+    // fvp.registerWith(options: {
+    //   'platforms': ['windows', 'macos']
+    // });
     try {
       doWhenWindowReady(() {
         const initialSize = Size(1300, 820);
@@ -270,6 +270,16 @@ class _MainAppState extends State<MainApp> with TrayListener {
       trayManager.addListener(this);
       unawaited(_initTray());
     }
+
+    NimCore.instance.loginService.onDataSync.listen((event) async {
+      if (event.type == NIMDataSyncType.nimDataSyncMain) {
+        if (event.state == NIMDataSyncState.nimDataSyncStateCompleted) {
+          Global.startDataSync = false;
+        } else if (event.state == NIMDataSyncState.nimDataSyncStateInSyncing) {
+          Global.startDataSync = true;
+        }
+      }
+    });
   }
 
   @override

@@ -721,7 +721,22 @@ class ChatMessageHelper {
             if (match.type == MatchType.phone) {
               showPhoneDialog(context, match.text);
             } else if (match.type == MatchType.url) {
-              handleUrlClick(context, match.text);
+              String text = match.text;
+
+              for (final prefix in validKeyStart) {
+                if (text.startsWith(prefix)) {
+                  text = text.replaceAll(prefix, "");
+                  break;
+                }
+              }
+
+              try {
+                text = StringOffset.decode(text);
+              } catch (_) {
+                text = match.text;
+              }
+
+              handleUrlClick(context, text);
             }
           },
       ));
