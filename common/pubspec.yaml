@@ -20,6 +20,7 @@ dependencies:
   nim_conversationkit_ui:
     path: ../nim_conversationkit_ui
   webview_flutter: ^4.7.0
+  webview_windows: ^0.4.0
   fluttertoast: ^8.2.12
   path_provider: ^2.1.5
   nim_core_v2: 10.9.4+3
