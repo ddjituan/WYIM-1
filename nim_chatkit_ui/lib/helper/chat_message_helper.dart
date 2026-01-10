@@ -643,6 +643,20 @@ class ChatMessageHelper {
     dynamic remoteExtension,
     bool isConversationSpan = false,
   }) {
+    // 如果是会话列表的 span，不高亮 URL 和手机号，直接返回普通文本
+    if (isConversationSpan) {
+      return ChatMessageHelper.textSpan(
+        context,
+        isSelf,
+        text,
+        startIndex,
+        end: end,
+        chatUIConfig: chatUIConfig,
+        remoteExtension: remoteExtension,
+        isConversationSpan: isConversationSpan,
+      );
+    }
+
     List<InlineSpan> spans = [];
 
     // 获取所有匹配项，URL优先匹配
@@ -1019,6 +1033,12 @@ class ChatMessageHelper {
 
     //需要返回的spans
     final List<TextSpan> spans = [];
+    //如果是会话列表的 span，不高亮 @ 信息，直接返回普通文本
+    if (isConversationSpan) {
+      spans.add(TextSpan(
+          text: text, style: TextStyle(fontSize: textSize, color: textColor)));
+      return spans;
+    }
     //如果有@消息，则需要将@消息的文本和普通文本分开
     if (remoteExtension?[ChatMessage.keyAitMsg] != null) {
       //获取@消息的文本list
