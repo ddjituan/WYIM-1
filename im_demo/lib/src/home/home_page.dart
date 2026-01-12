@@ -638,7 +638,6 @@ class HomePageState extends State<HomePage>
 
   Future<void> _handleKickedOffline(NIMKickedOfflineDetail detail) async {
     await AutoLoginStorage.disableAutoLogin();
-    await IMKitClient.logoutIM();
     _onKickedOfflineSubscription?.cancel();
     _onLoginStatusSubscription?.cancel();
     _onLoginFailedSubscription?.cancel();
