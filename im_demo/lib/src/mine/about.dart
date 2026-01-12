@@ -16,7 +16,7 @@ class AboutPage extends StatefulWidget {
   const AboutPage({Key? key}) : super(key: key);
 
   static const String _appArchiveUrl =
-      'https://vip.laicai.chat/update/app-archive.json';
+      'https://update.wyim.laicai.chat/update/app-archive.json';
   static const String _copyrightText = 'COPYRIGHT © 2025';
 
   @override

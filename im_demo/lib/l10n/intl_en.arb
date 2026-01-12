@@ -1,7 +1,7 @@
 {
   "@@locale": "en",
-  "appName": "LaiCai IM",
-  "yunxinName": "LaiCai IM",
+  "appName": "TFChat",
+  "yunxinName": "TFChat",
   "yunxinDesc": "Stable instant messaging service",
   "welcomeButton": "register/login",
   "message": "message",
@@ -547,7 +547,7 @@
   ,"trayMenuShow": "Show App"
   ,"trayMenuExit": "Exit"
   ,"errorUnknown": "Unknown error"
-  ,"homeWindowsTitleFallback": "Laicai IM"
+  ,"homeWindowsTitleFallback": "TFChat"
   ,"homeQuickAccountPanelLabel": "Switch account"
   ,"quickAccountEmptyTitle": "No accounts added yet"
   ,"quickAccountEmptySubtitle": "Accounts will be saved after login, or click the + in the top right to add quickly."

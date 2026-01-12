@@ -13,10 +13,10 @@ class DemoKitClientLocalizationsVi extends DemoKitClientLocalizations {
   DemoKitClientLocalizationsVi([String locale = 'vi']) : super(locale);
 
   @override
-  String get appName => 'LaiCai IM';
+  String get appName => 'TFChat';
 
   @override
-  String get yunxinName => 'LaiCai IM';
+  String get yunxinName => 'TFChat';
 
   @override
   String get yunxinDesc => 'Dịch vụ đám mây IM cực kỳ ổn định';
@@ -48,7 +48,7 @@ class DemoKitClientLocalizationsVi extends DemoKitClientLocalizations {
   String get mineCollect => 'Yêu thích';
 
   @override
-  String get mineAbout => 'Giới thiệu LaiCai IM';
+  String get mineAbout => 'Giới thiệu TFChat';
 
   @override
   String get mineSetting => 'Cài đặt';
@@ -1343,7 +1343,7 @@ class DemoKitClientLocalizationsVi extends DemoKitClientLocalizations {
   String get errorUnknown => 'Lỗi không xác định';
 
   @override
-  String get homeWindowsTitleFallback => 'LaiCai IM';
+  String get homeWindowsTitleFallback => 'TFChat';
 
   @override
   String get homeQuickAccountPanelLabel => 'Chuyển đổi tài khoản';

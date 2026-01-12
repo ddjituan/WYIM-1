@@ -72,7 +72,7 @@ void main(List<String> args) async {
         appWindow.size = initialSize;
         appWindow.alignment = Alignment.center;
         if (Platform.isWindows) {
-          appWindow.title = '来财IM';
+          appWindow.title = 'TFChat';
         }
         appWindow.show();
       });
@@ -107,7 +107,7 @@ class _MainAppState extends State<MainApp> with TrayListener {
     try {
       appWindow.show();
       if (Platform.isWindows) {
-        appWindow.title = '来财IM';
+        appWindow.title = 'TFChat';
       }
     } catch (_) {}
     if (Platform.isWindows) {

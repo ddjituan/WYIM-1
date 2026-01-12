@@ -13,10 +13,10 @@ class DemoKitClientLocalizationsZh extends DemoKitClientLocalizations {
   DemoKitClientLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
-  String get appName => '来财IM';
+  String get appName => 'TFChat';
 
   @override
-  String get yunxinName => '来财IM';
+  String get yunxinName => 'TFChat';
 
   @override
   String get yunxinDesc => '真正稳定的IM 云服务';
@@ -48,7 +48,7 @@ class DemoKitClientLocalizationsZh extends DemoKitClientLocalizations {
   String get mineCollect => '收藏';
 
   @override
-  String get mineAbout => '关于来财IM';
+  String get mineAbout => '关于TFChat';
 
   @override
   String get mineSetting => '设置';
@@ -1280,7 +1280,7 @@ class DemoKitClientLocalizationsZh extends DemoKitClientLocalizations {
   String get errorUnknown => '未知错误';
 
   @override
-  String get homeWindowsTitleFallback => '来财IM';
+  String get homeWindowsTitleFallback => 'TFChat';
 
   @override
   String get homeQuickAccountPanelLabel => '账号快捷管理';

@@ -60,7 +60,7 @@ import 'package:im_demo/desktop/desktop_conversation_page.dart';
 import 'package:im_demo/desktop/quick_switch/desktop_quick_account_panel.dart';
 import 'package:im_demo/desktop/windows_toolbar.dart';
 
-const channelName = "com.laicai.im/channel";
+const channelName = "com.tfchat.chat/channel";
 const pushMethodName = "pushMessage";
 
 class HomePage extends StatefulWidget {
@@ -303,9 +303,14 @@ class HomePageState extends State<HomePage>
   @override
   void initState() {
     super.initState();
-    Global.conversationTitleNotifier.value = Global.startDataSync
-        ? S.of().homeConversationStatusSynchronizing
-        : S.of().homeConversationStatusOnline;
+    if (Platform.isIOS) {
+      Global.conversationTitleNotifier.value =
+          S.of().homeConversationStatusOnline;
+    } else {
+      Global.conversationTitleNotifier.value = Global.startDataSync
+          ? S.of().homeConversationStatusSynchronizing
+          : S.of().homeConversationStatusOnline;
+    }
     ChatToast.init(context);
     WidgetsBinding.instance.addObserver(this);
     initKickedOfflineListener();
@@ -873,7 +878,7 @@ class HomePageState extends State<HomePage>
     final oppoParam = {"sessionId": sessionId, "sessionType": sessionType};
     final oppoField = {
       "click_action_type": 4,
-      "click_action_activity": 'com.laicai.im.MainActivity',
+      "click_action_activity": 'com.tfchat.chat.MainActivity',
       "action_parameters": oppoParam,
       if (!alertEnabled) "notify_type": 0,
       if (!soundEnabled) "sound": 'silent',
@@ -890,7 +895,7 @@ class HomePageState extends State<HomePage>
     }
     pushPayload["vivoField"] = vivoField;
 
-    final huaweiClickAction = {'type': 1, 'action': 'com.laicai.im.push'};
+    final huaweiClickAction = {'type': 1, 'action': 'com.tfchat.chat.push'};
 
     final huaweiConfig = {
       'category': 'IM',

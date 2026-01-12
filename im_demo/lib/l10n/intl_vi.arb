@@ -1,7 +1,7 @@
 {
   "@@locale": "vi",
-  "appName": "LaiCai IM",
-  "yunxinName": "LaiCai IM",
+  "appName": "TFChat",
+  "yunxinName": "TFChat",
   "yunxinDesc": "Dịch vụ đám mây IM cực kỳ ổn định",
   "welcomeButton": "Đăng ký/Đăng nhập",
   "message": "Tin nhắn",
@@ -18,7 +18,7 @@
     }
   },
   "mineCollect": "Yêu thích",
-  "mineAbout": "Giới thiệu LaiCai IM",
+  "mineAbout": "Giới thiệu TFChat",
   "mineSetting": "Cài đặt",
   "mineVersion": "Phiên bản",
   "mineProduct": "Giới thiệu sản phẩm",
@@ -529,7 +529,7 @@
       }
     }
   },
-  "homeWindowsTitleFallback": "LaiCai IM",
+  "homeWindowsTitleFallback": "TFChat",
   "homeQuickAccountPanelLabel": "Chuyển đổi tài khoản",
   "quickAccountEmptyTitle": "Chưa thêm tài khoản nào",
   "quickAccountEmptySubtitle": "Tài khoản sẽ được lưu sau khi đăng nhập, hoặc nhấn dấu + góc trên phải để thêm nhanh.",

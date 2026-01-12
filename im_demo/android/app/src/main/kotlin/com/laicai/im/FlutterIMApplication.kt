@@ -4,7 +4,7 @@
  * found in the LICENSE file.
  */
 
-package com.laicai.im
+package com.tfchat.chat
 
 import android.app.Application
 import com.heytap.msp.push.HeytapPushManager

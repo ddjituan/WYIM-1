@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:common/common.dart';
 import 'package:common/utils/toast.dart';
 import 'package:desktop_updater/desktop_updater.dart';
 import 'package:desktop_updater/updater_controller.dart';
@@ -18,7 +19,7 @@ class DesktopSettingsPage extends StatefulWidget {
   const DesktopSettingsPage({Key? key}) : super(key: key);
 
   static const String _appArchiveUrl =
-      'https://vip.laicai.chat/update/app-archive.json';
+      'https://update.wyim.laicai.chat/update/app-archive.json';
 
   @override
   State<DesktopSettingsPage> createState() => _DesktopSettingsPageState();
@@ -92,7 +93,7 @@ class _DesktopSettingsPageState extends State<DesktopSettingsPage> {
       final supportDir = await getApplicationSupportDirectory();
       final dirs = <Directory>[Directory(p.join(supportDir.path, 'config'))];
       if (Platform.isWindows) {
-        dirs.add(Directory('C:/来财IM'));
+        dirs.add(Directory('C:/${Global.appName}'));
       }
 
       var deletedAny = false;
@@ -212,7 +213,7 @@ class _DesktopSettingsPageState extends State<DesktopSettingsPage> {
       }
 
       if (Platform.isWindows) {
-        final windowsConfigDir = Directory(p.join('C:/来财IM'));
+        final windowsConfigDir = Directory(p.join('C:/${Global.appName}'));
         if (await windowsConfigDir.exists()) {
           await _deleteDirSafe(windowsConfigDir);
         }

@@ -1,21 +1,21 @@
 {
   "project_info": {
-    "project_number": "402817855086",
-    "project_id": "wyim-9d18e",
-    "storage_bucket": "wyim-9d18e.firebasestorage.app"
+    "project_number": "186939891794",
+    "project_id": "tfchat-e1316",
+    "storage_bucket": "tfchat-e1316.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:402817855086:android:43213872fe78ca8377807f",
+        "mobilesdk_app_id": "1:186939891794:android:f81e7570334408d10eff8b",
         "android_client_info": {
-          "package_name": "com.laicai.im"
+          "package_name": "com.tfchat.chat"
         }
       },
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyAHrJvKPO0obEtC446S7tw58Lcq3MP7hnE"
+          "current_key": "AIzaSyBs_JFMiNe0ThiL8pSYdP06zyB__hUpufI"
         }
       ],
       "services": {

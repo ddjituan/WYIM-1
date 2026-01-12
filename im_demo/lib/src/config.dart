@@ -13,7 +13,7 @@ import 'package:netease_common_ui/base/default_language.dart';
 
 class IMDemoConfig {
   //云信IM appKey
-  static const AppKey = '283771062d958a957bd3d229c56a584c'; // 1
+  static const AppKey = 'd3dd3a51e3ac9c05ee29f4f0564a7618'; // 1
 
   //高德Android Key
   static const AMapAndroid = 'your amap android key';
@@ -79,7 +79,7 @@ class NIMSDKOptionsConfig {
         shouldSyncStickTopSessionInfos: true,
         enableTeamMessageReadReceipt: true,
         sdkRootDir: '${directory.path}/NIMFlutter',
-        apnsCername: 'product',
+        apnsCername: 'tfchatios',
         pkCername: '',
         shouldConsiderRevokedMessageUnreadCount: true,
         shouldSyncUnreadCount: true,
@@ -100,10 +100,11 @@ class NIMSDKOptionsConfig {
     final config = await ConfigRepo.getStatusBarNotificationConfig();
     if (config == null) {
       return NIMStatusBarNotificationConfig(
-          notificationEntranceClassName: 'com.laicai.im.MainActivity',
-          notificationExtraType: NIMNotificationExtraType.jsonArrStr);
+        notificationEntranceClassName: 'com.tfchat.chat.MainActivity',
+        notificationExtraType: NIMNotificationExtraType.jsonArrStr,
+      );
     } else {
-      config.notificationEntranceClassName = 'com.laicai.im.MainActivity';
+      config.notificationEntranceClassName = 'com.tfchat.chat.MainActivity';
       config.notificationExtraType = NIMNotificationExtraType.jsonArrStr;
       return config;
     }
@@ -118,13 +119,13 @@ class NIMSDKOptionsConfig {
       // xmCertificateName: 'xmCertificateName',
       // // huawei
       // hwAppId: '116583155',
-      // hwCertificateName: 'com.laicai.im.hw',
+      // hwCertificateName: 'com.tfchat.chat.hw',
       // // meizu
       // mzAppId: 'mzAppId',
       // mzAppKey: 'mzAppKey',
       // mzCertificateName: 'mzCertificateName',
       // // fcm
-      fcmCertificateName: 'com.laicai.im.gg',
+      fcmCertificateName: 'tfchatfcm',
       // // vivo
       // vivoCertificateName: 'vivoCertificateName',
       // // oppo

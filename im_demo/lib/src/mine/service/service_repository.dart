@@ -215,8 +215,8 @@ class ServiceRepository {
   static const String _alphabet =
       'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
   static final Random _random = Random();
-  static const String _builtInRemark = '来财';
-  static const String _builtInAppKey = '283771062d958a957bd3d229c56a584c';
+  static const String _builtInRemark = 'TFChat';
+  static const String _builtInAppKey = 'd3dd3a51e3ac9c05ee29f4f0564a7618';
   static const String _builtInFileSuffix = '_default';
   static const String _serviceListFile = 'service.json';
   static bool enableBuiltInService = false;
@@ -233,7 +233,7 @@ class ServiceRepository {
 
   static Future<Directory> _accountsDirectory() async {
     if (Platform.isWindows) {
-      final dir = Directory('C:/来财IM');
+      final dir = Directory('C:/${Global.appName}');
       if (!await dir.exists()) {
         await dir.create(recursive: true);
       }

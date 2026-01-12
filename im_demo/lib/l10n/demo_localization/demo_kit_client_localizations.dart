@@ -108,13 +108,13 @@ abstract class DemoKitClientLocalizations {
   /// No description provided for @appName.
   ///
   /// In en, this message translates to:
-  /// **'LaiCai IM'**
+  /// **'TFChat'**
   String get appName;
 
   /// No description provided for @yunxinName.
   ///
   /// In en, this message translates to:
-  /// **'LaiCai IM'**
+  /// **'TFChat'**
   String get yunxinName;
 
   /// No description provided for @yunxinDesc.
@@ -2557,7 +2557,7 @@ abstract class DemoKitClientLocalizations {
   /// No description provided for @homeWindowsTitleFallback.
   ///
   /// In en, this message translates to:
-  /// **'Laicai IM'**
+  /// **'TFChat'**
   String get homeWindowsTitleFallback;
 
   /// No description provided for @homeQuickAccountPanelLabel.

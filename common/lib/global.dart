@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:nim_conversationkit_ui/view_model/conversation_view_model.dart';
 
 class Global {
-  static String appName = "来财IM";
+  static String appName = "TFChat";
   static ConversationViewModel? conversationViewModel;
-  static String pushLanguage = 'zh';
+  // static String pushLanguage = 'zh';
   // static String pushLanguage = 'en';
-  // static String pushLanguage = 'vi';
+  static String pushLanguage = 'vi';
   static String get pushContent {
     switch (pushLanguage) {
       case 'zh':
