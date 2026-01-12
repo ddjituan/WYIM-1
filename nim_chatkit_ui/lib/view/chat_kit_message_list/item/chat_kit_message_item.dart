@@ -9,6 +9,7 @@ import 'dart:math' as math;
 
 import 'package:common/common.dart';
 import 'package:common/error_code.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 
@@ -1840,14 +1841,24 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
       );
     } else if (translation != null) {
       final translationTextWidget = _isDesktopPlatform
-          ? SelectableText(
-              translation,
-              style: TextStyle(
-                fontSize: 14,
-                color: isSelfMessage
-                    ? const Color(0xFF1A1A1A)
-                    : const Color(0xFF333333),
-                height: 1.4,
+          ? Listener(
+              onPointerDown: (event) {
+                if (event.kind == PointerDeviceKind.mouse &&
+                    event.buttons == kSecondaryMouseButton) {
+                  _showTranslationContextMenu(event.position, chatViewModel);
+                }
+              },
+              child: SelectableText(
+                translation,
+                style: TextStyle(
+                  fontSize: 14,
+                  color: isSelfMessage
+                      ? const Color(0xFF1A1A1A)
+                      : const Color(0xFF333333),
+                  height: 1.4,
+                ),
+                contextMenuBuilder: (context, editableTextState) =>
+                    const SizedBox.shrink(),
               ),
             )
           : Text(
@@ -1868,12 +1879,6 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(
-                Icons.translate,
-                size: 14,
-                color: Color(0xFF8A93A3),
-              ),
-              const SizedBox(width: 4),
               Text(
                 S.of(context).chatTranslateSure,
                 style: const TextStyle(

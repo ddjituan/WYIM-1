@@ -52,7 +52,7 @@ class ChatKitClientLocalizationsEn extends ChatKitClientLocalizations {
   String get chatTranslateTo => 'Translate to';
 
   @override
-  String get chatTranslateSure => 'Translate';
+  String get chatTranslateSure => 'Translation';
 
   @override
   String get chatTranslating => 'Translating...';
@@ -65,6 +65,9 @@ class ChatKitClientLocalizationsEn extends ChatKitClientLocalizations {
 
   @override
   String get chatTranslateChangeLanguage => 'Change Translation Language';
+
+  @override
+  String get chatMessageCancelTranslate => 'Cancel Translation';
 
   @override
   String get chatMessageMoreLocation => 'Location';

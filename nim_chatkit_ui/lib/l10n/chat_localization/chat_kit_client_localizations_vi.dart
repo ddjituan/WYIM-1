@@ -53,7 +53,7 @@ class ChatKitClientLocalizationsVi extends ChatKitClientLocalizations {
   String get chatTranslateTo => 'Dịch sang...';
 
   @override
-  String get chatTranslateSure => 'dịch';
+  String get chatTranslateSure => 'Bản dịch';
 
   @override
   String get chatTranslating => 'Đang trong quá trình dịch...';
@@ -66,6 +66,9 @@ class ChatKitClientLocalizationsVi extends ChatKitClientLocalizations {
 
   @override
   String get chatTranslateChangeLanguage => 'Thay đổi ngôn ngữ dịch';
+
+  @override
+  String get chatMessageCancelTranslate => 'Hủy dịch';
 
   @override
   String get chatMessageMoreLocation => 'Vị trí';

@@ -1862,6 +1862,15 @@ class ChatViewModel extends ChangeNotifier {
     }
   }
 
+  void cancelMessageTranslation(ChatMessage message) {
+    final messageId = _messageKey(message.nimMessage);
+    _messageTranslateResults.remove(messageId);
+    _messageTranslateErrors.remove(messageId);
+    _translatingMessageIds.remove(messageId);
+    _saveTranslationCache();
+    notifyListeners();
+  }
+
   void _saveBlackListTips() {
     MessageCreator.createTipsMessage(S.of().chatMessageSendFailedByBlackList)
         .then((value) {

@@ -180,7 +180,7 @@ abstract class ChatKitClientLocalizations {
   /// No description provided for @chatTranslateSure.
   ///
   /// In en, this message translates to:
-  /// **'Translate'**
+  /// **'Translation'**
   String get chatTranslateSure;
 
   /// No description provided for @chatTranslating.
@@ -206,6 +206,12 @@ abstract class ChatKitClientLocalizations {
   /// In en, this message translates to:
   /// **'Change Translation Language'**
   String get chatTranslateChangeLanguage;
+
+  /// No description provided for @chatMessageCancelTranslate.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel Translation'**
+  String get chatMessageCancelTranslate;
 
   /// No description provided for @chatMessageMoreLocation.
   ///

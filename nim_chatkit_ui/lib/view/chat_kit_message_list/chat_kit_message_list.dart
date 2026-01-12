@@ -1281,6 +1281,12 @@ class ChatKitMessageListState extends State<ChatKitMessageList>
     return true;
   }
 
+  bool _onMessageCancelTranslate(ChatMessage message) {
+    final viewModel = context.read<ChatViewModel>();
+    viewModel.cancelMessageTranslation(message);
+    return true;
+  }
+
   Future<String?> _pickTranslateLanguage(
       List<String> languages, String? selectedLanguage) async {
     return showModalBottomSheet<String>(
@@ -1396,6 +1402,7 @@ class ChatKitMessageListState extends State<ChatKitMessageList>
     actions.onMessageReadStatus = _onMessageReadStatus;
     actions.onMessageQuickReaction = _onMessageQuickReaction;
     actions.onMessageTranslate = _onMessageTranslate;
+    actions.onMessageCancelTranslate = _onMessageCancelTranslate;
     return actions;
   }
 
