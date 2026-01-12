@@ -19,10 +19,12 @@
   "chatMessageMoreFile": "文件",
   "chatMessageMoreTranslate": "翻译",
   "chatTranslateTo": "翻译为...",
-  "chatTranslateSure": "AI处理",
-  "chatTranslating": "AI处理中...",
+  "chatTranslateSure": "译文",
+  "chatTranslating": "翻译中...",
   "chatTranslateUse": "使用↓",
   "chatTranslateLanguageTitle": "将输入内容翻译为",
+  "chatTranslateChangeLanguage": "更改翻译语言",
+  "chatMessageCancelTranslate": "取消翻译",
   "chatMessageMoreLocation": "位置",
   "chatMessageAMapNotFound": "未检测到高德地图",
   "chatMessageTencentMapNotFound": "未检测到腾讯地图",
@@ -851,4 +853,5 @@
     }
   }
   ,"notFriendLocalTips":"你还不是他(她)的好友，请重新申请添加对方，对方通过后，才能聊天。"
+  ,"translateFailed":"翻译失败"
 }

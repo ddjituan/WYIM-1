@@ -499,4 +499,10 @@ class TeamKitClientLocalizationsZh extends TeamKitClientLocalizations {
   String teamUnmuteConfirmContent(String name) {
     return '是否取消 $name 的禁言';
   }
+
+  @override
+  String get teamRoleLabel => '角色';
+
+  @override
+  String get teamJoinTeamTimeLabel => '加入群组时间';
 }

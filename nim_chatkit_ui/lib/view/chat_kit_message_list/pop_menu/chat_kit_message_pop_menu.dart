@@ -3,6 +3,7 @@
 // found in the LICENSE file.
 
 import 'dart:convert';
+import 'dart:io';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
@@ -46,6 +47,7 @@ class ChatKitMessagePopMenu {
   static const String speakerMessageId = 'speakerMessage';
   static const String readStatusId = 'readStatus';
   static const String translateMessageId = 'translateMessage';
+  static const String cancelTranslateMessageId = 'cancelTranslateMessage';
 
   static String heroTagForMessage(ChatMessage message) {
     final nimMessage = message.nimMessage;
@@ -968,6 +970,9 @@ class ChatKitMessagePopMenu {
   }
 
   bool _showTranslate(ChatMessage message) {
+    if (Platform.isIOS || Platform.isAndroid) {
+      return false;
+    }
     if (message.nimMessage.messageType != NIMMessageType.text) {
       return false;
     }
@@ -975,6 +980,12 @@ class ChatKitMessagePopMenu {
       return false;
     }
     return true;
+  }
+
+  bool _isMessageTranslated(ChatMessage message) {
+    final chatViewModel = context.read<ChatViewModel>();
+    final translation = chatViewModel.translationForMessage(message.nimMessage);
+    return translation != null && translation.isNotEmpty;
   }
 
   bool _enableStatus(ChatMessage message) {
@@ -1135,8 +1146,12 @@ class ChatKitMessagePopMenu {
         },
       if (_showTranslate(message))
         {
-          "label": S.of(context).chatMessageMoreTranslate,
-          "id": translateMessageId,
+          "label": _isMessageTranslated(message)
+              ? S.of(context).chatMessageCancelTranslate
+              : S.of(context).chatMessageMoreTranslate,
+          "id": _isMessageTranslated(message)
+              ? cancelTranslateMessageId
+              : translateMessageId,
           "icon": "images/ic_translate.svg"
         },
       if (_showForward(config, message))
@@ -1331,6 +1346,11 @@ class ChatKitMessagePopMenu {
       case translateMessageId:
         if (popMenuAction?.onMessageTranslate != null) {
           popMenuAction?.onMessageTranslate!(message);
+        }
+        break;
+      case cancelTranslateMessageId:
+        if (popMenuAction?.onMessageCancelTranslate != null) {
+          popMenuAction?.onMessageCancelTranslate!(message);
         }
         break;
       case speakerMessageId:

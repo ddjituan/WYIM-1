@@ -180,13 +180,13 @@ abstract class ChatKitClientLocalizations {
   /// No description provided for @chatTranslateSure.
   ///
   /// In en, this message translates to:
-  /// **'AI Translate'**
+  /// **'Translation'**
   String get chatTranslateSure;
 
   /// No description provided for @chatTranslating.
   ///
   /// In en, this message translates to:
-  /// **'AI Translating...'**
+  /// **'Translating...'**
   String get chatTranslating;
 
   /// No description provided for @chatTranslateUse.
@@ -200,6 +200,18 @@ abstract class ChatKitClientLocalizations {
   /// In en, this message translates to:
   /// **'Use↓'**
   String get chatTranslateLanguageTitle;
+
+  /// No description provided for @chatTranslateChangeLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Change Translation Language'**
+  String get chatTranslateChangeLanguage;
+
+  /// No description provided for @chatMessageCancelTranslate.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel Translation'**
+  String get chatMessageCancelTranslate;
 
   /// No description provided for @chatMessageMoreLocation.
   ///
@@ -2145,6 +2157,12 @@ abstract class ChatKitClientLocalizations {
   /// In en, this message translates to:
   /// **'You are not yet friends with this person. Please send a new friend request. You can only chat after they accept your request.'**
   String get notFriendLocalTips;
+
+  /// No description provided for @translateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Translation failed'**
+  String get translateFailed;
 }
 
 class _ChatKitClientLocalizationsDelegate

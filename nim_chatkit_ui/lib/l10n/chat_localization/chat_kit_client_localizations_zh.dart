@@ -51,16 +51,22 @@ class ChatKitClientLocalizationsZh extends ChatKitClientLocalizations {
   String get chatTranslateTo => '翻译为...';
 
   @override
-  String get chatTranslateSure => 'AI处理';
+  String get chatTranslateSure => '译文';
 
   @override
-  String get chatTranslating => 'AI处理中...';
+  String get chatTranslating => '翻译中...';
 
   @override
   String get chatTranslateUse => '使用↓';
 
   @override
   String get chatTranslateLanguageTitle => '将输入内容翻译为';
+
+  @override
+  String get chatTranslateChangeLanguage => '更改翻译语言';
+
+  @override
+  String get chatMessageCancelTranslate => '取消翻译';
 
   @override
   String get chatMessageMoreLocation => '位置';
@@ -1166,4 +1172,7 @@ class ChatKitClientLocalizationsZh extends ChatKitClientLocalizations {
 
   @override
   String get notFriendLocalTips => '你还不是他(她)的好友，请重新申请添加对方，对方通过后，才能聊天。';
+
+  @override
+  String get translateFailed => '翻译失败';
 }

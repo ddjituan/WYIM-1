@@ -83,6 +83,7 @@ class ChatViewModel extends ChangeNotifier {
   static const String translatePromptKey = "Language";
 
   static const String _translateLanguagePrefPrefix = 'chat_translate_language_';
+  static const String _translateCachePrefPrefix = 'chat_translate_cache_';
 
   String? _conversationTranslateLanguage;
 
@@ -1730,7 +1731,9 @@ class ChatViewModel extends ChangeNotifier {
   String? get conversationTranslateLanguage => _conversationTranslateLanguage;
 
   String? translationForMessage(NIMMessage message) {
-    return _messageTranslateResults[_messageKey(message)];
+    final key = _messageKey(message);
+    final result = _messageTranslateResults[key];
+    return result;
   }
 
   int? translationErrorCode(NIMMessage message) {
@@ -1750,6 +1753,7 @@ class ChatViewModel extends ChangeNotifier {
     _messageTranslateErrors.clear();
     _translatingMessageIds.clear();
     await PreferenceUtils.saveString(_conversationLanguageKey(), language);
+    await _loadTranslationCache();
     notifyListeners();
   }
 
@@ -1758,8 +1762,42 @@ class ChatViewModel extends ChangeNotifier {
         await PreferenceUtils.getString(_conversationLanguageKey(), '');
     if (saved.isNotEmpty) {
       _conversationTranslateLanguage = saved;
+      await _loadTranslationCache();
       notifyListeners();
     }
+  }
+
+  Future<void> _loadTranslationCache() async {
+    final cacheKey = _translationCacheKey();
+    final cacheJson = await PreferenceUtils.getString(cacheKey, '');
+    if (cacheJson.isNotEmpty) {
+      try {
+        final Map<String, dynamic> decoded = jsonDecode(cacheJson);
+        _messageTranslateResults.clear();
+        decoded.forEach((key, value) {
+          if (value is String) {
+            _messageTranslateResults[key] = value;
+          }
+        });
+        _logI('加载翻译缓存: ${_messageTranslateResults.length} 条');
+      } catch (e) {
+        _logI('加载翻译缓存失败: $e');
+      }
+    }
+  }
+
+  Future<void> _saveTranslationCache() async {
+    final cacheKey = _translationCacheKey();
+    try {
+      final cacheJson = jsonEncode(_messageTranslateResults);
+      await PreferenceUtils.saveString(cacheKey, cacheJson);
+    } catch (e) {
+      _logI('保存翻译缓存失败: $e');
+    }
+  }
+
+  String _translationCacheKey() {
+    return '$_translateCachePrefPrefix${conversationId}_${_conversationTranslateLanguage ?? ""}';
   }
 
   String _conversationLanguageKey() {
@@ -1780,10 +1818,12 @@ class ChatViewModel extends ChangeNotifier {
     if (message.nimMessage.messageType != NIMMessageType.text) {
       return false;
     }
-    final accountId = AIUserManager.instance.getAITranslateUser()?.accountId;
-    if (accountId == null || accountId.isEmpty) {
+
+    if (!GoogleTranslateService().isConfigured) {
+      _logI('Google Translate API 未配置，请设置 API Key');
       return false;
     }
+
     var text = message.nimMessage.text ?? '';
     try {
       text = Encrypt.shared.decrypt(text);
@@ -1792,40 +1832,43 @@ class ChatViewModel extends ChangeNotifier {
       return false;
     }
 
-    final requestId = Uuid().v4().toUpperCase();
-    NIMProxyAIModelCallParams request = NIMProxyAIModelCallParams();
-    request.accountId = accountId;
-    request.requestId = requestId;
-
-    NIMAIModelCallContent content = NIMAIModelCallContent(type: 0);
-    content.msg = text;
-    request.content = content;
-
-    NIMAIModelConfigParams configParams = NIMAIModelConfigParams();
-    configParams.temperature = translateTemperature;
-    request.modelConfigParams = configParams;
-
-    request.promptVariables =
-        jsonEncode(<String, dynamic>{translatePromptKey: language});
-
     final messageId = _messageKey(message.nimMessage);
     _translatingMessageIds.add(messageId);
     _messageTranslateResults.remove(messageId);
     _messageTranslateErrors.remove(messageId);
-    _requestIdToMessageId[requestId] = messageId;
-    _requestIdToLanguage[requestId] = language;
     notifyListeners();
 
     try {
-      await NimCore.instance.aiService.proxyAIModelCall(request);
-      return true;
-    } catch (_) {
-      _requestIdToMessageId.remove(requestId);
-      _requestIdToLanguage.remove(requestId);
+      final translatedText = await GoogleTranslateService().translate(
+        text: text,
+        targetLanguage: language,
+      );
+
+      if (translatedText != null && translatedText.isNotEmpty) {
+        _messageTranslateResults[messageId] = translatedText;
+        _translatingMessageIds.remove(messageId);
+        await _saveTranslationCache();
+        notifyListeners();
+        return true;
+      } else {
+        throw Exception('翻译结果为空');
+      }
+    } catch (e) {
+      _logI('翻译失败: $e');
       _translatingMessageIds.remove(messageId);
+      _messageTranslateErrors[messageId] = -1;
       notifyListeners();
       return false;
     }
+  }
+
+  void cancelMessageTranslation(ChatMessage message) {
+    final messageId = _messageKey(message.nimMessage);
+    _messageTranslateResults.remove(messageId);
+    _messageTranslateErrors.remove(messageId);
+    _translatingMessageIds.remove(messageId);
+    _saveTranslationCache();
+    notifyListeners();
   }
 
   void _saveBlackListTips() {

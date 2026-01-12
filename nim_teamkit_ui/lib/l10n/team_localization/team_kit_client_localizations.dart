@@ -1040,6 +1040,18 @@ abstract class TeamKitClientLocalizations {
   /// In en, this message translates to:
   /// **'Do you want to lift the ban on {name}?'**
   String teamUnmuteConfirmContent(String name);
+
+  /// No description provided for @teamRoleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Role'**
+  String get teamRoleLabel;
+
+  /// No description provided for @teamJoinTeamTimeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Time of joining the group'**
+  String get teamJoinTeamTimeLabel;
 }
 
 class _TeamKitClientLocalizationsDelegate

@@ -225,5 +225,7 @@
         "type": "String"
       }
     }
-  }
+  },
+  "teamRoleLabel":"角色",
+  "teamJoinTeamTimeLabel":"加入群组时间"
 }

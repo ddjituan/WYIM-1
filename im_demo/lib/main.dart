@@ -61,6 +61,7 @@ void main(List<String> args) async {
   }
 
   if (Platform.isMacOS || Platform.isWindows) {
+    GoogleTranslateService().setApiKey(googleAPIKey);
     fvp.registerWith(options: {
       'platforms': ['windows', 'macos']
     });
@@ -361,7 +362,7 @@ class _MainAppState extends State<MainApp> with TrayListener {
           useMaterial3: false,
         );
         return MaterialApp(
-          onGenerateTitle: (BuildContext context) => S.of(context).appName,
+          onGenerateTitle: (BuildContext context) => Global.appName,
           navigatorKey: ChatNavigation.navigatorKey,
           localizationsDelegates: [
             S.delegate,

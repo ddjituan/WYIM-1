@@ -78,10 +78,10 @@
   },
   {
     "code": "192001",
-    "message_en": "connect failed",
-    "message_zh": "连接出现异常，请稍后重试。",
+    "message_en": "No internet connection. Please check your network connection!",
+    "message_zh": "无网络,请检查网络连接!",
     "section": "连接错误码",
-    "message_vi": "Kết nối gặp sự cố, vui lòng thử lại sau."
+    "message_vi": "Không có kết nối mạng. Vui lòng kiểm tra kết nối mạng của bạn!"
   },
   {
     "code": "192002",

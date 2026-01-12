@@ -2,6 +2,7 @@
 // Use of this source code is governed by a MIT license that can be
 // found in the LICENSE file.
 
+import 'package:common/global.dart';
 import 'package:netease_common_ui/utils/color_utils.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
@@ -33,7 +34,7 @@ class WelcomePage extends StatelessWidget {
                 height: 8,
               ),
               Text(
-                S.of(context).appName,
+                Global.appName,
                 style: TextStyle(
                     fontSize: 24,
                     color: CommonColors.color_333333,

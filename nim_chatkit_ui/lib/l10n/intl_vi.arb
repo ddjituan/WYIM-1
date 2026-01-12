@@ -21,11 +21,10 @@
 	"chatMessageMoreFile": "Tệp",
 	"chatMessageMoreTranslate": "Dịch",
 	"chatTranslateTo": "Dịch sang...",
-	"chatTranslateSure": "Xử lý bằng AI",
-	"chatTranslating": "AI đang xử lý...",
+	"chatTranslateSure": "Bản dịch",
+	"chatTranslating": "Đang trong quá trình dịch...",
 	"chatTranslateUse": "Sử dụng↓",
-	"chatTranslateLanguageTitle": "Dịch nội dung nhập sang",
-	"chatMessageMoreLocation": "Vị trí",
+	"chatTranslateLanguageTitle": "Dịch nội dung nhập sang",  "chatTranslateChangeLanguage": "Thay đổi ngôn ngữ dịch",	"chatMessageCancelTranslate": "Hủy dịch",	"chatMessageMoreLocation": "Vị trí",
 	"chatMessageAMapNotFound": "Không phát hiện AMap",
 	"chatMessageTencentMapNotFound": "Không phát hiện Tencent Map",
 	"chatMessageAMap": "Bản đồ AMap",
@@ -851,4 +850,5 @@
 		}
 	}
 	,"notFriendLocalTips":"Bạn chưa phải là bạn của người đó. Vui lòng đăng ký thêm người đó một lần nữa. Bạn có thể trò chuyện sau khi người đó chấp nhận lời mời kết bạn của bạn."
+	,"translateFailed":"Bản dịch thất bại"
 }

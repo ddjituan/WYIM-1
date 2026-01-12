@@ -225,5 +225,7 @@
         "type": "String"
       }
     }
-  }
+  },
+  "teamRoleLabel":"Vai trò",
+  "teamJoinTeamTimeLabel":"Tham gia thời gian nhóm"
 }

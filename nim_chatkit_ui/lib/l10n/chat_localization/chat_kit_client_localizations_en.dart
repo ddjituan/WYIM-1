@@ -52,16 +52,22 @@ class ChatKitClientLocalizationsEn extends ChatKitClientLocalizations {
   String get chatTranslateTo => 'Translate to';
 
   @override
-  String get chatTranslateSure => 'AI Translate';
+  String get chatTranslateSure => 'Translation';
 
   @override
-  String get chatTranslating => 'AI Translating...';
+  String get chatTranslating => 'Translating...';
 
   @override
   String get chatTranslateUse => 'Translate to';
 
   @override
   String get chatTranslateLanguageTitle => 'Use↓';
+
+  @override
+  String get chatTranslateChangeLanguage => 'Change Translation Language';
+
+  @override
+  String get chatMessageCancelTranslate => 'Cancel Translation';
 
   @override
   String get chatMessageMoreLocation => 'Location';
@@ -1193,4 +1199,7 @@ class ChatKitClientLocalizationsEn extends ChatKitClientLocalizations {
   @override
   String get notFriendLocalTips =>
       'You are not yet friends with this person. Please send a new friend request. You can only chat after they accept your request.';
+
+  @override
+  String get translateFailed => 'Translation failed';
 }
