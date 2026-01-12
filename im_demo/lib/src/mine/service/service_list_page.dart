@@ -119,9 +119,9 @@ class _ServiceListPageState extends State<ServiceListPage> {
     );
     if (changed == true) {
       await _load();
-      if (previousCurrentId != null &&
-          _currentId != null &&
-          previousCurrentId != _currentId) {
+      final currentChanged =
+          _currentId != null && previousCurrentId != _currentId;
+      if (currentChanged) {
         await _promptRestartIfDesktop();
       }
     }

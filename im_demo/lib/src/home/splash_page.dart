@@ -479,6 +479,7 @@ class _SplashState extends State<SplashPage> {
     String? safePassword,
     String? _nickname,
   ]) async {
+    await _doInit();
     return resetPassword(
       context,
       account,
@@ -494,6 +495,7 @@ class _SplashState extends State<SplashPage> {
     String? safePassword,
     String? nickname,
   ]) async {
+    await _doInit();
     return _handleLoginInternal(
       account,
       password,
@@ -697,6 +699,7 @@ class _SplashState extends State<SplashPage> {
         needToast: false,
       );
     }
+    await _doInit();
     return registerAccount(
       context,
       account,
