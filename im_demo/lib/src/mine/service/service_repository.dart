@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'dart:io';
-import 'dart:math';
 
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -210,14 +209,9 @@ class ServiceDataBundle {
 }
 
 class ServiceRepository {
-  static const int _randomSuffixLength = 5;
   static const String _fileExtension = '.json';
-  static const String _alphabet =
-      'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-  static final Random _random = Random();
-  static const String _builtInRemark = 'TFChat';
-  static const String _builtInAppKey = 'd3dd3a51e3ac9c05ee29f4f0564a7618';
-  static const String _builtInFileSuffix = '_default';
+  static const String _builtInRemark = '来财';
+  static const String _builtInAppKey = '283771062d958a957bd3d229c56a584c';
   static const String _serviceListFile = 'service.json';
   static bool enableBuiltInService = false;
 
@@ -233,7 +227,7 @@ class ServiceRepository {
 
   static Future<Directory> _accountsDirectory() async {
     if (Platform.isWindows) {
-      final dir = Directory('C:/${Global.appName}');
+      final dir = Directory('C:/来财IM');
       if (!await dir.exists()) {
         await dir.create(recursive: true);
       }
@@ -285,35 +279,26 @@ class ServiceRepository {
     Global.currentServerLocale = entry.service.locale;
   }
 
-  static String _sanitizeRemark(String remark) {
-    final trimmed = remark.trim();
+  static String _sanitizeName(String value, {required String fallback}) {
+    final trimmed = value.trim();
     if (trimmed.isEmpty) {
-      return 'service';
+      return fallback;
     }
     final safe = trimmed.replaceAll(RegExp(r'[\\/:*?"<>|]'), '_');
     final collapsed = safe.replaceAll(RegExp(r'_+'), '_');
     final cleaned = collapsed.trim().isEmpty ? trimmed : collapsed.trim();
-    return cleaned.isEmpty ? 'service' : cleaned;
+    return cleaned.isEmpty ? fallback : cleaned;
   }
 
-  static String _randomSuffix() {
-    final buffer = StringBuffer();
-    for (var i = 0; i < _randomSuffixLength; i++) {
-      buffer.write(_alphabet[_random.nextInt(_alphabet.length)]);
-    }
-    return buffer.toString();
-  }
+  static String _sanitizeRemark(String remark) =>
+      _sanitizeName(remark, fallback: 'service');
 
-  static Future<String> _uniqueFileName(String remark) async {
-    final dir = await _accountsDirectory();
-    final sanitized = _sanitizeRemark(remark);
-    while (true) {
-      final candidate = '${sanitized}_${_randomSuffix()}$_fileExtension';
-      final path = p.join(dir.path, candidate);
-      if (!File(path).existsSync()) {
-        return candidate;
-      }
-    }
+  static String _sanitizeKey(String key) => _sanitizeName(key, fallback: 'key');
+
+  static String _fileNameFor(String remark, String id) {
+    final safeRemark = _sanitizeRemark(remark);
+    final safeId = _sanitizeKey(id);
+    return '${safeRemark}_${safeId}$_fileExtension';
   }
 
   static Future<void> _writeServiceEntries(List<ServiceEntry> entries) async {
@@ -340,14 +325,25 @@ class ServiceRepository {
   static Future<String> _renameAccountsFile(
     String oldFileName,
     String remark,
+    String id,
   ) async {
+    final newName = _fileNameFor(remark, id);
+    if (oldFileName == newName) {
+      return newName;
+    }
+
     final dir = await _accountsDirectory();
     final oldFile = File(p.join(dir.path, oldFileName));
-    final newName = await _uniqueFileName(remark);
     final newFile = File(p.join(dir.path, newName));
+
+    if (await newFile.exists()) {
+      return newName;
+    }
+
     if (await oldFile.exists()) {
       await oldFile.rename(newFile.path);
     }
+
     return newName;
   }
 
@@ -443,8 +439,7 @@ class ServiceRepository {
 
     if (enableBuiltInService) {
       final builtInId = _builtInAppKey;
-      final builtInFileName =
-          '${_sanitizeRemark(_builtInRemark)}$_builtInFileSuffix$_fileExtension';
+      final builtInFileName = _fileNameFor(_builtInRemark, _builtInAppKey);
       final hasBuiltIn = entries.any((e) => e.service.id == builtInId);
       if (!hasBuiltIn) {
         final builtIn = ServiceEntry(
@@ -587,8 +582,10 @@ class ServiceRepository {
     if (index >= 0) {
       var entry = entries[index];
       var fileName = entry.fileName;
-      if (entry.service.remark != config.remark) {
-        fileName = await _renameAccountsFile(entry.fileName, config.remark);
+      final desiredFileName = _fileNameFor(config.remark, config.id);
+      if (fileName != desiredFileName) {
+        fileName =
+            await _renameAccountsFile(entry.fileName, config.remark, config.id);
         await _ensureAccountsFile(fileName);
       }
       entry = entry.copyWith(
@@ -597,7 +594,7 @@ class ServiceRepository {
       );
       entries[index] = entry;
     } else {
-      final fileName = await _uniqueFileName(config.remark);
+      final fileName = _fileNameFor(config.remark, config.id);
       entries.add(
         ServiceEntry(
           service: config.copyWith(isDefault: shouldBeDefault),
