@@ -53,16 +53,19 @@ class ChatKitClientLocalizationsVi extends ChatKitClientLocalizations {
   String get chatTranslateTo => 'Dịch sang...';
 
   @override
-  String get chatTranslateSure => 'Xử lý bằng AI';
+  String get chatTranslateSure => 'dịch';
 
   @override
-  String get chatTranslating => 'AI đang xử lý...';
+  String get chatTranslating => 'Đang trong quá trình dịch...';
 
   @override
   String get chatTranslateUse => 'Sử dụng↓';
 
   @override
   String get chatTranslateLanguageTitle => 'Dịch nội dung nhập sang';
+
+  @override
+  String get chatTranslateChangeLanguage => 'Thay đổi ngôn ngữ dịch';
 
   @override
   String get chatMessageMoreLocation => 'Vị trí';

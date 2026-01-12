@@ -52,16 +52,19 @@ class ChatKitClientLocalizationsEn extends ChatKitClientLocalizations {
   String get chatTranslateTo => 'Translate to';
 
   @override
-  String get chatTranslateSure => 'AI Translate';
+  String get chatTranslateSure => 'Translate';
 
   @override
-  String get chatTranslating => 'AI Translating...';
+  String get chatTranslating => 'Translating...';
 
   @override
   String get chatTranslateUse => 'Translate to';
 
   @override
   String get chatTranslateLanguageTitle => 'Use↓';
+
+  @override
+  String get chatTranslateChangeLanguage => 'Change Translation Language';
 
   @override
   String get chatMessageMoreLocation => 'Location';

@@ -51,16 +51,19 @@ class ChatKitClientLocalizationsZh extends ChatKitClientLocalizations {
   String get chatTranslateTo => '翻译为...';
 
   @override
-  String get chatTranslateSure => 'AI处理';
+  String get chatTranslateSure => '翻译';
 
   @override
-  String get chatTranslating => 'AI处理中...';
+  String get chatTranslating => '翻译中...';
 
   @override
   String get chatTranslateUse => '使用↓';
 
   @override
   String get chatTranslateLanguageTitle => '将输入内容翻译为';
+
+  @override
+  String get chatTranslateChangeLanguage => '更改翻译语言';
 
   @override
   String get chatMessageMoreLocation => '位置';

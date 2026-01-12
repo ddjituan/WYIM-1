@@ -1801,6 +1801,226 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
     );
   }
 
+  Widget _buildTranslationBubble(ChatViewModel chatViewModel, double maxWidth) {
+    if (widget.chatMessage.nimMessage.messageType != NIMMessageType.text) {
+      return const SizedBox.shrink();
+    }
+
+    final translation =
+        chatViewModel.translationForMessage(widget.chatMessage.nimMessage);
+    final isTranslating =
+        chatViewModel.isMessageTranslating(widget.chatMessage.nimMessage);
+    final errorCode =
+        chatViewModel.translationErrorCode(widget.chatMessage.nimMessage);
+
+    if (translation == null && !isTranslating && errorCode == null) {
+      return const SizedBox.shrink();
+    }
+
+    final bool isSelfMessage = isSelf();
+
+    final Color bubbleColor =
+        isSelfMessage ? '#D6E5F6'.toColor() : '#E8EAED'.toColor();
+    Widget translationContent;
+    if (isTranslating) {
+      translationContent = Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const SizedBox(
+            width: 14,
+            height: 14,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          ),
+          const SizedBox(width: 8),
+          Text(
+            S.of(context).chatTranslating,
+            style: const TextStyle(fontSize: 12, color: Color(0xFF8A93A3)),
+          ),
+        ],
+      );
+    } else if (translation != null) {
+      final translationTextWidget = _isDesktopPlatform
+          ? SelectableText(
+              translation,
+              style: TextStyle(
+                fontSize: 14,
+                color: isSelfMessage
+                    ? const Color(0xFF1A1A1A)
+                    : const Color(0xFF333333),
+                height: 1.4,
+              ),
+            )
+          : Text(
+              translation,
+              style: TextStyle(
+                fontSize: 14,
+                color: isSelfMessage
+                    ? const Color(0xFF1A1A1A)
+                    : const Color(0xFF333333),
+                height: 1.4,
+              ),
+            );
+
+      translationContent = Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                Icons.translate,
+                size: 14,
+                color: Color(0xFF8A93A3),
+              ),
+              const SizedBox(width: 4),
+              Text(
+                S.of(context).chatTranslateSure,
+                style: const TextStyle(
+                  fontSize: 11,
+                  color: Color(0xFF8A93A3),
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          translationTextWidget,
+        ],
+      );
+    } else {
+      final codeText = errorCode == null ? '' : ' ($errorCode)';
+      translationContent = Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(
+            Icons.error_outline,
+            size: 14,
+            color: Color(0xFFB3261E),
+          ),
+          const SizedBox(width: 6),
+          Text(
+            '${S.of(context).translateFailed}$codeText',
+            style: const TextStyle(fontSize: 12, color: Color(0xFFB3261E)),
+          ),
+        ],
+      );
+    }
+
+    final translationBubble = Container(
+      constraints: BoxConstraints(maxWidth: maxWidth),
+      padding: translation != null
+          ? const EdgeInsets.all(12)
+          : const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: errorCode != null ? const Color(0xFFFFF3F3) : bubbleColor,
+        borderRadius: BorderRadius.circular(12),
+        border: errorCode != null
+            ? Border.all(color: const Color(0xFFFFD6D6), width: 1)
+            : null,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 4,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: translationContent,
+    );
+
+    final bubbleWithMenu = _isDesktopPlatform
+        ? GestureDetector(
+            onSecondaryTapDown: (details) {
+              _showTranslationContextMenu(
+                  details.globalPosition, chatViewModel);
+            },
+            child: translationBubble,
+          )
+        : translationBubble;
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: bubbleWithMenu,
+    );
+  }
+
+  Future<void> _showTranslationContextMenu(
+      Offset position, ChatViewModel chatViewModel) async {
+    final overlay = Overlay.of(context);
+    final renderBox = overlay.context.findRenderObject() as RenderBox?;
+    if (renderBox == null) {
+      return;
+    }
+
+    final languages = chatViewModel.translateLanguageOptions;
+    final currentLanguage = chatViewModel.conversationTranslateLanguage;
+
+    final selected = await showMenu<String>(
+      context: context,
+      position: RelativeRect.fromLTRB(
+        position.dx,
+        position.dy,
+        renderBox.size.width - position.dx,
+        renderBox.size.height - position.dy,
+      ),
+      items: [
+        PopupMenuItem<String>(
+          enabled: false,
+          height: 40,
+          child: Text(
+            S.of(context).chatTranslateChangeLanguage,
+            style: TextStyle(
+              fontSize: 13,
+              color: '#999999'.toColor(),
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ),
+        const PopupMenuDivider(height: 1),
+        ...languages.map((language) {
+          final bool isSelected = language == currentLanguage;
+          return PopupMenuItem<String>(
+            value: language,
+            height: 44,
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    language,
+                    style: TextStyle(
+                      fontSize: 15,
+                      color: isSelected
+                          ? const Color(0xFF337EFF)
+                          : const Color(0xFF333333),
+                      fontWeight:
+                          isSelected ? FontWeight.w600 : FontWeight.w400,
+                    ),
+                  ),
+                ),
+                if (isSelected)
+                  const Icon(
+                    Icons.check,
+                    size: 20,
+                    color: Color(0xFF337EFF),
+                  ),
+              ],
+            ),
+          );
+        }),
+      ],
+      elevation: 8,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+      ),
+    );
+
+    if (selected != null && selected != currentLanguage) {
+      await chatViewModel.setConversationTranslateLanguage(selected);
+      await chatViewModel.translateMessage(widget.chatMessage, selected);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     super.build(context);
@@ -2045,6 +2265,8 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
                                       ),
                                       if (quickReactionSection != null)
                                         quickReactionSection,
+                                      _buildTranslationBubble(
+                                          chatViewModel, messageMaxWidth),
                                       if (widget.chatMessage.getPinAccId() !=
                                           null)
                                         FutureBuilder<String>(

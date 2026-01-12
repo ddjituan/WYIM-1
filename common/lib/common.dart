@@ -26,3 +26,5 @@ const String kCustomMessageNamecardKey = 'namecard';
 const String kCustomMessageStickerKey = 'sticker';
 
 const validKeyStart = ['http://jd.com/', 'https://jd.com/'];
+
+const String googleAPIKey = 'AIzaSyD4BdrKc_73xfgf1DDKblzHc3OIW9qxjsM';

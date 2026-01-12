@@ -83,6 +83,7 @@ class ChatViewModel extends ChangeNotifier {
   static const String translatePromptKey = "Language";
 
   static const String _translateLanguagePrefPrefix = 'chat_translate_language_';
+  static const String _translateCachePrefPrefix = 'chat_translate_cache_';
 
   String? _conversationTranslateLanguage;
 
@@ -1752,6 +1753,7 @@ class ChatViewModel extends ChangeNotifier {
     _messageTranslateErrors.clear();
     _translatingMessageIds.clear();
     await PreferenceUtils.saveString(_conversationLanguageKey(), language);
+    await _loadTranslationCache();
     notifyListeners();
   }
 
@@ -1760,8 +1762,42 @@ class ChatViewModel extends ChangeNotifier {
         await PreferenceUtils.getString(_conversationLanguageKey(), '');
     if (saved.isNotEmpty) {
       _conversationTranslateLanguage = saved;
+      await _loadTranslationCache();
       notifyListeners();
     }
+  }
+
+  Future<void> _loadTranslationCache() async {
+    final cacheKey = _translationCacheKey();
+    final cacheJson = await PreferenceUtils.getString(cacheKey, '');
+    if (cacheJson.isNotEmpty) {
+      try {
+        final Map<String, dynamic> decoded = jsonDecode(cacheJson);
+        _messageTranslateResults.clear();
+        decoded.forEach((key, value) {
+          if (value is String) {
+            _messageTranslateResults[key] = value;
+          }
+        });
+        _logI('加载翻译缓存: ${_messageTranslateResults.length} 条');
+      } catch (e) {
+        _logI('加载翻译缓存失败: $e');
+      }
+    }
+  }
+
+  Future<void> _saveTranslationCache() async {
+    final cacheKey = _translationCacheKey();
+    try {
+      final cacheJson = jsonEncode(_messageTranslateResults);
+      await PreferenceUtils.saveString(cacheKey, cacheJson);
+    } catch (e) {
+      _logI('保存翻译缓存失败: $e');
+    }
+  }
+
+  String _translationCacheKey() {
+    return '$_translateCachePrefPrefix${conversationId}_${_conversationTranslateLanguage ?? ""}';
   }
 
   String _conversationLanguageKey() {
@@ -1811,6 +1847,7 @@ class ChatViewModel extends ChangeNotifier {
       if (translatedText != null && translatedText.isNotEmpty) {
         _messageTranslateResults[messageId] = translatedText;
         _translatingMessageIds.remove(messageId);
+        await _saveTranslationCache();
         notifyListeners();
         return true;
       } else {

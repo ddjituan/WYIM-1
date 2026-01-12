@@ -64,6 +64,7 @@ void main(List<String> args) async {
     // fvp.registerWith(options: {
     //   'platforms': ['windows', 'macos']
     // });
+    GoogleTranslateService().setApiKey(googleAPIKey);
     try {
       doWhenWindowReady(() {
         const initialSize = Size(1300, 820);
