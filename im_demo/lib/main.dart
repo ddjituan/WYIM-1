@@ -276,11 +276,29 @@ class _MainAppState extends State<MainApp> with TrayListener {
       if (event.type == NIMDataSyncType.nimDataSyncMain) {
         if (event.state == NIMDataSyncState.nimDataSyncStateCompleted) {
           Global.startDataSync = false;
+          Global.conversationTitleNotifier.value =
+              _resolveConversationTitle(NIMLoginStatus.loginStatusLogined);
         } else if (event.state == NIMDataSyncState.nimDataSyncStateInSyncing) {
           Global.startDataSync = true;
+          Global.conversationTitleNotifier.value =
+              S.of(context).homeConversationStatusSynchronizing;
         }
       }
     });
+  }
+
+  String _resolveConversationTitle(NIMLoginStatus status) {
+    switch (status) {
+      case NIMLoginStatus.loginStatusLogout:
+      case NIMLoginStatus.loginStatusUnlogin:
+        return S.of().homeConversationStatusOffline;
+      case NIMLoginStatus.loginStatusLogining:
+        return S.of().homeConversationStatusConnecting;
+      case NIMLoginStatus.loginStatusLogined:
+        return S.of().homeConversationStatusOnline;
+      default:
+        return S.of().homeConversationStatusOnline;
+    }
   }
 
   @override

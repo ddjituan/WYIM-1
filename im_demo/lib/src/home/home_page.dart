@@ -303,14 +303,8 @@ class HomePageState extends State<HomePage>
   @override
   void initState() {
     super.initState();
-    if (Platform.isIOS) {
-      Global.conversationTitleNotifier.value =
-          S.of().homeConversationStatusOnline;
-    } else {
-      Global.conversationTitleNotifier.value = Global.startDataSync
-          ? S.of().homeConversationStatusSynchronizing
-          : S.of().homeConversationStatusOnline;
-    }
+    Global.conversationTitleNotifier.value =
+        S.of().homeConversationStatusOnline;
     ChatToast.init(context);
     WidgetsBinding.instance.addObserver(this);
     initKickedOfflineListener();
@@ -461,7 +455,7 @@ class HomePageState extends State<HomePage>
         if (event.state == NIMDataSyncState.nimDataSyncStateCompleted) {
           _refreshUserInfo();
           Global.conversationTitleNotifier.value =
-              _resolveConversationTitle(_loginStatus);
+              _resolveConversationTitle(NIMLoginStatus.loginStatusLogined);
           Global.startDataSync = false;
         } else if (event.state == NIMDataSyncState.nimDataSyncStateInSyncing) {
           Global.startDataSync = true;
@@ -515,6 +509,7 @@ class HomePageState extends State<HomePage>
     final nextTitle = _resolveConversationTitle(status);
 
     _loginStatus = status;
+    Global.loginStatus = status;
     if (Global.conversationTitleNotifier.value != nextTitle) {
       Global.conversationTitleNotifier.value = nextTitle;
     }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:nim_conversationkit_ui/view_model/conversation_view_model.dart';
+import 'package:nim_core_v2/nim_core.dart';
 
 class Global {
   static String appName = "TFChat";
@@ -37,4 +38,5 @@ class Global {
   static bool startDataSync = false;
   static final ValueNotifier<String> conversationTitleNotifier =
       ValueNotifier<String>('');
+  static NIMLoginStatus loginStatus = NIMLoginStatus.loginStatusLogined;
 }
