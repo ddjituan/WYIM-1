@@ -464,9 +464,9 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
                                     textInputAction: Platform.isIOS
                                         ? TextInputAction.done
                                         : TextInputAction.none,
-                                    inputFormatters: [
-                                      AuthInputFormatters.account,
-                                    ],
+                                    // inputFormatters: [
+                                    //   AuthInputFormatters.account,
+                                    // ],
                                     onSubmitted: (_) =>
                                         _safePasswordFocus.requestFocus(),
                                   ),

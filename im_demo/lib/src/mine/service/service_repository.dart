@@ -213,7 +213,7 @@ class ServiceRepository {
   static const String _builtInRemark = 'TFChat';
   static const String _builtInAppKey = '283771062d958a957bd3d229c56a584c';
   static const String _serviceListFile = 'service.json';
-  static bool enableBuiltInService = false;
+  static bool enableBuiltInService = true;
 
   static String newId() => DateTime.now().microsecondsSinceEpoch.toString();
 

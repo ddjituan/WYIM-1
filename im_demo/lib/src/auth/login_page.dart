@@ -1094,7 +1094,7 @@ class _LoginPageState extends State<LoginPage> {
                                     ? TextInputAction.done
                                     : TextInputAction.none,
                                 keyboardType: TextInputType.text,
-                                inputFormatters: [AuthInputFormatters.account],
+                                // inputFormatters: [AuthInputFormatters.account],
                                 onSubmitted: (_) =>
                                     _passwordFocus.requestFocus(),
                               ),

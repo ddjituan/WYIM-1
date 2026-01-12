@@ -544,7 +544,7 @@ class _RegisterPageState extends State<RegisterPage> {
                               textInputAction: Platform.isIOS
                                   ? TextInputAction.done
                                   : TextInputAction.none,
-                              inputFormatters: [AuthInputFormatters.account],
+                              // inputFormatters: [AuthInputFormatters.account],
                               onSubmitted: (_) => _passwordFocus.requestFocus(),
                             ),
                             _buildFieldError(_accountError),
