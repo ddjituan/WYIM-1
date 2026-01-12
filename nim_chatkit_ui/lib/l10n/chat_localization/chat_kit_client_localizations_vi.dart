@@ -1195,4 +1195,7 @@ class ChatKitClientLocalizationsVi extends ChatKitClientLocalizations {
   @override
   String get notFriendLocalTips =>
       'Bạn chưa phải là bạn của người đó. Vui lòng đăng ký thêm người đó một lần nữa. Bạn có thể trò chuyện sau khi người đó chấp nhận lời mời kết bạn của bạn.';
+
+  @override
+  String get translateFailed => 'Bản dịch thất bại';
 }

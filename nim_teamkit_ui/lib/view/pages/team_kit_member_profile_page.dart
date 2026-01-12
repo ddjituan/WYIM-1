@@ -1111,11 +1111,11 @@ class _TeamKitMemberProfilePageState extends State<TeamKitMemberProfilePage> {
             allowWrap: true,
           ),
           _buildInfoRow(
-            "角色",
+            S.of(context).teamRoleLabel,
             _roleLabel,
           ),
           _buildInfoRow(
-            "加入群组时间",
+            S.of(context).teamMemberProfileJoinTime,
             _joinTimeLabel,
           ),
         ],

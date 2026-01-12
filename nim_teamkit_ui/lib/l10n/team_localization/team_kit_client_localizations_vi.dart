@@ -514,4 +514,10 @@ class TeamKitClientLocalizationsVi extends TeamKitClientLocalizations {
   String teamUnmuteConfirmContent(String name) {
     return 'Hủy lệnh cấm đối với $name?';
   }
+
+  @override
+  String get teamRoleLabel => 'Vai trò';
+
+  @override
+  String get teamJoinTeamTimeLabel => 'Tham gia thời gian nhóm';
 }

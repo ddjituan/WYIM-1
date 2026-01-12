@@ -2145,6 +2145,12 @@ abstract class ChatKitClientLocalizations {
   /// In en, this message translates to:
   /// **'You are not yet friends with this person. Please send a new friend request. You can only chat after they accept your request.'**
   String get notFriendLocalTips;
+
+  /// No description provided for @translateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Translation failed'**
+  String get translateFailed;
 }
 
 class _ChatKitClientLocalizationsDelegate

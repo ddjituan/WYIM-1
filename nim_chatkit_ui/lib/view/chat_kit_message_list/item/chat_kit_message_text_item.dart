@@ -13,9 +13,12 @@ import 'package:lottie/lottie.dart';
 import 'package:nim_chatkit/model/ait/ait_msg.dart';
 import 'package:nim_chatkit_ui/chat_kit_client.dart';
 import 'package:nim_chatkit_ui/helper/navigation_helper.dart';
+import 'package:nim_chatkit_ui/l10n/S.dart';
+import 'package:nim_chatkit_ui/view_model/chat_view_model.dart';
 import 'package:nim_core_v2/nim_core.dart';
 import 'package:nim_chatkit/service_locator.dart';
 import 'package:nim_chatkit/services/login/im_login_service.dart';
+import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../helper/chat_message_helper.dart';
@@ -166,55 +169,54 @@ class ChatKitMessageTextState extends State<ChatKitMessageTextItem> {
   }
 
   Widget _wrapWithTranslation(BuildContext context, Widget child) {
-    return child;
-    // final chatViewModel = context.watch<ChatViewModel>();
-    // final translation = chatViewModel.translationForMessage(widget.message);
-    // final isTranslating = chatViewModel.isMessageTranslating(widget.message);
-    // final errorCode = chatViewModel.translationErrorCode(widget.message);
+    final chatViewModel = context.watch<ChatViewModel>();
+    final translation = chatViewModel.translationForMessage(widget.message);
+    final isTranslating = chatViewModel.isMessageTranslating(widget.message);
+    final errorCode = chatViewModel.translationErrorCode(widget.message);
 
-    // if (translation == null && !isTranslating && errorCode == null) {
-    //   return child;
-    // }
+    if (translation == null && !isTranslating && errorCode == null) {
+      return child;
+    }
 
-    // Widget statusWidget;
-    // if (isTranslating) {
-    //   statusWidget = Row(
-    //     mainAxisSize: MainAxisSize.min,
-    //     children: [
-    //       const SizedBox(
-    //         width: 14,
-    //         height: 14,
-    //         child: CircularProgressIndicator(strokeWidth: 2),
-    //       ),
-    //       const SizedBox(width: 6),
-    //       Text(
-    //         S.of(context).chatTranslating,
-    //         style: const TextStyle(fontSize: 12, color: Color(0xFF8A93A3)),
-    //       ),
-    //     ],
-    //   );
-    // } else if (translation != null) {
-    //   statusWidget = Text(
-    //     translation,
-    //     style: const TextStyle(fontSize: 13, color: Color(0xFF4D627B)),
-    //   );
-    // } else {
-    //   final codeText = errorCode == null ? '' : ' ($errorCode)';
-    //   statusWidget = Text(
-    //     '翻译失败$codeText',
-    //     style: const TextStyle(fontSize: 12, color: Color(0xFFB3261E)),
-    //   );
-    // }
+    Widget statusWidget;
+    if (isTranslating) {
+      statusWidget = Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const SizedBox(
+            width: 14,
+            height: 14,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          ),
+          const SizedBox(width: 6),
+          Text(
+            S.of(context).chatTranslating,
+            style: const TextStyle(fontSize: 12, color: Color(0xFF8A93A3)),
+          ),
+        ],
+      );
+    } else if (translation != null) {
+      statusWidget = Text(
+        translation,
+        style: const TextStyle(fontSize: 13, color: Color(0xFF4D627B)),
+      );
+    } else {
+      final codeText = errorCode == null ? '' : ' ($errorCode)';
+      statusWidget = Text(
+        '${S.of(context).translateFailed}$codeText',
+        style: const TextStyle(fontSize: 12, color: Color(0xFFB3261E)),
+      );
+    }
 
-    // return Column(
-    //   crossAxisAlignment: CrossAxisAlignment.start,
-    //   mainAxisSize: MainAxisSize.min,
-    //   children: [
-    //     child,
-    //     const SizedBox(height: 6),
-    //     statusWidget,
-    //   ],
-    // );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        child,
+        const SizedBox(height: 6),
+        statusWidget,
+      ],
+    );
   }
 
   List<InlineSpan> _buildTextSpans(

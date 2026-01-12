@@ -7,6 +7,7 @@ export 'package:common/utils/log_utils.dart';
 export 'package:common/enterprise_account.dart';
 export 'package:common/global.dart';
 export 'package:common/user_type.dart';
+export 'package:common/google_translate_service.dart';
 
 // 禁止撤回
 const String kTeamExtensionForbidRecall = 'yxForbidMemberRecall';

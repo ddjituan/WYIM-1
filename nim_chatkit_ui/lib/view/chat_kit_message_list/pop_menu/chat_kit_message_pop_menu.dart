@@ -3,6 +3,7 @@
 // found in the LICENSE file.
 
 import 'dart:convert';
+import 'dart:io';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
@@ -968,6 +969,9 @@ class ChatKitMessagePopMenu {
   }
 
   bool _showTranslate(ChatMessage message) {
+    if (Platform.isIOS || Platform.isAndroid) {
+      return false;
+    }
     if (message.nimMessage.messageType != NIMMessageType.text) {
       return false;
     }

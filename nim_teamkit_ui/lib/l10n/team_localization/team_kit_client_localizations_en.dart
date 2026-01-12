@@ -514,4 +514,10 @@ class TeamKitClientLocalizationsEn extends TeamKitClientLocalizations {
   String teamUnmuteConfirmContent(String name) {
     return 'Do you want to lift the ban on $name?';
   }
+
+  @override
+  String get teamRoleLabel => 'Role';
+
+  @override
+  String get teamJoinTeamTimeLabel => 'Time of joining the group';
 }

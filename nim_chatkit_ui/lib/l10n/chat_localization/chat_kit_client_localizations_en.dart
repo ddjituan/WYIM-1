@@ -1193,4 +1193,7 @@ class ChatKitClientLocalizationsEn extends ChatKitClientLocalizations {
   @override
   String get notFriendLocalTips =>
       'You are not yet friends with this person. Please send a new friend request. You can only chat after they accept your request.';
+
+  @override
+  String get translateFailed => 'Translation failed';
 }

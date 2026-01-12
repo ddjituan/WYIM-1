@@ -2,6 +2,7 @@
 // Use of this source code is governed by a MIT license that can be
 // found in the LICENSE file.
 
+import 'package:common/global.dart';
 import 'package:common/utils/toast.dart';
 import 'package:desktop_updater/desktop_updater.dart';
 import 'package:desktop_updater/updater_controller.dart';
@@ -135,7 +136,7 @@ class _AboutPageState extends State<AboutPage> {
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  S.of(context).yunxinName,
+                  Global.appName,
                   style: const TextStyle(
                     fontSize: 28,
                     fontWeight: FontWeight.w600,

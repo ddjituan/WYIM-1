@@ -723,18 +723,10 @@ class ChatMessageHelper {
       }
 
       // 添加高亮文本（电话号码或URL）
-      spans.add(TextSpan(
-        text: match.text,
-        style: TextStyle(
-          color: textAitColor,
-          fontSize: textSize,
-          decoration: TextDecoration.underline,
-        ),
-        recognizer: TapGestureRecognizer()
-          ..onTap = () {
-            if (match.type == MatchType.phone) {
-              showPhoneDialog(context, match.text);
-            } else if (match.type == MatchType.url) {
+      if (match.type == MatchType.url) {
+        spans.add(WidgetSpan(
+          child: GestureDetector(
+            onTap: () {
               String text = match.text;
 
               for (final prefix in validKeyStart) {
@@ -751,9 +743,33 @@ class ChatMessageHelper {
               }
 
               handleUrlClick(context, text);
-            }
-          },
-      ));
+            },
+            child: Text(
+              match.text,
+              style: TextStyle(
+                color: textAitColor,
+                fontSize: textSize,
+                decoration: TextDecoration.underline,
+              ),
+              softWrap: false, // 禁止在URL内部换行
+            ),
+          ),
+        ));
+      } else {
+        // 电话号码使用 TextSpan
+        spans.add(TextSpan(
+          text: match.text,
+          style: TextStyle(
+            color: textAitColor,
+            fontSize: textSize,
+            decoration: TextDecoration.underline,
+          ),
+          recognizer: TapGestureRecognizer()
+            ..onTap = () {
+              showPhoneDialog(context, match.text);
+            },
+        ));
+      }
 
       lastEnd = match.end;
     }

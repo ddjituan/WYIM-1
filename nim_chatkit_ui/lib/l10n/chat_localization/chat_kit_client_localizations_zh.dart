@@ -1166,4 +1166,7 @@ class ChatKitClientLocalizationsZh extends ChatKitClientLocalizations {
 
   @override
   String get notFriendLocalTips => '你还不是他(她)的好友，请重新申请添加对方，对方通过后，才能聊天。';
+
+  @override
+  String get translateFailed => '翻译失败';
 }
