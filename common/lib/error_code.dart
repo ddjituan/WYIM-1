@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:ui' as ui;
 
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:intl/intl.dart';
@@ -14,11 +15,23 @@ class ErrorCode {
   static final Map<String, String> _fallbackByLocale = <String, String>{};
   static String _defaultFallback = 'Unknown error';
 
+  static String currentLocale() {
+    final ui.Locale locale = ui.PlatformDispatcher.instance.locales.isNotEmpty
+        ? ui.PlatformDispatcher.instance.locales.first
+        : ui.PlatformDispatcher.instance.locale;
+    final String languageTag = locale.toLanguageTag();
+    final String normalized = _normalizeLocale(languageTag);
+    if (normalized.isNotEmpty) {
+      return normalized;
+    }
+    return _normalizeLocale(Intl.getCurrentLocale());
+  }
+
   static String? tryMessage(int code, {String? locale}) {
     final Map<int, String>? map = _messagesForLocale(
       locale ??
           CommonUIDefaultLanguage.commonDefaultLanguage ??
-          Intl.getCurrentLocale(),
+          currentLocale(),
     );
     return map?[code];
   }
@@ -31,7 +44,8 @@ class ErrorCode {
     final String resolvedLocale =
         locale ??
         CommonUIDefaultLanguage.commonDefaultLanguage ??
-        Intl.getCurrentLocale();
+        currentLocale();
+    print("ddd==$resolvedLocale");
     final Map<int, String>? map = _messagesForLocale(resolvedLocale);
     final String normalizedLocale = _normalizeLocale(resolvedLocale);
 

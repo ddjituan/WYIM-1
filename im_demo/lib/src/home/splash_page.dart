@@ -675,7 +675,7 @@ class _SplashState extends State<SplashPage> {
         });
       }
     }
-
+    print("ddd==${CommonUIDefaultLanguage.commonDefaultLanguage}");
     final message = _mapLoginErrorMessage(
       result.code,
       ErrorCode.message(
