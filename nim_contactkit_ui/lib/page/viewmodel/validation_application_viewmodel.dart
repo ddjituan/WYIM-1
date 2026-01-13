@@ -340,7 +340,7 @@ class ValidationMessageViewModel extends ChangeNotifier {
   }
 
   void _sendVerifyMessage(String accId, BuildContext context) {
-    MessageCreator.createTextMessage(S.of(context).verifyAgreeMessageText)
+    MessageCreator.createTextMessage(Global.agreeFriendMessage())
         .then((message) async {
       if (message.isSuccess && message.data != null) {
         var conversationId =

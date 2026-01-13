@@ -366,7 +366,7 @@ class _ContactDetailCustomPageState extends State<ContactDetailCustomPage> {
         ChatToast.toast(s.contactFriendRequestSent);
       } else {
         ChatToast.toast(s.contactAddFriendSuccess);
-        MessageCreator.createTextMessage(S.of(context).verifyAgreeMessageText)
+        MessageCreator.createTextMessage(Global.addFriendMessage())
             .then((message) async {
           if (message.isSuccess && message.data != null) {
             var conversationId = (await NimCore.instance.conversationIdUtil

@@ -98,7 +98,6 @@ class NIMSDKOptionsConfig {
           : (macHome != null && macHome.isNotEmpty
               ? '$macHome/Library/Application Support/NIM-$appKey'
               : null);
-      print("ddd==$sdkRootDir");
       options = NIMPCSDKOptions(
         appKey: appKey,
         basicOption: basicOption,
