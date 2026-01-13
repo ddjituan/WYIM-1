@@ -12,8 +12,6 @@ class Global {
     switch (pushLanguage) {
       case 'zh':
         return '你收到一条新消息';
-      case 'en':
-        return 'You have a new message';
       case 'vi':
         return 'Bạn có một tin nhắn mới';
       default:
@@ -26,12 +24,32 @@ class Global {
     switch (currentServerLocale?.toLowerCase()) {
       case 'zh':
         return '你收到一条新消息';
-      case 'en':
-        return 'You have a new message';
       case 'vi':
         return 'Bạn có một tin nhắn mới';
       default:
         return 'You have a new message';
+    }
+  }
+
+  static String addFriendMessage() {
+    switch (pushLanguage) {
+      case 'zh':
+        return '我们已经是好友了,现在开始聊天吧~';
+      case 'vi':
+        return 'Chúng ta đã là bạn, bắt đầu trò chuyện nhé~';
+      default:
+        return 'Nice to meet you，let\'s chat!';
+    }
+  }
+
+  static String agreeFriendMessage() {
+    switch (pushLanguage) {
+      case 'zh':
+        return '我通过了你的好友申请，现在可以开始聊天了';
+      case 'vi':
+        return 'Tôi đã đồng ý lời mời kết bạn, chúng ta có thể bắt đầu trò chuyện';
+      default:
+        return 'I accepted your friend request. Let\'s chat!';
     }
   }
 
