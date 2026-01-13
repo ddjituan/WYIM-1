@@ -211,7 +211,7 @@ class ServiceDataBundle {
 class ServiceRepository {
   static const String _fileExtension = '.json';
   static const String _builtInRemark = 'TFChat';
-  static const String _builtInAppKey = '283771062d958a957bd3d229c56a584c';
+  static const String _builtInAppKey = 'd3dd3a51e3ac9c05ee29f4f0564a7618';
   static const String _serviceListFile = 'service.json';
   static bool enableBuiltInService = true;
 
@@ -441,12 +441,15 @@ class ServiceRepository {
       final builtInId = _builtInAppKey;
       final builtInFileName = _fileNameFor(_builtInRemark, _builtInAppKey);
       final hasBuiltIn = entries.any((e) => e.service.id == builtInId);
-      if (!hasBuiltIn) {
+      final shouldAddBuiltIn = entries.isEmpty && !hasBuiltIn;
+
+      if (shouldAddBuiltIn) {
         final builtIn = ServiceEntry(
           service: ServiceConfig(
             id: builtInId,
             remark: _builtInRemark,
-            isDefault: entries.isEmpty,
+            isDefault: true,
+            locale: 'vi',
           ),
           fileName: builtInFileName,
         );
