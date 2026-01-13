@@ -1,0 +1,18 @@
+{
+"@@locale": "vi",
+"networkErrorTip": "Mạng hiện tại không khả dụng. Vui lòng kiểm tra cài đặt mạng của bạn.",
+"sure": "Xác nhận",
+"cancel": "Hủy",
+"takePhoto": "Chụp ảnh",
+"choosePhoto": "Chọn ảnh",
+"permissionRequestTip": "Vui lòng thêm quyền trong trang cài đặt",
+"webConnectError": "Lỗi tải trang web",
+"imagePickerRecent": "Gần đây",
+"imagePickerCamera": "Máy ảnh",
+"imagePickerScreenshots": "Ảnh chụp màn hình",
+"permissionCameraTitle": "Hướng dẫn sử dụng quyền truy cập máy ảnh",
+"permissionCameraContent": "Các trường hợp người dùng chụp ảnh, quay video và thực hiện cuộc gọi video",
+"permissionStorageTitle": "Hướng dẫn sử dụng quyền truy cập bộ nhớ",
+"permissionStorageContent": "Các trường hợp người dùng truy cập tệp, hình ảnh và video",
+"permissionSystemCheck": "Không thể lấy được quyền. Vui lòng vào trang cài đặt hệ thống để thiết lập."
+}

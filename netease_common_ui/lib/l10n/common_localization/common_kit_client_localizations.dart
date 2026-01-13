@@ -10,6 +10,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
 import 'common_kit_client_localizations_en.dart';
+import 'common_kit_client_localizations_vi.dart';
 import 'common_kit_client_localizations_zh.dart';
 
 // ignore_for_file: type=lint
@@ -100,6 +101,7 @@ abstract class CommonKitClientLocalizations {
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
     Locale('en'),
+    Locale('vi'),
     Locale('zh')
   ];
 
@@ -206,7 +208,7 @@ class _CommonKitClientLocalizationsDelegate
 
   @override
   bool isSupported(Locale locale) =>
-      <String>['en', 'zh'].contains(locale.languageCode);
+      <String>['en', 'vi', 'zh'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_CommonKitClientLocalizationsDelegate old) => false;
@@ -217,6 +219,8 @@ CommonKitClientLocalizations lookupCommonKitClientLocalizations(Locale locale) {
   switch (locale.languageCode) {
     case 'en':
       return CommonKitClientLocalizationsEn();
+    case 'vi':
+      return CommonKitClientLocalizationsVi();
     case 'zh':
       return CommonKitClientLocalizationsZh();
   }

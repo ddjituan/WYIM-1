@@ -89,7 +89,21 @@ class NIMSDKOptionsConfig {
       );
     } else {
       final basicOption = NIMBasicOption();
-      options = NIMPCSDKOptions(appKey: appKey, basicOption: basicOption);
+      final windowsLocalAppData = Platform.environment['LOCALAPPDATA'];
+      final macHome = Platform.environment['HOME'];
+      final sdkRootDir = Platform.isWindows
+          ? (windowsLocalAppData != null && windowsLocalAppData.isNotEmpty
+              ? '$windowsLocalAppData${Platform.pathSeparator}NIM-$appKey'
+              : null)
+          : (macHome != null && macHome.isNotEmpty
+              ? '$macHome/Library/Application Support/NIM-$appKey'
+              : null);
+      print("ddd==$sdkRootDir");
+      options = NIMPCSDKOptions(
+        appKey: appKey,
+        basicOption: basicOption,
+        sdkRootDir: sdkRootDir,
+      );
     }
     return options;
   }
