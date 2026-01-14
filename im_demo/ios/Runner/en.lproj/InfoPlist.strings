@@ -1,0 +1,16 @@
+/*
+  infoPlist.strings
+  Runner
+
+  Created by Flipped on 2026/1/14.
+  
+*/
+NSCameraUsageDescription = "Access to the camera is required to take photos and send image messages.";
+NSLocalNetworkUsageDescription = "Local network access is required to start the built-in debugging service.";
+NSLocationAlwaysAndWhenInUseUsageDescription = "Please tap 'Allow' to grant access.  If you do not allow access, location services will not be available.";
+NSLocationAlwaysUsageDescription = "Please tap 'Allow' to grant access. If you do not allow access, location services will not be available.";
+NSLocationWhenInUseUsageDescription = "Please tap 'Allow' to grant access. If you do not allow access, location services will not be available.";
+NSMicrophoneUsageDescription = "Access to the microphone is required to send voice messages.";
+NSPhotoLibraryAddUsageDescription = "Access to the photo library is required to save images.";
+NSPhotoLibraryUsageDescription = "Access to the photo library is required to send image messages.";
+NSAppleMusicUsageDescription = "The app needs access to your media library to play music.";

@@ -194,13 +194,10 @@ class _SplashState extends State<SplashPage> {
   }
 
   Widget _buildLogoLoading() {
-    return Scaffold(
-      body: Center(
-        child: Image.asset(
-          'assets/app_logo.png',
-          width: 120,
-        ),
-      ),
+    return Image.asset(
+      'assets/launch.png',
+      height: MediaQuery.of(context).size.height,
+      fit: BoxFit.fitHeight,
     );
   }
 
@@ -675,7 +672,6 @@ class _SplashState extends State<SplashPage> {
         });
       }
     }
-    print("ddd==${CommonUIDefaultLanguage.commonDefaultLanguage}");
     final message = _mapLoginErrorMessage(
       result.code,
       ErrorCode.message(

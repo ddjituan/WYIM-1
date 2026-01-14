@@ -1,122 +1,7 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "cameraTips" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Access the camera to take photos and send image messages."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Truy cập camera để chụp ảnh và gửi tin nhắn hình ảnh."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "访问相机，用于拍照发送图片消息"
-          }
-        }
-      }
-    },
-    "galleryTips" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Access the photo album to send image messages."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Truy cập vào album ảnh để gửi tin nhắn hình ảnh."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "访问相册,用于发送图片消息"
-          }
-        }
-      }
-    },
-    "localNetworkTips" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Local network permissions are required to start the built-in debugging service."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cần có quyền truy cập mạng cục bộ để khởi động dịch vụ gỡ lỗi tích hợp sẵn."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "需要本地网络权限以启动内置调试服务"
-          }
-        }
-      }
-    },
-    "locationTips" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Please click \"Allow\" to grant access. If you do not allow access, the location information function will not be available."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vui lòng nhấp vào \"Cho phép\" để cấp quyền truy cập. Nếu bạn không cho phép truy cập, chức năng thông tin vị trí sẽ không khả dụng."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "请点击“允许”以允许访问。 若不允许，将无法使用位置信息功能。"
-          }
-        }
-      }
-    },
-    "micPhoneTips" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Access to the microphone is required to send voice messages."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cần cấp quyền truy cập micro để gửi tin nhắn thoại."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "访问麦克风,用于发送语音消息"
-          }
-        }
-      }
-    },
-    "musicTips" : {
+    "NSAppleMusicUsageDescription" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -139,7 +24,145 @@
         }
       }
     },
-    "saveGalleryTips" : {
+    "NSCameraUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Access the camera to take photos and send image messages."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Truy cập camera để chụp ảnh và gửi tin nhắn hình ảnh."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "访问相机，用于拍照发送图片消息"
+          }
+        }
+      }
+    },
+    "NSLocalNetworkUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Local network permissions are required to start the built-in debugging service."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cần có quyền truy cập mạng cục bộ để khởi động dịch vụ gỡ lỗi tích hợp sẵn."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需要本地网络权限以启动内置调试服务"
+          }
+        }
+      }
+    },
+    "NSLocationAlwaysAndWhenInUseUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Please click \"Allow\" to grant access. If you do not allow access, the location information function will not be available."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vui lòng nhấp vào \"Cho phép\" để cấp quyền truy cập. Nếu bạn không cho phép truy cập, chức năng thông tin vị trí sẽ không khả dụng."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请点击“允许”以允许访问。 若不允许，将无法使用位置信息功能。"
+          }
+        }
+      }
+    },
+    "NSLocationAlwaysUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Please click \"Allow\" to grant access. If you do not allow access, the location information function will not be available."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vui lòng nhấp vào \"Cho phép\" để cấp quyền truy cập. Nếu bạn không cho phép truy cập, chức năng thông tin vị trí sẽ không khả dụng."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请点击“允许”以允许访问。 若不允许，将无法使用位置信息功能。"
+          }
+        }
+      }
+    },
+    "NSLocationWhenInUseUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Please click \"Allow\" to grant access. If you do not allow access, the location information function will not be available."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vui lòng nhấp vào \"Cho phép\" để cấp quyền truy cập. Nếu bạn không cho phép truy cập, chức năng thông tin vị trí sẽ không khả dụng."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请点击“允许”以允许访问。 若不允许，将无法使用位置信息功能。"
+          }
+        }
+      }
+    },
+    "NSMicrophoneUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Access to the microphone is required to send voice messages."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cần cấp quyền truy cập micro để gửi tin nhắn thoại."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "访问麦克风,用于发送语音消息"
+          }
+        }
+      }
+    },
+    "NSPhotoLibraryAddUsageDescription" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -158,6 +181,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "访问相册，用于图片保存"
+          }
+        }
+      }
+    },
+    "NSPhotoLibraryUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Access the photo album to send image messages."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Truy cập vào album ảnh để gửi tin nhắn hình ảnh."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "访问相册,用于发送图片消息"
           }
         }
       }

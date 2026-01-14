@@ -1,0 +1,15 @@
+/* 
+  infoPlist.strings
+  Runner
+
+  Created by Flipped on 2026/1/14.
+  
+*/
+NSCameraUsageDescription = "Truy cập camera để chụp ảnh và gửi tin nhắn hình ảnh.";
+NSLocalNetworkUsageDescription = "Yêu cầu quyền truy cập mạng cục bộ để khởi động dịch vụ gỡ lỗi tích hợp.";
+NSLocationAlwaysAndWhenInUseUsageDescription = "Vui lòng nhấp vào 'Cho phép' để cấp quyền truy cập. Thông tin vị trí sẽ không khả dụng nếu không được cấp quyền.";
+NSLocationAlwaysUsageDescription = "Vui lòng nhấp vào 'Cho phép' để cấp quyền truy cập. Thông tin vị trí sẽ không khả dụng nếu không được cấp quyền.";
+NSLocationWhenInUseUsageDescription = "Vui lòng nhấp vào 'Cho phép' để cấp quyền truy cập. Thông tin vị trí sẽ không khả dụng nếu không được cấp quyền.";
+NSMicrophoneUsageDescription = "Truy cập micro để gửi tin nhắn thoại.";
+NSPhotoLibraryAddUsageDescription = "Truy cập album ảnh để lưu hình ảnh.";
+NSPhotoLibraryUsageDescription = "Truy cập album ảnh để gửi tin nhắn hình ảnh.";

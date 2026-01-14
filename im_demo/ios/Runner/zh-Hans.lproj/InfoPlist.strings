@@ -1,0 +1,15 @@
+/* 
+  infoPlist.strings
+  Runner
+
+  Created by Flipped on 2026/1/14.
+  
+*/
+NSCameraUsageDescription = "访问相机，用于拍照发送图片消息";
+NSLocalNetworkUsageDescription = "需要本地网络权限以启动内置调试服务";
+NSLocationAlwaysAndWhenInUseUsageDescription = "请点击“允许”以允许访问。 若不允许，将无法使用位置信息功能。";
+NSLocationAlwaysUsageDescription = "请点击“允许”以允许访问。 若不允许，将无法使用位置信息功能。";
+NSLocationWhenInUseUsageDescription = "请点击“允许”以允许访问。 若不允许，将无法使用位置信息功能。";
+NSMicrophoneUsageDescription = "访问麦克风,用于发送语音消息";
+NSPhotoLibraryAddUsageDescription = "访问相册，用于图片保存";
+NSPhotoLibraryUsageDescription = "访问相册,用于发送图片消息";
