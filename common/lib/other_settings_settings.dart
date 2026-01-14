@@ -1,5 +1,4 @@
-import 'package:nim_chatkit/service_locator.dart';
-import 'package:nim_chatkit/services/login/im_login_service.dart';
+import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class OtherSettingsConfig {
@@ -19,9 +18,12 @@ class OtherSettingsStore {
 
   static const _keyShowEachMessageTime = 'other_show_each_message_time';
   static OtherSettingsConfig? _cache;
+  static final ValueNotifier<bool> showEachMessageTimeNotifier =
+      ValueNotifier<bool>(false);
 
   static Future<OtherSettingsConfig> load() async {
     if (_cache != null) {
+      showEachMessageTimeNotifier.value = _cache!.showEachMessageTime;
       return _cache!;
     }
     final prefs = await SharedPreferences.getInstance();
@@ -29,6 +31,7 @@ class OtherSettingsStore {
       showEachMessageTime: prefs.getBool(_keyShowEachMessageTime) ?? false,
     );
     _cache = config;
+    showEachMessageTimeNotifier.value = config.showEachMessageTime;
     return config;
   }
 
@@ -36,5 +39,6 @@ class OtherSettingsStore {
     _cache = config;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_keyShowEachMessageTime, config.showEachMessageTime);
+    showEachMessageTimeNotifier.value = config.showEachMessageTime;
   }
 }

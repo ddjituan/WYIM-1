@@ -154,7 +154,7 @@ class _CreateTeamQuickPageState extends State<CreateTeamQuickPage> {
             const SizedBox(height: 8),
             TextField(
               controller: _nameController,
-              maxLength: 50,
+              maxLength: 64,
               autofocus: true,
               decoration: _inputDecoration(S.of(context).teamCreateNameHint),
             ),

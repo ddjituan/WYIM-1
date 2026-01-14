@@ -169,7 +169,7 @@ class _TeamKitTeamInfoState extends State<TeamKitTeamInfoPage> {
                     (context) => UpdateTextInfoPage(
                       title: S.of(context).teamNameTitle,
                       content: _updatedName ?? widget.team.name,
-                      maxLength: 30,
+                      maxLength: 64,
                       privilege: NIMChatCache.instance.hasPrivilegeToModify(),
                       onSave: _updateName,
                       leading: Text(

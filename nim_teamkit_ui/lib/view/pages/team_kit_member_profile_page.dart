@@ -429,7 +429,7 @@ class _TeamKitMemberProfilePageState extends State<TeamKitMemberProfilePage> {
       (context) => UpdateTextInfoPage(
         title: S.of(context).teamMemberProfileTeamNick,
         content: currentNick,
-        maxLength: 30,
+        maxLength: 64,
         maxLines: 1,
         privilege: true,
         onSave: _updateMemberTeamNick,

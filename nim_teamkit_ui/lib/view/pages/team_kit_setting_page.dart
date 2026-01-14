@@ -411,7 +411,7 @@ class _TeamSettingPageState extends State<TeamSettingPage> {
                 (context) => UpdateTextInfoPage(
                   title: S.of(context).teamMyNicknameTitle,
                   content: teamNick,
-                  maxLength: 30,
+                  maxLength: 64,
                   privilege: true,
                   onSave: _updateNick,
                   leading: Text(

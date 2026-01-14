@@ -3,9 +3,9 @@
 // found in the LICENSE file.
 
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:common/common.dart';
+import 'package:common/other_settings_settings.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
@@ -18,10 +18,7 @@ import 'package:nim_chatkit_ui/helper/navigation_helper.dart';
 import 'package:nim_chatkit_ui/l10n/S.dart';
 import 'package:nim_chatkit_ui/view_model/chat_view_model.dart';
 import 'package:nim_core_v2/nim_core.dart';
-import 'package:nim_chatkit/service_locator.dart';
-import 'package:nim_chatkit/services/login/im_login_service.dart';
 import 'package:provider/provider.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../helper/chat_message_helper.dart';
 
@@ -242,20 +239,30 @@ class ChatKitMessageTextState extends State<ChatKitMessageTextItem> {
 }
 
 class _MessageTimePreference {
-  static const String _keyShowEachMessageTime = 'other_show_each_message_time';
   static final ValueNotifier<bool?> notifier = ValueNotifier<bool?>(null);
   static bool _loading = false;
+  static bool _listeningStore = false;
+
+  static void _ensureStoreListener() {
+    if (_listeningStore) {
+      return;
+    }
+    _listeningStore = true;
+    OtherSettingsStore.showEachMessageTimeNotifier.addListener(() {
+      final value = OtherSettingsStore.showEachMessageTimeNotifier.value;
+      if (notifier.value != value) {
+        notifier.value = value;
+      }
+    });
+  }
 
   static Future<void> refresh() async {
     if (_loading) return;
+    _ensureStoreListener();
     _loading = true;
     try {
-      final accountId =
-          getIt<IMLoginService>().userInfo?.accountId?.trim() ?? '';
-      final accountKey = accountId.isEmpty ? 'default' : accountId;
-      final scopedKey = '${_keyShowEachMessageTime}_$accountKey';
-      final prefs = await SharedPreferences.getInstance();
-      final value = prefs.getBool(scopedKey) ?? false;
+      final config = await OtherSettingsStore.load();
+      final value = config.showEachMessageTime;
       if (notifier.value != value) {
         notifier.value = value;
       }

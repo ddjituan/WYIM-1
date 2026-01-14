@@ -251,7 +251,7 @@ class _TeamSettingCustomPageState extends State<TeamSettingCustomPage> {
       (context) => UpdateTextInfoPage(
         title: S.of(context).teamMyNicknameTitle,
         content: viewModel.myTeamNickName,
-        maxLength: 30,
+        maxLength: 64,
         privilege: true,
         onSave: _updateNick,
         leading: Text(

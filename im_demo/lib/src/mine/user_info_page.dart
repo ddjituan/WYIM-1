@@ -271,7 +271,7 @@ class _UserInfoPageState extends State<UserInfoPage> {
   int? _maxLength() {
     switch (editType) {
       case EditType.nick:
-        return 15;
+        return 64;
       case EditType.sign:
         return 50;
       case EditType.email:
