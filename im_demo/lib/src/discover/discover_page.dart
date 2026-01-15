@@ -80,6 +80,7 @@ class DiscoverPageState extends State<DiscoverPage> with RouteAware {
     _windowsLoadErrorSubscription?.cancel();
     _windowsWebViewController?.dispose();
     _urlController.dispose();
+    _webViewController?.clearCache();
     super.dispose();
   }
 

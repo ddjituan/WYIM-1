@@ -1,7 +1,7 @@
 {
   "servers": {
     "Sentry": {
-      "url": "https://mcp.sentry.dev/mcp/ruwet/flutter",
+      "url": "https://mcp.sentry.dev/mcp/vermacor/flutter",
       "type": "http"
     }
   }
