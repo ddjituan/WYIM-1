@@ -435,6 +435,7 @@ class ConversationItem extends StatelessWidget {
                             right: 10,
                           ),
                           child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Expanded(
                                 child: Row(
@@ -549,21 +550,21 @@ class ConversationItem extends StatelessWidget {
                 //     )),
                 if (conversationInfo.isMute())
                   Positioned(
-                    right: (conversationInfo.conversation.unreadCount ?? 0) > 0
-                        ? 30
-                        : 10,
-                    bottom: 11,
-                    child: SvgPicture.asset(
-                      'images/ic_mute.svg',
-                      package: kPackage,
+                    right: 10,
+                    bottom: 20,
+                    child: MuteUnreadMessage(
+                      count: conversationInfo.conversation.unreadCount ?? 0,
                     ),
                   ),
                 if (conversationInfo.isMute())
                   Positioned(
-                    right: 10,
-                    bottom: 10,
-                    child: MuteUnreadMessage(
-                      count: conversationInfo.conversation.unreadCount ?? 0,
+                    right: 12,
+                    bottom: (conversationInfo.conversation.unreadCount ?? 0) > 0
+                        ? 2
+                        : 5,
+                    child: SvgPicture.asset(
+                      'images/ic_mute.svg',
+                      package: kPackage,
                     ),
                   ),
                 if (!conversationInfo.isMute())
