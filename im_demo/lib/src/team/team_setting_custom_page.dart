@@ -443,11 +443,7 @@ class _TeamSettingCustomPageState extends State<TeamSettingCustomPage> {
     final memberList = members ?? <UserInfoWithTeam>[];
     final canInvite = _canInviteMembers(team);
     final restrictMemberInfo = viewModel.memberInfoRestricted;
-    final privilegedMembers = memberList.where((member) {
-      final role = member.teamInfo.memberRole;
-      return role == NIMTeamMemberRole.memberRoleOwner ||
-          role == NIMTeamMemberRole.memberRoleManager;
-    }).toList()
+    final privilegedMembers = memberList
       ..sort((a, b) {
         final roleA = a.teamInfo.memberRole;
         final roleB = b.teamInfo.memberRole;
@@ -909,6 +905,7 @@ class _TeamSettingCustomPageState extends State<TeamSettingCustomPage> {
         final vm = TeamSettingViewModel();
         vm.requestTeamData(widget.teamId);
         vm.requestTeamMembers(widget.teamId);
+        vm.requestTeamManagers(widget.teamId);
         vm.addTeamSubscribe();
         return vm;
       },
@@ -919,6 +916,7 @@ class _TeamSettingCustomPageState extends State<TeamSettingCustomPage> {
           final members = vm.userInfoData;
           final canEdit =
               teamWithMember != null && _canEditTeamInfo(teamWithMember);
+          final managerMembers = vm.managersList;
 
           return TransparentScaffold(
             title: '',
@@ -962,7 +960,7 @@ class _TeamSettingCustomPageState extends State<TeamSettingCustomPage> {
                             ),
                             const SizedBox(height: 16),
                             _buildMemberSection(
-                                context, teamWithMember, members, vm),
+                                context, teamWithMember, managerMembers, vm),
                             const SizedBox(height: 16),
                             _buildActionButtons(context, teamWithMember),
                           ],

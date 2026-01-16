@@ -61,6 +61,18 @@ class Global {
     }
   }
 
+  static String aitAllText() {
+    final locale = Platform.isWindows || Platform.isMacOS
+        ? currentServerLocale
+        : pushLanguage;
+    switch (locale) {
+      case 'zh':
+        return '所有人';
+      default:
+        return 'All';
+    }
+  }
+
   static bool startDataSync = false;
   static final ValueNotifier<String> conversationTitleNotifier =
       ValueNotifier<String>('');

@@ -11,6 +11,7 @@ import 'package:nim_chatkit/model/team_models.dart';
 import 'package:nim_chatkit/service_locator.dart';
 import 'package:nim_chatkit/services/login/im_login_service.dart';
 import 'package:nim_chatkit/services/message/nim_chat_cache.dart';
+import 'package:nim_chatkit/services/team/team_provider.dart';
 import 'package:nim_core_v2/nim_core.dart';
 import 'package:nim_chatkit/repo/team_repo.dart';
 import 'package:nim_teamkit_ui/utils/team_extension_utils.dart';
@@ -19,6 +20,8 @@ class TeamSettingViewModel extends ChangeNotifier {
   //当前用户在群里的身份
   TeamWithMember? teamWithMember;
   List<UserInfoWithTeam>? userInfoData;
+
+  List<UserInfoWithTeam>? managersList;
 
   List<UserInfoWithTeam>? filterList;
 
@@ -80,6 +83,21 @@ class TeamSettingViewModel extends ChangeNotifier {
     }
     filterList = userInfoData;
     notifyListeners();
+  }
+
+  void requestTeamManagers(String teamId) async {
+    var option = NIMTeamMemberQueryOption(
+      limit: 20,
+      roleQueryType: NIMTeamMemberRoleQueryType.memberRoleQueryTypeManager,
+    );
+
+    //获取群成员
+    var memberResult = await getIt<TeamProvider>()
+        .queryMemberList(teamId, NIMTeamType.typeNormal, option: option);
+    if (memberResult.isSuccess && memberResult.data != null) {
+      managersList = memberResult.data!.memberList;
+      notifyListeners();
+    }
   }
 
   void addTeamSubscribe() {

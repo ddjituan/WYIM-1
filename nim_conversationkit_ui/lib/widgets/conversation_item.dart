@@ -76,12 +76,14 @@ class _LastMessageInfo {
     this.senderName,
     this.isSystemAccount = false,
     this.enterpriseAccount,
+    this.serverExtension,
   });
 
   final String content;
   final String? senderName;
   final bool isSystemAccount;
   final EnterpriseAccount? enterpriseAccount;
+  final String? serverExtension;
 }
 
 class ConversationItem extends StatelessWidget {
@@ -155,6 +157,7 @@ class ConversationItem extends StatelessWidget {
       senderName: senderName,
       isSystemAccount: isSystemAccount,
       enterpriseAccount: enterpriseAccount,
+      serverExtension: lastMsg?.serverExtension,
     );
   }
 
@@ -321,6 +324,9 @@ class ConversationItem extends StatelessWidget {
           List<InlineSpan> spans = [];
           int preIndex = 0;
           var remoteExtension = null;
+          if (messageInfo.serverExtension?.isNotEmpty == true) {
+            remoteExtension = jsonDecode(messageInfo.serverExtension!);
+          }
           if (matches.isNotEmpty) {
             for (final match in matches) {
               if (match.start > preIndex) {
