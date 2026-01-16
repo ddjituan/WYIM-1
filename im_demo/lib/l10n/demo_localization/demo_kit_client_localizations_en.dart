@@ -1072,6 +1072,9 @@ class DemoKitClientLocalizationsEn extends DemoKitClientLocalizations {
   String get otherSettingsShowMessageTime => 'Show timestamp for each message';
 
   @override
+  String get otherSettingsAutoTranslate => 'Auto translate messages';
+
+  @override
   String get switchAccountRemoveTitle => 'Remove account';
 
   @override

@@ -2043,6 +2043,12 @@ abstract class DemoKitClientLocalizations {
   /// **'Show timestamp for each message'**
   String get otherSettingsShowMessageTime;
 
+  /// No description provided for @otherSettingsAutoTranslate.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto translate messages'**
+  String get otherSettingsAutoTranslate;
+
   /// No description provided for @switchAccountRemoveTitle.
   ///
   /// In en, this message translates to:

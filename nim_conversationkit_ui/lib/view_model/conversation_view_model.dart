@@ -6,6 +6,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:common/global.dart';
 import 'package:flutter/material.dart';
 import 'package:netease_common_ui/utils/connectivity_checker.dart';
 import 'package:nim_chatkit/im_kit_client.dart';
@@ -48,6 +49,7 @@ class ConversationViewModel extends ChangeNotifier {
   late final Comparator<ConversationInfo> _baseComparator;
 
   set conversationList(List<ConversationInfo> value) {
+    Global.conversationList = value;
     _conversationList = value;
     _sortConversationList();
     notifyListeners();
@@ -523,6 +525,7 @@ class ConversationViewModel extends ChangeNotifier {
             .toList();
         _conversationList.clear();
         _conversationList.addAll(resultList);
+        Global.conversationList = _conversationList;
         for (var conversation in _conversationList) {
           if (conversation.conversation.type == NIMConversationType.p2p) {
             if (onlineUserList.contains(conversation.targetId)) {
@@ -585,6 +588,7 @@ class ConversationViewModel extends ChangeNotifier {
           }
         }
         _conversationList.addAll(resultList);
+        Global.conversationList = _conversationList;
         _sortConversationList();
         subscribeP2PUserStatus(resultList);
         notifyListeners();

@@ -420,6 +420,7 @@
   ,"otherSettingsTitle": "Other settings"
   ,"otherSettingsChatSection": "Chat"
   ,"otherSettingsShowMessageTime": "Show timestamp for each message"
+  ,"otherSettingsAutoTranslate": "Auto translate messages"
   ,"switchAccountRemoveTitle": "Remove account"
   ,"switchAccountRemoveConfirm": "Remove this account?"
   ,"conversationPin": "Pin chat"

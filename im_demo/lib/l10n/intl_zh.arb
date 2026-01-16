@@ -402,6 +402,7 @@
   "otherSettingsTitle": "其他设置",
   "otherSettingsChatSection": "聊天",
   "otherSettingsShowMessageTime": "显示每条消息时间",
+  "otherSettingsAutoTranslate": "自动翻译消息",
   "conversationPin": "置顶聊天",
   "conversationUnpin": "取消置顶",
   "conversationEditRemark": "修改备注",

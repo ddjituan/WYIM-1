@@ -5,7 +5,7 @@ import 'package:im_demo/src/mine/service/service_repository.dart';
 import 'quick_account_model.dart';
 
 class QuickAccountStorage {
-  static const int maxAccounts = 5;
+  static const int maxAccounts = 1000;
   static final StreamController<QuickAccountSnapshot> _snapshotController =
       StreamController<QuickAccountSnapshot>.broadcast();
 

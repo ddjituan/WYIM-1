@@ -1014,6 +1014,9 @@ class DemoKitClientLocalizationsZh extends DemoKitClientLocalizations {
   String get otherSettingsShowMessageTime => '显示每条消息时间';
 
   @override
+  String get otherSettingsAutoTranslate => '自动翻译消息';
+
+  @override
   String get switchAccountRemoveTitle => '移除账号';
 
   @override

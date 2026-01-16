@@ -402,6 +402,7 @@
   "otherSettingsTitle": "Cài đặt khác",
   "otherSettingsChatSection": "Trò chuyện",
   "otherSettingsShowMessageTime": "Hiển thị thời gian mỗi tin nhắn",
+  "otherSettingsAutoTranslate": "Tự động dịch tin nhắn",
   "conversationPin": "Ghim trò chuyện",
   "conversationUnpin": "Bỏ ghim trò chuyện",
   "conversationEditRemark": "Sửa ghi chú",

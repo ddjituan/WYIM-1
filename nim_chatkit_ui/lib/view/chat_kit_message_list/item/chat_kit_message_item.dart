@@ -9,6 +9,7 @@ import 'dart:math' as math;
 
 import 'package:common/common.dart';
 import 'package:common/error_code.dart';
+import 'package:common/other_settings_settings.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
@@ -83,6 +84,40 @@ class ChatKitMessageBuilder {
   ChatMessageItemBuilder? locationMessageBuilder;
   ChatMessageItemBuilder? mergedMessageBuilder;
   Map<NIMMessageType, ChatMessageItemBuilder?>? extendBuilder;
+}
+
+class _AutoTranslatePreference {
+  static final ValueNotifier<bool?> notifier = ValueNotifier<bool?>(null);
+  static bool _loading = false;
+  static bool _listeningStore = false;
+
+  static void _ensureStoreListener() {
+    if (_listeningStore) {
+      return;
+    }
+    _listeningStore = true;
+    OtherSettingsStore.autoTranslateNotifier.addListener(() {
+      final value = OtherSettingsStore.autoTranslateNotifier.value;
+      if (notifier.value != value) {
+        notifier.value = value;
+      }
+    });
+  }
+
+  static Future<void> refresh() async {
+    if (_loading) return;
+    _ensureStoreListener();
+    _loading = true;
+    try {
+      final config = await OtherSettingsStore.load();
+      final value = config.autoTranslate;
+      if (notifier.value != value) {
+        notifier.value = value;
+      }
+    } finally {
+      _loading = false;
+    }
+  }
 }
 
 class ChatKitMessageItem extends StatefulWidget {
@@ -220,6 +255,9 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
       DesktopLayoutPreferences.instance.quickAccountPanelExpanded;
   bool _reportedVisible = false;
   bool _childKeepAlive = false;
+  bool _autoTranslateEnabled = false;
+  bool _autoTranslateScheduled = false;
+  late final VoidCallback _autoTranslateListener;
 
   void _handleInlineVideoKeepAlive(bool keepAlive) {
     if (_childKeepAlive == keepAlive) {
@@ -1336,6 +1374,21 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
   void initState() {
     super.initState();
     _checkMessageAttachment();
+    _autoTranslateListener = () {
+      if (!mounted) {
+        return;
+      }
+      final enabled = _AutoTranslatePreference.notifier.value ?? false;
+      if (_autoTranslateEnabled != enabled) {
+        setState(() {
+          _autoTranslateEnabled = enabled;
+        });
+      }
+    };
+    _AutoTranslatePreference.notifier.addListener(_autoTranslateListener);
+    _autoTranslateEnabled = _AutoTranslatePreference.notifier.value ?? false;
+    _AutoTranslatePreference.refresh();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _tryAutoTranslate());
     if (_isDesktopPlatform) {
       _desktopLayoutPreferences.addListener(_handleDesktopLayoutChanged);
     }
@@ -1456,6 +1509,7 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
   void dispose() {
     _popMenu?.clean();
     _popMenu = null;
+    _AutoTranslatePreference.notifier.removeListener(_autoTranslateListener);
     if (_isDesktopPlatform) {
       _desktopLayoutPreferences.removeListener(_handleDesktopLayoutChanged);
     }
@@ -2026,12 +2080,63 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
     }
   }
 
+  void _maybeAutoTranslate(ChatViewModel chatViewModel) {
+    if (!_autoTranslateEnabled) {
+      return;
+    }
+    if (_autoTranslateScheduled) {
+      return;
+    }
+    _autoTranslateScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      _autoTranslateScheduled = false;
+      await _tryAutoTranslate();
+    });
+  }
+
+  Future<void> _tryAutoTranslate() async {
+    if (!_autoTranslateEnabled) {
+      return;
+    }
+    final chatViewModel = context.read<ChatViewModel>();
+    final language = chatViewModel.conversationTranslateLanguage;
+    if (language == null || language.isEmpty) {
+      return;
+    }
+
+    final message = widget.chatMessage;
+    if (message.nimMessage.messageType != NIMMessageType.text) {
+      return;
+    }
+    if (ChatMessageHelper.isReceivedMessageFromAi(message.nimMessage)) {
+      return;
+    }
+
+    final translation = chatViewModel.translationForMessage(message.nimMessage);
+    final isTranslating =
+        chatViewModel.isMessageTranslating(message.nimMessage);
+    final errorCode = chatViewModel.translationErrorCode(message.nimMessage);
+
+    if (translation != null && translation.isNotEmpty) {
+      return;
+    }
+    if (isTranslating) {
+      return;
+    }
+    if (errorCode != null) {
+      return;
+    }
+
+    await chatViewModel.translateMessage(message, language);
+  }
+
   @override
   Widget build(BuildContext context) {
     super.build(context);
     var pinTextStyle = TextStyle(color: '#3EAF96'.toColor(), fontSize: 11);
 
     var chatViewModel = context.watch<ChatViewModel>();
+    _maybeAutoTranslate(chatViewModel);
     final messageMaxWidth = getMaxWidth(chatViewModel.isMultiSelected);
     final quickReactionSection =
         _buildQuickReactionSection(chatViewModel, messageMaxWidth);

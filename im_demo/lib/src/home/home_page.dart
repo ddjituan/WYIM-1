@@ -1453,7 +1453,15 @@ class HomePageState extends State<HomePage>
         final notificationCandidates =
             (await _filterUnreadMessages(initialCandidates))
                 .where((message) => !_isSelfMessage(message))
-                .toList();
+                .where((message) {
+          final convId = message.conversationId;
+          final convIdx = Global.conversationList
+              ?.indexWhere((c) => c.conversation.conversationId == convId);
+          final conv = (convIdx != null && convIdx >= 0)
+              ? Global.conversationList![convIdx]
+              : null;
+          return conv?.isMute() != true;
+        }).toList();
         if (notificationCandidates.isEmpty) {
           return;
         }

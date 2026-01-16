@@ -1069,6 +1069,9 @@ class DemoKitClientLocalizationsVi extends DemoKitClientLocalizations {
   String get otherSettingsShowMessageTime => 'Hiển thị thời gian mỗi tin nhắn';
 
   @override
+  String get otherSettingsAutoTranslate => 'Tự động dịch tin nhắn';
+
+  @override
   String get switchAccountRemoveTitle => 'Gỡ tài khoản';
 
   @override
