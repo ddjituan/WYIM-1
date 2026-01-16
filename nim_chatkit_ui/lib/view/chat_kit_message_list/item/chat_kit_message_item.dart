@@ -2095,6 +2095,9 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
   }
 
   Future<void> _tryAutoTranslate() async {
+    if (Platform.isAndroid || Platform.isIOS) {
+      return;
+    }
     if (!_autoTranslateEnabled) {
       return;
     }
