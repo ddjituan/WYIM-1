@@ -449,7 +449,7 @@ class ServiceRepository {
             id: builtInId,
             remark: _builtInRemark,
             isDefault: true,
-            locale: 'vi',
+            locale: Global.pushLanguage,
           ),
           fileName: builtInFileName,
         );
