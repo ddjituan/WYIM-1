@@ -133,6 +133,8 @@ class _SplashState extends State<SplashPage> {
     }
     final exists = await ServiceRepository.hasServiceConfigFile();
     if (exists) {
+      Global.currentServerLocale =
+          (await ServiceRepository.currentService())?.locale;
       return true;
     }
     if (!mounted) {

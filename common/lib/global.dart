@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:nim_conversationkit_ui/view_model/conversation_view_model.dart';
 import 'package:nim_core_v2/nim_core.dart';
@@ -32,7 +34,10 @@ class Global {
   }
 
   static String addFriendMessage() {
-    switch (pushLanguage) {
+    final locale = Platform.isWindows || Platform.isMacOS
+        ? currentServerLocale
+        : pushLanguage;
+    switch (locale) {
       case 'zh':
         return '我们已经是好友了,现在开始聊天吧~';
       case 'vi':
@@ -43,7 +48,10 @@ class Global {
   }
 
   static String agreeFriendMessage() {
-    switch (pushLanguage) {
+    final locale = Platform.isWindows || Platform.isMacOS
+        ? currentServerLocale
+        : pushLanguage;
+    switch (locale) {
       case 'zh':
         return '我通过了你的好友申请，现在可以开始聊天了';
       case 'vi':
