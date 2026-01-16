@@ -91,16 +91,16 @@ class ConversationViewModel extends ChangeNotifier {
         return stickTopA ? -1 : 1;
       }
 
-      final timeA = _resolveLastMessageTime(a);
-      final timeB = _resolveLastMessageTime(b);
-      if (timeA != timeB) {
-        return timeB.compareTo(timeA);
-      }
-
       final orderA = a.conversation.sortOrder ?? 0;
       final orderB = b.conversation.sortOrder ?? 0;
       if (orderA != orderB) {
         return orderB.compareTo(orderA);
+      }
+
+      final timeA = _resolveLastMessageTime(a);
+      final timeB = _resolveLastMessageTime(b);
+      if (timeA != timeB) {
+        return timeB.compareTo(timeA);
       }
 
       return a.getConversationId().compareTo(b.getConversationId());

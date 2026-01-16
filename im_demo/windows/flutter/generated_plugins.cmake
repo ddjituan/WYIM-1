@@ -10,7 +10,6 @@ list(APPEND FLUTTER_PLUGIN_LIST
   desktop_multi_window
   desktop_updater
   file_selector_windows
-  fvp
   irondash_engine_context
   nim_core_v2_windows
   pasteboard

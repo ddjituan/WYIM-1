@@ -487,54 +487,91 @@ class ConversationItem extends StatelessWidget {
                               )
                             ],
                           )),
-                      if (_isGroupConversation &&
-                          (messageInfo.senderName?.isNotEmpty == true))
-                        Padding(
-                          padding: const EdgeInsets.only(right: 70),
-                          child: Text(
-                            messageInfo.senderName!,
-                            overflow: TextOverflow.ellipsis,
-                            maxLines: 1,
-                            style: TextStyle(
-                              fontSize: config.itemContentSize,
-                              color: config.itemTitleColor,
-                              fontWeight: FontWeight.w500,
-                              height: 1.3,
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                if (_isGroupConversation &&
+                                    (messageInfo.senderName?.isNotEmpty ==
+                                        true))
+                                  Padding(
+                                    padding: const EdgeInsets.only(right: 70),
+                                    child: Text(
+                                      messageInfo.senderName!,
+                                      overflow: TextOverflow.ellipsis,
+                                      maxLines: 1,
+                                      style: TextStyle(
+                                        fontSize: config.itemContentSize,
+                                        color: config.itemTitleColor,
+                                        fontWeight: FontWeight.w500,
+                                        height: 1.3,
+                                      ),
+                                    ),
+                                  ),
+                                Text.rich(
+                                  TextSpan(children: [
+                                    if (conversationInfo.haveBeenAit &&
+                                        (conversationInfo
+                                                    .conversation.unreadCount ??
+                                                0) >
+                                            0)
+                                      TextSpan(
+                                        text: S.of(context).somebodyAitMe,
+                                        style: TextStyle(
+                                          fontSize: config.itemContentSize,
+                                          color: config.itemAitTextColor,
+                                          height: 1.3,
+                                        ),
+                                      ),
+                                    ...spans
+                                  ]),
+                                  overflow: TextOverflow.ellipsis,
+                                  maxLines: 1,
+                                ),
+                              ],
                             ),
                           ),
-                        ),
-                      Padding(
-                        padding: EdgeInsets.only(
-                            right: (Platform.isWindows || Platform.isMacOS)
-                                ? 50
-                                : 0),
-                        child: Text.rich(
-                          TextSpan(children: [
-                            if (conversationInfo.haveBeenAit &&
-                                (conversationInfo.conversation.unreadCount ??
-                                        0) >
-                                    0)
-                              TextSpan(
-                                text: S.of(context).somebodyAitMe,
-                                style: TextStyle(
-                                  fontSize: config.itemContentSize,
-                                  color: config.itemAitTextColor,
-                                  height: 1.3,
-                                ),
+                          if (conversationInfo.isMute())
+                            Container(
+                              margin: const EdgeInsets.only(
+                                left: 4,
+                                right: 10,
+                                bottom: 4,
                               ),
-                            // TextSpan(
-                            //   text: messageInfo.content,
-                            //   style: TextStyle(
-                            //     fontSize: config.itemContentSize,
-                            //     color: config.itemContentColor,
-                            //     height: 1.3,
-                            //   ),
-                            // )
-                            ...spans
-                          ]),
-                          overflow: TextOverflow.ellipsis,
-                          maxLines: 1,
-                        ),
+                              child: Column(
+                                children: [
+                                  SvgPicture.asset(
+                                    'images/ic_mute.svg',
+                                    package: kPackage,
+                                  ),
+                                  SizedBox(
+                                    height: 4,
+                                  ),
+                                  MuteUnreadMessage(
+                                    count: conversationInfo
+                                            .conversation.unreadCount ??
+                                        0,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          if (!conversationInfo.isMute())
+                            Container(
+                              margin: const EdgeInsets.only(
+                                left: 4,
+                                right: 10,
+                                bottom: 4,
+                              ),
+                              child: UnreadMessage(
+                                count:
+                                    conversationInfo.conversation.unreadCount ??
+                                        0,
+                              ),
+                            ),
+                        ],
                       ),
                     ],
                   ),
@@ -548,33 +585,33 @@ class ConversationItem extends StatelessWidget {
                 //           fontSize: config.itemDateSize,
                 //           color: config.itemDateColor),
                 //     )),
-                if (conversationInfo.isMute())
-                  Positioned(
-                    right: 10,
-                    bottom: 20,
-                    child: MuteUnreadMessage(
-                      count: conversationInfo.conversation.unreadCount ?? 0,
-                    ),
-                  ),
-                if (conversationInfo.isMute())
-                  Positioned(
-                    right: 12,
-                    bottom: (conversationInfo.conversation.unreadCount ?? 0) > 0
-                        ? 2
-                        : 5,
-                    child: SvgPicture.asset(
-                      'images/ic_mute.svg',
-                      package: kPackage,
-                    ),
-                  ),
-                if (!conversationInfo.isMute())
-                  Positioned(
-                    right: 10,
-                    bottom: 10,
-                    child: UnreadMessage(
-                      count: conversationInfo.conversation.unreadCount ?? 0,
-                    ),
-                  ),
+                // if (conversationInfo.isMute())
+                //   Positioned(
+                //     right: (conversationInfo.conversation.unreadCount ?? 0) > 0
+                //         ? 30
+                //         : 10,
+                //     bottom: 11,
+                //     child: SvgPicture.asset(
+                //       'images/ic_mute.svg',
+                //       package: kPackage,
+                //     ),
+                //   ),
+                // if (conversationInfo.isMute())
+                //   Positioned(
+                //     right: 10,
+                //     bottom: 10,
+                //     child: MuteUnreadMessage(
+                //       count: conversationInfo.conversation.unreadCount ?? 0,
+                //     ),
+                //   ),
+                // if (!conversationInfo.isMute())
+                //   Positioned(
+                //     right: 10,
+                //     bottom: 10,
+                //     child: UnreadMessage(
+                //       count: conversationInfo.conversation.unreadCount ?? 0,
+                //     ),
+                //   ),
               ],
             ),
           );

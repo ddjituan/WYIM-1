@@ -751,7 +751,6 @@ class ChatMessageHelper {
                 fontSize: textSize,
                 decoration: TextDecoration.underline,
               ),
-              softWrap: false, // 禁止在URL内部换行
             ),
           ),
         ));

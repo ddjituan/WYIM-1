@@ -110,6 +110,7 @@ class _ChatThumbViewState extends State<ChatThumbView> {
   }
 
   Widget _networkImage(String url) {
+    print("ddd==${url}");
     return getImage(CachedNetworkImage(
       imageUrl: url,
       cacheKey: url,

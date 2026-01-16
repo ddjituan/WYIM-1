@@ -13,7 +13,6 @@
 #include <desktop_multi_window/desktop_multi_window_plugin.h>
 #include <desktop_updater/desktop_updater_plugin_c_api.h>
 #include <file_selector_windows/file_selector_windows.h>
-#include <fvp/fvp_plugin_c_api.h>
 #include <irondash_engine_context/irondash_engine_context_plugin_c_api.h>
 #include <nim_core_v2_windows/nim_core_windows.h>
 #include <pasteboard/pasteboard_plugin.h>
@@ -40,8 +39,6 @@ void RegisterPlugins(flutter::PluginRegistry* registry) {
       registry->GetRegistrarForPlugin("DesktopUpdaterPluginCApi"));
   FileSelectorWindowsRegisterWithRegistrar(
       registry->GetRegistrarForPlugin("FileSelectorWindows"));
-  FvpPluginCApiRegisterWithRegistrar(
-      registry->GetRegistrarForPlugin("FvpPluginCApi"));
   IrondashEngineContextPluginCApiRegisterWithRegistrar(
       registry->GetRegistrarForPlugin("IrondashEngineContextPluginCApi"));
   NimCoreWindowsRegisterWithRegistrar(
