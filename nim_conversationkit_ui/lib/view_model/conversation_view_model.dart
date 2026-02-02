@@ -91,6 +91,13 @@ class ConversationViewModel extends ChangeNotifier {
         return stickTopA ? -1 : 1;
       }
 
+      if (stickTopA && stickTopB) {
+        final targetCompare = a.targetId.compareTo(b.targetId);
+        if (targetCompare != 0) {
+          return targetCompare;
+        }
+      }
+
       final orderA = a.conversation.sortOrder ?? 0;
       final orderB = b.conversation.sortOrder ?? 0;
       if (orderA != orderB) {

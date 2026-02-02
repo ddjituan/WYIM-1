@@ -219,22 +219,22 @@ class TeamKitMemberListPageState extends BaseState<TeamKitMemberListPage> {
                         .read<TeamSettingViewModel>()
                         .selectedList
                         .isNotEmpty) {
-                      int managerLimit =
-                          TeamKitClient.instance.teamManagerLimit ??
-                              teamManagersLimitDefault;
-                      int teamManagersCount =
-                          NIMChatCache.instance.getTeamManagers()?.length ?? 0;
-                      if (teamManagersCount +
-                              context
-                                  .read<TeamSettingViewModel>()
-                                  .selectedList
-                                  .length >
-                          managerLimit) {
-                        ChatToast.toast(S
-                            .of(context)
-                            .teamManagerLimit(managerLimit.toString()));
-                        return;
-                      }
+                      // int managerLimit =
+                      //     TeamKitClient.instance.teamManagerLimit ??
+                      //         teamManagersLimitDefault;
+                      // int teamManagersCount =
+                      //     NIMChatCache.instance.getTeamManagers()?.length ?? 0;
+                      // if (teamManagersCount +
+                      //         context
+                      //             .read<TeamSettingViewModel>()
+                      //             .selectedList
+                      //             .length >
+                      //     managerLimit) {
+                      //   ChatToast.toast(S
+                      //       .of(context)
+                      //       .teamManagerLimit(managerLimit.toString()));
+                      //   return;
+                      // }
                       Navigator.pop(
                           context,
                           context
