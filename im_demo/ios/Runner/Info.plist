@@ -39,22 +39,22 @@
 		<key>NSAllowsArbitraryLoads</key>
 		<true/>
 	</dict>
+	<key>NSAppleMusicUsageDescription</key>
+	<string>The app needs access to your media library to play music.</string>
 	<key>NSBonjourServices</key>
 	<array>
 		<string>_http._tcp.</string>
 	</array>
-	<key>NSAppleMusicUsageDescription</key>
-	<string>The app needs access to your media library to play music.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Access the camera to take photos and send image messages.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Local network permissions are required to start the built-in debugging service.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-	<string>Please click &quot;Allow&quot; to grant access. If you do not allow access, the location information function will not be available.</string>
+	<string>Please click "Allow" to grant access. If you do not allow access, the location information function will not be available.</string>
 	<key>NSLocationAlwaysUsageDescription</key>
-	<string>Please click &quot;Allow&quot; to grant access. If you do not allow access, the location information function will not be available.</string>
+	<string>Please click "Allow" to grant access. If you do not allow access, the location information function will not be available.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Please click &quot;Allow&quot; to grant access. If you do not allow access, the location information function will not be available.</string>
+	<string>Please click "Allow" to grant access. If you do not allow access, the location information function will not be available.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Access to the microphone is required to send voice messages.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
