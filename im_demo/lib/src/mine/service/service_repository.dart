@@ -211,7 +211,7 @@ class ServiceDataBundle {
 class ServiceRepository {
   static const String _fileExtension = '.json';
   static const String _builtInRemark = 'TFChat';
-  static const String _builtInAppKey = 'd3dd3a51e3ac9c05ee29f4f0564a7618';
+  static const String _builtInAppKey = '0eaba12b8cee5785587db2b4c271c0fe';
   static const String _serviceListFile = 'service.json';
   static bool enableBuiltInService = true;
 
