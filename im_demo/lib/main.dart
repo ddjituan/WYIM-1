@@ -46,6 +46,7 @@ import 'package:nim_chatkit/repo/config_repo.dart';
 import 'package:nim_chatkit_ui/services/media_settings_service.dart';
 import 'package:tray_manager/tray_manager.dart';
 // import 'package:fvp/fvp.dart' as fvp;
+import 'package:sentry_flutter/sentry_flutter.dart';
 
 const String languageSystem = 'system';
 
@@ -56,8 +57,27 @@ void main(List<String> args) async {
   );
 
   if (args.isNotEmpty && args.first == 'multi_window') {
-    runApp(DesktopNotificationWindow.fromLaunchArgs(args));
-    return;
+    await SentryFlutter.init(
+      (options) {
+        options.dsn =
+            'https://c66335f0044b6551741b3d5748d1fcc7@o4509395299205120.ingest.us.sentry.io/4511008204587008';
+        // Adds request headers and IP for users, for more info visit:
+        // https://docs.sentry.io/platforms/dart/guides/flutter/data-management/data-collected/
+        options.sendDefaultPii = true;
+        options.enableLogs = true;
+        // Set tracesSampleRate to 1.0 to capture 100% of transactions for tracing.
+        // We recommend adjusting this value in production.
+        options.tracesSampleRate = 1.0;
+        // The sampling rate for profiling is relative to tracesSampleRate
+        // Setting to 1.0 will profile 100% of sampled transactions:
+        options.profilesSampleRate = 1.0;
+        // Configure Session Replay
+        options.replay.sessionSampleRate = 0.1;
+        options.replay.onErrorSampleRate = 1.0;
+      },
+      appRunner: () => runApp(
+          SentryWidget(child: DesktopNotificationWindow.fromLaunchArgs(args))),
+    );
   }
 
   if (Platform.isMacOS || Platform.isWindows) {
@@ -78,7 +98,26 @@ void main(List<String> args) async {
       });
     } catch (_) {}
   }
-  runApp(const MainApp());
+  await SentryFlutter.init(
+    (options) {
+      options.dsn =
+          'https://c66335f0044b6551741b3d5748d1fcc7@o4509395299205120.ingest.us.sentry.io/4511008204587008';
+      // Adds request headers and IP for users, for more info visit:
+      // https://docs.sentry.io/platforms/dart/guides/flutter/data-management/data-collected/
+      options.sendDefaultPii = true;
+      options.enableLogs = true;
+      // Set tracesSampleRate to 1.0 to capture 100% of transactions for tracing.
+      // We recommend adjusting this value in production.
+      options.tracesSampleRate = 1.0;
+      // The sampling rate for profiling is relative to tracesSampleRate
+      // Setting to 1.0 will profile 100% of sampled transactions:
+      options.profilesSampleRate = 1.0;
+      // Configure Session Replay
+      options.replay.sessionSampleRate = 0.1;
+      options.replay.onErrorSampleRate = 1.0;
+    },
+    appRunner: () => runApp(SentryWidget(child: const MainApp())),
+  );
 }
 
 class MainApp extends StatefulWidget {
@@ -392,7 +431,16 @@ class _MainAppState extends State<MainApp> with TrayListener {
             SearchKitClient.delegate,
             ...GlobalMaterialLocalizations.delegates,
           ],
-          builder: (context, child) => botToastBuilder(context, child),
+          builder: (context, child) {
+            return MediaQuery(
+              data: MediaQuery.of(context).copyWith(
+                textScaler: MediaQuery.of(context)
+                    .textScaler
+                    .clamp(minScaleFactor: 0.8, maxScaleFactor: 1.2),
+              ),
+              child: botToastBuilder(context, child),
+            );
+          },
           navigatorObservers: [
             BotToastNavigatorObserver(),
             IMKitRouter.instance.routeObserver,

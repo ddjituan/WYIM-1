@@ -327,6 +327,9 @@ class ConversationItem extends StatelessWidget {
           if (messageInfo.serverExtension?.isNotEmpty == true) {
             remoteExtension = jsonDecode(messageInfo.serverExtension!);
           }
+          final scaler = MediaQuery.of(context)
+              .textScaler
+              .clamp(minScaleFactor: 0.95, maxScaleFactor: 1.05);
           if (matches.isNotEmpty) {
             for (final match in matches) {
               if (match.start > preIndex) {
@@ -446,6 +449,7 @@ class ConversationItem extends StatelessWidget {
                                         conversationInfo.getName(),
                                         overflow: TextOverflow.ellipsis,
                                         maxLines: 1,
+                                        textScaler: scaler,
                                         style: TextStyle(
                                           fontSize: config.itemTitleSize,
                                           color: showSystemBadge
@@ -503,6 +507,7 @@ class ConversationItem extends StatelessWidget {
                                       messageInfo.senderName!,
                                       overflow: TextOverflow.ellipsis,
                                       maxLines: 1,
+                                      textScaler: scaler,
                                       style: TextStyle(
                                         fontSize: config.itemContentSize,
                                         color: config.itemTitleColor,
@@ -530,6 +535,7 @@ class ConversationItem extends StatelessWidget {
                                   ]),
                                   overflow: TextOverflow.ellipsis,
                                   maxLines: 1,
+                                  textScaler: scaler,
                                 ),
                               ],
                             ),

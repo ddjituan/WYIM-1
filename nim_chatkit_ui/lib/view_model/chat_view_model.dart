@@ -2500,10 +2500,26 @@ class ChatViewModel extends ChangeNotifier {
     }
 
     try {
-      final result = await NimCore.instance.messageService
-          .getQuickCommentList(messages: queryMessages);
-      final data = result.data;
-      if (data == null) {
+      if (queryMessages.isEmpty) {
+        return;
+      }
+
+      for (final message in queryMessages) {
+        if (message.senderId == null ||
+            message.receiverId == null ||
+            message.conversationId == null) {
+          return;
+        }
+      }
+      Map<String, List<NIMMessageQuickComment>?>? data;
+      try {
+        final result = await NimCore.instance.messageService
+            .getQuickCommentList(messages: queryMessages);
+        data = result.data;
+        if (data == null) {
+          return;
+        }
+      } catch (e) {
         return;
       }
 
