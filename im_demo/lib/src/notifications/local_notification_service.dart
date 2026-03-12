@@ -185,6 +185,9 @@ class LocalNotificationService {
     if (type == NIMMessageType.notification) {
       return true;
     }
+    if (!Platform.isWindows) {
+      return false;
+    }
     if (message.conversationType == NIMConversationType.team) {
       final teamId = message.receiverId;
       final members = await NimCore.instance.teamService.getTeamMemberList(
