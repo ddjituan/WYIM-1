@@ -3,7 +3,7 @@ import 'package:im_demo/l10n/S.dart';
 
 class AuthValidators {
   static final RegExp _accountPattern =
-      RegExp(r'^(?=.*[A-Za-z])[A-Za-z0-9]{6,20}$');
+      RegExp(r'^(?=.*[A-Za-z])(?=.*\d)[A-Za-z0-9]{6,20}$');
   static final RegExp _passwordPattern =
       RegExp(r'^(?=.*[A-Za-z])(?=.*\d).{8,20}$');
 

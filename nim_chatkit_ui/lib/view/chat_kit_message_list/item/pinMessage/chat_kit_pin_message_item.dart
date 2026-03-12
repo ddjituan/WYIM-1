@@ -2,6 +2,8 @@
 // Use of this source code is governed by a MIT license that can be
 // found in the LICENSE file.
 
+import 'dart:io';
+
 import 'package:common/common.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -296,7 +298,59 @@ class _ChatKitPinMessageItemState extends State<ChatKitPinMessageItem> {
       } else {
         haveConnectivity().then((value) async {
           if (value) {
-            ChatMessageRepo.forwardMessage(msg, conversationId).then((value) {
+            var pc = NIMMessagePushConfig();
+            if (Platform.isWindows || Platform.isMacOS) {
+              pc.pushContent = Global.pushContentByLocale();
+            } else if (Platform.isAndroid || Platform.isIOS) {
+              pc.pushContent = Global.pushContent;
+            }
+
+            bool basePushEnabled = false;
+            switch (message.nimMessage.messageType) {
+              case NIMMessageType.audio:
+              case NIMMessageType.image:
+              case NIMMessageType.video:
+              case NIMMessageType.text:
+              case NIMMessageType.custom:
+                basePushEnabled = true;
+                break;
+              default:
+                basePushEnabled = false;
+                break;
+            }
+
+            final isTeamConversation =
+                message.nimMessage.conversationType == NIMConversationType.team;
+            // final isPrivilegedSender =
+            //     _myTeamRole == NIMTeamMemberRole.memberRoleOwner ||
+            //         _myTeamRole == NIMTeamMemberRole.memberRoleManager;
+            final pushTargets = (pc.forcePushAccountIds?.isNotEmpty == true
+                    ? pc.forcePushAccountIds
+                    : message.nimMessage.pushConfig?.forcePushAccountIds) ??
+                [];
+            final hasMentions = pushTargets.isNotEmpty;
+
+            if (isTeamConversation) {
+              if (hasMentions) {
+                pc.forcePush = true;
+                pc.forcePushAccountIds = pushTargets;
+                pc.forcePushContent ??= pc.pushContent;
+                pc.pushEnabled = true;
+              } else {
+                pc.pushEnabled = basePushEnabled;
+                if (!(pc.pushEnabled ?? false)) {
+                  pc.forcePush = false;
+                  pc.forcePushAccountIds = null;
+                }
+              }
+            } else {
+              pc.pushEnabled = basePushEnabled;
+            }
+
+            final params = NIMSendMessageParams(pushConfig: pc);
+
+            ChatMessageRepo.forwardMessage(msg, conversationId, params: params)
+                .then((value) {
               if (value.code == ChatMessageRepo.errorInBlackList) {
                 ChatMessageRepo.saveTipsMessage(
                     conversationId, S.of().chatMessageSendFailedByBlackList);

@@ -838,26 +838,26 @@ packages:
     dependency: transitive
     description:
       name: nim_core_v2
-      sha256: "38f49aaa298c8711bbf9902fc1f81a428239b8c66d493b497577d67693fd826b"
+      sha256: "4f62dcf2684ba5e41d62db0a393febf7ca7e6f82ed6a87efdf5980c3b8c64889"
       url: "https://pub.flutter-io.cn"
     source: hosted
-    version: "10.9.4+3"
+    version: "10.9.5+2"
   nim_core_v2_macos:
     dependency: transitive
     description:
       name: nim_core_v2_macos
-      sha256: b943b20ab9ea52c0dd93f9bca59c1ab88d654e2b2458828e19ba6eff9e2c9306
+      sha256: "5afee547899270b61082629b1b5b80bff42dfbcd61cff48f0ebc26f79ac6c5e7"
       url: "https://pub.flutter-io.cn"
     source: hosted
-    version: "10.9.3"
+    version: "10.9.5"
   nim_core_v2_platform_interface:
     dependency: transitive
     description:
       name: nim_core_v2_platform_interface
-      sha256: "599e4c24c3ca3dd3110f168446133ed7fe42add19e7af8923054ac4e724b8c90"
+      sha256: "57de2f5307ea409283c845f75f7778a241d3e194c660ad3032c767c71f5533ab"
       url: "https://pub.flutter-io.cn"
     source: hosted
-    version: "10.9.4"
+    version: "10.9.6"
   nim_core_v2_web:
     dependency: transitive
     description:
@@ -870,10 +870,10 @@ packages:
     dependency: transitive
     description:
       name: nim_core_v2_windows
-      sha256: "14205ca78cf535b3fcabd35a267a76846062db84a9692fa3d8c58f2bfefc6153"
+      sha256: "68801116cfb7634abd92e05b05d414c979376d8eba3ed7007bb38d7b858b85cd"
       url: "https://pub.flutter-io.cn"
     source: hosted
-    version: "10.9.3"
+    version: "10.9.5"
   nim_teamkit_ui:
     dependency: transitive
     description:

@@ -839,7 +839,7 @@
     },
     {
       "name": "nim_core_v2",
-      "version": "10.9.4+3",
+      "version": "10.9.5+2",
       "dependencies": [
         "flutter",
         "hawk_meta",
@@ -944,75 +944,6 @@
       "name": "sky_engine",
       "version": "0.0.0",
       "dependencies": []
-    },
-    {
-      "name": "material_color_utilities",
-      "version": "0.11.1",
-      "dependencies": [
-        "collection"
-      ]
-    },
-    {
-      "name": "characters",
-      "version": "1.4.0",
-      "dependencies": []
-    },
-    {
-      "name": "async",
-      "version": "2.13.0",
-      "dependencies": [
-        "collection",
-        "meta"
-      ]
-    },
-    {
-      "name": "leak_tracker_testing",
-      "version": "3.0.2",
-      "dependencies": [
-        "leak_tracker",
-        "matcher",
-        "meta"
-      ]
-    },
-    {
-      "name": "leak_tracker",
-      "version": "11.0.2",
-      "dependencies": [
-        "clock",
-        "collection",
-        "meta",
-        "path",
-        "vm_service"
-      ]
-    },
-    {
-      "name": "term_glyph",
-      "version": "1.2.2",
-      "dependencies": []
-    },
-    {
-      "name": "string_scanner",
-      "version": "1.4.1",
-      "dependencies": [
-        "source_span"
-      ]
-    },
-    {
-      "name": "source_span",
-      "version": "1.10.1",
-      "dependencies": [
-        "collection",
-        "path",
-        "term_glyph"
-      ]
-    },
-    {
-      "name": "boolean_selector",
-      "version": "2.1.2",
-      "dependencies": [
-        "source_span",
-        "string_scanner"
-      ]
     },
     {
       "name": "plugin_platform_interface",
@@ -1166,6 +1097,15 @@
       ]
     },
     {
+      "name": "universal_io",
+      "version": "2.3.1",
+      "dependencies": [
+        "collection",
+        "meta",
+        "typed_data"
+      ]
+    },
+    {
       "name": "universal_html",
       "version": "2.3.0",
       "dependencies": [
@@ -1181,17 +1121,10 @@
       ]
     },
     {
-      "name": "hawk_meta",
-      "version": "0.0.1",
-      "dependencies": []
-    },
-    {
-      "name": "universal_io",
-      "version": "2.3.1",
+      "name": "nim_core_v2_windows",
+      "version": "10.9.5",
       "dependencies": [
-        "collection",
-        "meta",
-        "typed_data"
+        "flutter"
       ]
     },
     {
@@ -1204,22 +1137,8 @@
       ]
     },
     {
-      "name": "nim_core_v2_macos",
-      "version": "10.9.3",
-      "dependencies": [
-        "flutter"
-      ]
-    },
-    {
-      "name": "nim_core_v2_windows",
-      "version": "10.9.3",
-      "dependencies": [
-        "flutter"
-      ]
-    },
-    {
       "name": "nim_core_v2_platform_interface",
-      "version": "10.9.4",
+      "version": "10.9.6",
       "dependencies": [
         "flutter",
         "json_annotation",
@@ -1227,6 +1146,18 @@
         "universal_html",
         "universal_io"
       ]
+    },
+    {
+      "name": "nim_core_v2_macos",
+      "version": "10.9.5",
+      "dependencies": [
+        "flutter"
+      ]
+    },
+    {
+      "name": "hawk_meta",
+      "version": "0.0.1",
+      "dependencies": []
     },
     {
       "name": "path_provider_windows",
@@ -1382,11 +1313,6 @@
       "dependencies": [
         "collection"
       ]
-    },
-    {
-      "name": "vm_service",
-      "version": "15.0.0",
-      "dependencies": []
     },
     {
       "name": "fixnum",

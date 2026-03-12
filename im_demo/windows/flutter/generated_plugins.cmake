@@ -15,6 +15,7 @@ list(APPEND FLUTTER_PLUGIN_LIST
   nim_core_v2_windows
   pasteboard
   permission_handler_windows
+  sentry_flutter
   super_native_extensions
   tray_manager
   url_launcher_windows
@@ -24,6 +25,7 @@ list(APPEND FLUTTER_PLUGIN_LIST
 
 list(APPEND FLUTTER_FFI_PLUGIN_LIST
   flutter_local_notifications_windows
+  jni
 )
 
 set(PLUGIN_BUNDLED_LIBRARIES)
