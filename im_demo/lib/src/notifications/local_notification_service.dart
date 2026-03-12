@@ -120,7 +120,7 @@ class LocalNotificationService {
     if (data == null) {
       return;
     }
-    if (_shouldSkip(message, data)) {
+    if (await _shouldSkip(message, data)) {
       return;
     }
 
@@ -175,7 +175,8 @@ class LocalNotificationService {
     );
   }
 
-  bool _shouldSkip(NIMMessage message, MessageNotificationData data) {
+  Future<bool> _shouldSkip(
+      NIMMessage message, MessageNotificationData data) async {
     final account = IMKitClient.account();
     if (account != null && account == data.senderId) {
       return true;
@@ -183,6 +184,23 @@ class LocalNotificationService {
     final type = message.messageType;
     if (type == NIMMessageType.notification) {
       return true;
+    }
+    if (message.conversationType == NIMConversationType.team) {
+      final teamId = message.receiverId;
+      final members = await NimCore.instance.teamService.getTeamMemberList(
+          teamId!,
+          NIMTeamType.typeNormal,
+          NIMTeamMemberQueryOption(
+              roleQueryType:
+                  NIMTeamMemberRoleQueryType.memberRoleQueryTypeManager));
+      if (members.data?.memberList
+              ?.where((m) =>
+                  m.accountId == account &&
+                  m.memberRole == NIMTeamMemberRole.memberRoleNormal)
+              .isNotEmpty ==
+          true) {
+        return true;
+      }
     }
     return false;
   }

@@ -3,6 +3,7 @@
 // found in the LICENSE file.
 
 import 'dart:async';
+import 'dart:io';
 
 import 'package:common/common.dart';
 import 'package:flutter/material.dart';
@@ -170,6 +171,11 @@ class TeamSettingViewModel extends ChangeNotifier {
       if (member.getName().contains(filterStr)) {
         member.searchPoint = member.getName().length;
         return true;
+      } else if (member.userInfo?.accountId?.contains(filterStr) == true) {
+        if (Platform.isWindows || Platform.isMacOS) {
+          member.searchPoint = member.userInfo!.accountId?.length ?? 0;
+          return true;
+        }
       }
       return false;
     }).toList();

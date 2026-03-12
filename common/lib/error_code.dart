@@ -45,7 +45,6 @@ class ErrorCode {
         locale ??
         CommonUIDefaultLanguage.commonDefaultLanguage ??
         currentLocale();
-    print("ddd==$resolvedLocale");
     final Map<int, String>? map = _messagesForLocale(resolvedLocale);
     final String normalizedLocale = _normalizeLocale(resolvedLocale);
 

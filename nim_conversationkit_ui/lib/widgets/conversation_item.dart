@@ -3,12 +3,10 @@
 // found in the LICENSE file.
 
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:common/common.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:netease_common_ui/base/default_language.dart';
 import 'package:netease_common_ui/utils/color_utils.dart';
 import 'package:netease_common_ui/widgets/unread_message.dart';
 import 'package:nim_chatkit/model/custom_type_constant.dart';
@@ -16,7 +14,6 @@ import 'package:nim_chatkit/router/imkit_router_constants.dart';
 import 'package:nim_chatkit/services/login/im_login_service.dart';
 import 'package:nim_chatkit/services/message/chat_message.dart';
 import 'package:nim_chatkit/router/imkit_router_factory.dart';
-import 'package:nim_chatkit/im_kit_client.dart';
 import 'package:nim_chatkit/service_locator.dart';
 import 'package:nim_chatkit/services/contact/contact_provider.dart';
 import 'package:nim_chatkit_ui/helper/chat_navigation_cache.dart';

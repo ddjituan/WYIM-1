@@ -1500,6 +1500,8 @@ class ChatViewModel extends ChangeNotifier {
       pc.pushContent = Global.pushContent;
     }
 
+    print("ddd==send message push content:${pc.pushContent}");
+
     bool basePushEnabled = false;
     switch (message.messageType) {
       case NIMMessageType.audio:
@@ -2118,6 +2120,57 @@ class ChatViewModel extends ChangeNotifier {
       final params =
           await ChatMessageHelper.getSenderParams(message, conversationId);
       params.aiConfig = aiConfigParams;
+
+      var pc = NIMMessagePushConfig();
+      if (Platform.isWindows || Platform.isMacOS) {
+        pc.pushContent = Global.pushContentByLocale();
+      } else if (Platform.isAndroid || Platform.isIOS) {
+        pc.pushContent = Global.pushContent;
+      }
+
+      bool basePushEnabled = false;
+      switch (message.messageType) {
+        case NIMMessageType.audio:
+        case NIMMessageType.image:
+        case NIMMessageType.video:
+        case NIMMessageType.text:
+        case NIMMessageType.custom:
+          basePushEnabled = true;
+          break;
+        default:
+          basePushEnabled = false;
+          break;
+      }
+
+      final isTeamConversation =
+          message.conversationType == NIMConversationType.team;
+      // final isPrivilegedSender =
+      //     _myTeamRole == NIMTeamMemberRole.memberRoleOwner ||
+      //         _myTeamRole == NIMTeamMemberRole.memberRoleManager;
+      final pushTargets = (pc.forcePushAccountIds?.isNotEmpty == true
+              ? pc.forcePushAccountIds
+              : message.pushConfig?.forcePushAccountIds) ??
+          [];
+      final hasMentions = pushTargets.isNotEmpty;
+
+      if (isTeamConversation) {
+        if (hasMentions) {
+          pc.forcePush = true;
+          pc.forcePushAccountIds = pushTargets;
+          pc.forcePushContent ??= pc.pushContent;
+          pc.pushEnabled = true;
+        } else {
+          pc.pushEnabled = basePushEnabled;
+          if (!(pc.pushEnabled ?? false)) {
+            pc.forcePush = false;
+            pc.forcePushAccountIds = null;
+          }
+        }
+      } else {
+        pc.pushEnabled = basePushEnabled;
+      }
+      params.pushConfig = pc;
+
       ChatMessageRepo.forwardMessage(message, conversationId, params: params)
           .then((value) async {
         if (value.code == ChatMessageRepo.errorInBlackList) {

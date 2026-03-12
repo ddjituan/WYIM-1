@@ -46,9 +46,7 @@ class MergeMessageHelper {
       final customMsgBuilder = await MessageCreator.createCustomMessage(
           '', jsonEncode(mergedMessage.data!));
       if (customMsgBuilder.isSuccess && customMsgBuilder.data != null) {
-        customMsgBuilder.data!.pushConfig = NIMMessagePushConfig(
-            pushContent:
-                ChatMessageHelper.getMessageBrief(customMsgBuilder.data!));
+        customMsgBuilder.data!.pushConfig = NIMMessagePushConfig();
         return NIMResult.success(data: customMsgBuilder.data!);
       } else {
         return NIMResult.failure(message: customMsgBuilder.errorDetails);

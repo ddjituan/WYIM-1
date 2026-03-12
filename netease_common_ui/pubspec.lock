@@ -838,10 +838,10 @@ packages:
     dependency: transitive
     description:
       name: nim_core_v2
-      sha256: dc733bfa868db7bdc89aaadad6782f2dcf16077bb438342d03ada522bbbba852
+      sha256: "4f62dcf2684ba5e41d62db0a393febf7ca7e6f82ed6a87efdf5980c3b8c64889"
       url: "https://pub.flutter-io.cn"
     source: hosted
-    version: "10.9.5+1"
+    version: "10.9.5+2"
   nim_core_v2_macos:
     dependency: transitive
     description:
