@@ -1017,6 +1017,9 @@ class DemoKitClientLocalizationsZh extends DemoKitClientLocalizations {
   String get otherSettingsAutoTranslate => '自动翻译消息';
 
   @override
+  String get otherSettingsUploadLogs => '上传日志';
+
+  @override
   String get switchAccountRemoveTitle => '移除账号';
 
   @override
@@ -1490,4 +1493,7 @@ class DemoKitClientLocalizationsZh extends DemoKitClientLocalizations {
 
   @override
   String get serverLocale => '推送语言';
+
+  @override
+  String get logUploadSuccess => '上传成功,日志链接已生成,返回聊天窗口粘贴发送给客服!';
 }

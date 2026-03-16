@@ -403,6 +403,7 @@
   "otherSettingsChatSection": "聊天",
   "otherSettingsShowMessageTime": "显示每条消息时间",
   "otherSettingsAutoTranslate": "自动翻译消息",
+  "otherSettingsUploadLogs": "上传日志",
   "conversationPin": "置顶聊天",
   "conversationUnpin": "取消置顶",
   "conversationEditRemark": "修改备注",
@@ -618,5 +619,6 @@
   "notificationMessageTypeUserCard":"[名片]",
   "desktopSettingOpenLogDirectory":"打开日志目录",
   "pleaseAddSeverDialogContent":"请添加服务器",
-  "serverLocale":"推送语言"
+  "serverLocale":"推送语言",
+  "logUploadSuccess":"上传成功,日志链接已生成,返回聊天窗口粘贴发送给客服!"
 }

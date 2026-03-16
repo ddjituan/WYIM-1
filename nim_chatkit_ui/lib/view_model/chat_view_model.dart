@@ -6,13 +6,17 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
+import 'dart:typed_data';
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:collection/collection.dart';
 import 'package:common/common.dart';
 import 'package:common/error_code.dart';
 import 'package:flutter/widgets.dart';
+import 'package:heic_to_png_jpg/heic_to_png_jpg.dart';
 import 'package:netease_common/netease_common.dart';
 import 'package:netease_common_ui/utils/connectivity_checker.dart';
+import 'package:netease_common_ui/ui/dialog.dart';
 import 'package:nim_chatkit/chatkit_utils.dart';
 import 'package:nim_chatkit/im_kit_client.dart';
 import 'package:nim_chatkit/manager/subscription_manager.dart';
@@ -33,7 +37,10 @@ import 'package:nim_chatkit/repo/chat_service_observer_repo.dart';
 import 'package:nim_chatkit_ui/helper/chat_message_helper.dart';
 import 'package:nim_chatkit_ui/helper/chat_message_user_helper.dart';
 import 'package:nim_chatkit_ui/helper/merge_message_helper.dart';
+import 'package:nim_chatkit_ui/helper/thumb_helper.dart';
 import 'package:nim_chatkit_ui/model/revoke_custom_message.dart';
+import 'package:nim_chatkit_ui/services/media_auto_download_policy.dart';
+import 'package:nim_chatkit_ui/services/media_settings_service.dart';
 import 'package:nim_core_v2/nim_core.dart';
 import 'package:nim_chatkit_ui/model/sticker_attachment.dart';
 import 'package:nim_chatkit/utils/preference_utils.dart';
@@ -57,6 +64,7 @@ class QuickReactionAvatarInfo {
 
 class ChatViewModel extends ChangeNotifier {
   static const String logTag = 'ChatViewModel';
+  static final Set<String> _prefetchingAttachmentIds = <String>{};
 
   final StreamController<Map<String, dynamic>> _inputActionController =
       StreamController.broadcast();
@@ -688,8 +696,9 @@ class ChatViewModel extends ChangeNotifier {
     //new message
     subscriptions.add(
         NimCore.instance.messageService.onReceiveMessages.listen((event) async {
-      //非当前会话的消息不处理
+      // 非当前会话：仅做后台预下载（若开启）
       if (event.first.conversationId != conversationId) {
+        unawaited(_maybePrefetchForOtherSessions(event));
         return;
       }
       _logI('receive msg -->> ${event.length}');
@@ -954,6 +963,148 @@ class ChatViewModel extends ChangeNotifier {
         _updateMessagePin(event.notification!.pin!);
       }
     }));
+  }
+
+  Future<void> _maybePrefetchForOtherSessions(List<NIMMessage> messages) async {
+    final settings = MediaSettingsService.instance.settings;
+    if (!settings.autoDownload) {
+      return;
+    }
+
+    for (final message in messages) {
+      if (message.conversationId == conversationId) {
+        continue;
+      }
+      final attachment = message.attachment;
+      if (attachment is! NIMMessageAttachment) {
+        continue;
+      }
+      if (attachment is! NIMMessageImageAttachment &&
+          attachment is! NIMMessageVideoAttachment) {
+        continue;
+      }
+      if (_hasLocalAttachment(attachment)) {
+        continue;
+      }
+
+      final String url = _prefetchThumbUrl(attachment) ?? '';
+      if (url.isEmpty) {
+        continue;
+      }
+
+      final key = _prefetchKey(message, attachment);
+      if (key == null || _prefetchingAttachmentIds.contains(key)) {
+        continue;
+      }
+
+      final allow = await MediaAutoDownloadPolicy.shouldAutoDownload(
+        settings: settings,
+        attachment: attachment,
+      );
+      if (!allow) {
+        continue;
+      }
+
+      final params = NIMDownloadMessageAttachmentParams(
+        attachment: attachment,
+        type: NIMDownloadAttachmentType.nimDownloadAttachmentTypeSource,
+        thumbSize: attachment is NIMMessageVideoAttachment
+            ? NIMSize(width: attachment.width, height: attachment.height)
+            : NIMSize(),
+        messageClientId: message.messageClientId,
+      );
+
+      _prefetchingAttachmentIds.add(key);
+      try {
+        // 先预取缩略图，使用与渲染相同的 URL/参数确保缓存命中。
+        await _precacheImageGlobal(
+          CachedNetworkImageProvider(url, cacheKey: url),
+        );
+        await NimCore.instance.storageService.downloadAttachment(params);
+      } catch (_) {
+        _prefetchingAttachmentIds.remove(key);
+      }
+    }
+  }
+
+  Future<void> _precacheImageGlobal(ImageProvider provider) {
+    final completer = Completer<void>();
+    final stream = provider.resolve(const ImageConfiguration());
+    late final ImageStreamListener listener;
+    listener = ImageStreamListener((_, __) {
+      completer.complete();
+      stream.removeListener(listener);
+    }, onError: (Object error, StackTrace? stackTrace) {
+      if (!completer.isCompleted) {
+        completer.completeError(error, stackTrace);
+      }
+      stream.removeListener(listener);
+    });
+    stream.addListener(listener);
+    return completer.future;
+  }
+
+  String? _prefetchThumbUrl(NIMMessageAttachment attachment) {
+    if (attachment is NIMMessageImageAttachment) {
+      final baseUrl = attachment.url ?? '';
+      if (baseUrl.isEmpty) return null;
+      final logicalSize = _logicalScreenSize();
+      if (logicalSize.isEmpty) return null;
+      final int width = ((logicalSize.width < logicalSize.height
+                  ? logicalSize.width
+                  : logicalSize.height) ~/
+              2)
+          .toInt();
+      Thumb thumb = Thumb.Internal;
+      if (attachment.width != null &&
+          attachment.height != null &&
+          attachment.width! > 0 &&
+          attachment.height! > 0) {
+        final int ratio = attachment.width! > attachment.height!
+            ? attachment.width! ~/ attachment.height!
+            : attachment.height! ~/ attachment.width!;
+        thumb = ratio > 4 ? Thumb.External : Thumb.Internal;
+      }
+      return ThumbHelper.appendQueryParams(
+        baseUrl,
+        ThumbHelper.toImageThumbParams(thumb, width, width),
+      );
+    }
+
+    if (attachment is NIMMessageVideoAttachment) {
+      return ThumbHelper.makeVideoThumbUrl(attachment.url);
+    }
+    return null;
+  }
+
+  Size _logicalScreenSize() {
+    final views = WidgetsBinding.instance.platformDispatcher.views;
+    if (views.isEmpty) {
+      return Size.zero;
+    }
+    final view = views.first;
+    final dp = view.devicePixelRatio;
+    final physical = view.physicalSize;
+    return Size(physical.width / dp, physical.height / dp);
+  }
+
+  String? _prefetchKey(NIMMessage message, NIMMessageAttachment attachment) {
+    return message.messageServerId ??
+        message.messageClientId ??
+        attachment.hashCode.toString();
+  }
+
+  bool _hasLocalAttachment(NIMMessageAttachment attachment) {
+    try {
+      final dynamic candidate = attachment;
+      final String? path = candidate.path;
+      if (path != null && path.isNotEmpty && File(path).existsSync()) {
+        return true;
+      }
+    } catch (_) {
+      // Ignore reflection errors
+    }
+    return false;
   }
 
   void _onMessageRevokedNotify(
@@ -1426,18 +1577,109 @@ class ChatViewModel extends ChangeNotifier {
     });
   }
 
-  void sendImageMessage(String filePath, String? name, int width, int height,
-      {NIMMessage? replyMsg, String? imageType}) {
-    MessageCreator.createImageMessage(filePath, name, null, width, height)
+  Future<void> sendImageMessage(
+    String filePath,
+    String? name,
+    int width,
+    int height, {
+    NIMMessage? replyMsg,
+    String? imageType,
+  }) async {
+    final trimmedPath = filePath.trim();
+    if (trimmedPath.isEmpty) {
+      await _showInvalidImageDialog(S.of().chatQuickReplyImageInvalidPath);
+      return;
+    }
+
+    final imageFile = File(trimmedPath);
+    if (!imageFile.existsSync()) {
+      await _showInvalidImageDialog(S.of().chatQuickReplyImageMissing);
+      return;
+    }
+
+    var pathToSend = trimmedPath;
+    var nameToSend = name;
+    var typeToSend = imageType;
+
+    if (Platform.isIOS && _isHeicPath(pathToSend)) {
+      final converted = await _convertHeicToJpg(pathToSend);
+      if (converted != null) {
+        pathToSend = converted;
+        nameToSend = _withJpgExtension(name ?? _fileBaseName(pathToSend));
+        typeToSend = 'jpg';
+      }
+    }
+
+    MessageCreator.createImageMessage(
+            pathToSend, nameToSend, null, width, height)
         .then((value) {
       if (value.isSuccess) {
-        if (imageType?.isNotEmpty == true) {
+        if (typeToSend?.isNotEmpty == true) {
           value.data!.serverExtension =
-              jsonEncode({ChatMessage.keyImageType: imageType});
+              jsonEncode({ChatMessage.keyImageType: typeToSend});
         }
         sendMessage(value.data!, replyMsg: replyMsg);
       }
     });
+  }
+
+  Future<void> _showInvalidImageDialog(String content) async {
+    final ctx = ChatNavigation.navigatorKey.currentContext;
+    if (ctx != null) {
+      await showCommonDialog(
+          context: ctx, content: 'NULL', showNavigate: false);
+    } else {
+      ChatToast.toast(content);
+    }
+  }
+
+  bool _isHeicPath(String path) {
+    final lower = path.toLowerCase();
+    return lower.endsWith('.heic') || lower.endsWith('.heif');
+  }
+
+  String _withJpgExtension(String fileName) {
+    final base = _stripExtension(fileName);
+    return '$base.jpg';
+  }
+
+  String _fileBaseName(String filePath) {
+    final index = filePath.lastIndexOf(Platform.pathSeparator);
+    if (index >= 0 && index < filePath.length - 1) {
+      return filePath.substring(index + 1);
+    }
+    return filePath;
+  }
+
+  String _stripExtension(String fileName) {
+    final dot = fileName.lastIndexOf('.');
+    if (dot <= 0) {
+      return fileName;
+    }
+    return fileName.substring(0, dot);
+  }
+
+  Future<String?> _convertHeicToJpg(String filePath) async {
+    try {
+      final Uint8List heicBytes = await File(filePath).readAsBytes();
+      final Uint8List? jpgBytes =
+          await HeicConverter.convertToJPG(heicData: heicBytes, quality: 90);
+      if (jpgBytes == null || jpgBytes.isEmpty) {
+        return null;
+      }
+      final outputPath = _makeTempJpgPath(filePath);
+      final outputFile = File(outputPath);
+      await outputFile.writeAsBytes(jpgBytes, flush: true);
+      return outputFile.path;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  String _makeTempJpgPath(String sourcePath) {
+    final baseName = _stripExtension(_fileBaseName(sourcePath));
+    final timestamp = DateTime.now().millisecondsSinceEpoch;
+    return '${Directory.systemTemp.path}/${baseName}_$timestamp.jpg';
   }
 
   void sendStickerMessage(String path, String name) async {

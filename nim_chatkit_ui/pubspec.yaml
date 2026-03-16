@@ -40,7 +40,7 @@ dependencies:
     ^1.0.4
 #    path: ../../common/common
 
-  nim_core_v2: 10.9.5+2
+  nim_core_v2: 10.9.5+3
   nim_conversationkit_ui:
     path: ../nim_conversationkit_ui
 #    path: ../../nim_core_v2/nim_core_v2
@@ -85,6 +85,7 @@ dependencies:
   super_clipboard: ^0.9.1
   pasteboard: ^0.4.0
   lottie_tgs: ^2.7.1
+  heic_to_png_jpg: ^0.0.6
 
 dependency_overrides:
   flutter_sound_web: null

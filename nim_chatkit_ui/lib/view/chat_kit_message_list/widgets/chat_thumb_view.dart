@@ -43,6 +43,7 @@ class _ChatThumbViewState extends State<ChatThumbView> {
   String? _localPath;
   bool _autoDownloadScheduled = false;
   bool _precached = false;
+  static final Set<String> _precachingUrls = <String>{};
 
   _isSelf() {
     return widget.message.isSelf == true;
@@ -304,29 +305,8 @@ class _ChatThumbViewState extends State<ChatThumbView> {
   }
 
   Future<void> _maybePrecache() async {
-    if (!mounted || _precached || !_mediaSettings.autoPrecache) {
-      return;
-    }
-    String url = '';
-    if (widget.message.attachment is NIMMessageImageAttachment) {
-      if (_fileExistCheck(_getPathForImage())) {
-        return;
-      }
-      url = _getUrlForImage();
-    } else if (widget.message.attachment is NIMMessageVideoAttachment &&
-        widget.thumbFromRemote) {
-      url = _getUrlForVideo();
-    }
-    if (url.isEmpty) {
-      return;
-    }
-    _precached = true;
-    try {
-      await precacheImage(
-          CachedNetworkImageProvider(url, cacheKey: url), context);
-    } catch (_) {
-      _precached = false;
-    }
+    // 当前会话不再预缓存缩略图，直接依赖自动下载逻辑。
+    return;
   }
 
   bool _isGifAttachment() {

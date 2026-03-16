@@ -2,13 +2,15 @@
 // Use of this source code is governed by a MIT license that can be
 // found in the LICENSE file.
 
+import 'package:common/common.dart';
 import 'package:common/global.dart';
-import 'package:common/utils/toast.dart';
 import 'package:desktop_updater/desktop_updater.dart';
 import 'package:desktop_updater/updater_controller.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:package_info_plus/package_info_plus.dart';
 import 'package:netease_common_ui/utils/color_utils.dart';
+import 'package:package_info_plus/package_info_plus.dart';
+import 'package:nim_core_v2/nim_core.dart';
 
 import '../../l10n/S.dart';
 

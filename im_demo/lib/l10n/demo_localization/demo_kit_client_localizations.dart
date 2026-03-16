@@ -2049,6 +2049,12 @@ abstract class DemoKitClientLocalizations {
   /// **'Auto translate messages'**
   String get otherSettingsAutoTranslate;
 
+  /// No description provided for @otherSettingsUploadLogs.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload logs'**
+  String get otherSettingsUploadLogs;
+
   /// No description provided for @switchAccountRemoveTitle.
   ///
   /// In en, this message translates to:
@@ -2961,6 +2967,12 @@ abstract class DemoKitClientLocalizations {
   /// In en, this message translates to:
   /// **'Notification Language'**
   String get serverLocale;
+
+  /// No description provided for @logUploadSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload successful, log link generated. Return to the chat window, paste and send to the client.'**
+  String get logUploadSuccess;
 }
 
 class _DemoKitClientLocalizationsDelegate

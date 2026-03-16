@@ -1075,6 +1075,9 @@ class DemoKitClientLocalizationsEn extends DemoKitClientLocalizations {
   String get otherSettingsAutoTranslate => 'Auto translate messages';
 
   @override
+  String get otherSettingsUploadLogs => 'Upload logs';
+
+  @override
   String get switchAccountRemoveTitle => 'Remove account';
 
   @override
@@ -1564,4 +1567,8 @@ class DemoKitClientLocalizationsEn extends DemoKitClientLocalizations {
 
   @override
   String get serverLocale => 'Notification Language';
+
+  @override
+  String get logUploadSuccess =>
+      'Upload successful, log link generated. Return to the chat window, paste and send to the client.';
 }

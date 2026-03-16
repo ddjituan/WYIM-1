@@ -403,6 +403,7 @@
   "otherSettingsChatSection": "Trò chuyện",
   "otherSettingsShowMessageTime": "Hiển thị thời gian mỗi tin nhắn",
   "otherSettingsAutoTranslate": "Tự động dịch tin nhắn",
+  "otherSettingsUploadLogs": "Tải lên nhật ký",
   "conversationPin": "Ghim trò chuyện",
   "conversationUnpin": "Bỏ ghim trò chuyện",
   "conversationEditRemark": "Sửa ghi chú",
@@ -618,5 +619,6 @@
   "notificationMessageTypeUserCard":"[Danh thiếp]",
   "desktopSettingOpenLogDirectory":"Mở thư mục nhật ký",
   "pleaseAddSeverDialogContent":"Vui lòng thêm máy chủ.",
-  "serverLocale":"Ngôn ngữ đẩy"
+  "serverLocale":"Ngôn ngữ đẩy",
+  "logUploadSuccess":"Tải lên thành công, liên kết nhật ký đã được tạo. Quay lại cửa sổ trò chuyện, dán và gửi cho khách hàng."
 }

@@ -1072,6 +1072,9 @@ class DemoKitClientLocalizationsVi extends DemoKitClientLocalizations {
   String get otherSettingsAutoTranslate => 'Tự động dịch tin nhắn';
 
   @override
+  String get otherSettingsUploadLogs => 'Tải lên nhật ký';
+
+  @override
   String get switchAccountRemoveTitle => 'Gỡ tài khoản';
 
   @override
@@ -1564,4 +1567,8 @@ class DemoKitClientLocalizationsVi extends DemoKitClientLocalizations {
 
   @override
   String get serverLocale => 'Ngôn ngữ đẩy';
+
+  @override
+  String get logUploadSuccess =>
+      'Tải lên thành công, liên kết nhật ký đã được tạo. Quay lại cửa sổ trò chuyện, dán và gửi cho khách hàng.';
 }

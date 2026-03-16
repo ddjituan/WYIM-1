@@ -839,7 +839,7 @@
     },
     {
       "name": "nim_core_v2",
-      "version": "10.9.5+2",
+      "version": "10.9.5+3",
       "dependencies": [
         "flutter",
         "hawk_meta",

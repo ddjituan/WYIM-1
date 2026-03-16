@@ -1,14 +1,13 @@
+import 'package:common/common.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
+import 'package:im_demo/l10n/S.dart';
 import 'package:netease_common_ui/ui/background.dart';
 import 'package:netease_common_ui/widgets/common_list_tile.dart';
 import 'package:netease_common_ui/widgets/transparent_scaffold.dart';
 import 'package:nim_chatkit/repo/conversation_repo.dart';
 import 'package:nim_chatkit_ui/services/media_settings_service.dart';
 import 'package:nim_core_v2/nim_core.dart';
-import 'package:common/common.dart';
-import 'package:im_demo/l10n/S.dart';
-import 'package:nim_teamkit_ui/helper/navigation_helper.dart';
 
 import 'data_and_storage_settings.dart';
 

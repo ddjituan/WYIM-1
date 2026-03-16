@@ -2,9 +2,21 @@
 // Use of this source code is governed by a MIT license that can be
 // found in the LICENSE file.
 
+import 'dart:async';
+import 'dart:io';
+
+import 'package:archive/archive.dart';
+import 'package:common/common.dart';
+import 'package:common/utils/log_utils.dart';
+import 'package:common/utils/toast.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:nim_core_v2/nim_core.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:netease_common_ui/utils/color_utils.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 
 import '../../l10n/S.dart';
 
@@ -19,6 +31,8 @@ class MobileAboutPage extends StatefulWidget {
 
 class _MobileAboutPageState extends State<MobileAboutPage> {
   late final Future<String> _versionFuture;
+  bool _uploadingLogs = false;
+  Timer? _logoPressTimer;
 
   @override
   void initState() {
@@ -33,6 +47,7 @@ class _MobileAboutPageState extends State<MobileAboutPage> {
 
   @override
   void dispose() {
+    _logoPressTimer?.cancel();
     super.dispose();
   }
 
@@ -41,6 +56,254 @@ class _MobileAboutPageState extends State<MobileAboutPage> {
     final buildNumber =
         info.buildNumber.isNotEmpty ? '+${info.buildNumber}' : '';
     return '${info.version}$buildNumber';
+  }
+
+  void _startLogoPressTimer() {
+    _logoPressTimer?.cancel();
+    _logoPressTimer = Timer(const Duration(seconds: 5), () {
+      _logoPressTimer = null;
+      _uploadLogs();
+    });
+  }
+
+  void _cancelLogoPressTimer() {
+    _logoPressTimer?.cancel();
+    _logoPressTimer = null;
+  }
+
+  Future<void> _uploadLogs() async {
+    if (_uploadingLogs) {
+      return;
+    }
+    final s = S.of(context);
+    setState(() {
+      _uploadingLogs = true;
+    });
+
+    const total = 3;
+    final progress = ValueNotifier<int>(0);
+    _showUploadProgressDialog(progress, total);
+
+    String? zipPath;
+    try {
+      zipPath = await _buildLogArchive();
+      if (zipPath == null) {
+        ChatToast.toast(s.requestFail);
+        return;
+      }
+      progress.value = 1;
+
+      final task = await NimCore.instance.storageService
+          .createUploadFileTask(NIMUploadFileParams(filePath: zipPath));
+      if (!task.isSuccess || task.data == null) {
+        ChatToast.toast(s.requestFail);
+        return;
+      }
+      progress.value = 2;
+
+      final uploadUrl =
+          await NimCore.instance.storageService.uploadFile(task.data!);
+      if (!uploadUrl.isSuccess || uploadUrl.data?.isNotEmpty != true) {
+        ChatToast.toast(s.requestFail);
+        return;
+      }
+      progress.value = total;
+
+      final text = StringOffset.encode(uploadUrl.data!);
+      await Clipboard.setData(ClipboardData(text: text));
+      await showCupertinoDialog<void>(
+        context: context,
+        barrierDismissible: false,
+        builder: (dialogContext) {
+          return CupertinoAlertDialog(
+            title: Text(s.logUploadSuccess),
+            actions: [
+              CupertinoDialogAction(
+                onPressed: () async {
+                  Navigator.of(dialogContext).pop();
+                },
+                child: Text(s.commonConfirm),
+              ),
+            ],
+          );
+        },
+      );
+    } catch (_) {
+      ChatToast.toast(s.requestFail);
+    } finally {
+      if (zipPath != null) {
+        try {
+          await File(zipPath).delete();
+        } catch (_) {}
+      }
+      if (mounted) {
+        final navigator = Navigator.of(context, rootNavigator: true);
+        if (navigator.canPop()) {
+          navigator.pop();
+        }
+        setState(() {
+          _uploadingLogs = false;
+        });
+      }
+      progress.dispose();
+    }
+  }
+
+  void _showUploadProgressDialog(ValueNotifier<int> progress, int total) {
+    showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) {
+        return PopScope(
+          canPop: false,
+          child: Material(
+            color: Colors.transparent,
+            child: Center(
+              child: Container(
+                width: 140,
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: Colors.black.withValues(alpha: 0.7),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: ValueListenableBuilder<int>(
+                  valueListenable: progress,
+                  builder: (_, value, __) {
+                    final ratio = value / total;
+                    final display = (ratio * 100).clamp(0, 100).toInt();
+                    return Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          '${S.of(context).otherSettingsUploadLogs}',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          '$display%',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        CircularProgressIndicator(
+                          value: ratio,
+                          backgroundColor: Colors.white24,
+                          valueColor:
+                              const AlwaysStoppedAnimation<Color>(Colors.white),
+                        ),
+                      ],
+                    );
+                  },
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Future<String?> _buildLogArchive() async {
+    final entries = <MapEntry<String, Directory>>[];
+
+    final sdkDir = await _resolveSdkLogDir();
+    if (sdkDir != null && await sdkDir.exists()) {
+      entries.add(MapEntry('sdk_logs', sdkDir));
+    }
+
+    final appDir = await _resolveAppLogDir();
+    if (appDir != null && await appDir.exists()) {
+      entries.add(MapEntry('app_logs', appDir));
+    }
+
+    if (entries.isEmpty) {
+      return null;
+    }
+
+    final archive = Archive();
+    for (final entry in entries) {
+      final root = entry.value;
+      await for (final entity
+          in root.list(recursive: true, followLinks: false)) {
+        if (entity is! File) {
+          continue;
+        }
+        try {
+          final bytes = await entity.readAsBytes();
+          final relative = p.relative(entity.path, from: root.path);
+          final name = p.join(entry.key, relative);
+          archive.addFile(ArchiveFile(name, bytes.length, bytes));
+        } catch (_) {}
+      }
+    }
+
+    if (archive.isEmpty) {
+      return null;
+    }
+
+    final encoded = ZipEncoder().encode(archive);
+    if (encoded.isEmpty) {
+      return null;
+    }
+
+    final tmpDir = await getTemporaryDirectory();
+    final zipPath = p.join(
+        tmpDir.path, 'logs_${DateTime.now().millisecondsSinceEpoch}.zip');
+    final zipFile = File(zipPath);
+    await zipFile.writeAsBytes(encoded, flush: true);
+    return zipFile.path;
+  }
+
+  Future<Directory?> _resolveSdkLogDir() async {
+    try {
+      if (Platform.isAndroid) {
+        final extDir = await getExternalStorageDirectory();
+        if (extDir == null) {
+          return null;
+        }
+        return Directory(p.join(extDir.path, 'NIMFlutter', 'log'));
+      }
+      if (Platform.isIOS || Platform.isMacOS) {
+        final docsDir = await getApplicationDocumentsDirectory();
+        return Directory(p.join(docsDir.path, 'NIMFlutter', 'log'));
+      }
+      if (Platform.isWindows) {
+        final localAppData = Platform.environment['LOCALAPPDATA'];
+        if (localAppData == null || localAppData.isEmpty) {
+          return null;
+        }
+        return Directory(p.join(localAppData, 'NIM', 'log'));
+      }
+      final docsDir = await getApplicationDocumentsDirectory();
+      return Directory(p.join(docsDir.path, 'NIMFlutter', 'log'));
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<Directory?> _resolveAppLogDir() async {
+    try {
+      var logDir = LogUtils.instance.logDirectory;
+      if (logDir == null || logDir.isEmpty) {
+        await LogUtils.instance.init();
+        logDir = LogUtils.instance.logDirectory;
+      }
+      if (logDir == null || logDir.isEmpty) {
+        return null;
+      }
+      final dir = Directory(logDir);
+      if (await dir.exists()) {
+        return dir;
+      }
+    } catch (_) {}
+    return null;
   }
 
   @override
@@ -75,10 +338,16 @@ class _MobileAboutPageState extends State<MobileAboutPage> {
             child: Column(
               children: [
                 Center(
-                  child: Image.asset(
-                    'assets/app_logo.png',
-                    width: 72,
-                    height: 72,
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTapDown: (_) => _startLogoPressTimer(),
+                    onTapUp: (_) => _cancelLogoPressTimer(),
+                    onTapCancel: _cancelLogoPressTimer,
+                    child: Image.asset(
+                      'assets/app_logo.png',
+                      width: 72,
+                      height: 72,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 16),

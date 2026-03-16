@@ -6,7 +6,6 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:common/common.dart';
-import 'package:common/error_code.dart';
 import 'package:flutter/services.dart';
 import 'package:im_demo/src/auth/auto_login_storage.dart';
 import 'package:im_demo/src/mine/mobile_about.dart';
@@ -364,7 +363,6 @@ class _MinePageState extends State<MinePage> {
                     context: context,
                     title: S.of(context).mineLogout,
                     content: S.of(context).logoutDialogContent,
-                    navigateContent: S.of(context).logoutDialogDisagree,
                     positiveContent: S.of(context).logoutDialogAgree,
                   );
                   if (confirm != true) {

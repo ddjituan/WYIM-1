@@ -419,8 +419,9 @@
   ,"enterpriseAuthSave": "Save"
   ,"otherSettingsTitle": "Other settings"
   ,"otherSettingsChatSection": "Chat"
-  ,"otherSettingsShowMessageTime": "Show timestamp for each message"
-  ,"otherSettingsAutoTranslate": "Auto translate messages"
+  ,"otherSettingsShowMessageTime": "Show timestamp for each message",
+  "otherSettingsAutoTranslate": "Auto translate messages",
+  "otherSettingsUploadLogs": "Upload logs"
   ,"switchAccountRemoveTitle": "Remove account"
   ,"switchAccountRemoveConfirm": "Remove this account?"
   ,"conversationPin": "Pin chat"
@@ -618,5 +619,6 @@
   "notificationMessageTypeUserCard":"[business card]",
   "desktopSettingOpenLogDirectory":"Open the log directory.",
   "pleaseAddSeverDialogContent":"Please add a server.",
-  "serverLocale":"Notification Language"
+  "serverLocale":"Notification Language",
+  "logUploadSuccess":"Upload successful, log link generated. Return to the chat window, paste and send to the client."
 }
