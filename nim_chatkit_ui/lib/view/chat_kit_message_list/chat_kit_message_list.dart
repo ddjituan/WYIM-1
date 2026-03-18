@@ -63,6 +63,8 @@ class ChatKitMessageList extends StatefulWidget {
 
   final ValueChanged<int>? onPendingNewMessageCountChanged;
 
+  final ValueChanged<List<int>>? onVisibleIndicesChanged;
+
   final int resetVersion;
 
   ChatKitMessageList(
@@ -79,7 +81,8 @@ class ChatKitMessageList extends StatefulWidget {
       this.onAvatarLongPress,
       this.onMessageItemLongClick,
       this.initialUnreadOverride,
-      this.onPendingNewMessageCountChanged})
+      this.onPendingNewMessageCountChanged,
+      this.onVisibleIndicesChanged})
       : super(key: key);
 
   @override
@@ -1535,6 +1538,12 @@ class ChatKitMessageListState extends State<ChatKitMessageList>
                   onNotification: _handleUserScrollNotification,
                   child: ListViewObserver(
                     controller: _observerController,
+                    onObserve: (result) {
+                      final visible = result.displayingChildModelList
+                          .map((e) => e.index)
+                          .toList();
+                      widget.onVisibleIndicesChanged?.call(visible);
+                    },
                     child: ListView.builder(
                       controller: widget.scrollController,
                       padding: const EdgeInsets.symmetric(vertical: 10),

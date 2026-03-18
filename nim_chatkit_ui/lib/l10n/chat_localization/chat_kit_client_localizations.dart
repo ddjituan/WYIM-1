@@ -1114,6 +1114,12 @@ abstract class ChatKitClientLocalizations {
   /// **'No pinned message'**
   String get chatHaveNoPinMessage;
 
+  /// No description provided for @chatPinnedMessageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pinned messages'**
+  String get chatPinnedMessageTitle;
+
   /// No description provided for @chatMessageMergeForward.
   ///
   /// In en, this message translates to:

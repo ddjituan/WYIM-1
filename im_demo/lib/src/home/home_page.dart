@@ -394,6 +394,9 @@ class HomePageState extends State<HomePage>
     } else if (attachment.type ==
         NIMMessageNotificationType.teamBannedTeamMember) {
       return normalUser && !containsUser;
+    } else if (attachment.type == NIMMessageNotificationType.teamInvite ||
+        attachment.type == NIMMessageNotificationType.teamInviteAccept) {
+      return normalUser;
     }
     return false;
   }

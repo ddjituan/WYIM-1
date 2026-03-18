@@ -616,6 +616,9 @@ class ChatKitClientLocalizationsVi extends ChatKitClientLocalizations {
   String get chatHaveNoPinMessage => 'Chưa có tin nhắn ghim';
 
   @override
+  String get chatPinnedMessageTitle => 'Pinned messages';
+
+  @override
   String get chatMessageMergeForward => 'Gộp chuyển tiếp';
 
   @override

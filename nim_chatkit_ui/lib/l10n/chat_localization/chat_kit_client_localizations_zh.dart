@@ -111,10 +111,10 @@ class ChatKitClientLocalizationsZh extends ChatKitClientLocalizations {
   String get chatMessageActionForward => '转发';
 
   @override
-  String get chatMessageActionPin => '标记';
+  String get chatMessageActionPin => '置顶';
 
   @override
-  String get chatMessageActionUnPin => '取消标记';
+  String get chatMessageActionUnPin => '取消置顶';
 
   @override
   String get chatMessageActionMultiSelect => '多选';
@@ -209,12 +209,12 @@ class ChatKitClientLocalizationsZh extends ChatKitClientLocalizations {
 
   @override
   String chatMessagePinMessage(String userName) {
-    return '$userName标记了这条信息，对话内容双方均可见';
+    return '$userName置顶了这条信息，对话内容双方均可见';
   }
 
   @override
   String chatMessagePinMessageForTeam(String userName) {
-    return '$userName标记了这条信息，所有群成员均可见';
+    return '$userName置顶了这条信息，所有群成员均可见';
   }
 
   @override
@@ -606,7 +606,10 @@ class ChatKitClientLocalizationsZh extends ChatKitClientLocalizations {
   String get chatMessageSendFailedByBlackList => '对方已将您拉黑，消息发送失败';
 
   @override
-  String get chatHaveNoPinMessage => '暂无标记消息';
+  String get chatHaveNoPinMessage => '暂无置顶消息';
+
+  @override
+  String get chatPinnedMessageTitle => '置顶消息';
 
   @override
   String get chatMessageMergeForward => '合并转发';

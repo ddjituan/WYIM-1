@@ -46,7 +46,7 @@ class TeamKitClientLocalizationsVi extends TeamKitClientLocalizations {
   String get teamMyNicknameTitle => 'Biệt danh của tôi trong nhóm';
 
   @override
-  String get teamMark => 'Đánh dấu';
+  String get teamMark => 'Đã ghim';
 
   @override
   String get teamHistory => 'Lịch sử';

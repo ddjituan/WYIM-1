@@ -1007,7 +1007,21 @@ class ChatKitMessagePopMenu {
     if (message.nimMessage.messageType == NIMMessageType.call) {
       return false;
     }
-    return config?.popMenuConfig?.enablePin != false && _enableStatus(message);
+    final enabled =
+        config?.popMenuConfig?.enablePin != false && _enableStatus(message);
+    if (!enabled) {
+      return false;
+    }
+
+    final type = message.nimMessage.conversationType;
+    if (type == NIMConversationType.team ||
+        type == NIMConversationType.superTeam) {
+      // 群聊仅群主/管理员可见
+      return !_isRecallLimitedForRole();
+    }
+
+    // 单聊保持原逻辑
+    return true;
   }
 
   ///是否展示撤回

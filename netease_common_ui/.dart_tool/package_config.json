@@ -398,6 +398,18 @@
       "languageVersion": "2.12"
     },
     {
+      "name": "heic_to_png_jpg",
+      "rootUri": "file:///Users/flipped/.pub-cache/hosted/pub.flutter-io.cn/heic_to_png_jpg-0.0.6",
+      "packageUri": "lib/",
+      "languageVersion": "3.6"
+    },
+    {
+      "name": "heif_converter",
+      "rootUri": "file:///Users/flipped/.pub-cache/hosted/pub.flutter-io.cn/heif_converter-1.0.1",
+      "packageUri": "lib/",
+      "languageVersion": "2.19"
+    },
+    {
       "name": "html",
       "rootUri": "file:///Users/flipped/.pub-cache/hosted/pub.flutter-io.cn/html-0.15.6",
       "packageUri": "lib/",

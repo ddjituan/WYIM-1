@@ -1735,6 +1735,23 @@
       ]
     },
     {
+      "name": "heif_converter",
+      "version": "1.0.1",
+      "dependencies": [
+        "flutter",
+        "plugin_platform_interface"
+      ]
+    },
+    {
+      "name": "image",
+      "version": "4.3.0",
+      "dependencies": [
+        "archive",
+        "meta",
+        "xml"
+      ]
+    },
+    {
       "name": "archive",
       "version": "3.6.1",
       "dependencies": [

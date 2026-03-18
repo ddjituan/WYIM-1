@@ -1246,16 +1246,16 @@ class ChatViewModel extends ChangeNotifier {
     }
   }
 
-  void loadMessageWithAnchor(NIMMessage anchor) {
+  Future<void> loadMessageWithAnchor(NIMMessage anchor) async {
     _logI('initFetch -->> anchor:${anchor.text}');
     _messageList.clear();
     _quickCommentMap.clear();
     hasMoreForwardMessages = true;
     hasMoreNewerMessages = true;
-    _fetchMessageListBothDirect(anchor);
+    await _fetchMessageListBothDirect(anchor);
   }
 
-  _fetchMessageListBothDirect(NIMMessage anchor) async {
+  Future<void> _fetchMessageListBothDirect(NIMMessage anchor) async {
     _logI('fetchMessageListBothDirect');
 
     isLoading = true;

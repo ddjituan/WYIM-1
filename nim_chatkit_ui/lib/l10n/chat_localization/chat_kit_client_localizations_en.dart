@@ -615,6 +615,9 @@ class ChatKitClientLocalizationsEn extends ChatKitClientLocalizations {
   String get chatHaveNoPinMessage => 'No pinned message';
 
   @override
+  String get chatPinnedMessageTitle => 'Pinned messages';
+
+  @override
   String get chatMessageMergeForward => 'Merge Forward';
 
   @override

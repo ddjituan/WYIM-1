@@ -18,6 +18,7 @@ import 'package:netease_common_ui/ui/dialog.dart';
 import 'package:netease_common_ui/utils/color_utils.dart';
 import 'package:netease_common_ui/widgets/no_network_tip.dart';
 import 'package:nim_chatkit/chatkit_utils.dart';
+import 'package:nim_chatkit/im_kit_client.dart';
 import 'package:nim_chatkit/router/imkit_router.dart';
 import 'package:nim_chatkit/router/imkit_router_constants.dart';
 import 'package:nim_chatkit/router/imkit_router_factory.dart';
@@ -53,6 +54,7 @@ import '../input/quick_reply/desktop_quick_reply_editor.dart';
 import '../input/quick_reply/desktop_quick_reply_management.dart';
 import '../input/quick_reply/desktop_quick_reply_panel.dart';
 import '../input/quick_reply/quick_reply_store.dart';
+import 'chat_pin_page.dart';
 import 'package:nim_teamkit_ui/view/pages/team_kit_member_profile_page.dart';
 
 class ChatPage extends StatefulWidget {
@@ -169,9 +171,18 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
   int _scrollResetVersion = 0;
 
   // Pin message preview
+<<<<<<< HEAD
   NIMMessage? _currentPinnedMessage;
   bool _loadingPinnedMessage = false;
   StreamSubscription<NIMMessagePinNotification>? _pinSubscription;
+=======
+  List<NIMMessagePin> _pinnedMessages = const <NIMMessagePin>[];
+  NIMMessage? _currentPinnedMessage;
+  int _currentPinnedIndex = 0;
+  bool _loadingPinnedMessage = false;
+  StreamSubscription<NIMMessagePinNotification>? _pinSubscription;
+  List<int> _lastVisibleIndices = const <int>[];
+>>>>>>> 511dcb4 (置顶/消息过滤/群成员点击)
   ChatViewModel? _cachedViewModel;
 
   void _setTyping(BuildContext context) {
@@ -807,6 +818,14 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
     if (NavigationHelper.isDesktop) {
       _initQuickReplyPreferences();
     }
+    if (IMKitClient.enablePin) {
+      _loadPinnedMessagePreview();
+      _pinSubscription = NimCore
+          .instance.messageService.onMessagePinNotification
+          .listen((event) {
+        _loadPinnedMessagePreview();
+      });
+    }
     Future.delayed(const Duration(milliseconds: 500), () {
       if (mounted) {
         _preloadStickers();
@@ -916,6 +935,7 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
     _clearChattingAccount();
     autoController.removeListener(_handleScrollChange);
     IMKitRouter.instance.routeObserver.unsubscribe(this);
+    _pinSubscription?.cancel();
     super.dispose();
   }
 
@@ -1205,8 +1225,16 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
 
       if (!result.isSuccess || result.data?.isEmpty != false) {
         setState(() {
+<<<<<<< HEAD
           _currentPinnedMessage = null;
         });
+=======
+          _pinnedMessages = const <NIMMessagePin>[];
+          _currentPinnedMessage = null;
+          _currentPinnedIndex = 0;
+        });
+        _scheduleVisibleIndicesRefresh();
+>>>>>>> 511dcb4 (置顶/消息过滤/群成员点击)
         return;
       }
 
@@ -1215,6 +1243,7 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
               a.messageRefer?.createTime ?? a.createTime ?? a.updateTime ?? 0;
           final right =
               b.messageRefer?.createTime ?? b.createTime ?? b.updateTime ?? 0;
+<<<<<<< HEAD
           return right.compareTo(left); // 按消息时间降序，最新优先
         });
 
@@ -1231,18 +1260,48 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
       setState(() {
         _currentPinnedMessage = latestPinnedMessage;
       });
+=======
+          return left.compareTo(right); // 按消息时间升序
+        });
+
+      setState(() {
+        _pinnedMessages = sorted;
+        _currentPinnedIndex = 0;
+      });
+      _scheduleVisibleIndicesRefresh();
+>>>>>>> 511dcb4 (置顶/消息过滤/群成员点击)
     } catch (_) {
       if (!mounted) {
         return;
       }
       setState(() {
+<<<<<<< HEAD
         _currentPinnedMessage = null;
       });
+=======
+        _pinnedMessages = const <NIMMessagePin>[];
+        _currentPinnedMessage = null;
+        _currentPinnedIndex = 0;
+      });
+      _scheduleVisibleIndicesRefresh();
+>>>>>>> 511dcb4 (置顶/消息过滤/群成员点击)
     } finally {
       _loadingPinnedMessage = false;
     }
   }
 
+<<<<<<< HEAD
+=======
+  void _scheduleVisibleIndicesRefresh({ChatViewModel? viewModel}) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        _handleVisibleIndicesChanged(_lastVisibleIndices,
+            viewModel: viewModel ?? _cachedViewModel);
+      }
+    });
+  }
+
+>>>>>>> 511dcb4 (置顶/消息过滤/群成员点击)
   int _findMessageIndex(List<ChatMessage> messages, NIMMessage target) {
     final clientId = target.messageClientId;
     if (clientId?.isNotEmpty == true) {
@@ -1345,6 +1404,79 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
     }
   }
 
+<<<<<<< HEAD
+=======
+  void _handleVisibleIndicesChanged(List<int> indices,
+      {ChatViewModel? viewModel}) {
+    if (!mounted) {
+      return;
+    }
+    _lastVisibleIndices = indices;
+
+    final vm = viewModel ?? _cachedViewModel;
+    if (vm == null) {
+      return;
+    }
+    final messages = vm.messageList;
+
+    if (_pinnedMessages.isEmpty || messages.isEmpty) {
+      if (_currentPinnedMessage != null) {
+        setState(() {
+          _currentPinnedMessage = null;
+        });
+      }
+      return;
+    }
+
+    final int visibleMax = indices.isEmpty
+        ? -1
+        : indices.reduce((value, element) => value > element ? value : element);
+
+    int? targetPinnedListIndex;
+    int? targetMessageIndex;
+    for (var i = 0; i < _pinnedMessages.length; i++) {
+      final pin = _pinnedMessages[i];
+      final idx = _findMessageIndexByRefer(pin.messageRefer, messages);
+      if (idx == null) {
+        continue;
+      }
+      if (idx > visibleMax) {
+        if (targetMessageIndex == null || idx < targetMessageIndex) {
+          targetMessageIndex = idx;
+          targetPinnedListIndex = i;
+        }
+      }
+    }
+
+    if (targetPinnedListIndex == null || targetMessageIndex == null) {
+      // 没有找到“视窗上方”的置顶，也不清空；初次加载则选择列表里第一个可见的置顶
+      if (_currentPinnedMessage == null) {
+        for (var i = 0; i < _pinnedMessages.length; i++) {
+          final pin = _pinnedMessages[i];
+          final idx = _findMessageIndexByRefer(pin.messageRefer, messages);
+          if (idx != null) {
+            setState(() {
+              _currentPinnedMessage = messages[idx].nimMessage;
+              _currentPinnedIndex = i;
+            });
+            break;
+          }
+        }
+      }
+      return;
+    }
+
+    final selectedMessage = messages[targetMessageIndex].nimMessage;
+    if (_currentPinnedMessage != selectedMessage ||
+        _currentPinnedIndex != targetPinnedListIndex) {
+      setState(() {
+        _currentPinnedMessage = selectedMessage;
+        _currentPinnedIndex = targetPinnedListIndex!;
+      });
+    }
+  }
+
+>>>>>>> 511dcb4 (置顶/消息过滤/群成员点击)
   Future<void> _handlePinnedMessageTap() async {
     final message = _currentPinnedMessage;
     if (message == null) {
@@ -1378,10 +1510,15 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
     }
 
     final brief = ChatMessageHelper.getMessageBrief(message);
+<<<<<<< HEAD
+=======
+    final pinCount = _pinnedMessages.length;
+>>>>>>> 511dcb4 (置顶/消息过滤/群成员点击)
 
     Widget _buildPinIndicator() {
       const double indicatorWidth = 4;
       const double indicatorHeight = 32;
+<<<<<<< HEAD
 
       return Container(
         width: indicatorWidth,
@@ -1389,6 +1526,55 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
         decoration: BoxDecoration(
           color: const Color(0xFF1677FF),
           borderRadius: BorderRadius.circular(indicatorWidth / 2),
+=======
+      const double segmentSpacing = 3;
+
+      if (pinCount <= 0) {
+        return const SizedBox(width: indicatorWidth);
+      }
+
+      final int segments = (pinCount == 1 || pinCount >= 5) ? 1 : pinCount;
+      final double totalSpacing = segmentSpacing * (segments - 1);
+      final double segmentHeight =
+          segments > 0 ? (indicatorHeight - totalSpacing) / segments : 0;
+      final int currentSegmentIndex =
+          segments == 0 ? 0 : (_currentPinnedIndex % segments);
+
+      Color _segmentColor(int index) {
+        return index == currentSegmentIndex
+            ? const Color(0xFF1677FF)
+            : const Color(0xFFE5E6EB);
+      }
+
+      if (segments == 1) {
+        return Container(
+          width: indicatorWidth,
+          height: indicatorHeight,
+          decoration: BoxDecoration(
+            color: _segmentColor(0),
+            borderRadius: BorderRadius.circular(indicatorWidth / 2),
+          ),
+        );
+      }
+
+      return SizedBox(
+        width: indicatorWidth,
+        height: indicatorHeight,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: List.generate(segments, (index) {
+            final bool isLast = index == segments - 1;
+            return Container(
+              width: indicatorWidth,
+              height: segmentHeight,
+              margin: EdgeInsets.only(bottom: isLast ? 0 : segmentSpacing),
+              decoration: BoxDecoration(
+                color: _segmentColor(index),
+                borderRadius: BorderRadius.circular(indicatorWidth / 2),
+              ),
+            );
+          }),
+>>>>>>> 511dcb4 (置顶/消息过滤/群成员点击)
         ),
       );
     }
@@ -1661,8 +1847,10 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
               ChatViewModel(widget.conversationId, widget.conversationType),
           builder: (context, wg) {
             final chatViewModel = context.watch<ChatViewModel>();
+            _cachedViewModel = chatViewModel;
             final Widget? loginInfoBanner =
                 _buildLoginInfoBanner(chatViewModel);
+            final Widget? pinnedBanner = _buildPinnedMessageBanner();
             String title;
             String inputHint = chatViewModel.chatTitle;
             if (chatViewModel.isTyping) {
@@ -1779,7 +1967,7 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
                   )
                 : Text(
                     title,
-                    style: titleTextStyle,
+                    maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   );
 
@@ -1873,6 +2061,7 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
                                 padding: const EdgeInsets.only(bottom: 8),
                                 child: _buildAnnouncePopup(),
                               ),
+                            if (pinnedBanner != null) pinnedBanner,
                             Expanded(
                               child: Row(
                                 children: [
@@ -1905,6 +2094,10 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
                                             messageBuilder: widget
                                                     .messageBuilder ??
                                                 chatUIConfig?.messageBuilder,
+                                            onVisibleIndicesChanged: (indices) =>
+                                                _handleVisibleIndicesChanged(
+                                                    indices,
+                                                    viewModel: chatViewModel),
                                             onTapAvatar: (String? userId,
                                                 {bool isSelf = false}) {
                                               if (context

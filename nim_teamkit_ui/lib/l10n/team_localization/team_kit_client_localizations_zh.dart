@@ -46,7 +46,7 @@ class TeamKitClientLocalizationsZh extends TeamKitClientLocalizations {
   String get teamMyNicknameTitle => '我在群里的昵称';
 
   @override
-  String get teamMark => '标记';
+  String get teamMark => '置顶';
 
   @override
   String get teamHistory => '历史记录';

@@ -532,6 +532,7 @@
   "chatTeamBeRemovedContent": "This group is disbanded",
   "chatMessageSendFailedByBlackList": "Send failed, you are in the blacklist",
   "chatHaveNoPinMessage": "No pinned message",
+  "chatPinnedMessageTitle": "Pinned messages",
   "chatMessageMergeForward": "Merge Forward",
   "chatMessageItemsForward": "Items Forward",
   "chatMessageMergedTitle": "{user}History Message",

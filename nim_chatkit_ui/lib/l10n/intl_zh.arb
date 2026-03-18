@@ -39,8 +39,8 @@
   "chatMessageActionSave": "保存",
   "chatMessageActionReply": "回复",
   "chatMessageActionForward": "转发",
-  "chatMessageActionPin": "标记",
-  "chatMessageActionUnPin": "取消标记",
+  "chatMessageActionPin": "置顶",
+  "chatMessageActionUnPin": "取消置顶",
   "chatMessageActionMultiSelect": "多选",
   "chatMessageActionCollect": "收藏",
   "chatMessageActionDelete": "删除",
@@ -75,7 +75,7 @@
   "chatMessageCollectSuccess": "收藏成功",
   "chatMessageDeleteConfirm": "删除此消息？",
   "chatMessageRevokeConfirm": "撤回此消息？",
-  "chatMessagePinMessage": "{userName}标记了这条信息，对话内容双方均可见",
+  "chatMessagePinMessage": "{userName}置顶了这条信息，对话内容双方均可见",
   "@chatMessagePinMessage": {
     "placeholders": {
       "userName": {
@@ -83,7 +83,7 @@
       }
     }
   },
-  "chatMessagePinMessageForTeam": "{userName}标记了这条信息，所有群成员均可见",
+  "chatMessagePinMessageForTeam": "{userName}置顶了这条信息，所有群成员均可见",
   "@chatMessagePinMessageForTeam": {
     "placeholders": {
       "userName": {
@@ -531,7 +531,8 @@
   "chatTeamBeRemovedTitle": "提醒",
   "chatTeamBeRemovedContent": "该群组已被解散",
   "chatMessageSendFailedByBlackList": "对方已将您拉黑，消息发送失败",
-  "chatHaveNoPinMessage": "暂无标记消息",
+  "chatHaveNoPinMessage": "暂无置顶消息",
+  "chatPinnedMessageTitle": "置顶消息",
   "chatMessageMergeForward": "合并转发",
   "chatMessageItemsForward": "逐条转发",
   "chatMessageMergedTitle": "{user}的消息",

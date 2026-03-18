@@ -46,7 +46,7 @@ class TeamKitClientLocalizationsEn extends TeamKitClientLocalizations {
   String get teamMyNicknameTitle => 'My nickname in Team';
 
   @override
-  String get teamMark => 'Mark';
+  String get teamMark => 'Pin';
 
   @override
   String get teamHistory => 'History';

@@ -71,8 +71,8 @@ class _TeamSettingCustomPageState extends State<TeamSettingCustomPage> {
         myRole == NIMTeamMemberRole.memberRoleOwner;
   }
 
-  Future<void> _addGroupMembers(
-      BuildContext context, TeamWithMember teamWithMember) async {
+  Future<void> _addGroupMembers(BuildContext context,
+      TeamWithMember teamWithMember, TeamSettingViewModel viewModel) async {
     final appStrings = AppStrings.S.of(context);
     final team = teamWithMember.team;
     await NIMChatCache.instance.fetchAllMember(team.teamId);
@@ -458,6 +458,9 @@ class _TeamSettingCustomPageState extends State<TeamSettingCustomPage> {
       children: [
         InkWell(
           onTap: () {
+            if (viewModel.memberInfoRestricted) {
+              return;
+            }
             NavigationHelper.pushPage(
               context,
               (_) => TeamKitMemberListPage(
@@ -495,7 +498,7 @@ class _TeamSettingCustomPageState extends State<TeamSettingCustomPage> {
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
             child: InkWell(
               onTap: () {
-                _addGroupMembers(context, teamWithMember);
+                _addGroupMembers(context, teamWithMember, viewModel);
               },
               child: Text(
                 appStrings.teamSettingAddMember,
