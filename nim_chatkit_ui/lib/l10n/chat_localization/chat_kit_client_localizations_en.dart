@@ -261,7 +261,7 @@ class ChatKitClientLocalizationsEn extends ChatKitClientLocalizations {
   String get chatSetting => 'Chat setting';
 
   @override
-  String get chatMessageSignal => 'Message mark';
+  String get chatMessageSignal => 'Pinned message';
 
   @override
   String get chatMessageOpenMessageNotice => 'Open message notice';

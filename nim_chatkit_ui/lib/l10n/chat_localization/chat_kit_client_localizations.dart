@@ -559,7 +559,7 @@ abstract class ChatKitClientLocalizations {
   /// No description provided for @chatMessageSignal.
   ///
   /// In en, this message translates to:
-  /// **'Message mark'**
+  /// **'Pinned message'**
   String get chatMessageSignal;
 
   /// No description provided for @chatMessageOpenMessageNotice.

@@ -262,7 +262,7 @@ class ChatKitClientLocalizationsVi extends ChatKitClientLocalizations {
   String get chatSetting => 'Cài đặt trò chuyện';
 
   @override
-  String get chatMessageSignal => 'Đánh dấu';
+  String get chatMessageSignal => 'Tin nhắn được ghim';
 
   @override
   String get chatMessageOpenMessageNotice => 'Bật thông báo';

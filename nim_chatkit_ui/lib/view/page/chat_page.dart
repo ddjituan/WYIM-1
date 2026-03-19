@@ -168,6 +168,12 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
   bool _showLoginInfoBanner = true;
   int _scrollResetVersion = 0;
 
+  // Pin message preview
+  NIMMessage? _currentPinnedMessage;
+  bool _loadingPinnedMessage = false;
+  StreamSubscription<NIMMessagePinNotification>? _pinSubscription;
+  ChatViewModel? _cachedViewModel;
+
   void _setTyping(BuildContext context) {
     _typingTimer?.cancel();
     _remainTime = 5;
@@ -1182,6 +1188,274 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
             ),
           ),
       ],
+    );
+  }
+
+  Future<void> _loadPinnedMessagePreview() async {
+    if (_loadingPinnedMessage || !IMKitClient.enablePin) {
+      return;
+    }
+    _loadingPinnedMessage = true;
+    try {
+      final result = await NimCore.instance.messageService
+          .getPinnedMessageList(conversationId: widget.conversationId);
+      if (!mounted) {
+        return;
+      }
+
+      if (!result.isSuccess || result.data?.isEmpty != false) {
+        setState(() {
+          _currentPinnedMessage = null;
+        });
+        return;
+      }
+
+      final sorted = [...result.data!]..sort((a, b) {
+          final left =
+              a.messageRefer?.createTime ?? a.createTime ?? a.updateTime ?? 0;
+          final right =
+              b.messageRefer?.createTime ?? b.createTime ?? b.updateTime ?? 0;
+          return right.compareTo(left); // 按消息时间降序，最新优先
+        });
+
+      NIMMessage? latestPinnedMessage;
+      final latestRefer = sorted.first.messageRefer;
+      if (latestRefer != null) {
+        final msgRes = await NimCore.instance.messageService
+            .getMessageListByRefers(messageRefers: [latestRefer]);
+        if (msgRes.isSuccess && msgRes.data?.isNotEmpty == true) {
+          latestPinnedMessage = msgRes.data!.first;
+        }
+      }
+
+      setState(() {
+        _currentPinnedMessage = latestPinnedMessage;
+      });
+    } catch (_) {
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _currentPinnedMessage = null;
+      });
+    } finally {
+      _loadingPinnedMessage = false;
+    }
+  }
+
+  int _findMessageIndex(List<ChatMessage> messages, NIMMessage target) {
+    final clientId = target.messageClientId;
+    if (clientId?.isNotEmpty == true) {
+      final index = messages.indexWhere(
+          (element) => element.nimMessage.messageClientId == clientId);
+      if (index >= 0) {
+        return index;
+      }
+    }
+
+    final serverId = target.messageServerId;
+    if (serverId != null && serverId.isNotEmpty && serverId != '0') {
+      final index = messages.indexWhere(
+          (element) => element.nimMessage.messageServerId == serverId);
+      if (index >= 0) {
+        return index;
+      }
+    }
+
+    return messages.indexWhere((element) {
+      final message = element.nimMessage;
+      return message.createTime == target.createTime &&
+          message.senderId == target.senderId;
+    });
+  }
+
+  int? _findMessageIndexByRefer(
+      NIMMessageRefer? refer, List<ChatMessage> messages) {
+    if (refer == null) {
+      return null;
+    }
+
+    if (refer.messageClientId?.isNotEmpty == true) {
+      final idx = messages.indexWhere((element) =>
+          element.nimMessage.messageClientId == refer.messageClientId);
+      if (idx >= 0) {
+        return idx;
+      }
+    }
+
+    if (refer.messageServerId?.isNotEmpty == true) {
+      final idx = messages.indexWhere((element) =>
+          element.nimMessage.messageServerId == refer.messageServerId);
+      if (idx >= 0) {
+        return idx;
+      }
+    }
+
+    final targetCreateTime = refer.createTime;
+    final targetSenderId = refer.senderId;
+    if (targetCreateTime != null && targetSenderId != null) {
+      final idx = messages.indexWhere((element) {
+        final message = element.nimMessage;
+        return message.createTime == targetCreateTime &&
+            message.senderId == targetSenderId;
+      });
+      if (idx >= 0) {
+        return idx;
+      }
+    }
+
+    return null;
+  }
+
+  Future<void> _scrollToPinnedMessage(NIMMessage message,
+      {ChatViewModel? viewModel}) async {
+    final vm = viewModel ?? _cachedViewModel;
+    if (vm == null) {
+      return;
+    }
+
+    Future<bool> tryScroll() async {
+      final messages = vm.messageList;
+      final index = _findMessageIndex(messages, message);
+      if (index < 0) {
+        return false;
+      }
+      try {
+        await autoController.scrollToIndex(index,
+            preferPosition: AutoScrollPosition.middle);
+        await autoController.highlight(index);
+      } catch (_) {}
+      return true;
+    }
+
+    if (await tryScroll()) {
+      return;
+    }
+
+    await vm.loadMessageWithAnchor(message);
+
+    for (var attempt = 0; attempt < 20; attempt++) {
+      await Future.delayed(const Duration(milliseconds: 80));
+      if (!mounted) {
+        return;
+      }
+      if (await tryScroll()) {
+        return;
+      }
+    }
+  }
+
+  Future<void> _handlePinnedMessageTap() async {
+    final message = _currentPinnedMessage;
+    if (message == null) {
+      return;
+    }
+
+    await _scrollToPinnedMessage(message, viewModel: _cachedViewModel);
+  }
+
+  Future<void> _openPinnedListPage() async {
+    final vm = _cachedViewModel;
+    if (vm == null) {
+      return;
+    }
+    await NavigationHelper.pushPage(
+      context,
+      (_) => ChatPinPage(
+        conversationId: widget.conversationId,
+        conversationType: widget.conversationType,
+        chatTitle: vm.chatTitle,
+        chatUIConfig: chatUIConfig,
+        messageBuilder: widget.messageBuilder,
+      ),
+    );
+  }
+
+  Widget? _buildPinnedMessageBanner() {
+    final message = _currentPinnedMessage;
+    if (message == null) {
+      return null;
+    }
+
+    final brief = ChatMessageHelper.getMessageBrief(message);
+
+    Widget _buildPinIndicator() {
+      const double indicatorWidth = 4;
+      const double indicatorHeight = 32;
+
+      return Container(
+        width: indicatorWidth,
+        height: indicatorHeight,
+        decoration: BoxDecoration(
+          color: const Color(0xFF1677FF),
+          borderRadius: BorderRadius.circular(indicatorWidth / 2),
+        ),
+      );
+    }
+
+    return Material(
+      color: Colors.white,
+      elevation: 0,
+      borderRadius: BorderRadius.circular(6),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(6),
+        onTap: _handlePinnedMessageTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          width: double.infinity,
+          height: 68,
+          decoration: BoxDecoration(
+            color: Colors.white,
+            boxShadow: const [
+              BoxShadow(
+                color: Color(0x14000000),
+                blurRadius: 4,
+                offset: Offset(0, 2),
+              ),
+            ],
+            border: Border.all(color: const Color(0xFFE5E6EB)),
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              _buildPinIndicator(),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      S.of(context).chatPinnedMessageTitle,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFF1677FF),
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      brief,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        color: Color(0xFF4C4C4C),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              IconButton(
+                onPressed: _openPinnedListPage,
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                icon: const Icon(Icons.format_list_bulleted_outlined,
+                    size: 20, color: Color(0xFFB3B7BC)),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 

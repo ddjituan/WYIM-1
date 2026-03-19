@@ -154,7 +154,7 @@
   "chatMessageBriefCustom": "[Custom Message]",
   "chatMessageBriefChatHistory": "[Chat History]",
   "chatSetting": "Chat setting",
-  "chatMessageSignal": "Message mark",
+  "chatMessageSignal": "Pinned message",
   "chatMessageOpenMessageNotice": "Open message notice",
   "chatMessageSetTop": "Set session top",
   "chatMessageSetPin": "PIN",

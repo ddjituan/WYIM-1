@@ -259,7 +259,7 @@ class ChatKitClientLocalizationsZh extends ChatKitClientLocalizations {
   String get chatSetting => '聊天设置';
 
   @override
-  String get chatMessageSignal => '标记';
+  String get chatMessageSignal => '置顶消息';
 
   @override
   String get chatMessageOpenMessageNotice => '开启消息提醒';
