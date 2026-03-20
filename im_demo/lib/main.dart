@@ -56,27 +56,7 @@ void main(List<String> args) async {
   );
 
   if (args.isNotEmpty && args.first == 'multi_window') {
-    await SentryFlutter.init(
-      (options) {
-        options.dsn =
-            'https://c66335f0044b6551741b3d5748d1fcc7@o4509395299205120.ingest.us.sentry.io/4511008204587008';
-        // Adds request headers and IP for users, for more info visit:
-        // https://docs.sentry.io/platforms/dart/guides/flutter/data-management/data-collected/
-        options.sendDefaultPii = true;
-        options.enableLogs = true;
-        // Set tracesSampleRate to 1.0 to capture 100% of transactions for tracing.
-        // We recommend adjusting this value in production.
-        options.tracesSampleRate = 1.0;
-        // The sampling rate for profiling is relative to tracesSampleRate
-        // Setting to 1.0 will profile 100% of sampled transactions:
-        options.profilesSampleRate = 1.0;
-        // Configure Session Replay
-        options.replay.sessionSampleRate = 0.1;
-        options.replay.onErrorSampleRate = 1.0;
-      },
-      appRunner: () => runApp(
-          SentryWidget(child: DesktopNotificationWindow.fromLaunchArgs(args))),
-    );
+    runApp(DesktopNotificationWindow.fromLaunchArgs(args));
   }
 
   if (Platform.isMacOS || Platform.isWindows) {
@@ -97,26 +77,7 @@ void main(List<String> args) async {
       });
     } catch (_) {}
   }
-  await SentryFlutter.init(
-    (options) {
-      options.dsn =
-          'https://c66335f0044b6551741b3d5748d1fcc7@o4509395299205120.ingest.us.sentry.io/4511008204587008';
-      // Adds request headers and IP for users, for more info visit:
-      // https://docs.sentry.io/platforms/dart/guides/flutter/data-management/data-collected/
-      options.sendDefaultPii = true;
-      options.enableLogs = true;
-      // Set tracesSampleRate to 1.0 to capture 100% of transactions for tracing.
-      // We recommend adjusting this value in production.
-      options.tracesSampleRate = 1.0;
-      // The sampling rate for profiling is relative to tracesSampleRate
-      // Setting to 1.0 will profile 100% of sampled transactions:
-      options.profilesSampleRate = 1.0;
-      // Configure Session Replay
-      options.replay.sessionSampleRate = 0.1;
-      options.replay.onErrorSampleRate = 1.0;
-    },
-    appRunner: () => runApp(SentryWidget(child: const MainApp())),
-  );
+  runApp(const MainApp());
 }
 
 class MainApp extends StatefulWidget {
