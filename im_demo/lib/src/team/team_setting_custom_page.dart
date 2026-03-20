@@ -99,7 +99,8 @@ class _TeamSettingCustomPageState extends State<TeamSettingCustomPage> {
             'mostCount': maxInvite,
             'filterUser': filterAccIds,
             'returnContact': true,
-            'includeAIUser': true
+            'includeAIUser': true,
+            'showSelectAllButton': true,
           });
     } else {
       result = await goToContactSelector(context,
@@ -119,10 +120,34 @@ class _TeamSettingCustomPageState extends State<TeamSettingCustomPage> {
       if (accounts.isEmpty) {
         return;
       }
-      final inviteResult = await context
-          .read<TeamSettingViewModel>()
-          .addMembers(team.teamId, accounts);
-      if (inviteResult.isSuccess != true) {
+      bool inviteFailed = false;
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        useRootNavigator: true,
+        builder: (_) => const Center(child: CircularProgressIndicator()),
+      );
+      try {
+        for (var i = 0; i < accounts.length; i += 200) {
+          final batch =
+              accounts.skip(i).take(200).where((e) => e.isNotEmpty).toList();
+          if (batch.isEmpty) {
+            continue;
+          }
+          final inviteResult = await context
+              .read<TeamSettingViewModel>()
+              .addMembers(team.teamId, batch);
+          if (inviteResult.isSuccess != true) {
+            inviteFailed = true;
+            break;
+          }
+        }
+      } finally {
+        if (mounted) {
+          Navigator.of(context, rootNavigator: true).pop();
+        }
+      }
+      if (inviteFailed) {
         ChatToast.toast(S.of(context).teamSettingFailed);
       }
     }

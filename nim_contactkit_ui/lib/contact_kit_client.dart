@@ -154,6 +154,9 @@ class ContactKitClient {
               includeAIUser: IMKitRouter.getArgumentFormMap<bool>(
                       context, 'includeAIUser') ??
                   false,
+              showSelectAllButton: IMKitRouter.getArgumentFormMap<bool>(
+                      context, 'showSelectAllButton') ??
+                  false,
             ));
 
     IMKitRouter.instance.registerRouter(

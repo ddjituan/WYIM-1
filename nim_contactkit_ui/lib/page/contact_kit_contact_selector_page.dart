@@ -2,19 +2,18 @@
 // Use of this source code is governed by a MIT license that can be
 // found in the LICENSE file.
 
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:netease_common_ui/utils/color_utils.dart';
 import 'package:netease_common_ui/utils/connectivity_checker.dart';
 import 'package:netease_common_ui/widgets/keepalive_wrapper.dart';
-import 'package:netease_common_ui/widgets/radio_button.dart';
 import 'package:netease_common_ui/widgets/transparent_scaffold.dart';
 import 'package:nim_chatkit/im_kit_client.dart';
 import 'package:nim_chatkit/model/contact_info.dart';
-import 'package:nim_chatkit/manager/ai_user_manager.dart';
 import 'package:nim_chatkit/repo/contact_repo.dart';
 import 'package:nim_contactkit_ui/widgets/contact_kit_contact_list_view.dart';
-import 'package:nim_core_v2/nim_core.dart';
 import 'package:common/common.dart';
 
 import '../contact_kit_client.dart';
@@ -33,6 +32,8 @@ class ContactKitSelectorPage extends StatefulWidget {
 
   final bool includeAIUser;
 
+  final bool showSelectAllButton;
+
   ContactKitSelectorPage(
       {Key? key,
       this.mostSelectedCount,
@@ -40,7 +41,8 @@ class ContactKitSelectorPage extends StatefulWidget {
       this.returnContact,
       this.includeBlackList = false,
       this.includeAIUser = false,
-      this.includeSelf = false})
+      this.includeSelf = false,
+      this.showSelectAllButton = false})
       : super(key: key);
 
   @override
@@ -56,6 +58,9 @@ class _ContactSelectorState extends State<ContactKitSelectorPage>
   TabController? _tabController;
 
   bool showAIPage = false;
+
+  bool get _shouldShowSelectAll =>
+      widget.showSelectAllButton && (Platform.isMacOS || Platform.isWindows);
 
   final TextEditingController _searchController = TextEditingController();
   String _searchKeyword = '';
@@ -142,6 +147,41 @@ class _ContactSelectorState extends State<ContactKitSelectorPage>
     }).toList();
   }
 
+  void _handleSelectAll() {
+    if (contacts.isEmpty) {
+      ChatToast.toast(S.of(context).contactFriendEmpty);
+      return;
+    }
+
+    final existingIds =
+        selectedUser.map((e) => e.user.accountId).whereType<String>().toSet();
+    var candidates = contacts
+        .where((contact) =>
+            contact.user.accountId != null &&
+            !existingIds.contains(contact.user.accountId))
+        .toList();
+
+    if (widget.mostSelectedCount != null) {
+      final remaining = widget.mostSelectedCount! - selectedUser.length;
+      if (remaining <= 0) {
+        ChatToast.toast(S.of(context).contactSelectAsMost);
+        return;
+      }
+      if (candidates.length > remaining) {
+        candidates = candidates.take(remaining).toList();
+        ChatToast.toast(S.of(context).contactSelectAsMost);
+      }
+    }
+
+    if (candidates.isEmpty) {
+      return;
+    }
+
+    setState(() {
+      selectedUser.addAll(candidates);
+    });
+  }
+
   ///获取联系人列表
   Widget getContactListView() {
     final filteredContacts = _filterContacts(contacts);
@@ -196,6 +236,18 @@ class _ContactSelectorState extends State<ContactKitSelectorPage>
       centerTitle: true,
       elevation: 0,
       actions: [
+        if (_shouldShowSelectAll)
+          InkWell(
+            onTap: _handleSelectAll,
+            child: Container(
+              alignment: Alignment.center,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Text(
+                '全选',
+                style: TextStyle(fontSize: 16, color: '#337EFF'.toColor()),
+              ),
+            ),
+          ),
         InkWell(
           onTap: () async {
             if (selectedUser.isEmpty) {
