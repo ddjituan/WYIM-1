@@ -6,6 +6,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:common/common.dart';
+import 'package:common/enterprise_account.dart';
 import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
 import 'package:go_router/go_router.dart';
@@ -34,7 +35,6 @@ import 'package:nim_chatkit_ui/router/chat_route_names.dart';
 import 'package:nim_chatkit_ui/view/chat_kit_message_list/chat_kit_message_list.dart';
 import 'package:nim_chatkit_ui/view/chat_kit_message_list/item/chat_kit_message_item.dart';
 import 'package:nim_chatkit_ui/view/chat_kit_message_list/pop_menu/chat_kit_pop_actions.dart';
-import 'package:nim_chatkit_ui/view/page/chat_pin_page.dart';
 import 'package:nim_chatkit_ui/view/page/chat_setting_page.dart';
 import 'package:nim_chatkit_ui/view_model/chat_view_model.dart';
 import 'package:nim_conversationkit_ui/view_model/conversation_view_model.dart';
@@ -54,6 +54,7 @@ import '../input/quick_reply/desktop_quick_reply_editor.dart';
 import '../input/quick_reply/desktop_quick_reply_management.dart';
 import '../input/quick_reply/desktop_quick_reply_panel.dart';
 import '../input/quick_reply/quick_reply_store.dart';
+import 'chat_pin_page.dart';
 import 'package:nim_teamkit_ui/view/pages/team_kit_member_profile_page.dart';
 
 class ChatPage extends StatefulWidget {
@@ -808,6 +809,14 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
     if (NavigationHelper.isDesktop) {
       _initQuickReplyPreferences();
     }
+    if (IMKitClient.enablePin) {
+      _loadPinnedMessagePreview();
+      _pinSubscription = NimCore
+          .instance.messageService.onMessagePinNotification
+          .listen((event) {
+        _loadPinnedMessagePreview();
+      });
+    }
     Future.delayed(const Duration(milliseconds: 500), () {
       if (mounted) {
         _preloadStickers();
@@ -917,6 +926,7 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
     _clearChattingAccount();
     autoController.removeListener(_handleScrollChange);
     IMKitRouter.instance.routeObserver.unsubscribe(this);
+    _pinSubscription?.cancel();
     super.dispose();
   }
 
@@ -1662,8 +1672,10 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
               ChatViewModel(widget.conversationId, widget.conversationType),
           builder: (context, wg) {
             final chatViewModel = context.watch<ChatViewModel>();
+            _cachedViewModel = chatViewModel;
             final Widget? loginInfoBanner =
                 _buildLoginInfoBanner(chatViewModel);
+            final Widget? pinnedBanner = _buildPinnedMessageBanner();
             String title;
             String inputHint = chatViewModel.chatTitle;
             if (chatViewModel.isTyping) {
@@ -1780,7 +1792,7 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
                   )
                 : Text(
                     title,
-                    style: titleTextStyle,
+                    maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   );
 
@@ -1874,6 +1886,7 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
                                 padding: const EdgeInsets.only(bottom: 8),
                                 child: _buildAnnouncePopup(),
                               ),
+                            if (pinnedBanner != null) pinnedBanner,
                             Expanded(
                               child: Row(
                                 children: [
