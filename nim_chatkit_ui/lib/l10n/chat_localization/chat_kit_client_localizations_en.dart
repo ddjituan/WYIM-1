@@ -1205,4 +1205,7 @@ class ChatKitClientLocalizationsEn extends ChatKitClientLocalizations {
 
   @override
   String get translateFailed => 'Translation failed';
+
+  @override
+  String get selectAll => 'Select all';
 }

@@ -1178,4 +1178,7 @@ class ChatKitClientLocalizationsZh extends ChatKitClientLocalizations {
 
   @override
   String get translateFailed => '翻译失败';
+
+  @override
+  String get selectAll => '全选';
 }

@@ -1207,4 +1207,7 @@ class ChatKitClientLocalizationsVi extends ChatKitClientLocalizations {
 
   @override
   String get translateFailed => 'Bản dịch thất bại';
+
+  @override
+  String get selectAll => 'Chọn tất cả';
 }

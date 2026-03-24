@@ -504,7 +504,12 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
           return messageItemBuilder!.textMessageBuilder!(message.nimMessage);
         }
         return ChatKitMessageTextItem(
-            message: message.nimMessage, chatUIConfig: widget.chatUIConfig);
+          message: message.nimMessage,
+          chatUIConfig: widget.chatUIConfig,
+          onSecondaryTap: NavigationHelper.isDesktop
+              ? (position) => _onMessageMenuRequest(context, position)
+              : null,
+        );
       case NIMMessageType.audio:
         if (messageItemBuilder?.audioMessageBuilder != null) {
           return messageItemBuilder!.audioMessageBuilder!(message.nimMessage);

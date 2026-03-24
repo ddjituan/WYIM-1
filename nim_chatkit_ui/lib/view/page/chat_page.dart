@@ -148,6 +148,12 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
 
   Timer? _typingTimer;
 
+  // 桌面端标题/状态可选中支持
+  final FocusNode _titleFocusNode = FocusNode(debugLabel: 'chat_title_focus');
+  final FocusNode _statusFocusNode = FocusNode(debugLabel: 'chat_status_focus');
+  final GlobalKey _titleSelectableKey = GlobalKey();
+  final GlobalKey _statusSelectableKey = GlobalKey();
+
   int _remainTime = 5;
 
   StreamSubscription? _teamDismissSub;
@@ -923,6 +929,8 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
     _typingTimer?.cancel();
     ChatAudioPlayer.instance.release();
     _teamDismissSub?.cancel();
+    _titleFocusNode.dispose();
+    _statusFocusNode.dispose();
     _clearChattingAccount();
     autoController.removeListener(_handleScrollChange);
     IMKitRouter.instance.routeObserver.unsubscribe(this);
@@ -1772,14 +1780,16 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       Flexible(
-                        child: Text(
+                        child: _buildDesktopSelectableText(
                           title,
-                          style: TextStyle(
+                          const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
-                            color: const Color(0xFFE6605C),
+                            color: Color(0xFFE6605C),
                           ),
-                          overflow: TextOverflow.ellipsis,
+                          maxLines: 1,
+                          key: _titleSelectableKey,
+                          focusNode: _titleFocusNode,
                         ),
                       ),
                       SvgPicture.asset(
@@ -1790,10 +1800,16 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
                       ),
                     ],
                   )
-                : Text(
+                : _buildDesktopSelectableText(
                     title,
+                    const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: CommonColors.color_333333,
+                    ),
                     maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                    key: _titleSelectableKey,
+                    focusNode: _titleFocusNode,
                   );
 
             final List<Widget> titleColumnChildren = <Widget>[
@@ -1806,9 +1822,12 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
                 mainAxisSize: MainAxisSize.min,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text(
+                  _buildDesktopSelectableText(
                     statusLabel,
-                    style: statusTextStyle,
+                    statusTextStyle,
+                    maxLines: 1,
+                    key: _statusSelectableKey,
+                    focusNode: _statusFocusNode,
                   ),
                   if (showEarIcon) ...[
                     const SizedBox(width: 8),
@@ -2142,4 +2161,84 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
           }),
     );
   }
+}
+
+Widget _buildDesktopSelectableText(
+  String text,
+  TextStyle style, {
+  int maxLines = 1,
+  GlobalKey? key,
+  FocusNode? focusNode,
+}) {
+  if (!NavigationHelper.isDesktop) {
+    return Text(
+      text,
+      maxLines: maxLines,
+      overflow: TextOverflow.ellipsis,
+      style: style,
+    );
+  }
+
+  return GestureDetector(
+    behavior: HitTestBehavior.translucent,
+    onTap: () => focusNode?.requestFocus(),
+    child: SelectableText(
+      text,
+      key: key,
+      maxLines: maxLines,
+      focusNode: focusNode,
+      enableInteractiveSelection: true,
+      onSelectionChanged: (selection, cause) {
+        if (cause == SelectionChangedCause.doubleTap) {
+          focusNode?.requestFocus();
+          final state = key?.currentState;
+          if (state != null) {
+            final dynamic dynState = state;
+            if (dynState.selectAll is Function) {
+              dynState.selectAll(SelectionChangedCause.doubleTap);
+            }
+          }
+        }
+      },
+      contextMenuBuilder: _buildDesktopSelectAllCopyMenu,
+      style: style,
+    ),
+  );
+}
+
+Widget _buildDesktopSelectAllCopyMenu(
+  BuildContext context,
+  EditableTextState state,
+) {
+  if (!NavigationHelper.isDesktop) {
+    return const SizedBox.shrink();
+  }
+  final localizations = MaterialLocalizations.of(context);
+  final anchors = state.contextMenuAnchors;
+  final selection = state.textEditingValue.selection;
+  final bool canCopy = !selection.isCollapsed;
+  return TextSelectionToolbar(
+    anchorAbove: anchors.primaryAnchor,
+    anchorBelow: anchors.primaryAnchor,
+    children: [
+      TextSelectionToolbarTextButton(
+        padding: const EdgeInsets.all(8),
+        onPressed: () {
+          state.selectAll(SelectionChangedCause.toolbar);
+          state.hideToolbar();
+        },
+        child: Text(localizations.selectAllButtonLabel),
+      ),
+      TextSelectionToolbarTextButton(
+        padding: const EdgeInsets.all(8),
+        onPressed: canCopy
+            ? () {
+                state.copySelection(SelectionChangedCause.toolbar);
+                state.hideToolbar();
+              }
+            : null,
+        child: Text(localizations.copyButtonLabel),
+      ),
+    ],
+  );
 }

@@ -30,14 +30,16 @@ class ChatKitMessageTextItem extends StatefulWidget {
   final bool needPadding;
 
   final int? maxLines;
+  final void Function(Offset?)? onSecondaryTap;
 
-  const ChatKitMessageTextItem(
-      {Key? key,
-      required this.message,
-      this.chatUIConfig,
-      this.needPadding = true,
-      this.maxLines})
-      : super(key: key);
+  const ChatKitMessageTextItem({
+    Key? key,
+    required this.message,
+    this.chatUIConfig,
+    this.needPadding = true,
+    this.maxLines,
+    this.onSecondaryTap,
+  }) : super(key: key);
 
   @override
   State<StatefulWidget> createState() => ChatKitMessageTextState();
@@ -51,7 +53,11 @@ class ChatKitMessageTextState extends State<ChatKitMessageTextItem> {
   );
 
   bool? _showEachMessageTime;
+  final FocusNode _desktopFocusNode =
+      FocusNode(debugLabel: 'chat_text_desktop_focus');
+  final GlobalKey _selectableTextKey = GlobalKey();
   late final VoidCallback _prefListener;
+  Offset? _lastSecondaryTapPosition;
 
   @override
   void initState() {
@@ -70,6 +76,7 @@ class ChatKitMessageTextState extends State<ChatKitMessageTextItem> {
   @override
   void dispose() {
     _MessageTimePreference.notifier.removeListener(_prefListener);
+    _desktopFocusNode.dispose();
     super.dispose();
   }
 
@@ -150,13 +157,25 @@ class ChatKitMessageTextState extends State<ChatKitMessageTextItem> {
       spans.addAll(_buildTextSpans(context, text, 0,
           chatUIConfig: widget.chatUIConfig, remoteExtension: remoteExtension));
     }
-    final Widget textWidget = widget.maxLines == null
-        ? Text.rich(TextSpan(children: spans))
-        : Text.rich(
-            TextSpan(children: spans),
-            maxLines: widget.maxLines,
-            overflow: TextOverflow.ellipsis,
-          );
+    final bool isDesktop = NavigationHelper.isDesktop;
+    final Widget textWidget = isDesktop
+        ? GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => _desktopFocusNode.requestFocus(),
+            child: SelectableText.rich(TextSpan(children: spans),
+                key: _selectableTextKey,
+                maxLines: widget.maxLines,
+                focusNode: _desktopFocusNode,
+                enableInteractiveSelection: true,
+                contextMenuBuilder: _buildDesktopSelectAllCopyMenu),
+          )
+        : widget.maxLines == null
+            ? Text.rich(TextSpan(children: spans))
+            : Text.rich(
+                TextSpan(children: spans),
+                maxLines: widget.maxLines,
+                overflow: TextOverflow.ellipsis,
+              );
     return Container(
       //放到里面
       padding: widget.needPadding
@@ -278,4 +297,41 @@ class AitItemModel {
   AitSegment segment;
 
   AitItemModel(this.account, this.text, this.segment);
+}
+
+Widget _buildDesktopSelectAllCopyMenu(
+  BuildContext context,
+  EditableTextState state,
+) {
+  if (!NavigationHelper.isDesktop) {
+    return const SizedBox.shrink();
+  }
+  final localizations = MaterialLocalizations.of(context);
+  final anchors = state.contextMenuAnchors;
+  final selection = state.textEditingValue.selection;
+  final bool canCopy = !selection.isCollapsed;
+  return TextSelectionToolbar(
+    anchorAbove: anchors.primaryAnchor,
+    anchorBelow: anchors.primaryAnchor,
+    children: [
+      TextSelectionToolbarTextButton(
+        padding: const EdgeInsets.all(8),
+        onPressed: () {
+          state.selectAll(SelectionChangedCause.toolbar);
+          state.hideToolbar();
+        },
+        child: Text(localizations.selectAllButtonLabel),
+      ),
+      TextSelectionToolbarTextButton(
+        padding: const EdgeInsets.all(8),
+        onPressed: canCopy
+            ? () {
+                state.copySelection(SelectionChangedCause.toolbar);
+                state.hideToolbar();
+              }
+            : null,
+        child: Text(localizations.copyButtonLabel),
+      ),
+    ],
+  );
 }

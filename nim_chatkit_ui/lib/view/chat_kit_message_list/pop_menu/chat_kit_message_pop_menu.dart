@@ -1139,7 +1139,15 @@ class ChatKitMessagePopMenu {
 
   List<Widget> _buildLongPressTipItem(
       BuildContext context, ChatUIConfig? config, ChatMessage message) {
+    // final bool isTextMessage =
+    //     message.nimMessage.messageType == NIMMessageType.text;
     final firstRowList = [
+      // if (isTextMessage)
+      //   {
+      //     "label": MaterialLocalizations.of(context).selectAllButtonLabel,
+      //     "id": 'selectAllMessage',
+      //     "icon": "images/ic_chat_copy.svg"
+      //   },
       if (_showCopy(config, message))
         {
           "label": S.of(context).chatMessageActionCopy,
@@ -1398,6 +1406,12 @@ class ChatKitMessagePopMenu {
         ),
       ),
     );
+  }
+}
+
+void _selectAllText(ChatMessage message) {
+  if (message.nimMessage.messageType != NIMMessageType.text) {
+    return;
   }
 }
 

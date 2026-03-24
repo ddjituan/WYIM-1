@@ -2169,6 +2169,12 @@ abstract class ChatKitClientLocalizations {
   /// In en, this message translates to:
   /// **'Translation failed'**
   String get translateFailed;
+
+  /// No description provided for @selectAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all'**
+  String get selectAll;
 }
 
 class _ChatKitClientLocalizationsDelegate
