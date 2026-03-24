@@ -108,15 +108,22 @@ class NIMSDKOptionsConfig {
   }
 
   static Future<NIMStatusBarNotificationConfig>
-      //todo 设置Android通知栏点击跳转类
       loadStatusBarNotificationConfig() async {
     final config = await ConfigRepo.getStatusBarNotificationConfig();
     if (config == null) {
       return NIMStatusBarNotificationConfig(
         notificationEntranceClassName: 'com.tfchat.chat.MainActivity',
         notificationExtraType: NIMNotificationExtraType.jsonArrStr,
+        notificationFoldStyle: NIMNotificationFoldStyle.expand,
       );
     } else {
+      if (config.notificationFoldStyle != NIMNotificationFoldStyle.expand) {
+        return NIMStatusBarNotificationConfig(
+          notificationEntranceClassName: 'com.tfchat.chat.MainActivity',
+          notificationExtraType: NIMNotificationExtraType.jsonArrStr,
+          notificationFoldStyle: NIMNotificationFoldStyle.expand,
+        );
+      }
       config.notificationEntranceClassName = 'com.tfchat.chat.MainActivity';
       config.notificationExtraType = NIMNotificationExtraType.jsonArrStr;
       return config;
