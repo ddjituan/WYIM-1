@@ -952,7 +952,7 @@ class _LoginPageState extends State<LoginPage> {
                 actionText: s.loginActionNoAccount,
                 onActionTap: _openRegister,
                 actions: [
-                  if (widget.showServiceButton && isDesktop)
+                  if (false)
                     GestureDetector(
                       onTap: _openServiceSetting,
                       child: Container(
