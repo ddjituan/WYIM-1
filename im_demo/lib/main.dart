@@ -88,14 +88,18 @@ void main(List<String> args) async {
       MonitorType.looperStack,
       MonitorType.exception
     ];
-    options.userId = 'pro_tester'; // 用户账户信息(比如qq号，手机号等等)，用于排查问题
+    options.userId = 'pro_tester';
+
+    WidgetsFlutterBinding.ensureInitialized();
+    final zone = Zone.current; // ！！！！！！获取zone！！！！！
 
     Bugly.init(options, appRunner: () {
-      runApp(const MainApp()); // 将原来的runApp调用包到这个闭包中
+      zone.run(
+          () => runApp(const MainApp())); // ！！！！！！这里改成在zone中运行runApp！！！！！！！
     }, beforeInitRunner: (options) {
-      options.appId = 'bd65b1504b'; // 前面记录的APP ID
-      options.appKey = '093a83ea-4516-4040-a4ff-5979a60c2545'; // 前面记录的APP KEY
-      options.bundleId = 'com.tfchat.chat'; // bundleId，根据实际情况填上即可
+      options.appId = 'bd65b1504b'; // 注册产品的appid
+      options.appKey = '093a83ea-4516-4040-a4ff-5979a60c2545'; // 注册产品的appkey
+      options.bundleId = 'com.tfchat.chat';
     });
   }
 }
