@@ -2979,6 +2979,18 @@ abstract class DemoKitClientLocalizations {
   /// In en, this message translates to:
   /// **'Language'**
   String get servicePushLanguage;
+
+  /// No description provided for @teamMuteAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'- The following messages are still notified'**
+  String get teamMuteAdmin;
+
+  /// No description provided for @teamMuteAdminSubTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'@Me, @Everyone, Group Owner & Admin messages'**
+  String get teamMuteAdminSubTitle;
 }
 
 class _DemoKitClientLocalizationsDelegate

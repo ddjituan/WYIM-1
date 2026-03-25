@@ -1574,4 +1574,11 @@ class DemoKitClientLocalizationsEn extends DemoKitClientLocalizations {
 
   @override
   String get servicePushLanguage => 'Language';
+
+  @override
+  String get teamMuteAdmin => '- The following messages are still notified';
+
+  @override
+  String get teamMuteAdminSubTitle =>
+      '@Me, @Everyone, Group Owner & Admin messages';
 }

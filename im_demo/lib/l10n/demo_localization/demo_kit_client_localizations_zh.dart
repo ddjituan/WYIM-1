@@ -1499,4 +1499,10 @@ class DemoKitClientLocalizationsZh extends DemoKitClientLocalizations {
 
   @override
   String get servicePushLanguage => '语言';
+
+  @override
+  String get teamMuteAdmin => '-以下消息仍通知';
+
+  @override
+  String get teamMuteAdminSubTitle => '@我 @所有人 群主管理员消息';
 }

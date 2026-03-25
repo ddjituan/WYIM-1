@@ -622,4 +622,6 @@
   "serverLocale":"Ngôn ngữ đẩy",
   "logUploadSuccess":"Tải lên thành công, liên kết nhật ký đã được tạo. Quay lại cửa sổ trò chuyện, dán và gửi cho khách hàng."
   ,"servicePushLanguage":"Ngôn ngữ"
+  ,"teamMuteAdmin":"- Các tin nhắn sau vẫn được thông báo"
+  ,"teamMuteAdminSubTitle":"Tin nhắn @Me, @Everyone, Chủ nhóm & Quản trị viên"
 }

@@ -1574,4 +1574,11 @@ class DemoKitClientLocalizationsVi extends DemoKitClientLocalizations {
 
   @override
   String get servicePushLanguage => 'Ngôn ngữ';
+
+  @override
+  String get teamMuteAdmin => '- Các tin nhắn sau vẫn được thông báo';
+
+  @override
+  String get teamMuteAdminSubTitle =>
+      'Tin nhắn @Me, @Everyone, Chủ nhóm & Quản trị viên';
 }

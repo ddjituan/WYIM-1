@@ -622,4 +622,6 @@
   "serverLocale":"推送语言",
   "logUploadSuccess":"上传成功,日志链接已生成,返回聊天窗口粘贴发送给客服!"
   ,"servicePushLanguage":"语言"
+  ,"teamMuteAdmin":"-以下消息仍通知"
+  ,"teamMuteAdminSubTitle":"@我 @所有人 群主管理员消息"
 }

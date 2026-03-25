@@ -1422,7 +1422,7 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           width: double.infinity,
-          height: 68,
+          height: 70,
           decoration: BoxDecoration(
             color: Colors.white,
             boxShadow: const [

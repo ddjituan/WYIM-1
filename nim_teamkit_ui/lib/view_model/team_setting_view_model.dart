@@ -30,6 +30,7 @@ class TeamSettingViewModel extends ChangeNotifier {
 
   //群通知
   bool messageTip = true;
+  bool muteAdmin = false;
   //置顶
   bool isStick = false;
   //禁言
@@ -53,6 +54,22 @@ class TeamSettingViewModel extends ChangeNotifier {
 
   List<StreamSubscription> _teamSub = List.empty(growable: true);
 
+  Future<bool> getTeamMuteAdmin(String teamId) async {
+    var result = await NimCore.instance.settingsService.getTeamMessageMuteMode(
+      teamId,
+      NIMTeamType.typeNormal,
+    );
+    return result.data == NIMTeamMessageMuteMode.teamMessageMuteModeManagerOff;
+  }
+
+  Future<bool> getTeamNotify(String teamId) async {
+    var result = await NimCore.instance.settingsService.getTeamMessageMuteMode(
+      teamId,
+      NIMTeamType.typeNormal,
+    );
+    return result.data == NIMTeamMessageMuteMode.teamMessageMuteModeOff;
+  }
+
   void requestTeamData(String teamId) async {
     final teamInfo = await TeamRepo.getTeamInfo(teamId, NIMTeamType.typeNormal);
     if (teamInfo != null) {
@@ -62,7 +79,9 @@ class TeamSettingViewModel extends ChangeNotifier {
 
     isStick = await TeamRepo.isStickTop(teamId, NIMTeamType.typeNormal);
 
-    messageTip = await TeamRepo.getTeamNotify(teamId);
+    messageTip = await getTeamNotify(teamId);
+    muteAdmin = await getTeamMuteAdmin(teamId);
+
     muteAllMember = (teamWithMember?.team.chatBannedMode ==
             NIMTeamChatBannedMode.chatBannedModeBannedNormal) ||
         (teamWithMember?.team.chatBannedMode ==
@@ -213,6 +232,29 @@ class TeamSettingViewModel extends ChangeNotifier {
       }
     });
     messageTip = !mute;
+    notifyListeners();
+  }
+
+  Future<void> updateTeamNotifyMuteAdmin(String teamId, bool mute) async {
+    if (!(await haveConnectivity())) {
+      return;
+    }
+    var mode = mute
+        ? NIMTeamMessageMuteMode.teamMessageMuteModeManagerOff
+        : NIMTeamMessageMuteMode.teamMessageMuteModeOn;
+    NimCore.instance.settingsService
+        .setTeamMessageMuteMode(
+      teamId,
+      NIMTeamType.typeNormal,
+      mode,
+    )
+        .then((value) {
+      if (!value.isSuccess) {
+        muteAdmin = !mute;
+        notifyListeners();
+      }
+    });
+    muteAdmin = mute;
     notifyListeners();
   }
 

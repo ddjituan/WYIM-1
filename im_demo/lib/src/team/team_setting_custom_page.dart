@@ -310,6 +310,17 @@ class _TeamSettingCustomPageState extends State<TeamSettingCustomPage> {
           context.read<TeamSettingViewModel>().muteTeam(teamId, value);
         },
       ),
+      if (!viewModel.messageTip)
+        _buildSwitchRow(
+          title: appStrings.teamMuteAdmin,
+          value: viewModel.muteAdmin,
+          subtitle: appStrings.teamMuteAdminSubTitle,
+          onChanged: (value) {
+            context
+                .read<TeamSettingViewModel>()
+                .updateTeamNotifyMuteAdmin(teamId, value);
+          },
+        ),
       const Divider(height: 1, color: Color(0xFFE5E6EB)),
       _buildSwitchRow(
         title: appStrings.teamSettingPinChat,
@@ -396,19 +407,45 @@ class _TeamSettingCustomPageState extends State<TeamSettingCustomPage> {
   Widget _buildSwitchRow(
       {required String title,
       required bool value,
-      required ValueChanged<bool> onChanged}) {
+      required ValueChanged<bool> onChanged,
+      String? subtitle}) {
     return Container(
       color: Colors.white,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         child: Row(
           children: [
-            Expanded(
-              child: Text(
-                title,
-                style: _titleStyle,
+            if (subtitle == null)
+              Expanded(
+                child: Text(
+                  title,
+                  style: _titleStyle,
+                ),
+              )
+            else
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: _titleStyle,
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: Text(
+                        subtitle,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: CommonColors.color_999999,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
             CupertinoSwitch(
               activeTrackColor: CommonColors.color_337eff,
               value: value,
