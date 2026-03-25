@@ -11,7 +11,6 @@ import 'package:common/error_code.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bugly/flutter_bugly.dart';
 import 'package:im_demo/l10n/S.dart';
 import 'package:im_demo/src/auth/auth_flow_actions.dart';
 import 'package:im_demo/src/auth/auth_models.dart';
@@ -457,11 +456,6 @@ class _SplashState extends State<SplashPage> {
         });
       }
     } catch (e) {
-      FlutterBugly.uploadException(
-        type: 'Error',
-        message: '自动登录失败',
-        detail: e.toString(),
-      );
       setState(() {
         _initFailed = true;
         _initError = s.splashInitException(e.toString());

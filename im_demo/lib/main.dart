@@ -7,6 +7,7 @@ import 'dart:io';
 
 import 'package:bitsdojo_window/bitsdojo_window.dart';
 import 'package:bot_toast/bot_toast.dart';
+import 'package:bugly_pro_flutter/bugly.dart';
 import 'package:common/common.dart';
 import 'package:common/error_code.dart';
 import 'package:desktop_multi_window/desktop_multi_window.dart';
@@ -14,7 +15,6 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_bugly/flutter_bugly.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:im_demo/l10n/S.dart';
@@ -51,6 +51,10 @@ import 'package:tray_manager/tray_manager.dart';
 const String languageSystem = 'system';
 
 void main(List<String> args) async {
+  WidgetsFlutterBinding.ensureInitialized();
+  SystemChrome.setSystemUIOverlayStyle(
+    const SystemUiOverlayStyle(statusBarColor: Colors.transparent),
+  );
   if (args.isNotEmpty && args.first == 'multi_window') {
     runApp(DesktopNotificationWindow.fromLaunchArgs(args));
   }
@@ -74,17 +78,24 @@ void main(List<String> args) async {
     } catch (_) {}
     runApp(const MainApp());
   } else {
-    FlutterBugly.postCatchedException(() {
-      WidgetsFlutterBinding.ensureInitialized();
-      SystemChrome.setSystemUIOverlayStyle(
-        const SystemUiOverlayStyle(statusBarColor: Colors.transparent),
-      );
-      runApp(const MainApp());
-      FlutterBugly.init(
-        androidAppId: "d654c3d7f5",
-        iOSAppId: "11cae48791",
-        blockMonitorTimeout: 2,
-      );
+    BuglyOptions options = BuglyOptions(
+        appId: 'bd65b1504b',
+        appKey: '093a83ea-4516-4040-a4ff-5979a60c2545',
+        bundleId: 'com.tfchat.chat');
+    options.monitorTypes = [
+      MonitorType.launchMetric,
+      MonitorType.looperMetric,
+      MonitorType.looperStack,
+      MonitorType.exception
+    ];
+    options.userId = 'pro_tester'; // 用户账户信息(比如qq号，手机号等等)，用于排查问题
+
+    Bugly.init(options, appRunner: () {
+      runApp(const MainApp()); // 将原来的runApp调用包到这个闭包中
+    }, beforeInitRunner: (options) {
+      options.appId = 'bd65b1504b'; // 前面记录的APP ID
+      options.appKey = '093a83ea-4516-4040-a4ff-5979a60c2545'; // 前面记录的APP KEY
+      options.bundleId = 'com.tfchat.chat'; // bundleId，根据实际情况填上即可
     });
   }
 }
