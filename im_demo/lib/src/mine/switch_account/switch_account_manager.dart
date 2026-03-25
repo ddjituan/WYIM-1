@@ -146,6 +146,10 @@ class SwitchAccountManager {
             _forceNextLogin || Platform.isWindows || Platform.isMacOS;
         _forceNextLogin = false;
 
+        NimCore.instance.loginService.tokenProvider = (String _) async {
+          return password;
+        };
+
         final result = await IMKitClient.loginIMWithResult(
           account,
           password,
@@ -254,6 +258,10 @@ class SwitchAccountManager {
           payload['safe_pwd'] = safePassword;
         }
         return jsonEncode(payload);
+      };
+
+      NimCore.instance.loginService.tokenProvider = (String _) async {
+        return password;
       };
 
       try {

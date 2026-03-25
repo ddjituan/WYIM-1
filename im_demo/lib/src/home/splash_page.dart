@@ -300,6 +300,9 @@ class _SplashState extends State<SplashPage> {
       }
       return jsonEncode(payload);
     };
+    NimCore.instance.loginService.tokenProvider = (String _) async {
+      return password;
+    };
 
     try {
       final result = await IMKitClient.loginIMWithResult(
@@ -582,6 +585,10 @@ class _SplashState extends State<SplashPage> {
     if (_forceNextLogin) {
       _forceNextLogin = false;
     }
+
+    NimCore.instance.loginService.tokenProvider = (String _) async {
+      return password;
+    };
 
     final result = await IMKitClient.loginIMWithResult(
       account,
