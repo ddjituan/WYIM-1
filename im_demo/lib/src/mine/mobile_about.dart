@@ -17,6 +17,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:netease_common_ui/utils/color_utils.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 import '../../l10n/S.dart';
 
@@ -79,6 +80,19 @@ class _MobileAboutPageState extends State<MobileAboutPage> {
     setState(() {
       _uploadingLogs = true;
     });
+
+    if (Platform.isAndroid) {
+      final granted = await _ensureStoragePermission();
+      if (!granted) {
+        if (mounted) {
+          setState(() {
+            _uploadingLogs = false;
+          });
+        }
+        ChatToast.toast(s.requestFail);
+        return;
+      }
+    }
 
     const total = 3;
     final progress = ValueNotifier<int>(0);
@@ -147,6 +161,29 @@ class _MobileAboutPageState extends State<MobileAboutPage> {
       }
       progress.dispose();
     }
+  }
+
+  Future<bool> _ensureStoragePermission() async {
+    if (!Platform.isAndroid) {
+      return true;
+    }
+
+    // On Android 11+ prefer MANAGE_EXTERNAL_STORAGE; fall back to STORAGE for older versions.
+    var status = await Permission.manageExternalStorage.status;
+    if (status.isGranted) {
+      return true;
+    }
+    status = await Permission.manageExternalStorage.request();
+    if (status.isGranted) {
+      return true;
+    }
+
+    var legacy = await Permission.storage.status;
+    if (legacy.isGranted) {
+      return true;
+    }
+    legacy = await Permission.storage.request();
+    return legacy.isGranted;
   }
 
   void _showUploadProgressDialog(ValueNotifier<int> progress, int total) {
