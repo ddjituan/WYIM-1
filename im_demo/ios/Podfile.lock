@@ -4,12 +4,14 @@ PODS:
   - audioplayers_darwin (0.0.1):
     - Flutter
     - FlutterMacOS
-  - Bugly (2.6.1)
   - bugly_pro_flutter (0.0.1):
     - bugly_transport_pro (~> 2.10)
     - Flutter
     - rmonitor_base
   - bugly_transport_pro (2.12)
+  - BuglyPro (2.8.1):
+    - BuglyPro/BuglyPro (= 2.8.1)
+  - BuglyPro/BuglyPro (2.8.1)
   - connectivity_plus (0.0.1):
     - Flutter
   - cryptography_flutter_plus (0.2.0):
@@ -127,8 +129,8 @@ PODS:
 DEPENDENCIES:
   - app_badge_plus (from `.symlinks/plugins/app_badge_plus/ios`)
   - audioplayers_darwin (from `.symlinks/plugins/audioplayers_darwin/darwin`)
-  - Bugly
   - bugly_pro_flutter (from `.symlinks/plugins/bugly_pro_flutter/ios`)
+  - BuglyPro (= 2.8.1)
   - connectivity_plus (from `.symlinks/plugins/connectivity_plus/ios`)
   - cryptography_flutter_plus (from `.symlinks/plugins/cryptography_flutter_plus/ios`)
   - device_info_plus (from `.symlinks/plugins/device_info_plus/ios`)
@@ -160,8 +162,8 @@ DEPENDENCIES:
 
 SPEC REPOS:
   https://github.com/CocoaPods/Specs.git:
-    - Bugly
     - bugly_transport_pro
+    - BuglyPro
     - DKImagePickerController
     - DKPhotoGallery
     - flutter_sound_core
@@ -238,9 +240,9 @@ EXTERNAL SOURCES:
 SPEC CHECKSUMS:
   app_badge_plus: f2c3391ddd4a207254871e3d6fe41d879fea1d1a
   audioplayers_darwin: 835ced6edd4c9fc8ebb0a7cc9e294a91d99917d5
-  Bugly: 217ac2ce5f0f2626d43dbaa4f70764c953a26a31
   bugly_pro_flutter: 5bc7c39f0bb725da19e73a15a22b62282e15b25e
   bugly_transport_pro: bb71e3517111979c4dcc42106ac62754fd508a81
+  BuglyPro: 4b41dc3e56d69cdc5be79134944ed071e6e0dd34
   connectivity_plus: cb623214f4e1f6ef8fe7403d580fdad517d2f7dd
   cryptography_flutter_plus: 44f4e9e4079395fcbb3e7809c0ac2c6ae2d9576f
   device_info_plus: 71ffc6ab7634ade6267c7a93088ed7e4f74e5896
@@ -279,6 +281,6 @@ SPEC CHECKSUMS:
   YXAlog: 02cad3f1e942bed69a95ff4ddbf41e4ee9d713bf
   YXArtemis_XCFramework: d9a8b9439d7a6c757ed00ada53a6d2dd9b13f9c7
 
-PODFILE CHECKSUM: 5d36887dcd9c16186ac2add561172af562a2eb71
+PODFILE CHECKSUM: 782663d7ecfa08fbcf5d67517072e9def2c47616
 
 COCOAPODS: 1.16.2

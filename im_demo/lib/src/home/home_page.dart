@@ -501,7 +501,7 @@ class HomePageState extends State<HomePage>
         _userInfo = info;
         return;
       }
-      Bugly.setUserId(info?.accountId ?? 'unknown');
+      Bugly.updateUserId(info?.accountId ?? 'unknown');
       setState(() {
         _userInfo = info;
       });

@@ -5,20 +5,20 @@
 import Flutter
 import UIKit
 import UserNotifications
-import Bugly
+import BuglyPro
 
 @main
 @objc class AppDelegate: FlutterAppDelegate {
     var isForeground = false
-    private var buglyAppId: String {
-        Bundle.main.object(forInfoDictionaryKey: "BuglyAppID") as? String ?? ""
-    }
+    // TODO: 填写 Bugly 专业版的 AppID / AppKey
+    private let buglyProAppId: String = "bd65b1504b"
+    private let buglyProAppKey: String = "093a83ea-4516-4040-a4ff-5979a60c2545"
     
     override func application(
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
     ) -> Bool {
-        setupBugly()
+        setupBuglyPro()
         // 注册空方法，防止dart调用时报错找不到方法
         let controller : FlutterViewController = window?.rootViewController as! FlutterViewController
         let methodChannel = FlutterMethodChannel(name: "com.tfchat.chat/channel",
@@ -124,8 +124,14 @@ import Bugly
 //        NELog.infoLog("app delegate : ", desc: error.localizedDescription)
     }
 
-    private func setupBugly() {
-        guard !buglyAppId.isEmpty else { return }
-        Bugly.start(withAppId: buglyAppId)
+    private func setupBuglyPro() {
+        guard !buglyProAppId.isEmpty, !buglyProAppKey.isEmpty else { return }
+
+        let config = BuglyConfig(appId: buglyProAppId, appKey: buglyProAppKey)
+        config.deviceIdentifier = UIDevice.current.identifierForVendor?.uuidString ?? ""
+        config.userIdentifier = "@ios_native_user"
+
+        let modules: [String] = [BUGLY_MODULE_CRASH, RM_MODULE_LOOPER, RM_MODULE_MEMORY]
+        Bugly.start(modules, config: config, completeHandler: nil)
     }
 }

@@ -3,4 +3,6 @@
 // found in the LICENSE file.
 
 #import "GeneratedPluginRegistrant.h"
-#import <Bugly/Bugly.h>
+#import <BuglyPro/Bugly.h>
+#import <BuglyPro/BuglyConfig.h>
+#import <BuglyPro/BuglyDefine.h>

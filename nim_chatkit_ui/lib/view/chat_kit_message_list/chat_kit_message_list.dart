@@ -1521,6 +1521,10 @@ class ChatKitMessageListState extends State<ChatKitMessageList>
       _syncLastSeenIfNeeded(chatViewModel);
       _scheduleShrinkWrapEvaluation();
 
+      // Make a snapshot to avoid length changes during this build frame causing range errors.
+      final messagesSnapshot =
+          List<ChatMessage>.from(chatViewModel.messageList);
+
       ///message list
       final shouldShowNewMessageIndicator = _pendingNewMessageCount > 0 &&
           !_newMessageIndicatorDismissed &&
@@ -1555,9 +1559,9 @@ class ChatKitMessageListState extends State<ChatKitMessageList>
                         if (key is ValueKey<String>) {
                           final target = key.value;
                           if (target.isNotEmpty) {
-                            final messages = chatViewModel.messageList;
-                            final index = messages.indexWhere((element) =>
-                                _messageKey(element.nimMessage) == target);
+                            final index = messagesSnapshot.indexWhere(
+                                (element) =>
+                                    _messageKey(element.nimMessage) == target);
                             if (index >= 0) {
                               return index;
                             }
@@ -1565,13 +1569,15 @@ class ChatKitMessageListState extends State<ChatKitMessageList>
                         }
                         return null;
                       },
-                      itemCount: chatViewModel.messageList.length,
+                      itemCount: messagesSnapshot.length,
                       itemBuilder: (context, index) {
-                        final message = chatViewModel.messageList[index];
-                        final lastMessage =
-                            index < chatViewModel.messageList.length - 1
-                                ? chatViewModel.messageList[index + 1]
-                                : null;
+                        if (index >= messagesSnapshot.length) {
+                          return const SizedBox.shrink();
+                        }
+                        final message = messagesSnapshot[index];
+                        final lastMessage = index < messagesSnapshot.length - 1
+                            ? messagesSnapshot[index + 1]
+                            : null;
                         final messageKeyValue = _messageKey(message.nimMessage);
                         final isFirstUnread = _firstUnreadMessageKey != null &&
                             _firstUnreadMessageKey == messageKeyValue;
