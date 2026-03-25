@@ -120,13 +120,12 @@ class NIMSDKOptionsConfig {
     } else {
       if (config.notificationFoldStyle != NIMNotificationFoldStyle.expand) {
         return NIMStatusBarNotificationConfig(
-          notificationEntranceClassName: 'com.xintiaodong.chat.MainActivity',
+          notificationEntranceClassName: 'com.tfchat.chat.MainActivity',
           notificationExtraType: NIMNotificationExtraType.jsonArrStr,
           notificationFoldStyle: NIMNotificationFoldStyle.expand,
         );
       }
-      config.notificationEntranceClassName =
-          'com.xintiaodong.chat.MainActivity';
+      config.notificationEntranceClassName = 'com.tfchat.chat.MainActivity';
       config.notificationExtraType = NIMNotificationExtraType.jsonArrStr;
       return config;
     }
