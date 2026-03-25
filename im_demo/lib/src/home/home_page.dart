@@ -1055,43 +1055,48 @@ class HomePageState extends State<HomePage>
     return Scaffold(
       resizeToAvoidBottomInset: false,
       backgroundColor: const Color(0xffeff1f4),
-      body: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          AnimatedSwitcher(
-            duration: const Duration(milliseconds: 240),
-            switchInCurve: Curves.easeOutCubic,
-            switchOutCurve: Curves.easeInCubic,
-            transitionBuilder: (child, animation) {
-              return SizeTransition(
-                axis: Axis.horizontal,
-                sizeFactor: animation,
-                child: child,
-              );
-            },
-            child: _showQuickAccountPanel
-                ? const DesktopQuickAccountPanel(key: ValueKey('panel-open'))
-                : const SizedBox(key: ValueKey('panel-closed')),
-          ),
-          _buildDesktopNavigation(context, tabs),
-          Expanded(
-            child: Column(
-              children: [
-                _buildDesktopToolbar(context),
-                Expanded(
-                  child: Container(
-                    color: Colors.white,
-                    child: IndexedStack(
-                      index: currentIndex,
-                      children:
-                          tabs.map((res) => res.widget).toList(growable: false),
+      body: WindowBorder(
+        color: Colors.black,
+        width: 1,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            AnimatedSwitcher(
+              duration: const Duration(milliseconds: 240),
+              switchInCurve: Curves.easeOutCubic,
+              switchOutCurve: Curves.easeInCubic,
+              transitionBuilder: (child, animation) {
+                return SizeTransition(
+                  axis: Axis.horizontal,
+                  sizeFactor: animation,
+                  child: child,
+                );
+              },
+              child: _showQuickAccountPanel
+                  ? const DesktopQuickAccountPanel(key: ValueKey('panel-open'))
+                  : const SizedBox(key: ValueKey('panel-closed')),
+            ),
+            _buildDesktopNavigation(context, tabs),
+            Expanded(
+              child: Column(
+                children: [
+                  _buildDesktopToolbar(context),
+                  Expanded(
+                    child: Container(
+                      color: Colors.white,
+                      child: IndexedStack(
+                        index: currentIndex,
+                        children: tabs
+                            .map((res) => res.widget)
+                            .toList(growable: false),
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
