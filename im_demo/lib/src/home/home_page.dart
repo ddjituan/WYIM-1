@@ -8,6 +8,7 @@ import 'dart:io';
 
 import 'package:app_badge_plus/app_badge_plus.dart';
 import 'package:bitsdojo_window/bitsdojo_window.dart';
+import 'package:bugly_pro_flutter/bugly.dart';
 import 'package:common/common.dart';
 import 'package:common/error_code.dart';
 import 'package:flutter/cupertino.dart';
@@ -500,6 +501,7 @@ class HomePageState extends State<HomePage>
         _userInfo = info;
         return;
       }
+      Bugly.setUserId(info?.accountId ?? 'unknown');
       setState(() {
         _userInfo = info;
       });
