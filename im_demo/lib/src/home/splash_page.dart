@@ -11,6 +11,7 @@ import 'package:common/error_code.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bugly/flutter_bugly.dart';
 import 'package:im_demo/l10n/S.dart';
 import 'package:im_demo/src/auth/auth_flow_actions.dart';
 import 'package:im_demo/src/auth/auth_models.dart';
@@ -438,15 +439,9 @@ class _SplashState extends State<SplashPage> {
     try {
       var options = await NIMSDKOptionsConfig.getSDKOptions(appKey);
       final success = await IMKitClient.init(appKey, options);
-      if (!mounted) {
-        return;
-      }
       if (success) {
         final credentials = await AutoLoginStorage.load();
         final savedCredentials = await AutoLoginStorage.loadSaved();
-        if (!mounted) {
-          return;
-        }
         setState(() {
           _sdkReady = true;
           _checkingAutoLogin = credentials != null && !Platform.isWindows;
@@ -462,9 +457,11 @@ class _SplashState extends State<SplashPage> {
         });
       }
     } catch (e) {
-      if (!mounted) {
-        return;
-      }
+      FlutterBugly.uploadException(
+        type: 'Error',
+        message: '自动登录失败',
+        detail: e.toString(),
+      );
       setState(() {
         _initFailed = true;
         _initError = s.splashInitException(e.toString());

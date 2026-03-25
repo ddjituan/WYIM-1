@@ -14,6 +14,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_bugly/flutter_bugly.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:im_demo/l10n/S.dart';
@@ -50,11 +51,6 @@ import 'package:tray_manager/tray_manager.dart';
 const String languageSystem = 'system';
 
 void main(List<String> args) async {
-  WidgetsFlutterBinding.ensureInitialized();
-  SystemChrome.setSystemUIOverlayStyle(
-    const SystemUiOverlayStyle(statusBarColor: Colors.transparent),
-  );
-
   if (args.isNotEmpty && args.first == 'multi_window') {
     runApp(DesktopNotificationWindow.fromLaunchArgs(args));
   }
@@ -76,8 +72,21 @@ void main(List<String> args) async {
         appWindow.show();
       });
     } catch (_) {}
+    runApp(const MainApp());
+  } else {
+    FlutterBugly.postCatchedException(() {
+      WidgetsFlutterBinding.ensureInitialized();
+      SystemChrome.setSystemUIOverlayStyle(
+        const SystemUiOverlayStyle(statusBarColor: Colors.transparent),
+      );
+      runApp(const MainApp());
+      FlutterBugly.init(
+        androidAppId: "d654c3d7f5",
+        iOSAppId: "11cae48791",
+        blockMonitorTimeout: 2,
+      );
+    });
   }
-  runApp(const MainApp());
 }
 
 class MainApp extends StatefulWidget {

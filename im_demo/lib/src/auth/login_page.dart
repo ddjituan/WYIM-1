@@ -4,6 +4,7 @@ import 'package:common/common.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter_bugly/flutter_bugly.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:im_demo/desktop/desktop_settings.dart';
 import 'package:im_demo/src/mine/setting/language_setting.dart';
