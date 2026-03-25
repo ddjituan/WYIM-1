@@ -307,7 +307,7 @@ class _SplashState extends State<SplashPage> {
         password,
         option: NIMLoginOption(
           syncLevel: NIMDataSyncLevel.dataSyncLevelBasic,
-          authType: NIMLoginAuthType.authTypeDefault,
+          authType: NIMLoginAuthType.authTypeThirdParty,
           retryCount: 0,
         ),
       );
@@ -588,7 +588,7 @@ class _SplashState extends State<SplashPage> {
       password,
       option: NIMLoginOption(
         syncLevel: NIMDataSyncLevel.dataSyncLevelBasic,
-        authType: NIMLoginAuthType.authTypeDefault,
+        authType: NIMLoginAuthType.authTypeThirdParty,
         retryCount: 0,
         forceMode: shouldForceLogin || Platform.isWindows || Platform.isMacOS,
       ),

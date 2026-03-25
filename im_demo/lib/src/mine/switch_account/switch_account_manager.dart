@@ -151,7 +151,7 @@ class SwitchAccountManager {
           password,
           option: NIMLoginOption(
             syncLevel: NIMDataSyncLevel.dataSyncLevelBasic,
-            authType: NIMLoginAuthType.authTypeDefault,
+            authType: NIMLoginAuthType.authTypeThirdParty,
             retryCount: 0,
             forceMode: forceMode,
           ),
@@ -261,7 +261,7 @@ class SwitchAccountManager {
           account,
           password,
           NIMLoginOption(
-            authType: NIMLoginAuthType.authTypeDefault,
+            authType: NIMLoginAuthType.authTypeThirdParty,
             retryCount: 0,
           ),
         );
