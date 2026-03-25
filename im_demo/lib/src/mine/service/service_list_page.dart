@@ -1,7 +1,6 @@
 import 'dart:io';
 
 import 'package:common/common.dart';
-import 'package:common/global.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
@@ -145,7 +144,7 @@ class _ServiceListPageState extends State<ServiceListPage> {
           child: InkWell(
             onTap: () => _select(item),
             child: Container(
-              height: 83,
+              height: 108,
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(10),
@@ -190,23 +189,31 @@ class _ServiceListPageState extends State<ServiceListPage> {
                               color: Color(0xFF8D8D8D),
                             ),
                           ),
+                          const SizedBox(height: 6),
+                          Text(
+                            "${s.servicePushLanguage}: ${Global.pushLanguage}",
+                            style: const TextStyle(
+                              fontSize: 14,
+                              color: Color(0xFF8D8D8D),
+                            ),
+                          ),
                         ],
                       ),
                     ),
-                    GestureDetector(
-                      onTap: () => _openEdit(service: item),
-                      child: Container(
-                        width: 80,
-                        height: 60,
-                        color: Colors.transparent,
-                        alignment: Alignment.centerRight,
-                        child: const Icon(
-                          Icons.edit,
-                          color: Color(0xFF8D8D8D),
-                          size: 16,
-                        ),
-                      ),
-                    ),
+                    // GestureDetector(
+                    //   onTap: () => _openEdit(service: item),
+                    //   child: Container(
+                    //     width: 80,
+                    //     height: 60,
+                    //     color: Colors.transparent,
+                    //     alignment: Alignment.centerRight,
+                    //     child: const Icon(
+                    //       Icons.edit,
+                    //       color: Color(0xFF8D8D8D),
+                    //       size: 16,
+                    //     ),
+                    //   ),
+                    // ),
                   ],
                 ),
               ),
@@ -240,10 +247,10 @@ class _ServiceListPageState extends State<ServiceListPage> {
       appBar: AppBar(
         title: Text(s.serviceListTitle),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.add),
-            onPressed: () => _openEdit(),
-          ),
+          // IconButton(
+          //   icon: const Icon(Icons.add),
+          //   onPressed: () => _openEdit(),
+          // ),
         ],
       ),
       body: _buildBody(),

@@ -1571,4 +1571,7 @@ class DemoKitClientLocalizationsEn extends DemoKitClientLocalizations {
   @override
   String get logUploadSuccess =>
       'Upload successful, log link generated. Return to the chat window, paste and send to the client.';
+
+  @override
+  String get servicePushLanguage => 'Language';
 }

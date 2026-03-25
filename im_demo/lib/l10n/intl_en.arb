@@ -621,4 +621,5 @@
   "pleaseAddSeverDialogContent":"Please add a server.",
   "serverLocale":"Notification Language",
   "logUploadSuccess":"Upload successful, log link generated. Return to the chat window, paste and send to the client."
+  ,"servicePushLanguage":"Language"
 }

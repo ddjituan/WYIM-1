@@ -621,4 +621,5 @@
   "pleaseAddSeverDialogContent":"请添加服务器",
   "serverLocale":"推送语言",
   "logUploadSuccess":"上传成功,日志链接已生成,返回聊天窗口粘贴发送给客服!"
+  ,"servicePushLanguage":"语言"
 }

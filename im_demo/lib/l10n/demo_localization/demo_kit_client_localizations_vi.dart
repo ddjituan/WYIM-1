@@ -1571,4 +1571,7 @@ class DemoKitClientLocalizationsVi extends DemoKitClientLocalizations {
   @override
   String get logUploadSuccess =>
       'Tải lên thành công, liên kết nhật ký đã được tạo. Quay lại cửa sổ trò chuyện, dán và gửi cho khách hàng.';
+
+  @override
+  String get servicePushLanguage => 'Ngôn ngữ';
 }

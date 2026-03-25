@@ -1496,4 +1496,7 @@ class DemoKitClientLocalizationsZh extends DemoKitClientLocalizations {
 
   @override
   String get logUploadSuccess => '上传成功,日志链接已生成,返回聊天窗口粘贴发送给客服!';
+
+  @override
+  String get servicePushLanguage => '语言';
 }

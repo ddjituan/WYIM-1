@@ -4,6 +4,7 @@
 
 import 'dart:io';
 
+import 'package:common/global.dart';
 import 'package:im_demo/src/notifications/message_notification_helper.dart';
 import 'package:nim_chatkit/repo/config_repo.dart';
 import 'package:nim_core_v2/nim_core.dart';
@@ -93,10 +94,10 @@ class NIMSDKOptionsConfig {
       final macHome = Platform.environment['HOME'];
       final sdkRootDir = Platform.isWindows
           ? (windowsLocalAppData != null && windowsLocalAppData.isNotEmpty
-              ? '$windowsLocalAppData${Platform.pathSeparator}NIM-$appKey'
+              ? '$windowsLocalAppData${Platform.pathSeparator}${Global.dirName}${Platform.pathSeparator}${Global.dirName}-$appKey'
               : null)
           : (macHome != null && macHome.isNotEmpty
-              ? '$macHome/Library/Application Support/NIM-$appKey'
+              ? '$macHome/Library/Application Support/${Global.dirName}-$appKey'
               : null);
       options = NIMPCSDKOptions(
         appKey: appKey,

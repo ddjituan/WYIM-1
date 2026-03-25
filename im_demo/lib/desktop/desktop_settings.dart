@@ -7,6 +7,7 @@ import 'package:desktop_updater/updater_controller.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:im_demo/src/auth/auto_login_storage.dart';
+import 'package:im_demo/src/config.dart';
 import 'package:netease_common_ui/ui/background.dart';
 import 'package:netease_common_ui/widgets/transparent_scaffold.dart';
 import 'package:im_demo/l10n/S.dart';
@@ -29,6 +30,20 @@ class _DesktopSettingsPageState extends State<DesktopSettingsPage> {
   late final Future<String> _versionFuture;
   late final DesktopUpdaterController _updaterController;
   bool _checkingUpdate = false;
+
+  String get _sdkDir {
+    final windowsLocalAppData = Platform.environment['LOCALAPPDATA'];
+    final macHome = Platform.environment['HOME'];
+    final sdkRootDir = Platform.isWindows
+        ? (windowsLocalAppData != null && windowsLocalAppData.isNotEmpty
+            ? '$windowsLocalAppData${Platform.pathSeparator}${Global.dirName}${Platform.pathSeparator}${Global.dirName}-${IMDemoConfig.AppKey}'
+            : null)
+        : (macHome != null && macHome.isNotEmpty
+            ? '$macHome/Library/Application Support/${Global.dirName}-${IMDemoConfig.AppKey}'
+            : null);
+
+    return sdkRootDir ?? '';
+  }
 
   @override
   void initState() {
@@ -140,12 +155,7 @@ class _DesktopSettingsPageState extends State<DesktopSettingsPage> {
   Future<void> cleanMediaMessage() async {
     final s = S.of(context);
     try {
-      final localAppData = Platform.environment['LOCALAPPDATA'];
-      if (localAppData == null || localAppData.isEmpty) {
-        ChatToast.toast(s.desktopSettingsCleanMediaMessageFailed);
-        return;
-      }
-      final nimDir = Directory(p.join(localAppData, 'NIM'));
+      final nimDir = Directory(_sdkDir);
       if (!await nimDir.exists()) {
         ChatToast.toast(s.desktopSettingsCleanMediaMessageSuccess);
         return;
@@ -160,7 +170,7 @@ class _DesktopSettingsPageState extends State<DesktopSettingsPage> {
         }
       }
       final cachedImageDir =
-          Directory(p.join(localAppData, 'Temp', 'libCachedImageData'));
+          Directory(p.join(_sdkDir, 'Temp', 'libCachedImageData'));
       if (await cachedImageDir.exists()) {
         try {
           await cachedImageDir.delete(recursive: true);
@@ -196,9 +206,8 @@ class _DesktopSettingsPageState extends State<DesktopSettingsPage> {
   Future<void> cleanAllData() async {
     final s = S.of(context);
     try {
-      final localAppData = Platform.environment['LOCALAPPDATA'];
-      if (localAppData != null && localAppData.isNotEmpty) {
-        final nimDir = Directory(p.join(localAppData, 'NIM'));
+      if (_sdkDir.isNotEmpty) {
+        final nimDir = Directory(_sdkDir);
         await _deleteDirSafe(nimDir);
       }
 
@@ -314,11 +323,7 @@ class _DesktopSettingsPageState extends State<DesktopSettingsPage> {
 
   Future<void> _openLogDirectory() async {
     try {
-      final localAppData = Platform.environment['LOCALAPPDATA'];
-      if (localAppData == null || localAppData.isEmpty) {
-        return;
-      }
-      final logDir = Directory(p.join(localAppData, 'NIM', 'log'));
+      final logDir = Directory(p.join(_sdkDir, 'log'));
       if (!await logDir.exists()) {
         await logDir.create(recursive: true);
       }

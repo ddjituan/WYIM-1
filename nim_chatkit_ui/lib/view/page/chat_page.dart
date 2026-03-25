@@ -143,7 +143,7 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
 
   //逐条转发限制的消息数
   static const int forwardMessageLimit = 10;
-  static const double _desktopQuickReplyPanelWidth = 260;
+  static const double _desktopQuickReplyPanelWidth = 170;
   static const int _fastScrollThreshold = 30;
 
   Timer? _typingTimer;

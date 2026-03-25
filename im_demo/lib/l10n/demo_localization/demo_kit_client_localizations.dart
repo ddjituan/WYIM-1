@@ -2973,6 +2973,12 @@ abstract class DemoKitClientLocalizations {
   /// In en, this message translates to:
   /// **'Upload successful, log link generated. Return to the chat window, paste and send to the client.'**
   String get logUploadSuccess;
+
+  /// No description provided for @servicePushLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get servicePushLanguage;
 }
 
 class _DemoKitClientLocalizationsDelegate

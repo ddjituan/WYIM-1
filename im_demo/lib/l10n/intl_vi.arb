@@ -621,4 +621,5 @@
   "pleaseAddSeverDialogContent":"Vui lòng thêm máy chủ.",
   "serverLocale":"Ngôn ngữ đẩy",
   "logUploadSuccess":"Tải lên thành công, liên kết nhật ký đã được tạo. Quay lại cửa sổ trò chuyện, dán và gửi cho khách hàng."
+  ,"servicePushLanguage":"Ngôn ngữ"
 }

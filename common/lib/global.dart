@@ -11,6 +11,7 @@ class Global {
   // static String pushLanguage = 'zh';
   // static String pushLanguage = 'en';
   static String pushLanguage = 'vi';
+  static String dirName = "laicaiIM";
   static String get pushContent {
     switch (pushLanguage) {
       case 'zh':
