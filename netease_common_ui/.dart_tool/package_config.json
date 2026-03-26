@@ -1202,6 +1202,12 @@
       "languageVersion": "2.13"
     },
     {
+      "name": "wechat_assets_picker",
+      "rootUri": "file:///Users/flipped/.pub-cache/hosted/pub.flutter-io.cn/wechat_assets_picker-10.1.1",
+      "packageUri": "lib/",
+      "languageVersion": "3.6"
+    },
+    {
       "name": "wechat_picker_library",
       "rootUri": "file:///Users/flipped/.pub-cache/hosted/pub.flutter-io.cn/wechat_picker_library-1.0.7",
       "packageUri": "lib/",

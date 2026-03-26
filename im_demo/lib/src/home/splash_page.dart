@@ -432,6 +432,31 @@ class _SplashState extends State<SplashPage> {
     return IMDemoConfig.AppKey;
   }
 
+  initMessageFilter() {
+    if (Platform.isWindows || Platform.isMacOS) {
+      return;
+    }
+    Alog.i(tag: 'Main', content: 'initMessageFilter start');
+    NimCore.instance.messageService.setMessageFilter(_messageFilter);
+  }
+
+  Future<bool> _messageFilter(NIMMessage message) async {
+    if (message.conversationType == NIMConversationType.p2p) {
+      return false;
+    }
+
+    NIMMessageNotificationAttachment attachment =
+        message.attachment as NIMMessageNotificationAttachment;
+    if (attachment.type == NIMMessageNotificationType.teamInvite ||
+        attachment.type == NIMMessageNotificationType.teamInviteAccept ||
+        attachment.type == NIMMessageNotificationType.teamLeave ||
+        attachment.type == NIMMessageNotificationType.teamKick ||
+        attachment.type == NIMMessageNotificationType.teamApplyPass) {
+      return true;
+    }
+    return false;
+  }
+
   Future<void> _doInit() async {
     final s = S.of(context);
     final appKey = await _loadCurrentAppKey();
@@ -442,6 +467,7 @@ class _SplashState extends State<SplashPage> {
       var options = await NIMSDKOptionsConfig.getSDKOptions(appKey);
       final success = await IMKitClient.init(appKey, options);
       if (success) {
+        initMessageFilter();
         final credentials = await AutoLoginStorage.load();
         final savedCredentials = await AutoLoginStorage.loadSaved();
         setState(() {

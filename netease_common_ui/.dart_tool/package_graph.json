@@ -27,7 +27,7 @@
         "video_player",
         "visibility_detector",
         "webview_flutter",
-        "wechat_picker_library",
+        "wechat_assets_picker",
         "yunxin_alog"
       ],
       "devDependencies": [
@@ -125,11 +125,18 @@
       ]
     },
     {
-      "name": "wechat_picker_library",
-      "version": "1.0.7",
+      "name": "wechat_assets_picker",
+      "version": "10.1.1",
       "dependencies": [
+        "extended_image",
         "flutter",
-        "photo_manager"
+        "meta",
+        "photo_manager",
+        "photo_manager_image_provider",
+        "provider",
+        "video_player",
+        "visibility_detector",
+        "wechat_picker_library"
       ]
     },
     {
@@ -526,6 +533,14 @@
         "path",
         "path_provider",
         "web"
+      ]
+    },
+    {
+      "name": "wechat_picker_library",
+      "version": "1.0.7",
+      "dependencies": [
+        "flutter",
+        "photo_manager"
       ]
     },
     {
@@ -1097,15 +1112,6 @@
       ]
     },
     {
-      "name": "universal_io",
-      "version": "2.3.1",
-      "dependencies": [
-        "collection",
-        "meta",
-        "typed_data"
-      ]
-    },
-    {
       "name": "universal_html",
       "version": "2.3.0",
       "dependencies": [
@@ -1121,10 +1127,17 @@
       ]
     },
     {
-      "name": "nim_core_v2_windows",
-      "version": "10.9.5",
+      "name": "hawk_meta",
+      "version": "0.0.1",
+      "dependencies": []
+    },
+    {
+      "name": "universal_io",
+      "version": "2.3.1",
       "dependencies": [
-        "flutter"
+        "collection",
+        "meta",
+        "typed_data"
       ]
     },
     {
@@ -1137,6 +1150,20 @@
       ]
     },
     {
+      "name": "nim_core_v2_macos",
+      "version": "10.9.5",
+      "dependencies": [
+        "flutter"
+      ]
+    },
+    {
+      "name": "nim_core_v2_windows",
+      "version": "10.9.5",
+      "dependencies": [
+        "flutter"
+      ]
+    },
+    {
       "name": "nim_core_v2_platform_interface",
       "version": "10.9.6",
       "dependencies": [
@@ -1146,18 +1173,6 @@
         "universal_html",
         "universal_io"
       ]
-    },
-    {
-      "name": "nim_core_v2_macos",
-      "version": "10.9.5",
-      "dependencies": [
-        "flutter"
-      ]
-    },
-    {
-      "name": "hawk_meta",
-      "version": "0.0.1",
-      "dependencies": []
     },
     {
       "name": "path_provider_windows",
@@ -1271,6 +1286,7 @@
         "flutter_markdown",
         "flutter_sound",
         "flutter_svg",
+        "heic_to_png_jpg",
         "image_gallery_saver_plus",
         "image_picker",
         "intl",
@@ -1299,6 +1315,7 @@
         "video_player",
         "video_player_win",
         "visibility_detector",
+        "wechat_assets_picker",
         "yunxin_alog"
       ]
     },
@@ -1454,6 +1471,19 @@
         "async",
         "collection",
         "meta"
+      ]
+    },
+    {
+      "name": "heic_to_png_jpg",
+      "version": "0.0.6",
+      "dependencies": [
+        "flutter",
+        "flutter_web_plugins",
+        "heif_converter",
+        "image",
+        "path_provider",
+        "plugin_platform_interface",
+        "web"
       ]
     },
     {
@@ -1735,20 +1765,20 @@
       ]
     },
     {
-      "name": "heif_converter",
-      "version": "1.0.1",
-      "dependencies": [
-        "flutter",
-        "plugin_platform_interface"
-      ]
-    },
-    {
       "name": "image",
       "version": "4.3.0",
       "dependencies": [
         "archive",
         "meta",
         "xml"
+      ]
+    },
+    {
+      "name": "heif_converter",
+      "version": "1.0.1",
+      "dependencies": [
+        "flutter",
+        "plugin_platform_interface"
       ]
     },
     {
@@ -1940,15 +1970,6 @@
       "dependencies": [
         "audioplayers_platform_interface",
         "flutter"
-      ]
-    },
-    {
-      "name": "image",
-      "version": "4.3.0",
-      "dependencies": [
-        "archive",
-        "meta",
-        "xml"
       ]
     },
     {

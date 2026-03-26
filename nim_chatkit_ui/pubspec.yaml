@@ -86,6 +86,7 @@ dependencies:
   pasteboard: ^0.4.0
   lottie_tgs: ^2.7.1
   heic_to_png_jpg: ^0.0.6
+  wechat_assets_picker: ^10.1.1
 
 dependency_overrides:
   flutter_sound_web: null

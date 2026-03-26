@@ -516,6 +516,22 @@ packages:
       url: "https://pub.flutter-io.cn"
     source: hosted
     version: "0.0.1"
+  heic_to_png_jpg:
+    dependency: transitive
+    description:
+      name: heic_to_png_jpg
+      sha256: "8c442c5be05fcc772db60293a7ca04b78fe5143f738cdb13487b633b9773c745"
+      url: "https://pub.flutter-io.cn"
+    source: hosted
+    version: "0.0.6"
+  heif_converter:
+    dependency: transitive
+    description:
+      name: heif_converter
+      sha256: a2fbbf3f795b19753d84a52223c60d3bcf3cf2261d6c0d41857f0ec198e6eef3
+      url: "https://pub.flutter-io.cn"
+    source: hosted
+    version: "1.0.1"
   html:
     dependency: transitive
     description:
@@ -1566,8 +1582,16 @@ packages:
       url: "https://pub.flutter-io.cn"
     source: hosted
     version: "0.4.0"
-  wechat_picker_library:
+  wechat_assets_picker:
     dependency: "direct main"
+    description:
+      name: wechat_assets_picker
+      sha256: "58d15c4369596f62d9c6e4202fc7ccf0b863a1adf7893989d3982df9716eb5e5"
+      url: "https://pub.flutter-io.cn"
+    source: hosted
+    version: "10.1.1"
+  wechat_picker_library:
+    dependency: transitive
     description:
       name: wechat_picker_library
       sha256: "5cb61b9aa935b60da5b043f8446fbb9c5077419f20ccc4856bf444aec4f44bc1"

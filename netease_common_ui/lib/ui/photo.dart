@@ -9,10 +9,10 @@ import 'package:netease_common_ui/widgets/permission_request.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:wechat_assets_picker/wechat_assets_picker.dart';
 
 import '../l10n/S.dart';
 import '../utils/color_utils.dart';
-import '../widgets/imagePicker/wechat_assets_picker.dart';
 import '../widgets/platform_utils.dart';
 import 'dialog.dart';
 
@@ -52,13 +52,13 @@ Future<String?> showPhotoSelector(BuildContext context) async {
 Future<String?> showImagePicker(BuildContext context) async {
   // 权限检查
   final PermissionState ps = await AssetPicker.permissionCheck(
-      requestOption: PermissionRequestOption(
-        androidPermission: AndroidPermission(
-          type: RequestType.image,
-          mediaLocation: false,
-        ),
+    requestOption: PermissionRequestOption(
+      androidPermission: AndroidPermission(
+        type: RequestType.image,
+        mediaLocation: false,
       ),
-      returnResultDenied: true);
+    ),
+  );
 
   if (ps != PermissionState.authorized && ps != PermissionState.limited) {
     ChatToast.toast(S.of(context).permissionSystemCheck);

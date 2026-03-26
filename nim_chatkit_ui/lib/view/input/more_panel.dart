@@ -15,7 +15,6 @@ import 'package:flutter_svg/svg.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:netease_common_ui/ui/dialog.dart';
 import 'package:netease_common_ui/utils/color_utils.dart';
-import 'package:netease_common_ui/widgets/imagePicker/wechat_assets_picker.dart';
 import 'package:netease_common_ui/widgets/permission_request.dart';
 import 'package:netease_common_ui/widgets/platform_utils.dart';
 import 'package:netease_plugin_core_kit/netease_plugin_core_kit.dart';
@@ -27,6 +26,7 @@ import 'package:photo_manager/photo_manager.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
 import 'package:video_player/video_player.dart';
+import 'package:wechat_assets_picker/wechat_assets_picker.dart';
 import 'package:yunxin_alog/yunxin_alog.dart';
 import 'package:netease_common_ui/base/base_state.dart';
 import 'package:nim_chatkit/repo/chat_message_repo.dart';
@@ -277,14 +277,12 @@ class _MorePanelState extends BaseState<MorePanel> {
     }
     // 权限检查
     AssetPicker.permissionCheck(
-            requestOption: PermissionRequestOption(
-              androidPermission: AndroidPermission(
-                type: RequestType.common,
-                mediaLocation: false,
-              ),
-            ),
-            returnResultDenied: true)
-        .then((ps) async {
+        requestOption: PermissionRequestOption(
+      androidPermission: AndroidPermission(
+        type: RequestType.common,
+        mediaLocation: false,
+      ),
+    )).then((ps) async {
       // 关闭说明弹框
       Navigator.of(context).pop();
 

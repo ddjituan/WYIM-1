@@ -23,7 +23,6 @@ import 'package:image_picker/image_picker.dart';
 import 'package:netease_common/netease_common.dart';
 import 'package:netease_common_ui/ui/dialog.dart';
 import 'package:netease_common_ui/utils/color_utils.dart';
-import 'package:netease_common_ui/widgets/imagePicker/wechat_assets_picker.dart';
 import 'package:pasteboard/pasteboard.dart';
 import 'package:nim_chatkit/model/contact_info.dart';
 import 'package:nim_chatkit_ui/model/user_card_attachment.dart';
@@ -53,6 +52,7 @@ import 'package:provider/provider.dart';
 import 'package:scroll_to_index/scroll_to_index.dart';
 import 'package:video_player/video_player.dart';
 import 'package:lpinyin/lpinyin.dart';
+import 'package:wechat_assets_picker/wechat_assets_picker.dart';
 
 import '../../chat_kit_client.dart';
 import '../../l10n/S.dart';
@@ -858,7 +858,6 @@ class BottomInputFieldState extends State<BottomInputField>
           mediaLocation: false,
         ),
       ),
-      returnResultDenied: true,
     );
 
     if (permissionState != PermissionState.authorized &&
