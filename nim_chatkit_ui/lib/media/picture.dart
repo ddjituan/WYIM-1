@@ -53,17 +53,30 @@ class _PictureViewerState extends State<PictureViewer> {
       );
 
       NimCore.instance.storageService.downloadAttachment(params).then((result) {
-        if (result.isSuccess) {
-          int pos = index;
-
-          if (pos > -1) {
-            var attachment = message.attachment as NIMMessageImageAttachment;
-            attachment.path = result.data;
-            _galleryItems[pos].attachment = attachment;
-            setState(() {});
-            _logI('download finish, update $pos');
-          }
+        if (!mounted || !result.isSuccess) {
+          return;
         }
+        final downloadedPath = result.data;
+        if (downloadedPath == null || downloadedPath.isEmpty) {
+          return;
+        }
+
+        final pos = _galleryItems.indexWhere(
+            (msg) => msg.messageClientId == message.messageClientId);
+        if (pos < 0 || pos >= _galleryItems.length) {
+          return;
+        }
+
+        final currentAttachment =
+            _galleryItems[pos].attachment as NIMMessageImageAttachment?;
+        if (currentAttachment == null) {
+          return;
+        }
+
+        currentAttachment.path = downloadedPath;
+        _galleryItems[pos].attachment = currentAttachment;
+        setState(() {});
+        _logI('download finish, update $pos');
       });
     }
     String? url = attachment.url;
