@@ -851,6 +851,9 @@ class _ChatKitMessageVideoState extends State<ChatKitMessageVideoItem>
   }
 
   bool _estimateIsInViewport() {
+    if (!mounted) {
+      return false;
+    }
     final renderObject = context.findRenderObject();
     if (renderObject is! RenderBox ||
         !renderObject.hasSize ||
@@ -886,6 +889,9 @@ class _ChatKitMessageVideoState extends State<ChatKitMessageVideoItem>
   }
 
   void _updatePlaybackState() {
+    if (!mounted) {
+      return;
+    }
     _info(
         'updatePlaybackState visible:${_shouldTreatAsVisible()} playing:${_isInlinePlaying} preview:${_inPreview} autoPlay:${_mediaSettings.autoPlayVideo}');
     if (_inPreview) {
@@ -907,6 +913,9 @@ class _ChatKitMessageVideoState extends State<ChatKitMessageVideoItem>
   }
 
   bool _shouldTreatAsVisible() {
+    if (!mounted) {
+      return false;
+    }
     if (_visibilityGraceActive) {
       return true;
     }

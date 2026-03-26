@@ -170,6 +170,9 @@ class _UserInfoPageState extends State<UserInfoPage> {
   }
 
   Future<void> _onSelectCustomAvatar() async {
+    if (!mounted) {
+      return;
+    }
     // final option = await _showAvatarSourceSheet();
     // if (option == null) {
     //   return;
@@ -183,6 +186,9 @@ class _UserInfoPageState extends State<UserInfoPage> {
     //   path = video?.path;
     // }
     final path = await _pickAvatarPath();
+    if (!mounted) {
+      return;
+    }
     if (path == null || path.isEmpty) {
       return;
     }
@@ -190,6 +196,9 @@ class _UserInfoPageState extends State<UserInfoPage> {
       context,
       (ctx) => AvatarCropPage(imagePath: path),
     );
+    if (!mounted) {
+      return;
+    }
     if (editedPath == null || editedPath.isEmpty) {
       return;
     }
@@ -197,6 +206,9 @@ class _UserInfoPageState extends State<UserInfoPage> {
   }
 
   _onEditClick(EditType type) async {
+    if (!mounted) {
+      return;
+    }
     if (!await haveConnectivity()) {
       return;
     }
