@@ -844,11 +844,16 @@ class _ChatKitMessageVideoState extends State<ChatKitMessageVideoItem>
     final ScrollableState? scrollableState = Scrollable.of(context);
     if (viewport != null && scrollableState != null) {
       final position = scrollableState.position;
-      final offsetTop = viewport.getOffsetToReveal(renderObject, 0.0).offset;
-      final offsetBottom = viewport.getOffsetToReveal(renderObject, 1.0).offset;
-      final minVisible = position.pixels;
-      final maxVisible = position.pixels + position.viewportDimension;
-      return offsetBottom > minVisible && offsetTop < maxVisible;
+      try {
+        final offsetTop = viewport.getOffsetToReveal(renderObject, 0.0).offset;
+        final offsetBottom =
+            viewport.getOffsetToReveal(renderObject, 1.0).offset;
+        final minVisible = position.pixels;
+        final maxVisible = position.pixels + position.viewportDimension;
+        return offsetBottom > minVisible && offsetTop < maxVisible;
+      } catch (error, stack) {
+        _log('estimate viewport failed: $error\n$stack');
+      }
     }
     final translation = renderObject.getTransformTo(null).getTranslation();
     final rect = renderObject.paintBounds.shift(
