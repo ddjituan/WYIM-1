@@ -10,24 +10,56 @@ class ChatNavigation {
 
 class ChatToast {
   static final FToast _fToast = FToast();
+  static bool _inited = false;
+
+  static void _ensureInit() {
+    if (_inited) return;
+    final ctx = ChatNavigation.navigatorKey.currentContext;
+    if (ctx != null) {
+      _fToast.init(ctx);
+      _inited = true;
+    }
+  }
 
   static void init(BuildContext context) {
     _fToast.init(context);
+    _inited = true;
   }
 
   static show(String msg) {
-    _fToast.showToast(
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 12.0),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(8.0),
-          color: Colors.black54,
+    _ensureInit();
+    // If still没有可用的 Overlay，则回退到全局 Overlay 方案
+    final overlayState = ChatNavigation.navigatorKey.currentState?.overlay;
+    if (overlayState == null) {
+      ChatToastManager.show(msg);
+      return;
+    }
+    try {
+      _fToast.showToast(
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 12.0),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(8.0),
+            color: Colors.black54,
+          ),
+          child: Text(msg, style: const TextStyle(color: Colors.white)),
         ),
-        child: Text(msg, style: const TextStyle(color: Colors.white)),
-      ),
-      gravity: ToastGravity.CENTER,
-      toastDuration: const Duration(seconds: 1),
-    );
+        gravity: ToastGravity.CENTER,
+        toastDuration: const Duration(seconds: 1),
+      );
+    } catch (_) {
+      // FToast 依赖的 Overlay 不可用时，回退到全局 Overlay 或系统 toast
+      if (!ChatToastManager.show(msg)) {
+        Fluttertoast.showToast(
+          msg: msg,
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.CENTER,
+          timeInSecForIosWeb: 1,
+          backgroundColor: Colors.black54,
+          textColor: Colors.white,
+        );
+      }
+    }
   }
 
   static toast(String msg) {
