@@ -210,10 +210,12 @@ class _ChatKitMessageVideoState extends State<ChatKitMessageVideoItem>
 
     //播放视频前停止播放语音消息
     ChatAudioPlayer.instance.stopAll();
+    _info('goVideoViewer start path:$path');
 
     final bool isDesktop = _isDesktopPlatform;
     if (isDesktop) {
       await _pushDesktopOverlay(DesktopVideoViewer(message: widget.message));
+      _info('goVideoViewer desktop done');
       return;
     }
     await NavigationHelper.pushPage(
@@ -227,6 +229,7 @@ class _ChatKitMessageVideoState extends State<ChatKitMessageVideoItem>
       barrierDismissible: true,
       barrierColor: Colors.black.withOpacity(0.8),
     );
+    _info('goVideoViewer mobile done');
   }
 
   void _videoOnTap() async {
@@ -293,6 +296,8 @@ class _ChatKitMessageVideoState extends State<ChatKitMessageVideoItem>
       }
       final previous = _mediaSettings;
       _mediaSettings = updated;
+      _info(
+          'settings changed autoDownload:${_mediaSettings.autoDownload} autoPlay:${_mediaSettings.autoPlayVideo}');
       if (_mediaSettings.autoDownload && !previous.autoDownload) {
         _maybeAutoDownload();
       }
@@ -386,6 +391,10 @@ class _ChatKitMessageVideoState extends State<ChatKitMessageVideoItem>
     Alog.d(tag: 'ChatKit', moduleName: 'video item -->> ', content: content);
   }
 
+  void _info(String content) {
+    LogUtils.instance.i('VideoItem', content);
+  }
+
   void _notifyKeepAlive() {
     widget.keepAliveChanged?.call(_shouldBePlaying);
   }
@@ -472,17 +481,21 @@ class _ChatKitMessageVideoState extends State<ChatKitMessageVideoItem>
     if (_autoDownloadTriggered || !_mediaSettings.autoDownload) {
       return;
     }
+    _info('maybeAutoDownload start');
     if (widget.message.isFileDownload()) {
       _autoDownloadTriggered = true;
+      _info('autoDownload skipped: already downloaded');
       return;
     }
     final existingPath = _resolveExistingLocalPath(attachment.path);
     if (existingPath != null) {
       _autoDownloadTriggered = true;
       await _processDownloadedFile(existingPath);
+      _info('autoDownload use existing path:$existingPath');
       return;
     }
     if ((attachment.url ?? '').isEmpty) {
+      _info('autoDownload skipped: empty url');
       return;
     }
     final allowAutoDownload = await MediaAutoDownloadPolicy.shouldAutoDownload(
@@ -490,6 +503,7 @@ class _ChatKitMessageVideoState extends State<ChatKitMessageVideoItem>
       attachment: attachment,
     );
     if (!allowAutoDownload) {
+      _info('autoDownload disallowed by policy');
       return;
     }
     final params = NIMDownloadMessageAttachmentParams(
@@ -507,8 +521,10 @@ class _ChatKitMessageVideoState extends State<ChatKitMessageVideoItem>
           File(downloadedPath).existsSync()) {
         await _processDownloadedFile(downloadedPath);
         _onAttachmentReady();
+        _info('autoDownload success path:$downloadedPath');
       }
     } catch (_) {
+      _info('autoDownload failed');
       _autoDownloadTriggered = false;
     }
   }
@@ -677,6 +693,7 @@ class _ChatKitMessageVideoState extends State<ChatKitMessageVideoItem>
     }
 
     if (!allowDownload) {
+      _info('ensureLocalPath skip download');
       return null;
     }
 
@@ -717,6 +734,7 @@ class _ChatKitMessageVideoState extends State<ChatKitMessageVideoItem>
       final resolved = await future;
       if (resolved?.isNotEmpty == true) {
         _emitProgress(1);
+        _info('ensureLocalPath downloaded path:$resolved');
       }
       return resolved;
     } finally {
@@ -868,6 +886,8 @@ class _ChatKitMessageVideoState extends State<ChatKitMessageVideoItem>
   }
 
   void _updatePlaybackState() {
+    _info(
+        'updatePlaybackState visible:${_shouldTreatAsVisible()} playing:${_isInlinePlaying} preview:${_inPreview} autoPlay:${_mediaSettings.autoPlayVideo}');
     if (_inPreview) {
       _pauseInlinePlayback();
       return;
@@ -910,9 +930,11 @@ class _ChatKitMessageVideoState extends State<ChatKitMessageVideoItem>
     if (_inPreview) {
       return;
     }
+    _info('startInlinePlayback begin');
     _isStartingPlayback = true;
     try {
       if (!_mediaSettings.autoPlayVideo || !_shouldTreatAsVisible()) {
+        _info('startInlinePlayback abort: not visible or autoplay off');
         return;
       }
       // Ensure we track visibility state correctly if we start playing
@@ -928,10 +950,12 @@ class _ChatKitMessageVideoState extends State<ChatKitMessageVideoItem>
       );
       final path = await _ensureLocalPath(allowDownload: allowAutoDownload);
       if (!mounted || path == null || path.isEmpty) {
+        _info('startInlinePlayback abort: path invalid');
         LogUtils.instance.w('VideoItem', '自动播放中止: path 无效');
         return;
       }
       if (!File(path).existsSync()) {
+        _info('startInlinePlayback abort: file missing');
         LogUtils.instance.e('VideoItem', '自动播放中止: 文件未找到 $path');
         return;
       }
@@ -972,6 +996,7 @@ class _ChatKitMessageVideoState extends State<ChatKitMessageVideoItem>
       }
       _emitProgress(1);
     } finally {
+      _info('startInlinePlayback end');
       _isStartingPlayback = false;
     }
   }
@@ -991,6 +1016,7 @@ class _ChatKitMessageVideoState extends State<ChatKitMessageVideoItem>
     }
     _disposeInlineController();
     LogUtils.instance.i('VideoItem', '正在初始化controller，path: $path');
+    _info('controller init start path:$path');
     final controller = VideoPlayerController.file(
       File(path),
       videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
@@ -1003,12 +1029,14 @@ class _ChatKitMessageVideoState extends State<ChatKitMessageVideoItem>
         return;
       }
       LogUtils.instance.i('VideoItem', 'controller初始化成功');
+      _info('controller init success');
       controller.setLooping(true);
       controller.setVolume(0);
       setState(() {});
     }).catchError((error) {
       LogUtils.instance.e('VideoItem', 'controller初始化失败', error);
       _log('initialize inline video failed: $error');
+      _info('controller init failed: $error');
     });
     _controllerInitializeFuture = future;
     try {

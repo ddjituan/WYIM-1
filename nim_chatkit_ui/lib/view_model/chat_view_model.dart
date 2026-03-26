@@ -9,7 +9,6 @@ import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:collection/collection.dart';
 import 'package:common/common.dart';
 import 'package:common/error_code.dart';
 import 'package:flutter/widgets.dart';
@@ -45,7 +44,6 @@ import 'package:nim_core_v2/nim_core.dart';
 import 'package:nim_chatkit_ui/model/sticker_attachment.dart';
 import 'package:nim_chatkit/utils/preference_utils.dart';
 import 'package:nim_teamkit_ui/utils/team_extension_utils.dart';
-import 'package:yunxin_alog/yunxin_alog.dart';
 import 'package:uuid/uuid.dart';
 import 'package:netease_common_ui/base/default_language.dart';
 
@@ -432,18 +430,22 @@ class ChatViewModel extends ChangeNotifier {
   bool voiceFromSpeaker = false;
 
   initData() async {
+    _info('初始化开始 会话:$conversationId 类型:$conversationType');
     int v = await ConfigRepo.getAudioPlayModel();
     voiceFromSpeaker = v == ConfigRepo.audioPlayOutside;
     _sessionId = (await NimCore.instance.conversationIdUtil
             .conversationTargetId(conversationId))
         .data;
+    _info('初始化完成会话ID $_sessionId');
     unawaited(_loadConversationTranslateLanguage());
     if (conversationType == NIMConversationType.p2p && _sessionId != null) {
+      _info('单聊初始化，拉取联系人 $_sessionId');
       getIt<ContactProvider>().getContact(_sessionId!).then((value) {
         updateContactInfo(value);
 
         chatTitle = value!.getName();
         initUserState(value.user.accountId!);
+        _info('单聊联系人获取成功 acc:${value.user.accountId} online:${value.isOnline}');
         // 补一轮主动刷新，确保进入会话时拿到最新在线状态（避免只依赖异步订阅回调）
         unawaited(_refreshContactInfo(value.user.accountId!));
         notifyListeners();
@@ -451,22 +453,28 @@ class ChatViewModel extends ChangeNotifier {
       ChatMessageRepo.getP2PMessageReceipt(conversationId).then((result) {
         if (result.isSuccess && result.data?.timestamp != null) {
           receiptTime = result.data!.timestamp!;
+          _info('单聊回执时间戳:${result.data!.timestamp!}');
         }
       });
     } else if (conversationType == NIMConversationType.team &&
         _sessionId != null) {
+      _info('群聊初始化，开始拉取群资料 $_sessionId');
       ChatMessageRepo.queryTeam(_sessionId!).then((value) {
         if (value.isSuccess) {
           teamInfo = value.data;
           _updateSensitiveWords(teamInfo?.intro);
           _updateForbidAddFriend(teamInfo?.serverExtension);
           chatTitle = value.data!.name;
+          _info('群资料获取成功 名称:${value.data!.name}');
           try {
+            _info('开始获取我的群成员信息');
             NIMChatCache.instance.getMyTeamMember(_sessionId!).then((value) {
               _updateChatBanned(value?.teamInfo.chatBanned);
               _updateMyTeamNick(value?.teamInfo.teamNick);
               _updateMyTeamRole(value?.teamInfo.memberRole);
               _recomputeMuteStatus();
+              _info(
+                  '群成员信息获取成功 角色:${value?.teamInfo.memberRole} 群禁言:${value?.teamInfo.chatBanned}');
               notifyListeners();
             });
           } catch (e) {
@@ -479,6 +487,7 @@ class ChatViewModel extends ChangeNotifier {
       });
     }
     _initFetch();
+    _info('初始化结束，启动首轮消息拉取');
   }
 
   ///更新语音消息的播放模式
@@ -1212,7 +1221,7 @@ class ChatViewModel extends ChangeNotifier {
   }
 
   void _initFetch() async {
-    _logI('initFetch -->>');
+    _info('首屏消息拉取开始');
     hasMoreForwardMessages = true;
     hasMoreNewerMessages = false;
     _fetchMoreMessage(anchor: null, init: true);
@@ -1326,8 +1335,8 @@ class ChatViewModel extends ChangeNotifier {
     bool init = false,
     bool queryLocal = false,
   }) {
-    _logI(
-        '_fetchMoreMessage anchor ${anchor?.text}, time = ${anchor?.createTime!}, direction = $direction');
+    _info(
+        '拉取消息开始 anchorTime:${anchor?.createTime} 方向:$direction 首次:$init 本地优先:$queryLocal');
 
     isLoading = true;
     NIMMessageListOption option = NIMMessageListOption(
@@ -1342,7 +1351,7 @@ class ChatViewModel extends ChangeNotifier {
             enablePin: IMKitClient.enablePin, addUserInfo: true)
         .then((value) {
       if (value.isSuccess && value.data != null) {
-        _logI('_fetchMoreMessage success, length = ${value.data?.length}');
+        _info('拉取消息成功 数量:${value.data?.length} 首次:$init');
         if (init &&
             value.data?.isNotEmpty != true &&
             AIUserManager.instance.isAIUser(_sessionId)) {
@@ -1368,8 +1377,8 @@ class ChatViewModel extends ChangeNotifier {
               init: false,
               queryLocal: true);
         } else {
-          _logI(
-              '_fetchMoreMessage failed, code = ${value.code}, error = ${value.errorDetails}');
+          _info(
+              '拉取消息失败 code:${value.code} error:${value.errorDetails} 首次:$init');
           _onListFetchFailed(
               value.code,
               ErrorCode.message(
@@ -1393,8 +1402,7 @@ class ChatViewModel extends ChangeNotifier {
     if (direction == NIMQueryDirection.desc) {
       //先判断是否有更多，在过滤
       hasMoreForwardMessages = (list != null && list.isNotEmpty);
-      _logD(
-          'older forward has more:$hasMoreForwardMessages because list length =  ${list?.length}');
+      _info('历史消息拉取成功 数量:${list?.length ?? 0} 还有更多:$hasMoreForwardMessages');
       list = _successMessageFilter(list);
       if (list != null) {
         _insertMessages(list, toEnd: true);
@@ -1402,7 +1410,7 @@ class ChatViewModel extends ChangeNotifier {
     } else {
       hasMoreNewerMessages = list != null && list.isNotEmpty;
       list = _successMessageFilter(list);
-      _logI('newer load has more:$hasMoreNewerMessages');
+      _info('新消息拉取成功 数量:${list?.length ?? 0} 还有更新:$hasMoreNewerMessages');
       if (list != null) {
         _insertMessages(list, toEnd: false);
         notifyListeners();
@@ -3010,6 +3018,10 @@ class ChatViewModel extends ChangeNotifier {
 
   void _logD(String content) {
     Alog.d(tag: 'ChatKit', moduleName: '$logTag $_sessionId', content: content);
+  }
+
+  void _info(String content) {
+    LogUtils.instance.i(logTag, content);
   }
 
   @override

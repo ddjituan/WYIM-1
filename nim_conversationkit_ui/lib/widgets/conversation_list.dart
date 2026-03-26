@@ -9,6 +9,7 @@ import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:netease_common_ui/base/base_state.dart';
 import 'package:common/avatar.dart';
+import 'package:common/common.dart';
 import 'package:netease_common_ui/utils/color_utils.dart';
 import 'package:nim_chatkit/manager/subscription_manager.dart';
 import 'package:nim_chatkit/router/imkit_router_factory.dart';
@@ -48,6 +49,7 @@ class _ConversationListState extends BaseState<ConversationList> {
   void _scrollListener() {
     if (_scrollController.position.pixels >
         _scrollController.position.maxScrollExtent - 20) {
+      LogUtils.instance.i('ConversationList', 'scroll reach end');
       context.read<ConversationViewModel>().queryConversationNextList();
     }
   }
@@ -103,11 +105,15 @@ class _ConversationListState extends BaseState<ConversationList> {
     super.initState();
     _controllerProvided = widget.scrollController != null;
     _scrollController = widget.scrollController ?? ScrollController();
+    LogUtils.instance
+        .i('ConversationList', 'init controllerProvided=$_controllerProvided');
     _scrollController.addListener(_scrollListener);
   }
 
   void _subscribeUserStatus() {
     List<String> users = _getVisibleP2PUser();
+    LogUtils.instance
+        .i('ConversationList', 'subscribe visible p2p users: ${users.length}');
     SubscriptionManager.instance.subscribeUserStatus(users);
   }
 
@@ -286,6 +292,8 @@ class _ConversationListState extends BaseState<ConversationList> {
               widget.config.itemClick!(conversationInfo, index)) {
             return;
           }
+          LogUtils.instance.i('ConversationList',
+              'tap item cid:${conversationInfo.getConversationId()} type:${conversationInfo.getConversationType()} unread:${conversationInfo.getUnreadCount()}');
           ChatNavigationCache.setPendingInitialUnread(
               conversationInfo.getUnreadCount());
           goToChatPage(context, conversationInfo.getConversationId(),

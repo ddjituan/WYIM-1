@@ -182,6 +182,10 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
   StreamSubscription<NIMMessagePinNotification>? _pinSubscription;
   ChatViewModel? _cachedViewModel;
 
+  void _info(String msg) {
+    LogUtils.instance.i('ChatPage', msg);
+  }
+
   void _setTyping(BuildContext context) {
     _typingTimer?.cancel();
     _remainTime = 5;
@@ -545,6 +549,7 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
       return;
     }
     _announceSignature = signature;
+    _info('announce schedule team:${team.teamId}');
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _evaluateAnnouncePopup(team);
     });
@@ -568,6 +573,8 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
             _showAnnouncePopup = false;
           });
         }
+        _info(
+            'announce skip popupEnabled=$popupEnabled hasContent:${announcement?.isNotEmpty == true}');
         return;
       }
 
@@ -594,10 +601,12 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
           _announceTimestamp = serverTimestamp;
           _announceTeamId = team.teamId;
         });
+        _info('announce show team:${team.teamId} ts:$serverTimestamp');
       } else if (_showAnnouncePopup) {
         setState(() {
           _showAnnouncePopup = false;
         });
+        _info('announce cached, hide team:${team.teamId}');
       }
     } finally {
       _checkingAnnouncePopup = false;
@@ -783,6 +792,8 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
   @override
   void initState() {
     super.initState();
+    _info(
+        'initState start cid:${widget.conversationId} type:${widget.conversationType}');
     _initialUnreadFromNavigation =
         ChatNavigationCache.takePendingInitialUnread();
     chatUIConfig = widget.chatUIConfig ?? ChatKitClient.instance.chatUIConfig;
@@ -828,9 +839,11 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
         _preloadStickers();
       }
     });
+    _info('initState end');
   }
 
   void _preloadStickers() {
+    _info('preloadStickers start');
     for (final pack in EmojiPanel.stickerPacks) {
       // Preload cover
       AssetLottie(
@@ -849,6 +862,7 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
         ).load();
       }
     }
+    _info('preloadStickers done');
   }
 
   bool _isTeamDisMessageNotify(NIMMessage msg) {
@@ -926,6 +940,7 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
 
   @override
   void dispose() {
+    _info('dispose cid:${widget.conversationId}');
     _typingTimer?.cancel();
     ChatAudioPlayer.instance.release();
     _teamDismissSub?.cancel();
@@ -1211,6 +1226,7 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
   }
 
   Future<void> _loadPinnedMessagePreview() async {
+    _info('loadPinnedMessagePreview start');
     if (_loadingPinnedMessage || !IMKitClient.enablePin) {
       return;
     }
@@ -1226,6 +1242,7 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
         setState(() {
           _currentPinnedMessage = null;
         });
+        _info('loadPinnedMessagePreview empty');
         return;
       }
 
@@ -1250,6 +1267,8 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
       setState(() {
         _currentPinnedMessage = latestPinnedMessage;
       });
+      _info(
+          'loadPinnedMessagePreview ok hasMsg:${latestPinnedMessage != null}');
     } catch (_) {
       if (!mounted) {
         return;
@@ -1257,8 +1276,10 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
       setState(() {
         _currentPinnedMessage = null;
       });
+      _info('loadPinnedMessagePreview error');
     } finally {
       _loadingPinnedMessage = false;
+      _info('loadPinnedMessagePreview end');
     }
   }
 
