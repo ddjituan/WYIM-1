@@ -1744,7 +1744,9 @@ class DefaultAssetPickerBuilderDelegate
                     : null,
                 child: IndexedSemantics(
                   index: semanticIndex(index),
-                  child: child,
+                  // Ensure child is laid out with the grid cell constraints to avoid
+                  // "RenderBox was not laid out" during semantics painting.
+                  child: SizedBox.expand(child: child),
                 ),
               ),
             );

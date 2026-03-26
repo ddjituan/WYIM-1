@@ -103,19 +103,29 @@ class _RecordPanelState extends State<RecordPanel> {
       _state = RecordPlayState.recording;
 
       /// 监听录音
-      _streamSubscription = recorderModule.onProgress!.listen((e) {
-        duration = e.duration.inMilliseconds;
-        //设置了最大录音时长
-        if (e.duration.inSeconds >= _maxLength) {
-          _recordOnPressed = false;
-          removeOverlay();
-          widget.onEnd();
-          _stopRecorder(true);
-          setState(() {});
-          return;
-        }
-      });
+      final progressStream = recorderModule.onProgress;
+      if (progressStream != null) {
+        _streamSubscription = progressStream.listen((e) {
+          duration = e.duration.inMilliseconds;
+          //设置了最大录音时长
+          if (e.duration.inSeconds >= _maxLength) {
+            _recordOnPressed = false;
+            removeOverlay();
+            widget.onEnd();
+            _stopRecorder(true);
+            if (mounted) {
+              setState(() {});
+            }
+            return;
+          }
+        });
+      }
     } catch (err) {
+      if (!mounted) {
+        _stopRecorder(false, durationDuje: false);
+        _cancelRecorderSubscriptions();
+        return;
+      }
       setState(() {
         _stopRecorder(false, durationDuje: false);
         _cancelRecorderSubscriptions();

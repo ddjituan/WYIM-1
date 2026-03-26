@@ -163,6 +163,7 @@ class _MainAppState extends State<MainApp> with TrayListener {
     ConversationKitClient.init();
     ContactKitClient.init();
     SearchKitClient.init();
+    initMessageFilter();
     IMKitClient.enableAi = false;
 
     IMKitRouter.instance.registerRouter(
@@ -194,6 +195,31 @@ class _MainAppState extends State<MainApp> with TrayListener {
       ChatRouteNames.deviceManagement,
       (context) => const DeviceManagementPage(),
     );
+  }
+
+  initMessageFilter() {
+    if (Platform.isWindows || Platform.isMacOS) {
+      return;
+    }
+    Alog.i(tag: 'Main', content: 'initMessageFilter start');
+    NimCore.instance.messageService.setMessageFilter(_messageFilter);
+  }
+
+  Future<bool> _messageFilter(NIMMessage message) async {
+    if (message.conversationType == NIMConversationType.p2p) {
+      return false;
+    }
+
+    NIMMessageNotificationAttachment attachment =
+        message.attachment as NIMMessageNotificationAttachment;
+    if (attachment.type == NIMMessageNotificationType.teamInvite ||
+        attachment.type == NIMMessageNotificationType.teamInviteAccept ||
+        attachment.type == NIMMessageNotificationType.teamLeave ||
+        attachment.type == NIMMessageNotificationType.teamKick ||
+        attachment.type == NIMMessageNotificationType.teamApplyPass) {
+      return true;
+    }
+    return false;
   }
 
   ///初始化AI数字人相关配置
