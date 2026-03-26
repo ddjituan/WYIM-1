@@ -461,13 +461,20 @@ class ChatViewModel extends ChangeNotifier {
           _updateSensitiveWords(teamInfo?.intro);
           _updateForbidAddFriend(teamInfo?.serverExtension);
           chatTitle = value.data!.name;
-          NIMChatCache.instance.getMyTeamMember(_sessionId!).then((value) {
-            _updateChatBanned(value?.teamInfo.chatBanned);
-            _updateMyTeamNick(value?.teamInfo.teamNick);
-            _updateMyTeamRole(value?.teamInfo.memberRole);
-            _recomputeMuteStatus();
-            notifyListeners();
-          });
+          try {
+            NIMChatCache.instance.getMyTeamMember(_sessionId!).then((value) {
+              _updateChatBanned(value?.teamInfo.chatBanned);
+              _updateMyTeamNick(value?.teamInfo.teamNick);
+              _updateMyTeamRole(value?.teamInfo.memberRole);
+              _recomputeMuteStatus();
+              notifyListeners();
+            });
+          } catch (e) {
+            Alog.e(
+                tag: 'ChatViewModel',
+                moduleName: 'initData',
+                content: 'get team member error $e');
+          }
         }
       });
     }

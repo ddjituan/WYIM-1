@@ -73,8 +73,15 @@ class TeamSettingViewModel extends ChangeNotifier {
   void requestTeamData(String teamId) async {
     final teamInfo = await TeamRepo.getTeamInfo(teamId, NIMTeamType.typeNormal);
     if (teamInfo != null) {
-      final teamMember = await NIMChatCache.instance.getMyTeamMember(teamId);
-      teamWithMember = TeamWithMember(teamInfo, teamMember?.teamInfo);
+      try {
+        final teamMember = await NIMChatCache.instance.getMyTeamMember(teamId);
+        teamWithMember = TeamWithMember(teamInfo, teamMember?.teamInfo);
+      } catch (e) {
+        Alog.e(
+            tag: 'TeamSettingViewModel',
+            moduleName: 'requestTeamData',
+            content: 'get team member error $e');
+      }
     }
 
     isStick = await TeamRepo.isStickTop(teamId, NIMTeamType.typeNormal);
