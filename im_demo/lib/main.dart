@@ -31,6 +31,7 @@ import 'package:im_demo/src/team/team_setting_custom_page.dart';
 import 'package:im_demo/src/mine/data_and_storage_settings.dart';
 import 'package:netease_common_ui/common_ui.dart';
 import 'package:netease_common_ui/utils/color_utils.dart';
+import 'package:nim_chatkit/im_kit_client.dart';
 import 'package:nim_chatkit/router/imkit_router.dart';
 import 'package:nim_chatkit/router/imkit_router_constants.dart';
 // import 'package:nim_chatkit_location/chat_kit_location.dart';
@@ -162,6 +163,7 @@ class _MainAppState extends State<MainApp> with TrayListener {
     ConversationKitClient.init();
     ContactKitClient.init();
     SearchKitClient.init();
+    IMKitClient.enableAi = false;
 
     IMKitRouter.instance.registerRouter(
       RouterConstants.PATH_MINE_INFO_PAGE,
