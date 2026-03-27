@@ -396,6 +396,9 @@ class _ChatKitMessageVideoState extends State<ChatKitMessageVideoItem>
   }
 
   void _notifyKeepAlive() {
+    if (!mounted) {
+      return;
+    }
     widget.keepAliveChanged?.call(_shouldBePlaying);
   }
 

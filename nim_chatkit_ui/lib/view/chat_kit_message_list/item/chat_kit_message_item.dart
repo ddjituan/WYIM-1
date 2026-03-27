@@ -263,6 +263,9 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
     if (_childKeepAlive == keepAlive) {
       return;
     }
+    if (!mounted) {
+      return;
+    }
     _childKeepAlive = keepAlive;
     updateKeepAlive();
   }
