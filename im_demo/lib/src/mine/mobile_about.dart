@@ -305,11 +305,34 @@ class _MobileAboutPageState extends State<MobileAboutPage> {
         if (extDir == null) {
           return null;
         }
-        return Directory(p.join(extDir.path, 'NIMFlutter', 'log'));
+        // Align with SDK default: /storage/emulated/0/Android/data/<pkg>/files/nim/extra_log/NIMFlutter
+        final candidates = [
+          p.join(extDir.path, 'nim', 'extra_log', 'NIMFlutter'),
+          p.join(extDir.path, 'NIMFlutter', 'log'),
+        ];
+        for (final path in candidates) {
+          final dir = Directory(path);
+          if (await dir.exists()) {
+            return dir;
+          }
+        }
+        return Directory(candidates.first);
       }
       if (Platform.isIOS || Platform.isMacOS) {
         final docsDir = await getApplicationDocumentsDirectory();
-        return Directory(p.join(docsDir.path, 'NIMFlutter', 'log'));
+        // SDK iOS 默认: Documents/NIMSDK/Logs/extra_log
+        final candidates = [
+          p.join(docsDir.path, 'NIMSDK', 'Logs', 'extra_log'),
+          p.join(docsDir.path, 'NIMSDK', 'Logs'),
+          p.join(docsDir.path, 'NIMFlutter', 'log'),
+        ];
+        for (final path in candidates) {
+          final dir = Directory(path);
+          if (await dir.exists()) {
+            return dir;
+          }
+        }
+        return Directory(candidates.first);
       }
       if (Platform.isWindows) {
         final localAppData = Platform.environment['LOCALAPPDATA'];
