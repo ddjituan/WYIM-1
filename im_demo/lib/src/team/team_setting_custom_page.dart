@@ -31,6 +31,7 @@ import 'package:provider/provider.dart';
 import 'package:nim_teamkit_ui/helper/navigation_helper.dart';
 import 'package:common/utils/copy_menu_helper.dart';
 import 'team_announcement_page.dart';
+import 'team_local_history_page.dart';
 
 class TeamSettingCustomPage extends StatefulWidget {
   const TeamSettingCustomPage({Key? key, required this.teamId})
@@ -357,6 +358,23 @@ class _TeamSettingCustomPageState extends State<TeamSettingCustomPage> {
       ),
       SizedBox(
         height: 8,
+      ),
+      _buildArrowRow(
+        context,
+        title: appStrings.teamMessageHistory,
+        onTap: () {
+          if (Platform.isWindows || Platform.isMacOS) {
+            NavigationHelper.pushPage(
+              context,
+              (_) => TeamMessageHistoryPage(teamId: widget.teamId),
+            );
+            return;
+          }
+          NavigationHelper.pushPage(
+            context,
+            (_) => TeamMessageHistoryPage(teamId: widget.teamId),
+          );
+        },
       ),
       _buildArrowRow(
         context,

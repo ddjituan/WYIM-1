@@ -1505,4 +1505,7 @@ class DemoKitClientLocalizationsZh extends DemoKitClientLocalizations {
 
   @override
   String get teamMuteAdminSubTitle => '@我 @所有人 群主管理员消息';
+
+  @override
+  String get teamMessageHistory => '历史聊天记录';
 }

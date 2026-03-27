@@ -1581,4 +1581,7 @@ class DemoKitClientLocalizationsVi extends DemoKitClientLocalizations {
   @override
   String get teamMuteAdminSubTitle =>
       'Tin nhắn @Me, @Everyone, Chủ nhóm & Quản trị viên';
+
+  @override
+  String get teamMessageHistory => 'Lịch sử trò chuyện';
 }

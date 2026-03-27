@@ -2175,6 +2175,12 @@ abstract class ChatKitClientLocalizations {
   /// In en, this message translates to:
   /// **'Select all'**
   String get selectAll;
+
+  /// No description provided for @teamMessageHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat history'**
+  String get teamMessageHistory;
 }
 
 class _ChatKitClientLocalizationsDelegate

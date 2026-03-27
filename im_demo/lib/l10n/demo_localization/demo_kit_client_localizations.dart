@@ -2991,6 +2991,12 @@ abstract class DemoKitClientLocalizations {
   /// In en, this message translates to:
   /// **'@Me, @Everyone, Group Owner & Admin messages'**
   String get teamMuteAdminSubTitle;
+
+  /// No description provided for @teamMessageHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat history'**
+  String get teamMessageHistory;
 }
 
 class _DemoKitClientLocalizationsDelegate

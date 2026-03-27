@@ -1210,4 +1210,7 @@ class ChatKitClientLocalizationsVi extends ChatKitClientLocalizations {
 
   @override
   String get selectAll => 'Chọn tất cả';
+
+  @override
+  String get teamMessageHistory => 'Lịch sử trò chuyện';
 }

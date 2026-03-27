@@ -55,6 +55,8 @@ import 'package:nim_chatkit_ui/helper/desktop_layout_preferences.dart';
 import 'package:nim_chatkit_ui/helper/navigation_helper.dart';
 import 'package:nim_core_v2_platform_interface/nim_core_v2_platform_interface.dart';
 import 'package:netease_common_ui/base/default_language.dart';
+import 'package:im_demo/src/contact/contact_local_history_page.dart';
+import 'package:im_demo/src/team/team_local_history_page.dart';
 
 import 'widgets/conversation_search_stub.dart';
 import 'package:im_demo/desktop/desktop_conversation_page.dart';
@@ -335,6 +337,25 @@ class HomePageState extends State<HomePage>
     // 默认为true，表示保留默认的更多按钮，包括拍摄，位置，文件
     ChatKitClient.instance.chatUIConfig.keepDefaultMoreAction = true;
 
+    ChatKitClient.instance.chatUIConfig.onDesktopHistoryTap =
+        (context, conversationId, type) {
+      final targetId = ChatKitUtils.getConversationTargetId(conversationId);
+      if (targetId.isEmpty) {
+        return;
+      }
+      if (type == NIMConversationType.team) {
+        NavigationHelper.pushPage(
+          context,
+          (_) => TeamMessageHistoryPage(teamId: targetId),
+        );
+      } else {
+        NavigationHelper.pushPage(
+          context,
+          (_) => P2PMessageHistoryPage(accId: targetId),
+        );
+      }
+    };
+
     //设置自定义消息在会话列表的展示
     ConversationKitClient.instance.conversationUIConfig = ConversationUIConfig(
         itemConfig: ConversationItemConfig(
@@ -501,7 +522,9 @@ class HomePageState extends State<HomePage>
         _userInfo = info;
         return;
       }
-      Bugly.updateUserId(info?.accountId ?? 'unknown');
+      if (Platform.isAndroid || Platform.isIOS) {
+        Bugly.updateUserId(info?.accountId ?? 'unknown');
+      }
       setState(() {
         _userInfo = info;
       });

@@ -28,6 +28,7 @@ import 'package:nim_chatkit/services/login/im_login_service.dart';
 import 'package:im_demo/l10n/S.dart';
 import 'package:nim_core_v2/nim_core.dart';
 import 'package:nim_chatkit_ui/helper/navigation_helper.dart';
+import 'contact_local_history_page.dart';
 import 'package:common/utils/copy_menu_helper.dart';
 import 'license_preview_page.dart';
 import 'enterprise_info_page.dart';
@@ -457,6 +458,13 @@ class _ContactDetailCustomPageState extends State<ContactDetailCustomPage> {
         arguments: arguments,
       );
     }
+  }
+
+  void _openMessageHistory() {
+    NavigationHelper.pushPage(
+      context,
+      (_) => P2PMessageHistoryPage(accId: widget.accId),
+    );
   }
 
   Widget _buildDivider() {
@@ -1000,34 +1008,67 @@ class _ContactDetailCustomPageState extends State<ContactDetailCustomPage> {
   Widget _buildNavigateGroup() {
     final s = S.of(context);
     final enabled = _conversationId != null;
-    return Container(
-      color: Colors.white,
-      child: InkWell(
-        onTap: enabled ? _openChatHistory : null,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-          child: Row(
-            children: [
-              Text(
-                s.contactFindChatContent,
-                style: TextStyle(
-                  fontSize: 15,
-                  color: enabled
-                      ? CommonColors.color_333333
-                      : CommonColors.color_999999,
-                ),
+    return Column(
+      children: [
+        Container(
+          color: Colors.white,
+          child: InkWell(
+            onTap: enabled ? _openMessageHistory : null,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+              child: Row(
+                children: [
+                  Text(
+                    s.teamMessageHistory,
+                    style: TextStyle(
+                      fontSize: 15,
+                      color: enabled
+                          ? CommonColors.color_333333
+                          : CommonColors.color_999999,
+                    ),
+                  ),
+                  const Spacer(),
+                  Icon(
+                    Icons.chevron_right,
+                    color: enabled
+                        ? CommonColors.color_999999
+                        : CommonColors.color_dbe0e8,
+                  ),
+                ],
               ),
-              const Spacer(),
-              Icon(
-                Icons.chevron_right,
-                color: enabled
-                    ? CommonColors.color_999999
-                    : CommonColors.color_dbe0e8,
-              ),
-            ],
+            ),
           ),
         ),
-      ),
+        Container(
+          color: Colors.white,
+          child: InkWell(
+            onTap: enabled ? _openChatHistory : null,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+              child: Row(
+                children: [
+                  Text(
+                    s.contactFindChatContent,
+                    style: TextStyle(
+                      fontSize: 15,
+                      color: enabled
+                          ? CommonColors.color_333333
+                          : CommonColors.color_999999,
+                    ),
+                  ),
+                  const Spacer(),
+                  Icon(
+                    Icons.chevron_right,
+                    color: enabled
+                        ? CommonColors.color_999999
+                        : CommonColors.color_dbe0e8,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 

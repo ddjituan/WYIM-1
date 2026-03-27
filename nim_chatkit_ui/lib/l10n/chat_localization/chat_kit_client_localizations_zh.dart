@@ -1181,4 +1181,7 @@ class ChatKitClientLocalizationsZh extends ChatKitClientLocalizations {
 
   @override
   String get selectAll => '全选';
+
+  @override
+  String get teamMessageHistory => '历史聊天记录';
 }

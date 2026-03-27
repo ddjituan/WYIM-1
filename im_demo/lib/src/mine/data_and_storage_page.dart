@@ -483,8 +483,9 @@ class _DataAndStoragePageState extends State<DataAndStoragePage> {
             continue;
           }
           tasks.add(() async {
-            final option =
-                NIMClearHistoryMessageOption(conversationId: conversationId);
+            final option = NIMClearHistoryMessageOption(
+                conversationId: conversationId,
+                clearMode: NIMClearHistoryMode.V2NIM_CLEAR_HISTORY_MODE_LOCAL);
             try {
               await NimCore.instance.messageService
                   .clearHistoryMessage(option: option);

@@ -166,7 +166,17 @@ class _UserInfoPageState extends State<UserInfoPage> {
         _desktopAvatarPickerLocked = false;
       }
     }
-    return await showPhotoSelector(context);
+    try {
+      if (!mounted) {
+        return null;
+      }
+      return await showPhotoSelector(context);
+    } catch (e) {
+      if (mounted) {
+        ChatToast.toast(S.of(context).userInfoAvatarUploadFailed);
+      }
+      return null;
+    }
   }
 
   Future<void> _onSelectCustomAvatar() async {

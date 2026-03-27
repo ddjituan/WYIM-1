@@ -596,6 +596,16 @@ class BottomInputFieldState extends State<BottomInputField>
     }
   }
 
+  _onHistoryActionTap(
+      BuildContext context, String sessionId, NIMConversationType sessionType,
+      {NIMMessageSender? messageSender}) {
+    final handler = widget.chatUIConfig?.onDesktopHistoryTap;
+    if (handler == null) {
+      return;
+    }
+    handler(context, sessionId, sessionType);
+  }
+
   List<ActionItem> _buildDesktopToolbarActions(ActionItem? emojiAction) {
     final List<ActionItem> actions = [];
     actions.add(ActionItem(
@@ -632,6 +642,14 @@ class BottomInputFieldState extends State<BottomInputField>
         title: S.of(context).bottomInputTooltipNamecard,
         icon: const Icon(Icons.person, size: 18, color: Color(0xFF232832)),
         onTap: _onUserCardActionTap));
+    final bool historyEnabled =
+        widget.chatUIConfig?.onDesktopHistoryTap != null;
+    actions.add(ActionItem(
+        type: 'history',
+        title: S.of(context).teamMessageHistory,
+        icon: const Icon(Icons.history, size: 18, color: Color(0xFF232832)),
+        onTap: historyEnabled ? _onHistoryActionTap : null,
+        enable: historyEnabled));
     return actions;
   }
 
@@ -851,17 +869,25 @@ class BottomInputFieldState extends State<BottomInputField>
     _focusNode.unfocus();
     _hideMobileAttachmentMenu();
 
-    final PermissionState permissionState = await AssetPicker.permissionCheck(
-      requestOption: PermissionRequestOption(
-        androidPermission: const AndroidPermission(
-          type: RequestType.common,
-          mediaLocation: false,
+    try {
+      final PermissionState permissionState = await AssetPicker.permissionCheck(
+        requestOption: PermissionRequestOption(
+          androidPermission: const AndroidPermission(
+            type: RequestType.common,
+            mediaLocation: false,
+          ),
         ),
-      ),
-    );
+      );
 
-    if (permissionState != PermissionState.authorized &&
-        permissionState != PermissionState.limited) {
+      if (permissionState != PermissionState.authorized &&
+          permissionState != PermissionState.limited) {
+        await PermissionDialogHelper.showPermissionDeniedDialog(
+          context,
+          message: S.of(context).chatPermissionSystemCheck,
+        );
+        return;
+      }
+    } catch (_) {
       await PermissionDialogHelper.showPermissionDeniedDialog(
         context,
         message: S.of(context).chatPermissionSystemCheck,
@@ -869,15 +895,24 @@ class BottomInputFieldState extends State<BottomInputField>
       return;
     }
 
-    final List<AssetEntity>? result = await AssetPicker.pickAssets(
-      context,
-      pickerConfig: AssetPickerConfig(
-        requestType: RequestType.common,
-        maxAssets: 9,
-        shouldRevertGrid: false,
-        limitedPermissionOverlayPredicate: (state) => false,
-      ),
-    );
+    final List<AssetEntity>? result;
+    try {
+      result = await AssetPicker.pickAssets(
+        context,
+        pickerConfig: AssetPickerConfig(
+          requestType: RequestType.common,
+          maxAssets: 9,
+          shouldRevertGrid: false,
+          limitedPermissionOverlayPredicate: (state) => false,
+        ),
+      );
+    } catch (_) {
+      await PermissionDialogHelper.showPermissionDeniedDialog(
+        context,
+        message: S.of(context).chatPermissionSystemCheck,
+      );
+      return;
+    }
 
     if (result == null || result.isEmpty) {
       return;
@@ -2315,9 +2350,13 @@ class BottomInputFieldState extends State<BottomInputField>
         //删除前判断长度，解决奔溃问题，
         //复现路径：发送消息@信息在最后，然后撤回，重新编辑，在删除
         if (deletedAit.segments[0].endIndex - deleteLen < value.length) {
-          inputController.text = value.substring(
-                  0, deletedAit.segments[0].start) +
-              value.substring(deletedAit.segments[0].endIndex + 1 - deleteLen);
+          final int start = deletedAit.segments[0].start.clamp(0, value.length);
+          final int end = (deletedAit.segments[0].endIndex + 1 - deleteLen)
+              .clamp(0, value.length);
+          final int safeStart = min(start, end);
+          final int safeEnd = max(start, end);
+          inputController.text =
+              value.substring(0, safeStart) + value.substring(safeEnd);
         } else {
           inputController.text =
               value.substring(0, deletedAit.segments[0].start);
@@ -2543,8 +2582,12 @@ class BottomInputFieldState extends State<BottomInputField>
       return;
     }
     if (action.permissions != null) {
-      final granted = await requestActionPermissions(context, action);
-      if (!granted) {
+      try {
+        final granted = await requestActionPermissions(context, action);
+        if (!granted) {
+          return;
+        }
+      } catch (e) {
         return;
       }
     }

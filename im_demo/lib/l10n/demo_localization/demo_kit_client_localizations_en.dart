@@ -1581,4 +1581,7 @@ class DemoKitClientLocalizationsEn extends DemoKitClientLocalizations {
   @override
   String get teamMuteAdminSubTitle =>
       '@Me, @Everyone, Group Owner & Admin messages';
+
+  @override
+  String get teamMessageHistory => 'Chat history';
 }

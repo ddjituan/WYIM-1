@@ -673,6 +673,9 @@ class ChatViewModel extends ChangeNotifier {
   }
 
   NIMMessage? getAnchor(NIMQueryDirection direction) {
+    if (_messageList.isEmpty) {
+      return null;
+    }
     return direction == NIMQueryDirection.asc
         ? _messageList.first.nimMessage
         : _messageList.last.nimMessage;

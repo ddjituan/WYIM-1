@@ -51,11 +51,39 @@ import 'package:tray_manager/tray_manager.dart';
 
 const String languageSystem = 'system';
 
+void _squelchAssetPickerMissingIconError() {
+  const noisyAsset = 'indicator-live-photos';
+  final previousOnError = FlutterError.onError;
+  FlutterError.onError = (details) {
+    final message = details.exceptionAsString();
+    if (message.contains(noisyAsset)) {
+      return;
+    }
+    if (previousOnError != null) {
+      previousOnError(details);
+    } else {
+      FlutterError.presentError(details);
+    }
+  };
+
+  final previousDispatcherOnError = PlatformDispatcher.instance.onError;
+  PlatformDispatcher.instance.onError = (error, stack) {
+    if (error.toString().contains(noisyAsset)) {
+      return true; // swallow the noisy asset load failure
+    }
+    if (previousDispatcherOnError != null) {
+      return previousDispatcherOnError(error, stack);
+    }
+    return false;
+  };
+}
+
 void main(List<String> args) async {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(statusBarColor: Colors.transparent),
   );
+  _squelchAssetPickerMissingIconError();
   if (args.isNotEmpty && args.first == 'multi_window') {
     runApp(DesktopNotificationWindow.fromLaunchArgs(args));
   }

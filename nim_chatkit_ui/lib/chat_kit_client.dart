@@ -80,6 +80,10 @@ class ChatUIConfig {
   ///长按弹框功能开关
   bool enableMessageLongPress = true;
 
+  ///桌面端历史消息入口点击回调
+  void Function(BuildContext context, String conversationId,
+      NIMConversationType conversationType)? onDesktopHistoryTap;
+
   ///长按弹框配置
   PopMenuConfig? popMenuConfig;
 
@@ -165,6 +169,7 @@ class ChatUIConfig {
       this.keepDefaultInputAction = true,
       this.inputActions,
       this.getMessageBrief,
+      this.onDesktopHistoryTap,
       this.showTimeInterval = 5 * 60 * 1000,
       this.isShowAvatar,
       this.onTeamDismissOrLeave,

@@ -1208,4 +1208,7 @@ class ChatKitClientLocalizationsEn extends ChatKitClientLocalizations {
 
   @override
   String get selectAll => 'Select all';
+
+  @override
+  String get teamMessageHistory => 'Chat history';
 }
