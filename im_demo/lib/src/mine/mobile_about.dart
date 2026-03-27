@@ -322,7 +322,6 @@ class _MobileAboutPageState extends State<MobileAboutPage> {
         final docsDir = await getApplicationDocumentsDirectory();
         // SDK iOS 默认: Documents/NIMSDK/Logs/extra_log
         final candidates = [
-          p.join(docsDir.path, 'NIMSDK', 'Logs', 'extra_log'),
           p.join(docsDir.path, 'NIMSDK', 'Logs'),
           p.join(docsDir.path, 'NIMFlutter', 'log'),
         ];

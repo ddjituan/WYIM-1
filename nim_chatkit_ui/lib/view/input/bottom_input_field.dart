@@ -918,7 +918,9 @@ class BottomInputFieldState extends State<BottomInputField>
       return;
     }
 
-    for (final asset in result) {
+    final pickedAssets = List<AssetEntity>.from(result);
+
+    for (final asset in pickedAssets) {
       final File? file = await asset.originFile;
       if (file == null) {
         continue;

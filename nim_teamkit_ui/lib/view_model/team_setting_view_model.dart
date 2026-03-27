@@ -84,22 +84,26 @@ class TeamSettingViewModel extends ChangeNotifier {
       }
     }
 
-    isStick = await TeamRepo.isStickTop(teamId, NIMTeamType.typeNormal);
+    try {
+      isStick = await TeamRepo.isStickTop(teamId, NIMTeamType.typeNormal);
 
-    messageTip = await getTeamNotify(teamId);
-    muteAdmin = await getTeamMuteAdmin(teamId);
+      messageTip = await getTeamNotify(teamId);
+      muteAdmin = await getTeamMuteAdmin(teamId);
 
-    muteAllMember = (teamWithMember?.team.chatBannedMode ==
-            NIMTeamChatBannedMode.chatBannedModeBannedNormal) ||
-        (teamWithMember?.team.chatBannedMode ==
-            NIMTeamChatBannedMode.chatBannedModeBannedAll);
-    inviteMode = teamWithMember?.team.inviteMode;
-    updateInfoMode = teamWithMember?.team.updateInfoMode;
-    agreeMode =
-        teamWithMember?.team.agreeMode == NIMTeamAgreeMode.agreeModeNoAuth;
-    myTeamNickName = teamWithMember?.teamMember?.teamNick;
-    _updateForbidAddFriend(teamWithMember?.team.serverExtension);
-    notifyListeners();
+      muteAllMember = (teamWithMember?.team.chatBannedMode ==
+              NIMTeamChatBannedMode.chatBannedModeBannedNormal) ||
+          (teamWithMember?.team.chatBannedMode ==
+              NIMTeamChatBannedMode.chatBannedModeBannedAll);
+      inviteMode = teamWithMember?.team.inviteMode;
+      updateInfoMode = teamWithMember?.team.updateInfoMode;
+      agreeMode =
+          teamWithMember?.team.agreeMode == NIMTeamAgreeMode.agreeModeNoAuth;
+      myTeamNickName = teamWithMember?.teamMember?.teamNick;
+      _updateForbidAddFriend(teamWithMember?.team.serverExtension);
+      notifyListeners();
+    } catch (e) {
+      LogUtils.instance.e('team_setting_view_model', e.toString());
+    }
   }
 
   void requestTeamMembers(String teamId) async {
