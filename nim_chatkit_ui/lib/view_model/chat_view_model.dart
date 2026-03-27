@@ -1280,10 +1280,12 @@ class ChatViewModel extends ChangeNotifier {
     isLoading = true;
 
     NIMMessageListOption optionNewer = NIMMessageListOption(
-        conversationId: conversationId,
-        limit: (messageLimit / 2).toInt(),
-        direction: NIMQueryDirection.asc,
-        anchorMessage: anchor);
+      conversationId: conversationId,
+      limit: (messageLimit / 2).toInt(),
+      direction: NIMQueryDirection.asc,
+      anchorMessage: anchor,
+      onlyQueryLocal: true,
+    );
     final newerMsgs = await ChatMessageRepo.getMessageList(optionNewer,
         enablePin: IMKitClient.enablePin, addUserInfo: true);
 
@@ -1309,10 +1311,12 @@ class ChatViewModel extends ChangeNotifier {
     _messageList.add(anchorMessage);
 
     NIMMessageListOption optionOlder = NIMMessageListOption(
-        conversationId: conversationId,
-        limit: (messageLimit / 2).toInt(),
-        direction: NIMQueryDirection.desc,
-        anchorMessage: anchor);
+      conversationId: conversationId,
+      limit: (messageLimit / 2).toInt(),
+      direction: NIMQueryDirection.desc,
+      anchorMessage: anchor,
+      onlyQueryLocal: true,
+    );
     final olderMsgs = await ChatMessageRepo.getMessageList(optionOlder,
         enablePin: IMKitClient.enablePin, addUserInfo: true);
     if (olderMsgs.isSuccess) {
@@ -1348,7 +1352,7 @@ class ChatViewModel extends ChangeNotifier {
       strictMode: init,
       direction: direction,
       anchorMessage: anchor,
-      onlyQueryLocal: init || queryLocal,
+      onlyQueryLocal: true,
     );
     ChatMessageRepo.getMessageList(option,
             enablePin: IMKitClient.enablePin, addUserInfo: true)

@@ -1406,7 +1406,9 @@ class _TeamKitMemberProfilePageState extends State<TeamKitMemberProfilePage> {
     setState(() {
       _clearHistoryProcessing = true;
     });
-    final option = NIMClearHistoryMessageOption(conversationId: conversationId);
+    final option = NIMClearHistoryMessageOption(
+        conversationId: conversationId,
+        clearMode: NIMClearHistoryMode.V2NIM_CLEAR_HISTORY_MODE_LOCAL);
     final result = await NimCore.instance.messageService
         .clearHistoryMessage(option: option);
     if (!mounted) {
