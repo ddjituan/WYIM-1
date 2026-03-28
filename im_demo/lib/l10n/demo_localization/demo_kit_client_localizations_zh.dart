@@ -1272,7 +1272,11 @@ class DemoKitClientLocalizationsZh extends DemoKitClientLocalizations {
 
   @override
   String homeTrayTooltip(
-      String service, String account, String remark, String nickname) {
+    String service,
+    String account,
+    String remark,
+    String nickname,
+  ) {
     return '服务器:  $service\n账号:  $account\n备注:  $remark\n昵称:  $nickname';
   }
 

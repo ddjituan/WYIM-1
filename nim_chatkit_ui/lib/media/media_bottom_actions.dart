@@ -43,6 +43,10 @@ class MediaBottomActionOverlay extends StatelessWidget {
     }
   }
 
+  void _saveFailToast(BuildContext context) {
+    _saveToast(context, false);
+  }
+
   Future<String> _copyFile(String path, String ext) async {
     String target = path + '.' + ext;
     if (File(target).existsSync()) {
@@ -65,6 +69,11 @@ class MediaBottomActionOverlay extends StatelessWidget {
   }
 
   void _saveFile(BuildContext context) async {
+    final attachment = message.attachment;
+    if (attachment == null) {
+      _saveFailToast(context);
+      return;
+    }
     if (Platform.isWindows || Platform.isMacOS) {
       final type = message.messageType;
       if (type == NIMMessageType.image) {
@@ -76,35 +85,48 @@ class MediaBottomActionOverlay extends StatelessWidget {
     }
     if (Platform.isIOS) {
       var result;
-      var attachment = message.attachment;
       if (attachment is NIMMessageImageAttachment) {
-        var response = await Dio().get(attachment.url!,
-            options: Options(responseType: ResponseType.bytes));
+        final url = attachment.url;
+        if (url == null) {
+          _saveFailToast(context);
+          return;
+        }
+        var response = await Dio()
+            .get(url, options: Options(responseType: ResponseType.bytes));
         result = await ImageGallerySaverPlus.saveImage(response.data,
             name: attachment.name);
       } else if (attachment is NIMMessageVideoAttachment) {
-        result = await ImageGallerySaverPlus.saveFile(attachment.path!);
+        final path = attachment.path;
+        if (path == null) {
+          _saveFailToast(context);
+          return;
+        }
+        result = await ImageGallerySaverPlus.saveFile(path);
       }
       _saveFinish(context, result);
       return;
     }
     if (message.isFileDownload()) {
-      NIMMessageFileAttachment attachment =
-          message.attachment as NIMMessageFileAttachment;
+      final fileAttachment = attachment as NIMMessageFileAttachment;
       Alog.d(
           tag: 'ChatKit',
           moduleName: 'media save',
-          content: 'media:${attachment.path}, ext:${attachment.ext}');
-      String path = attachment.path!;
-      if (!attachment.path!.endsWith(attachment.ext!)) {
-        path = await _copyFile(attachment.path!, attachment.ext!);
+          content: 'media:${fileAttachment.path}, ext:${fileAttachment.ext}');
+      final ext = fileAttachment.ext;
+      var path = fileAttachment.path;
+      if (path == null || ext == null) {
+        _saveFailToast(context);
+        return;
+      }
+      if (!path.endsWith(ext)) {
+        path = await _copyFile(path, ext);
       }
       var result = await ImageGallerySaverPlus.saveFile(path);
       _saveFinish(context, result);
     } else {
       NIMDownloadMessageAttachmentParams params =
           NIMDownloadMessageAttachmentParams(
-        attachment: message.attachment!,
+        attachment: attachment,
         type: NIMDownloadAttachmentType.nimDownloadAttachmentTypeSource,
         thumbSize: NIMSize(),
         messageClientId: message.messageClientId,
@@ -114,15 +136,20 @@ class MediaBottomActionOverlay extends StatelessWidget {
           .downloadAttachment(params)
           .then((value) async {
         if (value.data != null) {
-          var attachment = message.attachment as NIMMessageFileAttachment;
+          var fileAttachment = attachment as NIMMessageFileAttachment;
           String? path = value.data;
-          if (path != null &&
-              attachment.ext != null &&
-              !path.endsWith(attachment.ext!)) {
-            path = await _copyFile(path, attachment.ext!);
+          final ext = fileAttachment.ext;
+          if (path != null && ext != null && !path.endsWith(ext)) {
+            path = await _copyFile(path, ext);
           }
-          var result = await ImageGallerySaverPlus.saveFile(path!);
-          _saveFinish(context, result);
+          if (path != null) {
+            var result = await ImageGallerySaverPlus.saveFile(path);
+            _saveFinish(context, result);
+          } else {
+            _saveFailToast(context);
+          }
+        } else {
+          _saveFailToast(context);
         }
       });
     }

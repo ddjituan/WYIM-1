@@ -1335,7 +1335,11 @@ class DemoKitClientLocalizationsVi extends DemoKitClientLocalizations {
 
   @override
   String homeTrayTooltip(
-      String service, String account, String remark, String nickname) {
+    String service,
+    String account,
+    String remark,
+    String nickname,
+  ) {
     return 'Máy chủ:  $service\nTài khoản:  $account\nGhi chú:  $remark\nBiệt danh:  $nickname';
   }
 

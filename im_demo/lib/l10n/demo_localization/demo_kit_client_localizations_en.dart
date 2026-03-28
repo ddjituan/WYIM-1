@@ -1334,7 +1334,11 @@ class DemoKitClientLocalizationsEn extends DemoKitClientLocalizations {
 
   @override
   String homeTrayTooltip(
-      String service, String account, String remark, String nickname) {
+    String service,
+    String account,
+    String remark,
+    String nickname,
+  ) {
     return 'Server:  $service\nAccount:  $account\nRemark:  $remark\nNickname:  $nickname';
   }
 

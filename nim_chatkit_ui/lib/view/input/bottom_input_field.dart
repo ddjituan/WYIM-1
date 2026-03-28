@@ -2593,6 +2593,9 @@ class BottomInputFieldState extends State<BottomInputField>
         return;
       }
     }
+    if (!mounted) {
+      return;
+    }
     _scrollToBottom();
     action.onTap?.call(context, widget.conversationId, widget.conversationType,
         messageSender: (message) {

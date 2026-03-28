@@ -1360,6 +1360,9 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
       if (index < 0) {
         return false;
       }
+      if (!autoController.hasClients) {
+        return false;
+      }
       try {
         await autoController.scrollToIndex(index,
             preferPosition: AutoScrollPosition.middle);

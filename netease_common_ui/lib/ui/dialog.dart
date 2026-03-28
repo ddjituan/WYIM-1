@@ -153,7 +153,7 @@ Future<T?> showBottomChoose<T>(
           cancelButton: showCancel
               ? CupertinoActionSheetAction(
                   onPressed: () {
-                    Navigator.of(context).pop();
+                    Navigator.of(context).maybePop();
                   },
                   child: Text(
                     S.of(context).cancel,

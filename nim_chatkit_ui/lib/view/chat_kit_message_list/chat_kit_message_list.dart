@@ -332,6 +332,15 @@ class ChatKitMessageListState extends State<ChatKitMessageList>
       return;
     }
     final viewport = RenderAbstractViewport.of(renderObject);
+    if (viewport == null) {
+      // RenderObject is mounted but not inside a viewport yet.
+      if (_isFirstUnreadVisible) {
+        setState(() {
+          _isFirstUnreadVisible = false;
+        });
+      }
+      return;
+    }
     final offsetToStart = viewport.getOffsetToReveal(renderObject, 0.0).offset;
     final offsetToEnd = viewport.getOffsetToReveal(renderObject, 1.0).offset;
     final double minVisible = position.pixels;
@@ -643,11 +652,27 @@ class ChatKitMessageListState extends State<ChatKitMessageList>
     var index = context.read<ChatViewModel>().messageList.indexWhere(
         (element) => element.nimMessage.messageClientId == messageClientId);
     if (index >= 0) {
-      widget.scrollController.scrollToIndex(index);
+      if (widget.scrollController.hasClients) {
+        widget.scrollController.scrollToIndex(index);
+      } else {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted && widget.scrollController.hasClients) {
+            widget.scrollController.scrollToIndex(index);
+          }
+        });
+      }
     }
   }
 
   _scrollToAnchor(NIMMessage anchor) {
+    if (!widget.scrollController.hasClients) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          _scrollToAnchor(anchor);
+        }
+      });
+      return;
+    }
     final messages = context.read<ChatViewModel>().messageList;
     if (messages.isEmpty) {
       _logI('scrollToAnchor: messageList is empty');
@@ -854,6 +879,10 @@ class ChatKitMessageListState extends State<ChatKitMessageList>
     final targetIndex = messages
         .indexWhere((element) => _messageKey(element.nimMessage) == key);
     if (targetIndex < 0) {
+      await _animateToBottomAndMarkSeen();
+      return;
+    }
+    if (!widget.scrollController.hasClients) {
       await _animateToBottomAndMarkSeen();
       return;
     }
@@ -1525,6 +1554,10 @@ class ChatKitMessageListState extends State<ChatKitMessageList>
       final messagesSnapshot =
           List<ChatMessage>.from(chatViewModel.messageList);
 
+      if (messagesSnapshot.isEmpty) {
+        return const SizedBox.shrink();
+      }
+
       ///message list
       final shouldShowNewMessageIndicator = _pendingNewMessageCount > 0 &&
           !_newMessageIndicatorDismissed &&
@@ -1571,53 +1604,60 @@ class ChatKitMessageListState extends State<ChatKitMessageList>
                       },
                       itemCount: messagesSnapshot.length,
                       itemBuilder: (context, index) {
-                        if (index >= messagesSnapshot.length) {
+                        try {
+                          if (index < 0 || index >= messagesSnapshot.length) {
+                            return const SizedBox.shrink();
+                          }
+                          final message = messagesSnapshot[index];
+                          final lastMessage =
+                              index < messagesSnapshot.length - 1
+                                  ? messagesSnapshot[index + 1]
+                                  : null;
+                          final messageKeyValue =
+                              _messageKey(message.nimMessage);
+                          final isFirstUnread =
+                              _firstUnreadMessageKey != null &&
+                                  _firstUnreadMessageKey == messageKeyValue;
+                          final showManualSeparator = _manualSeparatorActive &&
+                              _manualSeparatorKey == messageKeyValue;
+                          return AutoScrollTag(
+                            controller: widget.scrollController,
+                            index: index,
+                            key: ValueKey(messageKeyValue),
+                            highlightColor: Colors.transparent,
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                if (isFirstUnread)
+                                  _buildUnreadSeparator(context,
+                                      key: _firstUnreadSeparatorKey),
+                                if (!isFirstUnread && showManualSeparator)
+                                  _buildUnreadSeparator(context,
+                                      key: _manualSeparatorWidgetKey),
+                                ChatKitMessageItem(
+                                  key: ValueKey(messageKeyValue),
+                                  chatMessage: message,
+                                  messageBuilder: widget.messageBuilder,
+                                  lastMessage: lastMessage,
+                                  popMenuAction: getDefaultPopMenuActions(
+                                      widget.popMenuAction),
+                                  scrollToIndex: _scrollToMessageByUUID,
+                                  onTapFailedMessage: _resendMessage,
+                                  onTapAvatar: widget.onTapAvatar,
+                                  onAvatarLongPress: widget.onAvatarLongPress,
+                                  chatUIConfig: widget.chatUIConfig,
+                                  teamInfo: widget.teamInfo,
+                                  onMessageItemClick: widget.onMessageItemClick,
+                                  onMessageItemLongClick:
+                                      widget.onMessageItemLongClick,
+                                  onMessageVisible: _handleMessageVisible,
+                                ),
+                              ],
+                            ),
+                          );
+                        } catch (_) {
                           return const SizedBox.shrink();
                         }
-                        final message = messagesSnapshot[index];
-                        final lastMessage = index < messagesSnapshot.length - 1
-                            ? messagesSnapshot[index + 1]
-                            : null;
-                        final messageKeyValue = _messageKey(message.nimMessage);
-                        final isFirstUnread = _firstUnreadMessageKey != null &&
-                            _firstUnreadMessageKey == messageKeyValue;
-                        final showManualSeparator = _manualSeparatorActive &&
-                            _manualSeparatorKey == messageKeyValue;
-                        return AutoScrollTag(
-                          controller: widget.scrollController,
-                          index: index,
-                          key: ValueKey(messageKeyValue),
-                          highlightColor: Colors.transparent,
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              if (isFirstUnread)
-                                _buildUnreadSeparator(context,
-                                    key: _firstUnreadSeparatorKey),
-                              if (!isFirstUnread && showManualSeparator)
-                                _buildUnreadSeparator(context,
-                                    key: _manualSeparatorWidgetKey),
-                              ChatKitMessageItem(
-                                key: ValueKey(messageKeyValue),
-                                chatMessage: message,
-                                messageBuilder: widget.messageBuilder,
-                                lastMessage: lastMessage,
-                                popMenuAction: getDefaultPopMenuActions(
-                                    widget.popMenuAction),
-                                scrollToIndex: _scrollToMessageByUUID,
-                                onTapFailedMessage: _resendMessage,
-                                onTapAvatar: widget.onTapAvatar,
-                                onAvatarLongPress: widget.onAvatarLongPress,
-                                chatUIConfig: widget.chatUIConfig,
-                                teamInfo: widget.teamInfo,
-                                onMessageItemClick: widget.onMessageItemClick,
-                                onMessageItemLongClick:
-                                    widget.onMessageItemLongClick,
-                                onMessageVisible: _handleMessageVisible,
-                              ),
-                            ],
-                          ),
-                        );
                       },
                     ),
                   ),
