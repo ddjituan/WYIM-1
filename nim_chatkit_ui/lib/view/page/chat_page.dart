@@ -902,7 +902,7 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
             content: S.of().chatTeamBeRemovedContent,
             showNavigate: false)
         .then((value) {
-      if (value == true) {
+      if (value == true && mounted) {
         _onTeamDismissOrKicked();
       }
     });
@@ -916,7 +916,7 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
             content: S.of().chatTeamHaveBeenKick,
             showNavigate: false)
         .then((value) {
-      if (value == true) {
+      if (value == true && mounted) {
         _onTeamDismissOrKicked();
       }
     });
@@ -924,6 +924,9 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
 
   ///踢出群后的处理逻辑
   void _onTeamDismissOrKicked() {
+    if (!mounted) {
+      return;
+    }
     if (widget.chatUIConfig?.onTeamDismissOrLeave?.call() == true) {
       return;
     }

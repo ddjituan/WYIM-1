@@ -921,8 +921,11 @@ class BottomInputFieldState extends State<BottomInputField>
     final pickedAssets = List<AssetEntity>.from(result);
 
     for (final asset in pickedAssets) {
-      final File? file = await asset.originFile;
+      final file = await _loadAssetFile(asset);
       if (file == null) {
+        if (mounted) {
+          ChatToast.toast(S.of(context).chatPermissionSystemCheck);
+        }
         continue;
       }
       if (asset.type == AssetType.video) {
@@ -975,6 +978,30 @@ class BottomInputFieldState extends State<BottomInputField>
           return;
         }
       }
+    }
+  }
+
+  Future<File?> _loadAssetFile(AssetEntity asset) async {
+    try {
+      final file = await asset.loadFile(isOrigin: false);
+      if (file != null) {
+        return file;
+      }
+    } on PlatformException catch (e) {
+      if (kDebugMode) {
+        debugPrint('asset loadFile failed: $e');
+      }
+    } catch (_) {}
+
+    try {
+      return await asset.originFile;
+    } on PlatformException catch (e) {
+      if (kDebugMode) {
+        debugPrint('asset originFile failed: $e');
+      }
+      return null;
+    } catch (_) {
+      return null;
     }
   }
 

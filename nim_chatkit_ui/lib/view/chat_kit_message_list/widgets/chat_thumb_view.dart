@@ -84,8 +84,15 @@ class _ChatThumbViewState extends State<ChatThumbView> {
 
   Widget getImage(Widget image) {
     // 检查是否已经处于 Hero 树中，避免嵌套 Hero
-    final bool isInsideHero =
-        context.findAncestorWidgetOfExactType<Hero>() != null;
+    bool isInsideHero = false;
+    if (mounted) {
+      try {
+        isInsideHero = context.findAncestorWidgetOfExactType<Hero>() != null;
+      } catch (_) {
+        // 如果当前 Element 已经脱离树，直接按非 Hero 处理，避免 null 访问
+        isInsideHero = false;
+      }
+    }
 
     Widget content = SizedBox.expand(child: image);
     if (!isInsideHero) {

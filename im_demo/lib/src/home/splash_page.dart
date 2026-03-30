@@ -29,6 +29,7 @@ import 'package:nim_chatkit_ui/helper/navigation_helper.dart';
 import 'package:nim_core_v2/nim_core.dart';
 import 'package:netease_common_ui/base/default_language.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class SplashPage extends StatefulWidget {
   final Uint8List? deviceToken;

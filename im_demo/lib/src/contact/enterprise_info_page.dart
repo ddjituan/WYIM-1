@@ -2,6 +2,84 @@ import 'package:common/enterprise_account.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart';
 
+class EnterpriseInfoModel {
+  const EnterpriseInfoModel({
+    required this.fullName,
+    required this.category,
+    required this.creditCode,
+    required this.companyType,
+    required this.foundedDate,
+    required this.validPeriod,
+    required this.address,
+    required this.scope,
+  });
+
+  final String fullName;
+  final String category;
+  final String creditCode;
+  final String companyType;
+  final String foundedDate;
+  final String validPeriod;
+  final String address;
+  final String scope;
+
+  static EnterpriseInfoModel jd() {
+    return const EnterpriseInfoModel(
+      fullName: '北京京东叁佰陆拾度电子商务有限公司',
+      category: 'IT互联网-互联网平台',
+      creditCode: '9111030266052765XB',
+      companyType: '有限责任公司(自然人投资或控股)',
+      foundedDate: '2007年04月04日',
+      validPeriod: '2027年04月03日',
+      address: '北京市北京市经济技术开发区科创十一街18号C座2层222室',
+      scope:
+          ' 一般项目：机械设备销售；五金产品零售；五金产品批发；建筑材料销售；电子产品销售；文具用品零售；文具用品批发；照相机及器材销售；计算机软硬件及辅助设备零售；计算机软硬件及辅助设备批发；化妆品零售；化妆品批发；个人卫生用品销售；化工产品销售（不含许可类化工产品）；体育用品及器材零售；体育用品及器材批发；针纺织品销售；服装服饰零售；服装服饰批发；日用品销售；家具销售；珠宝首饰零售；珠宝首饰批发；第二类医疗器械销售；畜牧渔业饲料销售；新鲜水果零售；新鲜水果批发；新鲜蔬菜零售；新鲜蔬菜批发；工艺美术品及礼仪用品销售（象牙及其制品除外）；钟表销售；眼镜销售（不含隐形眼镜）；玩具销售；汽车零配件零售；汽车零配件批发；摩托车及零配件零售；摩托车及零配件批发；通讯设备销售；广告制作；广告发布；广告设计、代理；版权代理；技术服务、技术开发、技术咨询、技术交流、技术转让、技术推广；软件开发；普通机械设备安装服务；通用设备修理；家政服务；商务代理代办服务；国内货物运输代理；国际货物运输代理；地理遥感信息服务；成品油批发（不含危险化学品）；食品销售（仅销售预包装食品）；成人情趣用品销售（不含药品、医疗器械）。（除依法须经批准的项目外，凭营业执照依法自主开展经营活动）许可项目：互联网信息服务；网络文化经营；基础电信业务；第一类增值电信业务；第二类增值电信业务；道路货物运输（不含危险货物）；测绘服务。（依法须经批准的项目，经相关部门批准后方可开展经营活动，具体经营项目以相关部门批准文件或许可证件为准）（不得从事国家和本市产业政策禁止和限制类项目的经营活动。） ',
+    );
+  }
+
+  static EnterpriseInfoModel dy() {
+    return const EnterpriseInfoModel(
+      fullName: '北京抖音科技有限公司',
+      category: 'IT互联网-互联网平台',
+      creditCode: '91110101MA0045N17U',
+      companyType: '有限责任公司(法人独资)',
+      foundedDate: '2016年3月11日',
+      validPeriod: '2046年3月10日',
+      address: '北京市海淀区北三环西路甲18号院4号楼2层2022',
+      scope:
+          '一般项目:技术服务、技术开发、技术咨询、技术交流、技术转让、技术推广;业务培训(不含教育培训、职业技能培训等需取得许可的培训);计算机系统服务;数据处理服务;信息咨询服务(不含许可类信息咨询服务);广告制作;广告设计、代理;广告发布;软件开发;会议及展览服务;票务代理服务;组织文化艺术交流活动。(除依法须经批准的项目外,凭营业执照依法自主开展经营活动)许可项目:出版物零售;音像制品制作;食品销售;互联网信息服务;广播电视节目制作经营;网络文化经营;出版物批发;演出经纪。(依法须经批准的项目,经相关部门批准后方可开展经营活动,具体经营项目以相关部门批准文件或许可证件为准)(不得从事国家和本市产业政策禁止和限制类项目的经营活动。)',
+    );
+  }
+
+  static EnterpriseInfoModel tb() {
+    return const EnterpriseInfoModel(
+      fullName: '浙江淘宝网络有限公司',
+      category: 'IT互联网-互联网平台',
+      creditCode: '913301107517434382',
+      companyType: '有限责任公司(非自然人投资或控股的法人独资)',
+      foundedDate: '2003年09月04日',
+      validPeriod: '2033年09月03日',
+      address: '杭州市余杭区五常街道文一西路969号1幢6楼601室',
+      scope:
+          '互联网信息服务；信息网络传播视听节目；网络文化经营；演出经纪；广播电视节目制作经营；电视剧制作；电视剧发行；营业性演出；第二类增值电信业务；药品互联网信息服务；医疗器械互联网信息服务；出版物互联网销售；出版物批发；出版物零售；食品互联网销售（依法须经批准的项目，经相关部门批准后方可开展经营活动，具体经营项目以审批结果为准）。一般项目：技术服务、技术开发、技术咨询、技术交流、技术转让、技术推广；会议及展览服务；票务代理服务；翻译服务；广告制作；广告发布；广告设计、代理；业务培训（不含教育培训、职业技能培训等需取得许可的培训）；计算机软硬件及辅助设备零售；计算机软硬件及辅助设备批发；互联网销售（除销售需要许可的商品）（除依法须经批准的项目外，凭营业执照依法自主开展经营活动）',
+    );
+  }
+
+  static EnterpriseInfoModel tm() {
+    return const EnterpriseInfoModel(
+      fullName: '浙江天猫网络有限公司',
+      category: 'IT互联网-互联网平台',
+      creditCode: '91330110571460916M',
+      companyType: '有限责任公司(自然人投资或控股的法人独资)',
+      foundedDate: '2011年03月28日',
+      validPeriod: '2041年03月27日',
+      address: '浙江省杭州市余杭区五常街道文一西路969号3幢5层506室',
+      scope:
+          '增值电信业务；互联网药品交易服务；互联网药品信息服务；经营性互联网文化，举办演出剧（节目）、表演；经营演出及经纪业务；为利用互联网经营出版物提供服务平台。 服务：商城网络平台技术研发；计算机网络技术开发、技术咨询、技术服务、成果转让，承办会议展览，翻译，设计、制作、代理、发布国内广告（除需前置审批的项目）；批发、零售：计算机软硬件及辅助设备、计算机相关产品、服务器及配套设备、通信设备、网络设备、电子产品、电器、办公设备、办公用品、家具；提供与广告、票务代理相关的技术服务与票务代理（除航空机票代理）（依法须经批准的项目，经相关部门批准后方可开展经营活动）',
+    );
+  }
+}
+
 class EnterpriseInfoPage extends StatefulWidget {
   final EnterpriseAccount enterpriseAccount;
   const EnterpriseInfoPage({Key? key, required this.enterpriseAccount})
@@ -14,41 +92,20 @@ class EnterpriseInfoPage extends StatefulWidget {
 class _EnterpriseInfoPageState extends State<EnterpriseInfoPage> {
   bool _scopeExpanded = false;
 
-  List<String> serviceProvider = [
-    '名冠天下',
-    '杭州萝卜智能技术有限公司',
-    '简单点科技',
-    '京东超新星计划',
-    '尘锋',
-    '探马',
-    '图样科技',
-    '我辈科技',
-    '上海驿氪信息科技有限公司',
-    '零一裂变',
-    '小裂变',
-    '易汇众盟',
-    '云中客',
-    '联海',
-    '有机云',
-    '语鹦企服',
-    '腾讯',
-    '无码科技',
-    '艾客',
-    '获客宝营销软件',
-    '夜莺科技',
-    '北京齐蚁科技有限公司',
-    '星耀裂变',
-    '商羚',
-    '群应用',
-    '微盛企微管家',
-    '北京中科在线',
-    '未命名企业'
-        '圈量',
-    '汇数力量',
-    '推宝科技',
-    '圈量网络',
-    '由创科技'
-  ];
+  EnterpriseInfoModel get _enterpriseInfo {
+    switch (widget.enterpriseAccount.type) {
+      case Enterprise.jd:
+        return EnterpriseInfoModel.jd();
+      case Enterprise.dy:
+        return EnterpriseInfoModel.dy();
+      case Enterprise.tb:
+        return EnterpriseInfoModel.tb();
+      case Enterprise.tm:
+        return EnterpriseInfoModel.tm();
+      default:
+        return EnterpriseInfoModel.jd();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -95,68 +152,28 @@ class _EnterpriseInfoPageState extends State<EnterpriseInfoPage> {
                   _InfoRow(
                       label: '企业简称',
                       value: widget.enterpriseAccount.enterprise),
-                  _InfoRow(label: '企业全称', value: '北京京东叁佰陆拾度电子商务有限公司'),
-                  _InfoRow(label: '经营类目', value: 'IT互联网-互联网平台'),
+                  _InfoRow(label: '企业全称', value: _enterpriseInfo.fullName),
+                  _InfoRow(label: '经营类目', value: _enterpriseInfo.category),
                 ],
               ),
               const SizedBox(height: 12),
               _buildSection(
                 title: '主体证件信息',
                 items: [
-                  const _InfoRow(
-                      label: '统一社会信用代码', value: '9111030266052765XB'),
-                  const _InfoRow(label: '企业类型', value: '有限责任公司(自然人投资或控股)'),
-                  const _InfoRow(label: '企业成立日期', value: '2007年04月04日'),
-                  const _InfoRow(label: '企业营业期限', value: '2027年04月03日'),
-                  const _InfoRow(
-                      label: '企业地址', value: '北京市北京市经济技术开发区科创十一街18号C座2层222室'),
+                  _InfoRow(
+                      label: '统一社会信用代码', value: _enterpriseInfo.creditCode),
+                  _InfoRow(label: '企业类型', value: _enterpriseInfo.companyType),
+                  _InfoRow(label: '企业成立日期', value: _enterpriseInfo.foundedDate),
+                  _InfoRow(label: '企业营业期限', value: _enterpriseInfo.validPeriod),
+                  _InfoRow(label: '企业地址', value: _enterpriseInfo.address),
                   _BusinessScopeRow(
                     label: '经营范围',
-                    value:
-                        ' 一般项目：机械设备销售；五金产品零售；五金产品批发；建筑材料销售；电子产品销售；文具用品零售；文具用品批发；照相机及器材销售；计算机软硬件及辅助设备零售；计算机软硬件及辅助设备批发；化妆品零售；化妆品批发；个人卫生用品销售；化工产品销售（不含许可类化工产品）；体育用品及器材零售；体育用品及器材批发；针纺织品销售；服装服饰零售；服装服饰批发；日用品销售；家具销售；珠宝首饰零售；珠宝首饰批发；第二类医疗器械销售；畜牧渔业饲料销售；新鲜水果零售；新鲜水果批发；新鲜蔬菜零售；新鲜蔬菜批发；工艺美术品及礼仪用品销售（象牙及其制品除外）；钟表销售；眼镜销售（不含隐形眼镜）；玩具销售；汽车零配件零售；汽车零配件批发；摩托车及零配件零售；摩托车及零配件批发；通讯设备销售；广告制作；广告发布；广告设计、代理；版权代理；技术服务、技术开发、技术咨询、技术交流、技术转让、技术推广；软件开发；普通机械设备安装服务；通用设备修理；家政服务；商务代理代办服务；国内货物运输代理；国际货物运输代理；地理遥感信息服务；成品油批发（不含危险化学品）；食品销售（仅销售预包装食品）；成人情趣用品销售（不含药品、医疗器械）。（除依法须经批准的项目外，凭营业执照依法自主开展经营活动）许可项目：互联网信息服务；网络文化经营；基础电信业务；第一类增值电信业务；第二类增值电信业务；道路货物运输（不含危险货物）；测绘服务。（依法须经批准的项目，经相关部门批准后方可开展经营活动，具体经营项目以相关部门批准文件或许可证件为准）（不得从事国家和本市产业政策禁止和限制类项目的经营活动。） ',
+                    value: _enterpriseInfo.scope,
                     expanded: _scopeExpanded,
                     onExpand: () => setState(() => _scopeExpanded = true),
                   ),
                 ],
               ),
-              // _buildSection(title: '授权第三方服务商', items: [
-              //   SizedBox(
-              //     height: 12,
-              //   ),
-              //   GridView.builder(
-              //     shrinkWrap: true,
-              //     physics: const NeverScrollableScrollPhysics(),
-              //     gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              //       crossAxisCount: 4,
-              //       mainAxisSpacing: 2,
-              //       crossAxisSpacing: 2,
-              //       childAspectRatio: 1.8,
-              //     ),
-              //     padding: EdgeInsets.zero,
-              //     itemCount: serviceProvider.length,
-              //     itemBuilder: (context, index) {
-              //       return Text(
-              //         serviceProvider[index],
-              //         style: TextStyle(
-              //           fontSize: 14,
-              //           color: Theme.of(context).primaryColor,
-              //         ),
-              //         textAlign: TextAlign.center,
-              //       );
-              //     },
-              //   ),
-              // ]),
-              // _buildSection(title: '企业微信认证说明', items: [
-              //   Padding(
-              //     padding: const EdgeInsets.all(8.0),
-              //     child: Text(
-              //       '该企业于2025年05月06日完成企业微信认证，每年腾讯及第三方审核机构都将对其资料进行审核。企业微信认证是腾讯对企业微信主体所提交的主体信息、资质文件的真实性与合法性进行书面甄别与核实的过程。企业微信认证有效期为一年。企业微信是企业办公沟通、协作的平台，企业微信的所有行为并不因认证成功而具备真实性与合法性，敬请留意甄别。',
-              //       style: TextStyle(
-              //         color: Color(0xff666666),
-              //       ),
-              //     ),
-              //   )
-              // ])
             ],
           ),
         ),

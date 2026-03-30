@@ -862,7 +862,7 @@ class _ContactDetailCustomPageState extends State<ContactDetailCustomPage> {
               buildItem(
                 s.contactCertification,
                 certLabel,
-                onTap: _openLicensePage,
+                onTap: () => _openLicensePage(enterpriseAccount),
               ),
               _buildDivider(),
               buildItem(
@@ -909,8 +909,9 @@ class _ContactDetailCustomPageState extends State<ContactDetailCustomPage> {
     return null;
   }
 
-  void _openLicensePage() {
-    NavigationHelper.pushPage(context, (_) => const LicensePreviewPage());
+  void _openLicensePage(EnterpriseAccount enterpriseAccount) {
+    NavigationHelper.pushPage(context,
+        (_) => LicensePreviewPage(enterpriseAccount: enterpriseAccount));
   }
 
   void _openEnterprisePage(EnterpriseAccount enterpriseAccount) {

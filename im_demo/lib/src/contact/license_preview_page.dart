@@ -1,12 +1,24 @@
+import 'package:common/enterprise_account.dart';
 import 'package:flutter/material.dart';
 
 class LicensePreviewPage extends StatelessWidget {
-  const LicensePreviewPage({Key? key}) : super(key: key);
+  final EnterpriseAccount enterpriseAccount;
+  const LicensePreviewPage({Key? key, required this.enterpriseAccount})
+      : super(key: key);
 
-  void _openImagePreview(BuildContext context) {
-    Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => const LicenseImagePreviewPage()),
-    );
+  String get image {
+    switch (enterpriseAccount.type) {
+      case Enterprise.jd:
+        return 'assets/license/license.jpeg';
+      case Enterprise.dy:
+        return 'assets/license/dy.jpeg';
+      case Enterprise.tb:
+        return 'assets/license/tb.jpeg';
+      case Enterprise.tm:
+        return 'assets/license/tm.jpeg';
+      default:
+        return 'assets/license/license.jpeg';
+    }
   }
 
   @override
@@ -43,7 +55,7 @@ class LicensePreviewPage extends StatelessWidget {
       body: Column(
         children: [
           Image.asset(
-            'assets/license/license.jpeg',
+            image,
             fit: BoxFit.contain,
           ),
           const SizedBox(height: 20),
@@ -58,54 +70,6 @@ class LicensePreviewPage extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class LicenseImagePreviewPage extends StatefulWidget {
-  const LicenseImagePreviewPage({Key? key}) : super(key: key);
-
-  @override
-  State<LicenseImagePreviewPage> createState() =>
-      _LicenseImagePreviewPageState();
-}
-
-class _LicenseImagePreviewPageState extends State<LicenseImagePreviewPage> {
-  late final TransformationController _controller;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = TransformationController();
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.black,
-      body: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: () => Navigator.of(context).pop(),
-        child: Center(
-          child: InteractiveViewer(
-            transformationController: _controller,
-            scaleEnabled: true,
-            panEnabled: true,
-            minScale: 1.0,
-            maxScale: 4.0,
-            child: Image.asset(
-              'assets/license/license.jpeg',
-              fit: BoxFit.cover,
-            ),
-          ),
-        ),
       ),
     );
   }

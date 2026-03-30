@@ -39,6 +39,7 @@ class _SystemNotifyPageState
   int offset = 0;
 
   late TabController _tabController;
+  late final ValidationMessageViewModel _vm = ValidationMessageViewModel();
 
   Future<NotifyExtension> getNotifyExt(NIMFriendAddApplication message) async {
     var user = await getFromUser(message);
@@ -547,13 +548,13 @@ class _SystemNotifyPageState
       RefreshController(initialRefresh: false);
 
   void _onFriendLoading(BuildContext context) {
-    if (context.read<ValidationMessageViewModel>().haveMore) {
+    if (!mounted) {
+      return;
+    }
+    if (_vm.haveMore) {
       offset = offset + 100;
 
-      context
-          .read<ValidationMessageViewModel>()
-          .queryNIMFriendAddApplication(offset: offset)
-          .then((value) {
+      _vm.queryNIMFriendAddApplication(offset: offset).then((value) {
         if (value) {
           _refreshFriendController.loadComplete();
         } else {
@@ -612,6 +613,7 @@ class _SystemNotifyPageState
 
   @override
   void initState() {
+    _vm.init();
     _tabController = TabController(length: 2, vsync: this);
     super.initState();
   }
@@ -622,129 +624,130 @@ class _SystemNotifyPageState
     TeamRepo.setTeamActionInfosRead();
     ContactRepo.setAddApplicationRead();
     _tabController.dispose();
+    _vm.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider(create: (context) {
-      var viewModel = ValidationMessageViewModel();
-      viewModel.init();
-      return viewModel;
-    }, builder: (context, child) {
-      List<ValidationFriendMessageMerged> friendMessages = context
-          .watch<ValidationMessageViewModel>()
-          .friendAddApplications
-          // .where(
-          //   (e) => !(e.lastMsg.status ==
-          //           NIMFriendAddApplicationStatus
-          //               .nimFriendAddApplicationStatusDirectAdd &&
-          //       e.lastMsg.applicantAccountId == IMKitClient.account()),
-          // )
-          .toList();
+    return ChangeNotifierProvider.value(
+        value: _vm,
+        builder: (context, child) {
+          List<ValidationFriendMessageMerged> friendMessages = context
+              .watch<ValidationMessageViewModel>()
+              .friendAddApplications
+              // .where(
+              //   (e) => !(e.lastMsg.status ==
+              //           NIMFriendAddApplicationStatus
+              //               .nimFriendAddApplicationStatusDirectAdd &&
+              //       e.lastMsg.applicantAccountId == IMKitClient.account()),
+              // )
+              .toList();
 
-      List<ValidationTeamMessageMerged> teamMessages =
-          context.watch<ValidationMessageViewModel>().teamApplications;
-      return DefaultTabController(
-          length: 2,
-          initialIndex: 0,
-          child: Scaffold(
-              backgroundColor: Colors.white,
-              appBar: AppBar(
-                leading: IconButton(
-                  icon: const Icon(Icons.arrow_back_ios_rounded),
-                  onPressed: () {
-                    Navigator.pop(context);
-                  },
-                ),
-                title: Text(
-                  S.of(context).contactVerifyMessage,
-                  style: TextStyle(fontSize: 16, color: '#333333'.toColor()),
-                ),
-                centerTitle: true,
-                elevation: 0.5,
-                shadowColor: '#F5F8FC'.toColor(),
-                actions: [
-                  InkWell(
-                    onTap: () {
-                      if (_tabController.index == 0) {
-                        context
-                            .read<ValidationMessageViewModel>()
-                            .cleanUserApplicationMessage();
-                      } else {
-                        context
-                            .read<ValidationMessageViewModel>()
-                            .cleanTeamActionsMessage();
-                      }
-                    },
-                    child: Container(
-                      padding: EdgeInsets.only(right: 20),
-                      alignment: Alignment.center,
-                      child: Text(
-                        S.of(context).contactClean,
-                        style:
-                            TextStyle(fontSize: 14, color: '#666666'.toColor()),
-                      ),
+          List<ValidationTeamMessageMerged> teamMessages =
+              context.watch<ValidationMessageViewModel>().teamApplications;
+          return DefaultTabController(
+              length: 2,
+              initialIndex: 0,
+              child: Scaffold(
+                  backgroundColor: Colors.white,
+                  appBar: AppBar(
+                    leading: IconButton(
+                      icon: const Icon(Icons.arrow_back_ios_rounded),
+                      onPressed: () {
+                        Navigator.pop(context);
+                      },
                     ),
-                  )
-                ],
-                bottom: IMKitConfigCenter.enableTeam
-                    ? TabBar(
-                        controller: _tabController,
-                        unselectedLabelColor: '#333333'.toColor(),
-                        labelColor: '#337EFF'.toColor(),
-                        tabs: [
-                          Text(
-                            S.of(context).friend,
+                    title: Text(
+                      S.of(context).contactVerifyMessage,
+                      style:
+                          TextStyle(fontSize: 16, color: '#333333'.toColor()),
+                    ),
+                    centerTitle: true,
+                    elevation: 0.5,
+                    shadowColor: '#F5F8FC'.toColor(),
+                    actions: [
+                      InkWell(
+                        onTap: () {
+                          if (_tabController.index == 0) {
+                            context
+                                .read<ValidationMessageViewModel>()
+                                .cleanUserApplicationMessage();
+                          } else {
+                            context
+                                .read<ValidationMessageViewModel>()
+                                .cleanTeamActionsMessage();
+                          }
+                        },
+                        child: Container(
+                          padding: EdgeInsets.only(right: 20),
+                          alignment: Alignment.center,
+                          child: Text(
+                            S.of(context).contactClean,
+                            style: TextStyle(
+                                fontSize: 14, color: '#666666'.toColor()),
                           ),
-                          Text(
-                            S.of(context).team,
-                          )
-                        ],
+                        ),
                       )
-                    : null,
-              ),
-              body: IMKitConfigCenter.enableTeam
-                  ? TabBarView(controller: _tabController, children: [
-                      getUserVerifyMessage(friendMessages),
-                      teamMessages.isNotEmpty
-                          ? ListView.separated(
-                              itemBuilder: (context, index) {
-                                return _buildTeamItem(
-                                    context, teamMessages[index]);
-                              },
-                              separatorBuilder:
-                                  (BuildContext context, int index) => Divider(
-                                        height: 1,
-                                        color: '#F5F8FC'.toColor(),
+                    ],
+                    bottom: IMKitConfigCenter.enableTeam
+                        ? TabBar(
+                            controller: _tabController,
+                            unselectedLabelColor: '#333333'.toColor(),
+                            labelColor: '#337EFF'.toColor(),
+                            tabs: [
+                              Text(
+                                S.of(context).friend,
+                              ),
+                              Text(
+                                S.of(context).team,
+                              )
+                            ],
+                          )
+                        : null,
+                  ),
+                  body: IMKitConfigCenter.enableTeam
+                      ? TabBarView(controller: _tabController, children: [
+                          getUserVerifyMessage(friendMessages),
+                          teamMessages.isNotEmpty
+                              ? ListView.separated(
+                                  itemBuilder: (context, index) {
+                                    return _buildTeamItem(
+                                        context, teamMessages[index]);
+                                  },
+                                  separatorBuilder:
+                                      (BuildContext context, int index) =>
+                                          Divider(
+                                            height: 1,
+                                            color: '#F5F8FC'.toColor(),
+                                          ),
+                                  itemCount: teamMessages.length)
+                              : Column(
+                                  children: [
+                                    SizedBox(
+                                      height: 170,
+                                    ),
+                                    SvgPicture.asset(
+                                      'images/ic_search_empty.svg',
+                                      package: kPackage,
+                                    ),
+                                    Container(
+                                      margin: EdgeInsets.only(top: 8),
+                                      child: Text(
+                                        S.of(context).systemVerifyMessageEmpty,
+                                        style: TextStyle(
+                                            fontSize: 14,
+                                            color: '#B3B7BC'.toColor()),
                                       ),
-                              itemCount: teamMessages.length)
-                          : Column(
-                              children: [
-                                SizedBox(
-                                  height: 170,
-                                ),
-                                SvgPicture.asset(
-                                  'images/ic_search_empty.svg',
-                                  package: kPackage,
-                                ),
-                                Container(
-                                  margin: EdgeInsets.only(top: 8),
-                                  child: Text(
-                                    S.of(context).systemVerifyMessageEmpty,
-                                    style: TextStyle(
-                                        fontSize: 14,
-                                        color: '#B3B7BC'.toColor()),
-                                  ),
-                                ),
-                                Expanded(
-                                  child: Container(),
-                                  flex: 1,
-                                ),
-                              ],
-                            )
-                    ])
-                  : getUserVerifyMessage(friendMessages)));
-    });
+                                    ),
+                                    Expanded(
+                                      child: Container(),
+                                      flex: 1,
+                                    ),
+                                  ],
+                                )
+                        ])
+                      : getUserVerifyMessage(friendMessages)));
+        });
   }
 }

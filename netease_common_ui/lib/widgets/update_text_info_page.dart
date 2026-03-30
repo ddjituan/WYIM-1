@@ -63,9 +63,12 @@ class _UpdateTextInfoPageState extends State<UpdateTextInfoPage> {
                   }
                   if (widget.onSave != null) {
                     widget.onSave!(_controller.text).then((value) {
+                      if (!mounted) {
+                        return;
+                      }
                       FocusScope.of(context).unfocus();
                       if (value) {
-                        Navigator.pop(context);
+                        Navigator.maybePop(context);
                       }
                     });
                   }

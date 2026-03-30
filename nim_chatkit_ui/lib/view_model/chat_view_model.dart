@@ -441,9 +441,15 @@ class ChatViewModel extends ChangeNotifier {
     if (conversationType == NIMConversationType.p2p && _sessionId != null) {
       _info('单聊初始化，拉取联系人 $_sessionId');
       getIt<ContactProvider>().getContact(_sessionId!).then((value) {
+        if (value == null) {
+          _info('单聊联系人获取为空，使用会话ID兜底: $_sessionId');
+          chatTitle = _sessionId!;
+          notifyListeners();
+          return;
+        }
         updateContactInfo(value);
 
-        chatTitle = value!.getName();
+        chatTitle = value.getName();
         initUserState(value.user.accountId!);
         _info('单聊联系人获取成功 acc:${value.user.accountId} online:${value.isOnline}');
         // 补一轮主动刷新，确保进入会话时拿到最新在线状态（避免只依赖异步订阅回调）

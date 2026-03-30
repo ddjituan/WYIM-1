@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:im_demo/desktop/native_toast.dart';
@@ -166,13 +167,19 @@ class LocalNotificationService {
       ),
     );
 
-    await _plugin.show(
-      notificationId,
-      data.title,
-      data.body,
-      notificationDetails,
-      payload: payload.toJsonString(),
-    );
+    try {
+      await _plugin.show(
+        notificationId,
+        data.title,
+        data.body,
+        notificationDetails,
+        payload: payload.toJsonString(),
+      );
+    } on PlatformException catch (e) {
+      if (kDebugMode) {
+        debugPrint('local notification show failed: $e');
+      }
+    }
   }
 
   Future<bool> _shouldSkip(
