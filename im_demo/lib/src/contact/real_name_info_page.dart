@@ -95,7 +95,7 @@ class RealNameInfoPage extends StatelessWidget {
                 ),
                 SizedBox(width: 60),
                 Text(
-                  enterpriseAccount.number,
+                  enterpriseAccount.number.split('|')[0],
                   style: TextStyle(
                     fontSize: 16,
                     color: Color(0xFF333333),

@@ -9,6 +9,7 @@ import 'package:common/common.dart';
 import 'package:common/error_code.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:im_demo/l10n/S.dart';
 import 'package:netease_common_ui/ui/background.dart';
 import 'package:netease_common_ui/widgets/common_list_tile.dart';
@@ -16,7 +17,6 @@ import 'package:netease_common_ui/widgets/transparent_scaffold.dart';
 import 'package:nim_chatkit/service_locator.dart';
 import 'package:nim_chatkit/services/login/im_login_service.dart';
 import 'package:nim_chatkit/services/user_info/user_info_provider.dart';
-import 'package:nim_chatkit_ui/helper/navigation_helper.dart';
 import 'package:nim_core_v2/nim_core.dart';
 import 'package:netease_common_ui/base/default_language.dart';
 
@@ -32,6 +32,7 @@ class _EnterpriseAuthPageState extends State<EnterpriseAuthPage> {
   late final TextEditingController _shortNameController;
   late final TextEditingController _realNameController;
   late final TextEditingController _codeController;
+  Enterprise _enterpriseType = Enterprise.jd;
 
   EnterpriseAccount? enterpriseAccount;
 
@@ -51,6 +52,7 @@ class _EnterpriseAuthPageState extends State<EnterpriseAuthPage> {
       _shortNameController.text = enterpriseAccount!.enterprise;
       _realNameController.text = enterpriseAccount!.realName;
       _codeController.text = enterpriseAccount!.number;
+      _enterpriseType = enterpriseAccount!.type ?? Enterprise.jd;
     }
   }
 
@@ -105,12 +107,54 @@ class _EnterpriseAuthPageState extends State<EnterpriseAuthPage> {
         enterprise: shortName,
         realName: realName,
         number: code,
+        type: _enterpriseType,
       );
       updateParams.email = jsonEncode(enterpriseAccount.toJson());
     } else {
       updateParams.email = '{}';
     }
     _updateInfo(updateParams);
+  }
+
+  Widget _buildEnterpriseDropdown() {
+    return CardBackground(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            const SizedBox(
+              width: 70,
+              child: Text(
+                '企业',
+                style: TextStyle(fontSize: 16, color: Color(0xff333333)),
+              ),
+            ),
+            const Spacer(),
+            SizedBox(
+              width: 200,
+              child: DropdownButton<Enterprise>(
+                isExpanded: true,
+                value: _enterpriseType,
+                underline: const SizedBox.shrink(),
+                items: Enterprise.values
+                    .map((e) => DropdownMenuItem<Enterprise>(
+                          value: e,
+                          child: Text(e.label),
+                        ))
+                    .toList(),
+                onChanged: (value) {
+                  if (value == null) return;
+                  setState(() {
+                    _enterpriseType = value;
+                  });
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   Future<void> _updateInfo(NIMUserUpdateParam params) async {
@@ -228,6 +272,8 @@ class _EnterpriseAuthPageState extends State<EnterpriseAuthPage> {
             label: S.of(context).enterpriseAuthCodeLabel,
             controller: _codeController,
             readOnly: true),
+        const SizedBox(height: 12),
+        _buildEnterpriseDropdown(),
       ]);
     }
 
