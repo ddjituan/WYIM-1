@@ -70,6 +70,7 @@ class NIMSDKOptionsConfig {
             MessageNotificationHelper.buildDisplayNameForMessageNotifier,
         displayTitleForMessageNotifierProvider:
             MessageNotificationHelper.buildTitleForMessageNotifier,
+        enableReportLogAutomatically: true,
         // customPushContentType: getCustomPushContentKey(),
       );
       ConfigRepo.saveStatusBarNotificationConfig(config, saveToNative: false);
@@ -87,9 +88,12 @@ class NIMSDKOptionsConfig {
         enableTeamReceipt: true,
         enablePreloadMessageAttachment: false,
         enableV2CloudConversation: enableCloudConversation,
+        maximumLogDays: 3,
+        enableReportLogAutomatically: true,
       );
     } else {
-      final basicOption = NIMBasicOption();
+      final basicOption = NIMBasicOption(
+          logReserveDays: 3, sdkLogLevel: NIMSDKLogLevel.nimSdkLogLevelError);
       final windowsLocalAppData = Platform.environment['LOCALAPPDATA'];
       final macHome = Platform.environment['HOME'];
       final sdkRootDir = Platform.isWindows

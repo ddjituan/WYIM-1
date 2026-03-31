@@ -51,12 +51,21 @@ import 'package:tray_manager/tray_manager.dart';
 
 const String languageSystem = 'system';
 
-void _squelchAssetPickerMissingIconError() {
-  const noisyAsset = 'indicator-live-photos';
+void _installErrorFilters() {
+  bool shouldIgnore(Object error) {
+    final message = error.toString();
+    if (message.contains('indicator-live-photos')) {
+      return true;
+    }
+    if (message.contains('unable to open database file')) {
+      return true;
+    }
+    return false;
+  }
+
   final previousOnError = FlutterError.onError;
   FlutterError.onError = (details) {
-    final message = details.exceptionAsString();
-    if (message.contains(noisyAsset)) {
+    if (shouldIgnore(details.exception)) {
       return;
     }
     if (previousOnError != null) {
@@ -68,8 +77,8 @@ void _squelchAssetPickerMissingIconError() {
 
   final previousDispatcherOnError = PlatformDispatcher.instance.onError;
   PlatformDispatcher.instance.onError = (error, stack) {
-    if (error.toString().contains(noisyAsset)) {
-      return true; // swallow the noisy asset load failure
+    if (shouldIgnore(error)) {
+      return true; // handled; do not propagate to Bugly
     }
     if (previousDispatcherOnError != null) {
       return previousDispatcherOnError(error, stack);
@@ -83,12 +92,13 @@ void main(List<String> args) async {
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(statusBarColor: Colors.transparent),
   );
-  _squelchAssetPickerMissingIconError();
   if (args.isNotEmpty && args.first == 'multi_window') {
+    _installErrorFilters();
     runApp(DesktopNotificationWindow.fromLaunchArgs(args));
   }
 
   if (Platform.isMacOS || Platform.isWindows) {
+    _installErrorFilters();
     GoogleTranslateService().setApiKey(googleAPIKey);
     // fvp.registerWith(options: {
     //   'platforms': ['windows', 'macos']
@@ -123,8 +133,8 @@ void main(List<String> args) async {
     final zone = Zone.current; // ！！！！！！获取zone！！！！！
 
     Bugly.init(options, appRunner: () {
-      zone.run(
-          () => runApp(const MainApp())); // ！！！！！！这里改成在zone中运行runApp！！！！！！！
+      _installErrorFilters();
+      zone.run(() => runApp(const MainApp()));
     }, beforeInitRunner: (options) {
       options.appId = 'bd65b1504b'; // 注册产品的appid
       options.appKey = '093a83ea-4516-4040-a4ff-5979a60c2545'; // 注册产品的appkey
