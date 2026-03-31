@@ -110,7 +110,7 @@ void main(List<String> args) async {
         appWindow.size = initialSize;
         appWindow.alignment = Alignment.center;
         if (Platform.isWindows) {
-          appWindow.title = 'TFChat';
+          appWindow.title = 'NevaChat';
         }
         appWindow.show();
       });
@@ -120,7 +120,7 @@ void main(List<String> args) async {
     BuglyOptions options = BuglyOptions(
         appId: 'bd65b1504b',
         appKey: '093a83ea-4516-4040-a4ff-5979a60c2545',
-        bundleId: 'com.tfchat.chat');
+        bundleId: 'com.neva.chat');
     options.monitorTypes = [
       MonitorType.launchMetric,
       MonitorType.looperMetric,
@@ -139,7 +139,7 @@ void main(List<String> args) async {
     }, beforeInitRunner: (options) {
       options.appId = 'bd65b1504b'; // 注册产品的appid
       options.appKey = '093a83ea-4516-4040-a4ff-5979a60c2545'; // 注册产品的appkey
-      options.bundleId = 'com.tfchat.chat';
+      options.bundleId = 'com.neva.chat';
     });
   }
 }
@@ -170,7 +170,7 @@ class _MainAppState extends State<MainApp> with TrayListener {
     try {
       appWindow.show();
       if (Platform.isWindows) {
-        appWindow.title = 'TFChat';
+        appWindow.title = 'NevaChat';
       }
     } catch (_) {}
     if (Platform.isWindows) {

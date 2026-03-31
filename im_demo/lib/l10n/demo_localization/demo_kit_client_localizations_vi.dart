@@ -13,10 +13,10 @@ class DemoKitClientLocalizationsVi extends DemoKitClientLocalizations {
   DemoKitClientLocalizationsVi([String locale = 'vi']) : super(locale);
 
   @override
-  String get appName => 'TFChat';
+  String get appName => 'NevaChat';
 
   @override
-  String get yunxinName => 'TFChat';
+  String get yunxinName => 'NevaChat';
 
   @override
   String get yunxinDesc => 'Dịch vụ đám mây IM cực kỳ ổn định';
@@ -48,7 +48,7 @@ class DemoKitClientLocalizationsVi extends DemoKitClientLocalizations {
   String get mineCollect => 'Yêu thích';
 
   @override
-  String get mineAbout => 'Giới thiệu TFChat';
+  String get mineAbout => 'Giới thiệu NevaChat';
 
   @override
   String get mineSetting => 'Cài đặt';
@@ -1349,7 +1349,7 @@ class DemoKitClientLocalizationsVi extends DemoKitClientLocalizations {
   String get errorUnknown => 'Lỗi không xác định';
 
   @override
-  String get homeWindowsTitleFallback => 'TFChat';
+  String get homeWindowsTitleFallback => 'NevaChat';
 
   @override
   String get homeQuickAccountPanelLabel => 'Chuyển đổi tài khoản';

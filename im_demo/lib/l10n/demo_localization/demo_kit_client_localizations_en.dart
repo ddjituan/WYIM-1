@@ -13,10 +13,10 @@ class DemoKitClientLocalizationsEn extends DemoKitClientLocalizations {
   DemoKitClientLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appName => 'TFChat';
+  String get appName => 'NevaChat';
 
   @override
-  String get yunxinName => 'TFChat';
+  String get yunxinName => 'NevaChat';
 
   @override
   String get yunxinDesc => 'Stable instant messaging service';
@@ -1348,7 +1348,7 @@ class DemoKitClientLocalizationsEn extends DemoKitClientLocalizations {
   String get errorUnknown => 'Unknown error';
 
   @override
-  String get homeWindowsTitleFallback => 'TFChat';
+  String get homeWindowsTitleFallback => 'NevaChat';
 
   @override
   String get homeQuickAccountPanelLabel => 'Switch account';

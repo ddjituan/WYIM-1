@@ -4,7 +4,7 @@
  * found in the LICENSE file.
  */
 
-package com.tfchat.chat
+package com.neva.chat
 
 import android.app.Application
 import com.heytap.msp.push.HeytapPushManager

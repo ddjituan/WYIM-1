@@ -1,7 +1,7 @@
 {
   "@@locale": "vi",
-  "appName": "TFChat",
-  "yunxinName": "TFChat",
+  "appName": "NevaChat",
+  "yunxinName": "NevaChat",
   "yunxinDesc": "Dịch vụ đám mây IM cực kỳ ổn định",
   "welcomeButton": "Đăng ký/Đăng nhập",
   "message": "Tin nhắn",
@@ -18,7 +18,7 @@
     }
   },
   "mineCollect": "Yêu thích",
-  "mineAbout": "Giới thiệu TFChat",
+  "mineAbout": "Giới thiệu NevaChat",
   "mineSetting": "Cài đặt",
   "mineVersion": "Phiên bản",
   "mineProduct": "Giới thiệu sản phẩm",
@@ -531,7 +531,7 @@
       }
     }
   },
-  "homeWindowsTitleFallback": "TFChat",
+  "homeWindowsTitleFallback": "NevaChat",
   "homeQuickAccountPanelLabel": "Chuyển đổi tài khoản",
   "quickAccountEmptyTitle": "Chưa thêm tài khoản nào",
   "quickAccountEmptySubtitle": "Tài khoản sẽ được lưu sau khi đăng nhập, hoặc nhấn dấu + góc trên phải để thêm nhanh.",

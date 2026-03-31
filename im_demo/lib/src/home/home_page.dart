@@ -63,7 +63,7 @@ import 'package:im_demo/desktop/desktop_conversation_page.dart';
 import 'package:im_demo/desktop/quick_switch/desktop_quick_account_panel.dart';
 import 'package:im_demo/desktop/windows_toolbar.dart';
 
-const channelName = "com.tfchat.chat/channel";
+const channelName = "com.neva.chat/channel";
 const pushMethodName = "pushMessage";
 
 class HomePage extends StatefulWidget {
@@ -904,7 +904,7 @@ class HomePageState extends State<HomePage>
     final oppoParam = {"sessionId": sessionId, "sessionType": sessionType};
     final oppoField = {
       "click_action_type": 4,
-      "click_action_activity": 'com.tfchat.chat.MainActivity',
+      "click_action_activity": 'com.neva.chat.MainActivity',
       "action_parameters": oppoParam,
       if (!alertEnabled) "notify_type": 0,
       if (!soundEnabled) "sound": 'silent',
@@ -921,7 +921,7 @@ class HomePageState extends State<HomePage>
     }
     pushPayload["vivoField"] = vivoField;
 
-    final huaweiClickAction = {'type': 1, 'action': 'com.tfchat.chat.push'};
+    final huaweiClickAction = {'type': 1, 'action': 'com.neva.chat.push'};
 
     final huaweiConfig = {
       'category': 'IM',

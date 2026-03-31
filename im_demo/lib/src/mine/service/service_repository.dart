@@ -210,8 +210,8 @@ class ServiceDataBundle {
 
 class ServiceRepository {
   static const String _fileExtension = '.json';
-  static const String _builtInRemark = 'TFChat';
-  static const String _builtInAppKey = '0eaba12b8cee5785587db2b4c271c0fe';
+  static const String _builtInRemark = 'NevaChat';
+  static const String _builtInAppKey = 'af0fda12fedd77f0bfc550d8cbe2cf33';
   static const String _serviceListFile = 'service.json';
   static bool enableBuiltInService = true;
 
