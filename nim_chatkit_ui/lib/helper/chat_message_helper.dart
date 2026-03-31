@@ -6,6 +6,8 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
+import 'package:bugly_pro_flutter/src/data/exception.dart';
+import 'package:bugly_pro_flutter/bugly.dart';
 import 'package:common/common.dart';
 import 'package:common/common_browse_page.dart';
 import 'package:flutter/cupertino.dart';
@@ -327,12 +329,21 @@ class NotifyHelper {
   }
 
   static Future<String?> getTeamMemberNick(String tid, String accId) async {
-    var memberResult = await NimCore.instance.teamService
-        .getTeamMemberListByIds(tid, NIMTeamType.typeNormal, [accId]);
-    if (memberResult.isSuccess && memberResult.data?.isNotEmpty == true) {
-      return memberResult.data?[0].teamNick;
+    try {
+      var memberResult = await NimCore.instance.teamService
+          .getTeamMemberListByIds(tid, NIMTeamType.typeNormal, [accId]);
+      if (memberResult.isSuccess && memberResult.data?.isNotEmpty == true) {
+        return memberResult.data?[0].teamNick;
+      }
+      return null;
+    } catch (e) {
+      Bugly.reportException(BuglyException(
+        ExceptionType.app,
+        e,
+        null,
+      ));
+      return null;
     }
-    return null;
   }
 
   static String getTeamInvitePermissionName(NIMTeamInviteMode mode) {
@@ -1082,88 +1093,83 @@ class ChatMessageHelper {
         return spans;
       }
 
+      final int globalStart = start;
+      final int globalEnd = end ?? (start + text.length);
+      // 仅保留“完全落在”当前片段范围内的 @，避免跨片段重复渲染
+      aitSegments = aitSegments
+          .where((ait) =>
+              ait.segment.start >= globalStart &&
+              ait.segment.endIndex < globalEnd)
+          .map((ait) {
+        final int localStart = ait.segment.start - globalStart;
+        final int localEnd = ait.segment.endIndex - globalStart;
+        return AitItemModel(ait.account, ait.text,
+            AitSegment(localStart, max(localStart, localEnd)));
+      }).toList();
+
+      if (aitSegments.isEmpty) {
+        spans.add(TextSpan(
+            text: text,
+            style: TextStyle(fontSize: textSize, color: textColor)));
+        return spans;
+      }
+
       //根据@消息的位置，将文本分成多个部分
       aitSegments.sort((a, b) => a.segment.start.compareTo(b.segment.start));
-      int preIndex = start;
+      int preIndex = 0;
       for (var aitItem in aitSegments) {
-        if (preIndex > aitItem.segment.endIndex) {
+        final int mentionStart =
+            aitItem.segment.start.clamp(0, max(0, text.length)) as int;
+        final int mentionEnd = aitItem.segment.endIndex
+            .clamp(mentionStart, max(0, text.length - 1)) as int;
+
+        if (mentionStart > text.length - 1) {
           continue;
         }
-        //@之前的部分
-        if (preIndex < text.length && aitItem.segment.start > preIndex) {
+
+        // @之前的部分
+        if (preIndex < mentionStart) {
           spans.add(TextSpan(
-              text: text.substring(
-                  preIndex, min(aitItem.segment.start, text.length)),
+              text: text.substring(preIndex, mentionStart),
               style: TextStyle(fontSize: textSize, color: textColor)));
         }
-        //@部分
-        if (end == null) {
-          spans.add(TextSpan(
-              text: aitItem.text,
-              style: TextStyle(fontSize: textSize, color: textAitColor),
-              recognizer: TapGestureRecognizer()
-                ..onTap = () {
-                  //点击@消息，如果有自定义回调，则回调，否则跳转到用户详情页
-                  if (chatUIConfig?.onTapAitLink != null) {
-                    chatUIConfig?.onTapAitLink
-                        ?.call(aitItem.account, aitItem.text);
-                  } else if (aitItem.account != AitContactsModel.accountAll) {
-                    if (IMKitClient.account() != aitItem.account) {
-                      if (Platform.isWindows || Platform.isMacOS) {
-                        NavigationHelper.pushNamed(
-                            context, RouterConstants.PATH_USER_INFO_PAGE,
-                            arguments: {'accId': aitItem.account});
-                      } else {
-                        goToContactDetail(context, aitItem.account);
-                      }
+
+        // @部分
+        spans.add(TextSpan(
+            text: aitItem.text,
+            style: TextStyle(fontSize: textSize, color: textAitColor),
+            recognizer: TapGestureRecognizer()
+              ..onTap = () {
+                //点击@消息，如果有自定义回调，则回调，否则跳转到用户详情页
+                if (chatUIConfig?.onTapAitLink != null) {
+                  chatUIConfig?.onTapAitLink
+                      ?.call(aitItem.account, aitItem.text);
+                } else if (aitItem.account != AitContactsModel.accountAll) {
+                  if (IMKitClient.account() != aitItem.account) {
+                    if (Platform.isWindows || Platform.isMacOS) {
+                      NavigationHelper.pushNamed(
+                          context, RouterConstants.PATH_USER_INFO_PAGE,
+                          arguments: {'accId': aitItem.account});
                     } else {
-                      if (Platform.isWindows || Platform.isMacOS) {
-                        NavigationHelper.pushNamed(
-                            context, RouterConstants.PATH_MINE_INFO_PAGE);
-                      } else {
-                        gotoMineInfoPage(context);
-                      }
+                      goToContactDetail(context, aitItem.account);
+                    }
+                  } else {
+                    if (Platform.isWindows || Platform.isMacOS) {
+                      NavigationHelper.pushNamed(
+                          context, RouterConstants.PATH_MINE_INFO_PAGE);
+                    } else {
+                      gotoMineInfoPage(context);
                     }
                   }
-                }));
-          preIndex = aitItem.segment.endIndex;
-        } else if (aitItem.segment.start < end) {
-          spans.add(TextSpan(
-              text: aitItem.text,
-              style: TextStyle(fontSize: textSize, color: textAitColor),
-              recognizer: TapGestureRecognizer()
-                ..onTap = () {
-                  //点击@消息，如果有自定义回调，则回调，否则跳转到用户详情页
-                  if (chatUIConfig?.onTapAitLink != null) {
-                    chatUIConfig?.onTapAitLink
-                        ?.call(aitItem.account, aitItem.text);
-                  } else if (aitItem.account != AitContactsModel.accountAll) {
-                    if (IMKitClient.account() != aitItem.account) {
-                      if (Platform.isWindows || Platform.isMacOS) {
-                        NavigationHelper.pushNamed(
-                            context, RouterConstants.PATH_USER_INFO_PAGE,
-                            arguments: {'accId': aitItem.account});
-                      } else {
-                        goToContactDetail(context, aitItem.account);
-                      }
-                    } else {
-                      if (Platform.isWindows || Platform.isMacOS) {
-                        NavigationHelper.pushNamed(
-                            context, RouterConstants.PATH_MINE_INFO_PAGE);
-                      } else {
-                        gotoMineInfoPage(context);
-                      }
-                    }
-                  }
-                }));
-          preIndex = aitItem.segment.endIndex;
-        }
+                }
+              }));
+
+        preIndex = mentionEnd + 1;
       }
       //最后一个@之后的部分
-      final lastStartIndex = preIndex - start;
-      if (lastStartIndex < text.length - 1) {
+      if (preIndex < text.length) {
         spans.add(TextSpan(
-            text: text.substring(lastStartIndex, text.length),
+            text: text.substring(preIndex),
             style: TextStyle(fontSize: textSize, color: textColor)));
       }
     } else {

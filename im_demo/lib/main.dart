@@ -135,6 +135,7 @@ void main(List<String> args) async {
     Bugly.init(options, appRunner: () {
       _installErrorFilters();
       zone.run(() => runApp(const MainApp()));
+      Bugly.enableLooperStack(true);
     }, beforeInitRunner: (options) {
       options.appId = 'bd65b1504b'; // 注册产品的appid
       options.appKey = '093a83ea-4516-4040-a4ff-5979a60c2545'; // 注册产品的appkey

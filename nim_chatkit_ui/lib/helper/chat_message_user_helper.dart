@@ -4,6 +4,8 @@
 
 import 'dart:convert';
 
+import 'package:bugly_pro_flutter/src/data/exception.dart';
+import 'package:bugly_pro_flutter/bugly.dart';
 import 'package:common/common.dart';
 import 'package:nim_chatkit/service_locator.dart';
 import 'package:nim_chatkit/services/contact/contact_provider.dart';
@@ -68,23 +70,32 @@ extension MessageUserHelper on String {
 
 Future<String> getUserNickInTeam(String tId, String accId,
     {bool showAlias = true}) async {
-  var teamUserInfo = NIMChatCache.instance.getTeamMember(accId, tId);
-  if (teamUserInfo != null) {
-    return teamUserInfo.getName(needAlias: showAlias);
-  } else {
-    var teamMember = await NimCore.instance.teamService
-        .getTeamMemberListByIds(tId, NIMTeamType.typeNormal, [accId]);
-    var userInfo = await getIt<ContactProvider>().getContact(accId);
-    if (showAlias && userInfo?.friend?.alias?.isNotEmpty == true) {
-      return userInfo!.friend!.alias!;
-    } else if (teamMember.data?.isNotEmpty == true &&
-        teamMember.data?[0].teamNick?.isNotEmpty == true) {
-      return teamMember.data![0].teamNick!;
+  try {
+    var teamUserInfo = NIMChatCache.instance.getTeamMember(accId, tId);
+    if (teamUserInfo != null) {
+      return teamUserInfo.getName(needAlias: showAlias);
     } else {
-      return userInfo?.user.name?.isNotEmpty == true
-          ? userInfo!.user.name!
-          : accId;
+      var teamMember = await NimCore.instance.teamService
+          .getTeamMemberListByIds(tId, NIMTeamType.typeNormal, [accId]);
+      var userInfo = await getIt<ContactProvider>().getContact(accId);
+      if (showAlias && userInfo?.friend?.alias?.isNotEmpty == true) {
+        return userInfo!.friend!.alias!;
+      } else if (teamMember.data?.isNotEmpty == true &&
+          teamMember.data?[0].teamNick?.isNotEmpty == true) {
+        return teamMember.data![0].teamNick!;
+      } else {
+        return userInfo?.user.name?.isNotEmpty == true
+            ? userInfo!.user.name!
+            : accId;
+      }
     }
+  } catch (e) {
+    Bugly.reportException(BuglyException(
+      ExceptionType.app,
+      e,
+      null,
+    ));
+    return '';
   }
 }
 

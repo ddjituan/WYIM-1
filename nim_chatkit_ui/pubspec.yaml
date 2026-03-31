@@ -87,10 +87,12 @@ dependencies:
   lottie_tgs: ^2.7.1
   heic_to_png_jpg: ^0.0.6
   wechat_assets_picker: ^10.1.1
+  bugly_pro_flutter: 0.4.21
 
 dependency_overrides:
   flutter_sound_web: null
   intl: 0.19.0
+  uuid: ^4.4.0
   netease_common_ui:
     path: ../netease_common_ui
 

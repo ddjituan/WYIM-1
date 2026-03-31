@@ -236,14 +236,26 @@ class TeamSettingViewModel extends ChangeNotifier {
       return;
     }
 
-    TeamRepo.updateTeamNotify(teamId, mute).then((value) {
+    updateTeamNotify(teamId, mute).then((value) {
       if (!value) {
         messageTip = mute;
+        muteAdmin = !mute;
         notifyListeners();
       }
     });
     messageTip = !mute;
+    muteAdmin = mute;
     notifyListeners();
+  }
+
+  Future<bool> updateTeamNotify(String teamId, bool mute) async {
+    var result = await NimCore.instance.settingsService.setTeamMessageMuteMode(
+        teamId,
+        NIMTeamType.typeNormal,
+        mute
+            ? NIMTeamMessageMuteMode.teamMessageMuteModeManagerOff
+            : NIMTeamMessageMuteMode.teamMessageMuteModeOff);
+    return result.isSuccess;
   }
 
   Future<void> updateTeamNotifyMuteAdmin(String teamId, bool mute) async {

@@ -936,34 +936,38 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
 
   Future<String?> _resolveTeamRoleLabel(NIMMessage message, String senderId,
       {String? teamId}) async {
-    if (!isTeam()) {
-      return null;
-    }
-
-    final resolvedTeamId = teamId ?? await _getTeamIdByConversationId();
-    if (resolvedTeamId.isEmpty) {
-      return null;
-    }
-
-    NIMTeamMemberRole? role;
-    final cachedMember =
-        NIMChatCache.instance.getTeamMember(senderId, resolvedTeamId);
-    role = cachedMember?.teamInfo.memberRole;
-
-    if (role == null) {
-      final teamType = widget.teamInfo?.teamType ??
-          (widget.chatMessage.nimMessage.conversationType ==
-                  NIMConversationType.superTeam
-              ? NIMTeamType.typeSuper
-              : NIMTeamType.typeNormal);
-      final memberResult = await NimCore.instance.teamService
-          .getTeamMemberListByIds(resolvedTeamId, teamType, [senderId]);
-      if (memberResult.isSuccess && memberResult.data?.isNotEmpty == true) {
-        role = memberResult.data!.first.memberRole;
+    try {
+      if (!isTeam()) {
+        return null;
       }
-    }
 
-    return _roleLabel(role);
+      final resolvedTeamId = teamId ?? await _getTeamIdByConversationId();
+      if (resolvedTeamId.isEmpty) {
+        return null;
+      }
+
+      NIMTeamMemberRole? role;
+      final cachedMember =
+          NIMChatCache.instance.getTeamMember(senderId, resolvedTeamId);
+      role = cachedMember?.teamInfo.memberRole;
+
+      if (role == null) {
+        final teamType = widget.teamInfo?.teamType ??
+            (widget.chatMessage.nimMessage.conversationType ==
+                    NIMConversationType.superTeam
+                ? NIMTeamType.typeSuper
+                : NIMTeamType.typeNormal);
+        final memberResult = await NimCore.instance.teamService
+            .getTeamMemberListByIds(resolvedTeamId, teamType, [senderId]);
+        if (memberResult.isSuccess && memberResult.data?.isNotEmpty == true) {
+          role = memberResult.data!.first.memberRole;
+        }
+      }
+
+      return _roleLabel(role);
+    } catch (e) {
+      return null;
+    }
   }
 
   String? _roleLabel(NIMTeamMemberRole? role) {
