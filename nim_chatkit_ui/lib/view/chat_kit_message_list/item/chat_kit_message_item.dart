@@ -60,6 +60,8 @@ import 'package:nim_core_v2/nim_core.dart';
 import 'package:provider/provider.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 import 'package:netease_common_ui/base/default_language.dart';
+import 'package:bugly_pro_flutter/src/data/exception.dart';
+import 'package:bugly_pro_flutter/bugly.dart';
 
 import '../../../helper/merge_message_helper.dart';
 import 'chat_kit_message_avChat_item.dart';
@@ -966,6 +968,12 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
 
       return _roleLabel(role);
     } catch (e) {
+      LogUtils.instance.e('teamService', e.toString());
+      Bugly.reportException(BuglyException(
+        ExceptionType.app,
+        e,
+        null,
+      ));
       return null;
     }
   }
@@ -1152,7 +1160,14 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
           isMuted: false,
         );
       }
-    } catch (_) {}
+    } catch (e) {
+      LogUtils.instance.e('teamService', e.toString());
+      Bugly.reportException(BuglyException(
+        ExceptionType.app,
+        e,
+        null,
+      ));
+    }
     return null;
   }
 

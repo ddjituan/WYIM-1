@@ -90,6 +90,7 @@ Future<String> getUserNickInTeam(String tId, String accId,
       }
     }
   } catch (e) {
+    LogUtils.instance.e('teamService', e.toString());
     Bugly.reportException(BuglyException(
       ExceptionType.app,
       e,

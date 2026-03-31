@@ -174,7 +174,7 @@ abstract class TeamKitClientLocalizations {
   /// No description provided for @teamMark.
   ///
   /// In en, this message translates to:
-  /// **'Mark'**
+  /// **'Pin'**
   String get teamMark;
 
   /// No description provided for @teamHistory.

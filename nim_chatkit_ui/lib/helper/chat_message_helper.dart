@@ -337,6 +337,7 @@ class NotifyHelper {
       }
       return null;
     } catch (e) {
+      LogUtils.instance.e('teamService', e.toString());
       Bugly.reportException(BuglyException(
         ExceptionType.app,
         e,

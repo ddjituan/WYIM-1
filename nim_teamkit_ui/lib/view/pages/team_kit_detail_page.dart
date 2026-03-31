@@ -4,6 +4,7 @@
 
 import 'dart:async';
 
+import 'package:common/utils/log_utils.dart';
 import 'package:common/utils/toast.dart';
 import 'package:flutter/material.dart';
 
@@ -16,6 +17,8 @@ import 'package:nim_chatkit/router/imkit_router_factory.dart';
 import 'package:nim_chatkit/service_locator.dart';
 import 'package:nim_chatkit/services/team/team_provider.dart';
 import 'package:nim_core_v2/nim_core.dart';
+import 'package:bugly_pro_flutter/src/data/exception.dart';
+import 'package:bugly_pro_flutter/bugly.dart';
 
 import '../../l10n/S.dart';
 
@@ -68,25 +71,35 @@ class _TeamKitDetailPageState extends State<TeamKitDetailPage> {
 
   ///获取群主
   void getTeamOwner() async {
-    if (team?.ownerAccountId != null) {
-      final teamMember = (await NimCore.instance.teamService
-              .getTeamMemberListByIds(
-                  widget.teamId, team!.teamType, [team!.ownerAccountId]))
-          .data
-          ?.firstOrNull;
-      if (teamMember?.teamNick?.isNotEmpty == true) {
-        teamOwnerName = teamMember?.teamNick;
-        setState(() {});
-        return;
-      } else {
-        final userInfo = (await NimCore.instance.userService
-                .getUserList([team!.ownerAccountId]))
+    try {
+      if (team?.ownerAccountId != null) {
+        final teamMember = (await NimCore.instance.teamService
+                .getTeamMemberListByIds(
+                    widget.teamId, team!.teamType, [team!.ownerAccountId]))
             .data
-            ?.first;
+            ?.firstOrNull;
+        if (teamMember?.teamNick?.isNotEmpty == true) {
+          teamOwnerName = teamMember?.teamNick;
+          setState(() {});
+          return;
+        } else {
+          final userInfo = (await NimCore.instance.userService
+                  .getUserList([team!.ownerAccountId]))
+              .data
+              ?.first;
 
-        teamOwnerName = userInfo?.name ?? team!.ownerAccountId;
-        setState(() {});
+          teamOwnerName = userInfo?.name ?? team!.ownerAccountId;
+          setState(() {});
+        }
       }
+    } catch (e) {
+      LogUtils.instance.e('teamService', e.toString());
+      Bugly.reportException(BuglyException(
+        ExceptionType.app,
+        e,
+        null,
+      ));
+      setState(() {});
     }
   }
 
