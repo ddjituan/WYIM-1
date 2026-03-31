@@ -9,7 +9,7 @@ class Global {
   static String appName = "NevaChat";
   static ConversationViewModel? conversationViewModel;
 
-  static bool isOut = false;
+  static bool isOut = true;
 
   static NIMServerConfig? get serverConfig => isOut
       ? NIMServerConfig(
