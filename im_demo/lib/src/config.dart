@@ -71,6 +71,7 @@ class NIMSDKOptionsConfig {
         displayTitleForMessageNotifierProvider:
             MessageNotificationHelper.buildTitleForMessageNotifier,
         enableReportLogAutomatically: true,
+        serverConfig: Global.serverConfig,
         // customPushContentType: getCustomPushContentKey(),
       );
       ConfigRepo.saveStatusBarNotificationConfig(config, saveToNative: false);
@@ -90,6 +91,7 @@ class NIMSDKOptionsConfig {
         enableV2CloudConversation: enableCloudConversation,
         maximumLogDays: 3,
         enableReportLogAutomatically: true,
+        serverConfig: Global.serverConfig,
       );
     } else {
       final basicOption = NIMBasicOption(
@@ -107,6 +109,7 @@ class NIMSDKOptionsConfig {
         appKey: appKey,
         basicOption: basicOption,
         sdkRootDir: sdkRootDir,
+        privateServerOption: Global.privateServerOption,
       );
     }
     return options;

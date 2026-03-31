@@ -8,6 +8,40 @@ import 'package:nim_core_v2/nim_core.dart';
 class Global {
   static String appName = "NevaChat";
   static ConversationViewModel? conversationViewModel;
+
+  static bool isOut = false;
+
+  static NIMServerConfig? get serverConfig => isOut
+      ? NIMServerConfig(
+          defaultLink: "link-sg.netease.im:7000",
+          lbs: "https://lbs.netease.im/lbs/conf.jsp",
+          nosUploadLbs: "https://wannos.127.net/lbs",
+          nosUploadDefaultLink: "https://nosup-hz1.127.net",
+          nosDownloadUrlFormat: "{bucket}-nosdn.netease.im/{object}",
+          nosUpload: "nosup-hz1.127.net",
+          nosSupportHttps: true,
+        )
+      : null;
+
+  static NIMPrivateServerOption? get privateServerOption => isOut
+      ? NIMPrivateServerOption(
+          ipProtocolVersion: NIMIPProtocolVersion.NIMIPProtocolVersionIPv4,
+          lbsAddresses: ['https://lbs.netease.im/lbs/conf.jsp'],
+          nosLbsAddress: 'https://wannos.127.net/lbs',
+          defaultLinkAddress:
+              'IPv6 default link address, e.g. link.netease.im:8080',
+          defaultLinkAddressIpv6: 'IPv6 default link address',
+          defaultNosUploadAddress: 'https://nosup-hz1.127.net',
+          defaultNosUploadHost: 'nosup-hz1.127.net',
+          nosDownloadAddress: '{bucket}-nosdn.netease.im/{object}',
+          nosAccelerateHosts: ['nos.netease.com'],
+          nosAccelerateAddress: '{bucket}-nosdn.netease.im/{object}',
+          asymmetricEncryptionKeyA: '10001',
+          asymmetricEncryptionKeyB: 'Public key',
+          asymmetricEncryptionKeyVersion: 0,
+        )
+      : null;
+
   // static String pushLanguage = 'zh';
   // static String pushLanguage = 'en';
   static String pushLanguage = 'vi';
