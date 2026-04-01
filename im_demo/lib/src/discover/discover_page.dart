@@ -4,6 +4,7 @@ import 'package:common/common.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_inappwebview/flutter_inappwebview.dart' as inapp;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_windows/webview_windows.dart' as windows_webview;
@@ -12,6 +13,102 @@ import 'package:im_demo/l10n/S.dart';
 
 const _discoverUrlKey = 'discover_page_url';
 // W7QkT7mlS/aLWo9eShw+KV==京东多快好省
+
+class DiscoverProxyConfig {
+  final String host;
+  final int port;
+  final String type;
+  final String? username;
+  final String? password;
+
+  const DiscoverProxyConfig({
+    required this.host,
+    required this.port,
+    this.type = 'https',
+    this.username,
+    this.password,
+  });
+}
+
+class DiscoverProxyBridge {
+  static const MethodChannel _channel = MethodChannel('proxy');
+
+  static DiscoverProxyConfig _defaultConfig = const DiscoverProxyConfig(
+    host: '202.95.8.12',
+    port: 7890,
+    type: 'https',
+    username: 'laicai',
+    password: '12312312',
+  );
+
+  static DiscoverProxyConfig get defaultConfig => _defaultConfig;
+
+  static void setDefaultConfig(DiscoverProxyConfig config) {
+    _defaultConfig = config;
+  }
+
+  static bool get _isIOS =>
+      !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
+  static bool get _isAndroid =>
+      !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+
+  static Future<void> enable({
+    required String host,
+    required int port,
+    String type = 'https',
+    String? username,
+    String? password,
+  }) async {
+    if (_isIOS) {
+      try {
+        await _channel.invokeMethod('setProxy', {
+          'host': host,
+          'port': port,
+          'type': type,
+          if (username?.isNotEmpty == true) 'username': username,
+          if (password?.isNotEmpty == true) 'password': password,
+        });
+      } catch (e) {
+        debugPrint('Discover proxy enable failed (iOS): $e');
+      }
+      return;
+    }
+
+    if (_isAndroid) {
+      try {
+        final scheme = type.toLowerCase();
+        // Android ProxyController rejects URLs with credentials; only host:port is allowed.
+        final proxyUrl = '$scheme://$host:$port';
+        await inapp.ProxyController.instance().setProxyOverride(
+          settings: inapp.ProxySettings(
+            proxyRules: [inapp.ProxyRule(url: proxyUrl)],
+          ),
+        );
+      } catch (e) {
+        debugPrint('Discover proxy enable failed (Android): $e');
+      }
+    }
+  }
+
+  static Future<void> disable() async {
+    if (_isIOS) {
+      try {
+        await _channel.invokeMethod('clearProxy');
+      } catch (e) {
+        debugPrint('Discover proxy disable failed (iOS): $e');
+      }
+      return;
+    }
+
+    if (_isAndroid) {
+      try {
+        await inapp.ProxyController.instance().clearProxyOverride();
+      } catch (e) {
+        debugPrint('Discover proxy disable failed (Android): $e');
+      }
+    }
+  }
+}
 
 class DiscoverPage extends StatefulWidget {
   const DiscoverPage({Key? key, this.onBindingCanceled}) : super(key: key);
@@ -36,9 +133,18 @@ class DiscoverPageState extends State<DiscoverPage> with RouteAware {
     bottomRight: _segmentRadius,
   );
 
+  // Test hook: set true to skip binding dialog and load a fixed URL to verify proxy.
+  static const bool _proxyTestMode = true;
+  static const String _proxyTestUrl = 'https://whatismyipaddress.com/';
+
+  late final bool _isIOS =
+      !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
+  late final bool _isAndroid =
+      !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
   late final bool _isWindows =
       !kIsWeb && defaultTargetPlatform == TargetPlatform.windows;
   WebViewController? _webViewController;
+  inapp.InAppWebViewController? _androidWebViewController;
   windows_webview.WebviewController? _windowsWebViewController;
   StreamSubscription<windows_webview.LoadingState>? _windowsLoadingSubscription;
   StreamSubscription<windows_webview.WebErrorStatus>?
@@ -64,7 +170,10 @@ class DiscoverPageState extends State<DiscoverPage> with RouteAware {
   void initState() {
     super.initState();
     _urlController = TextEditingController();
-    _restoreFuture = _restoreCachedUrl();
+    if (_proxyTestMode && (_isAndroid || _isIOS)) {
+      _retryWithProxy();
+    }
+    _restoreFuture = _proxyTestMode ? _applyTestUrl() : _restoreCachedUrl();
     Future.microtask(() {
       final route = ModalRoute.of(context);
       if (route != null) {
@@ -79,8 +188,10 @@ class DiscoverPageState extends State<DiscoverPage> with RouteAware {
     _windowsLoadingSubscription?.cancel();
     _windowsLoadErrorSubscription?.cancel();
     _windowsWebViewController?.dispose();
+    unawaited(_androidWebViewController?.clearCache());
     _urlController.dispose();
     _webViewController?.clearCache();
+    unawaited(DiscoverProxyBridge.disable());
     super.dispose();
   }
 
@@ -242,6 +353,10 @@ class DiscoverPageState extends State<DiscoverPage> with RouteAware {
   }
 
   Future<bool> ensureUrlBinding() async {
+    if (_proxyTestMode) {
+      await (_restoreFuture ?? Future.value());
+      return true;
+    }
     await (_restoreFuture ?? Future.value());
     if (_currentUrl?.isNotEmpty == true && _hasActiveWebView) {
       return true;
@@ -284,7 +399,30 @@ class DiscoverPageState extends State<DiscoverPage> with RouteAware {
   }
 
   void _refresh() {
-    _loadBoundUrlIfNeeded(forceReload: true);
+    if (_isAndroid) {
+      _androidWebViewController?.reload();
+    } else {
+      _loadBoundUrlIfNeeded(forceReload: true);
+    }
+  }
+
+  Future<void> _applyTestUrl() async {
+    _applyBinding(
+      encodedCode: _proxyTestUrl,
+      decodedUrl: _proxyTestUrl,
+    );
+  }
+
+  Future<void> _retryWithProxy() async {
+    final config = DiscoverProxyBridge.defaultConfig;
+    await DiscoverProxyBridge.enable(
+      host: config.host,
+      port: config.port,
+      type: config.type,
+      username: config.username,
+      password: config.password,
+    );
+    _refresh();
   }
 
   Future<void> _changeUrl() async {
@@ -301,6 +439,7 @@ class DiscoverPageState extends State<DiscoverPage> with RouteAware {
       _currentUrl = null;
       _currentCode = null;
       _webViewController = null;
+      _androidWebViewController = null;
       _windowsLoadingSubscription?.cancel();
       _windowsLoadErrorSubscription?.cancel();
       _windowsLoadingSubscription = null;
@@ -349,10 +488,10 @@ class DiscoverPageState extends State<DiscoverPage> with RouteAware {
                       child: Text(s.discoverBindDialogTitle),
                     ),
                   ),
-                if (hasUrl && _lastWebError != null)
-                  Positioned.fill(
-                    child: _buildErrorOverlay(),
-                  ),
+                // if (hasUrl && _lastWebError != null)
+                //   Positioned.fill(
+                //     child: _buildErrorOverlay(),
+                //   ),
                 if (hasUrl && _isLoading)
                   const Positioned(
                     left: 0,
@@ -453,6 +592,9 @@ class DiscoverPageState extends State<DiscoverPage> with RouteAware {
       }
       return controller.value.isInitialized;
     }
+    if (_isAndroid) {
+      return _androidWebViewController != null;
+    }
     return _webViewController != null;
   }
 
@@ -465,6 +607,51 @@ class DiscoverPageState extends State<DiscoverPage> with RouteAware {
       return windows_webview.Webview(
         controller,
         permissionRequested: _handleWindowsPermissionRequested,
+      );
+    }
+    if (_isAndroid) {
+      return inapp.InAppWebView(
+        initialUrlRequest: _currentUrl != null
+            ? inapp.URLRequest(url: inapp.WebUri(_currentUrl!))
+            : null,
+        initialSettings: inapp.InAppWebViewSettings(
+          javaScriptEnabled: true,
+        ),
+        onWebViewCreated: (controller) {
+          _androidWebViewController = controller;
+        },
+        onLoadStart: (_, __) {
+          if (mounted) {
+            setState(() {
+              _isLoading = true;
+              _lastWebError = null;
+            });
+          }
+        },
+        onLoadStop: (_, __) {
+          if (mounted) {
+            setState(() {
+              _isLoading = false;
+            });
+          }
+        },
+        onReceivedError: (_, request, ___) {
+          // Ignore subframe/resource errors; only surface main-frame failures.
+          if (request.isForMainFrame == true && mounted) {
+            setState(() {
+              _isLoading = false;
+              _lastWebError = _invalidActivationMessage;
+            });
+          }
+        },
+        onReceivedHttpError: (_, request, ___) {
+          if (request.isForMainFrame == true && mounted) {
+            setState(() {
+              _isLoading = false;
+              _lastWebError = _invalidActivationMessage;
+            });
+          }
+        },
       );
     }
     final controller = _webViewController;
@@ -658,6 +845,23 @@ class DiscoverPageState extends State<DiscoverPage> with RouteAware {
       unawaited(_loadWindowsUrl(normalizedUrl));
       return;
     }
+    if (_isAndroid) {
+      setState(() {
+        _currentCode = encodedCode;
+        _currentUrl = normalizedUrl;
+        _isLoading = true;
+        if (removeErr) {
+          _lastWebError = null;
+        }
+      });
+      final controller = _androidWebViewController;
+      if (controller != null) {
+        controller.loadUrl(
+          urlRequest: inapp.URLRequest(url: inapp.WebUri(normalizedUrl)),
+        );
+      }
+      return;
+    }
     final controller = _webViewController ?? _createConfiguredController();
     setState(() {
       _currentCode = encodedCode;
@@ -820,6 +1024,11 @@ class DiscoverPageState extends State<DiscoverPage> with RouteAware {
               children: [
                 ElevatedButton(
                   onPressed: _refresh,
+                  child: Text(s.quickAccountRefresh),
+                ),
+                const SizedBox(width: 12),
+                OutlinedButton(
+                  onPressed: _retryWithProxy,
                   child: Text(s.discoverRetryButton),
                 ),
                 const SizedBox(width: 12),

@@ -10,6 +10,7 @@ list(APPEND FLUTTER_PLUGIN_LIST
   desktop_multi_window
   desktop_updater
   file_selector_windows
+  flutter_inappwebview_windows
   irondash_engine_context
   nim_core_v2_windows
   pasteboard

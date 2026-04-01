@@ -3,8 +3,10 @@
 // found in the LICENSE file.
 
 import Flutter
+import Network
 import UIKit
 import UserNotifications
+import WebKit
 import BuglyPro
 
 @main
@@ -29,6 +31,22 @@ import BuglyPro
                 let ret = [String: String]()
                result(ret)
             } else {
+                result(FlutterMethodNotImplemented)
+            }
+        }
+
+        let proxyChannel = FlutterMethodChannel(
+            name: "proxy",
+            binaryMessenger: controller.binaryMessenger
+        )
+
+        proxyChannel.setMethodCallHandler { [weak self] call, result in
+            switch call.method {
+            case "setProxy":
+                self?.handleSetProxy(call: call, result: result)
+            case "clearProxy":
+                self?.handleClearProxy(result: result)
+            default:
                 result(FlutterMethodNotImplemented)
             }
         }
@@ -122,6 +140,80 @@ import BuglyPro
     
     override func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: Error) {
 //        NELog.infoLog("app delegate : ", desc: error.localizedDescription)
+    }
+
+    private func handleSetProxy(call: FlutterMethodCall, result: FlutterResult) {
+        guard
+            let args = call.arguments as? [String: Any],
+            let host = args["host"] as? String,
+            let port = args["port"] as? Int,
+            let type = args["type"] as? String
+        else {
+            result(FlutterError(code: "invalid_args", message: "host/port/type 缺失", details: nil))
+            return
+        }
+
+        let username = (args["username"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let password = (args["password"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines)
+
+        configureProxy(
+            host: host,
+            port: port,
+            type: type,
+            username: username,
+            password: password,
+            result: result
+        )
+    }
+
+    private func configureProxy(
+        host: String,
+        port: Int,
+        type: String,
+        username: String?,
+        password: String?,
+        result: FlutterResult
+    ) {
+        guard #available(iOS 17.0, *) else {
+            result(FlutterError(code: "unsupported", message: "需要 iOS 17+ 才能设置 WKWebView 代理", details: nil))
+            return
+        }
+
+        guard let port16 = NWEndpoint.Port(rawValue: UInt16(port)) else {
+            result(FlutterError(code: "invalid_port", message: "端口不合法", details: nil))
+            return
+        }
+
+        let endpoint = NWEndpoint.hostPort(host: NWEndpoint.Host(host), port: port16)
+
+        let proxy: ProxyConfiguration
+        if type.lowercased() == "socks5" {
+            proxy = ProxyConfiguration(socksv5Proxy: endpoint)
+        } else {
+            proxy = ProxyConfiguration(httpCONNECTProxy: endpoint, tlsOptions: nil)
+        }
+
+        if
+            let user = username, !user.isEmpty,
+            let pass = password, !pass.isEmpty
+        {
+            proxy.applyCredential(username: user, password: pass)
+        }
+
+        let dataStore = WKWebsiteDataStore.default()
+        dataStore.proxyConfigurations = [proxy]
+
+        result(true)
+    }
+
+    private func handleClearProxy(result: FlutterResult) {
+        guard #available(iOS 17.0, *) else {
+            result(FlutterError(code: "unsupported", message: "需要 iOS 17+ 才能清除 WKWebView 代理", details: nil))
+            return
+        }
+        let dataStore = WKWebsiteDataStore.default()
+        dataStore.proxyConfigurations = []
+        result(true)
     }
 
     private func setupBuglyPro() {
