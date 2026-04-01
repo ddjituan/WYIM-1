@@ -1,13 +1,13 @@
 {
   "project_info": {
-    "project_number": "186939891794",
-    "project_id": "tfchat-e1316",
-    "storage_bucket": "tfchat-e1316.firebasestorage.app"
+    "project_number": "870478642508",
+    "project_id": "neva-bb98b",
+    "storage_bucket": "neva-bb98b.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:186939891794:android:f81e7570334408d10eff8b",
+        "mobilesdk_app_id": "1:870478642508:android:5a44253518d697f515a3e9",
         "android_client_info": {
           "package_name": "com.neva.chat"
         }
@@ -15,7 +15,7 @@
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyBs_JFMiNe0ThiL8pSYdP06zyB__hUpufI"
+          "current_key": "AIzaSyCMuDa4DFdmKYunqLq8wl9ZfVu7kpGle7E"
         }
       ],
       "services": {
