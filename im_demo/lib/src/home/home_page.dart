@@ -66,6 +66,13 @@ import 'package:im_demo/desktop/windows_toolbar.dart';
 const channelName = "com.neva.chat/channel";
 const pushMethodName = "pushMessage";
 
+class _UserListFetchCacheEntry {
+  _UserListFetchCacheEntry(this.future, this.expireAtMillis);
+
+  final Future<NIMResult<List<NIMUserInfo>>> future;
+  final int expireAtMillis;
+}
+
 class HomePage extends StatefulWidget {
   final int pageIndex;
 
@@ -118,6 +125,39 @@ class HomePageState extends State<HomePage>
   StreamSubscription<NIMError>? _onLoginFailedSubscription;
   // ignore: unused_field
   bool _isShowingKickedDialog = false;
+
+  static const int _userListFetchTtlMs = 5000;
+
+  static final Map<String, _UserListFetchCacheEntry> _userListFetchCache = {};
+
+  static Future<NIMResult<List<NIMUserInfo>>> _getUserListDedup(
+      List<String> accountIds) {
+    final now = DateTime.now().millisecondsSinceEpoch;
+    final normalized = accountIds.toSet().toList()..sort();
+    final key = normalized.join(',');
+    final cached = _userListFetchCache[key];
+    if (cached != null && cached.expireAtMillis > now) {
+      LogUtils.instance
+          .w('UserListDedup', 'hit count=${normalized.length} accounts=$key');
+      return cached.future;
+    }
+
+    final future = NimCore.instance.userService.getUserList(normalized);
+    LogUtils.instance
+        .w('UserListDedup', 'miss count=${normalized.length} accounts=$key');
+    _userListFetchCache[key] =
+        _UserListFetchCacheEntry(future, now + _userListFetchTtlMs);
+
+    future.whenComplete(() {
+      final entry = _userListFetchCache[key];
+      if (entry != null && entry.future == future) {
+        _userListFetchCache.remove(key);
+      }
+    });
+
+    return future;
+  }
+
   bool _isSecurityDialogVisible = false;
 
   bool _showQuickAccountPanel = true;
@@ -1368,7 +1408,7 @@ class HomePageState extends State<HomePage>
       return;
     }
     try {
-      final result = await NimCore.instance.userService.getUserList([senderId]);
+      final result = await _getUserListDedup([senderId]);
       if (!result.isSuccess || result.data?.isEmpty != false) {
         return;
       }

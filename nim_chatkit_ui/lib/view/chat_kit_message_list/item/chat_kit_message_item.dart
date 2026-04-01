@@ -959,8 +959,8 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
                     NIMConversationType.superTeam
                 ? NIMTeamType.typeSuper
                 : NIMTeamType.typeNormal);
-        final memberResult = await NimCore.instance.teamService
-            .getTeamMemberListByIds(resolvedTeamId, teamType, [senderId]);
+        final memberResult = await getTeamMemberListByIdsDedup(
+            resolvedTeamId, teamType, [senderId]);
         if (memberResult.isSuccess && memberResult.data?.isNotEmpty == true) {
           role = memberResult.data!.first.memberRole;
         }
@@ -1148,11 +1148,8 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
       );
     }
     try {
-      final result = await NimCore.instance.teamService.getTeamMemberListByIds(
-        teamId,
-        _currentTeamType(),
-        [accountId],
-      );
+      final result = await getTeamMemberListByIdsDedup(
+          teamId, _currentTeamType(), [accountId]);
       if (result.isSuccess && result.data?.isNotEmpty == true) {
         final member = result.data!.first;
         return _AvatarMenuTargetState(

@@ -12,6 +12,46 @@ import 'package:nim_chatkit/services/contact/contact_provider.dart';
 import 'package:nim_chatkit/services/message/nim_chat_cache.dart';
 import 'package:nim_core_v2/nim_core.dart';
 
+const _teamMemberFetchTtlMs = 5000;
+
+class _TeamMemberFetchCacheEntry {
+  _TeamMemberFetchCacheEntry(this.future, this.expireAtMillis);
+
+  final Future<NIMResult<List<NIMTeamMember>>> future;
+  final int expireAtMillis;
+}
+
+final Map<String, _TeamMemberFetchCacheEntry> _teamMemberFetchCache = {};
+
+Future<NIMResult<List<NIMTeamMember>>> getTeamMemberListByIdsDedup(
+    String teamId, NIMTeamType teamType, List<String> accIds) {
+  final now = DateTime.now().millisecondsSinceEpoch;
+  final normalized = accIds.toSet().toList()..sort();
+  final key = '$teamId-${teamType.index}-${normalized.join(',')}';
+  final cached = _teamMemberFetchCache[key];
+  if (cached != null && cached.expireAtMillis > now) {
+    LogUtils.instance.w('TeamMemberDedup',
+        'hit teamId=$teamId type=${teamType.index} count=${normalized.length}');
+    return cached.future;
+  }
+
+  final future = NimCore.instance.teamService
+      .getTeamMemberListByIds(teamId, teamType, normalized);
+  LogUtils.instance.w('TeamMemberDedup',
+      'miss teamId=$teamId type=${teamType.index} count=${normalized.length}');
+  _teamMemberFetchCache[key] =
+      _TeamMemberFetchCacheEntry(future, now + _teamMemberFetchTtlMs);
+
+  future.whenComplete(() {
+    final entry = _teamMemberFetchCache[key];
+    if (entry != null && entry.future == future) {
+      _teamMemberFetchCache.remove(key);
+    }
+  });
+
+  return future;
+}
+
 extension MessageUserHelper on String {
   Future<String> getUserName({bool needAlias = true}) async {
     return getIt<ContactProvider>().getContact(this).then((value) {
@@ -75,8 +115,8 @@ Future<String> getUserNickInTeam(String tId, String accId,
     if (teamUserInfo != null) {
       return teamUserInfo.getName(needAlias: showAlias);
     } else {
-      var teamMember = await NimCore.instance.teamService
-          .getTeamMemberListByIds(tId, NIMTeamType.typeNormal, [accId]);
+      var teamMember = await getTeamMemberListByIdsDedup(
+          tId, NIMTeamType.typeNormal, [accId]);
       var userInfo = await getIt<ContactProvider>().getContact(accId);
       if (showAlias && userInfo?.friend?.alias?.isNotEmpty == true) {
         return userInfo!.friend!.alias!;

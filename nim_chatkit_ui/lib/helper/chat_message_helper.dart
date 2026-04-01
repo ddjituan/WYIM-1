@@ -32,9 +32,11 @@ import 'package:nim_chatkit/service_locator.dart';
 import 'package:nim_chatkit/services/contact/contact_provider.dart';
 import 'package:nim_chatkit/services/login/im_login_service.dart';
 import 'package:nim_chatkit/services/message/chat_message.dart';
+import 'package:nim_chatkit/services/message/nim_chat_cache.dart';
 import 'package:nim_chatkit/services/team/team_provider.dart';
 import 'package:nim_chatkit/message/message_helper.dart';
 import 'package:nim_chatkit_ui/chat_kit_client.dart';
+import 'package:nim_chatkit_ui/helper/chat_message_user_helper.dart';
 import 'package:nim_chatkit_ui/helper/navigation_helper.dart';
 import 'package:nim_chatkit_ui/l10n/S.dart';
 import 'package:nim_chatkit_ui/model/revoke_custom_message.dart';
@@ -325,13 +327,17 @@ class NotifyHelper {
     if (accId == IMKitClient.account()) {
       return S.of().chatMessageYou;
     }
+    final cached = NIMChatCache.instance.getTeamMember(accId, tid);
+    if (cached != null) {
+      return cached.teamInfo.teamNick ?? await getUserNickInTeam(tid, accId);
+    }
     return getUserNickInTeam(tid, accId);
   }
 
   static Future<String?> getTeamMemberNick(String tid, String accId) async {
     try {
-      var memberResult = await NimCore.instance.teamService
-          .getTeamMemberListByIds(tid, NIMTeamType.typeNormal, [accId]);
+      var memberResult = await getTeamMemberListByIdsDedup(
+          tid, NIMTeamType.typeNormal, [accId]);
       if (memberResult.isSuccess && memberResult.data?.isNotEmpty == true) {
         return memberResult.data?[0].teamNick;
       }

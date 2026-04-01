@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:common/encrypt.dart';
+import 'package:common/common.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:im_demo/l10n/S.dart';
 import 'package:nim_chatkit/model/contact_info.dart';
@@ -13,6 +14,13 @@ import 'package:nim_chatkit_ui/view/input/emoji/emoji.dart';
 import 'package:nim_core_v2/nim_core.dart';
 import 'package:netease_common_ui/base/default_language.dart';
 
+class _UserListFetchCacheEntry {
+  _UserListFetchCacheEntry(this.future, this.expireAtMillis);
+
+  final Future<NIMResult<List<NIMUserInfo>>> future;
+  final int expireAtMillis;
+}
+
 class MessageNotificationHelper {
   MessageNotificationHelper._();
 
@@ -21,6 +29,37 @@ class MessageNotificationHelper {
   static final UserInfoProviderAvatarInfo fallbackAvatarInfo =
       UserInfoProviderAvatarInfo(
           AvatarPathType.asset, defaultNotifierAvatarAsset);
+
+  static const int _userListFetchTtlMs = 5000;
+  static final Map<String, _UserListFetchCacheEntry> _userListFetchCache = {};
+
+  static Future<NIMResult<List<NIMUserInfo>>> _getUserListDedup(
+      List<String> accountIds) {
+    final now = DateTime.now().millisecondsSinceEpoch;
+    final normalized = accountIds.toSet().toList()..sort();
+    final key = normalized.join(',');
+    final cached = _userListFetchCache[key];
+    if (cached != null && cached.expireAtMillis > now) {
+      LogUtils.instance.w('UserListDedupNotify',
+          'hit count=${normalized.length} accounts=$key');
+      return cached.future;
+    }
+
+    final future = NimCore.instance.userService.getUserList(normalized);
+    LogUtils.instance.w(
+        'UserListDedupNotify', 'miss count=${normalized.length} accounts=$key');
+    _userListFetchCache[key] =
+        _UserListFetchCacheEntry(future, now + _userListFetchTtlMs);
+
+    future.whenComplete(() {
+      final entry = _userListFetchCache[key];
+      if (entry != null && entry.future == future) {
+        _userListFetchCache.remove(key);
+      }
+    });
+
+    return future;
+  }
 
   static Future<String?> buildNotifyContent(
       String? nick, NIMMessage? message) async {
@@ -269,8 +308,7 @@ class MessageNotificationHelper {
         if (avatar?.isNotEmpty == true) {
           return avatar;
         }
-        final userResult =
-            await NimCore.instance.userService.getUserList([sessionId]);
+        final userResult = await _getUserListDedup([sessionId]);
         if (userResult.isSuccess && userResult.data?.isNotEmpty == true) {
           final info = userResult.data!.firstWhere(
               (element) => element.accountId == sessionId,
@@ -306,8 +344,7 @@ class MessageNotificationHelper {
       }
     } catch (_) {}
     try {
-      final result =
-          await NimCore.instance.userService.getUserList([accountId]);
+      final result = await _getUserListDedup([accountId]);
       if (result.isSuccess && result.data?.isNotEmpty == true) {
         final info = result.data!.firstWhere(
             (element) => element.accountId == accountId,

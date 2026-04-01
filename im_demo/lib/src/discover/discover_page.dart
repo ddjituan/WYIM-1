@@ -1,10 +1,15 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
 
 import 'package:common/common.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart' as inapp;
+import 'package:nim_chatkit/service_locator.dart';
+import 'package:nim_chatkit/services/login/im_login_service.dart';
+import 'package:nim_core_v2/nim_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_windows/webview_windows.dart' as windows_webview;
@@ -33,10 +38,13 @@ class DiscoverProxyConfig {
 class DiscoverProxyBridge {
   static const MethodChannel _channel = MethodChannel('proxy');
 
+  // Android-only local forward proxy to inject Proxy-Authorization for upstream auth proxies.
+  static final _LocalProxyServer _localProxyServer = _LocalProxyServer();
+
   static DiscoverProxyConfig _defaultConfig = const DiscoverProxyConfig(
     host: '202.95.8.12',
     port: 7890,
-    type: 'https',
+    type: 'http',
     username: 'laicai',
     password: '12312312',
   );
@@ -77,8 +85,28 @@ class DiscoverProxyBridge {
     if (_isAndroid) {
       try {
         final scheme = type.toLowerCase();
+        final useLocalForward =
+            (username?.isNotEmpty == true) && (password?.isNotEmpty == true);
+        String hostToUse = host;
+        int portToUse = port;
+        String proxyScheme = scheme;
+        if (useLocalForward) {
+          await _localProxyServer.start(
+            upstreamHost: host,
+            upstreamPort: port,
+            scheme: scheme,
+            username: username!,
+            password: password!,
+          );
+          hostToUse = InternetAddress.loopbackIPv4.address;
+          portToUse = _localProxyServer.port;
+          proxyScheme = 'http'; // local forward is plain HTTP
+        } else {
+          await _localProxyServer.stop();
+        }
+
         // Android ProxyController rejects URLs with credentials; only host:port is allowed.
-        final proxyUrl = '$scheme://$host:$port';
+        final proxyUrl = '$proxyScheme://$hostToUse:$portToUse';
         await inapp.ProxyController.instance().setProxyOverride(
           settings: inapp.ProxySettings(
             proxyRules: [inapp.ProxyRule(url: proxyUrl)],
@@ -106,8 +134,262 @@ class DiscoverProxyBridge {
       } catch (e) {
         debugPrint('Discover proxy disable failed (Android): $e');
       }
+      await _localProxyServer.stop();
     }
   }
+}
+
+class _LocalProxyServer {
+  ServerSocket? _server;
+  int _port = 0;
+  String? _upstreamHost;
+  int? _upstreamPort;
+  String? _scheme;
+  String? _basicAuth;
+
+  int get port => _port;
+
+  Future<void> start({
+    required String upstreamHost,
+    required int upstreamPort,
+    required String scheme,
+    required String username,
+    required String password,
+  }) async {
+    _upstreamHost = upstreamHost;
+    _upstreamPort = upstreamPort;
+    _scheme = scheme;
+    _basicAuth = base64.encode(utf8.encode('$username:$password'));
+
+    if (_server != null) {
+      return;
+    }
+
+    _server = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+    _port = _server!.port;
+    _server!.listen(_handleClient, onError: (e, _) => debugPrint('$e'));
+  }
+
+  Future<void> stop() async {
+    final srv = _server;
+    _server = null;
+    _port = 0;
+    _basicAuth = null;
+    if (srv != null) {
+      await srv.close();
+    }
+  }
+
+  Future<void> _handleClient(Socket client) async {
+    Socket? upstream;
+    StreamSubscription<List<int>>? clientSub;
+    StreamSubscription<List<int>>? upstreamSub;
+    bool handshaked = false;
+
+    Future<void> closeAll() async {
+      await clientSub?.cancel();
+      await upstreamSub?.cancel();
+      upstream?.destroy();
+      client.destroy();
+    }
+
+    try {
+      final clientBuffer = <int>[];
+      clientSub = client.listen((data) async {
+        if (handshaked) {
+          upstream?.add(data);
+          return;
+        }
+
+        clientBuffer.addAll(data);
+        final idx = _indexOfCrlfCrlf(clientBuffer);
+        if (idx == -1) {
+          return;
+        }
+
+        final headerBytes = clientBuffer.sublist(0, idx);
+        final headerText =
+            const Latin1Codec().decode(headerBytes, allowInvalid: true);
+        final lines = headerText.split('\r\n');
+        if (lines.isEmpty) {
+          await closeAll();
+          return;
+        }
+        final parts = lines.first.split(' ');
+        if (parts.length < 2 || parts.first.toUpperCase() != 'CONNECT') {
+          client.add(utf8.encode('HTTP/1.1 501 Not Implemented\r\n\r\n'));
+          await closeAll();
+          return;
+        }
+        final target = parts[1];
+        String? targetHost;
+        int? targetPort;
+        if (target.contains(':')) {
+          final hp = target.split(':');
+          targetHost = hp[0];
+          targetPort = int.tryParse(hp[1]);
+        }
+        if (targetHost == null || targetPort == null) {
+          client.add(utf8.encode('HTTP/1.1 400 Bad Request\r\n\r\n'));
+          await closeAll();
+          return;
+        }
+
+        try {
+          upstream = await Socket.connect(_upstreamHost!, _upstreamPort!);
+        } catch (e) {
+          client.add(utf8.encode('HTTP/1.1 502 Bad Gateway\r\n\r\n'));
+          await closeAll();
+          return;
+        }
+
+        final connectReq = StringBuffer()
+          ..write('CONNECT $targetHost:$targetPort HTTP/1.1\r\n')
+          ..write('Host: $targetHost:$targetPort\r\n')
+          ..write('Proxy-Authorization: Basic $_basicAuth\r\n')
+          ..write('Proxy-Connection: keep-alive\r\n')
+          ..write('Connection: keep-alive\r\n')
+          ..write('\r\n');
+        upstream!.add(utf8.encode(connectReq.toString()));
+
+        final upstreamBuffer = <int>[];
+        upstreamSub = upstream!.listen((uData) {
+          if (!handshaked) {
+            upstreamBuffer.addAll(uData);
+            final uidx = _indexOfCrlfCrlf(upstreamBuffer);
+            if (uidx == -1) {
+              return;
+            }
+            final headerText = const Latin1Codec()
+                .decode(upstreamBuffer.sublist(0, uidx), allowInvalid: true);
+            if (!headerText.startsWith('HTTP/1.1 200') &&
+                !headerText.startsWith('HTTP/1.0 200')) {
+              client.add(utf8.encode('HTTP/1.1 502 Bad Gateway\r\n\r\n'));
+              unawaited(closeAll());
+              return;
+            }
+            final remain = upstreamBuffer.sublist(uidx + 4);
+            client.add(
+                utf8.encode('HTTP/1.1 200 Connection Established\r\n\r\n'));
+            if (remain.isNotEmpty) {
+              client.add(remain);
+            }
+            final remainingFromClient = clientBuffer.sublist(idx + 4);
+            if (remainingFromClient.isNotEmpty) {
+              upstream!.add(remainingFromClient);
+            }
+            handshaked = true;
+            return;
+          }
+          client.add(uData);
+        }, onError: (e, _) async {
+          debugPrint('Local proxy upstream error: $e');
+          await closeAll();
+        }, onDone: () async {
+          await closeAll();
+        }, cancelOnError: true);
+
+        // after setting upstream listener, resume client stream to forward to upstream
+        final remainingFromClient = clientBuffer.sublist(idx + 4);
+        if (remainingFromClient.isNotEmpty) {
+          upstream!.add(remainingFromClient);
+        }
+      }, onError: (e, _) async {
+        debugPrint('Local proxy client error: $e');
+        await closeAll();
+      }, onDone: () async {
+        await closeAll();
+      }, cancelOnError: true);
+    } catch (e) {
+      debugPrint('Local proxy client error: $e');
+      await closeAll();
+    }
+  }
+
+  Future<_ProxyRequest?> _readHeaders(Socket client) async {
+    final completer = Completer<_ProxyRequest?>();
+    final bytes = <int>[];
+    late StreamSubscription<List<int>> sub;
+    sub = client.listen((data) {
+      bytes.addAll(data);
+      final idx = _indexOfCrlfCrlf(bytes);
+      if (idx != -1) {
+        sub.cancel();
+        final headerBytes = bytes.sublist(0, idx);
+        final headerText =
+            const Latin1Codec().decode(headerBytes, allowInvalid: true);
+        final lines = headerText.split('\r\n');
+        if (lines.isEmpty) {
+          completer.complete(null);
+          return;
+        }
+        final parts = lines.first.split(' ');
+        if (parts.length < 2) {
+          completer.complete(null);
+          return;
+        }
+        final method = parts[0];
+        final target = parts[1];
+        String? host;
+        int? port;
+        if (target.contains(':')) {
+          final hp = target.split(':');
+          host = hp[0];
+          port = int.tryParse(hp[1]);
+        }
+        completer.complete(_ProxyRequest(method, host, port));
+      }
+    }, onError: (e, _) {
+      completer.complete(null);
+    }, onDone: () {
+      if (!completer.isCompleted) {
+        completer.complete(null);
+      }
+    }, cancelOnError: true);
+    return completer.future;
+  }
+
+  Future<String?> _readUntilBlankLine(Socket socket) async {
+    final completer = Completer<String?>();
+    final bytes = <int>[];
+    late StreamSubscription<List<int>> sub;
+    sub = socket.listen((data) {
+      bytes.addAll(data);
+      final idx = _indexOfCrlfCrlf(bytes);
+      if (idx != -1) {
+        sub.cancel();
+        final headerBytes = bytes.sublist(0, idx);
+        completer.complete(
+            const Latin1Codec().decode(headerBytes, allowInvalid: true));
+      }
+    }, onError: (e, _) {
+      completer.complete(null);
+    }, onDone: () {
+      if (!completer.isCompleted) {
+        completer.complete(null);
+      }
+    }, cancelOnError: true);
+    return completer.future;
+  }
+
+  int _indexOfCrlfCrlf(List<int> data) {
+    for (int i = 0; i + 3 < data.length; i++) {
+      if (data[i] == 13 &&
+          data[i + 1] == 10 &&
+          data[i + 2] == 13 &&
+          data[i + 3] == 10) {
+        return i;
+      }
+    }
+    return -1;
+  }
+}
+
+class _ProxyRequest {
+  final String method;
+  final String? targetHost;
+  final int? targetPort;
+  _ProxyRequest(this.method, this.targetHost, this.targetPort);
 }
 
 class DiscoverPage extends StatefulWidget {
@@ -166,10 +448,13 @@ class DiscoverPageState extends State<DiscoverPage> with RouteAware {
   String get _invalidActivationMessage =>
       S.of(context).discoverInvalidActivationMessage;
 
+  StreamSubscription? _onUserProfileChangedSubscription;
+
   @override
   void initState() {
     super.initState();
     _urlController = TextEditingController();
+    _initUserProfileListen();
     if (_proxyTestMode && (_isAndroid || _isIOS)) {
       _retryWithProxy();
     }
@@ -188,11 +473,53 @@ class DiscoverPageState extends State<DiscoverPage> with RouteAware {
     _windowsLoadingSubscription?.cancel();
     _windowsLoadErrorSubscription?.cancel();
     _windowsWebViewController?.dispose();
+    _onUserProfileChangedSubscription?.cancel();
     unawaited(_androidWebViewController?.clearCache());
     _urlController.dispose();
     _webViewController?.clearCache();
     unawaited(DiscoverProxyBridge.disable());
     super.dispose();
+  }
+
+  void _initUserProfileListen() {
+    if (!Platform.isAndroid && !Platform.isIOS) {
+      return;
+    }
+    _onUserProfileChangedSubscription =
+        NimCore.instance.userService.onUserProfileChanged.listen((event) {
+      final accountId = getIt<IMLoginService>().userInfo?.accountId;
+
+      if (accountId == null) {
+        return;
+      }
+      for (final user in event) {
+        if (user.accountId == accountId) {
+          print("ddd==UserProfile changed ${user.serverExtension}");
+          final serverExtension = json.decode(user.serverExtension ?? '{}');
+          final pStr = serverExtension['proxy'];
+          if (pStr != null) {
+            final parts = pStr.split('|');
+            if (parts.length == 3) {
+              final hostPort = parts[0].split(':');
+              if (hostPort.length == 2) {
+                final host = hostPort[0];
+                final port = int.tryParse(hostPort[1]);
+                if (port != null) {
+                  print(
+                      "ddd==Enabling proxy with host=$host port=$port username=${parts[1]}");
+                  DiscoverProxyBridge.enable(
+                    host: host,
+                    port: port,
+                    username: parts[1],
+                    password: parts[2],
+                  );
+                }
+              }
+            }
+          }
+        }
+      }
+    });
   }
 
   Future<void> _restoreCachedUrl() async {
@@ -414,15 +741,28 @@ class DiscoverPageState extends State<DiscoverPage> with RouteAware {
   }
 
   Future<void> _retryWithProxy() async {
-    final config = DiscoverProxyBridge.defaultConfig;
-    await DiscoverProxyBridge.enable(
-      host: config.host,
-      port: config.port,
-      type: config.type,
-      username: config.username,
-      password: config.password,
-    );
-    _refresh();
+    final serverExtension = getIt<IMLoginService>().userInfo?.serverExtension;
+    final mapExtension = serverExtension != null
+        ? (json.decode(serverExtension) as Map<String, dynamic>)
+        : {};
+    mapExtension['action'] = 'get_proxy';
+
+    final params =
+        NIMUserUpdateParam(serverExtension: json.encode(mapExtension));
+    print("ddd==updateSelfUserProfile params: ${params.serverExtension}");
+    final res =
+        await NimCore.instance.userService.updateSelfUserProfile(params);
+    print("ddd==updateSelfUserProfile result: $res");
+
+    // final config = DiscoverProxyBridge.defaultConfig;
+    // await DiscoverProxyBridge.enable(
+    //   host: config.host,
+    //   port: config.port,
+    //   type: config.type,
+    //   username: config.username,
+    //   password: config.password,
+    // );
+    // _refresh();
   }
 
   Future<void> _changeUrl() async {
@@ -488,10 +828,10 @@ class DiscoverPageState extends State<DiscoverPage> with RouteAware {
                       child: Text(s.discoverBindDialogTitle),
                     ),
                   ),
-                // if (hasUrl && _lastWebError != null)
-                //   Positioned.fill(
-                //     child: _buildErrorOverlay(),
-                //   ),
+                if (hasUrl && _lastWebError != null)
+                  Positioned.fill(
+                    child: _buildErrorOverlay(),
+                  ),
                 if (hasUrl && _isLoading)
                   const Positioned(
                     left: 0,
