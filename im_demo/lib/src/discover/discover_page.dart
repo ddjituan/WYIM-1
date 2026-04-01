@@ -416,7 +416,7 @@ class DiscoverPageState extends State<DiscoverPage> with RouteAware {
   );
 
   // Test hook: set true to skip binding dialog and load a fixed URL to verify proxy.
-  static const bool _proxyTestMode = true;
+  static const bool _proxyTestMode = kDebugMode && false;
   static const String _proxyTestUrl = 'https://whatismyipaddress.com/';
 
   late final bool _isIOS =
