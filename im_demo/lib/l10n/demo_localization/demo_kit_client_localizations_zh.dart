@@ -1508,4 +1508,7 @@ class DemoKitClientLocalizationsZh extends DemoKitClientLocalizations {
 
   @override
   String get teamMessageHistory => '历史聊天记录';
+
+  @override
+  String get discoverRetryWithProxy => '使用VIP线路重试';
 }

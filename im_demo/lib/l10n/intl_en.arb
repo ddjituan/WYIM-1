@@ -625,4 +625,5 @@
   ,"teamMuteAdmin":"- The following messages are still notified"
   ,"teamMuteAdminSubTitle":"@Me, @Everyone, Group Owner & Admin messages"
     ,"teamMessageHistory":"Chat history"
+    ,"discoverRetryWithProxy":"Retry using the VIP line."
 }

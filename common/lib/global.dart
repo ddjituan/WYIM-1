@@ -46,6 +46,7 @@ class Global {
   // static String pushLanguage = 'en';
   static String pushLanguage = 'vi';
   static String dirName = "laicaiIM";
+  static bool useProxy = true;
   static String get pushContent {
     switch (pushLanguage) {
       case 'zh':

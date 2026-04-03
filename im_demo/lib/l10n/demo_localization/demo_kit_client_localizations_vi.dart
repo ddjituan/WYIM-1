@@ -1584,4 +1584,8 @@ class DemoKitClientLocalizationsVi extends DemoKitClientLocalizations {
 
   @override
   String get teamMessageHistory => 'Lịch sử trò chuyện';
+
+  @override
+  String get discoverRetryWithProxy =>
+      'Hãy thử lại bằng cách sử dụng đường dây VIP.';
 }

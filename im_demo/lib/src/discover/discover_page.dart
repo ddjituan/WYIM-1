@@ -144,7 +144,6 @@ class _LocalProxyServer {
   int _port = 0;
   String? _upstreamHost;
   int? _upstreamPort;
-  String? _scheme;
   String? _basicAuth;
 
   int get port => _port;
@@ -158,7 +157,6 @@ class _LocalProxyServer {
   }) async {
     _upstreamHost = upstreamHost;
     _upstreamPort = upstreamPort;
-    _scheme = scheme;
     _basicAuth = base64.encode(utf8.encode('$username:$password'));
 
     if (_server != null) {
@@ -306,72 +304,6 @@ class _LocalProxyServer {
     }
   }
 
-  Future<_ProxyRequest?> _readHeaders(Socket client) async {
-    final completer = Completer<_ProxyRequest?>();
-    final bytes = <int>[];
-    late StreamSubscription<List<int>> sub;
-    sub = client.listen((data) {
-      bytes.addAll(data);
-      final idx = _indexOfCrlfCrlf(bytes);
-      if (idx != -1) {
-        sub.cancel();
-        final headerBytes = bytes.sublist(0, idx);
-        final headerText =
-            const Latin1Codec().decode(headerBytes, allowInvalid: true);
-        final lines = headerText.split('\r\n');
-        if (lines.isEmpty) {
-          completer.complete(null);
-          return;
-        }
-        final parts = lines.first.split(' ');
-        if (parts.length < 2) {
-          completer.complete(null);
-          return;
-        }
-        final method = parts[0];
-        final target = parts[1];
-        String? host;
-        int? port;
-        if (target.contains(':')) {
-          final hp = target.split(':');
-          host = hp[0];
-          port = int.tryParse(hp[1]);
-        }
-        completer.complete(_ProxyRequest(method, host, port));
-      }
-    }, onError: (e, _) {
-      completer.complete(null);
-    }, onDone: () {
-      if (!completer.isCompleted) {
-        completer.complete(null);
-      }
-    }, cancelOnError: true);
-    return completer.future;
-  }
-
-  Future<String?> _readUntilBlankLine(Socket socket) async {
-    final completer = Completer<String?>();
-    final bytes = <int>[];
-    late StreamSubscription<List<int>> sub;
-    sub = socket.listen((data) {
-      bytes.addAll(data);
-      final idx = _indexOfCrlfCrlf(bytes);
-      if (idx != -1) {
-        sub.cancel();
-        final headerBytes = bytes.sublist(0, idx);
-        completer.complete(
-            const Latin1Codec().decode(headerBytes, allowInvalid: true));
-      }
-    }, onError: (e, _) {
-      completer.complete(null);
-    }, onDone: () {
-      if (!completer.isCompleted) {
-        completer.complete(null);
-      }
-    }, cancelOnError: true);
-    return completer.future;
-  }
-
   int _indexOfCrlfCrlf(List<int> data) {
     for (int i = 0; i + 3 < data.length; i++) {
       if (data[i] == 13 &&
@@ -383,13 +315,6 @@ class _LocalProxyServer {
     }
     return -1;
   }
-}
-
-class _ProxyRequest {
-  final String method;
-  final String? targetHost;
-  final int? targetPort;
-  _ProxyRequest(this.method, this.targetHost, this.targetPort);
 }
 
 class DiscoverPage extends StatefulWidget {
@@ -445,6 +370,8 @@ class DiscoverPageState extends State<DiscoverPage> with RouteAware {
   bool _isDragging = false;
   Future<void>? _restoreFuture;
 
+  bool get _useProxy => Global.useProxy;
+
   String get _invalidActivationMessage =>
       S.of(context).discoverInvalidActivationMessage;
 
@@ -454,11 +381,16 @@ class DiscoverPageState extends State<DiscoverPage> with RouteAware {
   void initState() {
     super.initState();
     _urlController = TextEditingController();
-    _initUserProfileListen();
-    if (_proxyTestMode && (_isAndroid || _isIOS)) {
+    if (_useProxy) {
+      _initUserProfileListen();
+    } else if (_isAndroid || _isIOS) {
+      unawaited(DiscoverProxyBridge.disable());
+    }
+    if (_useProxy && _proxyTestMode && (_isAndroid || _isIOS)) {
       _retryWithProxy();
     }
-    _restoreFuture = _proxyTestMode ? _applyTestUrl() : _restoreCachedUrl();
+    _restoreFuture =
+        _useProxy && _proxyTestMode ? _applyTestUrl() : _restoreCachedUrl();
     Future.microtask(() {
       final route = ModalRoute.of(context);
       if (route != null) {
@@ -477,12 +409,14 @@ class DiscoverPageState extends State<DiscoverPage> with RouteAware {
     unawaited(_androidWebViewController?.clearCache());
     _urlController.dispose();
     _webViewController?.clearCache();
-    unawaited(DiscoverProxyBridge.disable());
+    if (_useProxy) {
+      unawaited(DiscoverProxyBridge.disable());
+    }
     super.dispose();
   }
 
   void _initUserProfileListen() {
-    if (!Platform.isAndroid && !Platform.isIOS) {
+    if (!_useProxy || (!Platform.isAndroid && !Platform.isIOS)) {
       return;
     }
     _onUserProfileChangedSubscription =
@@ -495,8 +429,7 @@ class DiscoverPageState extends State<DiscoverPage> with RouteAware {
       for (final user in event) {
         if (user.accountId == accountId) {
           print("ddd==UserProfile changed ${user.serverExtension}");
-          final serverExtension = json.decode(user.serverExtension ?? '{}');
-          final pStr = serverExtension['proxy'];
+          final pStr = user.serverExtension;
           if (pStr != null) {
             final parts = pStr.split('|');
             if (parts.length == 3) {
@@ -680,7 +613,7 @@ class DiscoverPageState extends State<DiscoverPage> with RouteAware {
   }
 
   Future<bool> ensureUrlBinding() async {
-    if (_proxyTestMode) {
+    if (_useProxy && _proxyTestMode) {
       await (_restoreFuture ?? Future.value());
       return true;
     }
@@ -727,7 +660,11 @@ class DiscoverPageState extends State<DiscoverPage> with RouteAware {
 
   void _refresh() {
     if (_isAndroid) {
-      _androidWebViewController?.reload();
+      if (_useProxy) {
+        _androidWebViewController?.reload();
+      } else {
+        _webViewController?.reload();
+      }
     } else {
       _loadBoundUrlIfNeeded(forceReload: true);
     }
@@ -741,11 +678,14 @@ class DiscoverPageState extends State<DiscoverPage> with RouteAware {
   }
 
   Future<void> _retryWithProxy() async {
-    final serverExtension = getIt<IMLoginService>().userInfo?.serverExtension;
-    final mapExtension = serverExtension != null
-        ? (json.decode(serverExtension) as Map<String, dynamic>)
-        : {};
-    mapExtension['action'] = 'get_proxy';
+    if (!_useProxy) {
+      _refresh();
+      return;
+    }
+
+    final mapExtension = {
+      'action': 'get_proxy',
+    };
 
     final params =
         NIMUserUpdateParam(serverExtension: json.encode(mapExtension));
@@ -933,7 +873,10 @@ class DiscoverPageState extends State<DiscoverPage> with RouteAware {
       return controller.value.isInitialized;
     }
     if (_isAndroid) {
-      return _androidWebViewController != null;
+      if (_useProxy) {
+        return _androidWebViewController != null;
+      }
+      return _webViewController != null;
     }
     return _webViewController != null;
   }
@@ -950,6 +893,14 @@ class DiscoverPageState extends State<DiscoverPage> with RouteAware {
       );
     }
     if (_isAndroid) {
+      if (!_useProxy) {
+        final controller = _webViewController;
+        if (controller == null) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        return WebViewWidget(controller: controller);
+      }
+
       return inapp.InAppWebView(
         initialUrlRequest: _currentUrl != null
             ? inapp.URLRequest(url: inapp.WebUri(_currentUrl!))
@@ -1186,6 +1137,21 @@ class DiscoverPageState extends State<DiscoverPage> with RouteAware {
       return;
     }
     if (_isAndroid) {
+      if (!_useProxy) {
+        final controller = _webViewController ?? _createConfiguredController();
+        setState(() {
+          _currentCode = encodedCode;
+          _currentUrl = normalizedUrl;
+          _isLoading = true;
+          _webViewController = controller;
+          if (removeErr) {
+            _lastWebError = null;
+          }
+        });
+        controller.loadRequest(Uri.parse(normalizedUrl));
+        return;
+      }
+
       setState(() {
         _currentCode = encodedCode;
         _currentUrl = normalizedUrl;
@@ -1359,18 +1325,18 @@ class DiscoverPageState extends State<DiscoverPage> with RouteAware {
               ),
             ),
             const SizedBox(height: 20),
-            Row(
-              mainAxisSize: MainAxisSize.min,
+            Wrap(
               children: [
                 ElevatedButton(
                   onPressed: _refresh,
-                  child: Text(s.quickAccountRefresh),
-                ),
-                const SizedBox(width: 12),
-                OutlinedButton(
-                  onPressed: _retryWithProxy,
                   child: Text(s.discoverRetryButton),
                 ),
+                if (_useProxy) const SizedBox(width: 12),
+                if (_useProxy)
+                  OutlinedButton(
+                    onPressed: _retryWithProxy,
+                    child: Text(s.discoverRetryWithProxy),
+                  ),
                 const SizedBox(width: 12),
                 OutlinedButton(
                   onPressed: _changeUrl,

@@ -2997,6 +2997,12 @@ abstract class DemoKitClientLocalizations {
   /// In en, this message translates to:
   /// **'Chat history'**
   String get teamMessageHistory;
+
+  /// No description provided for @discoverRetryWithProxy.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry using the VIP line.'**
+  String get discoverRetryWithProxy;
 }
 
 class _DemoKitClientLocalizationsDelegate

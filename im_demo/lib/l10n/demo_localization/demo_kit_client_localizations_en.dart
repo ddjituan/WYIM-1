@@ -1584,4 +1584,7 @@ class DemoKitClientLocalizationsEn extends DemoKitClientLocalizations {
 
   @override
   String get teamMessageHistory => 'Chat history';
+
+  @override
+  String get discoverRetryWithProxy => 'Retry using the VIP line.';
 }
