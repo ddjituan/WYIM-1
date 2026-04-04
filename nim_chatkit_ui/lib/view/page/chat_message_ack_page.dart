@@ -2,6 +2,8 @@
 // Use of this source code is governed by a MIT license that can be
 // found in the LICENSE file.
 
+import 'dart:io';
+
 import 'package:netease_common_ui/widgets/transparent_scaffold.dart';
 import 'package:nim_chatkit/repo/chat_message_repo.dart';
 import 'package:common/avatar.dart';
@@ -112,18 +114,24 @@ class _MessageAckState extends State<ChatMessageAckPage> {
       _state = _State.done;
       ackInfo = widget.ackInfo;
     } else {
-      ChatMessageRepo.fetchTeamMessageReceiptDetail(widget.message)
-          .then((value) {
-        Alog.d(
-            tag: 'ChatKit',
-            moduleName: 'Ack Page',
-            content:
-                'initState fetchTeamMessageReceiptDetail ${widget.message.messageClientId} -->> ${value?.toJson()}');
-        setState(() {
-          _state = _State.done;
-          ackInfo = value;
+      if (Platform.isIOS) {
+        // TODO IOS解除屏蔽
+        _state = _State.done;
+        ackInfo = null;
+      } else {
+        ChatMessageRepo.fetchTeamMessageReceiptDetail(widget.message)
+            .then((value) {
+          Alog.d(
+              tag: 'ChatKit',
+              moduleName: 'Ack Page',
+              content:
+                  'initState fetchTeamMessageReceiptDetail ${widget.message.messageClientId} -->> ${value?.toJson()}');
+          setState(() {
+            _state = _State.done;
+            ackInfo = value;
+          });
         });
-      });
+      }
     }
   }
 

@@ -812,8 +812,14 @@ class ChatKitMessagePopMenu {
       return const <_ReadAvatarInfo>[];
     }
     try {
-      final detail = await ChatMessageRepo.fetchTeamMessageReceiptDetail(
-          message.nimMessage);
+      NIMTeamMessageReadReceiptDetail? detail;
+      if (Platform.isIOS) {
+        // TODO IOS解除屏蔽
+        detail = null;
+      } else {
+        detail = await ChatMessageRepo.fetchTeamMessageReceiptDetail(
+            message.nimMessage);
+      }
       final accounts = detail?.readAccountList ?? const <String>[];
       final filtered = <String>[];
       final effectiveLimit =

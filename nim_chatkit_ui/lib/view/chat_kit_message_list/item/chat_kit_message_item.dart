@@ -821,9 +821,15 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
           if (message.nimMessage.conversationType == NIMConversationType.team &&
               message.unAckCount != null &&
               message.unAckCount! > 0) {
-            final receiptDetail =
-                await ChatMessageRepo.fetchTeamMessageReceiptDetail(
-                    widget.chatMessage.nimMessage);
+            NIMTeamMessageReadReceiptDetail? receiptDetail;
+            if (Platform.isIOS) {
+              // TODO IOS解除屏蔽
+              receiptDetail = null;
+            } else {
+              receiptDetail =
+                  await ChatMessageRepo.fetchTeamMessageReceiptDetail(
+                      widget.chatMessage.nimMessage);
+            }
             if (receiptDetail != null) {
               widget.chatMessage.ackCount =
                   receiptDetail.readReceipt?.readCount;
@@ -1419,17 +1425,21 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
     if (widget.chatMessage.nimMessage.conversationType ==
             NIMConversationType.team &&
         widget.chatMessage.nimMessage.senderId == IMKitClient.account()) {
-      ChatMessageRepo.fetchTeamMessageReceiptDetail(
-              widget.chatMessage.nimMessage)
-          .then((result) {
-        if (result != null) {
-          widget.chatMessage.unAckCount = result.readReceipt?.unreadCount;
-          widget.chatMessage.ackCount = result.readReceipt?.readCount;
-          if (mounted) {
-            setState(() {});
+      if (Platform.isIOS) {
+        // TODO IOS解除屏蔽
+      } else {
+        ChatMessageRepo.fetchTeamMessageReceiptDetail(
+                widget.chatMessage.nimMessage)
+            .then((result) {
+          if (result != null) {
+            widget.chatMessage.unAckCount = result.readReceipt?.unreadCount;
+            widget.chatMessage.ackCount = result.readReceipt?.readCount;
+            if (mounted) {
+              setState(() {});
+            }
           }
-        }
-      });
+        });
+      }
     }
     subscriptions
         .add(NIMChatCache.instance.teamMembersNotifier.listen((members) {

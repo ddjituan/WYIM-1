@@ -3,6 +3,7 @@
 // found in the LICENSE file.
 
 import 'dart:async';
+import 'dart:io';
 
 import 'package:common/error_code.dart';
 import 'package:flutter/material.dart';
@@ -1257,22 +1258,32 @@ class ChatKitMessageListState extends State<ChatKitMessageList>
       return true;
     }
     if (message.nimMessage.conversationType == NIMConversationType.team) {
-      ChatMessageRepo.fetchTeamMessageReceiptDetail(message.nimMessage)
-          .then((receiptDetail) {
-        if (!mounted) {
-          return;
-        }
-        if (receiptDetail != null) {
-          message.ackCount = receiptDetail.readReceipt?.readCount;
-          message.unAckCount = receiptDetail.readReceipt?.unreadCount;
-        }
+      if (Platform.isIOS) {
+        // TODO IOS解除屏蔽
         NavigationHelper.pushPage(context, (context) {
           return ChatMessageAckPage(
             message: message.nimMessage,
-            ackInfo: receiptDetail,
+            ackInfo: null,
           );
         });
-      });
+      } else {
+        ChatMessageRepo.fetchTeamMessageReceiptDetail(message.nimMessage)
+            .then((receiptDetail) {
+          if (!mounted) {
+            return;
+          }
+          if (receiptDetail != null) {
+            message.ackCount = receiptDetail.readReceipt?.readCount;
+            message.unAckCount = receiptDetail.readReceipt?.unreadCount;
+          }
+          NavigationHelper.pushPage(context, (context) {
+            return ChatMessageAckPage(
+              message: message.nimMessage,
+              ackInfo: receiptDetail,
+            );
+          });
+        });
+      }
       return true;
     }
     if (message.nimMessage.conversationType == NIMConversationType.p2p) {
