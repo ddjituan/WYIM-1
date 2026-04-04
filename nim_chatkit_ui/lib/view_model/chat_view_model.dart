@@ -721,6 +721,9 @@ class ChatViewModel extends ChangeNotifier {
     //new message
     subscriptions.add(
         NimCore.instance.messageService.onReceiveMessages.listen((event) async {
+      if (event.isEmpty) {
+        return;
+      }
       // 非当前会话：仅做后台预下载（若开启）
       if (event.first.conversationId != conversationId) {
         unawaited(_maybePrefetchForOtherSessions(event));
@@ -870,6 +873,9 @@ class ChatViewModel extends ChangeNotifier {
       //群成员更新
       subscriptions
           .add(NIMChatCache.instance.teamMembersNotifier.listen((event) {
+        if (event.isEmpty) {
+          return;
+        }
         if (event.first.teamInfo.teamId == _sessionId) {
           for (var member in event) {
             if (member.teamInfo.accountId == IMKitClient.account()) {

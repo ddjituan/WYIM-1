@@ -967,12 +967,12 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
       }
 
       return _roleLabel(role);
-    } catch (e) {
+    } catch (e, st) {
       LogUtils.instance.e('teamService', e.toString());
       Bugly.reportException(BuglyException(
         ExceptionType.app,
         e,
-        null,
+        st,
       ));
       return null;
     }
@@ -1157,12 +1157,12 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
           isMuted: false,
         );
       }
-    } catch (e) {
+    } catch (e, st) {
       LogUtils.instance.e('teamService', e.toString());
       Bugly.reportException(BuglyException(
         ExceptionType.app,
         e,
-        null,
+        st,
       ));
     }
     return null;

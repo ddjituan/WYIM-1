@@ -129,12 +129,12 @@ Future<String> getUserNickInTeam(String tId, String accId,
             : accId;
       }
     }
-  } catch (e) {
+  } catch (e, st) {
     LogUtils.instance.e('teamService', e.toString());
     Bugly.reportException(BuglyException(
       ExceptionType.app,
       e,
-      null,
+      st,
     ));
     return '';
   }

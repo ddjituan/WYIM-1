@@ -12,6 +12,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:nim_chatkit/extension.dart';
 import 'package:nim_chatkit/services/message/chat_message.dart';
+import 'package:nim_chatkit_ui/helper/thumb_helper.dart';
 import 'package:nim_chatkit_ui/media/media_bottom_actions.dart';
 import 'package:nim_chatkit_ui/view/chat_kit_message_list/pop_menu/chat_kit_message_pop_menu.dart';
 import 'package:nim_chatkit_ui/view/chat_kit_message_list/pop_menu/chat_kit_pop_actions.dart';
@@ -114,8 +115,8 @@ class _DesktopPictureViewerState extends State<DesktopPictureViewer> {
     }
     final url = attachment.url;
     _log('load from url:$url, path:$path');
-    if (url != null && url.isNotEmpty) {
-      imageProvider = CachedNetworkImageProvider(url);
+    if (ThumbHelper.isRemoteHttpUrl(url)) {
+      imageProvider = CachedNetworkImageProvider(url!);
     } else {
       imageProvider = FileImage(File(path));
     }

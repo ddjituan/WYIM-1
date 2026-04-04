@@ -1275,25 +1275,29 @@ class ChatKitMessagePopMenu {
     if (_route != null) {
       return;
     }
+    if (context is Element && !(context as Element).mounted) {
+      return;
+    }
     if (_targetRect == null || _targetRect == Rect.zero) {
       _targetRect = _calculateTargetRect(context);
     }
     final navigator = Navigator.of(context);
     final chatViewModel = context.read<ChatViewModel>();
     HapticFeedback.lightImpact();
-    final route = _MessageActionRoute(
-      builder: (routeContext) => InheritedTheme.captureAll(
-        context,
-        ChangeNotifierProvider<ChatViewModel>.value(
-          value: chatViewModel,
-          child: _ChatMessageActionSheet(
-            controller: this,
-            targetRect: _targetRect!,
-            direction: _popupDirection,
-            desktopYOffset: desktopMenuYOffset,
-          ),
+    final capturedPage = InheritedTheme.captureAll(
+      context,
+      ChangeNotifierProvider<ChatViewModel>.value(
+        value: chatViewModel,
+        child: _ChatMessageActionSheet(
+          controller: this,
+          targetRect: _targetRect!,
+          direction: _popupDirection,
+          desktopYOffset: desktopMenuYOffset,
         ),
       ),
+    );
+    final route = _MessageActionRoute(
+      builder: (routeContext) => capturedPage,
     );
     _route = route;
     navigator.push(route).whenComplete(() {

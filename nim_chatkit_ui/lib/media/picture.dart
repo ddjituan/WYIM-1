@@ -2,11 +2,11 @@
 // Use of this source code is governed by a MIT license that can be
 // found in the LICENSE file.
 
-import 'dart:async';
 import 'dart:io';
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:nim_chatkit/extension.dart';
+import 'package:nim_chatkit_ui/helper/thumb_helper.dart';
 import 'package:nim_chatkit_ui/media/media_bottom_actions.dart';
 import 'package:flutter/material.dart';
 import 'package:nim_core_v2/nim_core.dart';
@@ -81,8 +81,8 @@ class _PictureViewerState extends State<PictureViewer> {
     }
     String? url = attachment.url;
     _logI('load from url:$url, path:$path');
-    if (url != null) {
-      imageProvider = CachedNetworkImageProvider(url);
+    if (ThumbHelper.isRemoteHttpUrl(url)) {
+      imageProvider = CachedNetworkImageProvider(url!);
     } else {
       imageProvider = FileImage(File(path));
     }

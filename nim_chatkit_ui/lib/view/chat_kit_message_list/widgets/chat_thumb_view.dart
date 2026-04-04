@@ -166,6 +166,9 @@ class _ChatThumbViewState extends State<ChatThumbView> {
       return _localImage(path);
     }
     var url = _getUrlForImage();
+    if (url.isEmpty) {
+      return _placeHolder(_getImageRatio());
+    }
     return _networkImage(url);
   }
 
@@ -189,6 +192,9 @@ class _ChatThumbViewState extends State<ChatThumbView> {
     if (widget.message.attachment is NIMMessageImageAttachment) {
       NIMMessageImageAttachment attachment =
           widget.message.attachment as NIMMessageImageAttachment;
+      if (!ThumbHelper.isRemoteHttpUrl(attachment.url)) {
+        return "";
+      }
       var thumbUrl = ThumbHelper.makeImageThumbUrl(context,
           attachment.url ?? '', attachment.width ?? 0, attachment.height ?? 0);
       return thumbUrl ?? "";
@@ -200,6 +206,9 @@ class _ChatThumbViewState extends State<ChatThumbView> {
     if (widget.message.attachment is NIMMessageVideoAttachment) {
       NIMMessageVideoAttachment attachment =
           widget.message.attachment as NIMMessageVideoAttachment;
+      if (!ThumbHelper.isRemoteHttpUrl(attachment.url)) {
+        return "";
+      }
       var thumbUrl = ThumbHelper.makeVideoThumbUrl(attachment.url);
       return thumbUrl ?? "";
     }

@@ -342,12 +342,12 @@ class NotifyHelper {
         return memberResult.data?[0].teamNick;
       }
       return null;
-    } catch (e) {
+    } catch (e, st) {
       LogUtils.instance.e('teamService', e.toString());
       Bugly.reportException(BuglyException(
         ExceptionType.app,
         e,
-        null,
+        st,
       ));
       return null;
     }

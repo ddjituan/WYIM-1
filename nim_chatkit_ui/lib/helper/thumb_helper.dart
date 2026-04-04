@@ -26,12 +26,28 @@ class ThumbHelper {
   }
 
   static String? appendQueryParams(String? url, String params) {
-    if (url?.isNotEmpty != true) {
+    if (url?.isNotEmpty != true || !isRemoteHttpUrl(url)) {
       return null;
     }
     String connectChar = url!.contains("?") ? "&" : "?";
 
     return url + connectChar + params;
+  }
+
+  static bool isRemoteHttpUrl(String? url) {
+    if (url == null) {
+      return false;
+    }
+    final raw = url.trim();
+    if (raw.isEmpty) {
+      return false;
+    }
+    final uri = Uri.tryParse(raw);
+    if (uri == null) {
+      return false;
+    }
+    final scheme = uri.scheme.toLowerCase();
+    return (scheme == 'http' || scheme == 'https') && uri.host.isNotEmpty;
   }
 
   static String toImageThumbParams(Thumb thumb, int width, int height) {
