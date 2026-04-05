@@ -916,7 +916,8 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
     }
     String displayName;
     if (accId == selfAccount) {
-      displayName = S.of(context).chatMessageYou;
+      displayName =
+          mounted ? S.of(context).chatMessageYou : (selfAccount ?? '');
     } else if (teamId != null) {
       displayName = await getUserNickInTeam(teamId, accId);
     } else {
@@ -972,6 +973,9 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
         }
       }
 
+      if (!mounted) {
+        return null;
+      }
       return _roleLabel(role);
     } catch (e, st) {
       LogUtils.instance.e('teamService', e.toString());
@@ -985,6 +989,9 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
   }
 
   String? _roleLabel(NIMTeamMemberRole? role) {
+    if (!mounted) {
+      return null;
+    }
     if (role == NIMTeamMemberRole.memberRoleOwner) {
       return S.of(context).chatSearchRoleOwner;
     }
