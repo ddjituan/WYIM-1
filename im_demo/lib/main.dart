@@ -21,6 +21,8 @@ import 'package:im_demo/l10n/S.dart';
 import 'package:im_demo/desktop/desktop_navigation.dart';
 import 'package:im_demo/desktop/native_toast.dart';
 import 'package:im_demo/desktop/notification_window.dart';
+import 'package:im_demo/desktop/desktop_window_state_store.dart';
+import 'package:im_demo/desktop/native_window_utils.dart';
 import 'package:im_demo/src/home/home_page.dart';
 import 'package:im_demo/src/home/splash_page.dart';
 import 'package:im_demo/src/mine/user_info_page.dart';
@@ -36,6 +38,7 @@ import 'package:nim_chatkit/router/imkit_router.dart';
 import 'package:nim_chatkit/router/imkit_router_constants.dart';
 // import 'package:nim_chatkit_location/chat_kit_location.dart';
 import 'package:nim_chatkit_ui/chat_kit_client.dart';
+import 'package:nim_chatkit_ui/helper/desktop_layout_preferences.dart';
 import 'package:nim_chatkit_ui/router/chat_route_names.dart';
 import 'package:nim_contactkit_ui/contact_kit_client.dart';
 import 'package:nim_conversationkit_ui/conversation_kit_client.dart';
@@ -104,15 +107,49 @@ void main(List<String> args) async {
     //   'platforms': ['windows', 'macos']
     // });
     try {
-      doWhenWindowReady(() {
+      doWhenWindowReady(() async {
+        print('[Window Init] doWhenWindowReady called');
+        final desktopState = (Platform.isMacOS || Platform.isWindows)
+            ? await DesktopWindowStateStore.load()
+            : null;
+        print(
+            '[Window Init] Loaded state: rect=${desktopState?.windowRect}, panel=${desktopState?.quickAccountPanelExpanded}');
+        DesktopLayoutPreferences.instance.quickAccountPanelExpanded =
+            desktopState?.quickAccountPanelExpanded ?? true;
         const initialSize = Size(1300, 820);
-        appWindow.minSize = const Size(1100, 700);
-        appWindow.size = initialSize;
-        appWindow.alignment = Alignment.center;
+        appWindow.minSize = const Size(
+          DesktopLayoutPreferences.desktopMinWindowWidth,
+          620,
+        );
+        final savedRect = desktopState?.windowRect;
+        if (savedRect != null) {
+          final restoredRect = Rect.fromLTWH(
+            savedRect.left,
+            savedRect.top,
+            savedRect.width < DesktopLayoutPreferences.desktopMinWindowWidth
+                ? DesktopLayoutPreferences.desktopMinWindowWidth
+                : savedRect.width,
+            savedRect.height < 540 ? 540 : savedRect.height,
+          );
+          print('[Window Init] Restoring rect: $restoredRect');
+          appWindow.rect = restoredRect;
+          appWindow.alignment = Alignment.center;
+          NativeWindowUtils.recordWindowRect(restoredRect);
+        } else {
+          print(
+              '[Window Init] No saved state, setting default size: $initialSize');
+          appWindow.size = initialSize;
+          appWindow.alignment = Alignment.center;
+          NativeWindowUtils.recordWindowRect(
+              Rect.fromLTWH(0, 0, initialSize.width, initialSize.height));
+        }
         if (Platform.isWindows) {
           appWindow.title = 'NevaChat';
         }
+        print('[Window Init] Calling appWindow.show()');
         appWindow.show();
+        print(
+            '[Window Init] After show: size=${appWindow.size}, position=${appWindow.position}');
       });
     } catch (_) {}
     runApp(const MainApp());
@@ -158,8 +195,9 @@ class _MainAppState extends State<MainApp> with TrayListener {
   // AI翻译数字人账号
   final String AI_TRANSLATION_USER_ACCOUNT = "translation";
 
-  Locale? _trayLocale;
   Locale? _errorCodeLocale;
+  Timer? _desktopWindowStateTimer;
+  Rect? _lastTrackedWindowRect;
 
   bool get _isDesktop => !kIsWeb && (Platform.isWindows || Platform.isMacOS);
 
@@ -308,6 +346,39 @@ class _MainAppState extends State<MainApp> with TrayListener {
     });
   }
 
+  void _startDesktopWindowStateTracking() {
+    print('[Window Tracking] Starting window state tracking');
+    _desktopWindowStateTimer?.cancel();
+    _desktopWindowStateTimer = Timer.periodic(
+      const Duration(milliseconds: 500),
+      (_) => unawaited(_persistDesktopWindowState()),
+    );
+  }
+
+  Future<void> _persistDesktopWindowState() async {
+    if (!_isDesktop) {
+      return;
+    }
+    try {
+      // 优先读取原生实时窗口值，失败时回退到记录值。
+      final rect = await NativeWindowUtils.getWindowRect() ??
+          NativeWindowUtils.lastSetRect;
+      if (rect == null) {
+        print('[Window State] No available window rect, skipping');
+        return;
+      }
+
+      if (_lastTrackedWindowRect == rect) {
+        return;
+      }
+      print('[Window State] Saving rect: $rect');
+      _lastTrackedWindowRect = rect;
+      await DesktopWindowStateStore.saveWindowRect(rect);
+    } catch (e) {
+      print("[Window State] Error persisting window state: $e");
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -334,6 +405,9 @@ class _MainAppState extends State<MainApp> with TrayListener {
       });
       trayManager.addListener(this);
       unawaited(_initTray());
+      // 延迟启动窗口状态跟踪，确保窗口已完全初始化
+      Future.delayed(
+          const Duration(seconds: 2), _startDesktopWindowStateTracking);
     }
 
     NimCore.instance.loginService.onDataSync.listen((event) async {
@@ -391,6 +465,8 @@ class _MainAppState extends State<MainApp> with TrayListener {
   void dispose() {
     if (_isDesktop) {
       trayManager.removeListener(this);
+      unawaited(_persistDesktopWindowState());
+      _desktopWindowStateTimer?.cancel();
     }
     super.dispose();
   }

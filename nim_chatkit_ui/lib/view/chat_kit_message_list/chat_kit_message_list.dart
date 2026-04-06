@@ -329,12 +329,7 @@ class ChatKitMessageListState extends State<ChatKitMessageList>
       return;
     }
     final renderObject = separatorContext.findRenderObject();
-    if (renderObject == null) {
-      return;
-    }
-    final viewport = RenderAbstractViewport.of(renderObject);
-    if (viewport == null) {
-      // RenderObject is mounted but not inside a viewport yet.
+    if (renderObject == null || !renderObject.attached) {
       if (_isFirstUnreadVisible) {
         setState(() {
           _isFirstUnreadVisible = false;
@@ -342,8 +337,21 @@ class ChatKitMessageListState extends State<ChatKitMessageList>
       }
       return;
     }
-    final offsetToStart = viewport.getOffsetToReveal(renderObject, 0.0).offset;
-    final offsetToEnd = viewport.getOffsetToReveal(renderObject, 1.0).offset;
+    final viewport = RenderAbstractViewport.of(renderObject);
+    double offsetToStart;
+    double offsetToEnd;
+    try {
+      offsetToStart = viewport.getOffsetToReveal(renderObject, 0.0).offset;
+      offsetToEnd = viewport.getOffsetToReveal(renderObject, 1.0).offset;
+    } catch (_) {
+      // The separator may be detached during a frame boundary.
+      if (_isFirstUnreadVisible) {
+        setState(() {
+          _isFirstUnreadVisible = false;
+        });
+      }
+      return;
+    }
     final double minVisible = position.pixels;
     final double maxVisible = position.pixels + position.viewportDimension;
     final bool visible =

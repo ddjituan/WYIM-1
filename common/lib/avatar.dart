@@ -63,10 +63,6 @@ class CustomAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    bool isCircle =
-        radius == null ||
-        (radius != null && (radius! * 2 >= width || radius! * 2 >= height));
-
     Widget text = Text(
       _getName().toUpperCase(),
       textAlign: TextAlign.center,
@@ -82,27 +78,13 @@ class CustomAvatar extends StatelessWidget {
     if (_isAvatarEmpty()) {
       bg = _getAvatarColor(bgCode ?? _getName().hashCode);
     } else {
-      if (isCircle) {
-        // 圆形头像使用Container包装来控制fit
-        img = Container(
-          width: width,
-          height: height,
-          decoration: BoxDecoration(
-            image: DecorationImage(
-              image: CachedNetworkImageProvider(avatar!, cacheKey: avatar!),
-              fit: fit, // 使用传入的fit参数
-            ),
-          ),
-        );
-      } else {
-        img = CachedNetworkImage(
-          imageUrl: avatar!,
-          cacheKey: avatar!,
-          fit: fit, // 使用传入的fit参数
-          width: width,
-          height: height,
-        );
-      }
+      img = CachedNetworkImage(
+        imageUrl: avatar!,
+        cacheKey: avatar!,
+        fit: fit,
+        width: width,
+        height: height,
+      );
     }
     return SizedBox(
       height: height,

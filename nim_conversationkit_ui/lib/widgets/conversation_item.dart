@@ -434,59 +434,70 @@ class ConversationItem extends StatelessWidget {
                           padding: EdgeInsets.only(
                             right: 10,
                           ),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Expanded(
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Flexible(
-                                      child: Text(
-                                        conversationInfo.getName(),
-                                        overflow: TextOverflow.ellipsis,
-                                        maxLines: 1,
-                                        textScaler: scaler,
-                                        style: TextStyle(
-                                          fontSize: config.itemTitleSize,
-                                          color: showSystemBadge
-                                              ? const Color(0xFFE6605C)
-                                              : config.itemTitleColor,
-                                          fontWeight: FontWeight.bold,
-                                          height: 1.3,
+                          child: LayoutBuilder(
+                            builder: (context, constraints) {
+                              final compactHeader = constraints.maxWidth < 290;
+                              return Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Expanded(
+                                    child: Row(
+                                      children: [
+                                        Flexible(
+                                          child: Text(
+                                            conversationInfo.getName(),
+                                            overflow: TextOverflow.ellipsis,
+                                            maxLines: 1,
+                                            textScaler: scaler,
+                                            style: TextStyle(
+                                              fontSize: config.itemTitleSize,
+                                              color: showSystemBadge
+                                                  ? const Color(0xFFE6605C)
+                                                  : config.itemTitleColor,
+                                              fontWeight: FontWeight.bold,
+                                              height: 1.3,
+                                            ),
+                                          ),
                                         ),
-                                      ),
+                                        if (!compactHeader &&
+                                            messageInfo.enterpriseAccount !=
+                                                null) ...[
+                                          const SizedBox(width: 4),
+                                          Flexible(
+                                            child: Text(
+                                              '@${messageInfo.enterpriseAccount!.enterprise}',
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: TextStyle(
+                                                fontSize: 14,
+                                                color: const Color(0xfff29b4d),
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                        if (!compactHeader &&
+                                            showSystemBadge) ...[
+                                          const SizedBox(width: 4),
+                                          SvgPicture.asset(
+                                            'images/admin.svg',
+                                            package: 'nim_chatkit_ui',
+                                            width: 20,
+                                            height: 20,
+                                          ),
+                                        ]
+                                      ],
                                     ),
-                                    if (messageInfo.enterpriseAccount !=
-                                        null) ...[
-                                      const SizedBox(width: 4),
-                                      Text(
-                                        '@${messageInfo.enterpriseAccount!.enterprise}',
-                                        style: TextStyle(
-                                          fontSize: 14,
-                                          color: const Color(0xfff29b4d),
-                                        ),
-                                      ),
-                                    ],
-                                    if (showSystemBadge) ...[
-                                      const SizedBox(width: 4),
-                                      SvgPicture.asset(
-                                        'images/admin.svg',
-                                        package: 'nim_chatkit_ui',
-                                        width: 20,
-                                        height: 20,
-                                      ),
-                                    ]
-                                  ],
-                                ),
-                              ),
-                              Text(
-                                conversationInfo.getFormatTime(),
-                                style: TextStyle(
-                                    fontSize: config.itemDateSize,
-                                    color: config.itemDateColor),
-                              )
-                            ],
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Text(
+                                    conversationInfo.getFormatTime(),
+                                    style: TextStyle(
+                                        fontSize: config.itemDateSize,
+                                        color: config.itemDateColor),
+                                  )
+                                ],
+                              );
+                            },
                           )),
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.start,

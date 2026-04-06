@@ -1530,106 +1530,123 @@ class BottomInputFieldState extends State<BottomInputField>
           context: context,
           barrierDismissible: false,
           builder: (dialogContext) {
+            final viewSize = MediaQuery.sizeOf(dialogContext);
+            final horizontalInset =
+                min(160.0, max(16.0, viewSize.width * 0.12));
+            final verticalInset = min(120.0, max(12.0, viewSize.height * 0.06));
+            final dialogMaxHeight =
+                max(220.0, viewSize.height - verticalInset * 2);
             return Dialog(
-              insetPadding: const EdgeInsets.symmetric(
-                horizontal: 160,
-                vertical: 120,
+              insetPadding: EdgeInsets.symmetric(
+                horizontal: horizontalInset,
+                vertical: verticalInset,
               ),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(18),
               ),
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 460),
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              title,
-                              style: const TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w600,
-                                color: Color(0xFF111927),
-                              ),
-                            ),
-                          ),
-                          IconButton(
-                            splashRadius: 18,
-                            icon: const Icon(
-                              Icons.close,
-                              size: 18,
-                              color: Color(0xFF9CA3AF),
-                            ),
-                            onPressed: () =>
-                                Navigator.of(dialogContext).pop(false),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      Container(
-                        width: double.infinity,
-                        constraints: const BoxConstraints(
-                          minHeight: 160,
-                          maxHeight: 360,
-                        ),
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFF5F6FA),
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: const Color(0xFFE5E7EB)),
-                        ),
-                        child: Center(
-                          child: AspectRatio(
-                            aspectRatio: _normalizedImageRatio(width, height),
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(8),
-                              child: Image.memory(
-                                bytes,
-                                fit: BoxFit.contain,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 20),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: OutlinedButton(
-                              onPressed: () =>
-                                  Navigator.of(dialogContext).pop(false),
-                              style: OutlinedButton.styleFrom(
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 12,
-                                ),
-                              ),
-                              child: Text(cancelText),
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: FilledButton(
-                              onPressed: () =>
-                                  Navigator.of(dialogContext).pop(true),
-                              style: FilledButton.styleFrom(
-                                backgroundColor: theme.primaryColor,
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 12,
-                                ),
-                              ),
-                              child: Text(sendText),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
+                constraints: BoxConstraints(
+                  maxWidth: 460,
+                  maxHeight: dialogMaxHeight,
                 ),
+                child: LayoutBuilder(builder: (context, constraints) {
+                  final imageMaxHeight =
+                      min(360.0, max(120.0, constraints.maxHeight - 190));
+                  return SingleChildScrollView(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  title,
+                                  style: const TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w600,
+                                    color: Color(0xFF111927),
+                                  ),
+                                ),
+                              ),
+                              IconButton(
+                                splashRadius: 18,
+                                icon: const Icon(
+                                  Icons.close,
+                                  size: 18,
+                                  color: Color(0xFF9CA3AF),
+                                ),
+                                onPressed: () =>
+                                    Navigator.of(dialogContext).pop(false),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 12),
+                          Container(
+                            width: double.infinity,
+                            constraints: BoxConstraints(
+                              minHeight: 120,
+                              maxHeight: imageMaxHeight,
+                            ),
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFF5F6FA),
+                              borderRadius: BorderRadius.circular(12),
+                              border:
+                                  Border.all(color: const Color(0xFFE5E7EB)),
+                            ),
+                            child: Center(
+                              child: AspectRatio(
+                                aspectRatio:
+                                    _normalizedImageRatio(width, height),
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.circular(8),
+                                  child: Image.memory(
+                                    bytes,
+                                    fit: BoxFit.contain,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 20),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: OutlinedButton(
+                                  onPressed: () =>
+                                      Navigator.of(dialogContext).pop(false),
+                                  style: OutlinedButton.styleFrom(
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 12,
+                                    ),
+                                  ),
+                                  child: Text(cancelText),
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: FilledButton(
+                                  onPressed: () =>
+                                      Navigator.of(dialogContext).pop(true),
+                                  style: FilledButton.styleFrom(
+                                    backgroundColor: theme.primaryColor,
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 12,
+                                    ),
+                                  ),
+                                  child: Text(sendText),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                }),
               ),
             );
           },
@@ -2373,8 +2390,10 @@ class BottomInputFieldState extends State<BottomInputField>
       // delete
       //删除的长度
       var deleteLen = inputText.length - len;
+      // endIndex 可能为 -1（selection 无效），钳制到合法范围 [0, len] 以防 substring crash
+      final safeEndIndex = endIndex.clamp(0, len);
       var deletedAit =
-          _aitManager?.deleteAitWithText(value, endIndex, deleteLen);
+          _aitManager?.deleteAitWithText(value, safeEndIndex, deleteLen);
       if (deletedAit != null) {
         //删除前判断长度，解决奔溃问题，
         //复现路径：发送消息@信息在最后，然后撤回，重新编辑，在删除

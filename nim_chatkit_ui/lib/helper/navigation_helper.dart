@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:nim_chatkit/router/imkit_router.dart';
+import 'package:nim_chatkit_ui/helper/desktop_layout_preferences.dart';
 
 class NavigationHelper {
   NavigationHelper._();
@@ -10,6 +11,17 @@ class NavigationHelper {
       (defaultTargetPlatform == TargetPlatform.macOS ||
           defaultTargetPlatform == TargetPlatform.windows ||
           defaultTargetPlatform == TargetPlatform.linux);
+
+  /// 当前桌面窗口是否处于紧凑（窄屏）模式。
+  /// 仅在提供了 [context] 时才能准确判断；未提供时退化为宽屏行为。
+  static bool isDesktopCompact(BuildContext context) {
+    if (!isDesktop) return false;
+    return DesktopLayoutPreferences.shouldUseCompactHomeLayout(
+      windowWidth: MediaQuery.sizeOf(context).width,
+      quickAccountPanelExpanded:
+          DesktopLayoutPreferences.instance.quickAccountPanelExpanded,
+    );
+  }
 
   static Future<T?> pushPage<T>(
     BuildContext context,
@@ -25,7 +37,7 @@ class NavigationHelper {
     Color barrierColor = const Color(0x33000000),
   }) {
     final navigator = Navigator.of(context, rootNavigator: rootNavigator);
-    if (isDesktop) {
+    if (isDesktop && !isDesktopCompact(context)) {
       return navigator.push(_DesktopHalfScreenRoute<T>(
         builder: builder,
         settings: settings,
@@ -75,7 +87,7 @@ class NavigationHelper {
     TO? result,
   }) {
     final navigator = Navigator.of(context, rootNavigator: rootNavigator);
-    if (isDesktop) {
+    if (isDesktop && !isDesktopCompact(context)) {
       return navigator.pushReplacement<T, TO>(
         _DesktopHalfScreenRoute<T>(
           builder: builder,
@@ -134,7 +146,7 @@ class NavigationHelper {
     Color barrierColor = const Color(0x33000000),
   }) {
     final navigator = Navigator.of(context, rootNavigator: rootNavigator);
-    if (isDesktop) {
+    if (isDesktop && !isDesktopCompact(context)) {
       return navigator.pushAndRemoveUntil<T>(
         _DesktopHalfScreenRoute<T>(
           builder: builder,

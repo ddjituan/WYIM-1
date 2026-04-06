@@ -332,21 +332,19 @@ class _DesktopQuickReplyManagementDialogState
             ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-              child: Row(
+              child: Wrap(
+                spacing: 12,
+                runSpacing: 8,
                 children: [
                   _buildActionButton(l10n.quickReplyManageAdd, _handleAdd,
                       color: const Color(0xFF337eff)),
-                  const SizedBox(width: 12),
                   _buildActionButton(l10n.quickReplyManageImport, _handleImport,
                       color: const Color(0xff59b55f)),
-                  const SizedBox(width: 12),
                   _buildActionButton(l10n.quickReplyManageExport, _handleExport,
                       color: const Color(0xff59b55f)),
-                  const SizedBox(width: 12),
                   _buildActionButton(
                       l10n.quickReplyManageClear, _handleClearAll,
                       color: const Color(0xFFD23B3B)),
-                  const Spacer(),
                 ],
               ),
             ),

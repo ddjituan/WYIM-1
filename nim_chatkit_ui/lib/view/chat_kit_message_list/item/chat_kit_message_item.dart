@@ -978,25 +978,22 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
       }
       return _roleLabel(role);
     } catch (e, st) {
-      LogUtils.instance.e('teamService', e.toString());
-      Bugly.reportException(BuglyException(
-        ExceptionType.app,
-        e,
-        st,
-      ));
+      LogUtils.instance.e('teamService', "${e.toString()} $st");
+      // Bugly.reportException(BuglyException(
+      //   ExceptionType.app,
+      //   e,
+      //   st,
+      // ));
       return null;
     }
   }
 
   String? _roleLabel(NIMTeamMemberRole? role) {
-    if (!mounted) {
-      return null;
-    }
     if (role == NIMTeamMemberRole.memberRoleOwner) {
-      return S.of(context).chatSearchRoleOwner;
+      return S.of().chatSearchRoleOwner;
     }
     if (role == NIMTeamMemberRole.memberRoleManager) {
-      return S.of(context).chatSearchRoleManager;
+      return S.of().chatSearchRoleManager;
     }
     return null;
   }
@@ -1171,12 +1168,12 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
         );
       }
     } catch (e, st) {
-      LogUtils.instance.e('teamService', e.toString());
-      Bugly.reportException(BuglyException(
-        ExceptionType.app,
-        e,
-        st,
-      ));
+      LogUtils.instance.e('teamService', "${e.toString()} $st");
+      // Bugly.reportException(BuglyException(
+      //   ExceptionType.app,
+      //   e,
+      //   st,
+      // ));
     }
     return null;
   }

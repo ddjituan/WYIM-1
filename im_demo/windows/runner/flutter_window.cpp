@@ -69,6 +69,30 @@ bool FlutterWindow::OnCreate() {
       } else {
         result->Error("no_window", "Window handle is null");
       }
+    } else if (method == "getWindowRect") {
+      HWND hwnd = this->GetHandle();
+      if (!hwnd) {
+        result->Error("no_window", "Window handle is null");
+        return;
+      }
+
+      RECT rect{};
+      if (!::GetWindowRect(hwnd, &rect)) {
+        result->Error("get_rect_failed", "GetWindowRect failed");
+        return;
+      }
+
+      const double left = static_cast<double>(rect.left);
+      const double top = static_cast<double>(rect.top);
+      const double width = static_cast<double>(rect.right - rect.left);
+      const double height = static_cast<double>(rect.bottom - rect.top);
+
+      flutter::EncodableList list;
+      list.emplace_back(left);
+      list.emplace_back(top);
+      list.emplace_back(width);
+      list.emplace_back(height);
+      result->Success(flutter::EncodableValue(list));
     } else {
       result->NotImplemented();
     }

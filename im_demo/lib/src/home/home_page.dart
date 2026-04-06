@@ -49,7 +49,6 @@ import 'package:nim_contactkit_ui/page/viewmodel/validation_application_viewmode
 import 'package:nim_conversationkit_ui/conversation_kit_client.dart';
 import 'package:nim_conversationkit_ui/page/conversation_page.dart';
 import 'package:nim_core_v2/nim_core.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:tray_manager/tray_manager.dart';
 import 'package:nim_chatkit_ui/helper/desktop_layout_preferences.dart';
 import 'package:nim_chatkit_ui/helper/navigation_helper.dart';
@@ -61,6 +60,7 @@ import 'package:im_demo/src/team/team_local_history_page.dart';
 import 'widgets/conversation_search_stub.dart';
 import 'package:im_demo/desktop/desktop_conversation_page.dart';
 import 'package:im_demo/desktop/quick_switch/desktop_quick_account_panel.dart';
+import 'package:im_demo/desktop/desktop_window_state_store.dart';
 import 'package:im_demo/desktop/windows_toolbar.dart';
 
 const channelName = "com.neva.chat/channel";
@@ -111,8 +111,6 @@ class HomePageState extends State<HomePage>
 
   final GlobalKey<DiscoverPageState> _discoverPageKey =
       GlobalKey<DiscoverPageState>();
-
-  NIMLoginStatus _loginStatus = NIMLoginStatus.loginStatusLogined;
 
   StreamSubscription<List<NIMMessage>>? _messageSubscription;
   StreamSubscription<int>? _contactUnreadSubscription;
@@ -358,9 +356,9 @@ class HomePageState extends State<HomePage>
         lifecycleState == null || lifecycleState == AppLifecycleState.resumed;
     currentIndex = widget.pageIndex;
     if (_isDesktop) {
+      _showQuickAccountPanel =
+          _desktopLayoutPreferences.quickAccountPanelExpanded;
       DesktopNavigatorRegistry.instance.register(this);
-      _desktopLayoutPreferences.quickAccountPanelExpanded =
-          _showQuickAccountPanel;
     }
     _initializeUserInfoTracking();
     initUnread();
@@ -579,7 +577,6 @@ class HomePageState extends State<HomePage>
     }
     final nextTitle = _resolveConversationTitle(status);
 
-    _loginStatus = status;
     Global.loginStatus = status;
     if (Global.conversationTitleNotifier.value != nextTitle) {
       Global.conversationTitleNotifier.value = nextTitle;
@@ -802,24 +799,16 @@ class HomePageState extends State<HomePage>
         if (state == null) {
           return;
         }
-        if (userID?.isNotEmpty == true || groupID?.isNotEmpty == true) {
-          state.openConversation(
-            userID: userID,
-            groupID: groupID,
-            conversationType: conversationType,
-            anchor: anchor,
-          );
-          return;
-        }
-        if (conversationId?.isNotEmpty == true) {
-          final cid = conversationId!;
-          final type = _inferConversationType(cid, conversationType);
-          state.openConversation(
-            conversationId: cid,
-            conversationType: type,
-            anchor: anchor,
-          );
-        }
+        final cid = conversationId;
+        state.openConversation(
+          userID: userID,
+          groupID: groupID,
+          conversationId: cid,
+          conversationType: cid?.isNotEmpty == true
+              ? _inferConversationType(cid!, conversationType)
+              : conversationType,
+          anchor: anchor,
+        );
       });
     } else {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -1058,7 +1047,15 @@ class HomePageState extends State<HomePage>
 
   @override
   Widget build(BuildContext context) {
-    final tabs = bottomNavigatorList(context);
+    final isCompactDesktopLayout = _isDesktop &&
+        DesktopLayoutPreferences.shouldUseCompactHomeLayout(
+          windowWidth: MediaQuery.sizeOf(context).width,
+          quickAccountPanelExpanded: _showQuickAccountPanel,
+        );
+    final tabs = bottomNavigatorList(
+      context,
+      compactDesktopLayout: isCompactDesktopLayout,
+    );
     if (_isDesktop) {
       updateToolTip();
       return _buildDesktopLayout(context, tabs);
@@ -1302,6 +1299,9 @@ class HomePageState extends State<HomePage>
           final next = !expanded;
           setState(() => _showQuickAccountPanel = next);
           _desktopLayoutPreferences.quickAccountPanelExpanded = next;
+          unawaited(
+            DesktopWindowStateStore.saveQuickAccountPanelExpanded(next),
+          );
         },
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 180),
@@ -1909,12 +1909,16 @@ class HomePageState extends State<HomePage>
     );
   }
 
-  List<NavigationBarData> bottomNavigatorList(BuildContext context) {
+  List<NavigationBarData> bottomNavigatorList(
+    BuildContext context, {
+    bool compactDesktopLayout = false,
+  }) {
     final desktopConversation = DesktopConversationPage(
       key: _desktopConversationKey,
       onUnreadCountChanged: _handleConversationUnreadChanged,
       topWidget: const ConversationSearchStub(),
       titleListenable: Global.conversationTitleNotifier,
+      compactLayout: compactDesktopLayout,
     );
     final messageWidget = _isDesktop
         ? desktopConversation

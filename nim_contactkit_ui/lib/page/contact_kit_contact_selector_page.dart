@@ -67,21 +67,25 @@ class _ContactSelectorState extends State<ContactKitSelectorPage>
 
   _fetchContact() {
     ContactRepo.getContactList(userCache: true).then((value) {
+      final mutableContacts = List<ContactInfo>.from(value, growable: true);
+      mutableContacts.removeWhere((e) {
+        var result = false;
+        if (widget.filterUsers != null) {
+          result = result || widget.filterUsers!.contains(e.user.accountId);
+        }
+        if (!widget.includeBlackList) {
+          result = result || e.isInBlack == true;
+        }
+        if (!widget.includeSelf) {
+          result = result || e.user.accountId == IMKitClient.account();
+        }
+        return result;
+      });
+      if (!mounted) {
+        return;
+      }
       setState(() {
-        value.removeWhere((e) {
-          var result = false;
-          if (widget.filterUsers != null) {
-            result = result || widget.filterUsers!.contains(e.user.accountId);
-          }
-          if (!widget.includeBlackList) {
-            result = result || e.isInBlack == true;
-          }
-          if (!widget.includeSelf) {
-            result = result || e.user.accountId == IMKitClient.account();
-          }
-          return result;
-        });
-        contacts = value;
+        contacts = mutableContacts;
       });
     });
   }

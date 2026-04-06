@@ -1,7 +1,7 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:common/common.dart';
-import 'package:common/utils/toast.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:im_demo/l10n/S.dart';
@@ -14,6 +14,7 @@ import 'package:nim_chatkit/repo/chat_message_repo.dart';
 import 'package:nim_chatkit/repo/contact_repo.dart';
 import 'package:nim_chatkit/repo/conversation_repo.dart';
 import 'package:nim_chatkit/repo/team_repo.dart';
+import 'package:nim_chatkit_ui/helper/desktop_layout_preferences.dart';
 import 'package:nim_conversationkit_ui/conversation_kit_client.dart';
 import 'package:nim_conversationkit_ui/l10n/S.dart' as CS;
 import 'package:nim_conversationkit_ui/model/conversation_info.dart';
@@ -30,11 +31,13 @@ class DesktopConversationPage extends StatefulWidget {
     this.onUnreadCountChanged,
     this.topWidget,
     this.titleListenable,
+    this.compactLayout = false,
   }) : super(key: key);
 
   final ValueChanged<int>? onUnreadCountChanged;
   final Widget? topWidget;
   final ValueListenable<String>? titleListenable;
+  final bool compactLayout;
 
   @override
   DesktopConversationPageState createState() => DesktopConversationPageState();
@@ -51,6 +54,7 @@ class DesktopConversationPageState extends State<DesktopConversationPage> {
   late final ConversationUIConfig _baseConfig;
   late final ConversationItemConfig _desktopItemConfig;
   static const Color _selectedBackgroundColor = Color(0xFFE0E0E0);
+  bool _isCompactChatRouteVisible = false;
 
   @override
   void initState() {
@@ -275,6 +279,48 @@ class DesktopConversationPageState extends State<DesktopConversationPage> {
       _selectedConversation = info;
       _selectedAnchor = anchor;
     });
+    if (!widget.compactLayout) {
+      return;
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) {
+        return;
+      }
+      unawaited(
+        _pushCompactChatPage(
+          info.getConversationId(),
+          info.getConversationType(),
+          anchor: anchor,
+        ),
+      );
+    });
+  }
+
+  Future<void> _pushCompactChatPage(
+    String conversationId,
+    NIMConversationType conversationType, {
+    NIMMessage? anchor,
+  }) async {
+    if (_isCompactChatRouteVisible || !mounted) {
+      return;
+    }
+    _isCompactChatRouteVisible = true;
+    try {
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => ChatPage(
+            key: ValueKey<String>(
+              '$conversationId#${_anchorKey(anchor)}',
+            ),
+            conversationId: conversationId,
+            conversationType: conversationType,
+            anchor: anchor,
+          ),
+        ),
+      );
+    } finally {
+      _isCompactChatRouteVisible = false;
+    }
   }
 
   Widget _buildDesktopItem(
@@ -584,50 +630,15 @@ class DesktopConversationPageState extends State<DesktopConversationPage> {
           });
         }
         _syncSelectedConversationState(viewModel);
+        final conversationListPane = _buildConversationListPane();
+        if (widget.compactLayout) {
+          return conversationListPane;
+        }
         return Row(
           children: [
-            Container(
-              width: 320,
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                border: Border(
-                  right: BorderSide(color: Color(0xFFE4E6EB), width: 1),
-                ),
-              ),
-              child: Scaffold(
-                appBar: AppBar(
-                  elevation: 1,
-                  centerTitle: false,
-                  title: _buildSidebarTitle(),
-                  actions: [
-                    ConversationPopMenuButton(),
-                  ],
-                ),
-                body: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    if (widget.topWidget != null)
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(0, 8, 0, 0),
-                        child: widget.topWidget!,
-                      ),
-                    Expanded(
-                      child: PrimaryScrollController(
-                        controller: _scrollController,
-                        child: Scrollbar(
-                          controller: _scrollController,
-                          thumbVisibility: Platform.isMacOS,
-                          child: ConversationList(
-                            config: _desktopItemConfig,
-                            onUnreadCountChanged: widget.onUnreadCountChanged,
-                            scrollController: _scrollController,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+            SizedBox(
+              width: DesktopLayoutPreferences.conversationSidebarWidth,
+              child: conversationListPane,
             ),
             const VerticalDivider(
                 width: 1, thickness: 1, color: Color(0xFFE4E6EB)),
@@ -667,6 +678,51 @@ class DesktopConversationPageState extends State<DesktopConversationPage> {
       builder: (context, value, _) => Text(
         value,
         style: textStyle,
+      ),
+    );
+  }
+
+  Widget _buildConversationListPane() {
+    return Container(
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        border: Border(
+          right: BorderSide(color: Color(0xFFE4E6EB), width: 1),
+        ),
+      ),
+      child: Scaffold(
+        appBar: AppBar(
+          elevation: 1,
+          centerTitle: false,
+          title: _buildSidebarTitle(),
+          actions: [
+            ConversationPopMenuButton(),
+          ],
+        ),
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (widget.topWidget != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(0, 8, 0, 0),
+                child: widget.topWidget!,
+              ),
+            Expanded(
+              child: PrimaryScrollController(
+                controller: _scrollController,
+                child: Scrollbar(
+                  controller: _scrollController,
+                  thumbVisibility: Platform.isMacOS,
+                  child: ConversationList(
+                    config: _desktopItemConfig,
+                    onUnreadCountChanged: widget.onUnreadCountChanged,
+                    scrollController: _scrollController,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -78,24 +78,33 @@ class DesktopQuickReplyPanel extends StatelessWidget {
       alignment: Alignment.centerLeft,
       child: Row(
         children: [
-          Text(
-            S.of(context).quickReplyManageTitle,
-            style: const TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-              color: Color(0xFF333333),
+          Expanded(
+            child: Text(
+              S.of(context).quickReplyManageTitle,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: Color(0xFF333333),
+              ),
             ),
           ),
-          const Spacer(),
           IconButton(
             icon: const Icon(Icons.add, size: 18, color: Color(0xFF656A72)),
             tooltip: S.of(context).quickReplyAddTitle,
+            constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+            padding: EdgeInsets.zero,
+            visualDensity: VisualDensity.compact,
             onPressed: onAdd,
           ),
           IconButton(
             icon: const Icon(Icons.settings_outlined,
                 size: 18, color: Color(0xFF656A72)),
             tooltip: S.of(context).quickReplyManageTitle,
+            constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+            padding: EdgeInsets.zero,
+            visualDensity: VisualDensity.compact,
             onPressed: onManage,
           ),
         ],

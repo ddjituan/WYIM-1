@@ -91,7 +91,13 @@ class AitManager {
   ///[endIndex] 删除的结束位置
   ///[length] 删除的长度
   AitMsg? deleteAitWithText(String deletedText, int endIndex, int length) {
-    return _aitContactsModel.deleteAitUser(deletedText, endIndex, length);
+    try {
+      return _aitContactsModel.deleteAitUser(deletedText, endIndex, length);
+    } catch (_) {
+      // segment 位置异常（如负数索引）导致 substring RangeError，重置 ait 状态
+      _aitContactsModel.reset();
+      return null;
+    }
   }
 
   ///新增Text输入，但输入的不是@

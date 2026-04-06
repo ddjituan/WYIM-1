@@ -329,7 +329,7 @@ class NotifyHelper {
     }
     final cached = NIMChatCache.instance.getTeamMember(accId, tid);
     if (cached != null) {
-      return cached.teamInfo.teamNick ?? await getUserNickInTeam(tid, accId);
+      return cached.teamInfo.teamNick.or(await getUserNickInTeam(tid, accId));
     }
     return getUserNickInTeam(tid, accId);
   }
@@ -343,12 +343,12 @@ class NotifyHelper {
       }
       return null;
     } catch (e, st) {
-      LogUtils.instance.e('teamService', e.toString());
-      Bugly.reportException(BuglyException(
-        ExceptionType.app,
-        e,
-        st,
-      ));
+      LogUtils.instance.e('teamService', "${e.toString()} $st");
+      // Bugly.reportException(BuglyException(
+      //   ExceptionType.app,
+      //   e,
+      //   st,
+      // ));
       return null;
     }
   }

@@ -6,7 +6,24 @@ class DesktopLayoutPreferences extends ChangeNotifier {
 
   static final DesktopLayoutPreferences instance = DesktopLayoutPreferences._();
 
-  bool _quickAccountPanelExpanded = false;
+  static const double desktopNavigationWidth = 72;
+  static const double quickAccountPanelWidth = 260;
+  static const double conversationSidebarWidth = 320;
+  static const double splitChatMinWidth = 520;
+  static const double desktopMinWindowWidth = 505;
+
+  bool _quickAccountPanelExpanded = true;
+
+  static bool shouldUseCompactHomeLayout({
+    required double windowWidth,
+    required bool quickAccountPanelExpanded,
+  }) {
+    final requiredWidth = desktopNavigationWidth +
+        conversationSidebarWidth +
+        splitChatMinWidth +
+        (quickAccountPanelExpanded ? quickAccountPanelWidth : 0);
+    return windowWidth < requiredWidth;
+  }
 
   bool get quickAccountPanelExpanded => _quickAccountPanelExpanded;
 

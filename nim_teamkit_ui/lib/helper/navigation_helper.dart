@@ -5,11 +5,26 @@ import 'package:nim_chatkit/router/imkit_router.dart';
 class NavigationHelper {
   NavigationHelper._();
 
+  static const double _desktopFullscreenFallbackWidth = 900;
+
   static bool get isDesktop =>
       !kIsWeb &&
       (defaultTargetPlatform == TargetPlatform.macOS ||
           defaultTargetPlatform == TargetPlatform.windows ||
           defaultTargetPlatform == TargetPlatform.linux);
+
+  static bool _shouldUseHalfScreenRoute(BuildContext context) {
+    if (!isDesktop) return false;
+
+    // 已处于半屏路由时继续半屏，避免路由风格跳变。
+    if (ModalRoute.of(context) is _DesktopHalfScreenRoute) {
+      return true;
+    }
+
+    final width = MediaQuery.maybeSizeOf(context)?.width ??
+        MediaQuery.of(context).size.width;
+    return width >= _desktopFullscreenFallbackWidth;
+  }
 
   static Future<T?> pushPage<T>(
     BuildContext context,
@@ -25,7 +40,7 @@ class NavigationHelper {
     Color barrierColor = const Color(0x33000000),
   }) {
     final navigator = Navigator.of(context, rootNavigator: rootNavigator);
-    if (isDesktop) {
+    if (_shouldUseHalfScreenRoute(context)) {
       return navigator.push(_DesktopHalfScreenRoute<T>(
         builder: builder,
         settings: settings,

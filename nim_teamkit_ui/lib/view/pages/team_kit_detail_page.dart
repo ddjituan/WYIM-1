@@ -93,12 +93,12 @@ class _TeamKitDetailPageState extends State<TeamKitDetailPage> {
         }
       }
     } catch (e, st) {
-      LogUtils.instance.e('teamService', e.toString());
-      Bugly.reportException(BuglyException(
-        ExceptionType.app,
-        e,
-        st,
-      ));
+      LogUtils.instance.e('teamService', "${e.toString()} $st");
+      // Bugly.reportException(BuglyException(
+      //   ExceptionType.app,
+      //   e,
+      //   st,
+      // ));
       setState(() {});
     }
   }
