@@ -77,7 +77,8 @@ class DiscoverProxyBridge {
           if (password?.isNotEmpty == true) 'password': password,
         });
       } catch (e) {
-        debugPrint('Discover proxy enable failed (iOS): $e');
+        LogUtils.instance
+            .w('webview', 'Discover proxy enable failed (iOS): $e');
       }
       return;
     }
@@ -113,7 +114,8 @@ class DiscoverProxyBridge {
           ),
         );
       } catch (e) {
-        debugPrint('Discover proxy enable failed (Android): $e');
+        LogUtils.instance
+            .w('webview', 'Discover proxy enable failed (Android): $e');
       }
     }
   }
@@ -123,7 +125,8 @@ class DiscoverProxyBridge {
       try {
         await _channel.invokeMethod('clearProxy');
       } catch (e) {
-        debugPrint('Discover proxy disable failed (iOS): $e');
+        LogUtils.instance
+            .w('webview', 'Discover proxy disable failed (iOS): $e');
       }
       return;
     }
@@ -132,7 +135,8 @@ class DiscoverProxyBridge {
       try {
         await inapp.ProxyController.instance().clearProxyOverride();
       } catch (e) {
-        debugPrint('Discover proxy disable failed (Android): $e');
+        LogUtils.instance
+            .w('webview', 'Discover proxy disable failed (Android): $e');
       }
       await _localProxyServer.stop();
     }
@@ -165,7 +169,8 @@ class _LocalProxyServer {
 
     _server = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
     _port = _server!.port;
-    _server!.listen(_handleClient, onError: (e, _) => debugPrint('$e'));
+    _server!.listen(_handleClient,
+        onError: (e, _) => LogUtils.instance.w('webview', '$e'));
   }
 
   Future<void> stop() async {
@@ -281,7 +286,7 @@ class _LocalProxyServer {
           }
           client.add(uData);
         }, onError: (e, _) async {
-          debugPrint('Local proxy upstream error: $e');
+          LogUtils.instance.w('webview', 'Local proxy upstream error: $e');
           await closeAll();
         }, onDone: () async {
           await closeAll();
@@ -293,13 +298,13 @@ class _LocalProxyServer {
           upstream!.add(remainingFromClient);
         }
       }, onError: (e, _) async {
-        debugPrint('Local proxy client error: $e');
+        LogUtils.instance.w('webview', 'Local proxy client error: $e');
         await closeAll();
       }, onDone: () async {
         await closeAll();
       }, cancelOnError: true);
     } catch (e) {
-      debugPrint('Local proxy client error: $e');
+      LogUtils.instance.w('webview', 'Local proxy client error: $e');
       await closeAll();
     }
   }
@@ -382,7 +387,9 @@ class DiscoverPageState extends State<DiscoverPage> with RouteAware {
     super.initState();
     _urlController = TextEditingController();
     if (_useProxy) {
-      _initUserProfileListen();
+      if (_isAndroid || _isIOS) {
+        _initUserProfileListen();
+      }
     } else if (_isAndroid || _isIOS) {
       unawaited(DiscoverProxyBridge.disable());
     }
@@ -409,7 +416,7 @@ class DiscoverPageState extends State<DiscoverPage> with RouteAware {
     unawaited(_androidWebViewController?.clearCache());
     _urlController.dispose();
     _webViewController?.clearCache();
-    if (_useProxy) {
+    if (_useProxy && (_isAndroid || _isIOS)) {
       unawaited(DiscoverProxyBridge.disable());
     }
     super.dispose();
@@ -706,10 +713,18 @@ class DiscoverPageState extends State<DiscoverPage> with RouteAware {
   }
 
   Future<void> _changeUrl() async {
+    // Clear proxy configuration when changing URL
+    if (_useProxy && (_isAndroid || _isIOS)) {
+      await DiscoverProxyBridge.disable();
+    }
     await _promptForUrl(force: true, initialValue: _currentCode);
   }
 
   Future<void> _deleteUrl() async {
+    // Clear proxy configuration when unbinding URL
+    if (_useProxy && (_isAndroid || _isIOS)) {
+      await DiscoverProxyBridge.disable();
+    }
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_discoverUrlKey);
     if (!mounted) {
@@ -992,11 +1007,15 @@ class DiscoverPageState extends State<DiscoverPage> with RouteAware {
       return controller;
     }
     try {
+      LogUtils.instance.w('webview', 'Starting initialize()');
       await controller.initialize();
+      LogUtils.instance.w('webview', 'initialize() succeeded');
       await controller.setBackgroundColor(Colors.transparent);
+      LogUtils.instance.w('webview', 'setBackgroundColor() succeeded');
       await controller.setPopupWindowPolicy(
         windows_webview.WebviewPopupWindowPolicy.deny,
       );
+      LogUtils.instance.w('webview', 'setPopupWindowPolicy() succeeded');
       if (!mounted) {
         return controller;
       }
@@ -1004,6 +1023,8 @@ class DiscoverPageState extends State<DiscoverPage> with RouteAware {
         _windowsInitialized = true;
       });
     } on PlatformException catch (e) {
+      LogUtils.instance.w(
+          'webview', 'PlatformException: code=${e.code}, message=${e.message}');
       if (!mounted) {
         return controller;
       }
@@ -1011,6 +1032,16 @@ class DiscoverPageState extends State<DiscoverPage> with RouteAware {
         _windowsInitialized = false;
         _isLoading = false;
         _lastWebError = e.message ?? _invalidActivationMessage;
+      });
+    } catch (e) {
+      LogUtils.instance.w('webview', 'Unexpected exception: $e');
+      if (!mounted) {
+        return controller;
+      }
+      setState(() {
+        _windowsInitialized = false;
+        _isLoading = false;
+        _lastWebError = _invalidActivationMessage;
       });
     }
     return controller;
