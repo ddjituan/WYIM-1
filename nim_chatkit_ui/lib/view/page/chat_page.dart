@@ -5,6 +5,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:bitsdojo_window/bitsdojo_window.dart';
 import 'package:common/common.dart';
 import 'package:common/enterprise_account.dart';
 import 'package:flutter/material.dart';
@@ -1883,302 +1884,285 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
               });
               hasShowTeamDismissDialog = true;
             }
-            return PopScope(
-                child: Scaffold(
-                    backgroundColor: Colors.white,
-                    appBar: AppBar(
-                      backgroundColor: Colors.white,
-                      surfaceTintColor: Colors.white,
-                      elevation: 1,
-                      centerTitle: true,
-                      title: appBarTitle,
-                      actions: [
-                        if (chatViewModel.isMultiSelected)
-                          TextButton(
-                            onPressed: () {
-                              context.read<ChatViewModel>().isMultiSelected =
-                                  false;
-                            },
-                            child: Text(
-                              S.of(context).messageCancel,
-                              maxLines: 1,
-                              style: TextStyle(
-                                fontSize: 16,
-                                color: '#333333'.toColor(),
-                              ),
-                            ),
-                          )
-                        else
-                          Padding(
-                            padding: const EdgeInsets.only(right: 8),
-                            child: GestureDetector(
-                              behavior: HitTestBehavior.opaque,
-                              onTap: () => _handleActionAvatarTap(context),
-                              child: _buildActionAvatar(chatViewModel),
-                            ),
-                          ),
-                      ],
+            final page = Scaffold(
+              backgroundColor: Colors.white,
+              appBar: AppBar(
+                backgroundColor: Colors.white,
+                surfaceTintColor: Colors.white,
+                elevation: 1,
+                centerTitle: true,
+                title: appBarTitle,
+                actions: [
+                  if (chatViewModel.isMultiSelected)
+                    TextButton(
+                      onPressed: () {
+                        context.read<ChatViewModel>().isMultiSelected = false;
+                      },
+                      child: Text(
+                        S.of(context).messageCancel,
+                        maxLines: 1,
+                        style: TextStyle(
+                          fontSize: 16,
+                          color: '#333333'.toColor(),
+                        ),
+                      ),
+                    )
+                  else
+                    Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () => _handleActionAvatarTap(context),
+                        child: _buildActionAvatar(chatViewModel),
+                      ),
                     ),
-                    body: Stack(
-                      alignment: Alignment.topCenter,
-                      children: [
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                ],
+              ),
+              body: Stack(
+                alignment: Alignment.topCenter,
+                children: [
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (!hasNetWork) NoNetWorkTip(),
+                      if (loginInfoBanner != null) loginInfoBanner,
+                      if (_showAnnouncePopup)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: _buildAnnouncePopup(),
+                        ),
+                      if (pinnedBanner != null) pinnedBanner,
+                      Expanded(
+                        child: Row(
                           children: [
-                            if (!hasNetWork) NoNetWorkTip(),
-                            if (loginInfoBanner != null) loginInfoBanner,
-                            if (_showAnnouncePopup)
-                              Padding(
-                                padding: const EdgeInsets.only(bottom: 8),
-                                child: _buildAnnouncePopup(),
-                              ),
-                            if (pinnedBanner != null) pinnedBanner,
                             Expanded(
-                              child: Row(
+                              child: Stack(
                                 children: [
-                                  Expanded(
-                                    child: Stack(
-                                      children: [
-                                        GestureDetector(
-                                          onTap: () {
-                                            if (!context
-                                                .read<ChatViewModel>()
-                                                .isMultiSelected) {
-                                              final dynamic inputState =
-                                                  _inputField.currentState;
-                                              inputState?.hideAllPanel();
-                                            }
-                                          },
-                                          child: ChatKitMessageList(
-                                            scrollController: autoController,
-                                            resetVersion: _scrollResetVersion,
-                                            initialUnreadOverride:
-                                                _initialUnreadFromNavigation,
-                                            onPendingNewMessageCountChanged:
-                                                _handlePendingNewMessageCountChanged,
-                                            popMenuAction:
-                                                widget.customPopActions ??
-                                                    chatUIConfig
-                                                        ?.messageClickListener
-                                                        ?.customPopActions,
-                                            anchor: widget.anchor,
-                                            messageBuilder: widget
-                                                    .messageBuilder ??
-                                                chatUIConfig?.messageBuilder,
-                                            onTapAvatar: (String? userId,
-                                                {bool isSelf = false}) {
-                                              if (context
-                                                  .read<ChatViewModel>()
-                                                  .isMultiSelected) {
-                                                return true;
-                                              }
-                                              if (widget.onTapAvatar != null &&
-                                                  widget.onTapAvatar!(userId,
-                                                      isSelf: isSelf)) {
-                                                return true;
-                                              }
-                                              if (chatUIConfig
-                                                          ?.messageClickListener
-                                                          ?.onTapAvatar !=
-                                                      null &&
-                                                  chatUIConfig!
-                                                          .messageClickListener!
-                                                          .onTapAvatar!(userId,
-                                                      isSelf: isSelf)) {
-                                                return true;
-                                              }
-                                              _defaultAvatarTap(context, userId,
-                                                  isSelf: isSelf);
-                                              return true;
-                                            },
-                                            onAvatarLongPress: (userId,
-                                                {isSelf = false}) {
-                                              if (context
-                                                  .read<ChatViewModel>()
-                                                  .isMultiSelected) {
-                                                return true;
-                                              }
-                                              if (chatUIConfig
-                                                          ?.messageClickListener
-                                                          ?.onLongPressAvatar !=
-                                                      null &&
-                                                  chatUIConfig!
-                                                          .messageClickListener!
-                                                          .onLongPressAvatar!(
-                                                      userId,
-                                                      isSelf: isSelf)) {
-                                                return true;
-                                              }
-                                              return _defaultAvatarLongPress(
-                                                  userId,
-                                                  isSelf: isSelf);
-                                            },
-                                            chatUIConfig: chatUIConfig,
-                                            teamInfo: chatViewModel.teamInfo,
-                                            onMessageItemClick:
-                                                widget.onMessageItemClick ??
-                                                    chatUIConfig
-                                                        ?.messageClickListener
-                                                        ?.onMessageItemClick,
-                                            onMessageItemLongClick: widget
-                                                    .onMessageItemLongClick ??
-                                                chatUIConfig
-                                                    ?.messageClickListener
-                                                    ?.onMessageItemLongClick,
-                                          ),
-                                        ),
-                                        Positioned(
-                                          right: 16,
-                                          bottom: 16,
-                                          child: IgnorePointer(
-                                            ignoring:
-                                                !_showScrollToBottomButton,
-                                            child: AnimatedOpacity(
-                                              opacity: _showScrollToBottomButton
-                                                  ? 1
-                                                  : 0,
-                                              duration: const Duration(
-                                                  milliseconds: 200),
-                                              child: GestureDetector(
-                                                onTap: () =>
-                                                    _scrollToLatest(context),
-                                                child:
-                                                    _buildScrollToBottomButton(
-                                                        context),
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                      ],
+                                  GestureDetector(
+                                    onTap: () {
+                                      if (!context
+                                          .read<ChatViewModel>()
+                                          .isMultiSelected) {
+                                        final dynamic inputState =
+                                            _inputField.currentState;
+                                        inputState?.hideAllPanel();
+                                      }
+                                    },
+                                    child: ChatKitMessageList(
+                                      scrollController: autoController,
+                                      resetVersion: _scrollResetVersion,
+                                      initialUnreadOverride:
+                                          _initialUnreadFromNavigation,
+                                      onPendingNewMessageCountChanged:
+                                          _handlePendingNewMessageCountChanged,
+                                      popMenuAction: widget.customPopActions ??
+                                          chatUIConfig?.messageClickListener
+                                              ?.customPopActions,
+                                      anchor: widget.anchor,
+                                      messageBuilder: widget.messageBuilder ??
+                                          chatUIConfig?.messageBuilder,
+                                      onTapAvatar: (String? userId,
+                                          {bool isSelf = false}) {
+                                        if (context
+                                            .read<ChatViewModel>()
+                                            .isMultiSelected) {
+                                          return true;
+                                        }
+                                        if (widget.onTapAvatar != null &&
+                                            widget.onTapAvatar!(userId,
+                                                isSelf: isSelf)) {
+                                          return true;
+                                        }
+                                        if (chatUIConfig?.messageClickListener
+                                                    ?.onTapAvatar !=
+                                                null &&
+                                            chatUIConfig!.messageClickListener!
+                                                    .onTapAvatar!(userId,
+                                                isSelf: isSelf)) {
+                                          return true;
+                                        }
+                                        _defaultAvatarTap(context, userId,
+                                            isSelf: isSelf);
+                                        return true;
+                                      },
+                                      onAvatarLongPress: (userId,
+                                          {isSelf = false}) {
+                                        if (context
+                                            .read<ChatViewModel>()
+                                            .isMultiSelected) {
+                                          return true;
+                                        }
+                                        if (chatUIConfig?.messageClickListener
+                                                    ?.onLongPressAvatar !=
+                                                null &&
+                                            chatUIConfig!.messageClickListener!
+                                                    .onLongPressAvatar!(userId,
+                                                isSelf: isSelf)) {
+                                          return true;
+                                        }
+                                        return _defaultAvatarLongPress(userId,
+                                            isSelf: isSelf);
+                                      },
+                                      chatUIConfig: chatUIConfig,
+                                      teamInfo: chatViewModel.teamInfo,
+                                      onMessageItemClick:
+                                          widget.onMessageItemClick ??
+                                              chatUIConfig?.messageClickListener
+                                                  ?.onMessageItemClick,
+                                      onMessageItemLongClick:
+                                          widget.onMessageItemLongClick ??
+                                              chatUIConfig?.messageClickListener
+                                                  ?.onMessageItemLongClick,
                                     ),
                                   ),
-                                  if (isDesktopLayout)
-                                    AnimatedContainer(
-                                      duration:
-                                          const Duration(milliseconds: 200),
-                                      curve: Curves.easeInOut,
-                                      width: _showDesktopQuickReplyPanel
-                                          ? _desktopQuickReplyPanelWidth
-                                          : 0,
-                                      child: _showDesktopQuickReplyPanel
-                                          ? DesktopQuickReplyPanel(
-                                              entries: _quickReplyEntries,
-                                              onAdd: () {
-                                                _handleQuickReplyAdd();
-                                              },
-                                              onEdit: (entry) {
-                                                _handleQuickReplyEdit(entry);
-                                              },
-                                              onDelete: (entry) {
-                                                _handleQuickReplyDelete(entry);
-                                              },
-                                              onApply: _applyQuickReplyEntry,
-                                              onSend: _sendQuickReplyEntry,
-                                              onToggleVisibility: () {
-                                                _handleQuickReplyVisibilityChange(
-                                                    false);
-                                              },
-                                              onManage:
-                                                  _openQuickReplyManagement,
-                                            )
-                                          : const SizedBox.shrink(),
+                                  Positioned(
+                                    right: 16,
+                                    bottom: 16,
+                                    child: IgnorePointer(
+                                      ignoring: !_showScrollToBottomButton,
+                                      child: AnimatedOpacity(
+                                        opacity:
+                                            _showScrollToBottomButton ? 1 : 0,
+                                        duration:
+                                            const Duration(milliseconds: 200),
+                                        child: GestureDetector(
+                                          onTap: () => _scrollToLatest(context),
+                                          child: _buildScrollToBottomButton(
+                                              context),
+                                        ),
+                                      ),
                                     ),
+                                  ),
                                 ],
                               ),
                             ),
-                            if (chatViewModel.isMultiSelected)
-                              Container(
-                                color: '#EFF1F3'.toColor(),
-                                padding:
-                                    const EdgeInsets.symmetric(vertical: 10),
-                                child: Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceEvenly,
-                                  children: [
-                                    BottomOption(
-                                      icon: haveSelectedMessage
-                                          ? 'images/ic_chat_merge_forward.svg'
-                                          : 'images/ic_chat_merge_forward_disable.svg',
-                                      label:
-                                          S.of(context).chatMessageMergeForward,
-                                      onTap: () {
-                                        _mergedForward(context);
-                                      },
-                                      enable: haveSelectedMessage,
-                                    ),
-                                    BottomOption(
-                                      icon: haveSelectedMessage
-                                          ? 'images/ic_chat_item_forward.svg'
-                                          : 'images/ic_chat_item_forward_disable.svg',
-                                      label:
-                                          S.of(context).chatMessageItemsForward,
-                                      onTap: () {
-                                        _forwardOneByOne(context);
-                                      },
-                                      enable: haveSelectedMessage,
-                                    ),
-                                    BottomOption(
-                                      icon: haveSelectedMessage
-                                          ? 'images/ic_chat_delete_round.svg'
-                                          : 'images/ic_chat_delete_round_disable.svg',
-                                      label:
-                                          S.of(context).chatMessageActionDelete,
-                                      onTap: () {
-                                        _deleteMessageOneByOne(context);
-                                      },
-                                      enable: haveSelectedMessage,
-                                    ),
-                                  ],
-                                ),
+                            if (isDesktopLayout)
+                              AnimatedContainer(
+                                duration: const Duration(milliseconds: 200),
+                                curve: Curves.easeInOut,
+                                width: _showDesktopQuickReplyPanel
+                                    ? _desktopQuickReplyPanelWidth
+                                    : 0,
+                                child: _showDesktopQuickReplyPanel
+                                    ? DesktopQuickReplyPanel(
+                                        entries: _quickReplyEntries,
+                                        onAdd: () {
+                                          _handleQuickReplyAdd();
+                                        },
+                                        onEdit: (entry) {
+                                          _handleQuickReplyEdit(entry);
+                                        },
+                                        onDelete: (entry) {
+                                          _handleQuickReplyDelete(entry);
+                                        },
+                                        onApply: _applyQuickReplyEntry,
+                                        onSend: _sendQuickReplyEntry,
+                                        onToggleVisibility: () {
+                                          _handleQuickReplyVisibilityChange(
+                                              false);
+                                        },
+                                        onManage: _openQuickReplyManagement,
+                                      )
+                                    : const SizedBox.shrink(),
                               ),
-                            Visibility(
-                                visible: !chatViewModel.isMultiSelected &&
-                                    inputBlockNotice == null &&
-                                    !isSystemAccount,
-                                maintainState: true,
-                                maintainAnimation: true,
-                                maintainSize: false,
-                                child: Row(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Expanded(
-                                      child: BottomInputField(
-                                        scrollController: autoController,
-                                        conversationType:
-                                            widget.conversationType,
-                                        conversationId: widget.conversationId,
-                                        chatUIConfig: chatUIConfig,
-                                        desktopQuickReplyVisible:
-                                            _showDesktopQuickReplyPanel,
-                                        onDesktopQuickReplyVisibilityChange:
-                                            _handleQuickReplyVisibilityChange,
-                                        onSpeakIntervalStateChange:
-                                            _handleSpeakIntervalStateChange,
-                                        key: _inputField,
-                                      ),
-                                    ),
-                                    if (isDesktopLayout)
-                                      AnimatedContainer(
-                                        duration:
-                                            const Duration(milliseconds: 200),
-                                        curve: Curves.easeInOut,
-                                        width: _showDesktopQuickReplyPanel
-                                            ? _desktopQuickReplyPanelWidth
-                                            : 0,
-                                      ),
-                                  ],
-                                )),
-                            if (!chatViewModel.isMultiSelected &&
-                                inputBlockNotice == null &&
-                                isSystemAccount)
-                              _buildSystemAccountFooter(context),
-                            if (!chatViewModel.isMultiSelected &&
-                                inputBlockNotice != null)
-                              _buildMutePlaceholder(inputBlockNotice),
                           ],
                         ),
-                      ],
-                    )),
+                      ),
+                      if (chatViewModel.isMultiSelected)
+                        Container(
+                          color: '#EFF1F3'.toColor(),
+                          padding: const EdgeInsets.symmetric(vertical: 10),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                            children: [
+                              BottomOption(
+                                icon: haveSelectedMessage
+                                    ? 'images/ic_chat_merge_forward.svg'
+                                    : 'images/ic_chat_merge_forward_disable.svg',
+                                label: S.of(context).chatMessageMergeForward,
+                                onTap: () {
+                                  _mergedForward(context);
+                                },
+                                enable: haveSelectedMessage,
+                              ),
+                              BottomOption(
+                                icon: haveSelectedMessage
+                                    ? 'images/ic_chat_item_forward.svg'
+                                    : 'images/ic_chat_item_forward_disable.svg',
+                                label: S.of(context).chatMessageItemsForward,
+                                onTap: () {
+                                  _forwardOneByOne(context);
+                                },
+                                enable: haveSelectedMessage,
+                              ),
+                              BottomOption(
+                                icon: haveSelectedMessage
+                                    ? 'images/ic_chat_delete_round.svg'
+                                    : 'images/ic_chat_delete_round_disable.svg',
+                                label: S.of(context).chatMessageActionDelete,
+                                onTap: () {
+                                  _deleteMessageOneByOne(context);
+                                },
+                                enable: haveSelectedMessage,
+                              ),
+                            ],
+                          ),
+                        ),
+                      Visibility(
+                          visible: !chatViewModel.isMultiSelected &&
+                              inputBlockNotice == null &&
+                              !isSystemAccount,
+                          maintainState: true,
+                          maintainAnimation: true,
+                          maintainSize: false,
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(
+                                child: BottomInputField(
+                                  scrollController: autoController,
+                                  conversationType: widget.conversationType,
+                                  conversationId: widget.conversationId,
+                                  chatUIConfig: chatUIConfig,
+                                  desktopQuickReplyVisible:
+                                      _showDesktopQuickReplyPanel,
+                                  onDesktopQuickReplyVisibilityChange:
+                                      _handleQuickReplyVisibilityChange,
+                                  onSpeakIntervalStateChange:
+                                      _handleSpeakIntervalStateChange,
+                                  key: _inputField,
+                                ),
+                              ),
+                              if (isDesktopLayout)
+                                AnimatedContainer(
+                                  duration: const Duration(milliseconds: 200),
+                                  curve: Curves.easeInOut,
+                                  width: _showDesktopQuickReplyPanel
+                                      ? _desktopQuickReplyPanelWidth
+                                      : 0,
+                                ),
+                            ],
+                          )),
+                      if (!chatViewModel.isMultiSelected &&
+                          inputBlockNotice == null &&
+                          isSystemAccount)
+                        _buildSystemAccountFooter(context),
+                      if (!chatViewModel.isMultiSelected &&
+                          inputBlockNotice != null)
+                        _buildMutePlaceholder(inputBlockNotice),
+                    ],
+                  ),
+                ],
+              ),
+            );
+            return PopScope(
+                child: NavigationHelper.isDesktop
+                    ? WindowBorder(
+                        color: Colors.black,
+                        width: 1,
+                        child: page,
+                      )
+                    : page,
                 canPop: chatViewModel.isMultiSelected != true,
                 onPopInvokedWithResult: (bool didPop, result) async {
                   if (context.read<ChatViewModel>().isMultiSelected) {

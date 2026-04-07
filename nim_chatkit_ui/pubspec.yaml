@@ -82,6 +82,7 @@ dependencies:
   azlistview_plus: ^3.0.0
   permission_handler: ^11.0.1
   video_player_win: ^3.2.2
+  bitsdojo_window: ^0.1.5
   super_clipboard: ^0.9.1
   pasteboard: ^0.4.0
   lottie_tgs: ^2.7.1
