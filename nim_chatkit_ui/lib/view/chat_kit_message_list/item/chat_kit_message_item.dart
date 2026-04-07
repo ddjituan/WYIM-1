@@ -60,8 +60,6 @@ import 'package:nim_core_v2/nim_core.dart';
 import 'package:provider/provider.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 import 'package:netease_common_ui/base/default_language.dart';
-import 'package:bugly_pro_flutter/src/data/exception.dart';
-import 'package:bugly_pro_flutter/bugly.dart';
 
 import '../../../helper/merge_message_helper.dart';
 import 'chat_kit_message_avChat_item.dart';
@@ -319,14 +317,23 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
   }
 
   double getMaxWidth(bool isSelect, {double? availableWidth}) {
+    final mediaWidth = MediaQuery.of(context).size.width;
     final double baseWidth;
-    if (availableWidth != null) {
-      baseWidth = availableWidth;
-    } else if (_isDesktopPlatform) {
+    if (_isDesktopPlatform) {
       final double widthFactor = _desktopQuickPanelExpanded ? 0.45 : 0.65;
-      baseWidth = MediaQuery.of(context).size.width * widthFactor;
+      // 使用桌面基准宽度做上限，避免超宽窗口下消息继续变长。
+      final desktopCapWidth =
+          DesktopLayoutPreferences.splitContentBaseWidth * widthFactor;
+      if (availableWidth != null &&
+          availableWidth.isFinite &&
+          availableWidth > 0) {
+        baseWidth = math.min(availableWidth, desktopCapWidth);
+      } else {
+        baseWidth = desktopCapWidth;
+      }
     } else {
-      baseWidth = MediaQuery.of(context).size.width;
+      // 移动端保持原始逻辑：按整屏宽度计算。
+      baseWidth = mediaWidth;
     }
     final double deduction = (isSelect ? 135 : 110) +
         (ChatMessageHelper.isReceivedMessageFromAi(
@@ -2178,323 +2185,350 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
 
     var chatViewModel = context.watch<ChatViewModel>();
     _maybeAutoTranslate(chatViewModel);
-    final messageMaxWidth = getMaxWidth(chatViewModel.isMultiSelected);
-    final quickReactionSection =
-        _buildQuickReactionSection(chatViewModel, messageMaxWidth);
-    return VisibilityDetector(
-      key: widget.key!,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          if (_showTime(widget.chatMessage, widget.lastMessage) && showContent)
-            Text(
-              _timeFormat(widget.chatMessage.nimMessage.createTime!),
-              style: TextStyle(
-                  fontSize: widget.chatUIConfig?.timeTextSize ?? 12,
-                  color: widget.chatUIConfig?.timeTextColor ??
-                      '#B3B7BC'.toColor()),
-            ),
-          _hideAvatarMessage(widget.chatMessage)
-              ? (widget.chatMessage.isRevoke
-                  ? _buildRevokedMessage(widget.chatMessage)
-                  : _buildMessage(widget.chatMessage))
-              : Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                  margin: const EdgeInsets.only(bottom: 10),
-                  color: _getBgColor(),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      _getSelectWidget(
-                          chatViewModel.isMultiSelected, chatViewModel),
-                      FutureBuilder<_SenderInfo>(
-                        future: _getSenderInfo(widget.chatMessage.nimMessage),
-                        builder: (context, snapshot) {
-                          final senderInfo = snapshot.data;
-                          final avatarInfo =
-                              senderInfo?.avatarInfo ?? _userAvatarInfo;
-                          final roleLabel = senderInfo?.roleLabel;
-                          final nameColor = senderInfo?.nameColor ??
-                              widget.chatUIConfig?.userNickColor ??
-                              CommonColors.color_333333;
-                          final enterpriseAccount =
-                              senderInfo?.enterpriseAccount;
-                          return Expanded(
-                              child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisAlignment: isSelf()
-                                ? MainAxisAlignment.end
-                                : MainAxisAlignment.start,
-                            children: [
-                              //对方头像
-                              if (!isSelf())
-                                _wrapAvatarWithMenu(
-                                  accountId:
-                                      widget.chatMessage.nimMessage.senderId,
-                                  child: InkWell(
-                                    onTap: () {
-                                      if (widget.onTapAvatar != null) {
-                                        if (ChatMessageHelper
-                                            .isReceivedMessageFromAi(widget
-                                                .chatMessage.nimMessage)) {
-                                          widget.onTapAvatar!(widget.chatMessage
-                                              .nimMessage.aiConfig?.accountId);
-                                        } else {
-                                          widget.onTapAvatar!(widget
-                                              .chatMessage.nimMessage.senderId);
-                                        }
-                                      }
-                                    },
-                                    onLongPress: () {
-                                      if (widget.onAvatarLongPress != null) {
-                                        if (ChatMessageHelper
-                                            .isReceivedMessageFromAi(widget
-                                                .chatMessage.nimMessage)) {
-                                          widget.onAvatarLongPress!.call(widget
-                                              .chatMessage
-                                              .nimMessage
-                                              .aiConfig
-                                              ?.accountId);
-                                        } else {
-                                          widget.onAvatarLongPress!.call(
-                                              widget.chatMessage.nimMessage
-                                                  .senderId,
-                                              isSelf: isSelf());
-                                        }
-                                      }
-                                    },
-                                    child: CustomAvatar(
-                                      width: avatarSize,
-                                      height: avatarSize,
-                                      avatar: avatarInfo.avatar,
-                                      name: avatarInfo.name,
-                                      nameColor:
-                                          widget.chatUIConfig?.userNickColor,
-                                      fontSize:
-                                          widget.chatUIConfig?.userNickTextSize,
-                                      radius: widget
-                                          .chatUIConfig?.avatarCornerRadius,
-                                      bgCode: CustomAvatarColor.avatarColor(
-                                          content: widget
-                                              .chatMessage.nimMessage.senderId),
-                                    ),
-                                  ),
-                                ),
-                              //消息
-                              Flexible(
-                                child: Container(
-                                  margin: isSelf()
-                                      ? const EdgeInsets.only(right: 8)
-                                      : const EdgeInsets.only(left: 8),
-                                  child: Column(
-                                    crossAxisAlignment: isSelf()
-                                        ? CrossAxisAlignment.end
-                                        : CrossAxisAlignment.start,
-                                    children: [
-                                      if (showNickname())
-                                        Container(
-                                          margin:
-                                              const EdgeInsets.only(bottom: 4),
-                                          child: Row(
-                                            mainAxisSize: MainAxisSize.min,
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.end,
-                                            children: [
-                                              Flexible(
-                                                child: Text(
-                                                  avatarInfo.name,
-                                                  overflow:
-                                                      TextOverflow.ellipsis,
-                                                  maxLines: 1,
-                                                  style: TextStyle(
-                                                    fontSize: 13,
-                                                    color: nameColor,
-                                                    fontWeight: FontWeight.bold,
-                                                  ),
-                                                ),
-                                              ),
-                                              if (enterpriseAccount != null)
-                                                _buildEnterpriseAccount(
-                                                    enterpriseAccount),
-                                              if (roleLabel != null)
-                                                _buildRoleBadge(roleLabel),
-                                            ],
-                                          ),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final messageMaxWidth = getMaxWidth(
+          chatViewModel.isMultiSelected,
+          availableWidth: _isDesktopPlatform ? constraints.maxWidth : null,
+        );
+        final quickReactionSection =
+            _buildQuickReactionSection(chatViewModel, messageMaxWidth);
+        return VisibilityDetector(
+          key: widget.key!,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              if (_showTime(widget.chatMessage, widget.lastMessage) &&
+                  showContent)
+                Text(
+                  _timeFormat(widget.chatMessage.nimMessage.createTime!),
+                  style: TextStyle(
+                      fontSize: widget.chatUIConfig?.timeTextSize ?? 12,
+                      color: widget.chatUIConfig?.timeTextColor ??
+                          '#B3B7BC'.toColor()),
+                ),
+              _hideAvatarMessage(widget.chatMessage)
+                  ? (widget.chatMessage.isRevoke
+                      ? _buildRevokedMessage(widget.chatMessage)
+                      : _buildMessage(widget.chatMessage))
+                  : Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 5),
+                      margin: const EdgeInsets.only(bottom: 10),
+                      color: _getBgColor(),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          _getSelectWidget(
+                              chatViewModel.isMultiSelected, chatViewModel),
+                          FutureBuilder<_SenderInfo>(
+                            future:
+                                _getSenderInfo(widget.chatMessage.nimMessage),
+                            builder: (context, snapshot) {
+                              final senderInfo = snapshot.data;
+                              final avatarInfo =
+                                  senderInfo?.avatarInfo ?? _userAvatarInfo;
+                              final roleLabel = senderInfo?.roleLabel;
+                              final nameColor = senderInfo?.nameColor ??
+                                  widget.chatUIConfig?.userNickColor ??
+                                  CommonColors.color_333333;
+                              final enterpriseAccount =
+                                  senderInfo?.enterpriseAccount;
+                              return Expanded(
+                                  child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisAlignment: isSelf()
+                                    ? MainAxisAlignment.end
+                                    : MainAxisAlignment.start,
+                                children: [
+                                  //对方头像
+                                  if (!isSelf())
+                                    _wrapAvatarWithMenu(
+                                      accountId: widget
+                                          .chatMessage.nimMessage.senderId,
+                                      child: InkWell(
+                                        onTap: () {
+                                          if (widget.onTapAvatar != null) {
+                                            if (ChatMessageHelper
+                                                .isReceivedMessageFromAi(widget
+                                                    .chatMessage.nimMessage)) {
+                                              widget.onTapAvatar!(widget
+                                                  .chatMessage
+                                                  .nimMessage
+                                                  .aiConfig
+                                                  ?.accountId);
+                                            } else {
+                                              widget.onTapAvatar!(widget
+                                                  .chatMessage
+                                                  .nimMessage
+                                                  .senderId);
+                                            }
+                                          }
+                                        },
+                                        onLongPress: () {
+                                          if (widget.onAvatarLongPress !=
+                                              null) {
+                                            if (ChatMessageHelper
+                                                .isReceivedMessageFromAi(widget
+                                                    .chatMessage.nimMessage)) {
+                                              widget.onAvatarLongPress!.call(
+                                                  widget.chatMessage.nimMessage
+                                                      .aiConfig?.accountId);
+                                            } else {
+                                              widget.onAvatarLongPress!.call(
+                                                  widget.chatMessage.nimMessage
+                                                      .senderId,
+                                                  isSelf: isSelf());
+                                            }
+                                          }
+                                        },
+                                        child: CustomAvatar(
+                                          width: avatarSize,
+                                          height: avatarSize,
+                                          avatar: avatarInfo.avatar,
+                                          name: avatarInfo.name,
+                                          nameColor: widget
+                                              .chatUIConfig?.userNickColor,
+                                          fontSize: widget
+                                              .chatUIConfig?.userNickTextSize,
+                                          radius: widget
+                                              .chatUIConfig?.avatarCornerRadius,
+                                          bgCode: CustomAvatarColor.avatarColor(
+                                              content: widget.chatMessage
+                                                  .nimMessage.senderId),
                                         ),
-                                      Row(
-                                        mainAxisAlignment: isSelf()
-                                            ? MainAxisAlignment.end
-                                            : MainAxisAlignment.start,
+                                      ),
+                                    ),
+                                  //消息
+                                  Flexible(
+                                    child: Container(
+                                      margin: isSelf()
+                                          ? const EdgeInsets.only(right: 8)
+                                          : const EdgeInsets.only(left: 8),
+                                      child: Column(
+                                        crossAxisAlignment: isSelf()
+                                            ? CrossAxisAlignment.end
+                                            : CrossAxisAlignment.start,
                                         children: [
-                                          if (isSelf() &&
-                                              !widget.chatMessage.isRevoke &&
-                                              _showMessageStatus(
-                                                  widget.chatMessage))
-                                            _getMessageStatus(
-                                                widget.chatMessage),
-                                          Container(
-                                            margin: EdgeInsets.only(
-                                                left: isSelf() ? 8 : 0),
-                                            child: _buildMessageBubble(
-                                                chatViewModel.isMultiSelected,
-                                                maxWidth: messageMaxWidth),
-                                          ),
-                                          if (!chatViewModel.isMultiSelected &&
-                                              _showStopOrRegenMessage(widget
-                                                  .chatMessage.nimMessage))
-                                            Padding(
-                                              padding: EdgeInsets.only(left: 7),
-                                              child: InkWell(
-                                                onTap: () {
-                                                  if (chatViewModel
-                                                      .isMultiSelected) {
-                                                    return;
-                                                  }
-                                                  if (_showStreamStop(widget
-                                                      .chatMessage
-                                                      .nimMessage)) {
-                                                    //正在输出流式布局.可以停止输出
-                                                    NIMMessageAIStreamStopParams
-                                                        params =
-                                                        NIMMessageAIStreamStopParams(
-                                                            operationType:
-                                                                V2NIMMessageAIStreamStopOpType
-                                                                    .V2NIM_MESSAGE_AI_STREAM_STOP_OP_DEFAULT);
-                                                    ChatMessageRepo
-                                                        .stopAIStreamMessage(
-                                                            widget.chatMessage
-                                                                .nimMessage,
-                                                            params);
-                                                  } else {
-                                                    //其他，可以重新生成
-                                                    NIMMessageAIRegenParams
-                                                        params =
-                                                        NIMMessageAIRegenParams(
-                                                            operationType:
-                                                                V2NIMMessageAIRegenOpType
-                                                                    .V2NIM_MESSAGE_AI_REGEN_OP_NEW);
-                                                    ChatMessageRepo
-                                                            .regenAIMessage(
+                                          if (showNickname())
+                                            Container(
+                                              margin: const EdgeInsets.only(
+                                                  bottom: 4),
+                                              child: Row(
+                                                mainAxisSize: MainAxisSize.min,
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.end,
+                                                children: [
+                                                  Flexible(
+                                                    child: Text(
+                                                      avatarInfo.name,
+                                                      overflow:
+                                                          TextOverflow.ellipsis,
+                                                      maxLines: 1,
+                                                      style: TextStyle(
+                                                        fontSize: 13,
+                                                        color: nameColor,
+                                                        fontWeight:
+                                                            FontWeight.bold,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                  if (enterpriseAccount != null)
+                                                    _buildEnterpriseAccount(
+                                                        enterpriseAccount),
+                                                  if (roleLabel != null)
+                                                    _buildRoleBadge(roleLabel),
+                                                ],
+                                              ),
+                                            ),
+                                          Row(
+                                            mainAxisAlignment: isSelf()
+                                                ? MainAxisAlignment.end
+                                                : MainAxisAlignment.start,
+                                            children: [
+                                              if (isSelf() &&
+                                                  !widget
+                                                      .chatMessage.isRevoke &&
+                                                  _showMessageStatus(
+                                                      widget.chatMessage))
+                                                _getMessageStatus(
+                                                    widget.chatMessage),
+                                              Container(
+                                                margin: EdgeInsets.only(
+                                                    left: isSelf() ? 8 : 0),
+                                                child: _buildMessageBubble(
+                                                    chatViewModel
+                                                        .isMultiSelected,
+                                                    maxWidth: messageMaxWidth),
+                                              ),
+                                              if (!chatViewModel
+                                                      .isMultiSelected &&
+                                                  _showStopOrRegenMessage(widget
+                                                      .chatMessage.nimMessage))
+                                                Padding(
+                                                  padding:
+                                                      EdgeInsets.only(left: 7),
+                                                  child: InkWell(
+                                                    onTap: () {
+                                                      if (chatViewModel
+                                                          .isMultiSelected) {
+                                                        return;
+                                                      }
+                                                      if (_showStreamStop(widget
+                                                          .chatMessage
+                                                          .nimMessage)) {
+                                                        //正在输出流式布局.可以停止输出
+                                                        NIMMessageAIStreamStopParams
+                                                            params =
+                                                            NIMMessageAIStreamStopParams(
+                                                                operationType:
+                                                                    V2NIMMessageAIStreamStopOpType
+                                                                        .V2NIM_MESSAGE_AI_STREAM_STOP_OP_DEFAULT);
+                                                        ChatMessageRepo
+                                                            .stopAIStreamMessage(
+                                                                widget
+                                                                    .chatMessage
+                                                                    .nimMessage,
+                                                                params);
+                                                      } else {
+                                                        //其他，可以重新生成
+                                                        NIMMessageAIRegenParams
+                                                            params =
+                                                            NIMMessageAIRegenParams(
+                                                                operationType:
+                                                                    V2NIMMessageAIRegenOpType
+                                                                        .V2NIM_MESSAGE_AI_REGEN_OP_NEW);
+                                                        ChatMessageRepo.regenAIMessage(
                                                                 widget
                                                                     .chatMessage
                                                                     .nimMessage,
                                                                 params)
-                                                        .then((result) {
-                                                      if (!result.isSuccess) {
-                                                        if (result.code ==
-                                                            errorCodeAIRegenNone) {
-                                                          ChatToast.toast(S
-                                                              .of(context)
-                                                              .chatMessageRemovedTip);
-                                                        } else {
-                                                          ChatToast.toast(S
-                                                              .of(context)
-                                                              .chatAiSearchError);
-                                                        }
+                                                            .then((result) {
+                                                          if (!result
+                                                              .isSuccess) {
+                                                            if (result.code ==
+                                                                errorCodeAIRegenNone) {
+                                                              ChatToast.toast(S
+                                                                  .of(context)
+                                                                  .chatMessageRemovedTip);
+                                                            } else {
+                                                              ChatToast.toast(S
+                                                                  .of(context)
+                                                                  .chatAiSearchError);
+                                                            }
+                                                          }
+                                                        });
                                                       }
-                                                    });
-                                                  }
-                                                },
-                                                child: _showStreamStop(widget
-                                                        .chatMessage.nimMessage)
-                                                    ? SvgPicture.asset(
-                                                        'images/ic_ai_stream_stop.svg',
-                                                        package: kPackage,
-                                                        width: 24,
-                                                        height: 24,
-                                                      )
-                                                    : SvgPicture.asset(
-                                                        'images/ic_ai_stream_regen.svg',
-                                                        package: kPackage,
-                                                        width: 24,
-                                                        height: 24),
-                                              ),
-                                            ),
+                                                    },
+                                                    child: _showStreamStop(
+                                                            widget.chatMessage
+                                                                .nimMessage)
+                                                        ? SvgPicture.asset(
+                                                            'images/ic_ai_stream_stop.svg',
+                                                            package: kPackage,
+                                                            width: 24,
+                                                            height: 24,
+                                                          )
+                                                        : SvgPicture.asset(
+                                                            'images/ic_ai_stream_regen.svg',
+                                                            package: kPackage,
+                                                            width: 24,
+                                                            height: 24),
+                                                  ),
+                                                ),
+                                            ],
+                                          ),
+                                          if (quickReactionSection != null)
+                                            quickReactionSection,
+                                          _buildTranslationBubble(
+                                              chatViewModel, messageMaxWidth),
+                                          if (widget.chatMessage
+                                                  .getPinAccId() !=
+                                              null)
+                                            FutureBuilder<String>(
+                                                future: _getUserName(widget
+                                                    .chatMessage
+                                                    .getPinAccId()!),
+                                                builder: (context, snapshot) {
+                                                  return Container(
+                                                      constraints: BoxConstraints(
+                                                          maxWidth:
+                                                              messageMaxWidth),
+                                                      child: Row(
+                                                        crossAxisAlignment:
+                                                            CrossAxisAlignment
+                                                                .center,
+                                                        mainAxisAlignment: isSelf()
+                                                            ? MainAxisAlignment
+                                                                .end
+                                                            : MainAxisAlignment
+                                                                .start,
+                                                        children: [
+                                                          SvgPicture.asset(
+                                                              'images/ic_message_pin.svg',
+                                                              package:
+                                                                  kPackage),
+                                                          _getPinText(
+                                                              _getPintContent(
+                                                                  snapshot
+                                                                      .data),
+                                                              style:
+                                                                  pinTextStyle,
+                                                              userName:
+                                                                  snapshot.data)
+                                                        ],
+                                                      ));
+                                                })
                                         ],
                                       ),
-                                      if (quickReactionSection != null)
-                                        quickReactionSection,
-                                      _buildTranslationBubble(
-                                          chatViewModel, messageMaxWidth),
-                                      if (widget.chatMessage.getPinAccId() !=
-                                          null)
-                                        FutureBuilder<String>(
-                                            future: _getUserName(widget
-                                                .chatMessage
-                                                .getPinAccId()!),
-                                            builder: (context, snapshot) {
-                                              return Container(
-                                                  constraints: BoxConstraints(
-                                                      maxWidth:
-                                                          messageMaxWidth),
-                                                  child: Row(
-                                                    crossAxisAlignment:
-                                                        CrossAxisAlignment
-                                                            .center,
-                                                    mainAxisAlignment: isSelf()
-                                                        ? MainAxisAlignment.end
-                                                        : MainAxisAlignment
-                                                            .start,
-                                                    children: [
-                                                      SvgPicture.asset(
-                                                          'images/ic_message_pin.svg',
-                                                          package: kPackage),
-                                                      _getPinText(
-                                                          _getPintContent(
-                                                              snapshot.data),
-                                                          style: pinTextStyle,
-                                                          userName:
-                                                              snapshot.data)
-                                                    ],
-                                                  ));
-                                            })
-                                    ],
+                                    ),
                                   ),
-                                ),
-                              ),
-                              if (isSelf())
-                                InkWell(
-                                  onTap: () {
-                                    if (widget.onTapAvatar != null) {
-                                      widget.onTapAvatar!(null, isSelf: true);
-                                    }
-                                  },
-                                  child: CustomAvatar(
-                                    width: avatarSize,
-                                    height: avatarSize,
-                                    avatar: getIt<IMLoginService>()
-                                        .userInfo!
-                                        .avatar,
-                                    name: getIt<IMLoginService>()
-                                        .userInfo!
-                                        .name
-                                        .or(getIt<IMLoginService>()
+                                  if (isSelf())
+                                    InkWell(
+                                      onTap: () {
+                                        if (widget.onTapAvatar != null) {
+                                          widget.onTapAvatar!(null,
+                                              isSelf: true);
+                                        }
+                                      },
+                                      child: CustomAvatar(
+                                        width: avatarSize,
+                                        height: avatarSize,
+                                        avatar: getIt<IMLoginService>()
                                             .userInfo!
-                                            .accountId),
-                                    nameColor:
-                                        widget.chatUIConfig?.userNickColor,
-                                    fontSize:
-                                        widget.chatUIConfig?.userNickTextSize,
-                                    radius:
-                                        widget.chatUIConfig?.avatarCornerRadius,
-                                    bgCode: CustomAvatarColor.avatarColor(
-                                        content: getIt<IMLoginService>()
+                                            .avatar,
+                                        name: getIt<IMLoginService>()
                                             .userInfo!
-                                            .accountId),
-                                  ),
-                                )
-                            ],
-                          ));
-                        },
-                      )
-                    ],
-                  ),
-                )
-        ],
-      ),
-      onVisibilityChanged: _onVisibleChange,
+                                            .name
+                                            .or(getIt<IMLoginService>()
+                                                .userInfo!
+                                                .accountId),
+                                        nameColor:
+                                            widget.chatUIConfig?.userNickColor,
+                                        fontSize: widget
+                                            .chatUIConfig?.userNickTextSize,
+                                        radius: widget
+                                            .chatUIConfig?.avatarCornerRadius,
+                                        bgCode: CustomAvatarColor.avatarColor(
+                                          content: getIt<IMLoginService>()
+                                              .userInfo!
+                                              .accountId,
+                                        ),
+                                      ),
+                                    )
+                                ],
+                              ));
+                            },
+                          )
+                        ],
+                      ),
+                    )
+            ],
+          ),
+          onVisibilityChanged: _onVisibleChange,
+        );
+      },
     );
   }
 

@@ -634,10 +634,13 @@ class DesktopConversationPageState extends State<DesktopConversationPage> {
         if (widget.compactLayout) {
           return conversationListPane;
         }
+        final sidebarWidth =
+            DesktopLayoutPreferences.resolveConversationSidebarWidth(
+                MediaQuery.sizeOf(context).width);
         return Row(
           children: [
             SizedBox(
-              width: DesktopLayoutPreferences.conversationSidebarWidth,
+              width: sidebarWidth,
               child: conversationListPane,
             ),
             const VerticalDivider(

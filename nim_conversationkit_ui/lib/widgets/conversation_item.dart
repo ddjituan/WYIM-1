@@ -436,7 +436,6 @@ class ConversationItem extends StatelessWidget {
                           ),
                           child: LayoutBuilder(
                             builder: (context, constraints) {
-                              final compactHeader = constraints.maxWidth < 290;
                               return Row(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
@@ -459,9 +458,8 @@ class ConversationItem extends StatelessWidget {
                                             ),
                                           ),
                                         ),
-                                        if (!compactHeader &&
-                                            messageInfo.enterpriseAccount !=
-                                                null) ...[
+                                        if (messageInfo.enterpriseAccount !=
+                                            null) ...[
                                           const SizedBox(width: 4),
                                           Flexible(
                                             child: Text(
@@ -475,8 +473,7 @@ class ConversationItem extends StatelessWidget {
                                             ),
                                           ),
                                         ],
-                                        if (!compactHeader &&
-                                            showSystemBadge) ...[
+                                        if (showSystemBadge) ...[
                                           const SizedBox(width: 4),
                                           SvgPicture.asset(
                                             'images/admin.svg',
