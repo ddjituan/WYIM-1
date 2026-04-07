@@ -146,4 +146,7 @@ class ConversationKitClientLocalizationsEn
 
   @override
   String get nameCardMessageType => '[名片]';
+
+  @override
+  String get draftPrefix => '[Draft]';
 }

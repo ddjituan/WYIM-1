@@ -17,6 +17,8 @@ import 'package:nim_chatkit/router/imkit_router_factory.dart';
 import 'package:nim_chatkit/service_locator.dart';
 import 'package:nim_chatkit/services/contact/contact_provider.dart';
 import 'package:nim_chatkit_ui/helper/chat_navigation_cache.dart';
+import 'package:nim_chatkit_ui/helper/chat_draft_store.dart';
+import 'package:nim_chatkit_ui/helper/navigation_helper.dart';
 import 'package:netease_plugin_core_kit/netease_plugin_core_kit.dart';
 import 'package:nim_chatkit_ui/helper/chat_message_helper.dart';
 import 'package:nim_chatkit_ui/helper/chat_message_user_helper.dart';
@@ -70,6 +72,7 @@ final double conversationItemHeight = 70;
 class _LastMessageInfo {
   const _LastMessageInfo({
     required this.content,
+    this.isDraft = false,
     this.senderName,
     this.isSystemAccount = false,
     this.enterpriseAccount,
@@ -77,6 +80,7 @@ class _LastMessageInfo {
   });
 
   final String content;
+  final bool isDraft;
   final String? senderName;
   final bool isSystemAccount;
   final EnterpriseAccount? enterpriseAccount;
@@ -103,6 +107,12 @@ class ConversationItem extends StatelessWidget {
 
   Future<_LastMessageInfo> _getLastMessageInfo(BuildContext context) async {
     final content = await _getLastMessageContent(context);
+    final draftPreview = NavigationHelper.isDesktop
+        ? await ChatDraftStore.instance
+            .loadDraftPreview(conversationInfo.getConversationId())
+        : null;
+    final bool isDraft = draftPreview?.isNotEmpty == true;
+    final resolvedContent = isDraft ? draftPreview! : content;
     final lastMsg = conversationInfo.getLastMessage();
     String? senderName;
     if (_isGroupConversation) {
@@ -150,7 +160,8 @@ class ConversationItem extends StatelessWidget {
       } catch (_) {}
     }
     return _LastMessageInfo(
-      content: content,
+      content: resolvedContent,
+      isDraft: isDraft,
       senderName: senderName,
       isSystemAccount: isSystemAccount,
       enterpriseAccount: enterpriseAccount,
@@ -523,6 +534,15 @@ class ConversationItem extends StatelessWidget {
                                   ),
                                 Text.rich(
                                   TextSpan(children: [
+                                    if (messageInfo.isDraft)
+                                      TextSpan(
+                                        text: '${S.of(context).draftPrefix} ',
+                                        style: TextStyle(
+                                          fontSize: config.itemContentSize,
+                                          color: Colors.red,
+                                          height: 1.3,
+                                        ),
+                                      ),
                                     if (conversationInfo.haveBeenAit &&
                                         (conversationInfo
                                                     .conversation.unreadCount ??

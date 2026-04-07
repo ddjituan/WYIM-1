@@ -2550,7 +2550,7 @@ class ChatViewModel extends ChangeNotifier {
     }
 
     ///删除消息,如果失败则调用本地删除
-    ChatMessageRepo.deleteMessage(message.nimMessage).then((value) {
+    sdkDeleteMessage(message.nimMessage).then((value) {
       if (value.isSuccess) {
         _onMessageDeleted(message);
       } else {
@@ -2559,6 +2559,12 @@ class ChatViewModel extends ChangeNotifier {
         });
       }
     });
+  }
+
+  Future<NIMResult<void>> sdkDeleteMessage(NIMMessage anchor,
+      {String? ext}) async {
+    return NimCore.instance.messageService.deleteMessage(
+        message: anchor, serverExtension: ext, onlyDeleteLocal: true);
   }
 
   void _onMessageDeleted(ChatMessage message) {

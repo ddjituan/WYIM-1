@@ -55,6 +55,7 @@
   "joinTeamSearchEmptyTips": "This team does not exist",
   "chatMessageBriefVideoCall": "[Video Call]",
   "chatMessageBriefAudioCall": "[Voice Call]",
+  "draftPrefix": "[Draft]",
   "stickerMessageType": "[贴纸表情]",
   "nameCardMessageType": "[名片]"
 }

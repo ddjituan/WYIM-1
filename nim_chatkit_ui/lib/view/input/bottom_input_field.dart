@@ -36,6 +36,7 @@ import 'package:nim_chatkit/services/message/chat_message.dart';
 import 'package:nim_chatkit/services/message/nim_chat_cache.dart';
 import 'package:nim_chatkit/chatkit_utils.dart';
 import 'package:nim_chatkit/manager/ai_user_manager.dart';
+import 'package:nim_chatkit_ui/helper/chat_draft_store.dart';
 import 'package:nim_chatkit_ui/helper/chat_message_helper.dart';
 import 'package:nim_chatkit_ui/helper/chat_message_user_helper.dart';
 import 'package:nim_chatkit_ui/helper/permission_dialog_helper.dart';
@@ -128,6 +129,7 @@ class BottomInputFieldState extends State<BottomInputField>
 
   ChatMessage? _replyMessageTemp;
   Timer? _speakIntervalTimer;
+  String _desktopDraftSignature = '';
   int _speakIntervalRemain = 0;
 
   static const double _kDesktopToolbarButtonSize = 34;
@@ -2518,6 +2520,7 @@ class BottomInputFieldState extends State<BottomInputField>
       inputController.clear();
       titleController.clear();
       inputText = '';
+      _clearDesktopDraft();
       _aitManager?.cleanAit();
       setState(() {
         _isExpanded = false;
@@ -2712,6 +2715,73 @@ class BottomInputFieldState extends State<BottomInputField>
 
   StreamSubscription? _inputActionSub;
 
+  String _buildDraftSignature(
+      String conversationId, String title, String text) {
+    return '$conversationId|$title|$text';
+  }
+
+  Future<void> _loadDesktopDraft() async {
+    if (!_isDesktopPlatform) {
+      return;
+    }
+    final draft =
+        await ChatDraftStore.instance.loadDraft(widget.conversationId);
+    if (!mounted || draft == null || draft.isEmpty) {
+      return;
+    }
+    if (inputController.text.isNotEmpty || titleController.text.isNotEmpty) {
+      return;
+    }
+    inputController.text = draft.text;
+    titleController.text = draft.title;
+    inputText = inputController.text;
+    if (draft.title.trim().isNotEmpty) {
+      setState(() {
+        _isExpanded = true;
+      });
+    }
+    _desktopDraftSignature = _buildDraftSignature(
+      widget.conversationId,
+      draft.title,
+      draft.text,
+    );
+    _updateSendButtonVisibility();
+  }
+
+  Future<void> _persistDesktopDraft(String conversationId,
+      {bool notifyConversationList = true}) async {
+    if (!_isDesktopPlatform || conversationId.isEmpty) {
+      return;
+    }
+    final text = inputController.text;
+    final title = titleController.text;
+    final nextSignature = _buildDraftSignature(conversationId, title, text);
+    if (_desktopDraftSignature == nextSignature) {
+      return;
+    }
+    _desktopDraftSignature = nextSignature;
+    await ChatDraftStore.instance.saveDraft(
+      conversationId,
+      text: text,
+      title: title,
+    );
+    if (notifyConversationList) {
+      Global.conversationViewModel?.queryConversationList();
+    }
+  }
+
+  void _clearDesktopDraft({bool notifyConversationList = true}) {
+    if (!_isDesktopPlatform) {
+      return;
+    }
+    _desktopDraftSignature =
+        _buildDraftSignature(widget.conversationId, '', '');
+    unawaited(ChatDraftStore.instance.clearDraft(widget.conversationId));
+    if (notifyConversationList) {
+      Global.conversationViewModel?.queryConversationList();
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -2795,6 +2865,7 @@ class BottomInputFieldState extends State<BottomInputField>
     if (_isDesktopPlatform) {
       RawKeyboard.instance.addListener(_handleRawKeyEvent);
       _rawKeyboardListenerAttached = true;
+      unawaited(_loadDesktopDraft());
     }
     _notifySpeakIntervalStateChange();
   }
@@ -2822,6 +2893,7 @@ class BottomInputFieldState extends State<BottomInputField>
   void didUpdateWidget(BottomInputField oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.conversationId != widget.conversationId) {
+      unawaited(_persistDesktopDraft(oldWidget.conversationId));
       _finishDesktopMentionSelection();
       _removeDesktopEmojiPanel(withSetState: false);
 
@@ -2838,6 +2910,13 @@ class BottomInputFieldState extends State<BottomInputField>
         _aitManager = null;
         _currentConversationId = null;
       }
+      _desktopDraftSignature = '';
+      inputController.clear();
+      titleController.clear();
+      inputText = '';
+      if (_isDesktopPlatform) {
+        unawaited(_loadDesktopDraft());
+      }
     }
   }
 
@@ -2847,12 +2926,18 @@ class BottomInputFieldState extends State<BottomInputField>
       if (_focusNode.hasFocus) {
         showKeyboard();
       }
+    } else if (state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.paused ||
+        state == AppLifecycleState.detached) {
+      unawaited(_persistDesktopDraft(widget.conversationId));
     }
     super.didChangeAppLifecycleState(state);
   }
 
   @override
   void dispose() {
+    unawaited(_persistDesktopDraft(widget.conversationId,
+        notifyConversationList: false));
     _inputActionSub?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     _removeDesktopEmojiPanel(withSetState: false);

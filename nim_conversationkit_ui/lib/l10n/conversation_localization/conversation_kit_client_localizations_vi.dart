@@ -146,4 +146,7 @@ class ConversationKitClientLocalizationsVi
 
   @override
   String get nameCardMessageType => '[Danh thiếp]';
+
+  @override
+  String get draftPrefix => '[Bản nháp]';
 }

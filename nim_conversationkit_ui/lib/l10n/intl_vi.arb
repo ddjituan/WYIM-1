@@ -55,6 +55,7 @@
 	"joinTeamSearchEmptyTips": "Nhóm không tồn tại",
 	"chatMessageBriefVideoCall": "[Cuộc gọi video]",
 	"chatMessageBriefAudioCall": "[Cuộc gọi thoại]",
+	"draftPrefix": "[Bản nháp]",
 	"stickerMessageType": "[Nhãn dán]",
 	"nameCardMessageType": "[Danh thiếp]"
 }

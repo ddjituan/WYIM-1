@@ -362,6 +362,12 @@ abstract class ConversationKitClientLocalizations {
   /// In en, this message translates to:
   /// **'[名片]'**
   String get nameCardMessageType;
+
+  /// No description provided for @draftPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'[Draft]'**
+  String get draftPrefix;
 }
 
 class _ConversationKitClientLocalizationsDelegate

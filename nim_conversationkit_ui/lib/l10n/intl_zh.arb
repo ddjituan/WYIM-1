@@ -55,6 +55,7 @@
   "joinTeamSearchEmptyTips": "该群组不存在",
   "chatMessageBriefVideoCall": "[视频通话]",
   "chatMessageBriefAudioCall": "[语音通话]",
+  "draftPrefix": "[草稿]",
   "stickerMessageType": "[贴纸表情]",
   "nameCardMessageType": "[名片]"
 }
