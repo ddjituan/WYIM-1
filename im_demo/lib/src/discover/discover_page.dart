@@ -12,7 +12,6 @@ import 'package:nim_chatkit/services/login/im_login_service.dart';
 import 'package:nim_core_v2/nim_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:webview_flutter/webview_flutter.dart';
-import 'package:webview_windows/webview_windows.dart' as windows_webview;
 import 'package:nim_chatkit/router/imkit_router.dart';
 import 'package:im_demo/l10n/S.dart';
 
@@ -357,11 +356,7 @@ class DiscoverPageState extends State<DiscoverPage> with RouteAware {
       !kIsWeb && defaultTargetPlatform == TargetPlatform.windows;
   WebViewController? _webViewController;
   inapp.InAppWebViewController? _androidWebViewController;
-  windows_webview.WebviewController? _windowsWebViewController;
-  StreamSubscription<windows_webview.LoadingState>? _windowsLoadingSubscription;
-  StreamSubscription<windows_webview.WebErrorStatus>?
-      _windowsLoadErrorSubscription;
-  bool _windowsInitialized = false;
+  inapp.InAppWebViewController? _windowsWebViewController;
   String? _currentUrl;
   String? _currentCode;
   bool _isLoading = false;
@@ -409,9 +404,6 @@ class DiscoverPageState extends State<DiscoverPage> with RouteAware {
   @override
   void dispose() {
     IMKitRouter.instance.routeObserver.unsubscribe(this);
-    _windowsLoadingSubscription?.cancel();
-    _windowsLoadErrorSubscription?.cancel();
-    _windowsWebViewController?.dispose();
     _onUserProfileChangedSubscription?.cancel();
     unawaited(_androidWebViewController?.clearCache());
     _urlController.dispose();
@@ -735,13 +727,8 @@ class DiscoverPageState extends State<DiscoverPage> with RouteAware {
       _currentCode = null;
       _webViewController = null;
       _androidWebViewController = null;
-      _windowsLoadingSubscription?.cancel();
-      _windowsLoadErrorSubscription?.cancel();
-      _windowsLoadingSubscription = null;
-      _windowsLoadErrorSubscription = null;
       _windowsWebViewController?.dispose();
       _windowsWebViewController = null;
-      _windowsInitialized = false;
       _isLoading = false;
       _lastWebError = null;
     });
@@ -881,11 +868,7 @@ class DiscoverPageState extends State<DiscoverPage> with RouteAware {
 
   bool get _hasActiveWebView {
     if (_isWindows) {
-      final controller = _windowsWebViewController;
-      if (controller == null) {
-        return false;
-      }
-      return controller.value.isInitialized;
+      return _windowsWebViewController != null;
     }
     if (_isAndroid) {
       if (_useProxy) {
@@ -898,13 +881,47 @@ class DiscoverPageState extends State<DiscoverPage> with RouteAware {
 
   Widget _buildWebViewContent() {
     if (_isWindows) {
-      final controller = _windowsWebViewController;
-      if (controller == null || !controller.value.isInitialized) {
-        return const Center(child: CircularProgressIndicator());
-      }
-      return windows_webview.Webview(
-        controller,
-        permissionRequested: _handleWindowsPermissionRequested,
+      return inapp.InAppWebView(
+        initialUrlRequest: _currentUrl != null
+            ? inapp.URLRequest(url: inapp.WebUri(_currentUrl!))
+            : null,
+        initialSettings: inapp.InAppWebViewSettings(
+          javaScriptEnabled: true,
+        ),
+        onWebViewCreated: (controller) {
+          _windowsWebViewController = controller;
+        },
+        onLoadStart: (_, __) {
+          if (mounted) {
+            setState(() {
+              _isLoading = true;
+              _lastWebError = null;
+            });
+          }
+        },
+        onLoadStop: (_, __) {
+          if (mounted) {
+            setState(() {
+              _isLoading = false;
+            });
+          }
+        },
+        onReceivedError: (_, request, ___) {
+          if (request.isForMainFrame == true && mounted) {
+            setState(() {
+              _isLoading = false;
+              _lastWebError = _invalidActivationMessage;
+            });
+          }
+        },
+        onReceivedHttpError: (_, request, ___) {
+          if (request.isForMainFrame == true && mounted) {
+            setState(() {
+              _isLoading = false;
+              _lastWebError = _invalidActivationMessage;
+            });
+          }
+        },
       );
     }
     if (_isAndroid) {
@@ -965,104 +982,6 @@ class DiscoverPageState extends State<DiscoverPage> with RouteAware {
       return const Center(child: CircularProgressIndicator());
     }
     return WebViewWidget(controller: controller);
-  }
-
-  Future<void> _loadWindowsUrl(String url) async {
-    final controller = await _ensureWindowsWebViewController();
-    if (controller == null || !mounted) {
-      return;
-    }
-    try {
-      await controller.loadUrl(url);
-    } on PlatformException catch (e) {
-      if (!mounted) {
-        return;
-      }
-      setState(() {
-        _isLoading = false;
-        _lastWebError = e.message ?? _invalidActivationMessage;
-      });
-    }
-  }
-
-  Future<windows_webview.WebviewController?>
-      _ensureWindowsWebViewController() async {
-    if (!_isWindows) {
-      return null;
-    }
-    _windowsWebViewController ??= windows_webview.WebviewController();
-    final controller = _windowsWebViewController!;
-    _windowsLoadErrorSubscription ??= controller.onLoadError.listen((error) {
-      if (!mounted) {
-        return;
-      }
-      setState(() {
-        _isLoading = false;
-        _lastWebError = _invalidActivationMessage;
-      });
-    });
-    _windowsLoadingSubscription ??=
-        controller.loadingState.listen(_handleWindowsLoadingState);
-    if (_windowsInitialized) {
-      return controller;
-    }
-    try {
-      LogUtils.instance.w('webview', 'Starting initialize()');
-      await controller.initialize();
-      LogUtils.instance.w('webview', 'initialize() succeeded');
-      await controller.setBackgroundColor(Colors.transparent);
-      LogUtils.instance.w('webview', 'setBackgroundColor() succeeded');
-      await controller.setPopupWindowPolicy(
-        windows_webview.WebviewPopupWindowPolicy.deny,
-      );
-      LogUtils.instance.w('webview', 'setPopupWindowPolicy() succeeded');
-      if (!mounted) {
-        return controller;
-      }
-      setState(() {
-        _windowsInitialized = true;
-      });
-    } on PlatformException catch (e) {
-      LogUtils.instance.w(
-          'webview', 'PlatformException: code=${e.code}, message=${e.message}');
-      if (!mounted) {
-        return controller;
-      }
-      setState(() {
-        _windowsInitialized = false;
-        _isLoading = false;
-        _lastWebError = e.message ?? _invalidActivationMessage;
-      });
-    } catch (e) {
-      LogUtils.instance.w('webview', 'Unexpected exception: $e');
-      if (!mounted) {
-        return controller;
-      }
-      setState(() {
-        _windowsInitialized = false;
-        _isLoading = false;
-        _lastWebError = _invalidActivationMessage;
-      });
-    }
-    return controller;
-  }
-
-  void _handleWindowsLoadingState(windows_webview.LoadingState state) {
-    if (!mounted) {
-      return;
-    }
-    setState(() {
-      _isLoading = state == windows_webview.LoadingState.loading;
-    });
-  }
-
-  Future<windows_webview.WebviewPermissionDecision>
-      _handleWindowsPermissionRequested(
-    String url,
-    windows_webview.WebviewPermissionKind kind,
-    bool isUserInitiated,
-  ) async {
-    return windows_webview.WebviewPermissionDecision.allow;
   }
 
   void _handleLongPressStart(LongPressStartDetails details) {
@@ -1164,7 +1083,12 @@ class DiscoverPageState extends State<DiscoverPage> with RouteAware {
           _lastWebError = null;
         }
       });
-      unawaited(_loadWindowsUrl(normalizedUrl));
+      final controller = _windowsWebViewController;
+      if (controller != null) {
+        controller.loadUrl(
+          urlRequest: inapp.URLRequest(url: inapp.WebUri(normalizedUrl)),
+        );
+      }
       return;
     }
     if (_isAndroid) {
