@@ -58,8 +58,6 @@ class ChatMessageHeroPreview extends StatelessWidget {
   final ValueChanged<String>? onTapReply;
   final bool enableReedit;
 
-  static const int _reeditTimeout = 2 * 60 * 1000;
-
   bool get _isSelf {
     if (ui_helper.ChatMessageHelper.isReceivedMessageFromAi(
         message.nimMessage)) {
@@ -242,7 +240,9 @@ class ChatMessageHeroPreview extends StatelessWidget {
       revokedMessageInfo =
           RevokedMessageInfo.fromMap(revokeContent.cast<String, dynamic>());
     }
-    final displayText = S.of(context).chatMessageHaveBeenRevoked;
+    final displayText = message.nimMessage.text?.isNotEmpty == true
+        ? message.nimMessage.text!
+        : S.of(context).chatMessageHaveBeenRevoked;
     final textStyle = TextStyle(
       fontSize: _getMessageTextSize(),
       color: _getMessageTextColor(),
@@ -279,14 +279,7 @@ class ChatMessageHeroPreview extends StatelessWidget {
   }
 
   bool _shouldShowReedit(RevokedMessageInfo? revokedInfo) {
-    if (!_isSelf || revokedInfo == null) {
-      return false;
-    }
-    final revokeTime = revokedInfo.revokeTime ?? message.nimMessage.createTime;
-    if (revokeTime == null) {
-      return false;
-    }
-    return DateTime.now().millisecondsSinceEpoch - revokeTime < _reeditTimeout;
+    return revokedInfo != null;
   }
 
   Widget _buildMessageReply(BuildContext context) {

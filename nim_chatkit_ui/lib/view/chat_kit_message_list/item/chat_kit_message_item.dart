@@ -219,9 +219,6 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
 
   final subscriptions = <StreamSubscription>[];
 
-  //重新编辑展示时间
-  static const reeditTime = 2 * 60 * 1000;
-
   late UserAvatarInfo _userAvatarInfo = widget.chatMessage.nimMessage.senderId!
       .getCacheAvatar(widget.chatMessage.nimMessage.senderId!);
 
@@ -385,18 +382,10 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
   }
 
   bool _showReeditText(RevokedMessageInfo? revokedMessageInfo) {
-    var message = widget.chatMessage;
-    return isSelf() &&
-        revokedMessageInfo != null &&
-        DateTime.now().millisecondsSinceEpoch -
-                (revokedMessageInfo.revokeTime ??
-                    message.nimMessage.createTime!) <
-            reeditTime;
+    return revokedMessageInfo != null;
   }
 
   Widget _buildRevokedMessage(ChatMessage message) {
-    return Container();
-    // ignore: dead_code
     RevokedMessageInfo? revokedMessageInfo;
     Map<String, dynamic>? localExtension;
     if (message.nimMessage.localExtension?.isNotEmpty == true) {
@@ -422,7 +411,9 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
       revokedMessageInfo =
           RevokedMessageInfo.fromMap(revokeContent.cast<String, dynamic>());
     }
-    final displayText = S.of().chatMessageHaveBeenRevoked;
+    final displayText = message.nimMessage.text?.isNotEmpty == true
+        ? message.nimMessage.text!
+        : S.of().chatMessageHaveBeenRevoked;
     final canReedit = _showReeditText(revokedMessageInfo);
     final baseStyle = TextStyle(fontSize: 12, color: '#999999'.toColor());
     final children = <Widget>[

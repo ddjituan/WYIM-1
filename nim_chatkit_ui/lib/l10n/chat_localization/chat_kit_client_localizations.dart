@@ -406,11 +406,29 @@ abstract class ChatKitClientLocalizations {
   /// **'You recalled {message}'**
   String chatMessageRevokeSelfTip(String message);
 
+  /// No description provided for @chatMessageRevokeOtherTip.
+  ///
+  /// In en, this message translates to:
+  /// **'You recalled the other party\'s {message}'**
+  String chatMessageRevokeOtherTip(String message);
+
   /// No description provided for @chatMessageRevokeUserTip.
   ///
   /// In en, this message translates to:
   /// **'{revoker} recalled {message}'**
   String chatMessageRevokeUserTip(String revoker, String message);
+
+  /// No description provided for @chatMessageDeleteSelfTip.
+  ///
+  /// In en, this message translates to:
+  /// **'You deleted your {message}'**
+  String chatMessageDeleteSelfTip(String message);
+
+  /// No description provided for @chatMessageDeleteOtherTip.
+  ///
+  /// In en, this message translates to:
+  /// **'You deleted the other party\'s {message}'**
+  String chatMessageDeleteOtherTip(String message);
 
   /// No description provided for @chatMessageRevokedContentText.
   ///

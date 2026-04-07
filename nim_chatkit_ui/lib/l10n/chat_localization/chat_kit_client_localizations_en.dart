@@ -178,8 +178,23 @@ class ChatKitClientLocalizationsEn extends ChatKitClientLocalizations {
   }
 
   @override
+  String chatMessageRevokeOtherTip(String message) {
+    return 'You recalled the other party\'s $message';
+  }
+
+  @override
   String chatMessageRevokeUserTip(String revoker, String message) {
     return '$revoker recalled $message';
+  }
+
+  @override
+  String chatMessageDeleteSelfTip(String message) {
+    return 'You deleted your $message';
+  }
+
+  @override
+  String chatMessageDeleteOtherTip(String message) {
+    return 'You deleted the other party\'s $message';
   }
 
   @override

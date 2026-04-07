@@ -34,10 +34,8 @@ import 'package:nim_chatkit/message/message_revoke_info.dart';
 import 'package:nim_chatkit/repo/chat_message_repo.dart';
 import 'package:nim_chatkit/repo/chat_service_observer_repo.dart';
 import 'package:nim_chatkit_ui/helper/chat_message_helper.dart';
-import 'package:nim_chatkit_ui/helper/chat_message_user_helper.dart';
 import 'package:nim_chatkit_ui/helper/merge_message_helper.dart';
 import 'package:nim_chatkit_ui/helper/thumb_helper.dart';
-import 'package:nim_chatkit_ui/model/revoke_custom_message.dart';
 import 'package:nim_chatkit_ui/services/media_auto_download_policy.dart';
 import 'package:nim_chatkit_ui/services/media_settings_service.dart';
 import 'package:nim_core_v2/nim_core.dart';
@@ -60,6 +58,8 @@ class QuickReactionAvatarInfo {
       {required this.accountId, required this.displayName, this.avatar});
 }
 
+enum _LocalOperationType { revoke, delete }
+
 class ChatViewModel extends ChangeNotifier {
   static const String logTag = 'ChatViewModel';
   static final Set<String> _prefetchingAttachmentIds = <String>{};
@@ -75,9 +75,6 @@ class ChatViewModel extends ChangeNotifier {
   }
 
   static const String typeState = "typing";
-
-  static String get _unknownUserDisplayName =>
-      S.of().chatUnknownUserDisplayName;
 
   //默认上下文的取值范围
   static const int aiMessageSize = 30;
@@ -1138,8 +1135,7 @@ class ChatViewModel extends ChangeNotifier {
     return false;
   }
 
-  void _onMessageRevokedNotify(
-      NIMMessageRevokeNotification notification) async {
+  void _onMessageRevokedNotify(NIMMessageRevokeNotification notification) {
     //不处理自己revoke的消息
     if (notification.revokeAccountId == IMKitClient.account() &&
         revokeMessageId == notification.messageRefer?.messageClientId) {
@@ -1148,21 +1144,14 @@ class ChatViewModel extends ChangeNotifier {
     final messageClientId = notification.messageRefer?.messageClientId;
     final int pos = _messageList
         .indexWhere((e) => e.nimMessage.messageClientId == messageClientId);
-    final String? targetId =
-        pos >= 0 ? _messageList[pos].nimMessage.senderId : null;
-
-    final tipText = await _composeRevokeMessageText(
-        revokerId: notification.revokeAccountId, targetId: targetId);
-
-    final localMessage = await ChatKitClientRepo.instance
-        .onMessageRevokedNotify(notification, tipText);
-    if (localMessage.isSuccess && localMessage.data != null && pos >= 0) {
-      _messageList[pos] = ChatMessage(localMessage.data!);
-      _selectedMessages.removeWhere((element) =>
-          element.messageClientId ==
-          notification.messageRefer?.messageClientId);
-      notifyListeners();
+    if (pos < 0) {
+      return;
     }
+    final removedMessage = _messageList.removeAt(pos);
+    _evictQuickCommentsForMessage(removedMessage.nimMessage);
+    _selectedMessages.removeWhere((element) =>
+        element.messageClientId == notification.messageRefer?.messageClientId);
+    notifyListeners();
   }
 
   ///将消息插入列表，确保插入后的消息新消息在前，
@@ -2548,14 +2537,15 @@ class ChatViewModel extends ChangeNotifier {
     if (!await haveConnectivity()) {
       return;
     }
+    final preferredIndex = _findMessageIndex(message.nimMessage);
 
     ///删除消息,如果失败则调用本地删除
     sdkDeleteMessage(message.nimMessage).then((value) {
       if (value.isSuccess) {
-        _onMessageDeleted(message);
+        unawaited(_onMessageDeleted(message, preferredIndex: preferredIndex));
       } else {
         ChatMessageRepo.deleteLocalMessage(message.nimMessage).then((value) {
-          _onMessageDeleted(message);
+          unawaited(_onMessageDeleted(message, preferredIndex: preferredIndex));
         });
       }
     });
@@ -2567,12 +2557,58 @@ class ChatViewModel extends ChangeNotifier {
         message: anchor, serverExtension: ext, onlyDeleteLocal: true);
   }
 
-  void _onMessageDeleted(ChatMessage message) {
-    final removed = _messageList.remove(message);
+  Future<void> _onMessageDeleted(ChatMessage message,
+      {int? preferredIndex}) async {
+    // Snapshot the position before any await. After awaits the
+    // observeMessageDelete listener may have already removed the message,
+    // so `pos` is used only as a fallback insertion point.
+    var pos = _findMessageIndex(message.nimMessage);
+    final foundOriginal = pos >= 0;
     _evictQuickCommentsForMessage(message.nimMessage);
-    if (removed) {
-      notifyListeners();
+    if (!foundOriginal) {
+      if (preferredIndex == null || preferredIndex < 0) {
+        return;
+      }
+      pos = preferredIndex > _messageList.length
+          ? _messageList.length
+          : preferredIndex;
     }
+
+    final tipText = _composeLocalOperationMessageText(
+      originalMessage: message.nimMessage,
+      operation: _LocalOperationType.delete,
+      operatorId: IMKitClient.account(),
+      targetId: message.nimMessage.senderId,
+    );
+
+    final localMessage =
+        await ChatKitClientRepo.instance.onMessageRevoked(message, tipText);
+    // After the await, observeMessageDelete may have fired and already removed
+    // the original message. Re-check to avoid overwriting an unrelated message.
+    final currentPos = _findMessageIndex(message.nimMessage);
+    if (localMessage.isSuccess && localMessage.data != null) {
+      final replacement = ChatMessage(localMessage.data!);
+      if (currentPos >= 0) {
+        _messageList[currentPos] = replacement;
+      } else {
+        _messageList.insert(pos.clamp(0, _messageList.length), replacement);
+      }
+    } else {
+      final localTips =
+          await _buildLocalOperationTipsMessage(tipText, message.nimMessage);
+      if (localTips != null) {
+        // Re-check again after the second await.
+        final currentPos2 = _findMessageIndex(message.nimMessage);
+        if (currentPos2 >= 0) {
+          _messageList[currentPos2] = localTips;
+        } else {
+          _messageList.insert(pos.clamp(0, _messageList.length), localTips);
+        }
+      }
+    }
+    _selectedMessages.removeWhere((element) =>
+        element.messageClientId == message.nimMessage.messageClientId);
+    notifyListeners();
   }
 
   ///撤回消息
@@ -2591,17 +2627,16 @@ class ChatViewModel extends ChangeNotifier {
   }
 
   void _onMessageRevoked(ChatMessage revokedMsg) async {
-    final tipText = await _composeRevokeMessageText(
-        revokerId: IMKitClient.account(),
-        targetId: revokedMsg.nimMessage.senderId);
+    final tipText = _composeLocalOperationMessageText(
+      originalMessage: revokedMsg.nimMessage,
+      operation: _LocalOperationType.revoke,
+      operatorId: IMKitClient.account(),
+      targetId: revokedMsg.nimMessage.senderId,
+    );
     final localMessage =
         await ChatKitClientRepo.instance.onMessageRevoked(revokedMsg, tipText);
     if (localMessage.isSuccess && localMessage.data != null) {
-      await _sendRevokeCustomNotification(
-          originalMessage: revokedMsg.nimMessage,
-          revokerId: IMKitClient.account(),
-          targetId: revokedMsg.nimMessage.senderId);
-      int pos = _messageList.indexOf(revokedMsg);
+      int pos = _findMessageIndex(revokedMsg.nimMessage);
       if (pos >= 0) {
         _messageList[pos] = ChatMessage(localMessage.data!);
         _selectedMessages.removeWhere((element) =>
@@ -2611,120 +2646,102 @@ class ChatViewModel extends ChangeNotifier {
     }
   }
 
-  Future<String> _composeRevokeMessageText(
-      {required String? revokerId,
-      required String? targetId,
-      bool personalizeSelf = true}) async {
-    final l10n = S.of();
-    final String contentLabel = l10n.chatMessageRevokedContentText;
-    final String? selfId = IMKitClient.account();
-    final bool hasRevoker = revokerId?.isNotEmpty == true;
-    final bool hasTarget = targetId?.isNotEmpty == true;
-    final bool revokerIsSelf =
-        personalizeSelf && hasRevoker && selfId != null && revokerId == selfId;
-    final bool revokerMatchesTarget =
-        hasRevoker && hasTarget && revokerId == targetId;
-
-    if (revokerIsSelf && (!hasTarget || revokerMatchesTarget)) {
-      return l10n.chatMessageRevokeSelfTip(contentLabel);
+  int _findMessageIndex(NIMMessage target) {
+    final clientId = target.messageClientId;
+    if (clientId?.isNotEmpty == true) {
+      final byClient = _messageList.indexWhere(
+          (e) => e.nimMessage.messageClientId == target.messageClientId);
+      if (byClient >= 0) {
+        return byClient;
+      }
     }
 
-    final String revokerName = await _resolveChatDisplayName(revokerId,
-        personalizeSelf: personalizeSelf);
+    final serverId = target.messageServerId;
+    if (serverId?.isNotEmpty == true && serverId != '0' && serverId != '-1') {
+      final byServer = _messageList
+          .indexWhere((e) => e.nimMessage.messageServerId == serverId);
+      if (byServer >= 0) {
+        return byServer;
+      }
+    }
 
-    if (!hasTarget || revokerMatchesTarget) {
-      if (revokerIsSelf) {
+    return -1;
+  }
+
+  String _composeLocalOperationMessageText(
+      {required NIMMessage originalMessage,
+      required _LocalOperationType operation,
+      required String? operatorId,
+      required String? targetId}) {
+    final l10n = S.of();
+    final String contentLabel =
+        _resolveOperationMessageContent(originalMessage);
+    final String? selfId = IMKitClient.account();
+    final bool operatorIsSelf = operatorId?.isNotEmpty == true &&
+        selfId != null &&
+        operatorId == selfId;
+    final bool targetIsSelf =
+        targetId?.isNotEmpty == true && selfId != null && targetId == selfId;
+
+    if (operation == _LocalOperationType.revoke) {
+      if (!operatorIsSelf || targetIsSelf) {
         return l10n.chatMessageRevokeSelfTip(contentLabel);
       }
-      return l10n.chatMessageRevokeUserTip(revokerName, contentLabel);
+      return l10n.chatMessageRevokeOtherTip(contentLabel);
     }
 
-    final String targetName = await _resolveChatDisplayName(targetId,
-        personalizeSelf: personalizeSelf);
-    return l10n.chatMessageRevokedOperatorTip(
-        revokerName, targetName, contentLabel);
+    if (!operatorIsSelf || targetIsSelf) {
+      return l10n.chatMessageDeleteSelfTip(contentLabel);
+    }
+    return l10n.chatMessageDeleteOtherTip(contentLabel);
   }
 
-  Future<String> _resolveChatDisplayName(String? accountId,
-      {bool personalizeSelf = true}) async {
-    if (accountId == null || accountId.isEmpty) {
-      return _unknownUserDisplayName;
-    }
-
-    final String? selfId = IMKitClient.account();
-    if (personalizeSelf && selfId != null && accountId == selfId) {
-      return S.of().chatPronounSelf;
-    }
-
-    if (conversationType == NIMConversationType.team ||
-        conversationType == NIMConversationType.superTeam) {
-      final String teamId = await sessionId;
-      if (teamId.isNotEmpty) {
-        final String teamName = await _getTeamDisplayName(teamId, accountId);
-        if (teamName.isNotEmpty) {
-          return teamName;
+  String _resolveOperationMessageContent(NIMMessage message) {
+    final l10n = S.of();
+    switch (message.messageType) {
+      case NIMMessageType.text:
+        return l10n.chatMessageRevokedContentText;
+      case NIMMessageType.image:
+        return l10n.chatMessageRevokedContentImage;
+      case NIMMessageType.audio:
+        return l10n.chatMessageRevokedContentAudio;
+      case NIMMessageType.video:
+        return l10n.chatMessageRevokedContentVideo;
+      case NIMMessageType.file:
+        return l10n.chatMessageRevokedContentFile;
+      case NIMMessageType.location:
+        return l10n.chatMessageRevokedContentLocation;
+      case NIMMessageType.call:
+        return l10n.chatMessageRevokedContentCall;
+      case NIMMessageType.custom:
+        if (message.text == kCustomMessageStickerKey) {
+          return l10n.chatMessageRevokedContentSticker;
         }
-      }
+        return l10n.chatMessageRevokedContentGeneric;
+      default:
+        return l10n.chatMessageRevokedContentGeneric;
     }
-
-    try {
-      final String name = await accountId.getUserName();
-      if (name.isNotEmpty) {
-        return name;
-      }
-    } catch (_) {}
-    return accountId;
   }
 
-  Future<void> _sendRevokeCustomNotification(
-      {required NIMMessage? originalMessage,
-      required String? revokerId,
-      required String? targetId}) async {
-    if (originalMessage == null) {
-      return;
+  Future<ChatMessage?> _buildLocalOperationTipsMessage(
+      String tipText, NIMMessage referenceMessage) async {
+    final tipResult = await MessageCreator.createTipsMessage(tipText);
+    if (!tipResult.isSuccess || tipResult.data == null) {
+      return null;
     }
-    if (revokerId == null || revokerId.isEmpty) {
-      return;
-    }
-    if (targetId == null || targetId.isEmpty) {
-      return;
-    }
-
-    final revokerName =
-        await _resolveChatDisplayName(revokerId, personalizeSelf: false);
-    final targetName =
-        await _resolveChatDisplayName(targetId, personalizeSelf: false);
-    final messageTypeName = originalMessage.messageType?.name ?? 'unknown';
-    final payload = RevokeCustomMessageData.buildAttachment(
-        revokerId: revokerId,
-        revokerName: revokerName,
-        targetId: targetId,
-        targetName: targetName,
-        messageType: messageTypeName,
-        messageText: originalMessage.messageType == NIMMessageType.text
-            ? originalMessage.text
-            : originalMessage.text,
-        revokeTime: DateTime.now().millisecondsSinceEpoch);
-    final customMessageResult =
-        await MessageCreator.createCustomMessage('', jsonEncode(payload));
-    if (!customMessageResult.isSuccess || customMessageResult.data == null) {
-      return;
-    }
-    final customMessage = customMessageResult.data!;
-    customMessage.messageConfig =
+    final message = tipResult.data!;
+    message.conversationId = referenceMessage.conversationId ?? conversationId;
+    message.conversationType =
+        referenceMessage.conversationType ?? conversationType;
+    message.senderId = IMKitClient.account();
+    message.messageConfig =
         NIMMessageConfig(unreadEnabled: false, historyEnabled: false);
-    customMessage.pushConfig = NIMMessagePushConfig(pushEnabled: false);
-    sendMessage(customMessage, pushConfig: customMessage.pushConfig);
-  }
-
-  Future<String> _getTeamDisplayName(String teamId, String accountId) async {
-    try {
-      final nickname = await getUserNickInTeam(teamId, accountId);
-      if (nickname.isNotEmpty) {
-        return nickname;
-      }
-    } catch (_) {}
-    return accountId;
+    message.createTime = referenceMessage.createTime;
+    await NimCore.instance.messageService.insertMessageToLocal(
+      message: message,
+      conversationId: conversationId,
+    );
+    return ChatMessage(message);
   }
 
   String? _quickCommentCacheKeyFromMessage(NIMMessage message) {

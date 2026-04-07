@@ -176,8 +176,23 @@ class ChatKitClientLocalizationsZh extends ChatKitClientLocalizations {
   }
 
   @override
+  String chatMessageRevokeOtherTip(String message) {
+    return '您撤回了对方的$message';
+  }
+
+  @override
   String chatMessageRevokeUserTip(String revoker, String message) {
     return '$revoker撤回了$message';
+  }
+
+  @override
+  String chatMessageDeleteSelfTip(String message) {
+    return '您删除了自己的$message';
+  }
+
+  @override
+  String chatMessageDeleteOtherTip(String message) {
+    return '您删除了对方的$message';
   }
 
   @override

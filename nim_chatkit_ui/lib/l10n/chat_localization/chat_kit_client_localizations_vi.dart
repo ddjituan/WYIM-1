@@ -179,8 +179,23 @@ class ChatKitClientLocalizationsVi extends ChatKitClientLocalizations {
   }
 
   @override
+  String chatMessageRevokeOtherTip(String message) {
+    return 'Bạn đã thu hồi $message của đối phương';
+  }
+
+  @override
   String chatMessageRevokeUserTip(String revoker, String message) {
     return '$revoker đã thu hồi $message';
+  }
+
+  @override
+  String chatMessageDeleteSelfTip(String message) {
+    return 'Bạn đã xóa $message của chính mình';
+  }
+
+  @override
+  String chatMessageDeleteOtherTip(String message) {
+    return 'Bạn đã xóa $message của đối phương';
   }
 
   @override
