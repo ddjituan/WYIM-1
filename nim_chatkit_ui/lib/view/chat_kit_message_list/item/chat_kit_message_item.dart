@@ -55,6 +55,7 @@ import 'package:nim_chatkit_ui/view/chat_kit_message_list/item/chat_kit_message_
 import 'package:nim_chatkit_ui/view/chat_kit_message_list/pop_menu/chat_kit_pop_actions.dart';
 import 'package:nim_chatkit_ui/view/page/chat_message_ack_page.dart';
 import 'package:nim_chatkit_ui/view/page/chat_search_page.dart';
+import 'package:nim_chatkit_ui/view/input/emoji/emoji_text.dart';
 import 'package:nim_chatkit_ui/view_model/chat_view_model.dart';
 import 'package:nim_core_v2/nim_core.dart';
 import 'package:provider/provider.dart';
@@ -208,6 +209,8 @@ class _AvatarMenuTargetState {
 
 class ChatKitMessageItemState extends State<ChatKitMessageItem>
     with AutomaticKeepAliveClientMixin<ChatKitMessageItem> {
+  static final RegExp _replyEmojiRegExp = RegExp(r'\[[^\[]{1,10}\]');
+
   int showTimeInterval = ChatKitClient.instance.chatUIConfig.showTimeInterval;
 
   static const maxReceiptNum = 100;
@@ -484,12 +487,16 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
             future: ChatMessageHelper.getReplayMessageText(
                 context, messageRefer!, message.nimMessage.conversationId!),
             builder: (context, snapshot) {
-              return Text(
-                '| ${snapshot.data}',
+              return Text.rich(
+                TextSpan(
+                  children: _buildReplyPreviewSpans(
+                    '| ${snapshot.data ?? ''}',
+                    TextStyle(fontSize: 13, color: '#929299'.toColor()),
+                  ),
+                ),
                 textWidthBasis: TextWidthBasis.parent,
                 overflow: TextOverflow.ellipsis,
                 maxLines: 1,
-                style: TextStyle(fontSize: 13, color: '#929299'.toColor()),
               );
             },
           ),
@@ -497,6 +504,55 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
             widget.scrollToIndex(messageRefer.messageClientId!);
           },
         ));
+  }
+
+  List<InlineSpan> _buildReplyPreviewSpans(String text, TextStyle style) {
+    final spans = <InlineSpan>[];
+    final matches = _replyEmojiRegExp.allMatches(text);
+    if (matches.isEmpty) {
+      return [TextSpan(text: text, style: style)];
+    }
+
+    var start = 0;
+    for (final match in matches) {
+      if (match.start > start) {
+        spans.add(TextSpan(
+          text: text.substring(start, match.start),
+          style: style,
+        ));
+      }
+      final tag = match.group(0);
+      final emojiSpan = _buildReplyEmojiSpan(tag, style);
+      if (emojiSpan != null) {
+        spans.add(emojiSpan);
+      } else if (tag != null && tag.isNotEmpty) {
+        spans.add(TextSpan(text: tag, style: style));
+      }
+      start = match.end;
+    }
+
+    if (start < text.length) {
+      spans.add(TextSpan(text: text.substring(start), style: style));
+    }
+    return spans;
+  }
+
+  WidgetSpan? _buildReplyEmojiSpan(String? tag, TextStyle style) {
+    final emoji = EmojiUtil.instance.emojiMap[tag ?? ''];
+    if (emoji == null) {
+      return null;
+    }
+    final fontSize = style.fontSize ?? 13;
+    final size = (fontSize * 1.2).clamp(14.0, 18.0).toDouble();
+    return WidgetSpan(
+      alignment: PlaceholderAlignment.middle,
+      child: Image.asset(
+        emoji.source,
+        package: kPackage,
+        width: size,
+        height: size,
+      ),
+    );
   }
 
   Widget _buildMessage(ChatMessage message) {
