@@ -28,8 +28,9 @@ import 'package:nim_chatkit/services/login/im_login_service.dart';
 import 'package:nim_chatkit_ui/helper/navigation_helper.dart';
 import 'package:nim_core_v2/nim_core.dart';
 import 'package:netease_common_ui/base/default_language.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 class SplashPage extends StatefulWidget {
   final Uint8List? deviceToken;
@@ -458,38 +459,100 @@ class _SplashState extends State<SplashPage> {
     return false;
   }
 
+  Future<bool> _tryRepairWindowsCorruptedJson(Object error) async {
+    if (!Platform.isWindows) {
+      return false;
+    }
+    final message = error.toString().toLowerCase();
+    final likelyCorruptedJson = message.contains('shared_preferences.json') ||
+        message.contains('libcachedimagedata.json') ||
+        message.contains('formatexception') ||
+        message.contains('unexpected character');
+    if (!likelyCorruptedJson) {
+      return false;
+    }
+
+    try {
+      final supportDir = await getApplicationSupportDirectory();
+      final candidates = <File>[
+        File(p.join(supportDir.path, 'shared_preferences.json')),
+        File(p.join(supportDir.path, 'libCachedImageData.json')),
+      ];
+      var deletedAny = false;
+      for (final file in candidates) {
+        if (await file.exists()) {
+          await file.delete();
+          deletedAny = true;
+        }
+      }
+      return deletedAny;
+    } catch (_) {
+      return false;
+    }
+  }
+
   Future<void> _doInit() async {
     final s = S.of(context);
     final appKey = await _loadCurrentAppKey();
     if (appKey == null || appKey.isEmpty) {
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _sdkReady = false;
+        _initFailed = true;
+        _checkingAutoLogin = false;
+        _initError = s.splashInitFailedMessage;
+      });
       return;
     }
-    try {
-      var options = await NIMSDKOptionsConfig.getSDKOptions(appKey);
-      final success = await IMKitClient.init(appKey, options);
-      if (success) {
-        initMessageFilter();
-        final credentials = await AutoLoginStorage.load();
-        final savedCredentials = await AutoLoginStorage.loadSaved();
-        setState(() {
-          _sdkReady = true;
-          _checkingAutoLogin = credentials != null && !Platform.isWindows;
-          _savedCredentials = savedCredentials ?? credentials;
-        });
-        if (credentials != null) {
-          await _tryAutoLogin(credentials);
+    var retriedAfterRepair = false;
+    while (true) {
+      try {
+        var options = await NIMSDKOptionsConfig.getSDKOptions(appKey);
+        final success = await IMKitClient.init(appKey, options);
+        if (!mounted) {
+          return;
         }
-      } else {
+        if (success) {
+          initMessageFilter();
+          final credentials = await AutoLoginStorage.load();
+          final savedCredentials = await AutoLoginStorage.loadSaved();
+          setState(() {
+            _sdkReady = true;
+            _initFailed = false;
+            _initError = null;
+            _checkingAutoLogin = credentials != null && !Platform.isWindows;
+            _savedCredentials = savedCredentials ?? credentials;
+          });
+          if (credentials != null) {
+            await _tryAutoLogin(credentials);
+          }
+        } else {
+          setState(() {
+            _sdkReady = false;
+            _initFailed = true;
+            _checkingAutoLogin = false;
+            _initError = s.splashInitFailedMessage;
+          });
+        }
+        return;
+      } catch (e) {
+        if (!retriedAfterRepair && await _tryRepairWindowsCorruptedJson(e)) {
+          retriedAfterRepair = true;
+          continue;
+        }
+        if (!mounted) {
+          return;
+        }
         setState(() {
+          _sdkReady = false;
           _initFailed = true;
-          _initError = s.splashInitFailedMessage;
+          _checkingAutoLogin = false;
+          _initError = s.splashInitException(e.toString());
         });
+        return;
       }
-    } catch (e) {
-      setState(() {
-        _initFailed = true;
-        _initError = s.splashInitException(e.toString());
-      });
     }
   }
 

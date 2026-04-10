@@ -314,7 +314,29 @@ class _ChatThumbViewState extends State<ChatThumbView> {
     );
     _autoDownloadScheduled = true;
     try {
-      await NimCore.instance.storageService.downloadAttachment(params);
+      final result =
+          await NimCore.instance.storageService.downloadAttachment(params);
+      if (!mounted || !result.isSuccess) {
+        _autoDownloadScheduled = false;
+        return;
+      }
+
+      final downloadedPath = result.data;
+      if (downloadedPath == null || downloadedPath.isEmpty) {
+        _autoDownloadScheduled = false;
+        return;
+      }
+
+      if (attachment is NIMMessageImageAttachment) {
+        attachment.path = downloadedPath;
+        _localPath = downloadedPath;
+      } else if (attachment is NIMMessageVideoAttachment) {
+        attachment.path = downloadedPath;
+      }
+
+      if (mounted) {
+        setState(() {});
+      }
     } catch (_) {
       _autoDownloadScheduled = false;
     }
