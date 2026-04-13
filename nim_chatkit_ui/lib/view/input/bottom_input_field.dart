@@ -118,6 +118,8 @@ class BottomInputFieldState extends State<BottomInputField>
   bool _showSendButton = false;
   late AnimationController _sendButtonController;
   bool _inputHasFocus = false;
+  bool _desktopShowEachMessageTime = false;
+  bool _desktopMessageTimeListenerAttached = false;
 
   AitManager? _aitManager;
   String? _currentConversationId;
@@ -580,12 +582,7 @@ class BottomInputFieldState extends State<BottomInputField>
     }
 
     if (isMessageTimeAction) {
-      return ValueListenableBuilder<bool>(
-        valueListenable: OtherSettingsStore.showEachMessageTimeNotifier,
-        builder: (context, showMessageTime, child) {
-          return buildButton(showMessageTime);
-        },
-      );
+      return buildButton(_desktopShowEachMessageTime);
     }
     return buildButton(false);
   }
@@ -639,13 +636,54 @@ class BottomInputFieldState extends State<BottomInputField>
     final __ = sessionId;
     final ___ = sessionType;
     final ____ = messageSender;
-    final config = await OtherSettingsStore.load();
+    final nextValue = !_desktopShowEachMessageTime;
+    if (mounted) {
+      setState(() {
+        _desktopShowEachMessageTime = nextValue;
+      });
+    } else {
+      _desktopShowEachMessageTime = nextValue;
+    }
     await OtherSettingsStore.save(
-      config.copyWith(showEachMessageTime: !config.showEachMessageTime),
+      OtherSettingsConfig(
+        showEachMessageTime: nextValue,
+        autoTranslate: OtherSettingsStore.autoTranslateNotifier.value,
+      ),
     );
     if (mounted) {
       _focusNode.requestFocus();
     }
+  }
+
+  Future<void> _initDesktopMessageTimeCache() async {
+    final config = await OtherSettingsStore.load();
+    if (!_desktopMessageTimeListenerAttached) {
+      OtherSettingsStore.showEachMessageTimeNotifier
+          .addListener(_onDesktopMessageTimePreferenceChanged);
+      _desktopMessageTimeListenerAttached = true;
+    }
+    final value = config.showEachMessageTime;
+    if (!mounted) {
+      _desktopShowEachMessageTime = value;
+      return;
+    }
+    setState(() {
+      _desktopShowEachMessageTime = value;
+    });
+  }
+
+  void _onDesktopMessageTimePreferenceChanged() {
+    final value = OtherSettingsStore.showEachMessageTimeNotifier.value;
+    if (_desktopShowEachMessageTime == value) {
+      return;
+    }
+    if (!mounted) {
+      _desktopShowEachMessageTime = value;
+      return;
+    }
+    setState(() {
+      _desktopShowEachMessageTime = value;
+    });
   }
 
   List<ActionItem> _buildDesktopToolbarActions(ActionItem? emojiAction) {
@@ -2908,7 +2946,7 @@ class BottomInputFieldState extends State<BottomInputField>
       _currentConversationId = widget.conversationId;
     }
     if (_isDesktopPlatform) {
-      unawaited(OtherSettingsStore.load());
+      unawaited(_initDesktopMessageTimeCache());
       RawKeyboard.instance.addListener(_handleRawKeyEvent);
       _rawKeyboardListenerAttached = true;
       unawaited(_loadDesktopDraft());
@@ -2992,6 +3030,11 @@ class BottomInputFieldState extends State<BottomInputField>
     _focusNode.dispose();
     _viewModel.removeListener(onViewModelChange);
     _aitManager?.dispose();
+    if (_desktopMessageTimeListenerAttached) {
+      OtherSettingsStore.showEachMessageTimeNotifier
+          .removeListener(_onDesktopMessageTimePreferenceChanged);
+      _desktopMessageTimeListenerAttached = false;
+    }
     if (_rawKeyboardListenerAttached) {
       RawKeyboard.instance.removeListener(_handleRawKeyEvent);
       _rawKeyboardListenerAttached = false;
