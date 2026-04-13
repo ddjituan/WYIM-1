@@ -5,6 +5,7 @@
 import 'dart:io';
 
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:nim_chatkit/extension.dart';
 import 'package:nim_chatkit_ui/chat_kit_client.dart';
@@ -105,8 +106,9 @@ class _ChatThumbViewState extends State<ChatThumbView> {
 
     return Container(
       decoration: BoxDecoration(
-          border: Border.all(color: const Color(0xffe2e5e8), width: 1),
-          borderRadius: widget.radius),
+        border: Border.all(color: const Color(0xffe2e5e8), width: 1),
+        borderRadius: widget.radius,
+      ),
       child: ClipRRect(
         borderRadius: widget.radius,
         child: GestureDetector(
@@ -195,9 +197,14 @@ class _ChatThumbViewState extends State<ChatThumbView> {
       if (!ThumbHelper.isRemoteHttpUrl(attachment.url)) {
         return "";
       }
+
+      if (!kIsWeb && defaultTargetPlatform == TargetPlatform.windows) {
+        return attachment.url ?? "";
+      }
+
       var thumbUrl = ThumbHelper.makeImageThumbUrl(context,
           attachment.url ?? '', attachment.width ?? 0, attachment.height ?? 0);
-      return thumbUrl ?? "";
+      return thumbUrl ?? attachment.url ?? "";
     }
     return "";
   }
