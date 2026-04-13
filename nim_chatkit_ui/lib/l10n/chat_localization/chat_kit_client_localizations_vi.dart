@@ -992,6 +992,9 @@ class ChatKitClientLocalizationsVi extends ChatKitClientLocalizations {
   String get bottomInputTooltipVideo => 'Băng hình';
 
   @override
+  String get bottomInputTooltipMessageTime => 'Thời gian tin nhắn';
+
+  @override
   String get bottomInputTooltipNamecard => 'Danh thiếp';
 
   @override

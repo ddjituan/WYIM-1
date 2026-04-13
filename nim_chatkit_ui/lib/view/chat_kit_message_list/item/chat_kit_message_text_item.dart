@@ -252,8 +252,27 @@ class ChatKitMessageTextState extends State<ChatKitMessageTextItem> {
     if (timestamp == null || timestamp <= 0) {
       return null;
     }
-    final dateTime = DateTime.fromMillisecondsSinceEpoch(timestamp);
-    return intl.DateFormat('HH:mm').format(dateTime);
+    final locale = Localizations.localeOf(context);
+    final duration = _desktopTimezoneOffsetForLocale(locale);
+    final utcTime = DateTime.fromMillisecondsSinceEpoch(timestamp, isUtc: true);
+    final localizedTime = utcTime.add(duration);
+    final localeName = locale.countryCode?.isNotEmpty == true
+        ? '${locale.languageCode}_${locale.countryCode}'
+        : locale.languageCode;
+    return intl.DateFormat.yMd(localeName).add_Hm().format(localizedTime);
+  }
+}
+
+Duration _desktopTimezoneOffsetForLocale(Locale locale) {
+  switch (locale.languageCode.toLowerCase()) {
+    case 'zh':
+      return const Duration(hours: 8);
+    case 'en':
+      return const Duration(hours: -5);
+    case 'vi':
+      return const Duration(hours: 7);
+    default:
+      return DateTime.now().timeZoneOffset;
   }
 }
 

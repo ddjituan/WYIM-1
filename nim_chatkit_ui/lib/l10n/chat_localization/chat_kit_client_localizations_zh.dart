@@ -970,6 +970,9 @@ class ChatKitClientLocalizationsZh extends ChatKitClientLocalizations {
   String get bottomInputTooltipVideo => '视频';
 
   @override
+  String get bottomInputTooltipMessageTime => '消息时间';
+
+  @override
   String get bottomInputTooltipNamecard => '名片';
 
   @override

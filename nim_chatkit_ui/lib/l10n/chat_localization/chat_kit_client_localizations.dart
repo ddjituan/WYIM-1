@@ -1780,6 +1780,12 @@ abstract class ChatKitClientLocalizations {
   /// **'Video'**
   String get bottomInputTooltipVideo;
 
+  /// No description provided for @bottomInputTooltipMessageTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Message time'**
+  String get bottomInputTooltipMessageTime;
+
   /// No description provided for @bottomInputTooltipNamecard.
   ///
   /// In en, this message translates to:

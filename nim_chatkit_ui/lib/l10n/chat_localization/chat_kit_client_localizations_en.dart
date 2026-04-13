@@ -991,6 +991,9 @@ class ChatKitClientLocalizationsEn extends ChatKitClientLocalizations {
   String get bottomInputTooltipVideo => 'Video';
 
   @override
+  String get bottomInputTooltipMessageTime => 'Message time';
+
+  @override
   String get bottomInputTooltipNamecard => 'Namecard';
 
   @override

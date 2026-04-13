@@ -92,6 +92,7 @@ class BottomInputField extends StatefulWidget {
 class BottomInputFieldState extends State<BottomInputField>
     with WidgetsBindingObserver, TickerProviderStateMixin {
   static const String _kTeamExtensionTextOnlyKey = 'yxTextOnlyMode';
+  static const String _kDesktopMessageTimeAction = 'desktop_message_time';
   static const String blank = ' ';
   static const double _kMobileActionButtonSize = 40;
   static const double _kMobileInputMinHeight = 36;
@@ -532,38 +533,61 @@ class BottomInputFieldState extends State<BottomInputField>
       };
     }
     final bool isEmojiAction = action.type == ActionConstants.emoji;
+    final bool isMessageTimeAction = action.type == _kDesktopMessageTimeAction;
     final bool emojiActive = isEmojiAction && _desktopEmojiVisible;
     final bool isQuickReplyAction = action.type == ActionConstants.quickReply;
     final bool quickReplyActive =
         isQuickReplyAction && widget.desktopQuickReplyVisible;
-    final bool isActive = emojiActive || quickReplyActive;
-    Widget button = GestureDetector(
-      onTap: tapHandler,
-      child: Container(
-        width: _kDesktopToolbarButtonSize,
-        height: _kDesktopToolbarButtonSize,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: isActive ? const Color(0xfff0f6ff) : Colors.white,
-          borderRadius: BorderRadius.circular(6),
-          border: Border.all(
-            color: isActive ? const Color(0xff337eff) : Colors.transparent,
+    Widget buildButton(bool showMessageTime) {
+      final bool isActive = emojiActive ||
+          quickReplyActive ||
+          (isMessageTimeAction && showMessageTime);
+      final Widget icon = isMessageTimeAction
+          ? Icon(
+              Icons.schedule_outlined,
+              size: 18,
+              color:
+                  isActive ? const Color(0xFF337EFF) : const Color(0xFF232832),
+            )
+          : action.icon;
+      Widget button = GestureDetector(
+        onTap: tapHandler,
+        child: Container(
+          width: _kDesktopToolbarButtonSize,
+          height: _kDesktopToolbarButtonSize,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: isActive ? const Color(0xfff0f6ff) : Colors.white,
+            borderRadius: BorderRadius.circular(6),
+            border: Border.all(
+              color: isActive ? const Color(0xff337eff) : Colors.transparent,
+            ),
           ),
+          child: icon,
         ),
-        child: action.icon,
-      ),
-    );
-    if (isEmojiAction) {
-      button = CompositedTransformTarget(
-        link: _desktopEmojiLink,
-        child: KeyedSubtree(key: _desktopEmojiButtonKey, child: button),
+      );
+      if (isEmojiAction) {
+        button = CompositedTransformTarget(
+          link: _desktopEmojiLink,
+          child: KeyedSubtree(key: _desktopEmojiButtonKey, child: button),
+        );
+      }
+      return Tooltip(
+        message: action.title ?? '',
+        child: button,
+        verticalOffset: -50,
       );
     }
-    return Tooltip(
-      message: action.title ?? "",
-      child: button,
-      verticalOffset: -50,
-    );
+
+    if (isMessageTimeAction) {
+      return ValueListenableBuilder<bool>(
+        valueListenable: OtherSettingsStore.showEachMessageTimeNotifier,
+        builder: (context, showMessageTime, child) {
+          return buildButton(showMessageTime);
+        },
+      );
+    }
+    return buildButton(false);
   }
 
   _onUserCardActionTap(
@@ -606,6 +630,22 @@ class BottomInputFieldState extends State<BottomInputField>
       return;
     }
     handler(context, sessionId, sessionType);
+  }
+
+  Future<void> _onDesktopToggleMessageTimeTap(
+      BuildContext context, String sessionId, NIMConversationType sessionType,
+      {NIMMessageSender? messageSender}) async {
+    final _ = context;
+    final __ = sessionId;
+    final ___ = sessionType;
+    final ____ = messageSender;
+    final config = await OtherSettingsStore.load();
+    await OtherSettingsStore.save(
+      config.copyWith(showEachMessageTime: !config.showEachMessageTime),
+    );
+    if (mounted) {
+      _focusNode.requestFocus();
+    }
   }
 
   List<ActionItem> _buildDesktopToolbarActions(ActionItem? emojiAction) {
@@ -652,6 +692,11 @@ class BottomInputFieldState extends State<BottomInputField>
         icon: const Icon(Icons.history, size: 18, color: Color(0xFF232832)),
         onTap: historyEnabled ? _onHistoryActionTap : null,
         enable: historyEnabled));
+    actions.add(ActionItem(
+        type: _kDesktopMessageTimeAction,
+        title: S.of(context).bottomInputTooltipMessageTime,
+        icon: const SizedBox.shrink(),
+        onTap: _onDesktopToggleMessageTimeTap));
     return actions;
   }
 
@@ -2863,6 +2908,7 @@ class BottomInputFieldState extends State<BottomInputField>
       _currentConversationId = widget.conversationId;
     }
     if (_isDesktopPlatform) {
+      unawaited(OtherSettingsStore.load());
       RawKeyboard.instance.addListener(_handleRawKeyEvent);
       _rawKeyboardListenerAttached = true;
       unawaited(_loadDesktopDraft());
