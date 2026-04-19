@@ -68,8 +68,6 @@ class TeamKitMemberListPage extends StatefulWidget {
 }
 
 class TeamKitMemberListPageState extends BaseState<TeamKitMemberListPage> {
-  bool forceShowLoadingPreview = false;
-
   void _onFilterChange(String text, BuildContext context) {
     context.read<TeamSettingViewModel>().filterByText(text, teamId: widget.tId);
   }
@@ -80,10 +78,6 @@ class TeamKitMemberListPageState extends BaseState<TeamKitMemberListPage> {
           color: Colors.transparent,
         ),
       );
-
-  void _loadMoreMembers() {
-    NIMChatCache.instance.fetchTeamMember(widget.tId, loadMore: true);
-  }
 
   List<TeamMemberSuspension> _buildSuspensionMembers(
       List<UserInfoWithTeam> members) {
@@ -282,7 +276,7 @@ class TeamKitMemberListPageState extends BaseState<TeamKitMemberListPage> {
                         prefixIcon: const Icon(Icons.search)),
                   ),
                 ),
-                (forceShowLoadingPreview || isLoadingAllMembers)
+                isLoadingAllMembers
                     ? const Expanded(
                         child: Center(
                           child: CircularProgressIndicator(),
@@ -295,7 +289,6 @@ class TeamKitMemberListPageState extends BaseState<TeamKitMemberListPage> {
                                   const EdgeInsets.symmetric(horizontal: 20),
                               memberList: suspensionMembers,
                               isShowIndexBar: showIndexBar,
-                              onEndReached: _loadMoreMembers,
                               divideLineColor: '#F5F8FC'.toColor(),
                               textColor: '#B3B7BC'.toColor(),
                               indexBarOptions: IndexBarOptions(

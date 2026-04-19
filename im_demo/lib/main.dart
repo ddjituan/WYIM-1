@@ -8,6 +8,7 @@ import 'dart:io';
 import 'package:bitsdojo_window/bitsdojo_window.dart';
 import 'package:bot_toast/bot_toast.dart';
 import 'package:bugly_pro_flutter/bugly.dart';
+import 'package:bugly_pro_flutter/src/data/exception.dart';
 import 'package:common/common.dart';
 import 'package:common/error_code.dart';
 import 'package:desktop_multi_window/desktop_multi_window.dart';
@@ -176,6 +177,13 @@ void main(List<String> args) async {
         _installErrorFilters();
         zone.run(() => runApp(const MainApp()));
         Bugly.enableLooperStack(true);
+        Future.delayed(Duration(seconds: 3), () {
+          Bugly.reportException(BuglyException(
+            ExceptionType.app,
+            "test exception",
+            null,
+          ));
+        });
       },
       beforeInitRunner: (options) {
         options.appId = '93ee2a90a7'; // 注册产品的appid

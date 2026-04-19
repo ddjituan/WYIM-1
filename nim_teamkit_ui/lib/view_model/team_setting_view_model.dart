@@ -118,19 +118,26 @@ class TeamSettingViewModel extends ChangeNotifier {
     }
   }
 
-  void requestTeamMembers(String teamId) async {
-    //先从缓存中获取
-    userInfoData = NIMChatCache.instance.teamMembers;
-    if (userInfoData?.isNotEmpty != true) {
-      NIMChatCache.instance.fetchTeamMember(teamId);
-    }
-    filterList = userInfoData;
+  Future<void> requestTeamMembers(String teamId) async {
+    // Enter page: always fetch all members by pagination first, then render.
+    _searchKey = null;
+    _allMembersFetched = false;
+    _allMembersForSearch = null;
+    userInfoData = const [];
+    filterList = const [];
     notifyListeners();
+    await _fetchAllMembersForSearch(teamId, forceRefresh: true);
   }
 
   /// 分页拉取全量群成员，供搜索使用
-  Future<void> _fetchAllMembersForSearch(String teamId) async {
-    if (_allMembersFetched || _fetchingAllMembers) return;
+  Future<void> _fetchAllMembersForSearch(String teamId,
+      {bool forceRefresh = false}) async {
+    if (_fetchingAllMembers) return;
+    if (_allMembersFetched && !forceRefresh) return;
+    if (forceRefresh) {
+      _allMembersFetched = false;
+      _allMembersForSearch = null;
+    }
     _fetchingAllMembers = true;
     notifyListeners();
     try {
@@ -155,6 +162,12 @@ class TeamSettingViewModel extends ChangeNotifier {
       } while (!finished && (nextToken?.isNotEmpty ?? false));
       _allMembersForSearch = allMembers;
       _allMembersFetched = true;
+      userInfoData = _allMembersForSearch;
+      if (_searchKey == null || _searchKey!.isEmpty) {
+        filterList = userInfoData;
+      } else {
+        _applyFilter(_searchKey!, notify: false);
+      }
     } finally {
       _fetchingAllMembers = false;
       notifyListeners();
@@ -187,7 +200,12 @@ class TeamSettingViewModel extends ChangeNotifier {
 
     _teamSub.addAll([
       NIMChatCache.instance.teamMembersNotifier.listen((event) {
+        if (_fetchingAllMembers) {
+          return;
+        }
         userInfoData = event;
+        _allMembersForSearch = event;
+        _allMembersFetched = true;
         //更新完毕后重新排序,可能有新成员加入
         filterByText(_searchKey);
         //移除选择列表中不存在的成员
@@ -238,21 +256,15 @@ class TeamSettingViewModel extends ChangeNotifier {
     _searchKey = filterStr;
     if (filterStr == null || filterStr.isEmpty) {
       //过滤关键字为空时显示所有成员
-      filterList = userInfoData;
+      filterList = _allMembersForSearch ?? userInfoData;
       notifyListeners();
       return;
     }
-    // 如果尚未拉取全量成员，先拉取再搜索
-    if (!_allMembersFetched && teamId != null) {
-      _fetchAllMembersForSearch(teamId).then((_) {
-        _applyFilter(filterStr);
-      });
-      return;
-    }
+    // Search is local-only; filter from in-memory member list.
     _applyFilter(filterStr);
   }
 
-  void _applyFilter(String filterStr) {
+  void _applyFilter(String filterStr, {bool notify = true}) {
     final sourceList =
         (_allMembersFetched ? _allMembersForSearch : userInfoData) ?? [];
     var filterResult = sourceList.where((member) {
@@ -286,7 +298,9 @@ class TeamSettingViewModel extends ChangeNotifier {
       return a.teamInfo.joinTime - b.teamInfo.joinTime;
     });
     filterList = filterResult;
-    notifyListeners();
+    if (notify) {
+      notifyListeners();
+    }
   }
 
   Future<void> muteTeam(String teamId, bool mute) async {

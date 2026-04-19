@@ -1741,6 +1741,144 @@ class BottomInputFieldState extends State<BottomInputField>
         false;
   }
 
+  Future<bool> _showDesktopVideoSendConfirmDialog({
+    required String fileName,
+  }) async {
+    if (!mounted) {
+      return false;
+    }
+    final title = _buildDesktopPasteDialogTitle();
+    final theme = Theme.of(context);
+    final cancelText = S.of(context).messageCancel;
+    final sendText = S.of(context).chatMessageSendAction;
+    return await showDialog<bool>(
+          context: context,
+          barrierDismissible: false,
+          builder: (dialogContext) {
+            final viewSize = MediaQuery.sizeOf(dialogContext);
+            final horizontalInset =
+                min(160.0, max(16.0, viewSize.width * 0.12));
+            final verticalInset = min(120.0, max(12.0, viewSize.height * 0.06));
+            final dialogMaxHeight =
+                max(220.0, viewSize.height - verticalInset * 2);
+            return Dialog(
+              insetPadding: EdgeInsets.symmetric(
+                horizontal: horizontalInset,
+                vertical: verticalInset,
+              ),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(18),
+              ),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: 460,
+                  maxHeight: dialogMaxHeight,
+                ),
+                child: SingleChildScrollView(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                title,
+                                style: const TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w600,
+                                  color: Color(0xFF111927),
+                                ),
+                              ),
+                            ),
+                            IconButton(
+                              splashRadius: 18,
+                              icon: const Icon(
+                                Icons.close,
+                                size: 18,
+                                color: Color(0xFF9CA3AF),
+                              ),
+                              onPressed: () =>
+                                  Navigator.of(dialogContext).pop(false),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 14, vertical: 16),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFF5F6FA),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: const Color(0xFFE5E7EB)),
+                          ),
+                          child: Row(
+                            children: [
+                              Icon(
+                                Icons.videocam_outlined,
+                                size: 20,
+                                color: theme.primaryColor,
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  fileName,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 14,
+                                    color: Color(0xFF111927),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 20),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: OutlinedButton(
+                                onPressed: () =>
+                                    Navigator.of(dialogContext).pop(false),
+                                style: OutlinedButton.styleFrom(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 12,
+                                  ),
+                                ),
+                                child: Text(cancelText),
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: FilledButton(
+                                onPressed: () =>
+                                    Navigator.of(dialogContext).pop(true),
+                                style: FilledButton.styleFrom(
+                                  backgroundColor: theme.primaryColor,
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 12,
+                                  ),
+                                ),
+                                child: Text(sendText),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            );
+          },
+        ) ??
+        false;
+  }
+
   String _buildDesktopPasteDialogTitle() {
     final prefix = S.of(context).messageForwardTo;
     final chatName = _viewModel.chatTitle.trim();
@@ -2000,6 +2138,13 @@ class BottomInputFieldState extends State<BottomInputField>
                 S.of(context).chatMessageFileSizeOverLimit("$overSize"));
             continue;
           }
+          final fileName = _fileNameFromPath(xFile.path);
+          final confirmed = await _showDesktopVideoSendConfirmDialog(
+            fileName: fileName,
+          );
+          if (!confirmed) {
+            continue;
+          }
           final controller = VideoPlayerController.file(file);
           try {
             await controller.initialize();
@@ -2011,7 +2156,7 @@ class BottomInputFieldState extends State<BottomInputField>
             }
             _viewModel.sendVideoMessage(
               xFile.path,
-              xFile.path.split('/').last,
+              fileName,
               duration.inMilliseconds,
               size.width.isFinite ? size.width.toInt() : 0,
               size.height.isFinite ? size.height.toInt() : 0,
