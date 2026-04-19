@@ -179,23 +179,8 @@ class ChatKitClientLocalizationsVi extends ChatKitClientLocalizations {
   }
 
   @override
-  String chatMessageRevokeOtherTip(String message) {
-    return 'Bạn đã thu hồi $message của đối phương';
-  }
-
-  @override
   String chatMessageRevokeUserTip(String revoker, String message) {
     return '$revoker đã thu hồi $message';
-  }
-
-  @override
-  String chatMessageDeleteSelfTip(String message) {
-    return 'Bạn đã xóa $message của chính mình';
-  }
-
-  @override
-  String chatMessageDeleteOtherTip(String message) {
-    return 'Bạn đã xóa $message của đối phương';
   }
 
   @override
@@ -992,9 +977,6 @@ class ChatKitClientLocalizationsVi extends ChatKitClientLocalizations {
   String get bottomInputTooltipVideo => 'Băng hình';
 
   @override
-  String get bottomInputTooltipMessageTime => 'Thời gian tin nhắn';
-
-  @override
   String get bottomInputTooltipNamecard => 'Danh thiếp';
 
   @override
@@ -1231,4 +1213,22 @@ class ChatKitClientLocalizationsVi extends ChatKitClientLocalizations {
 
   @override
   String get teamMessageHistory => 'Lịch sử trò chuyện';
+
+  @override
+  String chatMessageRevokeOtherTip(String message) {
+    return 'Bạn đã thu hồi $message của đối phương';
+  }
+
+  @override
+  String chatMessageDeleteOtherTip(String message) {
+    return 'Bạn đã xóa $message của đối phương';
+  }
+
+  @override
+  String chatMessageDeleteSelfTip(String message) {
+    return 'Bạn đã xóa $message của chính mình';
+  }
+
+  @override
+  String get bottomInputTooltipMessageTime => 'Thời gian tin nhắn';
 }

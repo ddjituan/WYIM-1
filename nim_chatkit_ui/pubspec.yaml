@@ -85,6 +85,7 @@ dependencies:
   bitsdojo_window: ^0.1.5
   super_clipboard: ^0.9.1
   pasteboard: ^0.4.0
+  desktop_drop: ^0.7.0
   lottie_tgs: ^2.7.1
   heic_to_png_jpg: ^0.0.6
   wechat_assets_picker: ^10.1.1

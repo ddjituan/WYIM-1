@@ -857,4 +857,29 @@
   ,"translateFailed":"翻译失败"
   ,"selectAll":"全选"
   ,"teamMessageHistory":"历史聊天记录"
+  ,"chatMessageRevokeOtherTip":"您撤回了对方的{message}"
+		,"@chatMessageRevokeOtherTip": {
+		"placeholders": {
+		"message": {
+			"type": "String"
+		}
+		}
+	}
+	,"chatMessageDeleteOtherTip":"您删除了对方的{message}"
+		,"@chatMessageDeleteOtherTip": {
+		"placeholders": {
+		"message": {
+			"type": "String"
+		}
+		}
+	}
+	,"chatMessageDeleteSelfTip":"您删除了自己的{message}"
+		,"@chatMessageDeleteSelfTip": {
+		"placeholders": {
+		"message": {
+			"type": "String"
+		}
+		}
+	}
+	,"bottomInputTooltipMessageTime":"消息时间"
 }

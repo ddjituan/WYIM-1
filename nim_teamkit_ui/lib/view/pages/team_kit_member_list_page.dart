@@ -68,8 +68,10 @@ class TeamKitMemberListPage extends StatefulWidget {
 }
 
 class TeamKitMemberListPageState extends BaseState<TeamKitMemberListPage> {
+  bool forceShowLoadingPreview = false;
+
   void _onFilterChange(String text, BuildContext context) {
-    context.read<TeamSettingViewModel>().filterByText(text);
+    context.read<TeamSettingViewModel>().filterByText(text, teamId: widget.tId);
   }
 
   OutlineInputBorder _border() => const OutlineInputBorder(
@@ -163,6 +165,8 @@ class TeamKitMemberListPageState extends BaseState<TeamKitMemberListPage> {
         return viewModel;
       },
       builder: (context, child) {
+        final bool isLoadingAllMembers =
+            context.watch<TeamSettingViewModel>().isLoadingAllMembers;
         var memberList = context.watch<TeamSettingViewModel>().filterList;
         if (!widget.showOwnerAndManager) {
           memberList = memberList
@@ -278,57 +282,64 @@ class TeamKitMemberListPageState extends BaseState<TeamKitMemberListPage> {
                         prefixIcon: const Icon(Icons.search)),
                   ),
                 ),
-                members.isNotEmpty
-                    ? Expanded(
-                        child: TeamAZListViewContainer(
-                          padding: const EdgeInsets.symmetric(horizontal: 20),
-                          memberList: suspensionMembers,
-                          isShowIndexBar: showIndexBar,
-                          onEndReached: _loadMoreMembers,
-                          divideLineColor: '#F5F8FC'.toColor(),
-                          textColor: '#B3B7BC'.toColor(),
-                          indexBarOptions: IndexBarOptions(
-                            selectItemDecoration: BoxDecoration(
-                              color: Theme.of(context).primaryColor,
-                              shape: BoxShape.circle,
-                            ),
-                            selectTextStyle: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 12,
-                            ),
-                          ),
-                          itemBuilder: (context, index) {
-                            final item = suspensionMembers[index];
-                            return TeamMemberListItem(
-                              teamMember: item.member,
-                              isGroupTeam: widget.isGroupTeam,
-                              isSelectModel: widget.isSelectModel,
-                              maxSelectCount: widget.maxSelectCount,
-                              disableClickMember: widget.disableClickMember,
-                            );
-                          },
+                (forceShowLoadingPreview || isLoadingAllMembers)
+                    ? const Expanded(
+                        child: Center(
+                          child: CircularProgressIndicator(),
                         ),
                       )
-                    : Column(
-                        children: [
-                          SizedBox(
-                            height: 170,
-                          ),
-                          SvgPicture.asset(
-                            'images/ic_member_empty.svg',
-                            package: kPackage,
-                          ),
-                          Padding(
-                            padding: EdgeInsets.only(top: 18),
-                            child: Text(
-                              S.of(context).teamMemberEmpty,
-                              style: TextStyle(
-                                  color: CommonColors.color_b3b7bc,
-                                  fontSize: 14),
+                    : members.isNotEmpty
+                        ? Expanded(
+                            child: TeamAZListViewContainer(
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 20),
+                              memberList: suspensionMembers,
+                              isShowIndexBar: showIndexBar,
+                              onEndReached: _loadMoreMembers,
+                              divideLineColor: '#F5F8FC'.toColor(),
+                              textColor: '#B3B7BC'.toColor(),
+                              indexBarOptions: IndexBarOptions(
+                                selectItemDecoration: BoxDecoration(
+                                  color: Theme.of(context).primaryColor,
+                                  shape: BoxShape.circle,
+                                ),
+                                selectTextStyle: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 12,
+                                ),
+                              ),
+                              itemBuilder: (context, index) {
+                                final item = suspensionMembers[index];
+                                return TeamMemberListItem(
+                                  teamMember: item.member,
+                                  isGroupTeam: widget.isGroupTeam,
+                                  isSelectModel: widget.isSelectModel,
+                                  maxSelectCount: widget.maxSelectCount,
+                                  disableClickMember: widget.disableClickMember,
+                                );
+                              },
                             ),
-                          ),
-                        ],
-                      )
+                          )
+                        : Column(
+                            children: [
+                              SizedBox(
+                                height: 170,
+                              ),
+                              SvgPicture.asset(
+                                'images/ic_member_empty.svg',
+                                package: kPackage,
+                              ),
+                              Padding(
+                                padding: EdgeInsets.only(top: 18),
+                                child: Text(
+                                  S.of(context).teamMemberEmpty,
+                                  style: TextStyle(
+                                      color: CommonColors.color_b3b7bc,
+                                      fontSize: 14),
+                                ),
+                              ),
+                            ],
+                          )
               ],
             ),
           ),

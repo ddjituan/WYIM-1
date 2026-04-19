@@ -406,29 +406,11 @@ abstract class ChatKitClientLocalizations {
   /// **'You recalled {message}'**
   String chatMessageRevokeSelfTip(String message);
 
-  /// No description provided for @chatMessageRevokeOtherTip.
-  ///
-  /// In en, this message translates to:
-  /// **'You recalled the other party\'s {message}'**
-  String chatMessageRevokeOtherTip(String message);
-
   /// No description provided for @chatMessageRevokeUserTip.
   ///
   /// In en, this message translates to:
   /// **'{revoker} recalled {message}'**
   String chatMessageRevokeUserTip(String revoker, String message);
-
-  /// No description provided for @chatMessageDeleteSelfTip.
-  ///
-  /// In en, this message translates to:
-  /// **'You deleted your {message}'**
-  String chatMessageDeleteSelfTip(String message);
-
-  /// No description provided for @chatMessageDeleteOtherTip.
-  ///
-  /// In en, this message translates to:
-  /// **'You deleted the other party\'s {message}'**
-  String chatMessageDeleteOtherTip(String message);
 
   /// No description provided for @chatMessageRevokedContentText.
   ///
@@ -1780,12 +1762,6 @@ abstract class ChatKitClientLocalizations {
   /// **'Video'**
   String get bottomInputTooltipVideo;
 
-  /// No description provided for @bottomInputTooltipMessageTime.
-  ///
-  /// In en, this message translates to:
-  /// **'Message time'**
-  String get bottomInputTooltipMessageTime;
-
   /// No description provided for @bottomInputTooltipNamecard.
   ///
   /// In en, this message translates to:
@@ -2205,6 +2181,30 @@ abstract class ChatKitClientLocalizations {
   /// In en, this message translates to:
   /// **'Chat history'**
   String get teamMessageHistory;
+
+  /// No description provided for @chatMessageRevokeOtherTip.
+  ///
+  /// In en, this message translates to:
+  /// **'You recalled the other party\'s {message}'**
+  String chatMessageRevokeOtherTip(String message);
+
+  /// No description provided for @chatMessageDeleteOtherTip.
+  ///
+  /// In en, this message translates to:
+  /// **'You deleted the other party\'s {message}'**
+  String chatMessageDeleteOtherTip(String message);
+
+  /// No description provided for @chatMessageDeleteSelfTip.
+  ///
+  /// In en, this message translates to:
+  /// **'You deleted your {message}'**
+  String chatMessageDeleteSelfTip(String message);
+
+  /// No description provided for @bottomInputTooltipMessageTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Message time'**
+  String get bottomInputTooltipMessageTime;
 }
 
 class _ChatKitClientLocalizationsDelegate

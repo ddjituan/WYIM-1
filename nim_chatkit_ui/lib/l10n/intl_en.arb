@@ -857,4 +857,29 @@
   ,"translateFailed":"Translation failed"
   ,"selectAll":"Select all"
   ,"teamMessageHistory":"Chat history"
+  ,"chatMessageRevokeOtherTip":"You recalled the other party's {message}"
+		,"@chatMessageRevokeOtherTip": {
+		"placeholders": {
+		"message": {
+			"type": "String"
+		}
+		}
+	}
+	,"chatMessageDeleteOtherTip":"You deleted the other party's {message}"
+		,"@chatMessageDeleteOtherTip": {
+		"placeholders": {
+		"message": {
+			"type": "String"
+		}
+		}
+	}
+	,"chatMessageDeleteSelfTip":"You deleted your {message}"
+		,"@chatMessageDeleteSelfTip": {
+		"placeholders": {
+		"message": {
+			"type": "String"
+		}
+		}
+	}
+	,"bottomInputTooltipMessageTime":"Message time"
 }

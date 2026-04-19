@@ -10,6 +10,7 @@ import 'dart:ui' as ui;
 
 import 'package:azlistview_plus/azlistview_plus.dart';
 import 'package:common/common.dart';
+import 'package:desktop_drop/desktop_drop.dart';
 import 'package:extended_text_field/extended_text_field.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/cupertino.dart';
@@ -157,6 +158,7 @@ class BottomInputFieldState extends State<BottomInputField>
   bool _desktopEmojiVisible = false;
   bool _desktopEmojiPointerRouteAttached = false;
   bool _desktopMediaPickerActive = false;
+  bool _desktopDraggingFiles = false;
 
   final ImagePicker _cameraPicker = ImagePicker();
 
@@ -1954,6 +1956,88 @@ class BottomInputFieldState extends State<BottomInputField>
     }
   }
 
+  /// Handle drag-and-drop files on desktop
+  Future<void> _handleDesktopDropFiles(List<XFile> files) async {
+    debugPrint('[chat-dnd] onDrop files=${files.length}');
+    Alog.d(
+      tag: 'ChatKit',
+      moduleName: 'bottom input',
+      content: 'desktop drop files count: ${files.length}',
+    );
+    if (_isTextOnlyRestricted()) {
+      _showTextOnlyToast();
+      return;
+    }
+    if (mute) {
+      ChatToast.toast(S.of(context).chatTeamAllMute);
+      return;
+    }
+
+    for (final xFile in files) {
+      final file = File(xFile.path);
+      if (!file.existsSync()) {
+        continue;
+      }
+
+      // Check if it's an image
+      if (_isImageFilePath(xFile.path)) {
+        try {
+          final sent = await _sendClipboardImageFile(file);
+          if (sent && _speakIntervalRemain > 0) {
+            return;
+          }
+        } catch (_) {
+          ChatToast.toast(S.of(context).chatMessageNonsupport);
+        }
+      } else if (_isVideoFilePath(xFile.path)) {
+        // Handle video files
+        try {
+          final overSize =
+              ChatKitClient.instance.chatUIConfig.maxVideoSize ?? 200;
+          final fileSize = await file.length();
+          if (fileSize > overSize * 1024 * 1024) {
+            ChatToast.toast(
+                S.of(context).chatMessageFileSizeOverLimit("$overSize"));
+            continue;
+          }
+          final controller = VideoPlayerController.file(file);
+          try {
+            await controller.initialize();
+            final duration = controller.value.duration;
+            final size = controller.value.size;
+            final int? allowance = _prepareSpeakIntervalAllowance();
+            if (allowance == null) {
+              return;
+            }
+            _viewModel.sendVideoMessage(
+              xFile.path,
+              xFile.path.split('/').last,
+              duration.inMilliseconds,
+              size.width.isFinite ? size.width.toInt() : 0,
+              size.height.isFinite ? size.height.toInt() : 0,
+            );
+            if (allowance > 0) {
+              _startSpeakIntervalCountdown(allowance);
+              return;
+            }
+          } catch (_) {
+            ChatToast.toast(S.of(context).chatMessageNonsupport);
+          } finally {
+            await controller.dispose();
+          }
+        } catch (_) {
+          ChatToast.toast(S.of(context).chatMessageNonsupport);
+        }
+      }
+    }
+  }
+
+  bool _isVideoFilePath(String path) {
+    final lower = path.toLowerCase();
+    const suffixes = ['.mp4', '.mov', '.avi', '.mkv', '.flv', '.wmv', '.webm'];
+    return suffixes.any((suffix) => lower.endsWith(suffix));
+  }
+
   void _showDesktopEmojiPanel() {
     final overlayState = Overlay.of(context);
     _removeDesktopEmojiPanel(withSetState: false);
@@ -3368,9 +3452,26 @@ class BottomInputFieldState extends State<BottomInputField>
                                 child: desktopField,
                               ),
                             );
+                            final Widget desktopFieldContent = desktopField;
                             desktopField = ConstrainedBox(
                               constraints: const BoxConstraints(minHeight: 120),
-                              child: desktopField,
+                              child: Container(
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(8),
+                                  border: _desktopDraggingFiles
+                                      ? Border.all(
+                                          color: Theme.of(context).primaryColor,
+                                          width: 2,
+                                        )
+                                      : null,
+                                  color: _desktopDraggingFiles
+                                      ? Theme.of(context)
+                                          .primaryColor
+                                          .withOpacity(0.05)
+                                      : null,
+                                ),
+                                child: desktopFieldContent,
+                              ),
                             );
 
                             desktopChildren.add(Row(
@@ -3400,11 +3501,38 @@ class BottomInputFieldState extends State<BottomInputField>
                               ],
                             ));
 
-                            return Container(
-                              color: Colors.white,
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: desktopChildren,
+                            return DropTarget(
+                              onDragEntered: (detail) {
+                                debugPrint('[chat-dnd] onDragEntered');
+                                if (!mounted) return;
+                                setState(() {
+                                  _desktopDraggingFiles = true;
+                                });
+                              },
+                              onDragExited: (detail) {
+                                debugPrint('[chat-dnd] onDragExited');
+                                if (!mounted) return;
+                                setState(() {
+                                  _desktopDraggingFiles = false;
+                                });
+                              },
+                              onDragDone: (detail) {
+                                debugPrint(
+                                    '[chat-dnd] onDragDone files=${detail.files.length}');
+                                if (mounted) {
+                                  setState(() {
+                                    _desktopDraggingFiles = false;
+                                  });
+                                }
+                                unawaited(
+                                    _handleDesktopDropFiles(detail.files));
+                              },
+                              child: Container(
+                                color: Colors.white,
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: desktopChildren,
+                                ),
                               ),
                             );
                           }

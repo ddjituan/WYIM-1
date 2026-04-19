@@ -178,23 +178,8 @@ class ChatKitClientLocalizationsEn extends ChatKitClientLocalizations {
   }
 
   @override
-  String chatMessageRevokeOtherTip(String message) {
-    return 'You recalled the other party\'s $message';
-  }
-
-  @override
   String chatMessageRevokeUserTip(String revoker, String message) {
     return '$revoker recalled $message';
-  }
-
-  @override
-  String chatMessageDeleteSelfTip(String message) {
-    return 'You deleted your $message';
-  }
-
-  @override
-  String chatMessageDeleteOtherTip(String message) {
-    return 'You deleted the other party\'s $message';
   }
 
   @override
@@ -991,9 +976,6 @@ class ChatKitClientLocalizationsEn extends ChatKitClientLocalizations {
   String get bottomInputTooltipVideo => 'Video';
 
   @override
-  String get bottomInputTooltipMessageTime => 'Message time';
-
-  @override
   String get bottomInputTooltipNamecard => 'Namecard';
 
   @override
@@ -1229,4 +1211,22 @@ class ChatKitClientLocalizationsEn extends ChatKitClientLocalizations {
 
   @override
   String get teamMessageHistory => 'Chat history';
+
+  @override
+  String chatMessageRevokeOtherTip(String message) {
+    return 'You recalled the other party\'s $message';
+  }
+
+  @override
+  String chatMessageDeleteOtherTip(String message) {
+    return 'You deleted the other party\'s $message';
+  }
+
+  @override
+  String chatMessageDeleteSelfTip(String message) {
+    return 'You deleted your $message';
+  }
+
+  @override
+  String get bottomInputTooltipMessageTime => 'Message time';
 }

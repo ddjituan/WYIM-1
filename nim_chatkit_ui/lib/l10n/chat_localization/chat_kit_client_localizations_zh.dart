@@ -176,23 +176,8 @@ class ChatKitClientLocalizationsZh extends ChatKitClientLocalizations {
   }
 
   @override
-  String chatMessageRevokeOtherTip(String message) {
-    return '您撤回了对方的$message';
-  }
-
-  @override
   String chatMessageRevokeUserTip(String revoker, String message) {
     return '$revoker撤回了$message';
-  }
-
-  @override
-  String chatMessageDeleteSelfTip(String message) {
-    return '您删除了自己的$message';
-  }
-
-  @override
-  String chatMessageDeleteOtherTip(String message) {
-    return '您删除了对方的$message';
   }
 
   @override
@@ -970,9 +955,6 @@ class ChatKitClientLocalizationsZh extends ChatKitClientLocalizations {
   String get bottomInputTooltipVideo => '视频';
 
   @override
-  String get bottomInputTooltipMessageTime => '消息时间';
-
-  @override
   String get bottomInputTooltipNamecard => '名片';
 
   @override
@@ -1202,4 +1184,22 @@ class ChatKitClientLocalizationsZh extends ChatKitClientLocalizations {
 
   @override
   String get teamMessageHistory => '历史聊天记录';
+
+  @override
+  String chatMessageRevokeOtherTip(String message) {
+    return '您撤回了对方的$message';
+  }
+
+  @override
+  String chatMessageDeleteOtherTip(String message) {
+    return '您删除了对方的$message';
+  }
+
+  @override
+  String chatMessageDeleteSelfTip(String message) {
+    return '您删除了自己的$message';
+  }
+
+  @override
+  String get bottomInputTooltipMessageTime => '消息时间';
 }

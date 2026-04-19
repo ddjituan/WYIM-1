@@ -853,4 +853,29 @@
 	,"translateFailed":"Bản dịch thất bại"
 	,"selectAll":"Chọn tất cả"
 	,"teamMessageHistory":"Lịch sử trò chuyện"
+	,"chatMessageRevokeOtherTip":"Bạn đã thu hồi {message} của đối phương"
+		,"@chatMessageRevokeOtherTip": {
+		"placeholders": {
+		"message": {
+			"type": "String"
+		}
+		}
+	}
+	,"chatMessageDeleteOtherTip":"Bạn đã xóa {message} của đối phương"
+		,"@chatMessageDeleteOtherTip": {
+		"placeholders": {
+		"message": {
+			"type": "String"
+		}
+		}
+	}
+	,"chatMessageDeleteSelfTip":"Bạn đã xóa {message} của chính mình"
+		,"@chatMessageDeleteSelfTip": {
+		"placeholders": {
+		"message": {
+			"type": "String"
+		}
+		}
+	}
+	,"bottomInputTooltipMessageTime":"Thời gian tin nhắn"
 }

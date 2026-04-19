@@ -46,6 +46,18 @@ class TeamSettingViewModel extends ChangeNotifier {
 
   bool forbidMemberAddFriend = false;
 
+  /// 是否已经拉取了全量成员（用于搜索）
+  bool _allMembersFetched = false;
+
+  /// 正在拉取全量成员
+  bool _fetchingAllMembers = false;
+
+  /// 全量成员列表（搜索用）
+  List<UserInfoWithTeam>? _allMembersForSearch;
+
+  /// 是否正在加载全量成员（供 UI 展示 loading 状态）
+  bool get isLoadingAllMembers => _fetchingAllMembers;
+
   bool get memberInfoRestricted {
     final role = teamWithMember?.teamMember?.memberRole;
     final isNormal = role == null || role == NIMTeamMemberRole.memberRoleNormal;
@@ -114,6 +126,39 @@ class TeamSettingViewModel extends ChangeNotifier {
     }
     filterList = userInfoData;
     notifyListeners();
+  }
+
+  /// 分页拉取全量群成员，供搜索使用
+  Future<void> _fetchAllMembersForSearch(String teamId) async {
+    if (_allMembersFetched || _fetchingAllMembers) return;
+    _fetchingAllMembers = true;
+    notifyListeners();
+    try {
+      final allMembers = <UserInfoWithTeam>[];
+      String? nextToken;
+      bool finished = false;
+      do {
+        final option = NIMTeamMemberQueryOption(
+          limit: 200,
+          roleQueryType: NIMTeamMemberRoleQueryType.memberRoleQueryTypeAll,
+          nextToken: nextToken,
+        );
+        final result = await getIt<TeamProvider>()
+            .queryMemberList(teamId, NIMTeamType.typeNormal, option: option);
+        if (result.isSuccess && result.data != null) {
+          allMembers.addAll(result.data!.memberList);
+          nextToken = result.data!.nextToken;
+          finished = result.data!.finished;
+        } else {
+          break;
+        }
+      } while (!finished && (nextToken?.isNotEmpty ?? false));
+      _allMembersForSearch = allMembers;
+      _allMembersFetched = true;
+    } finally {
+      _fetchingAllMembers = false;
+      notifyListeners();
+    }
   }
 
   void requestTeamManagers(String teamId) async {
@@ -189,7 +234,7 @@ class TeamSettingViewModel extends ChangeNotifier {
         readTeamExtensionFlag(extension, kTeamExtensionForbidAddFriend);
   }
 
-  void filterByText(String? filterStr) {
+  void filterByText(String? filterStr, {String? teamId}) {
     _searchKey = filterStr;
     if (filterStr == null || filterStr.isEmpty) {
       //过滤关键字为空时显示所有成员
@@ -197,7 +242,20 @@ class TeamSettingViewModel extends ChangeNotifier {
       notifyListeners();
       return;
     }
-    var filterResult = userInfoData?.where((member) {
+    // 如果尚未拉取全量成员，先拉取再搜索
+    if (!_allMembersFetched && teamId != null) {
+      _fetchAllMembersForSearch(teamId).then((_) {
+        _applyFilter(filterStr);
+      });
+      return;
+    }
+    _applyFilter(filterStr);
+  }
+
+  void _applyFilter(String filterStr) {
+    final sourceList =
+        (_allMembersFetched ? _allMembersForSearch : userInfoData) ?? [];
+    var filterResult = sourceList.where((member) {
       if (member.getName().contains(filterStr)) {
         member.searchPoint = member.getName().length;
         return true;
@@ -209,7 +267,7 @@ class TeamSettingViewModel extends ChangeNotifier {
       }
       return false;
     }).toList();
-    filterResult?.sort((a, b) {
+    filterResult.sort((a, b) {
       if (a.teamInfo.memberRole == NIMTeamMemberRole.memberRoleOwner) {
         return -1;
       } else if (b.teamInfo.memberRole == NIMTeamMemberRole.memberRoleOwner) {

@@ -7,6 +7,7 @@ list(APPEND FLUTTER_PLUGIN_LIST
   audioplayers_windows
   bitsdojo_window_windows
   connectivity_plus
+  desktop_drop
   desktop_multi_window
   desktop_updater
   file_selector_windows

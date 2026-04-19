@@ -155,9 +155,10 @@ void main(List<String> args) async {
     runApp(const MainApp());
   } else {
     BuglyOptions options = BuglyOptions(
-        appId: 'bd65b1504b',
-        appKey: '093a83ea-4516-4040-a4ff-5979a60c2545',
-        bundleId: 'com.neva.chat');
+      appId: '93ee2a90a7',
+      appKey: 'dc6112ef-71d6-467b-82fd-75b24f1f022c',
+      bundleId: 'com.ruyijingxuan.chat',
+    );
     options.monitorTypes = [
       MonitorType.launchMetric,
       MonitorType.looperMetric,
@@ -169,15 +170,19 @@ void main(List<String> args) async {
     WidgetsFlutterBinding.ensureInitialized();
     final zone = Zone.current; // ！！！！！！获取zone！！！！！
 
-    Bugly.init(options, appRunner: () {
-      _installErrorFilters();
-      zone.run(() => runApp(const MainApp()));
-      Bugly.enableLooperStack(true);
-    }, beforeInitRunner: (options) {
-      options.appId = 'bd65b1504b'; // 注册产品的appid
-      options.appKey = '093a83ea-4516-4040-a4ff-5979a60c2545'; // 注册产品的appkey
-      options.bundleId = 'com.neva.chat';
-    });
+    Bugly.init(
+      options,
+      appRunner: () {
+        _installErrorFilters();
+        zone.run(() => runApp(const MainApp()));
+        Bugly.enableLooperStack(true);
+      },
+      beforeInitRunner: (options) {
+        options.appId = '93ee2a90a7'; // 注册产品的appid
+        options.appKey = 'dc6112ef-71d6-467b-82fd-75b24f1f022c'; // 注册产品的appkey
+        options.bundleId = 'com.ruyijingxuan.chat';
+      },
+    );
   }
 }
 
