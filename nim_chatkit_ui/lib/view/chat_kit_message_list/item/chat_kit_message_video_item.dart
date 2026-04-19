@@ -995,6 +995,9 @@ class _ChatKitMessageVideoState extends State<ChatKitMessageVideoItem>
       _notifyKeepAlive();
       _pausedByVisibilityLoss = false;
       _stopVisibilityRecoveryPolling();
+      if (!mounted) {
+        return;
+      }
       final currentPosition = controller.value.position;
       if (!_isInlinePlaying) {
         setState(() {
@@ -1065,7 +1068,7 @@ class _ChatKitMessageVideoState extends State<ChatKitMessageVideoItem>
     if (controller?.value.isPlaying == true) {
       controller?.pause();
     }
-    if (_isInlinePlaying) {
+    if (mounted && _isInlinePlaying) {
       setState(() {
         _isInlinePlaying = false;
       });

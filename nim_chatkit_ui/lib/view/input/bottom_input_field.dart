@@ -119,8 +119,11 @@ class BottomInputFieldState extends State<BottomInputField>
   bool _showSendButton = false;
   late AnimationController _sendButtonController;
   bool _inputHasFocus = false;
+  bool _inputStateRebuildScheduled = false;
   bool _desktopShowEachMessageTime = false;
   bool _desktopMessageTimeListenerAttached = false;
+  bool _lastMuteState = false;
+  bool _muteCleanupScheduled = false;
 
   AitManager? _aitManager;
   String? _currentConversationId;
@@ -133,8 +136,10 @@ class BottomInputFieldState extends State<BottomInputField>
 
   ChatMessage? _replyMessageTemp;
   Timer? _speakIntervalTimer;
+  Timer? _restoreFocusTimer;
   String _desktopDraftSignature = '';
   int _speakIntervalRemain = 0;
+  int _sendFocusToken = 0;
 
   static const double _kDesktopToolbarButtonSize = 34;
   static const double _kDesktopEmojiPanelWidth = 360;
@@ -1211,6 +1216,49 @@ class BottomInputFieldState extends State<BottomInputField>
     } else {
       _sendButtonController.reverse();
     }
+  }
+
+  void _scheduleInputStateRebuild() {
+    if (!mounted || _inputStateRebuildScheduled) {
+      return;
+    }
+    _inputStateRebuildScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _inputStateRebuildScheduled = false;
+      if (!mounted) {
+        return;
+      }
+      setState(() {});
+    });
+  }
+
+  void _handleMuteStateTransition(bool isMuted) {
+    if (_lastMuteState == isMuted) {
+      return;
+    }
+    _lastMuteState = isMuted;
+    if (!isMuted) {
+      return;
+    }
+    _isExpanded = false;
+    _currentType = ActionConstants.none;
+    if (_muteCleanupScheduled) {
+      return;
+    }
+    _muteCleanupScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _muteCleanupScheduled = false;
+      if (!mounted || !mute) {
+        return;
+      }
+      if (titleController.text.isNotEmpty) {
+        titleController.clear();
+      }
+      if (inputController.text.isNotEmpty) {
+        inputController.clear();
+      }
+      inputText = '';
+    });
   }
 
   Widget _buildMobileComposer({
@@ -2803,6 +2851,9 @@ class BottomInputFieldState extends State<BottomInputField>
   }
 
   _sendTextMessage() {
+    if (_isIosMobile && _hasActiveComposingRegion()) {
+      return;
+    }
     final title = titleController.text.trim();
     var text = inputController.text.trim();
     if (_aitManager?.aitEnd(text) == true) {
@@ -2840,14 +2891,38 @@ class BottomInputFieldState extends State<BottomInputField>
       if (allowance > 0) {
         _startSpeakIntervalCountdown(allowance);
       }
-      //100ms 后重新Request focus，以此来弹出键盘
-      Future.delayed(Duration(milliseconds: 100)).then((value) {
-        _focusNode.requestFocus();
-      });
+      _restoreInputFocusAfterSend();
     } else {
       ChatToast.toast(S.of(context).chatMessageNotSupportEmptyMessage);
     }
     _scrollToBottom();
+  }
+
+  bool get _isIosMobile => !kIsWeb && Platform.isIOS && !_isDesktopPlatform;
+
+  bool _hasActiveComposingRegion() {
+    final value = inputController.value;
+    final composing = value.composing;
+    if (!composing.isValid || composing.isCollapsed) {
+      return false;
+    }
+    return composing.start >= 0 && composing.end <= value.text.length;
+  }
+
+  void _restoreInputFocusAfterSend() {
+    final int token = ++_sendFocusToken;
+    _restoreFocusTimer?.cancel();
+    final Duration delay = _isIosMobile
+        ? const Duration(milliseconds: 180)
+        : const Duration(milliseconds: 100);
+    _restoreFocusTimer = Timer(delay, () {
+      if (!mounted || token != _sendFocusToken) {
+        return;
+      }
+      if (!_focusNode.hasFocus) {
+        _focusNode.requestFocus();
+      }
+    });
   }
 
   _onTranslateActionTap(
@@ -2932,7 +3007,7 @@ class BottomInputFieldState extends State<BottomInputField>
       if (!mounted) {
         return;
       }
-      if (_inputHasFocus && !_focusNode.hasFocus) {
+      if (_inputHasFocus && !_focusNode.hasFocus && !_isIosMobile) {
         _focusNode.requestFocus();
       }
       setState(() {});
@@ -3145,17 +3220,13 @@ class BottomInputFieldState extends State<BottomInputField>
       }
       _updateSendButtonVisibility();
       _updateDesktopMentionOverlayState();
-      if (mounted) {
-        setState(() {});
-      }
+      _scheduleInputStateRebuild();
     });
     titleController.addListener(() {
       if (_viewModel.conversationType == NIMConversationType.p2p) {
         _viewModel.sendInputNotification(titleController.text.isNotEmpty);
       }
-      if (mounted) {
-        setState(() {});
-      }
+      _scheduleInputStateRebuild();
     });
     _scrollController = ScrollController();
     _focusNode = FocusNode();
@@ -3271,6 +3342,7 @@ class BottomInputFieldState extends State<BottomInputField>
     _detachDesktopEmojiPointerRoute();
     _sendButtonController.dispose();
     _speakIntervalTimer?.cancel();
+    _restoreFocusTimer?.cancel();
     widget.onSpeakIntervalStateChange?.call(0);
     super.dispose();
   }
@@ -3356,11 +3428,7 @@ class BottomInputFieldState extends State<BottomInputField>
   @override
   Widget build(BuildContext context) {
     mute = context.watch<ChatViewModel>().mute;
-    if (mute) {
-      _isExpanded = false;
-      titleController.clear();
-      inputController.clear();
-    }
+    _handleMuteStateTransition(mute);
     bool showTitle = _isShowTitle();
     if (_isExpanded) {
       _currentType = ActionConstants.input;

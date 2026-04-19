@@ -24,7 +24,13 @@ abstract class BaseState<T extends StatefulWidget> extends State<T>
   String tag = '';
 
   void _updateConnectivity() {
+    if (!mounted) {
+      return;
+    }
     Connectivity().checkConnectivity().then((value) {
+      if (!mounted) {
+        return;
+      }
       setState(() {
         hasNetWork = _isNetWorkAvailable(value);
         _retryNetworkIfNeed();
@@ -41,9 +47,15 @@ abstract class BaseState<T extends StatefulWidget> extends State<T>
   }
 
   void _retryNetworkIfNeed() {
+    if (!mounted) {
+      return;
+    }
     _netTimer?.cancel();
     if (hasNetWork == false) {
       _netTimer = Timer(retryTime, () {
+        if (!mounted) {
+          return;
+        }
         _updateConnectivity();
       });
     } else {
@@ -58,6 +70,9 @@ abstract class BaseState<T extends StatefulWidget> extends State<T>
     Alog.i(tag: tag, content: "$tag init state");
     WidgetsBinding.instance.addObserver(this);
     _netSub = Connectivity().onConnectivityChanged.listen((event) {
+      if (!mounted) {
+        return;
+      }
       setState(() {
         hasNetWork = _isNetWorkAvailable(event);
       });
