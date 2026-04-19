@@ -37,6 +37,11 @@ class ConversationViewModel extends ChangeNotifier {
 
   ValueChanged<int>? onUnreadCountChanged;
 
+  Timer? _unreadCallbackDebounce;
+  bool _isUnreadCountQuerying = false;
+  bool _pendingUnreadCountQuery = false;
+  int? _lastUnreadCount;
+
   final int pageLimit = 50;
   int _offset = 0; //分页加载
   // 是否还有下一页
@@ -161,12 +166,35 @@ class ConversationViewModel extends ChangeNotifier {
   }
 
   doUnreadCallback() {
+    // Coalesce high-frequency unread updates to avoid callback storms on UI.
+    _unreadCallbackDebounce?.cancel();
+    _unreadCallbackDebounce = Timer(const Duration(milliseconds: 120), () {
+      _queryUnreadCountWithMerge();
+    });
+  }
+
+  void _queryUnreadCountWithMerge() {
+    if (_isUnreadCountQuerying) {
+      _pendingUnreadCountQuery = true;
+      return;
+    }
+    _isUnreadCountQuerying = true;
+    _pendingUnreadCountQuery = false;
     ConversationRepo.getMsgUnreadCount().then((value) {
-      _logI('doUnreadCallback $value');
       if (value.isSuccess &&
           value.data != null &&
           onUnreadCountChanged != null) {
-        onUnreadCountChanged!(value.data!);
+        final count = value.data!;
+        if (_lastUnreadCount != count) {
+          _lastUnreadCount = count;
+          _logI('doUnreadCallback unread=$count');
+          onUnreadCountChanged!(count);
+        }
+      }
+    }).whenComplete(() {
+      _isUnreadCountQuerying = false;
+      if (_pendingUnreadCountQuery) {
+        _queryUnreadCountWithMerge();
       }
     });
   }
@@ -254,12 +282,15 @@ class ConversationViewModel extends ChangeNotifier {
       _logI('onConversationChanged ${event.length}');
       List<ConversationInfo>? result = convertConversationInfo(event);
       if (result != null) {
+        final pendingUpdates = <Future>[];
         for (var conversationInfo in result) {
-          _updateItem(conversationInfo);
+          pendingUpdates.add(_updateItem(conversationInfo, notify: false));
           _logI(
               'changeObserver:onSuccess:update ${conversationInfo.getConversationId()}');
           // }
         }
+        await Future.wait(pendingUpdates);
+        _notifyListenersPostFrame();
         doUnreadCallback();
       }
     }));
@@ -267,7 +298,8 @@ class ConversationViewModel extends ChangeNotifier {
     // delete observer
     subscriptions.add(ConversationRepo.onConversationDeleted().listen((event) {
       _logI('onConversationDeleted ${event.length}');
-      _deleteItem(event);
+      _deleteItem(event, notify: false);
+      _notifyListenersPostFrame();
       doUnreadCallback();
     }));
 
@@ -397,7 +429,7 @@ class ConversationViewModel extends ChangeNotifier {
     return true;
   }
 
-  _addItem(ConversationInfo conversationInfo) async {
+  _addItem(ConversationInfo conversationInfo, {bool notify = true}) async {
     int index = _conversationList
         .indexWhere((element) => element.isSame(conversationInfo));
     if (index > -1) {
@@ -422,10 +454,12 @@ class ConversationViewModel extends ChangeNotifier {
       _conversationList.insert(insertIndex, conversationInfo);
     }
     _sortConversationList();
-    notifyListeners();
+    if (notify) {
+      notifyListeners();
+    }
   }
 
-  _updateItem(ConversationInfo conversationInfo) async {
+  _updateItem(ConversationInfo conversationInfo, {bool notify = true}) async {
     int index = _conversationList
         .indexWhere((element) => element.isSame(conversationInfo));
     if (index > -1) {
@@ -464,10 +498,13 @@ class ConversationViewModel extends ChangeNotifier {
       }
     }
     _sortConversationList();
-    notifyListeners();
+    if (notify) {
+      notifyListeners();
+    }
   }
 
-  _deleteItem(List<String> idList) {
+  _deleteItem(List<String> idList, {bool notify = true}) {
+    var removed = false;
     for (String conversationId in idList) {
       // 清除@消息
       AitServer.instance.clearAitMessage(conversationId);
@@ -475,8 +512,11 @@ class ConversationViewModel extends ChangeNotifier {
           (element) => element.getConversationId() == conversationId);
       if (index > -1) {
         _conversationList.removeAt(index);
-        notifyListeners();
+        removed = true;
       }
+    }
+    if (notify && removed) {
+      notifyListeners();
     }
   }
 
@@ -740,6 +780,7 @@ class ConversationViewModel extends ChangeNotifier {
   @override
   void dispose() {
     _logI('dispose');
+    _unreadCallbackDebounce?.cancel();
     for (var element in subscriptions) {
       element?.cancel();
     }
