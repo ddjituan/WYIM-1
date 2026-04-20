@@ -556,7 +556,7 @@ class _TeamSettingCustomPageState extends State<TeamSettingCustomPage> {
             child: Row(
               children: [
                 Text(
-                  appStrings.teamSettingMembersTitle(
+                  viewModel.memberInfoRestricted ? appStrings.teamSettingsNormalMembersTitle : appStrings.teamSettingMembersTitle(
                       team.memberCount, team.memberLimit),
                   style: const TextStyle(
                     fontSize: 16,

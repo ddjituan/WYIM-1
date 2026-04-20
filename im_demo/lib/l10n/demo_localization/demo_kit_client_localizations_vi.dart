@@ -1011,6 +1011,9 @@ class DemoKitClientLocalizationsVi extends DemoKitClientLocalizations {
       'Chưa có trưởng nhóm hoặc quản trị viên';
 
   @override
+  String get teamSettingsNormalMembersTitle => 'Thành viên nhóm';
+
+  @override
   String teamSettingMembersTitle(int count, int limit) {
     return 'Thành viên nhóm ($count/$limit)';
   }

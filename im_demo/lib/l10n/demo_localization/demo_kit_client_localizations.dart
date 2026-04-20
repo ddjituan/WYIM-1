@@ -1935,6 +1935,12 @@ abstract class DemoKitClientLocalizations {
   /// **'No owner or managers yet'**
   String get teamSettingNoOwnerOrManager;
 
+  /// No description provided for @teamSettingsNormalMembersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Team member'**
+  String get teamSettingsNormalMembersTitle;
+
   /// No description provided for @teamSettingMembersTitle.
   ///
   /// In en, this message translates to:

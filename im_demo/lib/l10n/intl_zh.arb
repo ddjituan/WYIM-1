@@ -374,6 +374,7 @@
   "teamSettingAddMember": "添加群成员",
   "teamSettingRemoveMember": "移除群成员",
   "teamSettingNoOwnerOrManager": "暂无群主或管理员",
+  "teamSettingsNormalMembersTitle": "群成员",
   "teamSettingMembersTitle": "群成员 ({count}/{limit})",
   "@teamSettingMembersTitle": {
     "placeholders": {

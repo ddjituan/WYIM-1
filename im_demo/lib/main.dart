@@ -155,9 +155,9 @@ void main(List<String> args) async {
     runApp(const MainApp());
   } else {
     BuglyOptions options = BuglyOptions(
-      appId: '93ee2a90a7',
-      appKey: 'dc6112ef-71d6-467b-82fd-75b24f1f022c',
-      bundleId: 'com.neva.chat',
+      appId: 'd136c21b16',
+      appKey: 'a9d3483a-2c7c-450f-a404-77e0919b27dd',
+      bundleId: 'com.xs.chat',
     );
     options.monitorTypes = [
       MonitorType.launchMetric,
@@ -178,9 +178,9 @@ void main(List<String> args) async {
         Bugly.enableLooperStack(true);
       },
       beforeInitRunner: (options) {
-        options.appId = '93ee2a90a7'; // 注册产品的appid
-        options.appKey = 'dc6112ef-71d6-467b-82fd-75b24f1f022c'; // 注册产品的appkey
-        options.bundleId = 'com.neva.chat';
+        options.appId = 'd136c21b16'; // 注册产品的appid
+        options.appKey = 'a9d3483a-2c7c-450f-a404-77e0919b27dd'; // 注册产品的appkey
+        options.bundleId = 'com.xs.chat';
       },
     );
   }

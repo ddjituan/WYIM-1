@@ -1015,6 +1015,9 @@ class DemoKitClientLocalizationsEn extends DemoKitClientLocalizations {
   String get teamSettingNoOwnerOrManager => 'No owner or managers yet';
 
   @override
+  String get teamSettingsNormalMembersTitle => 'Team member';
+
+  @override
   String teamSettingMembersTitle(int count, int limit) {
     return 'Members ($count/$limit)';
   }

@@ -958,6 +958,9 @@ class DemoKitClientLocalizationsZh extends DemoKitClientLocalizations {
   String get teamSettingNoOwnerOrManager => '暂无群主或管理员';
 
   @override
+  String get teamSettingsNormalMembersTitle => '群成员';
+
+  @override
   String teamSettingMembersTitle(int count, int limit) {
     return '群成员 ($count/$limit)';
   }

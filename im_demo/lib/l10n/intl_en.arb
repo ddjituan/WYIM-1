@@ -392,6 +392,7 @@
   ,"teamSettingAddMember": "Add members"
   ,"teamSettingRemoveMember": "Remove members"
   ,"teamSettingNoOwnerOrManager": "No owner or managers yet"
+  ,"teamSettingsNormalMembersTitle": "Team member"
   ,"teamSettingMembersTitle": "Members ({count}/{limit})"
   ,"@teamSettingMembersTitle": {
     "placeholders": {

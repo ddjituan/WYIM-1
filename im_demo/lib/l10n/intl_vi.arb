@@ -374,6 +374,7 @@
   "teamSettingAddMember": "Thêm thành viên",
   "teamSettingRemoveMember": "Xóa thành viên",
   "teamSettingNoOwnerOrManager": "Chưa có trưởng nhóm hoặc quản trị viên",
+  "teamSettingsNormalMembersTitle": "Thành viên nhóm",
   "teamSettingMembersTitle": "Thành viên nhóm ({count}/{limit})",
   "@teamSettingMembersTitle": {
     "placeholders": {
