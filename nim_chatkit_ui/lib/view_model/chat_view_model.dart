@@ -664,6 +664,38 @@ class ChatViewModel extends ChangeNotifier {
     callback(changeCount: changeCount, isRemove: isRemove);
   }
 
+  void _clearMessageListWithNotify() {
+    if (_messageList.isEmpty) {
+      return;
+    }
+    _notifyMessageListWillChange(_messageList.length, isRemove: true);
+    _messageList.clear();
+  }
+
+  ChatMessage? _removeMessageAtWithNotify(int index) {
+    if (index < 0 || index >= _messageList.length) {
+      return null;
+    }
+    _notifyMessageListWillChange(1, isRemove: true);
+    return _messageList.removeAt(index);
+  }
+
+  int _removeMessagesWhereWithNotify(
+      bool Function(ChatMessage message) predicate) {
+    var removedCount = 0;
+    for (final message in _messageList) {
+      if (predicate(message)) {
+        removedCount++;
+      }
+    }
+    if (removedCount <= 0) {
+      return 0;
+    }
+    _notifyMessageListWillChange(removedCount, isRemove: true);
+    _messageList.removeWhere(predicate);
+    return removedCount;
+  }
+
   bool _allowMarkReadReceipts = false;
 
   bool get allowMarkReadReceipts => _allowMarkReadReceipts;
@@ -729,7 +761,7 @@ class ChatViewModel extends ChangeNotifier {
       _logI('receive msg -->> ${event.length}');
       //解决从搜索，PIN列表跳转的逻辑
       if (hasMoreNewerMessages) {
-        _messageList.clear();
+        _clearMessageListWithNotify();
         _quickCommentMap.clear();
         _initFetch();
         return;
@@ -762,7 +794,7 @@ class ChatViewModel extends ChangeNotifier {
       _logI(
           'onSendMessage ${msg.messageClientId} status change -->> ${msg.sendingState}, ${msg.attachmentUploadState}');
       if (hasMoreNewerMessages) {
-        _messageList.clear();
+        _clearMessageListWithNotify();
         _quickCommentMap.clear();
         _initFetch();
       } else {
@@ -788,7 +820,7 @@ class ChatViewModel extends ChangeNotifier {
         for (var msg in event) {
           if (msg.messageRefer?.conversationId == conversationId &&
               msg.messageRefer?.conversationType == conversationType) {
-            _messageList.removeWhere((element) {
+            _removeMessagesWhereWithNotify((element) {
               final match = element.nimMessage.messageClientId ==
                   msg.messageRefer?.messageClientId;
               if (match) {
@@ -1147,7 +1179,10 @@ class ChatViewModel extends ChangeNotifier {
     if (pos < 0) {
       return;
     }
-    final removedMessage = _messageList.removeAt(pos);
+    final removedMessage = _removeMessageAtWithNotify(pos);
+    if (removedMessage == null) {
+      return;
+    }
     _evictQuickCommentsForMessage(removedMessage.nimMessage);
     _selectedMessages.removeWhere((element) =>
         element.messageClientId == notification.messageRefer?.messageClientId);
@@ -1250,7 +1285,7 @@ class ChatViewModel extends ChangeNotifier {
     _logI('fastJumpToLatest -->>');
     isMultiSelected = false;
     _selectedMessages.clear();
-    _messageList.clear();
+    _clearMessageListWithNotify();
     _quickCommentMap.clear();
     hasMoreForwardMessages = true;
     hasMoreNewerMessages = false;
@@ -1268,7 +1303,7 @@ class ChatViewModel extends ChangeNotifier {
 
   Future<void> loadMessageWithAnchor(NIMMessage anchor) async {
     _logI('initFetch -->> anchor:${anchor.text}');
-    _messageList.clear();
+    _clearMessageListWithNotify();
     _quickCommentMap.clear();
     hasMoreForwardMessages = true;
     hasMoreNewerMessages = true;
@@ -2336,8 +2371,8 @@ class ChatViewModel extends ChangeNotifier {
     if (localMessage.isNotEmpty) {
       await ChatMessageRepo.deleteLocalMessageList(localMessage);
       var uuidList = localMessage.map((e) => e.messageClientId).toList();
-      _messageList
-          .removeWhere((e) => uuidList.contains(e.nimMessage.messageClientId));
+      _removeMessagesWhereWithNotify(
+          (e) => uuidList.contains(e.nimMessage.messageClientId));
     }
 
     var remoteMessage = deleteMsgList
@@ -2349,7 +2384,7 @@ class ChatViewModel extends ChangeNotifier {
       var remoteResult = await ChatMessageRepo.deleteMessageList(remoteMessage);
       if (remoteResult.isSuccess) {
         var uuidList = remoteMessage.map((e) => e.messageClientId).toList();
-        _messageList.removeWhere(
+        _removeMessagesWhereWithNotify(
             (e) => uuidList.contains(e.nimMessage.messageClientId));
       }
     }

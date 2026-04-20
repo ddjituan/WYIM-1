@@ -123,7 +123,6 @@ class ChatKitMessageListState extends State<ChatKitMessageList>
   bool _firstUnreadVisibilityCheckScheduled = false;
   late final ListObserverController _observerController;
   late final ChatScrollObserver _chatScrollObserver;
-  bool _shrinkWrapCheckScheduled = false;
   final Set<String> _sessionReadPendingKeys = <String>{};
   int? _initialUnreadBoundaryIndex;
   bool _indicatorAwaitingFirstReceipt = false;
@@ -290,20 +289,6 @@ class ChatKitMessageListState extends State<ChatKitMessageList>
     return null;
   }
 
-  void _scheduleShrinkWrapEvaluation() {
-    if (_shrinkWrapCheckScheduled) {
-      return;
-    }
-    _shrinkWrapCheckScheduled = true;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _shrinkWrapCheckScheduled = false;
-      if (!mounted) {
-        return;
-      }
-      _chatScrollObserver.observeSwitchShrinkWrap();
-    });
-  }
-
   void _updateFirstUnreadVisibility() {
     if (!mounted) {
       return;
@@ -452,18 +437,28 @@ class ChatKitMessageListState extends State<ChatKitMessageList>
     return message.nimMessage.messageType == NIMMessageType.image;
   }
 
+  bool _isValidServerId(String? serverId) {
+    return serverId != null &&
+        serverId.isNotEmpty &&
+        serverId != '0' &&
+        serverId != '-1';
+  }
+
   String _messageKey(NIMMessage message) {
+    final serverId = message.messageServerId;
+    if (_isValidServerId(serverId)) {
+      return 's:$serverId';
+    }
     final clientId = message.messageClientId;
     if (clientId != null && clientId.isNotEmpty) {
       return 'c:$clientId';
     }
-    final serverId = message.messageServerId;
-    if (serverId != null && serverId.isNotEmpty) {
-      return 's:$serverId';
-    }
     final createTime = message.createTime ?? 0;
     final senderId = message.senderId ?? '';
-    return 'f:$senderId:$createTime';
+    final messageType = message.messageType.toString();
+    final textHash = message.text?.hashCode ?? 0;
+    final attachmentType = message.attachment?.runtimeType.toString() ?? 'none';
+    return 'f:$senderId:$createTime:$messageType:$textHash:$attachmentType';
   }
 
   int _pendingEvaluationLimit(List<ChatMessage> messages) {
@@ -698,14 +693,10 @@ class ChatKitMessageListState extends State<ChatKitMessageList>
           element.nimMessage.messageClientId == anchorClientId);
     }
 
-    if (index < 0 && anchorServerId?.isNotEmpty == true) {
-      final bool isValidServerId =
-          anchorServerId != '0' && anchorServerId != '-1';
-      if (isValidServerId) {
-        index = messages.indexWhere((element) =>
-            element.nimMessage.messageServerId?.isNotEmpty == true &&
-            element.nimMessage.messageServerId == anchorServerId);
-      }
+    if (index < 0 && _isValidServerId(anchorServerId)) {
+      index = messages.indexWhere((element) =>
+          element.nimMessage.messageServerId?.isNotEmpty == true &&
+          element.nimMessage.messageServerId == anchorServerId);
     }
 
     if (index >= 0) {
@@ -872,9 +863,6 @@ class ChatKitMessageListState extends State<ChatKitMessageList>
   }
 
   ScrollPhysics _buildScrollPhysics() {
-    if (_chatScrollObserver.isShrinkWrap) {
-      return const NeverScrollableScrollPhysics();
-    }
     return ChatObserverClampingScrollPhysics(observer: _chatScrollObserver);
   }
 
@@ -1567,7 +1555,6 @@ class ChatKitMessageListState extends State<ChatKitMessageList>
     return Consumer<ChatViewModel>(builder: (cnt, chatViewModel, child) {
       _maybeHandleInitialUnreadScroll(chatViewModel);
       _syncLastSeenIfNeeded(chatViewModel);
-      _scheduleShrinkWrapEvaluation();
 
       // Make a snapshot to avoid length changes during this build frame causing range errors.
       final messagesSnapshot =
@@ -1604,7 +1591,7 @@ class ChatKitMessageListState extends State<ChatKitMessageList>
                       controller: widget.scrollController,
                       padding: const EdgeInsets.symmetric(vertical: 10),
                       addAutomaticKeepAlives: true,
-                      shrinkWrap: _chatScrollObserver.isShrinkWrap,
+                      shrinkWrap: false,
                       reverse: true,
                       physics: _buildScrollPhysics(),
                       findChildIndexCallback: (key) {
