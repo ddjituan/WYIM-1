@@ -157,7 +157,7 @@ void main(List<String> args) async {
     BuglyOptions options = BuglyOptions(
       appId: '93ee2a90a7',
       appKey: 'dc6112ef-71d6-467b-82fd-75b24f1f022c',
-      bundleId: 'com.ruyijingxuan.chat',
+      bundleId: 'com.neva.chat',
     );
     options.monitorTypes = [
       MonitorType.launchMetric,
@@ -180,7 +180,7 @@ void main(List<String> args) async {
       beforeInitRunner: (options) {
         options.appId = '93ee2a90a7'; // 注册产品的appid
         options.appKey = 'dc6112ef-71d6-467b-82fd-75b24f1f022c'; // 注册产品的appkey
-        options.bundleId = 'com.ruyijingxuan.chat';
+        options.bundleId = 'com.neva.chat';
       },
     );
   }
