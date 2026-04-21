@@ -30,17 +30,6 @@ class AitServer {
 
   get onSessionAitUpdated => _onSessionAitUpdated.stream;
 
-  IMLoginService? _loginServiceOrNull() {
-    if (!getIt.isRegistered<IMLoginService>()) {
-      return null;
-    }
-    return getIt<IMLoginService>();
-  }
-
-  String? _currentAccountIdOrNull() {
-    return _loginServiceOrNull()?.userInfo?.accountId;
-  }
-
   void initListener() {
     NIMChatCache.instance.currentChatIdNotifier.listen((chatSession) {
       _currentConversationId = chatSession?.conversationId;
@@ -67,10 +56,7 @@ class AitServer {
           if (aitMap != null) {
             final aitContact =
                 AitContactsModel.fromMap(aitMap.cast<String, dynamic>());
-            final myId = _currentAccountIdOrNull();
-            if (myId == null || myId.isEmpty) {
-              continue;
-            }
+            final myId = getIt<IMLoginService>().userInfo?.accountId ?? "";
             if (aitContact.isUserBeAit(myId)) {
               DatabaseHelper.instance
                   .insertAitMessage(
@@ -99,7 +85,7 @@ class AitServer {
             var aitMap = (remoteExtension![ChatMessage.keyAitMsg] as Map)
                 .cast<String, dynamic>();
             final aitContact = AitContactsModel.fromMap(aitMap);
-            final myId = _currentAccountIdOrNull();
+            final myId = getIt<IMLoginService>().userInfo?.accountId;
             var conversationId = messageNotify.messageRefer?.conversationId;
             var clientId = messageNotify.messageRefer?.messageClientId;
             if (conversationId != null &&
@@ -122,7 +108,7 @@ class AitServer {
     if (conversationId == _currentConversationId) {
       return false;
     }
-    final myId = _currentAccountIdOrNull();
+    final myId = getIt<IMLoginService>().userInfo?.accountId;
     if (myId == null) {
       return false;
     }
@@ -133,7 +119,7 @@ class AitServer {
 
   /// 删除session中所有@消息
   Future<int> clearAitMessage(String conversationId) {
-    final myId = _currentAccountIdOrNull();
+    final myId = getIt<IMLoginService>().userInfo?.accountId;
     if (myId == null) {
       return Future.value(0);
     }
