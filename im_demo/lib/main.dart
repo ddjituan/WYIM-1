@@ -113,7 +113,8 @@ void main(List<String> args) async {
             ? await DesktopWindowStateStore.load()
             : null;
         print(
-            '[Window Init] Loaded state: rect=${desktopState?.windowRect}, panel=${desktopState?.quickAccountPanelExpanded}');
+          '[Window Init] Loaded state: rect=${desktopState?.windowRect}, panel=${desktopState?.quickAccountPanelExpanded}',
+        );
         DesktopLayoutPreferences.instance.quickAccountPanelExpanded =
             desktopState?.quickAccountPanelExpanded ?? true;
         const initialSize = Size(1300, 820);
@@ -137,11 +138,13 @@ void main(List<String> args) async {
           NativeWindowUtils.recordWindowRect(restoredRect);
         } else {
           print(
-              '[Window Init] No saved state, setting default size: $initialSize');
+            '[Window Init] No saved state, setting default size: $initialSize',
+          );
           appWindow.size = initialSize;
           appWindow.alignment = Alignment.center;
           NativeWindowUtils.recordWindowRect(
-              Rect.fromLTWH(0, 0, initialSize.width, initialSize.height));
+            Rect.fromLTWH(0, 0, initialSize.width, initialSize.height),
+          );
         }
         if (Platform.isWindows) {
           appWindow.title = 'NevaChat';
@@ -149,7 +152,8 @@ void main(List<String> args) async {
         print('[Window Init] Calling appWindow.show()');
         appWindow.show();
         print(
-            '[Window Init] After show: size=${appWindow.size}, position=${appWindow.position}');
+          '[Window Init] After show: size=${appWindow.size}, position=${appWindow.position}',
+        );
       });
     } catch (_) {}
     runApp(const MainApp());
@@ -157,13 +161,13 @@ void main(List<String> args) async {
     BuglyOptions options = BuglyOptions(
       appId: 'd136c21b16',
       appKey: 'a9d3483a-2c7c-450f-a404-77e0919b27dd',
-      bundleId: 'com.xs.chat',
+      bundleId: 'com.neva.chat',
     );
     options.monitorTypes = [
       MonitorType.launchMetric,
       MonitorType.looperMetric,
       MonitorType.looperStack,
-      MonitorType.exception
+      MonitorType.exception,
     ];
     options.userId = 'pro_tester';
 
@@ -180,7 +184,7 @@ void main(List<String> args) async {
       beforeInitRunner: (options) {
         options.appId = 'd136c21b16'; // 注册产品的appid
         options.appKey = 'a9d3483a-2c7c-450f-a404-77e0919b27dd'; // 注册产品的appkey
-        options.bundleId = 'com.xs.chat';
+        options.bundleId = 'com.neva.chat';
       },
     );
   }
@@ -264,7 +268,7 @@ class _MainAppState extends State<MainApp> with TrayListener {
         accId: IMKitRouter.getArgumentFormMap<String>(context, 'accId')!,
         fromP2PChat:
             IMKitRouter.getArgumentFormMap<bool>(context, 'fromP2PChat') ??
-                false,
+            false,
       ),
       cover: true,
     );
@@ -299,8 +303,8 @@ class _MainAppState extends State<MainApp> with TrayListener {
     };
     AIUserManager.instance.aiTranslateLanguagesProvider =
         (List<NIMAIUser> users) {
-      return ["简体中文", "English", "Tiếng Việt"];
-    };
+          return ["简体中文", "English", "Tiếng Việt"];
+        };
   }
 
   Uint8List? _deviceToken;
@@ -330,8 +334,8 @@ class _MainAppState extends State<MainApp> with TrayListener {
   }
 
   String _resolveSystemLanguage() {
-    final systemCode =
-        PlatformDispatcher.instance.locale.languageCode.toLowerCase();
+    final systemCode = PlatformDispatcher.instance.locale.languageCode
+        .toLowerCase();
     if (systemCode == 'zh' || systemCode == 'vi') {
       return systemCode;
     }
@@ -366,7 +370,8 @@ class _MainAppState extends State<MainApp> with TrayListener {
     }
     try {
       // 优先读取原生实时窗口值，失败时回退到记录值。
-      final rect = await NativeWindowUtils.getWindowRect() ??
+      final rect =
+          await NativeWindowUtils.getWindowRect() ??
           NativeWindowUtils.lastSetRect;
       if (rect == null) {
         print('[Window State] No available window rect, skipping');
@@ -412,19 +417,23 @@ class _MainAppState extends State<MainApp> with TrayListener {
       unawaited(_initTray());
       // 延迟启动窗口状态跟踪，确保窗口已完全初始化
       Future.delayed(
-          const Duration(seconds: 2), _startDesktopWindowStateTracking);
+        const Duration(seconds: 2),
+        _startDesktopWindowStateTracking,
+      );
     }
 
     NimCore.instance.loginService.onDataSync.listen((event) async {
       if (event.type == NIMDataSyncType.nimDataSyncMain) {
         if (event.state == NIMDataSyncState.nimDataSyncStateCompleted) {
           Global.startDataSync = false;
-          Global.conversationTitleNotifier.value =
-              _resolveConversationTitle(NIMLoginStatus.loginStatusLogined);
+          Global.conversationTitleNotifier.value = _resolveConversationTitle(
+            NIMLoginStatus.loginStatusLogined,
+          );
         } else if (event.state == NIMDataSyncState.nimDataSyncStateInSyncing) {
           Global.startDataSync = true;
-          Global.conversationTitleNotifier.value =
-              S.of(context).homeConversationStatusSynchronizing;
+          Global.conversationTitleNotifier.value = S
+              .of(context)
+              .homeConversationStatusSynchronizing;
         }
       }
     });
@@ -540,9 +549,9 @@ class _MainAppState extends State<MainApp> with TrayListener {
           builder: (context, child) {
             return MediaQuery(
               data: MediaQuery.of(context).copyWith(
-                textScaler: MediaQuery.of(context)
-                    .textScaler
-                    .clamp(minScaleFactor: 0.8, maxScaleFactor: 1.2),
+                textScaler: MediaQuery.of(
+                  context,
+                ).textScaler.clamp(minScaleFactor: 0.8, maxScaleFactor: 1.2),
               ),
               child: botToastBuilder(context, child),
             );
