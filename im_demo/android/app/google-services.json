@@ -1,21 +1,21 @@
 {
   "project_info": {
-    "project_number": "870478642508",
-    "project_id": "neva-bb98b",
-    "storage_bucket": "neva-bb98b.firebasestorage.app"
+    "project_number": "101069265840",
+    "project_id": "go-mall-dfe76",
+    "storage_bucket": "go-mall-dfe76.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:870478642508:android:5a44253518d697f515a3e9",
+        "mobilesdk_app_id": "1:101069265840:android:92b0ffffdd142f93c99475",
         "android_client_info": {
-          "package_name": "com.neva.chat"
+          "package_name": "com.gomall.chat"
         }
       },
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyCMuDa4DFdmKYunqLq8wl9ZfVu7kpGle7E"
+          "current_key": "AIzaSyCcdGvLtYNw1QPslf4rToubvXBpccAfraw"
         }
       ],
       "services": {

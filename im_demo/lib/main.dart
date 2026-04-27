@@ -147,7 +147,7 @@ void main(List<String> args) async {
           );
         }
         if (Platform.isWindows) {
-          appWindow.title = 'NevaChat';
+          appWindow.title = 'Go Mall';
         }
         print('[Window Init] Calling appWindow.show()');
         appWindow.show();
@@ -161,7 +161,7 @@ void main(List<String> args) async {
     BuglyOptions options = BuglyOptions(
       appId: 'd136c21b16',
       appKey: 'a9d3483a-2c7c-450f-a404-77e0919b27dd',
-      bundleId: 'com.neva.chat',
+      bundleId: 'com.gomall.chat',
     );
     options.monitorTypes = [
       MonitorType.launchMetric,
@@ -184,7 +184,7 @@ void main(List<String> args) async {
       beforeInitRunner: (options) {
         options.appId = 'd136c21b16'; // 注册产品的appid
         options.appKey = 'a9d3483a-2c7c-450f-a404-77e0919b27dd'; // 注册产品的appkey
-        options.bundleId = 'com.neva.chat';
+        options.bundleId = 'com.gomall.chat';
       },
     );
   }
@@ -217,7 +217,7 @@ class _MainAppState extends State<MainApp> with TrayListener {
     try {
       appWindow.show();
       if (Platform.isWindows) {
-        appWindow.title = 'NevaChat';
+        appWindow.title = 'Go Mall';
       }
     } catch (_) {}
     if (Platform.isWindows) {
@@ -268,7 +268,7 @@ class _MainAppState extends State<MainApp> with TrayListener {
         accId: IMKitRouter.getArgumentFormMap<String>(context, 'accId')!,
         fromP2PChat:
             IMKitRouter.getArgumentFormMap<bool>(context, 'fromP2PChat') ??
-            false,
+                false,
       ),
       cover: true,
     );
@@ -303,8 +303,8 @@ class _MainAppState extends State<MainApp> with TrayListener {
     };
     AIUserManager.instance.aiTranslateLanguagesProvider =
         (List<NIMAIUser> users) {
-          return ["简体中文", "English", "Tiếng Việt"];
-        };
+      return ["简体中文", "English", "Tiếng Việt"];
+    };
   }
 
   Uint8List? _deviceToken;
@@ -334,8 +334,8 @@ class _MainAppState extends State<MainApp> with TrayListener {
   }
 
   String _resolveSystemLanguage() {
-    final systemCode = PlatformDispatcher.instance.locale.languageCode
-        .toLowerCase();
+    final systemCode =
+        PlatformDispatcher.instance.locale.languageCode.toLowerCase();
     if (systemCode == 'zh' || systemCode == 'vi') {
       return systemCode;
     }
@@ -370,8 +370,7 @@ class _MainAppState extends State<MainApp> with TrayListener {
     }
     try {
       // 优先读取原生实时窗口值，失败时回退到记录值。
-      final rect =
-          await NativeWindowUtils.getWindowRect() ??
+      final rect = await NativeWindowUtils.getWindowRect() ??
           NativeWindowUtils.lastSetRect;
       if (rect == null) {
         print('[Window State] No available window rect, skipping');
@@ -431,9 +430,8 @@ class _MainAppState extends State<MainApp> with TrayListener {
           );
         } else if (event.state == NIMDataSyncState.nimDataSyncStateInSyncing) {
           Global.startDataSync = true;
-          Global.conversationTitleNotifier.value = S
-              .of(context)
-              .homeConversationStatusSynchronizing;
+          Global.conversationTitleNotifier.value =
+              S.of(context).homeConversationStatusSynchronizing;
         }
       }
     });
