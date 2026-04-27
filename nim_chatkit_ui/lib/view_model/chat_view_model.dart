@@ -1758,6 +1758,94 @@ class ChatViewModel extends ChangeNotifier {
     NIMMessagePushConfig? pushConfig,
     NIMMessageTargetConfig? targetConfig,
   }) async {
+    final sw = Stopwatch()..start();
+    var stage = '初始化发送参数';
+    var finished = false;
+    var stageStartMs = 0;
+    var stageTimeoutLogged = false;
+    Timer? stageTimeoutTimer;
+
+    void scheduleStageTimeoutProbe() {
+      stageTimeoutTimer?.cancel();
+      stageTimeoutTimer = Timer(const Duration(seconds: 2), () {
+        if (finished) return;
+        stageTimeoutLogged = true;
+        LogUtils.instance.e(
+          logTag,
+          '阶段[$stage] 执行超过2秒，当前总耗时${sw.elapsedMilliseconds}ms，开始打印堆栈定位卡点',
+          null,
+          StackTrace.current,
+        );
+      });
+    }
+
+    void enterStage(String newStage, {String? beginLog}) {
+      if (stageStartMs > 0) {
+        final previousStageCost = sw.elapsedMilliseconds - stageStartMs;
+        if (previousStageCost >= 2000 && !stageTimeoutLogged) {
+          LogUtils.instance.e(
+            logTag,
+            '阶段[$stage] 耗时${previousStageCost}ms（超过2秒），阶段切换时补充堆栈信息',
+            null,
+            StackTrace.current,
+          );
+        }
+      }
+      stage = newStage;
+      stageStartMs = sw.elapsedMilliseconds;
+      stageTimeoutLogged = false;
+      scheduleStageTimeoutProbe();
+      if (beginLog != null) {
+        logStage(beginLog);
+      }
+    }
+
+    void finishTrack() {
+      finished = true;
+      stageTimeoutTimer?.cancel();
+      final currentStageCost = sw.elapsedMilliseconds - stageStartMs;
+      if (currentStageCost >= 2000 && !stageTimeoutLogged) {
+        LogUtils.instance.e(
+          logTag,
+          '阶段[$stage] 结束时耗时${currentStageCost}ms（超过2秒），补充堆栈信息',
+          null,
+          StackTrace.current,
+        );
+      }
+    }
+
+    void logStage(String text, {bool warning = false}) {
+      final msg = '发送消息链路[$stage] $text，耗时${sw.elapsedMilliseconds}ms';
+      if (warning) {
+        LogUtils.instance.w(logTag, msg);
+      } else {
+        LogUtils.instance.i(logTag, msg);
+      }
+    }
+
+    void startSlowProbe() {
+      const thresholds = <int>[500, 1500, 3000];
+      for (final ms in thresholds) {
+        Future.delayed(Duration(milliseconds: ms), () {
+          if (finished) return;
+          if (sw.elapsedMilliseconds >= ms) {
+            LogUtils.instance.w(
+              logTag,
+              '发送消息耗时告警：已执行${sw.elapsedMilliseconds}ms，当前阶段[$stage]，可能出现主线程/事件循环卡顿',
+            );
+          }
+        });
+      }
+    }
+
+    LogUtils.instance.i(
+      logTag,
+      '发送消息开始：会话=$conversationId，clientId=${message.messageClientId}，类型=${message.messageType}，是否回复=${replyMsg != null}',
+    );
+    startSlowProbe();
+    stageStartMs = sw.elapsedMilliseconds;
+    scheduleStageTimeoutProbe();
+
     var pc = pushConfig ?? NIMMessagePushConfig();
     if (Platform.isWindows || Platform.isMacOS) {
       pc.pushContent = Global.pushContentByLocale();
@@ -1809,9 +1897,11 @@ class ChatViewModel extends ChangeNotifier {
     }
 
     pushConfig = pc;
+    enterStage('构建发送参数', beginLog: '开始调用 getSenderParams');
     final params = await ChatMessageHelper.getSenderParams(
         message, conversationId,
         pushConfig: pushConfig);
+    logStage('getSenderParams 完成');
     if (message.messageConfig != null) {
       params.messageConfig = message.messageConfig;
     }
@@ -1868,8 +1958,10 @@ class ChatViewModel extends ChangeNotifier {
       if (aiMessages?.isNotEmpty == true) {
         aiConfigParams.messages = aiMessages;
       } else if (isAIUser()) {
+        enterStage('构建AI上下文', beginLog: '开始读取AI上下文消息');
         //如果没有AI上下文，则取最近的30条消息
         aiConfigParams.messages = getAIMessages();
+        logStage('读取AI上下文消息完成');
       }
     }
 
@@ -1890,13 +1982,19 @@ class ChatViewModel extends ChangeNotifier {
 
     //发送前的对外回调
     if (ChatKitClient.instance.messageAction != null) {
+      enterStage('发送前回调', beginLog: '开始执行 messageAction 回调');
       ChatKitClient.instance.messageAction!(message, conversationId, params);
+      logStage('messageAction 回调执行完成');
     }
 
     if (replyMsg != null) {
+      enterStage('调用SDK回复消息', beginLog: '即将调用 replyMessage');
       ChatMessageRepo.replyMessage(
               msg: message, replyMsg: replyMsg, params: params)
           .then((result) {
+        finishTrack();
+        logStage(
+            'replyMessage 返回结果 code:${result.code} success:${result.isSuccess}');
         if (!result.isSuccess) {
           LogUtils.instance.e(logTag,
               'replyMessage failed code:${result.code} msg:${result.errorDetails}');
@@ -1908,11 +2006,18 @@ class ChatViewModel extends ChangeNotifier {
         if (result.code == 104404) {
           _saveNoFriendTips();
         }
+      }).catchError((Object error, StackTrace stackTrace) {
+        finishTrack();
+        LogUtils.instance.e(logTag, 'replyMessage 调用异常', error, stackTrace);
       });
     } else {
+      enterStage('调用SDK发送消息', beginLog: '即将调用 sendMessage');
       ChatMessageRepo.sendMessage(
               message: message, conversationId: conversationId, params: params)
           .then((result) {
+        finishTrack();
+        logStage(
+            'sendMessage 返回结果 code:${result.code} success:${result.isSuccess}');
         if (!result.isSuccess) {
           LogUtils.instance.e(logTag,
               'sendMessage failed code:${result.code} msg:${result.errorDetails}');
@@ -1928,7 +2033,11 @@ class ChatViewModel extends ChangeNotifier {
         if (result.code == 104404) {
           _saveNoFriendTips();
         }
+      }).catchError((Object error, StackTrace stackTrace) {
+        finishTrack();
+        LogUtils.instance.e(logTag, 'sendMessage 调用异常', error, stackTrace);
       });
+      logStage('sendMessage 已返回 Future（若本条日志明显延后，说明卡顿可能在Dart到Native调用过程）');
     }
   }
 
