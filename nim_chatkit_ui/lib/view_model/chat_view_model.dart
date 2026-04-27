@@ -1779,27 +1779,6 @@ class ChatViewModel extends ChangeNotifier {
       });
     }
 
-    void enterStage(String newStage, {String? beginLog}) {
-      if (stageStartMs > 0) {
-        final previousStageCost = sw.elapsedMilliseconds - stageStartMs;
-        if (previousStageCost >= 2000 && !stageTimeoutLogged) {
-          LogUtils.instance.e(
-            logTag,
-            '阶段[$stage] 耗时${previousStageCost}ms（超过2秒），阶段切换时补充堆栈信息',
-            null,
-            StackTrace.current,
-          );
-        }
-      }
-      stage = newStage;
-      stageStartMs = sw.elapsedMilliseconds;
-      stageTimeoutLogged = false;
-      scheduleStageTimeoutProbe();
-      if (beginLog != null) {
-        logStage(beginLog);
-      }
-    }
-
     void finishTrack() {
       finished = true;
       stageTimeoutTimer?.cancel();
@@ -1820,6 +1799,27 @@ class ChatViewModel extends ChangeNotifier {
         LogUtils.instance.w(logTag, msg);
       } else {
         LogUtils.instance.i(logTag, msg);
+      }
+    }
+
+    void enterStage(String newStage, {String? beginLog}) {
+      if (stageStartMs > 0) {
+        final previousStageCost = sw.elapsedMilliseconds - stageStartMs;
+        if (previousStageCost >= 2000 && !stageTimeoutLogged) {
+          LogUtils.instance.e(
+            logTag,
+            '阶段[$stage] 耗时${previousStageCost}ms（超过2秒），阶段切换时补充堆栈信息',
+            null,
+            StackTrace.current,
+          );
+        }
+      }
+      stage = newStage;
+      stageStartMs = sw.elapsedMilliseconds;
+      stageTimeoutLogged = false;
+      scheduleStageTimeoutProbe();
+      if (beginLog != null) {
+        logStage(beginLog);
       }
     }
 
