@@ -159,8 +159,8 @@ void main(List<String> args) async {
     runApp(const MainApp());
   } else {
     BuglyOptions options = BuglyOptions(
-      appId: 'd136c21b16',
-      appKey: 'a9d3483a-2c7c-450f-a404-77e0919b27dd',
+      appId: 'a6070cce6b',
+      appKey: '30e38c7f-bd6d-4317-b236-17e111feb418',
       bundleId: 'com.gomall.chat',
     );
     options.monitorTypes = [
@@ -182,8 +182,8 @@ void main(List<String> args) async {
         Bugly.enableLooperStack(true);
       },
       beforeInitRunner: (options) {
-        options.appId = 'd136c21b16'; // 注册产品的appid
-        options.appKey = 'a9d3483a-2c7c-450f-a404-77e0919b27dd'; // 注册产品的appkey
+        options.appId = 'a6070cce6b'; // 注册产品的appid
+        options.appKey = '30e38c7f-bd6d-4317-b236-17e111feb418'; // 注册产品的appkey
         options.bundleId = 'com.gomall.chat';
       },
     );
