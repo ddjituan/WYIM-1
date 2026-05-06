@@ -98,6 +98,7 @@ void main(List<String> args) async {
   if (args.isNotEmpty && args.first == 'multi_window') {
     _installErrorFilters();
     runApp(DesktopNotificationWindow.fromLaunchArgs(args));
+    return;
   }
 
   if (Platform.isMacOS || Platform.isWindows) {
@@ -147,7 +148,7 @@ void main(List<String> args) async {
           );
         }
         if (Platform.isWindows) {
-          appWindow.title = 'Go Mall';
+          appWindow.title = '星赏';
         }
         print('[Window Init] Calling appWindow.show()');
         appWindow.show();
@@ -217,7 +218,7 @@ class _MainAppState extends State<MainApp> with TrayListener {
     try {
       appWindow.show();
       if (Platform.isWindows) {
-        appWindow.title = 'Go Mall';
+        appWindow.title = '星赏';
       }
     } catch (_) {}
     if (Platform.isWindows) {

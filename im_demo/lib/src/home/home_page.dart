@@ -888,16 +888,58 @@ class HomePageState extends State<HomePage>
   //获取pushPayload
   Future<Map<String, dynamic>> _getPushPayload(
       NIMMessage message, String conversationId) async {
+    final sw = Stopwatch()..start();
+    final invokeStack = StackTrace.current;
+    Timer? timeoutTimer;
+    var timeoutLogged = false;
+
+    void startTimeout(String stage) {
+      timeoutTimer?.cancel();
+      timeoutTimer = Timer(const Duration(seconds: 2), () {
+        timeoutLogged = true;
+        LogUtils.instance.e(
+          'HomePage',
+          '_getPushPayload 阶段[$stage] 超过2秒，总耗时${sw.elapsedMilliseconds}ms, conversationId=$conversationId',
+          null,
+          invokeStack,
+        );
+      });
+    }
+
+    void endStage(String stage, int startedMs) {
+      final cost = sw.elapsedMilliseconds - startedMs;
+      if (cost >= 200) {
+        LogUtils.instance.w(
+          'HomePage',
+          '_getPushPayload 阶段[$stage] 耗时${cost}ms，总耗时${sw.elapsedMilliseconds}ms, conversationId=$conversationId',
+        );
+      }
+      if (cost >= 2000 && !timeoutLogged) {
+        LogUtils.instance.e(
+          'HomePage',
+          '_getPushPayload 阶段[$stage] 结束耗时${cost}ms（超过2秒）',
+          null,
+          invokeStack,
+        );
+      }
+    }
+
     if (Platform.isWindows || Platform.isMacOS) {
       return {};
     }
+    startTimeout('读取通知配置');
+    final configStart = sw.elapsedMilliseconds;
     final config = await NotificationAndSoundSettingsStore.load();
+    endStage('读取通知配置', configStart);
     final pushPayload = <String, dynamic>{};
 
+    startTimeout('解析会话类型');
+    final typeStart = sw.elapsedMilliseconds;
     final conversationTypeResult =
         await NimCore.instance.conversationIdUtil.conversationType(
       conversationId,
     );
+    endStage('解析会话类型', typeStart);
     final conversationType = conversationTypeResult.data;
     final isGroupConversation = conversationType == NIMConversationType.team ||
         conversationType == NIMConversationType.superTeam;
@@ -950,7 +992,10 @@ class HomePageState extends State<HomePage>
     }
     pushPayload["vivoField"] = vivoField;
 
-    final huaweiClickAction = {'type': 1, 'action': 'com.gomall.chat.push'};
+    final huaweiClickAction = {
+      'type': 1,
+      'action': 'com.gomall.chat.push'
+    };
 
     final huaweiConfig = {
       'category': 'IM',
@@ -967,6 +1012,15 @@ class HomePageState extends State<HomePage>
     pushPayload["sessionType"] = sessionType;
     pushPayload["alertEnabled"] = alertEnabled;
     pushPayload["soundEnabled"] = soundEnabled;
+
+    timeoutTimer?.cancel();
+    final totalCost = sw.elapsedMilliseconds;
+    if (totalCost >= 200) {
+      LogUtils.instance.w(
+        'HomePage',
+        '_getPushPayload 完成，总耗时${totalCost}ms, conversationId=$conversationId, messageType=${message.messageType}',
+      );
+    }
     return pushPayload;
   }
 

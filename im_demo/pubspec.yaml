@@ -15,7 +15,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # In iOS, build-name is used as CFBundleShortVersionString while build-number used as CFBundleVersion.
 # Read more about iOS versioning at
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
-version: 1.0.0+042701
+version: 1.0.0+050201
 
 environment:
   sdk: ">=2.16.1 <4.0.0"
@@ -47,11 +47,11 @@ dependencies:
 #  地理位置消息支持
 #  nim_chatkit_location:
 #    path: ../nim_chatkit_location
-  nim_core_v2: 10.9.5+3
+  nim_core_v2: ^10.9.6+1
   yunxin_alog: ^2.0.6
   permission_handler: ^11.0.1
   nim_chatkit:
-    ">=10.6.1 <10.7.0"
+    ">=10.8.0 <10.9.0"
   # 网图加载
   cached_network_image: ^3.3.1
   flutter_cache_manager: ^3.3.1
@@ -85,6 +85,7 @@ dependencies:
 
   # fvp: ^0.35.1 
 dependency_overrides:
+  nim_core_v2: 10.9.5+3
   intl: 0.19.0
   nim_core_v2_macos: 10.9.4-rc.5
   nim_core_v2_windows: 10.9.4-rc.5

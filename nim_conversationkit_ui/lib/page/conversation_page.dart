@@ -22,7 +22,8 @@ class ConversationPage extends StatefulWidget {
       this.config,
       this.onUnreadCountChanged,
       this.topWidget,
-      this.titleListenable})
+      this.titleListenable,
+      this.selectedConversationId})
       : super(key: key);
 
   final ValueChanged<int>? onUnreadCountChanged;
@@ -30,6 +31,9 @@ class ConversationPage extends StatefulWidget {
 
   final Widget? topWidget;
   final ValueListenable<String>? titleListenable;
+
+  /// 当前选中的会话ID（用于桌面端同步显示）
+  final String? selectedConversationId;
 
   @override
   State<ConversationPage> createState() => _ConversationPageState();

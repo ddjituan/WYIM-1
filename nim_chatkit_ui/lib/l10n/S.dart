@@ -10,22 +10,20 @@ import 'package:nim_chatkit_ui/l10n/chat_localization/chat_kit_client_localizati
 
 import 'chat_localization/chat_kit_client_localizations.dart';
 import 'chat_localization/chat_kit_client_localizations_zh.dart';
-import 'chat_localization/chat_kit_client_localizations_vi.dart';
+
+export 'chat_localization/chat_kit_client_localizations.dart';
 
 class S {
   static const LocalizationsDelegate<ChatKitClientLocalizations> delegate =
       ChatKitClientLocalizations.delegate;
 
-  static ChatKitClientLocalizations of([BuildContext? context]) {
-    ChatKitClientLocalizations? localizations;
+  static dynamic of([BuildContext? context]) {
+    dynamic localizations;
     if (CommonUIDefaultLanguage.commonDefaultLanguage == languageZh) {
       return ChatKitClientLocalizationsZh();
     }
     if (CommonUIDefaultLanguage.commonDefaultLanguage == languageEn) {
       return ChatKitClientLocalizationsEn();
-    }
-    if (CommonUIDefaultLanguage.commonDefaultLanguage == 'vi') {
-      return ChatKitClientLocalizationsVi();
     }
     if (context != null) {
       localizations = ChatKitClientLocalizations.of(context);

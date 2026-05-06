@@ -142,11 +142,14 @@ class ConversationKitClientLocalizationsVi
   String get chatMessageBriefAudioCall => '[Cuộc gọi thoại]';
 
   @override
+  String get draftPrefix => '[Bản nháp]';
+
+  @override
   String get stickerMessageType => '[Nhãn dán]';
 
   @override
   String get nameCardMessageType => '[Danh thiếp]';
 
   @override
-  String get draftPrefix => '[Bản nháp]';
+  String get conversationSearchHint => 'Tìm kiếm cuộc trò chuyện';
 }

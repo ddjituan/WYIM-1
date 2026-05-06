@@ -142,11 +142,14 @@ class ConversationKitClientLocalizationsEn
   String get chatMessageBriefAudioCall => '[Voice Call]';
 
   @override
+  String get draftPrefix => '[Draft]';
+
+  @override
   String get stickerMessageType => '[贴纸表情]';
 
   @override
   String get nameCardMessageType => '[名片]';
 
   @override
-  String get draftPrefix => '[Draft]';
+  String get conversationSearchHint => 'Search conversations';
 }

@@ -351,6 +351,12 @@ abstract class ConversationKitClientLocalizations {
   /// **'[Voice Call]'**
   String get chatMessageBriefAudioCall;
 
+  /// No description provided for @draftPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'[Draft]'**
+  String get draftPrefix;
+
   /// No description provided for @stickerMessageType.
   ///
   /// In en, this message translates to:
@@ -363,11 +369,11 @@ abstract class ConversationKitClientLocalizations {
   /// **'[名片]'**
   String get nameCardMessageType;
 
-  /// No description provided for @draftPrefix.
+  /// No description provided for @conversationSearchHint.
   ///
   /// In en, this message translates to:
-  /// **'[Draft]'**
-  String get draftPrefix;
+  /// **'Search conversations'**
+  String get conversationSearchHint;
 }
 
 class _ConversationKitClientLocalizationsDelegate

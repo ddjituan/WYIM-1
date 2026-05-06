@@ -141,11 +141,14 @@ class ConversationKitClientLocalizationsZh
   String get chatMessageBriefAudioCall => '[语音通话]';
 
   @override
+  String get draftPrefix => '[草稿]';
+
+  @override
   String get stickerMessageType => '[贴纸表情]';
 
   @override
   String get nameCardMessageType => '[名片]';
 
   @override
-  String get draftPrefix => '[草稿]';
+  String get conversationSearchHint => '搜索会话';
 }

@@ -30,7 +30,12 @@ const String keyCreateAdvancedTeam = 'create_advanced_team';
 const String keyJoinTeam = 'join_team';
 
 class ConversationPopMenuButton extends StatelessWidget {
-  const ConversationPopMenuButton({Key? key}) : super(key: key);
+  const ConversationPopMenuButton({
+    Key? key,
+    this.isDesktopMode = false,
+  }) : super(key: key);
+
+  final bool isDesktopMode;
 
   _onMenuSelected(BuildContext context, String value) async {
     Alog.i(tag: 'ConversationKit', content: "onMenuSelected: $value");

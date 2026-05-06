@@ -31,6 +31,7 @@ class ChatKitMessageTextItem extends StatefulWidget {
 
   final int? maxLines;
   final void Function(Offset?)? onSecondaryTap;
+  final bool checkDetailEnable;
 
   const ChatKitMessageTextItem({
     Key? key,
@@ -39,6 +40,7 @@ class ChatKitMessageTextItem extends StatefulWidget {
     this.needPadding = true,
     this.maxLines,
     this.onSecondaryTap,
+    this.checkDetailEnable = false,
   }) : super(key: key);
 
   @override

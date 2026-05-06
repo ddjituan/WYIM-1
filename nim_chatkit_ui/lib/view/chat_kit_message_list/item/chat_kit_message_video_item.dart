@@ -892,9 +892,6 @@ class _ChatKitMessageVideoState extends State<ChatKitMessageVideoItem>
   }
 
   void _updatePlaybackState() {
-    if (!mounted) {
-      return;
-    }
     _info(
         'updatePlaybackState visible:${_shouldTreatAsVisible()} playing:${_isInlinePlaying} preview:${_inPreview} autoPlay:${_mediaSettings.autoPlayVideo}');
     if (_inPreview) {

@@ -25,6 +25,7 @@ typedef ConversationAvatarLongClick = bool Function(
     ConversationInfo data, int position);
 typedef ConversationItemBuilder = Widget Function(
     ConversationInfo data, int position);
+typedef ConversationDeleteCallback = void Function(String conversationId);
 
 typedef ConversationLastMessageContentBuilder = String? Function(
     BuildContext context, ConversationInfo data);
@@ -118,6 +119,9 @@ class ConversationItemConfig {
   /// 自定义会话最后一条消息内容
   final ConversationLastMessageContentBuilder? lastMessageContentBuilder;
 
+  /// 删除会话回调
+  final ConversationDeleteCallback? onDeleteConversation;
+
   ///是否在删除会话的时候同步删除消息
   final bool clearMessageWhenDeleteSession;
 
@@ -137,8 +141,54 @@ class ConversationItemConfig {
       this.conversationComparator,
       this.customItemBuilder,
       this.lastMessageContentBuilder,
+      this.onDeleteConversation,
       this.prioritySessionIds = const [],
       this.clearMessageWhenDeleteSession = false});
+
+  ConversationItemConfig copyWith({
+    Color? itemTitleColor,
+    double? itemTitleSize,
+    Color? itemContentColor,
+    double? itemContentSize,
+    Color? itemDateColor,
+    Color? itemAitTextColor,
+    double? itemDateSize,
+    double? avatarCornerRadius,
+    ConversationItemClick? itemClick,
+    ConversationItemLongClick? itemLongClick,
+    ConversationAvatarClick? avatarClick,
+    ConversationAvatarLongClick? avatarLongClick,
+    Comparator<ConversationInfo>? conversationComparator,
+    ConversationItemBuilder? customItemBuilder,
+    List<String>? prioritySessionIds,
+    ConversationLastMessageContentBuilder? lastMessageContentBuilder,
+    ConversationDeleteCallback? onDeleteConversation,
+    bool? clearMessageWhenDeleteSession,
+  }) {
+    return ConversationItemConfig(
+      itemTitleColor: itemTitleColor ?? this.itemTitleColor,
+      itemTitleSize: itemTitleSize ?? this.itemTitleSize,
+      itemContentColor: itemContentColor ?? this.itemContentColor,
+      itemContentSize: itemContentSize ?? this.itemContentSize,
+      itemDateColor: itemDateColor ?? this.itemDateColor,
+      itemAitTextColor: itemAitTextColor ?? this.itemAitTextColor,
+      itemDateSize: itemDateSize ?? this.itemDateSize,
+      avatarCornerRadius: avatarCornerRadius ?? this.avatarCornerRadius,
+      itemClick: itemClick ?? this.itemClick,
+      itemLongClick: itemLongClick ?? this.itemLongClick,
+      avatarClick: avatarClick ?? this.avatarClick,
+      avatarLongClick: avatarLongClick ?? this.avatarLongClick,
+      conversationComparator:
+          conversationComparator ?? this.conversationComparator,
+      customItemBuilder: customItemBuilder ?? this.customItemBuilder,
+      prioritySessionIds: prioritySessionIds ?? this.prioritySessionIds,
+      lastMessageContentBuilder:
+          lastMessageContentBuilder ?? this.lastMessageContentBuilder,
+      onDeleteConversation: onDeleteConversation ?? this.onDeleteConversation,
+      clearMessageWhenDeleteSession:
+          clearMessageWhenDeleteSession ?? this.clearMessageWhenDeleteSession,
+    );
+  }
 }
 
 class ConversationUIConfig {
@@ -148,6 +198,16 @@ class ConversationUIConfig {
   const ConversationUIConfig(
       {this.titleBarConfig = const ConversationTitleBarConfig(),
       this.itemConfig = const ConversationItemConfig()});
+
+  ConversationUIConfig copyWith({
+    ConversationTitleBarConfig? titleBarConfig,
+    ConversationItemConfig? itemConfig,
+  }) {
+    return ConversationUIConfig(
+      titleBarConfig: titleBarConfig ?? this.titleBarConfig,
+      itemConfig: itemConfig ?? this.itemConfig,
+    );
+  }
 }
 
 class ConversationKitClient {

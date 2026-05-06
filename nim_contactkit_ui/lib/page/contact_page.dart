@@ -11,9 +11,20 @@ import 'package:nim_conversationkit_ui/widgets/conversation_pop_menu_button.dart
 import '../l10n/S.dart';
 
 class ContactPage extends StatefulWidget {
-  const ContactPage({Key? key, this.config}) : super(key: key);
+  const ContactPage(
+      {Key? key,
+      this.config,
+      this.onDesktopCategorySelect,
+      this.desktopSelectedCategoryIndex})
+      : super(key: key);
 
   final ContactUIConfig? config;
+
+  /// 桌面端分类选择回调
+  final Function(int)? onDesktopCategorySelect;
+
+  /// 桌面端当前选中的分类索引
+  final int? desktopSelectedCategoryIndex;
 
   @override
   State<StatefulWidget> createState() => _ContactState();

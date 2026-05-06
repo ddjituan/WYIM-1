@@ -1759,22 +1759,25 @@ class ChatViewModel extends ChangeNotifier {
     NIMMessageTargetConfig? targetConfig,
   }) async {
     final sw = Stopwatch()..start();
+    final sendInvokeStack = StackTrace.current;
     var stage = '初始化发送参数';
     var finished = false;
     var stageStartMs = 0;
     var stageTimeoutLogged = false;
     Timer? stageTimeoutTimer;
+    final stageEnterStacks = <String, StackTrace>{};
 
     void scheduleStageTimeoutProbe() {
       stageTimeoutTimer?.cancel();
       stageTimeoutTimer = Timer(const Duration(seconds: 2), () {
         if (finished) return;
         stageTimeoutLogged = true;
+        final stack = stageEnterStacks[stage] ?? sendInvokeStack;
         LogUtils.instance.e(
           logTag,
           '阶段[$stage] 执行超过2秒，当前总耗时${sw.elapsedMilliseconds}ms，开始打印堆栈定位卡点',
           null,
-          StackTrace.current,
+          stack,
         );
       });
     }
@@ -1784,11 +1787,12 @@ class ChatViewModel extends ChangeNotifier {
       stageTimeoutTimer?.cancel();
       final currentStageCost = sw.elapsedMilliseconds - stageStartMs;
       if (currentStageCost >= 2000 && !stageTimeoutLogged) {
+        final stack = stageEnterStacks[stage] ?? sendInvokeStack;
         LogUtils.instance.e(
           logTag,
           '阶段[$stage] 结束时耗时${currentStageCost}ms（超过2秒），补充堆栈信息',
           null,
-          StackTrace.current,
+          stack,
         );
       }
     }
@@ -1806,15 +1810,17 @@ class ChatViewModel extends ChangeNotifier {
       if (stageStartMs > 0) {
         final previousStageCost = sw.elapsedMilliseconds - stageStartMs;
         if (previousStageCost >= 2000 && !stageTimeoutLogged) {
+          final stack = stageEnterStacks[stage] ?? sendInvokeStack;
           LogUtils.instance.e(
             logTag,
             '阶段[$stage] 耗时${previousStageCost}ms（超过2秒），阶段切换时补充堆栈信息',
             null,
-            StackTrace.current,
+            stack,
           );
         }
       }
       stage = newStage;
+      stageEnterStacks[stage] = StackTrace.current;
       stageStartMs = sw.elapsedMilliseconds;
       stageTimeoutLogged = false;
       scheduleStageTimeoutProbe();
@@ -1989,9 +1995,19 @@ class ChatViewModel extends ChangeNotifier {
 
     if (replyMsg != null) {
       enterStage('调用SDK回复消息', beginLog: '即将调用 replyMessage');
-      ChatMessageRepo.replyMessage(
-              msg: message, replyMsg: replyMsg, params: params)
-          .then((result) {
+      final sdkInvokeStartedMs = sw.elapsedMilliseconds;
+      final future = ChatMessageRepo.replyMessage(
+          msg: message, replyMsg: replyMsg, params: params);
+      final sdkInvokeCostMs = sw.elapsedMilliseconds - sdkInvokeStartedMs;
+      if (sdkInvokeCostMs >= 200) {
+        LogUtils.instance.e(
+          logTag,
+          'replyMessage 调用返回Future耗时${sdkInvokeCostMs}ms，疑似Dart到Native调用阻塞',
+          null,
+          stageEnterStacks[stage] ?? sendInvokeStack,
+        );
+      }
+      future.then((result) {
         finishTrack();
         logStage(
             'replyMessage 返回结果 code:${result.code} success:${result.isSuccess}');
@@ -2012,9 +2028,19 @@ class ChatViewModel extends ChangeNotifier {
       });
     } else {
       enterStage('调用SDK发送消息', beginLog: '即将调用 sendMessage');
-      ChatMessageRepo.sendMessage(
-              message: message, conversationId: conversationId, params: params)
-          .then((result) {
+      final sdkInvokeStartedMs = sw.elapsedMilliseconds;
+      final future = ChatMessageRepo.sendMessage(
+          message: message, conversationId: conversationId, params: params);
+      final sdkInvokeCostMs = sw.elapsedMilliseconds - sdkInvokeStartedMs;
+      if (sdkInvokeCostMs >= 200) {
+        LogUtils.instance.e(
+          logTag,
+          'sendMessage 调用返回Future耗时${sdkInvokeCostMs}ms，疑似Dart到Native调用阻塞',
+          null,
+          stageEnterStacks[stage] ?? sendInvokeStack,
+        );
+      }
+      future.then((result) {
         finishTrack();
         logStage(
             'sendMessage 返回结果 code:${result.code} success:${result.isSuccess}');

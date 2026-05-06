@@ -1,14 +1,10 @@
 name: nim_chatkit_ui
 description: Chat UI base on ChatKit.
-version: 10.5.0
+version: 10.8.0
 homepage: https://github.com/netease-kit/nim-uikit-flutter
+publish_to: 'none'
 
 environment:
-  sdk: ">=2.16.1 <4.0.0"
-  flutter: ">=1.17.0"
-
-# Remove this line if you wish to publish to pub.dev
-publish_to: 'none'
 
 dependencies:
   flutter:
@@ -20,16 +16,18 @@ dependencies:
     path: ../common
 
   netease_common_ui:
-    ">=10.5.0 <10.6.0"
+    ">=10.6.0 <10.7.0"
 #    path: ../../common/netease_common_ui
 
 
   netease_corekit:
-    ">=1.3.0 <1.4.0"
+    ">=1.3.1 <1.4.0"
 #    path: ../../netease_corekit/netease_corekit
   nim_chatkit:
-    ">=10.6.1 <10.7.0"
+    ">=10.8.0 <10.9.0"
 #    path: ../nim_chatkit
+  nim_core_v2: ^10.9.6+1
+  
   nim_teamkit_ui:
     path: ../nim_teamkit_ui
   netease_plugin_core_kit:
@@ -37,10 +35,9 @@ dependencies:
 #      path: ../../plugin/netease_plugin_core_kit
 
   netease_common:
-    ^1.0.4
+    ^2.1.0
 #    path: ../../common/common
-
-  nim_core_v2: 10.9.5+3
+  
   nim_conversationkit_ui:
     path: ../nim_conversationkit_ui
 #    path: ../../nim_core_v2/nim_core_v2
@@ -54,8 +51,16 @@ dependencies:
   scroll_to_index: ^3.0.1
   scrollview_observer: ^1.26.2
   image_picker: ^1.0.1
-  cached_network_image: ^3.3.1
+  # 用于将 iOS 相机拍摄的 HEIC/Display P3 宽色域图片转换为标准 sRGB JPEG，
+  # 修复发送/展示时图片严重偏绿的问题
+  flutter_image_compress: ^2.3.0
+  cached_network_image: ^3.4.1
   video_player: ^2.10.0
+  video_player_win: ^3.2.2
+  media_kit: ^1.1.11
+  media_kit_video: ^1.2.5
+  media_kit_libs_macos_video: ^1.1.4
+  media_kit_libs_windows_video: ^1.0.10
   photo_view: ^0.14.0
   audioplayers: ^6.0.0
   visibility_detector: ^0.4.0+2
@@ -68,7 +73,7 @@ dependencies:
   connectivity_plus: ^6.0.2
   path_provider: ^2.1.5
   collection: ^1.15.0
-  file_picker: ^8.0.0
+  file_picker: ^10.3.8
   open_filex: ^4.6.0
   extended_text_field: ^16.0.2
 #  支持Markdown
@@ -76,12 +81,10 @@ dependencies:
   #  录音
   flutter_sound: 9.25.4
   lottie: ^3.2.0
-  uuid: ^4.4.0
   url_launcher: ^6.3.0
   lpinyin: ^2.0.3
   azlistview_plus: ^3.0.0
   permission_handler: ^11.0.1
-  video_player_win: ^3.2.2
   bitsdojo_window: ^0.1.5
   super_clipboard: ^0.9.1
   pasteboard: ^0.4.0

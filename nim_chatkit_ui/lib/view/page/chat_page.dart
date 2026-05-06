@@ -76,6 +76,8 @@ class ChatPage extends StatefulWidget {
   final ChatUIConfig? chatUIConfig;
 
   final ChatKitMessageBuilder? messageBuilder;
+  final VoidCallback? onQuitTeam;
+  final Function(String)? onDeleteConversation;
 
   ChatPage(
       {Key? key,
@@ -87,7 +89,9 @@ class ChatPage extends StatefulWidget {
       this.chatUIConfig,
       this.messageBuilder,
       this.onMessageItemClick,
-      this.onMessageItemLongClick})
+      this.onMessageItemLongClick,
+      this.onQuitTeam,
+      this.onDeleteConversation})
       : super(key: key);
 
   @override
