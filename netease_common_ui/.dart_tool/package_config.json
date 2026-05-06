@@ -86,10 +86,46 @@
       "languageVersion": "3.0"
     },
     {
+      "name": "bitsdojo_window",
+      "rootUri": "file:///Users/flipped/.pub-cache/hosted/pub.flutter-io.cn/bitsdojo_window-0.1.6",
+      "packageUri": "lib/",
+      "languageVersion": "2.17"
+    },
+    {
+      "name": "bitsdojo_window_linux",
+      "rootUri": "file:///Users/flipped/.pub-cache/hosted/pub.flutter-io.cn/bitsdojo_window_linux-0.1.4",
+      "packageUri": "lib/",
+      "languageVersion": "2.17"
+    },
+    {
+      "name": "bitsdojo_window_macos",
+      "rootUri": "file:///Users/flipped/.pub-cache/hosted/pub.flutter-io.cn/bitsdojo_window_macos-0.1.4",
+      "packageUri": "lib/",
+      "languageVersion": "2.17"
+    },
+    {
+      "name": "bitsdojo_window_platform_interface",
+      "rootUri": "file:///Users/flipped/.pub-cache/hosted/pub.flutter-io.cn/bitsdojo_window_platform_interface-0.1.2",
+      "packageUri": "lib/",
+      "languageVersion": "2.17"
+    },
+    {
+      "name": "bitsdojo_window_windows",
+      "rootUri": "file:///Users/flipped/.pub-cache/hosted/pub.flutter-io.cn/bitsdojo_window_windows-0.1.6",
+      "packageUri": "lib/",
+      "languageVersion": "2.17"
+    },
+    {
       "name": "boolean_selector",
       "rootUri": "file:///Users/flipped/.pub-cache/hosted/pub.flutter-io.cn/boolean_selector-2.1.2",
       "packageUri": "lib/",
       "languageVersion": "3.1"
+    },
+    {
+      "name": "bugly_pro_flutter",
+      "rootUri": "file:///Users/flipped/.pub-cache/hosted/pub.flutter-io.cn/bugly_pro_flutter-0.4.21",
+      "packageUri": "lib/",
+      "languageVersion": "2.12"
     },
     {
       "name": "cached_network_image",
@@ -111,7 +147,7 @@
     },
     {
       "name": "characters",
-      "rootUri": "file:///Users/flipped/.pub-cache/hosted/pub.flutter-io.cn/characters-1.4.0",
+      "rootUri": "file:///Users/flipped/.pub-cache/hosted/pub.flutter-io.cn/characters-1.4.1",
       "packageUri": "lib/",
       "languageVersion": "3.4"
     },
@@ -180,6 +216,12 @@
       "rootUri": "file:///Users/flipped/.pub-cache/hosted/pub.flutter-io.cn/dbus-0.7.11",
       "packageUri": "lib/",
       "languageVersion": "2.17"
+    },
+    {
+      "name": "desktop_drop",
+      "rootUri": "file:///Users/flipped/.pub-cache/hosted/pub.flutter-io.cn/desktop_drop-0.7.1",
+      "packageUri": "lib/",
+      "languageVersion": "3.5"
     },
     {
       "name": "device_info_plus",
@@ -255,7 +297,7 @@
     },
     {
       "name": "file_picker",
-      "rootUri": "file:///Users/flipped/.pub-cache/hosted/pub.flutter-io.cn/file_picker-8.3.7",
+      "rootUri": "file:///Users/flipped/.pub-cache/hosted/pub.flutter-io.cn/file_picker-10.3.10",
       "packageUri": "lib/",
       "languageVersion": "3.4"
     },
@@ -291,15 +333,51 @@
     },
     {
       "name": "flutter",
-      "rootUri": "file:///Users/flipped/fvm/versions/3.32.8/packages/flutter",
+      "rootUri": "file:///Users/flipped/fvm/versions/3.41.7/packages/flutter",
       "packageUri": "lib/",
-      "languageVersion": "3.7"
+      "languageVersion": "3.9"
     },
     {
       "name": "flutter_cache_manager",
       "rootUri": "file:///Users/flipped/.pub-cache/hosted/pub.flutter-io.cn/flutter_cache_manager-3.4.1",
       "packageUri": "lib/",
       "languageVersion": "3.0"
+    },
+    {
+      "name": "flutter_image_compress",
+      "rootUri": "file:///Users/flipped/.pub-cache/hosted/pub.flutter-io.cn/flutter_image_compress-2.4.0",
+      "packageUri": "lib/",
+      "languageVersion": "2.12"
+    },
+    {
+      "name": "flutter_image_compress_common",
+      "rootUri": "file:///Users/flipped/.pub-cache/hosted/pub.flutter-io.cn/flutter_image_compress_common-1.0.6",
+      "packageUri": "lib/",
+      "languageVersion": "2.12"
+    },
+    {
+      "name": "flutter_image_compress_macos",
+      "rootUri": "file:///Users/flipped/.pub-cache/hosted/pub.flutter-io.cn/flutter_image_compress_macos-1.0.3",
+      "packageUri": "lib/",
+      "languageVersion": "2.12"
+    },
+    {
+      "name": "flutter_image_compress_ohos",
+      "rootUri": "file:///Users/flipped/.pub-cache/hosted/pub.flutter-io.cn/flutter_image_compress_ohos-0.0.3",
+      "packageUri": "lib/",
+      "languageVersion": "2.12"
+    },
+    {
+      "name": "flutter_image_compress_platform_interface",
+      "rootUri": "file:///Users/flipped/.pub-cache/hosted/pub.flutter-io.cn/flutter_image_compress_platform_interface-1.0.5",
+      "packageUri": "lib/",
+      "languageVersion": "2.12"
+    },
+    {
+      "name": "flutter_image_compress_web",
+      "rootUri": "file:///Users/flipped/.pub-cache/hosted/pub.flutter-io.cn/flutter_image_compress_web-0.1.5",
+      "packageUri": "lib/",
+      "languageVersion": "2.12"
     },
     {
       "name": "flutter_lints",
@@ -309,9 +387,9 @@
     },
     {
       "name": "flutter_localizations",
-      "rootUri": "file:///Users/flipped/fvm/versions/3.32.8/packages/flutter_localizations",
+      "rootUri": "file:///Users/flipped/fvm/versions/3.41.7/packages/flutter_localizations",
       "packageUri": "lib/",
-      "languageVersion": "3.7"
+      "languageVersion": "3.9"
     },
     {
       "name": "flutter_markdown",
@@ -363,15 +441,15 @@
     },
     {
       "name": "flutter_test",
-      "rootUri": "file:///Users/flipped/fvm/versions/3.32.8/packages/flutter_test",
+      "rootUri": "file:///Users/flipped/fvm/versions/3.41.7/packages/flutter_test",
       "packageUri": "lib/",
-      "languageVersion": "3.7"
+      "languageVersion": "3.9"
     },
     {
       "name": "flutter_web_plugins",
-      "rootUri": "file:///Users/flipped/fvm/versions/3.32.8/packages/flutter_web_plugins",
+      "rootUri": "file:///Users/flipped/fvm/versions/3.41.7/packages/flutter_web_plugins",
       "packageUri": "lib/",
-      "languageVersion": "3.7"
+      "languageVersion": "3.9"
     },
     {
       "name": "fluttertoast",
@@ -525,19 +603,19 @@
     },
     {
       "name": "leak_tracker",
-      "rootUri": "file:///Users/flipped/.pub-cache/hosted/pub.flutter-io.cn/leak_tracker-10.0.9",
+      "rootUri": "file:///Users/flipped/.pub-cache/hosted/pub.flutter-io.cn/leak_tracker-11.0.2",
       "packageUri": "lib/",
       "languageVersion": "3.2"
     },
     {
       "name": "leak_tracker_flutter_testing",
-      "rootUri": "file:///Users/flipped/.pub-cache/hosted/pub.flutter-io.cn/leak_tracker_flutter_testing-3.0.9",
+      "rootUri": "file:///Users/flipped/.pub-cache/hosted/pub.flutter-io.cn/leak_tracker_flutter_testing-3.0.10",
       "packageUri": "lib/",
       "languageVersion": "3.2"
     },
     {
       "name": "leak_tracker_testing",
-      "rootUri": "file:///Users/flipped/.pub-cache/hosted/pub.flutter-io.cn/leak_tracker_testing-3.0.1",
+      "rootUri": "file:///Users/flipped/.pub-cache/hosted/pub.flutter-io.cn/leak_tracker_testing-3.0.2",
       "packageUri": "lib/",
       "languageVersion": "3.2"
     },
@@ -585,21 +663,45 @@
     },
     {
       "name": "matcher",
-      "rootUri": "file:///Users/flipped/.pub-cache/hosted/pub.flutter-io.cn/matcher-0.12.17",
+      "rootUri": "file:///Users/flipped/.pub-cache/hosted/pub.flutter-io.cn/matcher-0.12.19",
       "packageUri": "lib/",
-      "languageVersion": "3.4"
+      "languageVersion": "3.7"
     },
     {
       "name": "material_color_utilities",
-      "rootUri": "file:///Users/flipped/.pub-cache/hosted/pub.flutter-io.cn/material_color_utilities-0.11.1",
+      "rootUri": "file:///Users/flipped/.pub-cache/hosted/pub.flutter-io.cn/material_color_utilities-0.13.0",
+      "packageUri": "lib/",
+      "languageVersion": "3.5"
+    },
+    {
+      "name": "media_kit",
+      "rootUri": "file:///Users/flipped/.pub-cache/hosted/pub.flutter-io.cn/media_kit-1.2.6",
+      "packageUri": "lib/",
+      "languageVersion": "3.1"
+    },
+    {
+      "name": "media_kit_libs_macos_video",
+      "rootUri": "file:///Users/flipped/.pub-cache/hosted/pub.flutter-io.cn/media_kit_libs_macos_video-1.1.4",
+      "packageUri": "lib/",
+      "languageVersion": "2.17"
+    },
+    {
+      "name": "media_kit_libs_windows_video",
+      "rootUri": "file:///Users/flipped/.pub-cache/hosted/pub.flutter-io.cn/media_kit_libs_windows_video-1.0.11",
+      "packageUri": "lib/",
+      "languageVersion": "2.17"
+    },
+    {
+      "name": "media_kit_video",
+      "rootUri": "file:///Users/flipped/.pub-cache/hosted/pub.flutter-io.cn/media_kit_video-1.3.1",
       "packageUri": "lib/",
       "languageVersion": "2.17"
     },
     {
       "name": "meta",
-      "rootUri": "file:///Users/flipped/.pub-cache/hosted/pub.flutter-io.cn/meta-1.16.0",
+      "rootUri": "file:///Users/flipped/.pub-cache/hosted/pub.flutter-io.cn/meta-1.17.0",
       "packageUri": "lib/",
-      "languageVersion": "2.12"
+      "languageVersion": "3.5"
     },
     {
       "name": "mime",
@@ -615,13 +717,13 @@
     },
     {
       "name": "netease_common",
-      "rootUri": "file:///Users/flipped/.pub-cache/hosted/pub.flutter-io.cn/netease_common-1.2.1",
+      "rootUri": "file:///Users/flipped/.pub-cache/hosted/pub.flutter-io.cn/netease_common-2.1.0",
       "packageUri": "lib/",
       "languageVersion": "2.17"
     },
     {
       "name": "netease_corekit",
-      "rootUri": "file:///Users/flipped/.pub-cache/hosted/pub.flutter-io.cn/netease_corekit-1.3.0",
+      "rootUri": "file:///Users/flipped/.pub-cache/hosted/pub.flutter-io.cn/netease_corekit-1.3.1",
       "packageUri": "lib/",
       "languageVersion": "2.16"
     },
@@ -633,7 +735,7 @@
     },
     {
       "name": "nim_chatkit",
-      "rootUri": "file:///Users/flipped/.pub-cache/hosted/pub.flutter-io.cn/nim_chatkit-10.6.1",
+      "rootUri": "file:///Users/flipped/.pub-cache/hosted/pub.flutter-io.cn/nim_chatkit-10.8.0",
       "packageUri": "lib/",
       "languageVersion": "2.16"
     },
@@ -651,31 +753,31 @@
     },
     {
       "name": "nim_core_v2",
-      "rootUri": "file:///Users/flipped/.pub-cache/hosted/pub.flutter-io.cn/nim_core_v2-10.9.5+3",
+      "rootUri": "file:///Users/flipped/.pub-cache/hosted/pub.flutter-io.cn/nim_core_v2-10.9.6+1",
       "packageUri": "lib/",
       "languageVersion": "2.17"
     },
     {
       "name": "nim_core_v2_macos",
-      "rootUri": "file:///Users/flipped/.pub-cache/hosted/pub.flutter-io.cn/nim_core_v2_macos-10.9.5",
+      "rootUri": "file:///Users/flipped/.pub-cache/hosted/pub.flutter-io.cn/nim_core_v2_macos-10.9.6+1",
       "packageUri": "lib/",
       "languageVersion": "2.17"
     },
     {
       "name": "nim_core_v2_platform_interface",
-      "rootUri": "file:///Users/flipped/.pub-cache/hosted/pub.flutter-io.cn/nim_core_v2_platform_interface-10.9.6",
+      "rootUri": "file:///Users/flipped/.pub-cache/hosted/pub.flutter-io.cn/nim_core_v2_platform_interface-10.9.62",
       "packageUri": "lib/",
       "languageVersion": "2.17"
     },
     {
       "name": "nim_core_v2_web",
-      "rootUri": "file:///Users/flipped/.pub-cache/hosted/pub.flutter-io.cn/nim_core_v2_web-10.4.0",
+      "rootUri": "file:///Users/flipped/.pub-cache/hosted/pub.flutter-io.cn/nim_core_v2_web-10.9.6+1",
       "packageUri": "lib/",
-      "languageVersion": "2.17"
+      "languageVersion": "3.4"
     },
     {
       "name": "nim_core_v2_windows",
-      "rootUri": "file:///Users/flipped/.pub-cache/hosted/pub.flutter-io.cn/nim_core_v2_windows-10.9.5",
+      "rootUri": "file:///Users/flipped/.pub-cache/hosted/pub.flutter-io.cn/nim_core_v2_windows-10.9.6+1",
       "packageUri": "lib/",
       "languageVersion": "2.17"
     },
@@ -702,6 +804,18 @@
       "rootUri": "file:///Users/flipped/.pub-cache/hosted/pub.flutter-io.cn/open_filex-4.7.0",
       "packageUri": "lib/",
       "languageVersion": "2.17"
+    },
+    {
+      "name": "package_info_plus",
+      "rootUri": "file:///Users/flipped/.pub-cache/hosted/pub.flutter-io.cn/package_info_plus-9.0.1",
+      "packageUri": "lib/",
+      "languageVersion": "3.3"
+    },
+    {
+      "name": "package_info_plus_platform_interface",
+      "rootUri": "file:///Users/flipped/.pub-cache/hosted/pub.flutter-io.cn/package_info_plus_platform_interface-3.2.1",
+      "packageUri": "lib/",
+      "languageVersion": "2.18"
     },
     {
       "name": "pasteboard",
@@ -854,10 +968,34 @@
       "languageVersion": "2.12"
     },
     {
+      "name": "rmonitor_base",
+      "rootUri": "file:///Users/flipped/.pub-cache/hosted/pub.flutter-io.cn/rmonitor_base-0.4.21",
+      "packageUri": "lib/",
+      "languageVersion": "2.12"
+    },
+    {
       "name": "rxdart",
       "rootUri": "file:///Users/flipped/.pub-cache/hosted/pub.flutter-io.cn/rxdart-0.28.0",
       "packageUri": "lib/",
       "languageVersion": "2.12"
+    },
+    {
+      "name": "safe_local_storage",
+      "rootUri": "file:///Users/flipped/.pub-cache/hosted/pub.flutter-io.cn/safe_local_storage-2.0.3",
+      "packageUri": "lib/",
+      "languageVersion": "2.16"
+    },
+    {
+      "name": "screen_brightness_android",
+      "rootUri": "file:///Users/flipped/.pub-cache/hosted/pub.flutter-io.cn/screen_brightness_android-2.1.3",
+      "packageUri": "lib/",
+      "languageVersion": "3.0"
+    },
+    {
+      "name": "screen_brightness_platform_interface",
+      "rootUri": "file:///Users/flipped/.pub-cache/hosted/pub.flutter-io.cn/screen_brightness_platform_interface-2.1.0",
+      "packageUri": "lib/",
+      "languageVersion": "3.0"
     },
     {
       "name": "scroll_to_index",
@@ -921,9 +1059,9 @@
     },
     {
       "name": "sky_engine",
-      "rootUri": "file:///Users/flipped/fvm/versions/3.32.8/bin/cache/pkg/sky_engine",
+      "rootUri": "file:///Users/flipped/fvm/versions/3.41.7/bin/cache/pkg/sky_engine",
       "packageUri": "lib/",
-      "languageVersion": "3.7"
+      "languageVersion": "3.9"
     },
     {
       "name": "source_span",
@@ -1017,9 +1155,9 @@
     },
     {
       "name": "test_api",
-      "rootUri": "file:///Users/flipped/.pub-cache/hosted/pub.flutter-io.cn/test_api-0.7.4",
+      "rootUri": "file:///Users/flipped/.pub-cache/hosted/pub.flutter-io.cn/test_api-0.7.10",
       "packageUri": "lib/",
-      "languageVersion": "3.5"
+      "languageVersion": "3.7"
     },
     {
       "name": "typed_data",
@@ -1038,6 +1176,18 @@
       "rootUri": "file:///Users/flipped/.pub-cache/hosted/pub.flutter-io.cn/universal_io-2.3.1",
       "packageUri": "lib/",
       "languageVersion": "3.6"
+    },
+    {
+      "name": "universal_platform",
+      "rootUri": "file:///Users/flipped/.pub-cache/hosted/pub.flutter-io.cn/universal_platform-1.1.0",
+      "packageUri": "lib/",
+      "languageVersion": "2.12"
+    },
+    {
+      "name": "uri_parser",
+      "rootUri": "file:///Users/flipped/.pub-cache/hosted/pub.flutter-io.cn/uri_parser-3.0.2",
+      "packageUri": "lib/",
+      "languageVersion": "3.0"
     },
     {
       "name": "url_launcher",
@@ -1113,9 +1263,9 @@
     },
     {
       "name": "vector_math",
-      "rootUri": "file:///Users/flipped/.pub-cache/hosted/pub.flutter-io.cn/vector_math-2.1.4",
+      "rootUri": "file:///Users/flipped/.pub-cache/hosted/pub.flutter-io.cn/vector_math-2.2.0",
       "packageUri": "lib/",
-      "languageVersion": "2.14"
+      "languageVersion": "3.1"
     },
     {
       "name": "video_player",
@@ -1164,6 +1314,24 @@
       "rootUri": "file:///Users/flipped/.pub-cache/hosted/pub.flutter-io.cn/vm_service-15.0.0",
       "packageUri": "lib/",
       "languageVersion": "3.3"
+    },
+    {
+      "name": "volume_controller",
+      "rootUri": "file:///Users/flipped/.pub-cache/hosted/pub.flutter-io.cn/volume_controller-3.4.4",
+      "packageUri": "lib/",
+      "languageVersion": "3.0"
+    },
+    {
+      "name": "wakelock_plus",
+      "rootUri": "file:///Users/flipped/.pub-cache/hosted/pub.flutter-io.cn/wakelock_plus-1.4.0",
+      "packageUri": "lib/",
+      "languageVersion": "3.4"
+    },
+    {
+      "name": "wakelock_plus_platform_interface",
+      "rootUri": "file:///Users/flipped/.pub-cache/hosted/pub.flutter-io.cn/wakelock_plus_platform_interface-1.5.0",
+      "packageUri": "lib/",
+      "languageVersion": "3.11"
     },
     {
       "name": "web",
@@ -1251,8 +1419,8 @@
     }
   ],
   "generator": "pub",
-  "generatorVersion": "3.8.1",
-  "flutterRoot": "file:///Users/flipped/fvm/versions/3.32.8",
-  "flutterVersion": "3.32.8",
+  "generatorVersion": "3.11.5",
+  "flutterRoot": "file:///Users/flipped/fvm/versions/3.41.7",
+  "flutterVersion": "3.41.7",
   "pubCache": "file:///Users/flipped/.pub-cache"
 }

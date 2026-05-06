@@ -992,10 +992,7 @@ class HomePageState extends State<HomePage>
     }
     pushPayload["vivoField"] = vivoField;
 
-    final huaweiClickAction = {
-      'type': 1,
-      'action': 'com.gomall.chat.push'
-    };
+    final huaweiClickAction = {'type': 1, 'action': 'com.gomall.chat.push'};
 
     final huaweiConfig = {
       'category': 'IM',

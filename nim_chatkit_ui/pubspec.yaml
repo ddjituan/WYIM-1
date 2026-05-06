@@ -5,6 +5,7 @@ homepage: https://github.com/netease-kit/nim-uikit-flutter
 publish_to: 'none'
 
 environment:
+  sdk: ">=2.16.1 <4.0.0"
 
 dependencies:
   flutter:

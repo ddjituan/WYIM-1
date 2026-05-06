@@ -174,15 +174,6 @@ class ChatHistoryMemberMessagePageState
     );
   }
 
-  Future<UserAvatarInfo?> _getMemberAvatarInfo() async {
-    if (currentUserAvatarInfo != null) return currentUserAvatarInfo;
-    currentUserAvatarInfo = UserAvatarInfo(
-      widget.sendId,
-      avatarName: widget.sendId,
-    );
-    return currentUserAvatarInfo;
-  }
-
   Widget _buildList() {
     if (_historyMessages.isEmpty && !_isLoading) {
       return ListView(
