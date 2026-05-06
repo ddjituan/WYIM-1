@@ -20,8 +20,13 @@ class ChatKitMessageAudioItem extends StatefulWidget {
 
   final bool isPin;
 
+  final bool showDirection;
+
   const ChatKitMessageAudioItem(
-      {Key? key, required this.message, this.isPin = false})
+      {Key? key,
+      required this.message,
+      this.isPin = false,
+      this.showDirection = true})
       : super(key: key);
 
   @override
@@ -69,7 +74,7 @@ class ChatKitMessageAudioState extends State<ChatKitMessageAudioItem>
   }
 
   Widget _getAudioUI(NIMMessage message) {
-    if (message.isSelf == true && !widget.isPin) {
+    if (widget.showDirection && message.isSelf == true && !widget.isPin) {
       return Row(
         mainAxisAlignment: MainAxisAlignment.end,
         children: [

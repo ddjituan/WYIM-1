@@ -8,7 +8,6 @@ import 'package:nim_chatkit/router/imkit_router.dart';
 import 'package:nim_chatkit/router/imkit_router_constants.dart';
 import 'package:nim_chatkit/router/imkit_router_factory.dart';
 import 'package:nim_chatkit_ui/chat_kit_client.dart';
-import 'package:nim_chatkit_ui/view/history/chat_history_message_page.dart';
 import 'package:nim_chatkit_ui/view/page/chat_pin_page.dart';
 import 'package:nim_teamkit_ui/view/pages/team_kit_detail_page.dart';
 import 'package:nim_teamkit_ui/view/pages/team_kit_member_list_page.dart';
