@@ -1759,6 +1759,9 @@ class ChatViewModel extends ChangeNotifier {
     NIMMessageTargetConfig? targetConfig,
   }) async {
     final sw = Stopwatch()..start();
+    final traceId = const Uuid().v4();
+    final context =
+        'trace=$traceId 会话=$conversationId clientId=${message.messageClientId} 类型=${message.messageType}';
     final sendInvokeStack = StackTrace.current;
     var stage = '初始化发送参数';
     var finished = false;
@@ -1798,12 +1801,19 @@ class ChatViewModel extends ChangeNotifier {
     }
 
     void logStage(String text, {bool warning = false}) {
-      final msg = '发送消息链路[$stage] $text，耗时${sw.elapsedMilliseconds}ms';
+      final msg = '发送消息链路[$stage] $text，耗时${sw.elapsedMilliseconds}ms，$context';
       if (warning) {
         LogUtils.instance.w(logTag, msg);
       } else {
         LogUtils.instance.i(logTag, msg);
       }
+    }
+
+    void logStep(String step) {
+      LogUtils.instance.i(
+        logTag,
+        '发送消息步骤[$step]，耗时${sw.elapsedMilliseconds}ms，$context',
+      );
     }
 
     void enterStage(String newStage, {String? beginLog}) {
@@ -1846,21 +1856,32 @@ class ChatViewModel extends ChangeNotifier {
 
     LogUtils.instance.i(
       logTag,
-      '发送消息开始：会话=$conversationId，clientId=${message.messageClientId}，类型=${message.messageType}，是否回复=${replyMsg != null}',
+      '发送消息开始：$context，是否回复=${replyMsg != null}',
     );
+    logStep('S01-发送入口已进入');
     startSlowProbe();
+    logStep('S02-慢探针已启动');
     stageStartMs = sw.elapsedMilliseconds;
     scheduleStageTimeoutProbe();
+    logStep('S03-阶段超时探针已启动');
 
+    logStep('S04-准备构建pushConfig');
     var pc = pushConfig ?? NIMMessagePushConfig();
+    logStep('S05-pushConfig对象已就绪');
     if (Platform.isWindows || Platform.isMacOS) {
+      logStep('S06-读取Global.pushContentByLocale前');
       pc.pushContent = Global.pushContentByLocale();
+      logStep('S07-读取Global.pushContentByLocale后');
     } else if (Platform.isAndroid || Platform.isIOS) {
+      logStep('S08-读取Global.pushContent前');
       pc.pushContent = Global.pushContent;
+      logStep('S09-读取Global.pushContent后');
     }
 
     print("ddd==send message push content:${pc.pushContent}");
+    logStep('S10-pushContent已设置');
 
+    logStep('S11-开始计算basePushEnabled');
     bool basePushEnabled = false;
     switch (message.messageType) {
       case NIMMessageType.audio:
@@ -1874,7 +1895,9 @@ class ChatViewModel extends ChangeNotifier {
         basePushEnabled = false;
         break;
     }
+    logStep('S12-basePushEnabled计算完成:$basePushEnabled');
 
+    logStep('S13-开始计算会话/权限/at目标');
     final isTeamConversation = conversationType == NIMConversationType.team;
     final isPrivilegedSender =
         _myTeamRole == NIMTeamMemberRole.memberRoleOwner ||
@@ -1884,7 +1907,10 @@ class ChatViewModel extends ChangeNotifier {
             : message.pushConfig?.forcePushAccountIds) ??
         [];
     final hasMentions = pushTargets.isNotEmpty;
+    logStep(
+        'S14-会话态计算完成 isTeam=$isTeamConversation isPrivileged=$isPrivilegedSender hasMentions=$hasMentions');
 
+    logStep('S15-开始写入最终push策略');
     if (isTeamConversation) {
       if (hasMentions) {
         pc.forcePush = true;
@@ -1901,12 +1927,17 @@ class ChatViewModel extends ChangeNotifier {
     } else {
       pc.pushEnabled = basePushEnabled;
     }
+    logStep(
+        'S16-push策略写入完成 pushEnabled=${pc.pushEnabled} forcePush=${pc.forcePush}');
 
     pushConfig = pc;
+    logStep('S17-准备进入getSenderParams阶段');
     enterStage('构建发送参数', beginLog: '开始调用 getSenderParams');
+    logStep('S18-已进入构建发送参数阶段，await前');
     final params = await ChatMessageHelper.getSenderParams(
         message, conversationId,
         pushConfig: pushConfig);
+    logStep('S19-getSenderParams await返回');
     logStage('getSenderParams 完成');
     if (message.messageConfig != null) {
       params.messageConfig = message.messageConfig;

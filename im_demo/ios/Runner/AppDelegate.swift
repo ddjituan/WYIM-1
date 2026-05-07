@@ -3,6 +3,8 @@
 // found in the LICENSE file.
 
 import Flutter
+import Foundation
+import MetricKit
 import Network
 import UIKit
 import UserNotifications
@@ -12,6 +14,7 @@ import BuglyPro
 @main
 @objc class AppDelegate: FlutterAppDelegate {
     var isForeground = false
+    private let hangDiagnosticsCollector = HangDiagnosticsCollector()
     // TODO: 填写 Bugly 专业版的 AppID / AppKey
     private let buglyProAppId: String = "bd65b1504b"
     private let buglyProAppKey: String = "093a83ea-4516-4040-a4ff-5979a60c2545"
@@ -21,6 +24,7 @@ import BuglyPro
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
     ) -> Bool {
         setupBuglyPro()
+        hangDiagnosticsCollector.start()
         // 注册空方法，防止dart调用时报错找不到方法
         let controller : FlutterViewController = window?.rootViewController as! FlutterViewController
         let methodChannel = FlutterMethodChannel(name: "com.gomall.chat/channel",
@@ -225,5 +229,65 @@ import BuglyPro
 
         let modules: [String] = [BUGLY_MODULE_CRASH, RM_MODULE_LOOPER, RM_MODULE_MEMORY]
         Bugly.start(modules, config: config, completeHandler: nil)
+    }
+}
+
+private final class HangDiagnosticsCollector: NSObject {
+    private let queue = DispatchQueue(label: "com.gomall.chat.hang-diagnostics")
+
+    func start() {
+        guard #available(iOS 14.0, *) else {
+            NSLog("[HangDiagnostics] MetricKit not available before iOS 14")
+            return
+        }
+        MXMetricManager.shared.add(self)
+        NSLog("[HangDiagnostics] subscriber registered")
+    }
+
+    @available(iOS 14.0, *)
+    private func writePayload(_ payload: MXDiagnosticPayload, index: Int) {
+        queue.async {
+            guard let hangs = payload.hangDiagnostics, !hangs.isEmpty else {
+                return
+            }
+
+            do {
+                let data = try payload.jsonRepresentation()
+                let dir = self.logsDirectory()
+                try FileManager.default.createDirectory(
+                    at: dir,
+                    withIntermediateDirectories: true,
+                    attributes: nil
+                )
+
+                let ts = ISO8601DateFormatter().string(from: Date())
+                    .replacingOccurrences(of: ":", with: "-")
+                let fileURL = dir.appendingPathComponent("hang_diagnostics_\(ts)_\(index).json")
+                try data.write(to: fileURL, options: .atomic)
+                NSLog("[HangDiagnostics] wrote payload to %@, hangCount=%ld", fileURL.path, hangs.count)
+            } catch {
+                NSLog("[HangDiagnostics] failed to persist payload: %@", String(describing: error))
+            }
+        }
+    }
+
+    private func logsDirectory() -> URL {
+        let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!
+        return docs.appendingPathComponent("logs", isDirectory: true)
+    }
+}
+
+@available(iOS 14.0, *)
+extension HangDiagnosticsCollector: MXMetricManagerSubscriber {
+    func didReceive(_ payloads: [MXMetricPayload]) {}
+
+    func didReceive(_ payloads: [MXDiagnosticPayload]) {
+        guard !payloads.isEmpty else {
+            return
+        }
+        NSLog("[HangDiagnostics] received diagnostic payload count=%ld", payloads.count)
+        for (index, payload) in payloads.enumerated() {
+            writePayload(payload, index: index)
+        }
     }
 }
