@@ -5,6 +5,7 @@
 import 'dart:convert';
 import 'dart:math';
 
+import 'package:common/encrypt.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -514,7 +515,7 @@ class ChatMessageHelper {
     }
     switch (message.messageType) {
       case NIMMessageType.text:
-        brief = message.text!;
+        brief = Encrypt.shared.decrypt(message.text ?? '');
         break;
       case NIMMessageType.image:
         brief = S.of().chatMessageBriefImage;
@@ -1355,7 +1356,7 @@ class ChatMessageHelper {
     }
 
     if (message.messageType == NIMMessageType.text) {
-      return message.text;
+      return Encrypt.shared.decrypt(message.text ?? '');
     }
 
     if (message.messageType == NIMMessageType.custom) {
