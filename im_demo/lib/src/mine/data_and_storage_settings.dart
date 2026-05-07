@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:nim_chatkit/service_locator.dart';
 import 'package:nim_chatkit/services/login/im_login_service.dart';
-import 'package:common/utils/safe_shared_preferences.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class DataAndStorageConfig {
   const DataAndStorageConfig({
@@ -49,12 +49,14 @@ class DataAndStorageSettingsStore {
     if (_cachedConfig.containsKey(accountKey)) {
       return _cachedConfig[accountKey]!;
     }
-    final prefs = await getSafeSharedPreferences();
+    final prefs = await SharedPreferences.getInstance();
     const defaults = DataAndStorageConfig();
-    final defaultAutoDoanload =
-        Platform.isWindows || Platform.isMacOS ? false : true;
-    final defaultPrecache =
-        Platform.isWindows || Platform.isMacOS ? false : true;
+    final defaultAutoDoanload = Platform.isWindows || Platform.isMacOS
+        ? false
+        : true;
+    final defaultPrecache = Platform.isWindows || Platform.isMacOS
+        ? false
+        : true;
     final autoDownloadKey = _scopedKey(_autoDownloadKey, accountKey);
     final autoPrecacheKey = _scopedKey(_autoPrecacheKey, accountKey);
     final autoPlayGifKey = _scopedKey(_autoPlayGifKey, accountKey);
@@ -72,15 +74,23 @@ class DataAndStorageSettingsStore {
   static Future<void> save(DataAndStorageConfig config) async {
     final accountKey = _currentAccountKey();
     _cachedConfig[accountKey] = config;
-    final prefs = await getSafeSharedPreferences();
+    final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(
-        _scopedKey(_autoDownloadKey, accountKey), config.autoDownload);
+      _scopedKey(_autoDownloadKey, accountKey),
+      config.autoDownload,
+    );
     await prefs.setBool(
-        _scopedKey(_autoPrecacheKey, accountKey), config.autoPrecache);
+      _scopedKey(_autoPrecacheKey, accountKey),
+      config.autoPrecache,
+    );
     await prefs.setBool(
-        _scopedKey(_autoPlayGifKey, accountKey), config.autoPlayGif);
+      _scopedKey(_autoPlayGifKey, accountKey),
+      config.autoPlayGif,
+    );
     await prefs.setBool(
-        _scopedKey(_autoPlayVideoKey, accountKey), config.autoPlayVideo);
+      _scopedKey(_autoPlayVideoKey, accountKey),
+      config.autoPlayVideo,
+    );
   }
 
   static void overwriteCache(DataAndStorageConfig config) {
@@ -89,8 +99,9 @@ class DataAndStorageSettingsStore {
   }
 
   static String _currentAccountKey() {
-    final acc =
-        isInitialized ? getIt<IMLoginService>().userInfo?.accountId ?? '' : '';
+    final acc = isInitialized
+        ? getIt<IMLoginService>().userInfo?.accountId ?? ''
+        : '';
     if (acc.trim().isEmpty) {
       return _defaultAccountKey;
     }
