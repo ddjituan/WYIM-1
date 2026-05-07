@@ -27,11 +27,8 @@ import BuglyPro
         hangDiagnosticsCollector.start()
         // 注册空方法，防止dart调用时报错找不到方法
         let controller : FlutterViewController = window?.rootViewController as! FlutterViewController
-        let methodChannel = FlutterMethodChannel(name: "com.gomall.chat/channel",
+        let methodChannel = FlutterMethodChannel(name: "com.lld.tahc/channel",
                                                  binaryMessenger: controller.binaryMessenger)
-
-        methodChannel.setMethodCallHandler{ (call: FlutterMethodCall, result: @escaping FlutterResult) -> Void in
-            if call.method == "pushMessage" {
                 let ret = [String: String]()
                result(ret)
             } else {
@@ -74,11 +71,8 @@ import BuglyPro
                 let sessionType = userInfo["sessionType"] as? String{
                     print("userNotificationCenter sessionId: \(sessionId) sessionType : \(sessionType)")
                     let controller : FlutterViewController = window?.rootViewController as! FlutterViewController
-                    let methodChannel = FlutterMethodChannel(name: "com.gomall.chat/channel",
+                    let methodChannel = FlutterMethodChannel(name: "com.lld.tahc/channel",
                                                              binaryMessenger: controller.binaryMessenger)
-
-                    //热启动，此时Flutter 页面已经存在，直接调用Flutter的接口
-                    if isForeground {
                         // The app is in the foreground (hot start)
                         methodChannel.invokeMethod("pushMessage", arguments: [
                             "sessionId":sessionId,
@@ -113,7 +107,7 @@ import BuglyPro
         //将deviceToken传到dart层
         let flutterData = FlutterStandardTypedData.init(bytes: deviceToken)
         let controller : FlutterViewController = window?.rootViewController as! FlutterViewController
-        let methodChannel = FlutterMethodChannel(name: "com.gomall.chat/channel",
+        let methodChannel = FlutterMethodChannel(name: "com.lld.tahc/channel",
                                                   binaryMessenger: controller.binaryMessenger)
         methodChannel.invokeMethod("updateAPNsToken", arguments: flutterData)
     }
@@ -233,7 +227,7 @@ import BuglyPro
 }
 
 private final class HangDiagnosticsCollector: NSObject {
-    private let queue = DispatchQueue(label: "com.gomall.chat.hang-diagnostics")
+    private let queue = DispatchQueue(label: "com.lld.tahc.hang-diagnostics")
 
     func start() {
         guard #available(iOS 14.0, *) else {

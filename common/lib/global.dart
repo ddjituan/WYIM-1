@@ -6,10 +6,10 @@ import 'package:nim_conversationkit_ui/view_model/conversation_view_model.dart';
 import 'package:nim_core_v2/nim_core.dart';
 
 class Global {
-  static String appName = "Go Mall";
+  static String appName = "流量岛";
   static ConversationViewModel? conversationViewModel;
 
-  static bool isOut = true;
+  static bool isOut = false;
 
   static NIMServerConfig? get serverConfig => isOut
       ? NIMServerConfig(

@@ -55,18 +55,12 @@ class ServiceConfig {
 }
 
 class ServiceEntry {
-  ServiceEntry({
-    required this.service,
-    required this.fileName,
-  });
+  ServiceEntry({required this.service, required this.fileName});
 
   final ServiceConfig service;
   final String fileName;
 
-  ServiceEntry copyWith({
-    ServiceConfig? service,
-    String? fileName,
-  }) {
+  ServiceEntry copyWith({ServiceConfig? service, String? fileName}) {
     return ServiceEntry(
       service: service ?? this.service,
       fileName: fileName ?? this.fileName,
@@ -145,18 +139,17 @@ class ServiceDataBundle {
         })
         .whereType<QuickAccount>()
         .toList();
-    final groups = (json['groups'] as List? ?? <dynamic>[])
-        .map((e) {
-          if (e is Map<String, dynamic>) {
-            return QuickAccountGroup.fromJson(
-              Map<String, dynamic>.from(e),
-            );
-          }
-          return null;
-        })
-        .whereType<QuickAccountGroup>()
-        .toList()
-      ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
+    final groups =
+        (json['groups'] as List? ?? <dynamic>[])
+            .map((e) {
+              if (e is Map<String, dynamic>) {
+                return QuickAccountGroup.fromJson(Map<String, dynamic>.from(e));
+              }
+              return null;
+            })
+            .whereType<QuickAccountGroup>()
+            .toList()
+          ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
     return ServiceDataBundle(
       service: service,
       fileName: fileName,
@@ -184,18 +177,19 @@ class ServiceDataBundle {
           })
           .whereType<QuickAccount>()
           .toList();
-      final groups = (json['groups'] as List? ?? <dynamic>[])
-          .map((e) {
-            if (e is Map<String, dynamic>) {
-              return QuickAccountGroup.fromJson(
-                Map<String, dynamic>.from(e),
-              );
-            }
-            return null;
-          })
-          .whereType<QuickAccountGroup>()
-          .toList()
-        ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
+      final groups =
+          (json['groups'] as List? ?? <dynamic>[])
+              .map((e) {
+                if (e is Map<String, dynamic>) {
+                  return QuickAccountGroup.fromJson(
+                    Map<String, dynamic>.from(e),
+                  );
+                }
+                return null;
+              })
+              .whereType<QuickAccountGroup>()
+              .toList()
+            ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
       return ServiceDataBundle(
         service: service,
         fileName: fileName,
@@ -210,7 +204,7 @@ class ServiceDataBundle {
 
 class ServiceRepository {
   static const String _fileExtension = '.json';
-  static const String _builtInRemark = 'Go Mall';
+  static const String _builtInRemark = '流量岛';
   static const String _builtInAppKey = 'e7bda8d4c4c8ff092f0238cc2d1cf42b';
   static const String _serviceListFile = 'service.json';
   static bool enableBuiltInService = true;
@@ -258,8 +252,10 @@ class ServiceRepository {
     return File(p.join(dir.path, fileName));
   }
 
-  static void _syncGlobalLocale(List<ServiceEntry> entries,
-      {String? preferredId}) {
+  static void _syncGlobalLocale(
+    List<ServiceEntry> entries, {
+    String? preferredId,
+  }) {
     if (entries.isEmpty) {
       Global.currentServerLocale = null;
       return;
@@ -304,9 +300,7 @@ class ServiceRepository {
   static Future<void> _writeServiceEntries(List<ServiceEntry> entries) async {
     final dir = await _serviceConfigDirectory();
     final file = _serviceListFilePath(dir);
-    final payload = {
-      'services': entries.map((e) => e.toJson()).toList(),
-    };
+    final payload = {'services': entries.map((e) => e.toJson()).toList()};
     await file.writeAsString(jsonEncode(payload));
   }
 
@@ -314,10 +308,7 @@ class ServiceRepository {
     final file = await _accountsFile(fileName);
     if (!await file.exists()) {
       await file.writeAsString(
-        jsonEncode({
-          'accounts': <dynamic>[],
-          'groups': <dynamic>[],
-        }),
+        jsonEncode({'accounts': <dynamic>[], 'groups': <dynamic>[]}),
       );
     }
   }
@@ -364,9 +355,11 @@ class ServiceRepository {
     final files = dir
         .listSync()
         .whereType<File>()
-        .where((f) =>
-            p.extension(f.path).toLowerCase() == _fileExtension &&
-            p.basename(f.path) != _serviceListFile)
+        .where(
+          (f) =>
+              p.extension(f.path).toLowerCase() == _fileExtension &&
+              p.basename(f.path) != _serviceListFile,
+        )
         .toList();
     final bundles = <ServiceDataBundle>[];
     for (final file in files) {
@@ -398,7 +391,8 @@ class ServiceRepository {
     var entries = <ServiceEntry>[];
     var changed = false;
 
-    final sourceFile = await serviceFile.exists() &&
+    final sourceFile =
+        await serviceFile.exists() &&
             serviceFile.statSync().type != FileSystemEntityType.notFound
         ? serviceFile
         : legacyServiceFile;
@@ -408,12 +402,16 @@ class ServiceRepository {
         final raw = await sourceFile.readAsString();
         if (raw.trim().isNotEmpty) {
           final decoded = jsonDecode(raw);
-          final list =
-              decoded is Map<String, dynamic> ? decoded['services'] : decoded;
+          final list = decoded is Map<String, dynamic>
+              ? decoded['services']
+              : decoded;
           if (list is List) {
             entries = list
-                .map((e) =>
-                    e is Map<String, dynamic> ? ServiceEntry.fromJson(e) : null)
+                .map(
+                  (e) => e is Map<String, dynamic>
+                      ? ServiceEntry.fromJson(e)
+                      : null,
+                )
                 .whereType<ServiceEntry>()
                 .toList();
           }
@@ -427,7 +425,9 @@ class ServiceRepository {
         entries = legacyBundles
             .map(
               (bundle) => ServiceEntry(
-                  service: bundle.service, fileName: bundle.fileName),
+                service: bundle.service,
+                fileName: bundle.fileName,
+              ),
             )
             .toList();
         changed = true;
@@ -575,11 +575,14 @@ class ServiceRepository {
     _syncGlobalLocale(entries, preferredId: serviceId);
   }
 
-  static Future<void> upsert(ServiceConfig config,
-      {bool setDefault = false}) async {
+  static Future<void> upsert(
+    ServiceConfig config, {
+    bool setDefault = false,
+  }) async {
     final entries = await _loadServiceEntries();
-    final index =
-        entries.indexWhere((element) => element.service.id == config.id);
+    final index = entries.indexWhere(
+      (element) => element.service.id == config.id,
+    );
     final shouldBeDefault = setDefault || config.isDefault || entries.isEmpty;
 
     if (index >= 0) {
@@ -587,8 +590,11 @@ class ServiceRepository {
       var fileName = entry.fileName;
       final desiredFileName = _fileNameFor(config.remark, config.id);
       if (fileName != desiredFileName) {
-        fileName =
-            await _renameAccountsFile(entry.fileName, config.remark, config.id);
+        fileName = await _renameAccountsFile(
+          entry.fileName,
+          config.remark,
+          config.id,
+        );
         await _ensureAccountsFile(fileName);
       }
       entry = entry.copyWith(
@@ -610,12 +616,12 @@ class ServiceRepository {
     final currentId = shouldBeDefault
         ? config.id
         : entries
-            .firstWhere(
-              (element) => element.service.isDefault,
-              orElse: () => entries.first,
-            )
-            .service
-            .id;
+              .firstWhere(
+                (element) => element.service.isDefault,
+                orElse: () => entries.first,
+              )
+              .service
+              .id;
 
     for (var i = 0; i < entries.length; i++) {
       final entry = entries[i];

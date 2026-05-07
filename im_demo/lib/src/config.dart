@@ -95,16 +95,18 @@ class NIMSDKOptionsConfig {
       );
     } else {
       final basicOption = NIMBasicOption(
-          logReserveDays: 3, sdkLogLevel: NIMSDKLogLevel.nimSdkLogLevelError);
+        logReserveDays: 3,
+        sdkLogLevel: NIMSDKLogLevel.nimSdkLogLevelError,
+      );
       final windowsLocalAppData = Platform.environment['LOCALAPPDATA'];
       final macHome = Platform.environment['HOME'];
       final sdkRootDir = Platform.isWindows
           ? (windowsLocalAppData != null && windowsLocalAppData.isNotEmpty
-              ? '$windowsLocalAppData${Platform.pathSeparator}${Global.dirName}${Platform.pathSeparator}${Global.dirName}-$appKey'
-              : null)
+                ? '$windowsLocalAppData${Platform.pathSeparator}${Global.dirName}${Platform.pathSeparator}${Global.dirName}-$appKey'
+                : null)
           : (macHome != null && macHome.isNotEmpty
-              ? '$macHome/Library/Application Support/${Global.dirName}-$appKey'
-              : null);
+                ? '$macHome/Library/Application Support/${Global.dirName}-$appKey'
+                : null);
       options = NIMPCSDKOptions(
         appKey: appKey,
         basicOption: basicOption,
@@ -116,23 +118,23 @@ class NIMSDKOptionsConfig {
   }
 
   static Future<NIMStatusBarNotificationConfig>
-      loadStatusBarNotificationConfig() async {
+  loadStatusBarNotificationConfig() async {
     final config = await ConfigRepo.getStatusBarNotificationConfig();
     if (config == null) {
       return NIMStatusBarNotificationConfig(
-        notificationEntranceClassName: 'com.gomall.chat.MainActivity',
+        notificationEntranceClassName: 'com.lld.tahc.MainActivity',
         notificationExtraType: NIMNotificationExtraType.jsonArrStr,
         notificationFoldStyle: NIMNotificationFoldStyle.expand,
       );
     } else {
       if (config.notificationFoldStyle != NIMNotificationFoldStyle.expand) {
         return NIMStatusBarNotificationConfig(
-          notificationEntranceClassName: 'com.gomall.chat.MainActivity',
+          notificationEntranceClassName: 'com.lld.tahc.MainActivity',
           notificationExtraType: NIMNotificationExtraType.jsonArrStr,
           notificationFoldStyle: NIMNotificationFoldStyle.expand,
         );
       }
-      config.notificationEntranceClassName = 'com.gomall.chat.MainActivity';
+      config.notificationEntranceClassName = 'com.lld.tahc.MainActivity';
       config.notificationExtraType = NIMNotificationExtraType.jsonArrStr;
       return config;
     }
@@ -147,7 +149,7 @@ class NIMSDKOptionsConfig {
       // xmCertificateName: 'xmCertificateName',
       // // huawei
       // hwAppId: '116583155',
-      // hwCertificateName: 'com.gomall.chat.hw',
+      // hwCertificateName: 'com.lld.tahc.hw',
       // // meizu
       // mzAppId: 'mzAppId',
       // mzAppKey: 'mzAppKey',
