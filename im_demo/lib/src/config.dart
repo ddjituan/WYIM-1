@@ -14,7 +14,7 @@ import 'package:netease_common_ui/base/default_language.dart';
 
 class IMDemoConfig {
   //云信IM appKey
-  static const AppKey = 'e7bda8d4c4c8ff092f0238cc2d1cf42b'; // 1
+  static const AppKey = 'f39e9571c1f75dc1e4c688c97efffbfc'; // 1
 
   //高德Android Key
   static const AMapAndroid = 'your amap android key';
@@ -82,7 +82,7 @@ class NIMSDKOptionsConfig {
         shouldSyncStickTopSessionInfos: true,
         enableTeamMessageReadReceipt: true,
         sdkRootDir: '${directory.path}/NIMFlutter',
-        apnsCername: 'gomallios',
+        apnsCername: 'lldios',
         pkCername: '',
         shouldConsiderRevokedMessageUnreadCount: true,
         shouldSyncUnreadCount: true,
@@ -102,11 +102,11 @@ class NIMSDKOptionsConfig {
       final macHome = Platform.environment['HOME'];
       final sdkRootDir = Platform.isWindows
           ? (windowsLocalAppData != null && windowsLocalAppData.isNotEmpty
-                ? '$windowsLocalAppData${Platform.pathSeparator}${Global.dirName}${Platform.pathSeparator}${Global.dirName}-$appKey'
-                : null)
+              ? '$windowsLocalAppData${Platform.pathSeparator}${Global.dirName}${Platform.pathSeparator}${Global.dirName}-$appKey'
+              : null)
           : (macHome != null && macHome.isNotEmpty
-                ? '$macHome/Library/Application Support/${Global.dirName}-$appKey'
-                : null);
+              ? '$macHome/Library/Application Support/${Global.dirName}-$appKey'
+              : null);
       options = NIMPCSDKOptions(
         appKey: appKey,
         basicOption: basicOption,
@@ -118,7 +118,7 @@ class NIMSDKOptionsConfig {
   }
 
   static Future<NIMStatusBarNotificationConfig>
-  loadStatusBarNotificationConfig() async {
+      loadStatusBarNotificationConfig() async {
     final config = await ConfigRepo.getStatusBarNotificationConfig();
     if (config == null) {
       return NIMStatusBarNotificationConfig(
@@ -143,26 +143,24 @@ class NIMSDKOptionsConfig {
   static NIMMixPushConfig? _buildMixPushConfig() {
     //todo Android推送配置，请这是自己的信息
     return NIMMixPushConfig(
-      // // xiaomi
-      // xmAppId: 'xmAppId',
-      // xmAppKey: 'xmAppKey',
-      // xmCertificateName: 'xmCertificateName',
-      // // huawei
-      // hwAppId: '116583155',
-      // hwCertificateName: 'com.lld.tahc.hw',
-      // // meizu
-      // mzAppId: 'mzAppId',
-      // mzAppKey: 'mzAppKey',
-      // mzCertificateName: 'mzCertificateName',
-      // // fcm
-      fcmCertificateName: 'gomallfcm',
-      // // vivo
-      // vivoCertificateName: 'vivoCertificateName',
-      // // oppo
-      // oppoAppId: 'oppoAppId',
-      // oppoAppKey: 'oppoAppKey',
-      // oppoAppSecret: 'oppoAppSecret',
-      // oppoCertificateName: 'oppoCertificateName',
-    );
+        // // xiaomi
+        // xmAppId: 'xmAppId',
+        // xmAppKey: 'xmAppKey',
+        // xmCertificateName: 'xmCertificateName',
+        // // huawei
+        // hwAppId: '116583155',
+        // hwCertificateName: 'com.lld.tahc.hw',
+        // // meizu
+        // mzAppId: 'mzAppId',
+        // mzAppKey: 'mzAppKey',
+        // mzCertificateName: 'mzCertificateName',
+        // // vivo
+        // vivoCertificateName: 'vivoCertificateName',
+        // // oppo
+        // oppoAppId: 'oppoAppId',
+        // oppoAppKey: 'oppoAppKey',
+        // oppoAppSecret: 'oppoAppSecret',
+        // oppoCertificateName: 'oppoCertificateName',
+        );
   }
 }

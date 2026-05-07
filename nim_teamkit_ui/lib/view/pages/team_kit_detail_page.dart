@@ -17,8 +17,6 @@ import 'package:nim_chatkit/router/imkit_router_factory.dart';
 import 'package:nim_chatkit/service_locator.dart';
 import 'package:nim_chatkit/services/team/team_provider.dart';
 import 'package:nim_core_v2/nim_core.dart';
-import 'package:bugly_pro_flutter/src/data/exception.dart';
-import 'package:bugly_pro_flutter/bugly.dart';
 
 import '../../l10n/S.dart';
 

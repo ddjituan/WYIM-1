@@ -42,9 +42,9 @@ class Global {
         )
       : null;
 
-  // static String pushLanguage = 'zh';
+  static String pushLanguage = 'zh';
   // static String pushLanguage = 'en';
-  static String pushLanguage = 'vi';
+  // static String pushLanguage = 'vi';
   static String dirName = "laicaiIM";
   static bool get useProxy => pushLanguage == 'zh';
   static String get pushContent {

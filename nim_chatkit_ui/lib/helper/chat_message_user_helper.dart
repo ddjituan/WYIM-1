@@ -4,8 +4,6 @@
 
 import 'dart:convert';
 
-import 'package:bugly_pro_flutter/src/data/exception.dart';
-import 'package:bugly_pro_flutter/bugly.dart';
 import 'package:common/common.dart';
 import 'package:nim_chatkit/service_locator.dart';
 import 'package:nim_chatkit/services/contact/contact_provider.dart';

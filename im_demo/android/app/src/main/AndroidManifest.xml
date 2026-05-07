@@ -104,15 +104,6 @@
         <!-- 配置高德定位Service -->
         <service android:name="com.amap.api.location.APSService"/>
 
-        <service 
-            android:name="com.netease.nimlib.mixpush.fcm.FCMTokenService"
-            android:exported="true"
-        >
-            <intent-filter>
-                <action android:name="com.google.firebase.INSTANCE_ID_EVENT" />
-            </intent-filter>
-        </service>
-
         <!-- 小米推送配置 -->
         <service
             android:name="com.xiaomi.push.service.XMJobService"

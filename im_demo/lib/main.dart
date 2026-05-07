@@ -7,7 +7,6 @@ import 'dart:io';
 
 import 'package:bitsdojo_window/bitsdojo_window.dart';
 import 'package:bot_toast/bot_toast.dart';
-import 'package:bugly_pro_flutter/bugly.dart';
 import 'package:common/common.dart';
 import 'package:common/error_code.dart';
 import 'package:desktop_multi_window/desktop_multi_window.dart';
@@ -161,35 +160,8 @@ void main(List<String> args) async {
     } catch (_) {}
     runApp(const MainApp());
   } else {
-    BuglyOptions options = BuglyOptions(
-      appId: 'd21b01dab2',
-      appKey: '46701314-d57d-4a17-9ac6-d9056c748edd',
-      bundleId: 'com.lld.tahc',
-    );
-    options.monitorTypes = [
-      MonitorType.launchMetric,
-      MonitorType.looperMetric,
-      MonitorType.looperStack,
-      MonitorType.exception,
-    ];
-    options.userId = 'pro_tester';
-
-    WidgetsFlutterBinding.ensureInitialized();
-    final zone = Zone.current; // ！！！！！！获取zone！！！！！
-
-    Bugly.init(
-      options,
-      appRunner: () {
-        _installErrorFilters();
-        zone.run(() => runApp(const MainApp()));
-        Bugly.enableLooperStack(true);
-      },
-      beforeInitRunner: (options) {
-        options.appId = 'd21b01dab2'; // 注册产品的appid
-        options.appKey = '46701314-d57d-4a17-9ac6-d9056c748edd'; // 注册产品的appkey
-        options.bundleId = 'com.lld.tahc';
-      },
-    );
+    _installErrorFilters();
+    runApp(const MainApp());
   }
 }
 
@@ -271,7 +243,7 @@ class _MainAppState extends State<MainApp> with TrayListener {
         accId: IMKitRouter.getArgumentFormMap<String>(context, 'accId')!,
         fromP2PChat:
             IMKitRouter.getArgumentFormMap<bool>(context, 'fromP2PChat') ??
-            false,
+                false,
       ),
       cover: true,
     );
@@ -306,8 +278,8 @@ class _MainAppState extends State<MainApp> with TrayListener {
     };
     AIUserManager.instance.aiTranslateLanguagesProvider =
         (List<NIMAIUser> users) {
-          return ["简体中文", "English", "Tiếng Việt"];
-        };
+      return ["简体中文", "English", "Tiếng Việt"];
+    };
   }
 
   Uint8List? _deviceToken;
@@ -337,8 +309,8 @@ class _MainAppState extends State<MainApp> with TrayListener {
   }
 
   String _resolveSystemLanguage() {
-    final systemCode = PlatformDispatcher.instance.locale.languageCode
-        .toLowerCase();
+    final systemCode =
+        PlatformDispatcher.instance.locale.languageCode.toLowerCase();
     if (systemCode == 'zh' || systemCode == 'vi') {
       return systemCode;
     }
@@ -373,8 +345,7 @@ class _MainAppState extends State<MainApp> with TrayListener {
     }
     try {
       // 优先读取原生实时窗口值，失败时回退到记录值。
-      final rect =
-          await NativeWindowUtils.getWindowRect() ??
+      final rect = await NativeWindowUtils.getWindowRect() ??
           NativeWindowUtils.lastSetRect;
       if (rect == null) {
         print('[Window State] No available window rect, skipping');
@@ -434,9 +405,8 @@ class _MainAppState extends State<MainApp> with TrayListener {
           );
         } else if (event.state == NIMDataSyncState.nimDataSyncStateInSyncing) {
           Global.startDataSync = true;
-          Global.conversationTitleNotifier.value = S
-              .of(context)
-              .homeConversationStatusSynchronizing;
+          Global.conversationTitleNotifier.value =
+              S.of(context).homeConversationStatusSynchronizing;
         }
       }
     });

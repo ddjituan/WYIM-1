@@ -23,12 +23,14 @@ import BuglyPro
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
     ) -> Bool {
-        setupBuglyPro()
+        // setupBuglyPro()
         hangDiagnosticsCollector.start()
         // 注册空方法，防止dart调用时报错找不到方法
         let controller : FlutterViewController = window?.rootViewController as! FlutterViewController
         let methodChannel = FlutterMethodChannel(name: "com.lld.tahc/channel",
                                                  binaryMessenger: controller.binaryMessenger)
+        methodChannel.setMethodCallHandler{ (call: FlutterMethodCall, result: @escaping FlutterResult) -> Void in
+            if call.method == "pushMessage" {
                 let ret = [String: String]()
                result(ret)
             } else {
@@ -73,6 +75,7 @@ import BuglyPro
                     let controller : FlutterViewController = window?.rootViewController as! FlutterViewController
                     let methodChannel = FlutterMethodChannel(name: "com.lld.tahc/channel",
                                                              binaryMessenger: controller.binaryMessenger)
+                    if isForeground {
                         // The app is in the foreground (hot start)
                         methodChannel.invokeMethod("pushMessage", arguments: [
                             "sessionId":sessionId,
