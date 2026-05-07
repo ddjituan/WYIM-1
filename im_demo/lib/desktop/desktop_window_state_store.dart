@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:common/utils/safe_shared_preferences.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class DesktopWindowState {
   const DesktopWindowState({
@@ -22,7 +22,7 @@ class DesktopWindowStateStore {
       'desktop.quick_account_panel.expanded';
 
   static Future<DesktopWindowState> load() async {
-    final prefs = await getSafeSharedPreferences();
+    final prefs = await SharedPreferences.getInstance();
     final left = prefs.getDouble(_windowLeftKey);
     final top = prefs.getDouble(_windowTopKey);
     final width = prefs.getDouble(_windowWidthKey);
@@ -47,7 +47,7 @@ class DesktopWindowStateStore {
     if (rect.width <= 0 || rect.height <= 0) {
       return;
     }
-    final prefs = await getSafeSharedPreferences();
+    final prefs = await SharedPreferences.getInstance();
     await Future.wait<void>([
       prefs.setDouble(_windowLeftKey, rect.left),
       prefs.setDouble(_windowTopKey, rect.top),
@@ -57,7 +57,7 @@ class DesktopWindowStateStore {
   }
 
   static Future<void> saveQuickAccountPanelExpanded(bool value) async {
-    final prefs = await getSafeSharedPreferences();
+    final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_quickAccountPanelExpandedKey, value);
   }
 }

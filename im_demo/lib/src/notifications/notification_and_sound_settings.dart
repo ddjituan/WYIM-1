@@ -1,6 +1,6 @@
 import 'package:nim_chatkit/service_locator.dart';
 import 'package:nim_chatkit/services/login/im_login_service.dart';
-import 'package:common/utils/safe_shared_preferences.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class NotificationAndSoundConfig {
   const NotificationAndSoundConfig({
@@ -83,16 +83,20 @@ class NotificationAndSoundSettingsStore {
       return _cachedConfig[accountKey]!;
     }
     final defaults = const NotificationAndSoundConfig();
-    final prefs = await getSafeSharedPreferences();
+    final prefs = await SharedPreferences.getInstance();
     final backgroundC2CKey = _scopedKey(_backgroundC2CKey, accountKey);
     final backgroundGroupKey = _scopedKey(_backgroundGroupKey, accountKey);
-    final backgroundNotificationKey =
-        _scopedKey(_backgroundNotificationKey, accountKey);
+    final backgroundNotificationKey = _scopedKey(
+      _backgroundNotificationKey,
+      accountKey,
+    );
     final backgroundSoundKey = _scopedKey(_backgroundSoundKey, accountKey);
     final foregroundC2CKey = _scopedKey(_foregroundC2CKey, accountKey);
     final foregroundGroupKey = _scopedKey(_foregroundGroupKey, accountKey);
-    final foregroundNotificationKey =
-        _scopedKey(_foregroundNotificationKey, accountKey);
+    final foregroundNotificationKey = _scopedKey(
+      _foregroundNotificationKey,
+      accountKey,
+    );
     final foregroundSoundKey = _scopedKey(_foregroundSoundKey, accountKey);
     final foregroundVibrateKey = _scopedKey(_foregroundVibrateKey, accountKey);
     final soundKey = _scopedKey(_soundKey, accountKey);
@@ -100,14 +104,16 @@ class NotificationAndSoundSettingsStore {
       backgroundC2C: prefs.getBool(backgroundC2CKey) ?? defaults.backgroundC2C,
       backgroundGroup:
           prefs.getBool(backgroundGroupKey) ?? defaults.backgroundGroup,
-      backgroundNotification: prefs.getBool(backgroundNotificationKey) ??
+      backgroundNotification:
+          prefs.getBool(backgroundNotificationKey) ??
           defaults.backgroundNotification,
       backgroundSound:
           prefs.getBool(backgroundSoundKey) ?? defaults.backgroundSound,
       foregroundC2C: prefs.getBool(foregroundC2CKey) ?? defaults.foregroundC2C,
       foregroundGroup:
           prefs.getBool(foregroundGroupKey) ?? defaults.foregroundGroup,
-      foregroundNotification: prefs.getBool(foregroundNotificationKey) ??
+      foregroundNotification:
+          prefs.getBool(foregroundNotificationKey) ??
           defaults.foregroundNotification,
       foregroundSound:
           prefs.getBool(foregroundSoundKey) ?? defaults.foregroundSound,
@@ -122,29 +128,43 @@ class NotificationAndSoundSettingsStore {
   static Future<void> save(NotificationAndSoundConfig config) async {
     final accountKey = _currentAccountKey();
     _cachedConfig[accountKey] = config;
-    final prefs = await getSafeSharedPreferences();
+    final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(
-        _scopedKey(_backgroundC2CKey, accountKey), config.backgroundC2C);
+      _scopedKey(_backgroundC2CKey, accountKey),
+      config.backgroundC2C,
+    );
     await prefs.setBool(
-        _scopedKey(_backgroundGroupKey, accountKey), config.backgroundGroup);
+      _scopedKey(_backgroundGroupKey, accountKey),
+      config.backgroundGroup,
+    );
     await prefs.setBool(
       _scopedKey(_backgroundNotificationKey, accountKey),
       config.backgroundNotification,
     );
     await prefs.setBool(
-        _scopedKey(_backgroundSoundKey, accountKey), config.backgroundSound);
+      _scopedKey(_backgroundSoundKey, accountKey),
+      config.backgroundSound,
+    );
     await prefs.setBool(
-        _scopedKey(_foregroundC2CKey, accountKey), config.foregroundC2C);
+      _scopedKey(_foregroundC2CKey, accountKey),
+      config.foregroundC2C,
+    );
     await prefs.setBool(
-        _scopedKey(_foregroundGroupKey, accountKey), config.foregroundGroup);
+      _scopedKey(_foregroundGroupKey, accountKey),
+      config.foregroundGroup,
+    );
     await prefs.setBool(
       _scopedKey(_foregroundNotificationKey, accountKey),
       config.foregroundNotification,
     );
     await prefs.setBool(
-        _scopedKey(_foregroundSoundKey, accountKey), config.foregroundSound);
-    await prefs.setBool(_scopedKey(_foregroundVibrateKey, accountKey),
-        config.foregroundVibrate);
+      _scopedKey(_foregroundSoundKey, accountKey),
+      config.foregroundSound,
+    );
+    await prefs.setBool(
+      _scopedKey(_foregroundVibrateKey, accountKey),
+      config.foregroundVibrate,
+    );
     await prefs.setString(_scopedKey(_soundKey, accountKey), config.sound);
   }
 

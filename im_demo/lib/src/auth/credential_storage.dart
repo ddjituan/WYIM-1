@@ -1,4 +1,4 @@
-import 'package:common/utils/safe_shared_preferences.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'auto_login_storage.dart';
 
@@ -12,7 +12,7 @@ class CredentialStorage {
   /// 清理本地保存的登录凭证和密码信息。
   /// 可选传入账号以便保留账号并清空密码。
   static Future<void> clearSavedPasswords({String? account}) async {
-    final prefs = await getSafeSharedPreferences();
+    final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_rememberKey, false);
     if (account == null) {
       await prefs.remove(_accountKey);
