@@ -104,9 +104,11 @@ void main(List<String> args) async {
   if (Platform.isMacOS || Platform.isWindows) {
     _installErrorFilters();
     GoogleTranslateService().setApiKey(googleAPIKey);
-    // fvp.registerWith(options: {
-    //   'platforms': ['windows', 'macos']
-    // });
+    // fvp.registerWith(
+    //   options: {
+    //     'platforms': ['windows', 'macos'],
+    //   },
+    // );
     try {
       doWhenWindowReady(() async {
         print('[Window Init] doWhenWindowReady called');
@@ -148,7 +150,7 @@ void main(List<String> args) async {
           );
         }
         if (Platform.isWindows) {
-          appWindow.title = '星赏';
+          appWindow.title = 'Go Mall';
         }
         print('[Window Init] Calling appWindow.show()');
         appWindow.show();
@@ -218,7 +220,7 @@ class _MainAppState extends State<MainApp> with TrayListener {
     try {
       appWindow.show();
       if (Platform.isWindows) {
-        appWindow.title = '星赏';
+        appWindow.title = 'Go Mall';
       }
     } catch (_) {}
     if (Platform.isWindows) {

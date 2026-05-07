@@ -85,11 +85,11 @@ dependencies:
 
   # fvp: ^0.35.1 
 dependency_overrides:
+  nim_core_v2: ^10.9.6+1
   shared_preferences_android: ^2.4.23
-  nim_core_v2: 10.9.5+3
   intl: 0.19.0
-  nim_core_v2_macos: 10.9.4-rc.5
-  nim_core_v2_windows: 10.9.4-rc.5
+  nim_core_v2_macos: ^10.9.6
+  nim_core_v2_windows: ^10.9.6
   archive: 4.0.2
   uuid: ^4.4.0
   netease_common_ui:
