@@ -12,6 +12,7 @@ list(APPEND FLUTTER_PLUGIN_LIST
   desktop_updater
   file_selector_windows
   flutter_inappwebview_windows
+  fvp
   irondash_engine_context
   media_kit_libs_windows_video
   media_kit_video
