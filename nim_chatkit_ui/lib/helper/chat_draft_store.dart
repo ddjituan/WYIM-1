@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:nim_chatkit/im_kit_client.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:common/utils/safe_shared_preferences.dart';
 
 class ChatDraftData {
   ChatDraftData({required this.text, required this.title});
@@ -61,7 +62,7 @@ class ChatDraftStore {
     if (_prefs != null) {
       return _prefs!;
     }
-    _prefs = await SharedPreferences.getInstance();
+    _prefs = await getSafeSharedPreferences();
     return _prefs!;
   }
 

@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:nim_chatkit/service_locator.dart';
 import 'package:nim_chatkit/services/login/im_login_service.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:common/utils/safe_shared_preferences.dart';
 
 class DataAndStorageConfig {
   const DataAndStorageConfig({
@@ -49,7 +49,7 @@ class DataAndStorageSettingsStore {
     if (_cachedConfig.containsKey(accountKey)) {
       return _cachedConfig[accountKey]!;
     }
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await getSafeSharedPreferences();
     const defaults = DataAndStorageConfig();
     final defaultAutoDoanload =
         Platform.isWindows || Platform.isMacOS ? false : true;
@@ -72,7 +72,7 @@ class DataAndStorageSettingsStore {
   static Future<void> save(DataAndStorageConfig config) async {
     final accountKey = _currentAccountKey();
     _cachedConfig[accountKey] = config;
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await getSafeSharedPreferences();
     await prefs.setBool(
         _scopedKey(_autoDownloadKey, accountKey), config.autoDownload);
     await prefs.setBool(

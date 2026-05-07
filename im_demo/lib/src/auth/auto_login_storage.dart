@@ -1,4 +1,5 @@
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:common/utils/safe_shared_preferences.dart';
 
 class AutoLoginCredentials {
   const AutoLoginCredentials({
@@ -38,7 +39,7 @@ class AutoLoginStorage {
     String password, {
     bool rememberPassword = true,
   }) async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await getSafeSharedPreferences();
     await prefs.setBool(_enabledKey, true);
     await prefs.setString(_accountKey, account);
     await prefs.setString(_passwordKey, password);
@@ -46,7 +47,7 @@ class AutoLoginStorage {
   }
 
   static Future<void> saveAccountOnly(String account) async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await getSafeSharedPreferences();
     await prefs.setBool(_enabledKey, false);
     await prefs.setString(_accountKey, account);
     await prefs.remove(_passwordKey);
@@ -54,12 +55,12 @@ class AutoLoginStorage {
   }
 
   static Future<void> disableAutoLogin() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await getSafeSharedPreferences();
     await prefs.setBool(_enabledKey, false);
   }
 
   static Future<void> clear() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await getSafeSharedPreferences();
     await prefs.remove(_enabledKey);
     await prefs.remove(_accountKey);
     await prefs.remove(_passwordKey);
@@ -67,7 +68,7 @@ class AutoLoginStorage {
   }
 
   static Future<AutoLoginCredentials?> load() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await getSafeSharedPreferences();
     final enabled = prefs.getBool(_enabledKey) ?? false;
     if (!enabled) {
       return null;
@@ -76,7 +77,7 @@ class AutoLoginStorage {
   }
 
   static Future<AutoLoginCredentials?> loadSaved() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await getSafeSharedPreferences();
     final credentials = _readCredentials(prefs);
     if (credentials == null) {
       return null;

@@ -30,6 +30,17 @@ class AitServer {
 
   get onSessionAitUpdated => _onSessionAitUpdated.stream;
 
+  String? _safeCurrentAccountId() {
+    try {
+      if (!getIt.isRegistered<IMLoginService>()) {
+        return null;
+      }
+      return getIt<IMLoginService>().userInfo?.accountId;
+    } catch (_) {
+      return null;
+    }
+  }
+
   void initListener() {
     NIMChatCache.instance.currentChatIdNotifier.listen((chatSession) {
       _currentConversationId = chatSession?.conversationId;
@@ -56,8 +67,10 @@ class AitServer {
           if (aitMap != null) {
             final aitContact =
                 AitContactsModel.fromMap(aitMap.cast<String, dynamic>());
-            final myId = getIt<IMLoginService>().userInfo?.accountId ?? "";
-            if (aitContact.isUserBeAit(myId)) {
+            final myId = _safeCurrentAccountId();
+            if (myId != null &&
+                myId.isNotEmpty &&
+                aitContact.isUserBeAit(myId)) {
               DatabaseHelper.instance
                   .insertAitMessage(
                       message.conversationId!, message.messageClientId!, myId)
@@ -85,17 +98,18 @@ class AitServer {
             var aitMap = (remoteExtension![ChatMessage.keyAitMsg] as Map)
                 .cast<String, dynamic>();
             final aitContact = AitContactsModel.fromMap(aitMap);
-            final myId = getIt<IMLoginService>().userInfo?.accountId;
+            final myId = _safeCurrentAccountId();
             var conversationId = messageNotify.messageRefer?.conversationId;
             var clientId = messageNotify.messageRefer?.messageClientId;
             if (conversationId != null &&
                 clientId != null &&
+                myId != null &&
                 aitContact.isUserBeAit(myId)) {
               _onSessionAitUpdated.add(AitSession(conversationId,
                   isAit: false,
                   messageId: messageNotify.messageRefer?.messageClientId));
               DatabaseHelper.instance
-                  .deleteMessage(conversationId, clientId, myId!);
+                  .deleteMessage(conversationId, clientId, myId);
             }
           }
         }
@@ -108,7 +122,7 @@ class AitServer {
     if (conversationId == _currentConversationId) {
       return false;
     }
-    final myId = getIt<IMLoginService>().userInfo?.accountId;
+    final myId = _safeCurrentAccountId();
     if (myId == null) {
       return false;
     }
@@ -119,7 +133,7 @@ class AitServer {
 
   /// 删除session中所有@消息
   Future<int> clearAitMessage(String conversationId) {
-    final myId = getIt<IMLoginService>().userInfo?.accountId;
+    final myId = _safeCurrentAccountId();
     if (myId == null) {
       return Future.value(0);
     }

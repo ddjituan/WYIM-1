@@ -1,6 +1,6 @@
 import 'package:nim_chatkit/service_locator.dart';
 import 'package:nim_chatkit/services/login/im_login_service.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:common/utils/safe_shared_preferences.dart';
 
 class NotificationAndSoundConfig {
   const NotificationAndSoundConfig({
@@ -83,7 +83,7 @@ class NotificationAndSoundSettingsStore {
       return _cachedConfig[accountKey]!;
     }
     final defaults = const NotificationAndSoundConfig();
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await getSafeSharedPreferences();
     final backgroundC2CKey = _scopedKey(_backgroundC2CKey, accountKey);
     final backgroundGroupKey = _scopedKey(_backgroundGroupKey, accountKey);
     final backgroundNotificationKey =
@@ -122,7 +122,7 @@ class NotificationAndSoundSettingsStore {
   static Future<void> save(NotificationAndSoundConfig config) async {
     final accountKey = _currentAccountKey();
     _cachedConfig[accountKey] = config;
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await getSafeSharedPreferences();
     await prefs.setBool(
         _scopedKey(_backgroundC2CKey, accountKey), config.backgroundC2C);
     await prefs.setBool(

@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'utils/safe_shared_preferences.dart';
 
 class OtherSettingsConfig {
   const OtherSettingsConfig({
@@ -39,7 +39,7 @@ class OtherSettingsStore {
       autoTranslateNotifier.value = _cache!.autoTranslate;
       return _cache!;
     }
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await getSafeSharedPreferences();
     final config = OtherSettingsConfig(
       showEachMessageTime: prefs.getBool(_keyShowEachMessageTime) ?? false,
       autoTranslate: prefs.getBool(_keyAutoTranslate) ?? false,
@@ -52,7 +52,7 @@ class OtherSettingsStore {
 
   static Future<void> save(OtherSettingsConfig config) async {
     _cache = config;
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await getSafeSharedPreferences();
     await prefs.setBool(_keyShowEachMessageTime, config.showEachMessageTime);
     await prefs.setBool(_keyAutoTranslate, config.autoTranslate);
     showEachMessageTimeNotifier.value = config.showEachMessageTime;

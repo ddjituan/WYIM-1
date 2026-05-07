@@ -10,7 +10,7 @@ import 'package:flutter_inappwebview/flutter_inappwebview.dart' as inapp;
 import 'package:nim_chatkit/service_locator.dart';
 import 'package:nim_chatkit/services/login/im_login_service.dart';
 import 'package:nim_core_v2/nim_core.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:common/utils/safe_shared_preferences.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:nim_chatkit/router/imkit_router.dart';
 import 'package:im_demo/l10n/S.dart';
@@ -455,7 +455,7 @@ class DiscoverPageState extends State<DiscoverPage> with RouteAware {
   }
 
   Future<void> _restoreCachedUrl() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await getSafeSharedPreferences();
     if (!mounted) {
       return;
     }
@@ -565,7 +565,7 @@ class DiscoverPageState extends State<DiscoverPage> with RouteAware {
           continue;
         }
 
-        final prefs = await SharedPreferences.getInstance();
+        final prefs = await getSafeSharedPreferences();
         await prefs.setString(_discoverUrlKey, trimmed);
         if (mounted) {
           _applyBinding(encodedCode: trimmed, decodedUrl: decoded);
@@ -717,7 +717,7 @@ class DiscoverPageState extends State<DiscoverPage> with RouteAware {
     if (_useProxy && (_isAndroid || _isIOS)) {
       await DiscoverProxyBridge.disable();
     }
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await getSafeSharedPreferences();
     await prefs.remove(_discoverUrlKey);
     if (!mounted) {
       return;
