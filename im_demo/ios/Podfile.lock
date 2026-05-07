@@ -103,15 +103,15 @@ PODS:
     - Flutter
   - nim_core_v2 (10.9.40):
     - Flutter
-    - NIMSDK/QChat (~> 10.9.75)
-    - NIMSDK_LITE/FCS (~> 10.9.75)
-    - NIMSDK_LITE/FTS (~> 10.9.75)
+    - NIMSDK/QChat (~> 10.9.80)
+    - NIMSDK_LITE/FCS (~> 10.9.80)
+    - NIMSDK_LITE/FTS (~> 10.9.80)
     - YXAlog
-  - NIMSDK/QChat (10.9.76):
+  - NIMSDK/QChat (10.9.81):
     - YXArtemis_XCFramework
-  - NIMSDK_LITE/FCS (10.9.76):
+  - NIMSDK_LITE/FCS (10.9.81):
     - YXArtemis_XCFramework
-  - NIMSDK_LITE/FTS (10.9.76):
+  - NIMSDK_LITE/FTS (10.9.81):
     - YXArtemis_XCFramework
   - open_filex (0.0.2):
     - Flutter
@@ -320,9 +320,9 @@ SPEC CHECKSUMS:
   libwebp: 02b23773aedb6ff1fd38cec7a77b81414c6842a8
   Mantle: c5aa8794a29a022dfbbfc9799af95f477a69b62d
   media_kit_video: f3b0d035d89def15cfbbcf7dc2ae278f201e2f83
-  nim_core_v2: 2633c6721e95086968300be982663d3e0de4f71d
-  NIMSDK: b3542b701964ad803cec3d7574c46df00110905e
-  NIMSDK_LITE: 23ec9722b58cf4cdc44c67f866613e59f9d63694
+  nim_core_v2: 7d356ae04aa7c9a1173ee1c4105d2121ad7afb11
+  NIMSDK: 4315b1f991702fffafdf4e9c21c88d1369808444
+  NIMSDK_LITE: 4cbeb018d54a328c1a719e4357520526ec052b79
   open_filex: 432f3cd11432da3e39f47fcc0df2b1603854eff1
   OrderedSet: e539b66b644ff081c73a262d24ad552a69be3a94
   package_info_plus: af8e2ca6888548050f16fa2f1938db7b5a5df499
