@@ -40,6 +40,7 @@ import 'package:nim_chatkit/manager/ai_user_manager.dart';
 import 'package:nim_chatkit_ui/helper/chat_draft_store.dart';
 import 'package:nim_chatkit_ui/helper/chat_message_helper.dart';
 import 'package:nim_chatkit_ui/helper/chat_message_user_helper.dart';
+import 'package:nim_chatkit_ui/helper/desktop_sender_label_preferences.dart';
 import 'package:nim_chatkit_ui/helper/permission_dialog_helper.dart';
 import 'package:nim_chatkit_ui/view/ait/ait_manager.dart';
 import 'package:nim_chatkit_ui/view/ait/ait_model.dart';
@@ -94,6 +95,7 @@ class BottomInputFieldState extends State<BottomInputField>
     with WidgetsBindingObserver, TickerProviderStateMixin {
   static const String _kTeamExtensionTextOnlyKey = 'yxTextOnlyMode';
   static const String _kDesktopMessageTimeAction = 'desktop_message_time';
+  static const String _kDesktopAccountTypeAction = 'desktop_account_type';
   static const String blank = ' ';
   static const double _kMobileActionButtonSize = 40;
   static const double _kMobileInputMinHeight = 36;
@@ -121,6 +123,7 @@ class BottomInputFieldState extends State<BottomInputField>
   bool _inputHasFocus = false;
   bool _inputStateRebuildScheduled = false;
   bool _desktopShowEachMessageTime = false;
+  bool _desktopShowAccountType = DesktopSenderLabelPreferences.showAccountType;
   bool _desktopMessageTimeListenerAttached = false;
   bool _lastMuteState = false;
   bool _muteCleanupScheduled = false;
@@ -543,6 +546,7 @@ class BottomInputFieldState extends State<BottomInputField>
     }
     final bool isEmojiAction = action.type == ActionConstants.emoji;
     final bool isMessageTimeAction = action.type == _kDesktopMessageTimeAction;
+    final bool isAccountTypeAction = action.type == _kDesktopAccountTypeAction;
     final bool emojiActive = isEmojiAction && _desktopEmojiVisible;
     final bool isQuickReplyAction = action.type == ActionConstants.quickReply;
     final bool quickReplyActive =
@@ -550,7 +554,8 @@ class BottomInputFieldState extends State<BottomInputField>
     Widget buildButton(bool showMessageTime) {
       final bool isActive = emojiActive ||
           quickReplyActive ||
-          (isMessageTimeAction && showMessageTime);
+          (isMessageTimeAction && showMessageTime) ||
+          (isAccountTypeAction && _desktopShowAccountType);
       final Widget icon = isMessageTimeAction
           ? Icon(
               Icons.schedule_outlined,
@@ -558,7 +563,15 @@ class BottomInputFieldState extends State<BottomInputField>
               color:
                   isActive ? const Color(0xFF337EFF) : const Color(0xFF232832),
             )
-          : action.icon;
+          : isAccountTypeAction
+              ? Icon(
+                  Icons.badge_outlined,
+                  size: 18,
+                  color: isActive
+                      ? const Color(0xFF337EFF)
+                      : const Color(0xFF232832),
+                )
+              : action.icon;
       Widget button = GestureDetector(
         onTap: tapHandler,
         child: Container(
@@ -590,6 +603,9 @@ class BottomInputFieldState extends State<BottomInputField>
 
     if (isMessageTimeAction) {
       return buildButton(_desktopShowEachMessageTime);
+    }
+    if (isAccountTypeAction) {
+      return buildButton(false);
     }
     return buildButton(false);
   }
@@ -679,6 +695,24 @@ class BottomInputFieldState extends State<BottomInputField>
     });
   }
 
+  void _onDesktopToggleAccountTypeTap(
+      BuildContext context, String sessionId, NIMConversationType sessionType,
+      {NIMMessageSender? messageSender}) {
+    final _ = context;
+    final __ = sessionId;
+    final ___ = sessionType;
+    final ____ = messageSender;
+    final nextValue = !_desktopShowAccountType;
+    DesktopSenderLabelPreferences.showAccountTypeNotifier.value = nextValue;
+    if (!mounted) {
+      _desktopShowAccountType = nextValue;
+      return;
+    }
+    setState(() {
+      _desktopShowAccountType = nextValue;
+    });
+  }
+
   void _onDesktopMessageTimePreferenceChanged() {
     final value = OtherSettingsStore.showEachMessageTimeNotifier.value;
     if (_desktopShowEachMessageTime == value) {
@@ -742,6 +776,18 @@ class BottomInputFieldState extends State<BottomInputField>
         title: S.of(context).bottomInputTooltipMessageTime,
         icon: const SizedBox.shrink(),
         onTap: _onDesktopToggleMessageTimeTap));
+    final bool isTeamConversation =
+        widget.conversationType == NIMConversationType.team ||
+            widget.conversationType == NIMConversationType.superTeam;
+    final isWindowsOrMac = defaultTargetPlatform == TargetPlatform.windows ||
+        defaultTargetPlatform == TargetPlatform.macOS;
+    if (isWindowsOrMac && isTeamConversation) {
+      actions.add(ActionItem(
+          type: _kDesktopAccountTypeAction,
+          title: S.of(context).bottomInputToggleAccountType,
+          icon: const SizedBox.shrink(),
+          onTap: _onDesktopToggleAccountTypeTap));
+    }
     return actions;
   }
 

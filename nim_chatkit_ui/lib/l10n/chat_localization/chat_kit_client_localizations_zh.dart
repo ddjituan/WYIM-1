@@ -1202,4 +1202,22 @@ class ChatKitClientLocalizationsZh extends ChatKitClientLocalizations {
 
   @override
   String get bottomInputTooltipMessageTime => '消息时间';
+
+  @override
+  String get bottomInputToggleAccountType => '账号类型';
+
+  @override
+  String get chatAccountTypeInternal => '内部号';
+
+  @override
+  String get chatAccountTypeNormal => '普通号';
+
+  @override
+  String get chatUserLevelNormal => '普通星';
+
+  @override
+  String get chatUserLevelAdvanced => '高级星';
+
+  @override
+  String get chatUserLevelCore => '核心星';
 }

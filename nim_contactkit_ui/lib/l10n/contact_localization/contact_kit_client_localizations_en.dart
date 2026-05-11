@@ -235,6 +235,9 @@ class ContactKitClientLocalizationsEn extends ContactKitClientLocalizations {
   }
 
   @override
+  String get teamJoinedTip => 'You have joined the group';
+
+  @override
   String get teamMemberLimited => 'Team member limited.';
 
   @override

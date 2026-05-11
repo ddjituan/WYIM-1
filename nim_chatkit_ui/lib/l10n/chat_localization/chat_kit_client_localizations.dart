@@ -2205,6 +2205,42 @@ abstract class ChatKitClientLocalizations {
   /// In en, this message translates to:
   /// **'Message time'**
   String get bottomInputTooltipMessageTime;
+
+  /// No description provided for @bottomInputToggleAccountType.
+  ///
+  /// In en, this message translates to:
+  /// **'Account type'**
+  String get bottomInputToggleAccountType;
+
+  /// No description provided for @chatAccountTypeInternal.
+  ///
+  /// In en, this message translates to:
+  /// **'Internal'**
+  String get chatAccountTypeInternal;
+
+  /// No description provided for @chatAccountTypeNormal.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal'**
+  String get chatAccountTypeNormal;
+
+  /// No description provided for @chatUserLevelNormal.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal star'**
+  String get chatUserLevelNormal;
+
+  /// No description provided for @chatUserLevelAdvanced.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced star'**
+  String get chatUserLevelAdvanced;
+
+  /// No description provided for @chatUserLevelCore.
+  ///
+  /// In en, this message translates to:
+  /// **'Core star'**
+  String get chatUserLevelCore;
 }
 
 class _ChatKitClientLocalizationsDelegate

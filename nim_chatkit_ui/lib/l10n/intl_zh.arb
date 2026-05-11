@@ -881,5 +881,11 @@
 		}
 		}
 	}
-	,"bottomInputTooltipMessageTime":"消息时间"
+  ,"bottomInputTooltipMessageTime":"消息时间"
+  ,"bottomInputToggleAccountType":"账号类型"
+  ,"chatAccountTypeInternal":"内部号"
+  ,"chatAccountTypeNormal":"普通号"
+  ,"chatUserLevelNormal":"普通星"
+  ,"chatUserLevelAdvanced":"高级星"
+  ,"chatUserLevelCore":"核心星"
 }

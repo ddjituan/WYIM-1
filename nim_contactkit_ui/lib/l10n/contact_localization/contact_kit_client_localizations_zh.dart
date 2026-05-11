@@ -233,6 +233,9 @@ class ContactKitClientLocalizationsZh extends ContactKitClientLocalizations {
   }
 
   @override
+  String get teamJoinedTip => '你已加入群组';
+
+  @override
   String get teamMemberLimited => '群组人数达到上限';
 
   @override

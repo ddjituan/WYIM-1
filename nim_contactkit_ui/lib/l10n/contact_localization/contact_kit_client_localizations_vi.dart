@@ -235,6 +235,9 @@ class ContactKitClientLocalizationsVi extends ContactKitClientLocalizations {
   }
 
   @override
+  String get teamJoinedTip => 'Bạn đã tham gia nhóm';
+
+  @override
   String get teamMemberLimited => 'Số lượng thành viên đạt giới hạn';
 
   @override
