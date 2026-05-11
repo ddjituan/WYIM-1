@@ -40,6 +40,7 @@ import 'package:nim_chatkit_ui/chat_kit_client.dart';
 import 'package:nim_chatkit_ui/helper/chat_message_helper.dart';
 import 'package:nim_chatkit_ui/helper/chat_message_user_helper.dart';
 import 'package:nim_chatkit_ui/helper/desktop_layout_preferences.dart';
+import 'package:nim_chatkit_ui/helper/desktop_sender_label_preferences.dart';
 import 'package:nim_chatkit_ui/helper/navigation_helper.dart';
 import 'package:nim_chatkit_ui/l10n/S.dart';
 import 'package:nim_chatkit_ui/model/revoke_custom_message.dart';
@@ -176,12 +177,25 @@ class _SenderInfo {
       {required this.avatarInfo,
       this.roleLabel,
       this.nameColor,
-      this.enterpriseAccount});
+      this.enterpriseAccount,
+      this.accountTypeLabel,
+      this.userLevel,
+      this.displayName});
 
   final UserAvatarInfo avatarInfo;
   final String? roleLabel;
   final Color? nameColor;
   final EnterpriseAccount? enterpriseAccount;
+  final String? accountTypeLabel;
+  final int? userLevel;
+  final String? displayName;
+}
+
+class _SenderMeta {
+  const _SenderMeta({this.mobile, this.gender});
+
+  final dynamic mobile;
+  final int? gender;
 }
 
 enum _AvatarMenuAction { at, mute, viewHistory, viewCloudHistory, remove }
@@ -249,6 +263,7 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
 
   final bool _isDesktopPlatform =
       Platform.isWindows || Platform.isMacOS || Platform.isLinux;
+  final bool _isWindowsOrMacDesktop = Platform.isWindows || Platform.isMacOS;
   final DesktopLayoutPreferences _desktopLayoutPreferences =
       DesktopLayoutPreferences.instance;
   bool _desktopQuickPanelExpanded =
@@ -257,7 +272,9 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
   bool _childKeepAlive = false;
   bool _autoTranslateEnabled = false;
   bool _autoTranslateScheduled = false;
+  bool _desktopShowAccountType = DesktopSenderLabelPreferences.showAccountType;
   late final VoidCallback _autoTranslateListener;
+  late final VoidCallback _desktopAccountTypeListener;
 
   void _handleInlineVideoKeepAlive(bool keepAlive) {
     if (_childKeepAlive == keepAlive) {
@@ -984,8 +1001,20 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
     _userAvatarInfo =
         UserAvatarInfo(displayName, avatar: avatar, avatarName: avatarName);
 
+    final senderMeta =
+        await _extractSenderMetaFromMessage(message, accId, teamId: teamId);
+    final int? userLevel = _parseUserLevelFromMobile(senderMeta.mobile);
+    final String? accountTypeLabel = _accountTypeLabelByGender(
+      senderMeta.gender,
+      isSelfMessage: accId == selfAccount,
+    );
+
     final roleLabel =
         await _resolveTeamRoleLabel(message, accId, teamId: teamId);
+    final bool shouldPrefixUserLevel = roleLabel == null && userLevel != null;
+    final String displayNameWithLevel = shouldPrefixUserLevel
+        ? '${_userLevelLabel(userLevel)}·$displayName'
+        : displayName;
     Color? nameColor;
     if (roleLabel != null) {
       nameColor = '#FF4D4F'.toColor();
@@ -994,7 +1023,139 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
         avatarInfo: _userAvatarInfo,
         roleLabel: roleLabel,
         nameColor: nameColor,
-        enterpriseAccount: enterpriseAccount);
+        enterpriseAccount: enterpriseAccount,
+        accountTypeLabel: accountTypeLabel,
+        userLevel: userLevel,
+        displayName: displayNameWithLevel);
+  }
+
+  Future<_SenderMeta> _extractSenderMetaFromMessage(
+      NIMMessage message, String accId,
+      {String? teamId}) async {
+    try {
+      if (teamId != null && teamId.isNotEmpty) {
+        final cachedMember = NIMChatCache.instance.getTeamMember(accId, teamId);
+        if (cachedMember == null) {
+          await getTeamMemberListByIdsDedup(
+              teamId, _currentTeamType(), [accId]);
+        }
+      }
+
+      final contact =
+          await getIt<ContactProvider>().getContact(accId, needFriend: false);
+      dynamic mobile = contact?.user.mobile;
+      int? gender = contact?.user.gender;
+      if ((mobile == null || (mobile is String && mobile.trim().isEmpty)) ||
+          gender == null) {
+        final messageMeta = _extractSenderMetaFromServerExtension(message);
+        mobile ??= messageMeta.mobile;
+        gender ??= messageMeta.gender;
+      }
+      return _SenderMeta(mobile: mobile, gender: gender);
+    } catch (_) {
+      return _extractSenderMetaFromServerExtension(message);
+    }
+  }
+
+  _SenderMeta _extractSenderMetaFromServerExtension(NIMMessage message) {
+    final extension = message.serverExtension;
+    if (extension == null || extension.isEmpty) {
+      return const _SenderMeta();
+    }
+    try {
+      final decoded = jsonDecode(extension);
+      if (decoded is! Map) {
+        return const _SenderMeta();
+      }
+      final dynamic rawMobile = decoded['mobile'];
+      final dynamic rawGender = decoded['gender'] ?? decoded['userType'];
+
+      int? gender;
+      if (rawGender is int) {
+        gender = rawGender;
+      } else if (rawGender is num) {
+        gender = rawGender.toInt();
+      } else if (rawGender is String) {
+        gender = int.tryParse(rawGender.trim());
+      }
+      return _SenderMeta(mobile: rawMobile, gender: gender);
+    } catch (_) {
+      return const _SenderMeta();
+    }
+  }
+
+  int? _parseUserLevelFromMobile(dynamic mobile) {
+    if (mobile == null) {
+      return null;
+    }
+    if (mobile is String && mobile.trim().isEmpty) {
+      return null;
+    }
+    int? level;
+    if (mobile is int) {
+      level = mobile;
+    } else if (mobile is num) {
+      level = mobile.toInt();
+    } else if (mobile is String) {
+      level = int.tryParse(mobile.trim());
+    }
+    if (level == null || level < 0 || level > 2) {
+      return null;
+    }
+    return level;
+  }
+
+  String _userLevelLabel(int level) {
+    switch (level) {
+      case 1:
+        return S.of(context).chatUserLevelAdvanced;
+      case 2:
+        return S.of(context).chatUserLevelCore;
+      case 0:
+      default:
+        return S.of(context).chatUserLevelNormal;
+    }
+  }
+
+  String? _accountTypeLabelByGender(int? gender,
+      {required bool isSelfMessage}) {
+    if (isSelfMessage || gender == null || gender == CustomUserType.system) {
+      return null;
+    }
+    if (gender == CustomUserType.admin) {
+      return S.of(context).chatAccountTypeInternal;
+    }
+    if (gender == CustomUserType.normal) {
+      return S.of(context).chatAccountTypeNormal;
+    }
+    return null;
+  }
+
+  Widget _buildDesktopSenderName(
+      String name, _SenderInfo senderInfo, Color fallbackColor) {
+    final style = TextStyle(
+      fontSize: 13,
+      color: fallbackColor,
+      fontWeight: FontWeight.bold,
+    );
+    final displayName = senderInfo.displayName ?? name;
+    if (senderInfo.userLevel == 2) {
+      return _DesktopRainbowText(displayName, style: style);
+    }
+    if (senderInfo.userLevel == 1) {
+      return Text(
+        displayName,
+        overflow: TextOverflow.ellipsis,
+        maxLines: 1,
+        style: style.copyWith(color: const Color(0xFFFF4D4F)),
+      );
+    }
+    return Text(
+      displayName,
+      overflow: TextOverflow.ellipsis,
+      maxLines: 1,
+      style: style,
+    );
   }
 
   Future<String?> _resolveTeamRoleLabel(NIMMessage message, String senderId,
@@ -1473,7 +1634,21 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
         });
       }
     };
+    _desktopAccountTypeListener = () {
+      if (!mounted) {
+        return;
+      }
+      final next = DesktopSenderLabelPreferences.showAccountTypeNotifier.value;
+      if (_desktopShowAccountType == next) {
+        return;
+      }
+      setState(() {
+        _desktopShowAccountType = next;
+      });
+    };
     _AutoTranslatePreference.notifier.addListener(_autoTranslateListener);
+    DesktopSenderLabelPreferences.showAccountTypeNotifier
+        .addListener(_desktopAccountTypeListener);
     _autoTranslateEnabled = _AutoTranslatePreference.notifier.value ?? false;
     _AutoTranslatePreference.refresh();
     WidgetsBinding.instance.addPostFrameCallback((_) => _tryAutoTranslate());
@@ -1602,6 +1777,8 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
     _popMenu?.clean();
     _popMenu = null;
     _AutoTranslatePreference.notifier.removeListener(_autoTranslateListener);
+    DesktopSenderLabelPreferences.showAccountTypeNotifier
+        .removeListener(_desktopAccountTypeListener);
     if (_isDesktopPlatform) {
       _desktopLayoutPreferences.removeListener(_handleDesktopLayoutChanged);
     }
@@ -2368,18 +2545,34 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
                                                     CrossAxisAlignment.end,
                                                 children: [
                                                   Flexible(
-                                                    child: Text(
-                                                      avatarInfo.name,
-                                                      overflow:
-                                                          TextOverflow.ellipsis,
-                                                      maxLines: 1,
-                                                      style: TextStyle(
-                                                        fontSize: 13,
-                                                        color: nameColor,
-                                                        fontWeight:
-                                                            FontWeight.bold,
-                                                      ),
-                                                    ),
+                                                    child: _isWindowsOrMacDesktop
+                                                        ? _buildDesktopSenderName(
+                                                            avatarInfo.name,
+                                                            senderInfo ??
+                                                                _SenderInfo(
+                                                                  avatarInfo:
+                                                                      avatarInfo,
+                                                                  displayName:
+                                                                      avatarInfo
+                                                                          .name,
+                                                                ),
+                                                            nameColor)
+                                                        : Text(
+                                                            senderInfo
+                                                                    ?.displayName ??
+                                                                avatarInfo.name,
+                                                            overflow:
+                                                                TextOverflow
+                                                                    .ellipsis,
+                                                            maxLines: 1,
+                                                            style: TextStyle(
+                                                              fontSize: 13,
+                                                              color: nameColor,
+                                                              fontWeight:
+                                                                  FontWeight
+                                                                      .bold,
+                                                            ),
+                                                          ),
                                                   ),
                                                   if (enterpriseAccount != null)
                                                     _buildEnterpriseAccount(
@@ -2581,6 +2774,71 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
 
   @override
   bool get wantKeepAlive => _childKeepAlive;
+}
+
+class _DesktopRainbowText extends StatefulWidget {
+  const _DesktopRainbowText(this.text, {required this.style});
+
+  final String text;
+  final TextStyle style;
+
+  @override
+  State<_DesktopRainbowText> createState() => _DesktopRainbowTextState();
+}
+
+class _DesktopRainbowTextState extends State<_DesktopRainbowText>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 3),
+    )..repeat(reverse: true);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, child) {
+        final t = _controller.value;
+        return ShaderMask(
+          shaderCallback: (Rect bounds) {
+            return LinearGradient(
+              begin: Alignment(-1.0 + 2.0 * t, 0.0),
+              end: Alignment(1.0 + 2.0 * t, 0.0),
+              colors: const <Color>[
+                Colors.red,
+                Colors.orange,
+                Colors.yellow,
+                Colors.green,
+                Colors.blue,
+                Colors.indigo,
+                Colors.purple,
+              ],
+              tileMode: TileMode.mirror,
+            ).createShader(Offset.zero & bounds.size);
+          },
+          blendMode: BlendMode.srcIn,
+          child: Text(
+            widget.text,
+            overflow: TextOverflow.ellipsis,
+            maxLines: 1,
+            style: widget.style.copyWith(color: Colors.white),
+          ),
+        );
+      },
+    );
+  }
 }
 
 class MessageItemConfig {

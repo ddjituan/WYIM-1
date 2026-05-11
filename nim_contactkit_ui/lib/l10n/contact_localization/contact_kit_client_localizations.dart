@@ -471,6 +471,12 @@ abstract class ContactKitClientLocalizations {
   /// **'Reject your Invitation for :{teamName}'**
   String teamJoinInvitationReject(String teamName);
 
+  /// No description provided for @teamJoinedTip.
+  ///
+  /// In en, this message translates to:
+  /// **'You have joined the group'**
+  String get teamJoinedTip;
+
   /// No description provided for @teamMemberLimited.
   ///
   /// In en, this message translates to:

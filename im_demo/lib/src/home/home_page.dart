@@ -45,6 +45,7 @@ import 'package:nim_chatkit/repo/team_repo.dart';
 import 'package:nim_contactkit_ui/page/contact_page.dart';
 import 'package:nim_chatkit/repo/conversation_repo.dart';
 import 'package:nim_contactkit_ui/page/viewmodel/validation_application_viewmodel.dart';
+import 'package:nim_contactkit_ui/l10n/S.dart' as ContactKitS;
 import 'package:nim_conversationkit_ui/conversation_kit_client.dart';
 import 'package:nim_conversationkit_ui/page/conversation_page.dart';
 import 'package:nim_core_v2/nim_core.dart';
@@ -120,6 +121,7 @@ class HomePageState extends State<HomePage>
   StreamSubscription<NIMKickedOfflineDetail>? _onKickedOfflineSubscription;
   StreamSubscription<NIMLoginStatus>? _onLoginStatusSubscription;
   StreamSubscription<NIMError>? _onLoginFailedSubscription;
+  StreamSubscription? _onTeamJoinedSubscription;
   // ignore: unused_field
   bool _isShowingKickedDialog = false;
 
@@ -434,6 +436,12 @@ class HomePageState extends State<HomePage>
       if (payload != null && mounted) {
         _dispatchMessage(payload.toNavigationArguments());
       }
+    });
+
+    // 监听群加入事件，插入本地提示消息
+    _onTeamJoinedSubscription =
+        NimCore.instance.teamService.onTeamJoined.listen((event) async {
+      await _insertTeamJoinedTip(event);
     });
   }
 
@@ -778,6 +786,20 @@ class HomePageState extends State<HomePage>
     return S.of(context).commonConfirm;
   }
 
+  Future<void> _insertTeamJoinedTip(NIMTeam team) async {
+    final conversationId = (await NimCore.instance.conversationIdUtil
+            .teamConversationId(team.teamId))
+        .data;
+    if (conversationId == null) {
+      return;
+    }
+    ChatMessageRepo.insertLocalTipsMessageWithExt(
+      conversationId,
+      ContactKitS.S.of(null).teamJoinedTip,
+      <String, String>{},
+    );
+  }
+
   @override
   void dispose() {
     _messageSubscription?.cancel();
@@ -787,6 +809,7 @@ class HomePageState extends State<HomePage>
     _onKickedOfflineSubscription?.cancel();
     _onLoginStatusSubscription?.cancel();
     _onLoginFailedSubscription?.cancel();
+    _onTeamJoinedSubscription?.cancel();
     _onDataSyncSubscription?.cancel();
     _onUserProfileChangedSubscription?.cancel();
     ChatKitClient.instance.unregisterRevokedMessage();

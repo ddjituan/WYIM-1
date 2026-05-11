@@ -881,5 +881,11 @@
 		}
 		}
 	}
-	,"bottomInputTooltipMessageTime":"Message time"
+  ,"bottomInputTooltipMessageTime":"Message time"
+  ,"bottomInputToggleAccountType":"Account type"
+  ,"chatAccountTypeInternal":"Internal"
+  ,"chatAccountTypeNormal":"Normal"
+  ,"chatUserLevelNormal":"Normal star"
+  ,"chatUserLevelAdvanced":"Advanced star"
+  ,"chatUserLevelCore":"Core star"
 }

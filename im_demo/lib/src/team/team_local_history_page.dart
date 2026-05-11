@@ -218,6 +218,7 @@ class _TeamMessageHistoryPageState extends State<TeamMessageHistoryPage> {
         _nextPageToken = nextToken;
         _hasMore = hasMore;
       });
+      _chatViewModel?.messageList = List<ChatMessage>.from(_messages);
     } catch (error) {
       ChatToast.toast(error.toString());
       if (mounted && reset) {

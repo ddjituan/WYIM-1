@@ -878,4 +878,10 @@
 		}
 	}
 	,"bottomInputTooltipMessageTime":"Thời gian tin nhắn"
+	,"bottomInputToggleAccountType":"Loại tài khoản"
+	,"chatAccountTypeInternal":"Tài khoản nội bộ"
+	,"chatAccountTypeNormal":"Tài khoản thường"
+	,"chatUserLevelNormal":"Sao thường"
+	,"chatUserLevelAdvanced":"Sao cao cấp"
+	,"chatUserLevelCore":"Sao cốt lõi"
 }

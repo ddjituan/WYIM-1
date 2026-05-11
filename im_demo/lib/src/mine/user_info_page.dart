@@ -2,7 +2,6 @@
 // Use of this source code is governed by a MIT license that can be
 // found in the LICENSE file.
 
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:common/common.dart';
@@ -20,6 +19,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:im_demo/l10n/S.dart';
 import 'package:im_demo/src/mine/enterprise_auth_page.dart';
+import 'package:im_demo/src/mine/role_level_page.dart';
 import 'package:nim_core_v2/nim_core.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:file_picker/file_picker.dart';
@@ -702,7 +702,22 @@ class _PersonalInfoPage extends StatelessWidget {
                   );
                 },
               ),
-            )
+            ),
+            CardBackground(
+              child: ListTile(
+                title: const Text('角色等级'),
+                trailing: Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [arrow],
+                ),
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const RoleLevelPage()),
+                  );
+                },
+              ),
+            ),
           ]
           // const SizedBox(
           //   height: 8,

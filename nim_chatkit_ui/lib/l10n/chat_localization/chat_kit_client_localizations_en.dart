@@ -1229,4 +1229,22 @@ class ChatKitClientLocalizationsEn extends ChatKitClientLocalizations {
 
   @override
   String get bottomInputTooltipMessageTime => 'Message time';
+
+  @override
+  String get bottomInputToggleAccountType => 'Account type';
+
+  @override
+  String get chatAccountTypeInternal => 'Internal';
+
+  @override
+  String get chatAccountTypeNormal => 'Normal';
+
+  @override
+  String get chatUserLevelNormal => 'Normal star';
+
+  @override
+  String get chatUserLevelAdvanced => 'Advanced star';
+
+  @override
+  String get chatUserLevelCore => 'Core star';
 }

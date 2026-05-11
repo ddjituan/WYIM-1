@@ -201,6 +201,7 @@
       }
     }
   },
+  "teamJoinedTip": "Bạn đã tham gia nhóm",
   "teamMemberLimited": "Số lượng thành viên đạt giới hạn",
   "teamMemberAlreadyExist": "Đã ở trong nhóm",
   "teamNotExist": "Nhóm đã giải tán",

@@ -1231,4 +1231,22 @@ class ChatKitClientLocalizationsVi extends ChatKitClientLocalizations {
 
   @override
   String get bottomInputTooltipMessageTime => 'Thời gian tin nhắn';
+
+  @override
+  String get bottomInputToggleAccountType => 'Loại tài khoản';
+
+  @override
+  String get chatAccountTypeInternal => 'Tài khoản nội bộ';
+
+  @override
+  String get chatAccountTypeNormal => 'Tài khoản thường';
+
+  @override
+  String get chatUserLevelNormal => 'Sao thường';
+
+  @override
+  String get chatUserLevelAdvanced => 'Sao cao cấp';
+
+  @override
+  String get chatUserLevelCore => 'Sao cốt lõi';
 }
