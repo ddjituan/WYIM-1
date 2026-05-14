@@ -1500,7 +1500,7 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
 
   Widget _buildRoleBadge(String roleLabel) {
     return Container(
-      margin: const EdgeInsets.only(left: 4),
+      margin: const EdgeInsets.only(left: 4, right: 4),
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       decoration: BoxDecoration(
         color: const Color(0x14337EFF),
@@ -1646,6 +1646,7 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
         return;
       }
       setState(() {
+        print("ddd==2 ${_desktopShowAccountType}");
         _desktopShowAccountType = next;
       });
     };
@@ -2462,6 +2463,9 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
                                   CommonColors.color_333333;
                               final enterpriseAccount =
                                   senderInfo?.enterpriseAccount;
+                              final accountTypeLabel = _desktopShowAccountType
+                                  ? senderInfo?.accountTypeLabel
+                                  : null;
                               return Expanded(
                                   child: Row(
                                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -2547,6 +2551,9 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
                                                 crossAxisAlignment:
                                                     CrossAxisAlignment.end,
                                                 children: [
+                                                  if (accountTypeLabel != null)
+                                                    _buildRoleBadge(
+                                                        accountTypeLabel),
                                                   Flexible(
                                                     child: true
                                                         ? _buildDesktopSenderName(
