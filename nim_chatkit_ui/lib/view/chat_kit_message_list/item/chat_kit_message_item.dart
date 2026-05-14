@@ -2548,7 +2548,7 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
                                                     CrossAxisAlignment.end,
                                                 children: [
                                                   Flexible(
-                                                    child: _isWindowsOrMacDesktop
+                                                    child: true
                                                         ? _buildDesktopSenderName(
                                                             avatarInfo.name,
                                                             senderInfo ??

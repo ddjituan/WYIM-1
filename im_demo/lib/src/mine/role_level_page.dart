@@ -31,6 +31,7 @@ class _RoleLevelPageState extends State<RoleLevelPage> {
   @override
   void initState() {
     super.initState();
+    print("ddd==${loginService.userInfo?.toJson()}");
     _selectedLevel = _normalizeLevel(loginService.userInfo?.mobile);
   }
 
