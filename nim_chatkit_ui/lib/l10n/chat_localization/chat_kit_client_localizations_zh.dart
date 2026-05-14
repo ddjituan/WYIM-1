@@ -424,12 +424,12 @@ class ChatKitClientLocalizationsZh extends ChatKitClientLocalizations {
   String get chatTeamAllMute => '当前群主设置为禁言';
 
   @override
-  String chatTeamCancelAllMute(Object name) {
+  String chatTeamCancelAllMute(String name) {
     return '$name 关闭了全员禁言';
   }
 
   @override
-  String chatTeamFullMute(Object name) {
+  String chatTeamFullMute(String name) {
     return '$name 开启了全员禁言';
   }
 

@@ -236,12 +236,7 @@ private final class HangDiagnosticsCollector: NSObject {
     private let queue = DispatchQueue(label: "com.gomall.chat.hang-diagnostics")
 
     func start() {
-        guard #available(iOS 14.0, *) else {
-            NSLog("[HangDiagnostics] MetricKit not available before iOS 14")
-            return
-        }
         MXMetricManager.shared.add(self)
-        NSLog("[HangDiagnostics] subscriber registered")
     }
 
     @available(iOS 14.0, *)
@@ -264,9 +259,7 @@ private final class HangDiagnosticsCollector: NSObject {
                     .replacingOccurrences(of: ":", with: "-")
                 let fileURL = dir.appendingPathComponent("hang_diagnostics_\(ts)_\(index).json")
                 try data.write(to: fileURL, options: .atomic)
-                NSLog("[HangDiagnostics] wrote payload to %@, hangCount=%ld", fileURL.path, hangs.count)
             } catch {
-                NSLog("[HangDiagnostics] failed to persist payload: %@", String(describing: error))
             }
         }
     }
@@ -285,7 +278,6 @@ extension HangDiagnosticsCollector: MXMetricManagerSubscriber {
         guard !payloads.isEmpty else {
             return
         }
-        NSLog("[HangDiagnostics] received diagnostic payload count=%ld", payloads.count)
         for (index, payload) in payloads.enumerated() {
             writePayload(payload, index: index)
         }

@@ -428,12 +428,12 @@ class ChatKitClientLocalizationsVi extends ChatKitClientLocalizations {
   String get chatTeamAllMute => 'Nhóm đang bật tắt tiếng toàn bộ';
 
   @override
-  String chatTeamCancelAllMute(Object name) {
+  String chatTeamCancelAllMute(String name) {
     return '$name đã tắt chế độ tắt tiếng toàn bộ';
   }
 
   @override
-  String chatTeamFullMute(Object name) {
+  String chatTeamFullMute(String name) {
     return '$name đã bật tắt tiếng toàn bộ';
   }
 

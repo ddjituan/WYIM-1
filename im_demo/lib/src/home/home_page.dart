@@ -456,7 +456,10 @@ class HomePageState extends State<HomePage>
         attachment.targetIds?.contains(userInfo?.accountId) ?? false;
 
     if (attachment.type == NIMMessageNotificationType.teamUpdateTInfo) {
-      return attachment.updatedTeamInfo?.serverExtension?.isNotEmpty ?? false;
+      print(
+          "ddd==${attachment.updatedTeamInfo?.serverExtension?.isNotEmpty ?? false || attachment.updatedTeamInfo?.chatBannedMode == null}");
+      return attachment.updatedTeamInfo?.serverExtension?.isNotEmpty ??
+          false || attachment.updatedTeamInfo?.chatBannedMode == null;
     } else if (attachment.type == NIMMessageNotificationType.teamKick) {
       return normalUser && !containsUser;
     } else if (attachment.type ==

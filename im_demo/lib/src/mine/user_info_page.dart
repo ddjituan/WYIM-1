@@ -696,9 +696,9 @@ class _PersonalInfoPage extends StatelessWidget {
                   children: [arrow],
                 ),
                 onTap: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(
-                        builder: (_) => const EnterpriseAuthPage()),
+                  NavigationHelper.pushPage(
+                    context,
+                    (_) => const EnterpriseAuthPage(),
                   );
                 },
               ),
@@ -712,8 +712,9 @@ class _PersonalInfoPage extends StatelessWidget {
                   children: [arrow],
                 ),
                 onTap: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const RoleLevelPage()),
+                  NavigationHelper.pushPage(
+                    context,
+                    (_) => const RoleLevelPage(),
                   );
                 },
               ),
