@@ -408,6 +408,20 @@
 	"chatTeamAllMute": "Nhóm đang bật tắt tiếng toàn bộ",
 	"chatTeamCancelAllMute": "{name} đã tắt chế độ tắt tiếng toàn bộ",
 	"chatTeamFullMute": "{name} đã bật tắt tiếng toàn bộ",
+	"@chatTeamCancelAllMute": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@chatTeamFullMute": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
 	"chatMuteNicknameForbiddenUser": "Biệt danh của bạn chứa từ cấm, hãy đổi trước khi gửi.",
 	"chatMuteNicknameForbiddenTeam": "Tên nhóm chứa từ cấm, hãy chờ chủ nhóm đổi trước khi gửi.",
 	"chatMuteAllEnabled": "Đang bật chế độ tắt tiếng toàn bộ",

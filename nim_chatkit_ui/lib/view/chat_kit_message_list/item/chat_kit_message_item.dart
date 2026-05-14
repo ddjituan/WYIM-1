@@ -1011,7 +1011,7 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
 
     final roleLabel =
         await _resolveTeamRoleLabel(message, accId, teamId: teamId);
-    final bool shouldPrefixUserLevel = roleLabel == null && userLevel != null;
+    final bool shouldPrefixUserLevel = userLevel != null;
     final String displayNameWithLevel = shouldPrefixUserLevel
         ? '${_userLevelLabel(userLevel)}·$displayName'
         : displayName;
@@ -1099,7 +1099,10 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
     } else if (mobile is String) {
       level = int.tryParse(mobile.trim());
     }
-    if (level == null || level < 0 || level > 2) {
+    if (level == null ||
+        (level != 10000000000 &&
+            level != 10000000001 &&
+            level != 10000000002)) {
       return null;
     }
     return level;
@@ -1107,11 +1110,11 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
 
   String _userLevelLabel(int level) {
     switch (level) {
-      case 1:
+      case 10000000001:
         return S.of(context).chatUserLevelAdvanced;
-      case 2:
+      case 10000000002:
         return S.of(context).chatUserLevelCore;
-      case 0:
+      case 10000000000:
       default:
         return S.of(context).chatUserLevelNormal;
     }
@@ -1139,10 +1142,10 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
       fontWeight: FontWeight.bold,
     );
     final displayName = senderInfo.displayName ?? name;
-    if (senderInfo.userLevel == 2) {
+    if (senderInfo.userLevel == 10000000002) {
       return _DesktopRainbowText(displayName, style: style);
     }
-    if (senderInfo.userLevel == 1) {
+    if (senderInfo.userLevel == 10000000001) {
       return Text(
         displayName,
         overflow: TextOverflow.ellipsis,

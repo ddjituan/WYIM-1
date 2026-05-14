@@ -776,13 +776,13 @@ abstract class ChatKitClientLocalizations {
   ///
   /// In en, this message translates to:
   /// **'cancel all mute'**
-  String chatTeamCancelAllMute(Object name);
+  String chatTeamCancelAllMute(String name);
 
   /// No description provided for @chatTeamFullMute.
   ///
   /// In en, this message translates to:
   /// **'mute all'**
-  String chatTeamFullMute(Object name);
+  String chatTeamFullMute(String name);
 
   /// No description provided for @chatMuteNicknameForbiddenUser.
   ///

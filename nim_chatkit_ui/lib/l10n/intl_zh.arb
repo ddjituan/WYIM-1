@@ -409,6 +409,20 @@
   "chatTeamAllMute": "当前群主设置为禁言",
   "chatTeamCancelAllMute": "{name} 关闭了全员禁言",
   "chatTeamFullMute": "{name} 开启了全员禁言",
+  "@chatTeamCancelAllMute": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@chatTeamFullMute": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "chatMuteNicknameForbiddenUser": "您的昵称包含违禁词，请修改后发言",
   "chatMuteNicknameForbiddenTeam": "群昵称包含违禁词，请等群主修改后发言",
   "chatMuteAllEnabled": "全员禁言中",

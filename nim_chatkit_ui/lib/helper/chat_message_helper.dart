@@ -233,10 +233,11 @@ class NotifyHelper {
           );
     } else if (attachment.updatedTeamInfo?.chatBannedMode != null &&
         attachment.updatedTeamInfo?.chatBannedMode != -1) {
+      var fromName = await getTeamMemberDisplayName(tid, fromAccId);
       if (attachment.updatedTeamInfo?.chatBannedMode == 0) {
-        return S.of().chatTeamCancelAllMute;
+        return S.of().chatTeamCancelAllMute(fromName);
       } else {
-        return S.of().chatTeamFullMute;
+        return S.of().chatTeamFullMute(fromName);
       }
     }
     return S.of().chatMessageUnknownNotification;

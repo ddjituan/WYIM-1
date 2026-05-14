@@ -36,9 +36,9 @@ class _RoleLevelPageState extends State<RoleLevelPage> {
 
   String _normalizeLevel(String? mobile) {
     switch (mobile) {
-      case '0':
-      case '1':
-      case '2':
+      case '10000000000':
+      case '10000000001':
+      case '10000000002':
         return mobile ?? '';
       default:
         return '';
@@ -47,11 +47,11 @@ class _RoleLevelPageState extends State<RoleLevelPage> {
 
   String _levelLabel(String value) {
     switch (value) {
-      case '0':
+      case '10000000000':
         return '普通星';
-      case '1':
+      case '10000000001':
         return '高级星';
-      case '2':
+      case '10000000002':
         return '核心星';
       default:
         return '无';
@@ -65,6 +65,7 @@ class _RoleLevelPageState extends State<RoleLevelPage> {
     final updateParams = NIMUserUpdateParam(
         mobile: _selectedLevel.isEmpty ? null : _selectedLevel);
     final value = await userInfoProvider.updateUserInfo(updateParams);
+    print("ddd==${value.code}");
     if (!mounted) {
       return;
     }
@@ -112,7 +113,7 @@ class _RoleLevelPageState extends State<RoleLevelPage> {
                 isExpanded: true,
                 value: _selectedLevel,
                 underline: const SizedBox.shrink(),
-                items: <String>['', '0', '1', '2']
+                items: <String>['', '10000000000', '10000000001', '10000000002']
                     .map(
                       (value) => DropdownMenuItem<String>(
                         value: value,

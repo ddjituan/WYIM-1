@@ -409,6 +409,20 @@
   "chatTeamAllMute": "Mute",
   "chatTeamCancelAllMute": "cancel all mute",
   "chatTeamFullMute": "mute all",
+  "@chatTeamCancelAllMute": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@chatTeamFullMute": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "chatMuteNicknameForbiddenUser": "Your nickname contains sensitive words. Please rename before sending messages.",
   "chatMuteNicknameForbiddenTeam": "Group name contains sensitive words. Please ask the owner to rename before sending messages.",
   "chatMuteAllEnabled": "Group-wide mute is enabled",

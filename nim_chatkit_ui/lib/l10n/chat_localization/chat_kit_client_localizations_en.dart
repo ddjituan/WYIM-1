@@ -427,12 +427,12 @@ class ChatKitClientLocalizationsEn extends ChatKitClientLocalizations {
   String get chatTeamAllMute => 'Mute';
 
   @override
-  String chatTeamCancelAllMute(Object name) {
+  String chatTeamCancelAllMute(String name) {
     return 'cancel all mute';
   }
 
   @override
-  String chatTeamFullMute(Object name) {
+  String chatTeamFullMute(String name) {
     return 'mute all';
   }
 
