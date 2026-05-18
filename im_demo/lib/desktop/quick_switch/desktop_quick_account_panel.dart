@@ -579,7 +579,7 @@ class _DesktopQuickAccountPanelState extends State<DesktopQuickAccountPanel> {
     final shouldRestore = previousCredentials != null;
     if (shouldRestore) {
       try {
-        IMKitClient.logoutIM();
+        await IMKitClient.logoutIM();
       } catch (_) {
         // ignore logout failure and continue
       }

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:async';
 import 'dart:io';
 
 import 'package:common/common.dart';
@@ -42,6 +43,7 @@ class SwitchAccountManager {
   final IMLoginService _loginService = getIt<IMLoginService>();
   bool _isLoggingIn = false;
   bool _forceNextLogin = false;
+  static const Duration _logoutSettleTimeout = Duration(seconds: 2);
 
   Future<QuickAccount?> loginAndCache(
     String account,
@@ -65,6 +67,8 @@ class SwitchAccountManager {
       return const SwitchAccountResult(needsPassword: true);
     }
 
+    await _prepareSessionForSwitch(account.account);
+
     final LoginAttemptResult attempt = await _loginWithCredentials(
       account.account,
       account.password,
@@ -82,6 +86,42 @@ class SwitchAccountManager {
     }
 
     return SwitchAccountResult(errorMessage: attempt.message);
+  }
+
+  Future<void> _prepareSessionForSwitch(String targetAccount) async {
+    final currentAccount = _loginService.userInfo?.accountId;
+    if (currentAccount == null ||
+        currentAccount.isEmpty ||
+        currentAccount == targetAccount) {
+      return;
+    }
+    try {
+      await IMKitClient.logoutIM();
+    } catch (_) {
+      return;
+    }
+    await _waitLogoutSettled();
+  }
+
+  Future<void> _waitLogoutSettled() async {
+    StreamSubscription<NIMLoginStatus>? subscription;
+    final completer = Completer<void>();
+    subscription = NimCore.instance.loginService.onLoginStatus.listen((status) {
+      if (status == NIMLoginStatus.loginStatusLogout ||
+          status == NIMLoginStatus.loginStatusUnlogin) {
+        if (!completer.isCompleted) {
+          completer.complete();
+        }
+      }
+    });
+
+    try {
+      await completer.future.timeout(_logoutSettleTimeout);
+    } catch (_) {
+      // ignore timeout and continue login to avoid blocking switch flow.
+    } finally {
+      await subscription.cancel();
+    }
   }
 
   Future<void> _handleLoginSuccess(
