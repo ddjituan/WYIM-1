@@ -701,9 +701,7 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
     final double maxContentHeight =
         announceFontSize * announceLineHeight * announceMaxLines;
     return Container(
-      width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(color: Colors.white, boxShadow: [
         BoxShadow(
           color: Colors.black12,
@@ -712,6 +710,7 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
         )
       ]),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
@@ -1928,14 +1927,9 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      if (pinnedBanner != null) pinnedBanner,
                       if (!hasNetWork) NoNetWorkTip(),
                       if (loginInfoBanner != null) loginInfoBanner,
-                      if (_showAnnouncePopup)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 8),
-                          child: _buildAnnouncePopup(),
-                        ),
-                      if (pinnedBanner != null) pinnedBanner,
                       Expanded(
                         child: Row(
                           children: [
@@ -2156,6 +2150,20 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
                         _buildMutePlaceholder(inputBlockNotice),
                     ],
                   ),
+                  if (_showAnnouncePopup)
+                    Positioned(
+                      left: 16,
+                      right: 16,
+                      top: 0,
+                      bottom: 100,
+                      child: IgnorePointer(
+                        ignoring: false,
+                        child: Align(
+                          alignment: Alignment.center,
+                          child: _buildAnnouncePopup(),
+                        ),
+                      ),
+                    ),
                 ],
               ),
             );
