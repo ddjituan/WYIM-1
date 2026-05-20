@@ -13,10 +13,10 @@ class DemoKitClientLocalizationsEn extends DemoKitClientLocalizations {
   DemoKitClientLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appName => 'Go Box';
+  String get appName => 'GOBOX';
 
   @override
-  String get yunxinName => 'Go Box';
+  String get yunxinName => 'GOBOX';
 
   @override
   String get yunxinDesc => 'Stable instant messaging service';
@@ -1337,7 +1337,11 @@ class DemoKitClientLocalizationsEn extends DemoKitClientLocalizations {
 
   @override
   String homeTrayTooltip(
-      String service, String account, String remark, String nickname) {
+    String service,
+    String account,
+    String remark,
+    String nickname,
+  ) {
     return 'Server:  $service\nAccount:  $account\nRemark:  $remark\nNickname:  $nickname';
   }
 
@@ -1351,7 +1355,7 @@ class DemoKitClientLocalizationsEn extends DemoKitClientLocalizations {
   String get errorUnknown => 'Unknown error';
 
   @override
-  String get homeWindowsTitleFallback => 'Go Box';
+  String get homeWindowsTitleFallback => 'GOBOX';
 
   @override
   String get homeQuickAccountPanelLabel => 'Switch account';

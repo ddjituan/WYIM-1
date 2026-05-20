@@ -90,12 +90,12 @@ BEGIN
         BLOCK "040904e4"
         BEGIN
             VALUE "CompanyName", "com.gobox.chat" "\0"
-            VALUE "FileDescription", "Go Box" "\0"
+            VALUE "FileDescription", "GOBOX" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "Go Box" "\0"
+            VALUE "InternalName", "GOBOX" "\0"
             VALUE "LegalCopyright", "Copyright (C) 2025 com.netease.yunxin.app.flutter. All rights reserved." "\0"
             VALUE "OriginalFilename", "im_demo.exe" "\0"
-            VALUE "ProductName", "Go Box" "\0"
+            VALUE "ProductName", "GOBOX" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

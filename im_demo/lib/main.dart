@@ -150,7 +150,7 @@ void main(List<String> args) async {
           );
         }
         if (Platform.isWindows) {
-          appWindow.title = 'Go Box';
+          appWindow.title = 'GOBOX';
         }
         print('[Window Init] Calling appWindow.show()');
         appWindow.show();
@@ -162,8 +162,8 @@ void main(List<String> args) async {
     runApp(const MainApp());
   } else {
     BuglyOptions options = BuglyOptions(
-      appId: 'd21b01dab2',
-      appKey: '46701314-d57d-4a17-9ac6-d9056c748edd',
+      appId: '13ad0359b4',
+      appKey: 'b468fb23-d718-49d8-86f9-8219ab7289d8',
       bundleId: 'com.gobox.chat',
     );
     options.monitorTypes = [
@@ -185,8 +185,8 @@ void main(List<String> args) async {
         Bugly.enableLooperStack(true);
       },
       beforeInitRunner: (options) {
-        options.appId = 'd21b01dab2'; // 注册产品的appid
-        options.appKey = '46701314-d57d-4a17-9ac6-d9056c748edd'; // 注册产品的appkey
+        options.appId = '13ad0359b4'; // 注册产品的appid
+        options.appKey = 'b468fb23-d718-49d8-86f9-8219ab7289d8'; // 注册产品的appkey
         options.bundleId = 'com.gobox.chat';
       },
     );
@@ -220,7 +220,7 @@ class _MainAppState extends State<MainApp> with TrayListener {
     try {
       appWindow.show();
       if (Platform.isWindows) {
-        appWindow.title = 'Go Box';
+        appWindow.title = 'GOBOX';
       }
     } catch (_) {}
     if (Platform.isWindows) {
