@@ -1,21 +1,21 @@
 {
   "project_info": {
-    "project_number": "101069265840",
-    "project_id": "go-mall-dfe76",
-    "storage_bucket": "go-mall-dfe76.firebasestorage.app"
+    "project_number": "1063949099292",
+    "project_id": "go-box-2b571",
+    "storage_bucket": "go-box-2b571.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:101069265840:android:92b0ffffdd142f93c99475",
+        "mobilesdk_app_id": "1:1063949099292:android:69cec961183c9ecfde5ad9",
         "android_client_info": {
-          "package_name": "com.gomall.chat"
+          "package_name": "com.gobox.chat"
         }
       },
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyCcdGvLtYNw1QPslf4rToubvXBpccAfraw"
+          "current_key": "AIzaSyBl7UDHHKAl8gsbh2mQWKK4dwY6sTQrhQY"
         }
       ],
       "services": {

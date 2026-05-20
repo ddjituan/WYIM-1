@@ -1,7 +1,7 @@
 {
   "@@locale": "en",
-  "appName": "Go Mall",
-  "yunxinName": "Go Mall",
+  "appName": "Go Box",
+  "yunxinName": "Go Box",
   "yunxinDesc": "Stable instant messaging service",
   "welcomeButton": "register/login",
   "message": "message",
@@ -550,7 +550,7 @@
   ,"trayMenuShow": "Show App"
   ,"trayMenuExit": "Exit"
   ,"errorUnknown": "Unknown error"
-  ,"homeWindowsTitleFallback": "Go Mall"
+  ,"homeWindowsTitleFallback": "Go Box"
   ,"homeQuickAccountPanelLabel": "Switch account"
   ,"quickAccountEmptyTitle": "No accounts added yet"
   ,"quickAccountEmptySubtitle": "Accounts will be saved after login, or click the + in the top right to add quickly."

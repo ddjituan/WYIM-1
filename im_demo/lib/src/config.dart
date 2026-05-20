@@ -14,7 +14,7 @@ import 'package:netease_common_ui/base/default_language.dart';
 
 class IMDemoConfig {
   //云信IM appKey
-  static const AppKey = 'e7bda8d4c4c8ff092f0238cc2d1cf42b'; // 1
+  static const AppKey = 'd3f2015fce3038b15ac057b448efc785'; // 1
 
   //高德Android Key
   static const AMapAndroid = 'your amap android key';
@@ -82,7 +82,7 @@ class NIMSDKOptionsConfig {
         shouldSyncStickTopSessionInfos: true,
         enableTeamMessageReadReceipt: true,
         sdkRootDir: '${directory.path}/NIMFlutter',
-        apnsCername: 'gomallios',
+        apnsCername: 'goboxios',
         pkCername: '',
         shouldConsiderRevokedMessageUnreadCount: true,
         shouldSyncUnreadCount: true,
@@ -95,16 +95,18 @@ class NIMSDKOptionsConfig {
       );
     } else {
       final basicOption = NIMBasicOption(
-          logReserveDays: 3, sdkLogLevel: NIMSDKLogLevel.nimSdkLogLevelError);
+        logReserveDays: 3,
+        sdkLogLevel: NIMSDKLogLevel.nimSdkLogLevelError,
+      );
       final windowsLocalAppData = Platform.environment['LOCALAPPDATA'];
       final macHome = Platform.environment['HOME'];
       final sdkRootDir = Platform.isWindows
           ? (windowsLocalAppData != null && windowsLocalAppData.isNotEmpty
-              ? '$windowsLocalAppData${Platform.pathSeparator}${Global.dirName}${Platform.pathSeparator}${Global.dirName}-$appKey'
-              : null)
+                ? '$windowsLocalAppData${Platform.pathSeparator}${Global.dirName}${Platform.pathSeparator}${Global.dirName}-$appKey'
+                : null)
           : (macHome != null && macHome.isNotEmpty
-              ? '$macHome/Library/Application Support/${Global.dirName}-$appKey'
-              : null);
+                ? '$macHome/Library/Application Support/${Global.dirName}-$appKey'
+                : null);
       options = NIMPCSDKOptions(
         appKey: appKey,
         basicOption: basicOption,
@@ -116,23 +118,23 @@ class NIMSDKOptionsConfig {
   }
 
   static Future<NIMStatusBarNotificationConfig>
-      loadStatusBarNotificationConfig() async {
+  loadStatusBarNotificationConfig() async {
     final config = await ConfigRepo.getStatusBarNotificationConfig();
     if (config == null) {
       return NIMStatusBarNotificationConfig(
-        notificationEntranceClassName: 'com.gomall.chat.MainActivity',
+        notificationEntranceClassName: 'com.gobox.chat.MainActivity',
         notificationExtraType: NIMNotificationExtraType.jsonArrStr,
         notificationFoldStyle: NIMNotificationFoldStyle.expand,
       );
     } else {
       if (config.notificationFoldStyle != NIMNotificationFoldStyle.expand) {
         return NIMStatusBarNotificationConfig(
-          notificationEntranceClassName: 'com.gomall.chat.MainActivity',
+          notificationEntranceClassName: 'com.gobox.chat.MainActivity',
           notificationExtraType: NIMNotificationExtraType.jsonArrStr,
           notificationFoldStyle: NIMNotificationFoldStyle.expand,
         );
       }
-      config.notificationEntranceClassName = 'com.gomall.chat.MainActivity';
+      config.notificationEntranceClassName = 'com.gobox.chat.MainActivity';
       config.notificationExtraType = NIMNotificationExtraType.jsonArrStr;
       return config;
     }
@@ -147,13 +149,13 @@ class NIMSDKOptionsConfig {
       // xmCertificateName: 'xmCertificateName',
       // // huawei
       // hwAppId: '116583155',
-      // hwCertificateName: 'com.gomall.chat.hw',
+      // hwCertificateName: 'com.gobox.chat.hw',
       // // meizu
       // mzAppId: 'mzAppId',
       // mzAppKey: 'mzAppKey',
       // mzCertificateName: 'mzCertificateName',
       // // fcm
-      fcmCertificateName: 'gomallfcm',
+      fcmCertificateName: 'goboxfcm',
       // // vivo
       // vivoCertificateName: 'vivoCertificateName',
       // // oppo

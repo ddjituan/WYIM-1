@@ -13,10 +13,10 @@ class DemoKitClientLocalizationsEn extends DemoKitClientLocalizations {
   DemoKitClientLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appName => 'Go Mall';
+  String get appName => 'Go Box';
 
   @override
-  String get yunxinName => 'Go Mall';
+  String get yunxinName => 'Go Box';
 
   @override
   String get yunxinDesc => 'Stable instant messaging service';
@@ -1351,7 +1351,7 @@ class DemoKitClientLocalizationsEn extends DemoKitClientLocalizations {
   String get errorUnknown => 'Unknown error';
 
   @override
-  String get homeWindowsTitleFallback => 'Go Mall';
+  String get homeWindowsTitleFallback => 'Go Box';
 
   @override
   String get homeQuickAccountPanelLabel => 'Switch account';
