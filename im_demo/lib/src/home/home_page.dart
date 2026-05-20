@@ -63,7 +63,7 @@ import 'package:im_demo/desktop/quick_switch/desktop_quick_account_panel.dart';
 import 'package:im_demo/desktop/desktop_window_state_store.dart';
 import 'package:im_demo/desktop/windows_toolbar.dart';
 
-const channelName = "com.lld.tahc/channel";
+const channelName = "com.youzanmendian.chat/channel";
 const pushMethodName = "pushMessage";
 
 class _UserListFetchCacheEntry {
@@ -1016,7 +1016,7 @@ class HomePageState extends State<HomePage>
     final oppoParam = {"sessionId": sessionId, "sessionType": sessionType};
     final oppoField = {
       "click_action_type": 4,
-      "click_action_activity": 'com.lld.tahc.MainActivity',
+      "click_action_activity": 'com.youzanmendian.chat.MainActivity',
       "action_parameters": oppoParam,
       if (!alertEnabled) "notify_type": 0,
       if (!soundEnabled) "sound": 'silent',
@@ -1031,7 +1031,10 @@ class HomePageState extends State<HomePage>
     }
     pushPayload["vivoField"] = vivoField;
 
-    final huaweiClickAction = {'type': 1, 'action': 'com.lld.tahc.push'};
+    final huaweiClickAction = {
+      'type': 1,
+      'action': 'com.youzanmendian.chat.push',
+    };
 
     final huaweiConfig = {
       'category': 'IM',
