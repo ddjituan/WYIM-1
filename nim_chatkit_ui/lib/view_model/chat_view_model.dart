@@ -2323,8 +2323,7 @@ class ChatViewModel extends ChangeNotifier {
   }
 
   void _saveNoFriendTips() {
-    MessageCreator.createTipsMessage('你还不是他(她)的好友，请重新申请添加对方，对方通过后，才能聊天。')
-        .then((value) {
+    MessageCreator.createTipsMessage(S.of().notFriendLocalTips).then((value) {
       if (value.isSuccess && value.data != null) {
         // value.data!.config =
         //     NIMCustomMessageConfig(enablePush: false, enableUnreadCount: false);
@@ -2404,7 +2403,7 @@ class ChatViewModel extends ChangeNotifier {
                 }
                 if (msgSend.code == 104404) {
                   ChatMessageRepo.saveTipsMessage(
-                      conversationId, '你还不是他(她)的好友，请重新申请添加对方，对方通过后，才能聊天。');
+                      conversationId, S.of().notFriendLocalTips);
                 }
               });
             }
@@ -2457,7 +2456,7 @@ class ChatViewModel extends ChangeNotifier {
         }
         if (msgSend.code == 104404) {
           ChatMessageRepo.saveTipsMessage(
-              conversationId, '你还不是他(她)的好友，请重新申请添加对方，对方通过后，才能聊天。');
+              conversationId, S.of().notFriendLocalTips);
         }
       });
     }
@@ -2610,7 +2609,7 @@ class ChatViewModel extends ChangeNotifier {
         }
         if (value.code == 104404) {
           ChatMessageRepo.saveTipsMessage(
-              conversationId, '你还不是他(她)的好友，请重新申请添加对方，对方通过后，才能聊天。');
+              conversationId, S.of().notFriendLocalTips);
         }
         if (postScript?.isNotEmpty == true) {
           //处理AI Config
@@ -2643,7 +2642,7 @@ class ChatViewModel extends ChangeNotifier {
             }
             if (msgSend.code == 104404) {
               ChatMessageRepo.saveTipsMessage(
-                  conversationId, '你还不是他(她)的好友，请重新申请添加对方，对方通过后，才能聊天。');
+                  conversationId, S.of().notFriendLocalTips);
             }
           });
         }
