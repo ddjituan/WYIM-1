@@ -1213,11 +1213,11 @@ class ChatKitClientLocalizationsZh extends ChatKitClientLocalizations {
   String get chatAccountTypeNormal => '普通号';
 
   @override
-  String get chatUserLevelNormal => '普通星';
+  String get chatUserLevelNormal => '黄金';
 
   @override
-  String get chatUserLevelAdvanced => '高级星';
+  String get chatUserLevelAdvanced => '铂金';
 
   @override
-  String get chatUserLevelCore => '核心星';
+  String get chatUserLevelCore => '钻石';
 }

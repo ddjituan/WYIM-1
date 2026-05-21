@@ -49,11 +49,11 @@ class _RoleLevelPageState extends State<RoleLevelPage> {
   String _levelLabel(String value) {
     switch (value) {
       case '10000000000':
-        return '普通星';
+        return '黄金';
       case '10000000001':
-        return '高级星';
+        return '铂金';
       case '10000000002':
-        return '核心星';
+        return '钻石';
       default:
         return '无';
     }
@@ -64,7 +64,8 @@ class _RoleLevelPageState extends State<RoleLevelPage> {
       return;
     }
     final updateParams = NIMUserUpdateParam(
-        mobile: _selectedLevel.isEmpty ? null : _selectedLevel);
+      mobile: _selectedLevel.isEmpty ? null : _selectedLevel,
+    );
     final value = await userInfoProvider.updateUserInfo(updateParams);
     print("ddd==${value.code}");
     if (!mounted) {
@@ -152,15 +153,13 @@ class _RoleLevelPageState extends State<RoleLevelPage> {
               style: const TextStyle(fontSize: 16, color: Color(0xff666666)),
             ),
           ),
-        )
+        ),
       ],
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildLevelDropdown(),
-          ],
+          children: [_buildLevelDropdown()],
         ),
       ),
     );
