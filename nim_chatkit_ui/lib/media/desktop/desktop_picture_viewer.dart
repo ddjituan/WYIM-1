@@ -86,6 +86,7 @@ class _DesktopPictureViewerState extends State<DesktopPictureViewer> {
   PhotoViewGalleryPageOptions _buildItem(BuildContext context, int index) {
     final message = _galleryItems[index];
     final attachment = message.attachment as NIMMessageImageAttachment;
+    _applyResolvedUrlForDownload(message, attachment);
     final path = attachment.path ?? '';
     _log('build item index:$index ${message.messageClientId}');
     ImageProvider imageProvider;
@@ -176,6 +177,47 @@ class _DesktopPictureViewerState extends State<DesktopPictureViewer> {
     setState(() {
       _imageViewFallbackMessageIds.add(messageKey);
     });
+    unawaited(_redownloadWithResolvedUrl(message));
+  }
+
+  void _applyResolvedUrlForDownload(
+      NIMMessage message, NIMMessageImageAttachment attachment) {
+    final rawUrl = attachment.url;
+    if (!_isWindowsDesktop() || !ThumbHelper.isRemoteHttpUrl(rawUrl)) {
+      return;
+    }
+    final resolvedUrl = _resolveRemoteImageUrl(message, rawUrl!);
+    if (resolvedUrl == rawUrl) {
+      return;
+    }
+    attachment.url = resolvedUrl;
+  }
+
+  Future<void> _redownloadWithResolvedUrl(NIMMessage message) async {
+    final attachment = message.attachment;
+    if (attachment is! NIMMessageImageAttachment) {
+      return;
+    }
+    _applyResolvedUrlForDownload(message, attachment);
+    if (!ThumbHelper.isRemoteHttpUrl(attachment.url)) {
+      return;
+    }
+    final params = NIMDownloadMessageAttachmentParams(
+      attachment: attachment,
+      type: NIMDownloadAttachmentType.nimDownloadAttachmentTypeSource,
+      thumbSize: NIMSize(),
+      messageClientId: message.messageClientId,
+    );
+    final result = await NimCore.instance.storageService.downloadAttachment(params);
+    if (!mounted || !result.isSuccess) {
+      return;
+    }
+    final path = result.data;
+    if (path == null || path.isEmpty) {
+      return;
+    }
+    attachment.path = path;
+    setState(() {});
   }
 
   String _messageKey(NIMMessage message) {
