@@ -171,6 +171,9 @@ class _ChatThumbViewState extends State<ChatThumbView> {
     if (url.isEmpty) {
       return _placeHolder(_getImageRatio());
     }
+    if (!url.contains("&imageView") && Platform.isWindows) {
+      url = "$url&imageView";
+    }
     return _networkImage(url);
   }
 
