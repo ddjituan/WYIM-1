@@ -43,8 +43,7 @@ class _ChatThumbViewState extends State<ChatThumbView> {
   // 导致本地Path变更，图片会闪烁，此字段不更新，解决发送消息后闪烁问题
   String? _localPath;
   bool _autoDownloadScheduled = false;
-  bool _precached = false;
-  static final Set<String> _precachingUrls = <String>{};
+  final Set<String> _imageViewFallbackUrls = <String>{};
 
   _isSelf() {
     return widget.message.isSelf == true;
@@ -120,10 +119,15 @@ class _ChatThumbViewState extends State<ChatThumbView> {
   }
 
   Widget _networkImage(String url) {
+    final resolvedUrl = _resolveNetworkUrl(url);
     return getImage(CachedNetworkImage(
-      imageUrl: url,
-      cacheKey: url,
+      imageUrl: resolvedUrl,
+      cacheKey: resolvedUrl,
       placeholder: (context, url) => _placeHolder(_getImageRatio()),
+      errorWidget: (context, failedUrl, error) {
+        _tryEnableImageViewFallback(url, error);
+        return _placeHolder(_getImageRatio());
+      },
       fit: BoxFit.cover,
       fadeInDuration: const Duration(milliseconds: 0),
     ));
@@ -170,9 +174,6 @@ class _ChatThumbViewState extends State<ChatThumbView> {
     var url = _getUrlForImage();
     if (url.isEmpty) {
       return _placeHolder(_getImageRatio());
-    }
-    if (!url.contains("&imageView") && Platform.isWindows) {
-      url = "$url&imageView";
     }
     return _networkImage(url);
   }
@@ -424,5 +425,55 @@ class _ChatThumbViewState extends State<ChatThumbView> {
     }
     final separator = dynamicUrl.contains('?') ? '&' : '?';
     return '$dynamicUrl${separator}tostatic=1';
+  }
+
+  bool _isWindowsDesktop() {
+    return !kIsWeb && Platform.isWindows;
+  }
+
+  String _resolveNetworkUrl(String originalUrl) {
+    if (!_isWindowsDesktop()) {
+      return originalUrl;
+    }
+    if (_imageViewFallbackUrls.contains(originalUrl)) {
+      return _appendImageView(originalUrl);
+    }
+    return originalUrl;
+  }
+
+  void _tryEnableImageViewFallback(String originalUrl, Object error) {
+    if (!_isWindowsDesktop()) {
+      return;
+    }
+    if (_imageViewFallbackUrls.contains(originalUrl) ||
+        originalUrl.contains('imageView')) {
+      return;
+    }
+    if (!_isCodecInvalidImageError(error)) {
+      return;
+    }
+    _imageViewFallbackUrls.add(originalUrl);
+    if (!mounted) {
+      return;
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        setState(() {});
+      }
+    });
+  }
+
+  bool _isCodecInvalidImageError(Object error) {
+    final message = error.toString();
+    return message.contains('Codec failed to produce an image') ||
+        message.contains('invalid image data');
+  }
+
+  String _appendImageView(String url) {
+    if (url.contains('imageView')) {
+      return url;
+    }
+    final separator = url.contains('?') ? '&' : '?';
+    return '$url${separator}imageView';
   }
 }
