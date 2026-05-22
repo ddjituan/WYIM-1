@@ -6,7 +6,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:flutter/gestures.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -49,6 +49,7 @@ class _DesktopPictureViewerState extends State<DesktopPictureViewer> {
   final GlobalKey _rightButtonKey = GlobalKey();
   late final ChatUIConfig _contextMenuConfig;
   late final PopMenuAction _contextMenuActions;
+  final Set<String> _imageViewFallbackMessageIds = <String>{};
 
   @override
   void initState() {
@@ -116,10 +117,9 @@ class _DesktopPictureViewerState extends State<DesktopPictureViewer> {
     var url = attachment.url;
     _log('load from url:$url, path:$path');
     if (ThumbHelper.isRemoteHttpUrl(url)) {
-      if (!url!.contains("&imageView") && Platform.isWindows) {
-        url = "$url&imageView";
-      }
-      imageProvider = CachedNetworkImageProvider(url);
+      final remoteUrl = url!;
+      final resolvedUrl = _resolveRemoteImageUrl(message, remoteUrl);
+      imageProvider = CachedNetworkImageProvider(resolvedUrl);
     } else {
       imageProvider = FileImage(File(path));
     }
@@ -133,9 +133,67 @@ class _DesktopPictureViewerState extends State<DesktopPictureViewer> {
         tag: '${message.messageServerId}${message.messageClientId}',
       ),
       errorBuilder: (context, error, stackTrace) {
+        final remoteUrl = attachment.url;
+        if (ThumbHelper.isRemoteHttpUrl(remoteUrl)) {
+          _tryEnableImageViewFallback(message, remoteUrl!, error);
+        }
         return const SizedBox.shrink();
       },
     );
+  }
+
+  bool _isWindowsDesktop() {
+    return !kIsWeb && Platform.isWindows;
+  }
+
+  String _resolveRemoteImageUrl(NIMMessage message, String url) {
+    final messageKey = _messageKey(message);
+    if (!_isWindowsDesktop()) {
+      return url;
+    }
+    if (_imageViewFallbackMessageIds.contains(messageKey)) {
+      return _appendImageView(url);
+    }
+    return url;
+  }
+
+  void _tryEnableImageViewFallback(
+      NIMMessage message, String originalUrl, Object error) {
+    final messageKey = _messageKey(message);
+    if (!_isWindowsDesktop()) {
+      return;
+    }
+    if (_imageViewFallbackMessageIds.contains(messageKey) ||
+        originalUrl.contains('imageView')) {
+      return;
+    }
+    if (!_isCodecInvalidImageError(error)) {
+      return;
+    }
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _imageViewFallbackMessageIds.add(messageKey);
+    });
+  }
+
+  String _messageKey(NIMMessage message) {
+    return message.messageClientId ?? message.messageServerId ?? '';
+  }
+
+  bool _isCodecInvalidImageError(Object error) {
+    final message = error.toString();
+    return message.contains('Codec failed to produce an image') ||
+        message.contains('invalid image data');
+  }
+
+  String _appendImageView(String url) {
+    if (url.contains('imageView')) {
+      return url;
+    }
+    final separator = url.contains('?') ? '&' : '?';
+    return '$url${separator}imageView';
   }
 
   void _handleKey(RawKeyEvent event) {
@@ -421,10 +479,4 @@ class _DesktopPictureViewerState extends State<DesktopPictureViewer> {
     );
   }
 
-  void _handlePointerDown(PointerDownEvent event) {
-    if (event.kind == PointerDeviceKind.mouse &&
-        (event.buttons & kSecondaryMouseButton) != 0) {
-      _handleSecondaryTap(event.position);
-    }
-  }
 }
