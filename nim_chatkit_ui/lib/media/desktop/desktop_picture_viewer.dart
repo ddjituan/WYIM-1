@@ -113,10 +113,13 @@ class _DesktopPictureViewerState extends State<DesktopPictureViewer> {
         }
       });
     }
-    final url = attachment.url;
+    var url = attachment.url;
     _log('load from url:$url, path:$path');
     if (ThumbHelper.isRemoteHttpUrl(url)) {
-      imageProvider = CachedNetworkImageProvider(url!);
+      if (!url!.contains("&imageView") && Platform.isWindows) {
+        url = "$url&imageView";
+      }
+      imageProvider = CachedNetworkImageProvider(url);
     } else {
       imageProvider = FileImage(File(path));
     }
