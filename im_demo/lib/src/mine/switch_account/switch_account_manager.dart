@@ -37,6 +37,20 @@ class SwitchAccountResult {
 }
 
 class SwitchAccountManager {
+  static const int _manualLoginMaxAttempts = 3;
+  static const int _unifiedTimeoutCode = 191005;
+  static const Set<int> _manualRetryCodes = {
+    463,
+    500,
+    503,
+    399,
+    398,
+    202,
+    203,
+    201,
+    _unifiedTimeoutCode,
+  };
+
   SwitchAccountManager(this.context);
 
   final BuildContext context;
@@ -190,7 +204,7 @@ class SwitchAccountManager {
           return password;
         };
 
-        final result = await IMKitClient.loginIMWithResult(
+        final result = await _loginIMWithManualRetry(
           account,
           password,
           option: NIMLoginOption(
@@ -360,5 +374,41 @@ class SwitchAccountManager {
         }
         return s.loginErrorFallback(code);
     }
+  }
+
+  Future<NIMResult<void>> _loginIMWithManualRetry(
+    String account,
+    String password, {
+    required NIMLoginOption option,
+  }) async {
+    var attemptCount = 0;
+    while (true) {
+      attemptCount++;
+      final result = await IMKitClient.loginIMWithResult(
+        account,
+        password,
+        option: option,
+      );
+      if (!_manualRetryCodes.contains(result.code)) {
+        return result;
+      }
+      if (attemptCount >= _manualLoginMaxAttempts) {
+        return NIMResult<void>.failure(
+          code: _unifiedTimeoutCode,
+          message: _unifiedTimeoutMessage(),
+        );
+      }
+    }
+  }
+
+  String _unifiedTimeoutMessage() {
+    final message = ErrorCode.message(
+      _unifiedTimeoutCode,
+      locale: CommonUIDefaultLanguage.commonDefaultLanguage,
+    );
+    if (message.isNotEmpty) {
+      return message;
+    }
+    return S.of(context).loginFailed;
   }
 }

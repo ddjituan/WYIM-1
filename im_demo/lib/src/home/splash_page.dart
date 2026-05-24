@@ -42,6 +42,20 @@ class SplashPage extends StatefulWidget {
 }
 
 class _SplashState extends State<SplashPage> {
+  static const int _manualLoginMaxAttempts = 3;
+  static const int _unifiedTimeoutCode = 191005;
+  static const Set<int> _manualRetryCodes = {
+    463,
+    500,
+    503,
+    399,
+    398,
+    202,
+    203,
+    201,
+    _unifiedTimeoutCode,
+  };
+
   IMLoginService? get _loginServiceOrNull {
     if (getIt.isRegistered<IMLoginService>()) {
       return getIt<IMLoginService>();
@@ -307,7 +321,7 @@ class _SplashState extends State<SplashPage> {
     };
 
     try {
-      final result = await IMKitClient.loginIMWithResult(
+      final result = await _loginIMWithManualRetry(
         account,
         password,
         option: NIMLoginOption(
@@ -320,6 +334,42 @@ class _SplashState extends State<SplashPage> {
     } finally {
       NimCore.instance.loginService.loginExtensionProvider = null;
     }
+  }
+
+  Future<NIMResult<void>> _loginIMWithManualRetry(
+    String account,
+    String password, {
+    required NIMLoginOption option,
+  }) async {
+    var attemptCount = 0;
+    while (true) {
+      attemptCount++;
+      final result = await IMKitClient.loginIMWithResult(
+        account,
+        password,
+        option: option,
+      );
+      if (!_manualRetryCodes.contains(result.code)) {
+        return result;
+      }
+      if (attemptCount >= _manualLoginMaxAttempts) {
+        return NIMResult<void>.failure(
+          code: _unifiedTimeoutCode,
+          message: _unifiedTimeoutMessage(),
+        );
+      }
+    }
+  }
+
+  String _unifiedTimeoutMessage() {
+    final message = ErrorCode.message(
+      _unifiedTimeoutCode,
+      locale: CommonUIDefaultLanguage.commonDefaultLanguage,
+    );
+    if (message.isNotEmpty) {
+      return message;
+    }
+    return S.of(context).loginFailed;
   }
 
   Future<bool> _startVerificationFlow(
@@ -680,7 +730,7 @@ class _SplashState extends State<SplashPage> {
       return password;
     };
 
-    final result = await IMKitClient.loginIMWithResult(
+    final result = await _loginIMWithManualRetry(
       account,
       password,
       option: NIMLoginOption(
