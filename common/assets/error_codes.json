@@ -58,7 +58,7 @@
   {
     "code": "191005",
     "message_en": "timeout",
-    "message_zh": "请求超时，请检查网络后重试。",
+    "message_zh": "网络请求超时,请稍后重试!",
     "section": "通用错误码",
     "message_vi": "Yêu cầu quá thời gian, vui lòng kiểm tra mạng và thử lại."
   },
