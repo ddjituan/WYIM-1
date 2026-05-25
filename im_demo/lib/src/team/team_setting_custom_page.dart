@@ -359,23 +359,24 @@ class _TeamSettingCustomPageState extends State<TeamSettingCustomPage> {
       SizedBox(
         height: 8,
       ),
-      _buildArrowRow(
-        context,
-        title: appStrings.teamMessageHistory,
-        onTap: () {
-          if (Platform.isWindows || Platform.isMacOS) {
+      if (getIt<IMLoginService>().userInfo?.gender == CustomUserType.admin)
+        _buildArrowRow(
+          context,
+          title: appStrings.teamMessageHistory,
+          onTap: () {
+            if (Platform.isWindows || Platform.isMacOS) {
+              NavigationHelper.pushPage(
+                context,
+                (_) => TeamMessageHistoryPage(teamId: widget.teamId),
+              );
+              return;
+            }
             NavigationHelper.pushPage(
               context,
               (_) => TeamMessageHistoryPage(teamId: widget.teamId),
             );
-            return;
-          }
-          NavigationHelper.pushPage(
-            context,
-            (_) => TeamMessageHistoryPage(teamId: widget.teamId),
-          );
-        },
-      ),
+          },
+        ),
       _buildArrowRow(
         context,
         title: appStrings.teamSettingSearchHistory,
@@ -556,8 +557,10 @@ class _TeamSettingCustomPageState extends State<TeamSettingCustomPage> {
             child: Row(
               children: [
                 Text(
-                  viewModel.memberInfoRestricted ? appStrings.teamSettingsNormalMembersTitle : appStrings.teamSettingMembersTitle(
-                      team.memberCount, team.memberLimit),
+                  viewModel.memberInfoRestricted
+                      ? appStrings.teamSettingsNormalMembersTitle
+                      : appStrings.teamSettingMembersTitle(
+                          team.memberCount, team.memberLimit),
                   style: const TextStyle(
                     fontSize: 16,
                     color: CommonColors.color_333333,
