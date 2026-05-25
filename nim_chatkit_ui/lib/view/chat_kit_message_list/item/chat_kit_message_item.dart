@@ -879,7 +879,8 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
       );
     } else if (_showMsgAck(message)) {
       bool isNormalAccount =
-          getIt<IMLoginService>().userInfo?.gender == CustomUserType.normal;
+          (getIt<IMLoginService>().userInfo?.gender ?? CustomUserType.normal) ==
+              CustomUserType.normal;
       if (isNormalAccount) {
         return Container();
       }
@@ -1612,7 +1613,8 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
         .chatMessage.nimMessage.attachment as NIMMessageNotificationAttachment;
     final userInfo = getIt<IMLoginService>().userInfo;
     if (!(attachment.targetIds?.contains(userInfo?.accountId) ?? false)) {
-      if (userInfo?.gender == CustomUserType.normal) {
+      if ((userInfo?.gender ?? CustomUserType.normal) ==
+          CustomUserType.normal) {
         setState(() {
           showContent = false;
         });

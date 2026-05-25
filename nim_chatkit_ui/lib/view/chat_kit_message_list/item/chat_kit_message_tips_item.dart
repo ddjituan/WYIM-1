@@ -36,7 +36,8 @@ class ChatKitMessageTipsState extends State<ChatKitMessageTipsItem> {
       final myId = userInfo?.accountId;
       if (revokeMessage.targetId != myId &&
           revokeMessage.revokerId != myId &&
-          userInfo?.gender == CustomUserType.normal) {
+          (userInfo?.gender ?? CustomUserType.normal) ==
+              CustomUserType.normal) {
         return '';
       }
       return revokeMessage.buildDisplayText(

@@ -127,7 +127,8 @@ class ConversationItem extends StatelessWidget {
         final myId = userInfo?.accountId;
         if (revokeMessage.targetId != myId &&
             revokeMessage.revokerId != myId &&
-            userInfo?.gender == CustomUserType.normal) {
+            (userInfo?.gender ?? CustomUserType.normal) ==
+                CustomUserType.normal) {
           senderName = null;
           isHideSenderName = true;
         }
@@ -283,7 +284,8 @@ class ConversationItem extends StatelessWidget {
           final myId = userInfo?.accountId;
           if (revokeMessage.targetId != myId &&
               revokeMessage.revokerId != myId &&
-              userInfo?.gender == CustomUserType.normal) {
+              (userInfo?.gender ?? CustomUserType.normal) ==
+                  CustomUserType.normal) {
             return revokeMessage.buildNormalDisplayText(
               i18n: chat_l10n.S.of(context),
               viewerAccountId: myId,
@@ -324,8 +326,9 @@ class ConversationItem extends StatelessWidget {
               const _LastMessageInfo(content: '', isSystemAccount: false);
           final showSystemBadge =
               !_isGroupConversation && messageInfo.isSystemAccount;
-          bool isNormalAccount =
-              getIt<IMLoginService>().userInfo?.gender == CustomUserType.normal;
+          bool isNormalAccount = (getIt<IMLoginService>().userInfo?.gender ??
+                  CustomUserType.normal) ==
+              CustomUserType.normal;
 
           final text = messageInfo.content;
           var matches = RegExp("\\[[^\\[]{1,10}\\]").allMatches(text);
