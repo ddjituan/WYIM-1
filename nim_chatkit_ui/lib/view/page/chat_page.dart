@@ -455,7 +455,8 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
     }
 
     bool isNormalAccount =
-        getIt<IMLoginService>().userInfo?.gender == CustomUserType.normal;
+        (getIt<IMLoginService>().userInfo?.gender ?? CustomUserType.normal) ==
+            CustomUserType.normal;
 
     return ChangeNotifierProvider.value(
       value: Global.conversationViewModel!,
