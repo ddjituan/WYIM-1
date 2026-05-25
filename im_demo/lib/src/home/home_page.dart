@@ -456,7 +456,8 @@ class HomePageState extends State<HomePage>
     }
 
     final userInfo = getIt<IMLoginService>().userInfo;
-    final normalUser = userInfo?.gender == CustomUserType.normal;
+    final normalUser =
+        (userInfo?.gender ?? CustomUserType.normal) == CustomUserType.normal;
     if (message.messageType != NIMMessageType.notification) {
       return false;
     }
@@ -470,8 +471,6 @@ class HomePageState extends State<HomePage>
         attachment.targetIds?.contains(userInfo?.accountId) ?? false;
 
     if (attachment.type == NIMMessageNotificationType.teamUpdateTInfo) {
-      print(
-          "ddd==${attachment.updatedTeamInfo?.serverExtension?.isNotEmpty ?? false || attachment.updatedTeamInfo?.chatBannedMode == null}");
       return attachment.updatedTeamInfo?.serverExtension?.isNotEmpty ??
           false || attachment.updatedTeamInfo?.chatBannedMode == null;
     } else if (attachment.type == NIMMessageNotificationType.teamKick) {
@@ -790,9 +789,11 @@ class HomePageState extends State<HomePage>
   }
 
   Future<void> _insertTeamJoinedTip(NIMTeam team) async {
-    final conversationId = (await NimCore.instance.conversationIdUtil
-            .teamConversationId(team.teamId))
-        .data;
+    final conversationId =
+        (await NimCore.instance.conversationIdUtil.teamConversationId(
+      team.teamId,
+    ))
+            .data;
     if (conversationId == null) {
       return;
     }

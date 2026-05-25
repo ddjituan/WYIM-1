@@ -91,7 +91,8 @@ class ContactListViewState extends State<ContactListView> {
           !widget.isCanSelectMemberItem &&
           !isAIUser;
       bool isNormalAccount =
-          getIt<IMLoginService>().userInfo?.gender == CustomUserType.normal;
+          (getIt<IMLoginService>().userInfo?.gender ?? CustomUserType.normal) ==
+              CustomUserType.normal;
       final bool showOnlineIndicator =
           onlineStatusEnabled && contact.isOnline == true && !isNormalAccount;
 

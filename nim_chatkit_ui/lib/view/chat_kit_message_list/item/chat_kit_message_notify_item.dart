@@ -40,7 +40,8 @@ class ChatKitMessageNotificationState
 
     final userInfo = getIt<IMLoginService>().userInfo;
     if (!(attachment.targetIds?.contains(userInfo?.accountId) ?? false)) {
-      if (userInfo?.gender == CustomUserType.normal) {
+      if ((userInfo?.gender ?? CustomUserType.normal) ==
+          CustomUserType.normal) {
         setState(() {
           showContent = false;
         });
@@ -62,7 +63,9 @@ class ChatKitMessageNotificationState
         }
       }
       if (attachment.type == NIMMessageNotificationType.teamKick) {
-        if (getIt<IMLoginService>().userInfo?.gender == CustomUserType.normal) {
+        if ((getIt<IMLoginService>().userInfo?.gender ??
+                CustomUserType.normal) ==
+            CustomUserType.normal) {
           return Container();
         }
       }
