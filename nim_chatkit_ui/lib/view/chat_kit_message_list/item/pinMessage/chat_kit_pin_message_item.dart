@@ -345,10 +345,6 @@ class _ChatKitPinMessageItemState extends State<ChatKitPinMessageItem> {
       },
       itemBuilder: (ctx) => [
         PopupMenuItem<int>(
-          value: 4,
-          child: Text(S.of(context).chatSearchLocateMessage),
-        ),
-        PopupMenuItem<int>(
           value: 1,
           child: Text(S.of(context).chatMessageActionUnPin),
         ),
