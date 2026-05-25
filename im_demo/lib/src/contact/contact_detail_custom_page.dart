@@ -1013,35 +1013,37 @@ class _ContactDetailCustomPageState extends State<ContactDetailCustomPage> {
     final enabled = _conversationId != null;
     return Column(
       children: [
-        Container(
-          color: Colors.white,
-          child: InkWell(
-            onTap: enabled ? _openMessageHistory : null,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-              child: Row(
-                children: [
-                  Text(
-                    s.teamMessageHistory,
-                    style: TextStyle(
-                      fontSize: 15,
-                      color: enabled
-                          ? CommonColors.color_333333
-                          : CommonColors.color_999999,
+        if (getIt<IMLoginService>().userInfo?.gender == CustomUserType.admin)
+          Container(
+            color: Colors.white,
+            child: InkWell(
+              onTap: enabled ? _openMessageHistory : null,
+              child: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+                child: Row(
+                  children: [
+                    Text(
+                      s.teamMessageHistory,
+                      style: TextStyle(
+                        fontSize: 15,
+                        color: enabled
+                            ? CommonColors.color_333333
+                            : CommonColors.color_999999,
+                      ),
                     ),
-                  ),
-                  const Spacer(),
-                  Icon(
-                    Icons.chevron_right,
-                    color: enabled
-                        ? CommonColors.color_999999
-                        : CommonColors.color_dbe0e8,
-                  ),
-                ],
+                    const Spacer(),
+                    Icon(
+                      Icons.chevron_right,
+                      color: enabled
+                          ? CommonColors.color_999999
+                          : CommonColors.color_dbe0e8,
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
-        ),
         Container(
           color: Colors.white,
           child: InkWell(
