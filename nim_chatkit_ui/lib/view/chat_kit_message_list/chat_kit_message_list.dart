@@ -520,6 +520,7 @@ class ChatKitMessageListState extends State<ChatKitMessageList>
       setState(() {
         _initialUnreadCount = 0;
         _initialUnreadResolved = true;
+        _isNearBottom = false;
       });
       return;
     }
@@ -711,6 +712,11 @@ class ChatKitMessageListState extends State<ChatKitMessageList>
     if (index >= 0) {
       findAnchor = null;
       _logI('scrollToAnchor: found anchor index found:$index');
+      if (mounted) {
+        setState(() {
+          _isNearBottom = false;
+        });
+      }
       widget.scrollController
           .scrollToIndex(index, duration: Duration(milliseconds: 500))
           .then((value) async {
