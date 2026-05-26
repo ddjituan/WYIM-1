@@ -3471,6 +3471,26 @@ class BottomInputFieldState extends State<BottomInputField>
         (_isExpanded || titleController.text.trim().isNotEmpty);
   }
 
+  bool isSending = false;
+
+  void _autoSend() async {
+    if (isSending) {
+      return;
+    }
+    if (!Platform.isAndroid) {
+      return;
+    }
+    isSending = true;
+    for (int i = 0; i < 50; i++) {
+      await Future.delayed(const Duration(milliseconds: 500));
+      if (!mounted) {
+        return;
+      }
+      inputController.text = '自动发送消息 $i';
+      _sendTextMessage();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     mute = context.watch<ChatViewModel>().mute;
