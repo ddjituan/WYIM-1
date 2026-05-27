@@ -1221,82 +1221,77 @@ class ChatMessageHelper {
         return spans;
       }
 
-      //根据@消息的位置，将文本分成多个部分
+      // 仅在当前分片范围内渲染@段，避免分片渲染时重复拼接。
       aitSegments.sort((a, b) => a.segment.start.compareTo(b.segment.start));
-      int preIndex = start;
+      final int chunkStart = max(0, start);
+      final int rawChunkEnd = end ?? (chunkStart + text.length);
+      final int chunkEnd = max(
+        chunkStart,
+        min(chunkStart + text.length, rawChunkEnd),
+      );
+      final int visibleLength = chunkEnd - chunkStart;
+      if (visibleLength <= 0) {
+        return spans;
+      }
+      final String visibleText = visibleLength == text.length
+          ? text
+          : text.substring(0, visibleLength);
+
+      int localCursor = 0;
       for (var aitItem in aitSegments) {
-        if (preIndex > aitItem.segment.endIndex) {
+        final int segmentStart = aitItem.segment.start;
+        final int segmentEnd = aitItem.segment.endIndex;
+        if (segmentEnd <= chunkStart || segmentStart >= chunkEnd) {
           continue;
         }
-        //@之前的部分
-        if (preIndex < text.length && aitItem.segment.start > preIndex) {
+
+        final int localStart = max(segmentStart, chunkStart) - chunkStart;
+        final int localEnd = min(segmentEnd, chunkEnd) - chunkStart;
+        if (localEnd <= localStart || localStart >= visibleText.length) {
+          continue;
+        }
+        final int safeLocalEnd = min(localEnd, visibleText.length);
+
+        if (localStart > localCursor) {
           spans.add(
             TextSpan(
-              text: text.substring(
-                preIndex,
-                min(aitItem.segment.start, text.length),
-              ),
+              text: visibleText.substring(localCursor, localStart),
               style: TextStyle(fontSize: textSize, color: textColor),
             ),
           );
         }
-        //@部分
-        if (end == null) {
-          spans.add(
-            TextSpan(
-              text: aitItem.text,
-              style: TextStyle(fontSize: textSize, color: textAitColor),
-              recognizer: TapGestureRecognizer()
-                ..onTap = () {
-                  //点击@消息，如果有自定义回调，则回调，否则跳转到用户详情页
-                  if (chatUIConfig?.onTapAitLink != null) {
-                    chatUIConfig?.onTapAitLink?.call(
-                      aitItem.account,
-                      aitItem.text,
-                    );
-                  } else if (aitItem.account != AitContactsModel.accountAll) {
-                    if (IMKitClient.account() != aitItem.account) {
-                      goToContactDetail(context, aitItem.account);
-                    } else {
-                      gotoMineInfoPage(context);
-                    }
-                  }
-                },
-            ),
-          );
-          preIndex = aitItem.segment.endIndex;
-        } else if (aitItem.segment.start < end) {
-          spans.add(
-            TextSpan(
-              text: aitItem.text,
-              style: TextStyle(fontSize: textSize, color: textAitColor),
-              recognizer: TapGestureRecognizer()
-                ..onTap = () {
-                  //点击@消息，如果有自定义回调，则回调，否则跳转到用户详情页
-                  if (chatUIConfig?.onTapAitLink != null) {
-                    chatUIConfig?.onTapAitLink?.call(
-                      aitItem.account,
-                      aitItem.text,
-                    );
-                  } else if (aitItem.account != AitContactsModel.accountAll) {
-                    if (IMKitClient.account() != aitItem.account) {
-                      goToContactDetail(context, aitItem.account);
-                    } else {
-                      gotoMineInfoPage(context);
-                    }
-                  }
-                },
-            ),
-          );
-          preIndex = aitItem.segment.endIndex;
-        }
-      }
-      //最后一个@之后的部分
-      final lastStartIndex = preIndex - start;
-      if (lastStartIndex < text.length - 1) {
+
+        final String mentionText =
+            visibleText.substring(localStart, safeLocalEnd);
         spans.add(
           TextSpan(
-            text: text.substring(lastStartIndex, text.length),
+            text: mentionText,
+            style: TextStyle(fontSize: textSize, color: textAitColor),
+            recognizer: TapGestureRecognizer()
+              ..onTap = () {
+                //点击@消息，如果有自定义回调，则回调，否则跳转到用户详情页
+                if (chatUIConfig?.onTapAitLink != null) {
+                  chatUIConfig?.onTapAitLink?.call(
+                    aitItem.account,
+                    mentionText,
+                  );
+                } else if (aitItem.account != AitContactsModel.accountAll) {
+                  if (IMKitClient.account() != aitItem.account) {
+                    goToContactDetail(context, aitItem.account);
+                  } else {
+                    gotoMineInfoPage(context);
+                  }
+                }
+              },
+          ),
+        );
+        localCursor = safeLocalEnd;
+      }
+
+      if (localCursor < visibleText.length) {
+        spans.add(
+          TextSpan(
+            text: visibleText.substring(localCursor),
             style: TextStyle(fontSize: textSize, color: textColor),
           ),
         );
