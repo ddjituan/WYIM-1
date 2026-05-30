@@ -2152,6 +2152,12 @@ abstract class ChatKitClientLocalizations {
   /// **'This member is no longer in the group!'**
   String get chatUserNotInTeam;
 
+  /// No description provided for @teamGetMemberInfoError.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to retrieve group member information. Please try again later.'**
+  String get teamGetMemberInfoError;
+
   /// No description provided for @pendingNewMessageCountTips.
   ///
   /// In en, this message translates to:
