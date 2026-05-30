@@ -1197,6 +1197,10 @@ class ChatKitClientLocalizationsVi extends ChatKitClientLocalizations {
   String get chatUserNotInTeam => 'Thành viên này không còn thuộc nhóm nữa!';
 
   @override
+  String get teamGetMemberInfoError =>
+      'Không thể truy xuất thông tin thành viên nhóm. Vui lòng thử lại sau.';
+
+  @override
   String pendingNewMessageCountTips(int count) {
     return '${count}tin nhắn chưa đọc';
   }

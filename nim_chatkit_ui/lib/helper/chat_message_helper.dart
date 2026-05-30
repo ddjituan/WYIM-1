@@ -6,6 +6,7 @@ import 'dart:convert';
 import 'dart:math';
 
 import 'package:common/encrypt.dart';
+import 'package:common/user_type.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -31,6 +32,7 @@ import 'package:nim_chatkit/repo/team_repo.dart';
 import 'package:nim_chatkit/router/imkit_router_factory.dart';
 import 'package:nim_chatkit/service_locator.dart';
 import 'package:nim_chatkit/services/contact/contact_provider.dart';
+import 'package:nim_chatkit/services/login/im_login_service.dart';
 import 'package:nim_chatkit/services/message/chat_message.dart';
 import 'package:nim_chatkit/services/team/team_provider.dart';
 import 'package:nim_chatkit/utils/toast_utils.dart';
@@ -249,6 +251,12 @@ class NotifyHelper {
     NIMMessageNotificationAttachment attachment, {
     NIMTeam? team,
   }) async {
+    final userInfo = getIt<IMLoginService>().userInfo;
+    final normalUser =
+        (userInfo?.gender ?? CustomUserType.normal) == CustomUserType.normal;
+    if (normalUser) {
+      return '';
+    }
     var fromName = await getTeamMemberDisplayName(tid, fromAccId);
     var memberNames = await buildMemberListString(
       tid,
@@ -275,6 +283,12 @@ class NotifyHelper {
     NIMMessageNotificationAttachment attachment, {
     NIMTeam? team,
   }) async {
+    final userInfo = getIt<IMLoginService>().userInfo;
+    final normalUser =
+        (userInfo?.gender ?? CustomUserType.normal) == CustomUserType.normal;
+    if (normalUser) {
+      return '';
+    }
     if (team == null) {
       team = (await NimCore.instance.teamService.getTeamInfo(
         tid,
@@ -295,6 +309,12 @@ class NotifyHelper {
     String fromAccId, {
     NIMTeam? team,
   }) async {
+    final userInfo = getIt<IMLoginService>().userInfo;
+    final normalUser =
+        (userInfo?.gender ?? CustomUserType.normal) == CustomUserType.normal;
+    if (normalUser) {
+      return '';
+    }
     if (team == null) {
       team = (await NimCore.instance.teamService.getTeamInfo(
         tid,
@@ -362,6 +382,12 @@ class NotifyHelper {
     String from,
     NIMMessageNotificationAttachment attachment,
   ) async {
+    final userInfo = getIt<IMLoginService>().userInfo;
+    final normalUser =
+        (userInfo?.gender ?? CustomUserType.normal) == CustomUserType.normal;
+    if (normalUser) {
+      return '';
+    }
     return S.of().chatTeamNotifyAcceptInvite(
           await buildMemberListString(
             tid,

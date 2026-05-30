@@ -220,6 +220,11 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
             ChatKitUtils.getConversationTargetId(widget.conversationId);
         final teamResult = await NimCore.instance.teamService
             .getTeamMemberListByIds(teamId, NIMTeamType.typeNormal, [userId]);
+        final isOtherError = teamResult.code != 200;
+        if (isOtherError) {
+          ChatToast.toast(S.of(context).teamGetMemberInfoError);
+          return;
+        }
         final isInTeam = teamResult.data?.firstOrNull?.inTeam ?? false;
         if (!isInTeam) {
           final isInContact =
