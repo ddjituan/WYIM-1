@@ -1,7 +1,7 @@
 {
   "@@locale": "en",
-  "appName": "流量岛",
-  "yunxinName": "流量岛",
+  "appName": "聚星汇",
+  "yunxinName": "聚星汇",
   "yunxinDesc": "Stable instant messaging service",
   "welcomeButton": "register/login",
   "message": "message",
@@ -550,7 +550,7 @@
   ,"trayMenuShow": "Show App"
   ,"trayMenuExit": "Exit"
   ,"errorUnknown": "Unknown error"
-  ,"homeWindowsTitleFallback": "流量岛"
+  ,"homeWindowsTitleFallback": "聚星汇"
   ,"homeQuickAccountPanelLabel": "Switch account"
   ,"quickAccountEmptyTitle": "No accounts added yet"
   ,"quickAccountEmptySubtitle": "Accounts will be saved after login, or click the + in the top right to add quickly."

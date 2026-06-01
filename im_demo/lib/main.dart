@@ -149,7 +149,7 @@ void main(List<String> args) async {
           );
         }
         if (Platform.isWindows) {
-          appWindow.title = '流量岛';
+          appWindow.title = '聚星汇';
         }
         print('[Window Init] Calling appWindow.show()');
         appWindow.show();
@@ -192,7 +192,7 @@ class _MainAppState extends State<MainApp> with TrayListener {
     try {
       appWindow.show();
       if (Platform.isWindows) {
-        appWindow.title = '流量岛';
+        appWindow.title = '聚星汇';
       }
     } catch (_) {}
     if (Platform.isWindows) {
@@ -243,7 +243,7 @@ class _MainAppState extends State<MainApp> with TrayListener {
         accId: IMKitRouter.getArgumentFormMap<String>(context, 'accId')!,
         fromP2PChat:
             IMKitRouter.getArgumentFormMap<bool>(context, 'fromP2PChat') ??
-                false,
+            false,
       ),
       cover: true,
     );
@@ -278,8 +278,8 @@ class _MainAppState extends State<MainApp> with TrayListener {
     };
     AIUserManager.instance.aiTranslateLanguagesProvider =
         (List<NIMAIUser> users) {
-      return ["简体中文", "English", "Tiếng Việt"];
-    };
+          return ["简体中文", "English", "Tiếng Việt"];
+        };
   }
 
   Uint8List? _deviceToken;
@@ -309,8 +309,8 @@ class _MainAppState extends State<MainApp> with TrayListener {
   }
 
   String _resolveSystemLanguage() {
-    final systemCode =
-        PlatformDispatcher.instance.locale.languageCode.toLowerCase();
+    final systemCode = PlatformDispatcher.instance.locale.languageCode
+        .toLowerCase();
     if (systemCode == 'zh' || systemCode == 'vi') {
       return systemCode;
     }
@@ -345,7 +345,8 @@ class _MainAppState extends State<MainApp> with TrayListener {
     }
     try {
       // 优先读取原生实时窗口值，失败时回退到记录值。
-      final rect = await NativeWindowUtils.getWindowRect() ??
+      final rect =
+          await NativeWindowUtils.getWindowRect() ??
           NativeWindowUtils.lastSetRect;
       if (rect == null) {
         print('[Window State] No available window rect, skipping');
@@ -405,8 +406,9 @@ class _MainAppState extends State<MainApp> with TrayListener {
           );
         } else if (event.state == NIMDataSyncState.nimDataSyncStateInSyncing) {
           Global.startDataSync = true;
-          Global.conversationTitleNotifier.value =
-              S.of(context).homeConversationStatusSynchronizing;
+          Global.conversationTitleNotifier.value = S
+              .of(context)
+              .homeConversationStatusSynchronizing;
         }
       }
     });

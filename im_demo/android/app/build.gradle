@@ -47,7 +47,7 @@ android {
 
     buildToolsVersion "36.0.0"
 
-    namespace 'com.lld.tahc'
+    namespace 'com.hxj.chat'
 
     sourceSets {
         main.java.srcDirs += 'src/main/kotlin'
@@ -75,7 +75,7 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId "com.lld.tahc"
+        applicationId "com.hxj.chat"
         minSdkVersion 24
         targetSdkVersion flutter.targetSdkVersion
         versionCode flutterVersionCode.toInteger()
