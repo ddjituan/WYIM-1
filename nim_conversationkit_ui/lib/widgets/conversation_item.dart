@@ -319,7 +319,17 @@ class ConversationItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     String? avatar = conversationInfo.getAvatar();
+    final lastMessage = conversationInfo.getLastMessage();
+    final refer = lastMessage?.messageRefer;
+    final lastMessageIdentity = refer?.messageClientId?.isNotEmpty == true
+        ? refer!.messageClientId!
+        : (refer?.messageServerId?.isNotEmpty == true
+            ? refer!.messageServerId!
+            : '${refer?.createTime ?? 0}_${refer?.senderId ?? ''}_${lastMessage?.messageType?.index ?? -1}');
+    final previewKey =
+        '${conversationInfo.getConversationType()}_${conversationInfo.getConversationId()}_${lastMessageIdentity}_${conversationInfo.getUnreadCount()}';
     return FutureBuilder<_LastMessageInfo>(
+        key: ValueKey(previewKey),
         future: _getLastMessageInfo(context),
         builder: (context, asyncSnapshot) {
           final messageInfo = asyncSnapshot.data ??
