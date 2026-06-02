@@ -272,11 +272,15 @@ class _ConversationListState extends BaseState<ConversationList> {
   Widget _buildConversationListItem(
       List<ConversationInfo> conversationList, int index) {
     ConversationInfo conversationInfo = conversationList[index];
+    final conversationKey =
+        '${conversationInfo.getConversationType()}_${conversationInfo.getConversationId()}';
     return Slidable(
+      key: ValueKey('slidable_$conversationKey'),
       child: InkWell(
         child: widget.config.customItemBuilder != null
             ? widget.config.customItemBuilder!(conversationInfo, index)
             : ConversationItem(
+                key: ValueKey('item_$conversationKey'),
                 conversationInfo: conversationInfo,
                 config: widget.config,
                 index: index,
