@@ -180,6 +180,7 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
   int _speakIntervalRemain = 0;
   bool _showLoginInfoBanner = true;
   int _scrollResetVersion = 0;
+  int _unreadRebaseVersion = 0;
 
   // Pin message preview
   NIMMessage? _currentPinnedMessage;
@@ -1134,6 +1135,11 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
     }
 
     final viewModel = ctx.read<ChatViewModel>();
+    setState(() {
+      _pendingNewMessageCount = 0;
+      _showScrollToBottomButton = false;
+      _scrollResetVersion++;
+    });
 
     final bool shouldFastScroll =
         _pendingNewMessageCount > _fastScrollThreshold ||
@@ -1141,11 +1147,6 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
                 viewModel.messageList.length > _fastScrollThreshold);
 
     if (shouldFastScroll) {
-      setState(() {
-        _pendingNewMessageCount = 0;
-        _showScrollToBottomButton = false;
-        _scrollResetVersion++;
-      });
       await viewModel.fastJumpToLatest();
       if (!mounted || !autoController.hasClients) {
         return;
@@ -1405,7 +1406,12 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
     if (message == null) {
       return;
     }
-
+    if (mounted) {
+      setState(() {
+        _pendingNewMessageCount = 0;
+        _unreadRebaseVersion++;
+      });
+    }
     await _scrollToPinnedMessage(message, viewModel: _cachedViewModel);
   }
 
@@ -1954,6 +1960,7 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
                                     child: ChatKitMessageList(
                                       scrollController: autoController,
                                       resetVersion: _scrollResetVersion,
+                                      rebaseVersion: _unreadRebaseVersion,
                                       initialUnreadOverride:
                                           _initialUnreadFromNavigation,
                                       onPendingNewMessageCountChanged:

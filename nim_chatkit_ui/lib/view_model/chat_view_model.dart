@@ -647,10 +647,13 @@ class ChatViewModel extends ChangeNotifier {
     _scrollToEnd = scrollToEnd;
   }
 
-  void Function({required int changeCount, required bool isRemove})?
-      onMessageListWillChange;
+  void Function(
+      {required int changeCount,
+      required bool isRemove,
+      required bool toEnd})? onMessageListWillChange;
 
-  void _notifyMessageListWillChange(int changeCount, {required bool isRemove}) {
+  void _notifyMessageListWillChange(int changeCount,
+      {required bool isRemove, required bool toEnd}) {
     if (changeCount <= 0) {
       return;
     }
@@ -658,10 +661,10 @@ class ChatViewModel extends ChangeNotifier {
     if (callback == null) {
       return;
     }
-    if (!isRemove && _messageList.isEmpty) {
+    if (!isRemove && !toEnd && _messageList.isEmpty) {
       return;
     }
-    callback(changeCount: changeCount, isRemove: isRemove);
+    callback(changeCount: changeCount, isRemove: isRemove, toEnd: toEnd);
   }
 
   bool _allowMarkReadReceipts = false;
@@ -727,13 +730,6 @@ class ChatViewModel extends ChangeNotifier {
         return;
       }
       _logI('receive msg -->> ${event.length}');
-      //解决从搜索，PIN列表跳转的逻辑
-      if (hasMoreNewerMessages) {
-        _messageList.clear();
-        _quickCommentMap.clear();
-        _initFetch();
-        return;
-      }
       List<NIMMessage> list = event.where((element) {
         return element.conversationId == conversationId &&
             element.messageServerId != null &&
@@ -761,24 +757,19 @@ class ChatViewModel extends ChangeNotifier {
       }
       _logI(
           'onSendMessage ${msg.messageClientId} status change -->> ${msg.sendingState}, ${msg.attachmentUploadState}');
-      if (hasMoreNewerMessages) {
-        _messageList.clear();
-        _quickCommentMap.clear();
-        _initFetch();
-      } else {
-        if (_updateNimMessage(msg,
-                    resort:
-                        msg.sendingState == NIMMessageSendingState.succeeded) ==
-                false &&
-            msg.conversationId == conversationId) {
-          //撤回的本地消息，不插入
-          final chatMessage = ChatMessage(msg);
-          if (chatMessage.isRevoke) {
-            return;
-          }
-          //如果更新失败则添加
-          _insertMessages([ChatMessage(msg)], toEnd: false);
+      if (_updateNimMessage(msg,
+                  resort:
+                      msg.sendingState == NIMMessageSendingState.succeeded) ==
+              false &&
+          msg.conversationId == conversationId) {
+        //撤回的本地消息，不插入
+        final chatMessage = ChatMessage(msg);
+        if (chatMessage.isRevoke) {
+          return;
         }
+        //如果更新失败则添加
+        _insertMessages([ChatMessage(msg)], toEnd: false);
+        _scrollToEnd?.call();
       }
     }));
 
@@ -1161,7 +1152,8 @@ class ChatViewModel extends ChangeNotifier {
       return;
     }
     if (_messageList.isNotEmpty) {
-      _notifyMessageListWillChange(messages.length, isRemove: false);
+      _notifyMessageListWillChange(messages.length,
+          isRemove: false, toEnd: toEnd);
     }
     //如果第一条比最后一条旧，则反转,确保最新的消息在最前
     bool needReverse = messages.first.nimMessage.createTime! <
