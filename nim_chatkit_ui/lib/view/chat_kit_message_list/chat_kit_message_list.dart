@@ -131,6 +131,7 @@ class ChatKitMessageListState extends State<ChatKitMessageList>
   String? _manualSeparatorKey;
   int _seenResetVersion = 0;
   bool _pendingResetJump = false;
+  Timer? _autoScrollRequestTimer;
 
   void _applyResetIfNeeded() {
     if (widget.resetVersion == _seenResetVersion) {
@@ -847,34 +848,40 @@ class ChatKitMessageListState extends State<ChatKitMessageList>
     if (!mounted) {
       return;
     }
-    final viewModel = context.read<ChatViewModel>();
-    final messages = viewModel.messageList;
-    final allowAutoScroll = viewModel.allowMarkReadReceipts;
-    final bool isAtBottom = _isEffectivelyNearBottom();
-    if (_firstUnreadMessageKey != null) {
-      final pending = _calculatePendingMessageCount(messages);
-      _updateFirstUnreadFromPending(messages, pending);
-      return;
-    }
-    if (!isAtBottom || !allowAutoScroll) {
-      final pending = _calculatePendingMessageCount(messages);
-      _updateFirstUnreadFromPending(messages, pending);
-      return;
-    }
-    final hadPending = _pendingNewMessageCount > 0;
-    if (hadPending) {
-      final pending = _calculatePendingMessageCount(messages);
-      if (pending > 0) {
-        _updateFirstUnreadFromPending(messages, pending);
-        unawaited(widget.scrollController.animateTo(
-          0,
-          duration: const Duration(milliseconds: 200),
-          curve: Curves.ease,
-        ));
+    _autoScrollRequestTimer?.cancel();
+    _autoScrollRequestTimer = Timer(const Duration(milliseconds: 32), () {
+      if (!mounted) {
         return;
       }
-    }
-    unawaited(_animateToBottomAndMarkSeen());
+      final viewModel = context.read<ChatViewModel>();
+      final messages = viewModel.messageList;
+      final allowAutoScroll = viewModel.allowMarkReadReceipts;
+      final bool isAtBottom = _isEffectivelyNearBottom();
+      if (_firstUnreadMessageKey != null) {
+        final pending = _calculatePendingMessageCount(messages);
+        _updateFirstUnreadFromPending(messages, pending);
+        return;
+      }
+      if (!isAtBottom || !allowAutoScroll) {
+        final pending = _calculatePendingMessageCount(messages);
+        _updateFirstUnreadFromPending(messages, pending);
+        return;
+      }
+      final hadPending = _pendingNewMessageCount > 0;
+      if (hadPending) {
+        final pending = _calculatePendingMessageCount(messages);
+        if (pending > 0) {
+          _updateFirstUnreadFromPending(messages, pending);
+          unawaited(widget.scrollController.animateTo(
+            0,
+            duration: const Duration(milliseconds: 200),
+            curve: Curves.ease,
+          ));
+          return;
+        }
+      }
+      unawaited(_animateToBottomAndMarkSeen());
+    });
   }
 
   ScrollPhysics _buildScrollPhysics() {
@@ -1546,6 +1553,7 @@ class ChatKitMessageListState extends State<ChatKitMessageList>
     if (_scrollListener != null) {
       widget.scrollController.removeListener(_scrollListener!);
     }
+    _autoScrollRequestTimer?.cancel();
     _attachedViewModel?.scrollToEnd = null;
     _attachedViewModel?.onMessageListWillChange = null;
     IMKitRouter.instance.routeObserver.unsubscribe(this);
