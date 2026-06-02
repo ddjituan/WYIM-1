@@ -53,6 +53,28 @@ import 'package:tray_manager/tray_manager.dart';
 
 const String languageSystem = 'system';
 
+bool _isLikelyInvalidDesktopRect(Rect rect) {
+  if (!rect.left.isFinite ||
+      !rect.top.isFinite ||
+      !rect.width.isFinite ||
+      !rect.height.isFinite) {
+    return true;
+  }
+  if (rect.width <= 0 || rect.height <= 0) {
+    return true;
+  }
+  if (rect.width < 300 || rect.height < 200) {
+    return true;
+  }
+  if (Platform.isWindows && rect.left <= -10000 && rect.top <= -10000) {
+    return true;
+  }
+  if (rect.left.abs() > 100000 || rect.top.abs() > 100000) {
+    return true;
+  }
+  return false;
+}
+
 void _installErrorFilters() {
   bool shouldIgnore(Object error) {
     final message = error.toString();
@@ -125,7 +147,7 @@ void main(List<String> args) async {
           620,
         );
         final savedRect = desktopState?.windowRect;
-        if (savedRect != null) {
+        if (savedRect != null && !_isLikelyInvalidDesktopRect(savedRect)) {
           final restoredRect = Rect.fromLTWH(
             savedRect.left,
             savedRect.top,
@@ -153,6 +175,16 @@ void main(List<String> args) async {
         }
         print('[Window Init] Calling appWindow.show()');
         appWindow.show();
+        if (Platform.isWindows) {
+          const MethodChannel channel = MethodChannel('app.window/control');
+          unawaited(
+            Future<void>.delayed(const Duration(milliseconds: 120), () async {
+              try {
+                await channel.invokeMethod('activateAndFocus');
+              } catch (_) {}
+            }),
+          );
+        }
         print(
           '[Window Init] After show: size=${appWindow.size}, position=${appWindow.position}',
         );
@@ -243,7 +275,7 @@ class _MainAppState extends State<MainApp> with TrayListener {
         accId: IMKitRouter.getArgumentFormMap<String>(context, 'accId')!,
         fromP2PChat:
             IMKitRouter.getArgumentFormMap<bool>(context, 'fromP2PChat') ??
-            false,
+                false,
       ),
       cover: true,
     );
@@ -278,8 +310,8 @@ class _MainAppState extends State<MainApp> with TrayListener {
     };
     AIUserManager.instance.aiTranslateLanguagesProvider =
         (List<NIMAIUser> users) {
-          return ["简体中文", "English", "Tiếng Việt"];
-        };
+      return ["简体中文", "English", "Tiếng Việt"];
+    };
   }
 
   Uint8List? _deviceToken;
@@ -309,8 +341,8 @@ class _MainAppState extends State<MainApp> with TrayListener {
   }
 
   String _resolveSystemLanguage() {
-    final systemCode = PlatformDispatcher.instance.locale.languageCode
-        .toLowerCase();
+    final systemCode =
+        PlatformDispatcher.instance.locale.languageCode.toLowerCase();
     if (systemCode == 'zh' || systemCode == 'vi') {
       return systemCode;
     }
@@ -345,11 +377,14 @@ class _MainAppState extends State<MainApp> with TrayListener {
     }
     try {
       // 优先读取原生实时窗口值，失败时回退到记录值。
-      final rect =
-          await NativeWindowUtils.getWindowRect() ??
+      final rect = await NativeWindowUtils.getWindowRect() ??
           NativeWindowUtils.lastSetRect;
       if (rect == null) {
         print('[Window State] No available window rect, skipping');
+        return;
+      }
+      if (_isLikelyInvalidDesktopRect(rect)) {
+        print('[Window State] Ignoring invalid rect: $rect');
         return;
       }
 
@@ -406,9 +441,8 @@ class _MainAppState extends State<MainApp> with TrayListener {
           );
         } else if (event.state == NIMDataSyncState.nimDataSyncStateInSyncing) {
           Global.startDataSync = true;
-          Global.conversationTitleNotifier.value = S
-              .of(context)
-              .homeConversationStatusSynchronizing;
+          Global.conversationTitleNotifier.value =
+              S.of(context).homeConversationStatusSynchronizing;
         }
       }
     });
