@@ -67,11 +67,13 @@ class ChatKitMessageList extends StatefulWidget {
   final ValueChanged<List<int>>? onVisibleIndicesChanged;
 
   final int resetVersion;
+  final int rebaseVersion;
 
   ChatKitMessageList(
       {Key? key,
       required this.scrollController,
       this.resetVersion = 0,
+      this.rebaseVersion = 0,
       this.anchor,
       this.messageBuilder,
       this.popMenuAction,
@@ -125,11 +127,13 @@ class ChatKitMessageListState extends State<ChatKitMessageList>
   late final ChatScrollObserver _chatScrollObserver;
   bool _shrinkWrapCheckScheduled = false;
   final Set<String> _sessionReadPendingKeys = <String>{};
+  final Set<String> _baselineReadMessageKeys = <String>{};
   int? _initialUnreadBoundaryIndex;
   bool _indicatorAwaitingFirstReceipt = false;
   bool _manualSeparatorActive = false;
   String? _manualSeparatorKey;
   int _seenResetVersion = 0;
+  int _seenRebaseVersion = 0;
   bool _pendingResetJump = false;
   Timer? _autoScrollRequestTimer;
 
@@ -145,6 +149,7 @@ class ChatKitMessageListState extends State<ChatKitMessageList>
     _isFirstUnreadVisible = false;
     _newMessageIndicatorDismissed = true;
     _sessionReadPendingKeys.clear();
+    _baselineReadMessageKeys.clear();
     _initialUnreadBoundaryIndex = null;
     _indicatorAwaitingFirstReceipt = false;
     _manualSeparatorActive = false;
@@ -163,6 +168,35 @@ class ChatKitMessageListState extends State<ChatKitMessageList>
     if (callback != null) {
       callback(_pendingNewMessageCount);
     }
+  }
+
+  void rebaseUnreadBaseline() {
+    if (!mounted) {
+      return;
+    }
+    final messages = context.read<ChatViewModel>().messageList;
+    final latestKey =
+        messages.isNotEmpty ? _messageKey(messages.first.nimMessage) : null;
+    _baselineReadMessageKeys
+      ..clear()
+      ..addAll(messages.map((e) => _messageKey(e.nimMessage)));
+    setState(() {
+      _initialUnreadCount = 0;
+      _initialUnreadResolved = true;
+      _pendingNewMessageCount = 0;
+      _lastSeenMessageKey = latestKey;
+      _firstUnreadMessageKey = null;
+      _awaitingUserScrollBeforeClearingUnread = false;
+      _isFirstUnreadVisible = false;
+      _newMessageIndicatorDismissed = true;
+      _sessionReadPendingKeys.clear();
+      _initialUnreadBoundaryIndex = null;
+      _indicatorAwaitingFirstReceipt = false;
+      _manualSeparatorActive = false;
+      _manualSeparatorKey = null;
+      _isNearBottom = false;
+    });
+    _notifyPendingNewMessageCount();
   }
 
   void _scheduleFirstUnreadVisibilityCheck() {
@@ -193,7 +227,7 @@ class ChatKitMessageListState extends State<ChatKitMessageList>
   }
 
   void _handleMessageListWillChange(
-      {required int changeCount, required bool isRemove}) {
+      {required int changeCount, required bool isRemove, required bool toEnd}) {
     if (!mounted || changeCount <= 0) {
       return;
     }
@@ -505,6 +539,9 @@ class ChatKitMessageListState extends State<ChatKitMessageList>
         continue;
       }
       final key = _messageKey(message);
+      if (_baselineReadMessageKeys.contains(key)) {
+        continue;
+      }
       if (_sessionReadPendingKeys.contains(key)) {
         continue;
       }
@@ -529,6 +566,13 @@ class ChatKitMessageListState extends State<ChatKitMessageList>
       final conversationId = context.read<ChatViewModel>().conversationId;
       final result = await ConversationRepo.getConversation(conversationId);
       if (!mounted) {
+        return;
+      }
+      // Programmatic jumps (pin/search) may rebase unread baseline before this
+      // async query returns. Do not overwrite that newer baseline with stale
+      // conversation unread data.
+      if (_initialUnreadResolved && _lastSeenMessageKey != null) {
+        _logI('skip stale initial unread apply after rebased baseline');
         return;
       }
       final unread = result.data?.unreadCount ?? 0;
@@ -724,6 +768,7 @@ class ChatKitMessageListState extends State<ChatKitMessageList>
         await widget.scrollController
             .scrollToIndex(index, preferPosition: AutoScrollPosition.middle);
         await widget.scrollController.highlight(index);
+        rebaseUnreadBaseline();
         await Future.delayed(const Duration(milliseconds: 350));
         await widget.scrollController.highlight(index);
       });
@@ -1488,6 +1533,7 @@ class ChatKitMessageListState extends State<ChatKitMessageList>
   void initState() {
     super.initState();
     _seenResetVersion = widget.resetVersion;
+    _seenRebaseVersion = widget.rebaseVersion;
     findAnchor = widget.anchor;
     context.read<ChatViewModel>().updateAllowMarkReadReceipts(true);
     Future.delayed(Duration.zero, () {
@@ -1514,6 +1560,20 @@ class ChatKitMessageListState extends State<ChatKitMessageList>
       }
       _notifyPendingNewMessageCount();
     });
+  }
+
+  @override
+  void didUpdateWidget(covariant ChatKitMessageList oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.rebaseVersion != _seenRebaseVersion) {
+      _seenRebaseVersion = widget.rebaseVersion;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) {
+          return;
+        }
+        rebaseUnreadBaseline();
+      });
+    }
   }
 
   ChatViewModel? _attachedViewModel;
