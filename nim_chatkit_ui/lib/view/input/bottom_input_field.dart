@@ -2896,7 +2896,10 @@ class BottomInputFieldState extends State<BottomInputField>
     _updateDesktopMentionOverlayState();
   }
 
-  _sendTextMessage() {
+  _sendTextMessage({bool suppressEmptyToast = false}) {
+    if (mute) {
+      return;
+    }
     if (_isIosMobile && _hasActiveComposingRegion()) {
       return;
     }
@@ -2939,7 +2942,9 @@ class BottomInputFieldState extends State<BottomInputField>
       }
       _restoreInputFocusAfterSend();
     } else {
-      ChatToast.toast(S.of(context).chatMessageNotSupportEmptyMessage);
+      if (!suppressEmptyToast) {
+        ChatToast.toast(S.of(context).chatMessageNotSupportEmptyMessage);
+      }
     }
     _scrollToBottom();
   }
@@ -3017,6 +3022,27 @@ class BottomInputFieldState extends State<BottomInputField>
     final int cursor = start + 1;
     inputController.selection = TextSelection.collapsed(offset: cursor);
     inputText = updated;
+  }
+
+  KeyEventResult _handleDesktopComposerKeyEvent(
+      FocusNode node, KeyEvent event) {
+    if (!_isDesktopPlatform || mute) {
+      return KeyEventResult.ignored;
+    }
+    if (event is! KeyDownEvent || event is KeyRepeatEvent) {
+      return KeyEventResult.ignored;
+    }
+    final bool isEnter = event.logicalKey == LogicalKeyboardKey.enter ||
+        event.logicalKey == LogicalKeyboardKey.numpadEnter;
+    if (!isEnter) {
+      return KeyEventResult.ignored;
+    }
+    if (HardwareKeyboard.instance.isShiftPressed) {
+      _insertNewlineAtSelection();
+    } else {
+      _sendTextMessage(suppressEmptyToast: true);
+    }
+    return KeyEventResult.handled;
   }
 
   void _scrollToBottom() {
@@ -3698,39 +3724,40 @@ class BottomInputFieldState extends State<BottomInputField>
                               },
                               enabled: !mute,
                             );
-                            desktopField = Shortcuts(
-                              shortcuts: <LogicalKeySet, Intent>{
-                                LogicalKeySet(LogicalKeyboardKey.enter):
-                                    const _SendMessageIntent(),
-                                LogicalKeySet(LogicalKeyboardKey.shiftLeft,
-                                        LogicalKeyboardKey.enter):
-                                    const _InsertNewlineIntent(),
-                                LogicalKeySet(LogicalKeyboardKey.shiftRight,
-                                        LogicalKeyboardKey.enter):
-                                    const _InsertNewlineIntent(),
-                              },
-                              child: Actions(
-                                actions: <Type, Action<Intent>>{
-                                  _SendMessageIntent:
-                                      CallbackAction<_SendMessageIntent>(
-                                    onInvoke: (intent) {
-                                      if (!mute && canSend) {
-                                        _sendTextMessage();
-                                      }
-                                      return null;
+                            desktopField = Focus(
+                                onKeyEvent: _handleDesktopComposerKeyEvent,
+                                child: Shortcuts(
+                                  shortcuts: <LogicalKeySet, Intent>{
+                                    LogicalKeySet(LogicalKeyboardKey.enter):
+                                        const _SendMessageIntent(),
+                                    LogicalKeySet(LogicalKeyboardKey.shiftLeft,
+                                            LogicalKeyboardKey.enter):
+                                        const _InsertNewlineIntent(),
+                                    LogicalKeySet(LogicalKeyboardKey.shiftRight,
+                                            LogicalKeyboardKey.enter):
+                                        const _InsertNewlineIntent(),
+                                  },
+                                  child: Actions(
+                                    actions: <Type, Action<Intent>>{
+                                      _SendMessageIntent:
+                                          CallbackAction<_SendMessageIntent>(
+                                        onInvoke: (intent) {
+                                          _sendTextMessage(
+                                              suppressEmptyToast: true);
+                                          return null;
+                                        },
+                                      ),
+                                      _InsertNewlineIntent:
+                                          CallbackAction<_InsertNewlineIntent>(
+                                        onInvoke: (intent) {
+                                          _insertNewlineAtSelection();
+                                          return null;
+                                        },
+                                      ),
                                     },
+                                    child: desktopField,
                                   ),
-                                  _InsertNewlineIntent:
-                                      CallbackAction<_InsertNewlineIntent>(
-                                    onInvoke: (intent) {
-                                      _insertNewlineAtSelection();
-                                      return null;
-                                    },
-                                  ),
-                                },
-                                child: desktopField,
-                              ),
-                            );
+                                ));
                             final Widget desktopFieldContent = desktopField;
                             desktopField = ConstrainedBox(
                               constraints: const BoxConstraints(minHeight: 120),
