@@ -531,7 +531,6 @@ class BottomInputFieldState extends State<BottomInputField>
     VoidCallback? tapHandler;
     if (action.enable && action.onTap != null && !mute) {
       tapHandler = () {
-        _scrollToBottom();
         if (_isDesktopPlatform && action.type != ActionConstants.emoji) {
           _removeDesktopEmojiPanel();
         }
