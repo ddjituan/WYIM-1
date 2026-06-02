@@ -1206,6 +1206,101 @@ class ChatViewModel extends ChangeNotifier {
         _refreshQuickCommentsForMessages(List<ChatMessage>.from(messages)));
   }
 
+  Future<String?> _resolveDebugIncomingTeamSenderId() async {
+    if (conversationType != NIMConversationType.team &&
+        conversationType != NIMConversationType.superTeam) {
+      return null;
+    }
+    final selfAccount = IMKitClient.account();
+    final teamId = await sessionId;
+    if (teamId.isEmpty) {
+      return null;
+    }
+
+    final ownerId = teamInfo?.ownerAccountId;
+    if (ownerId?.isNotEmpty == true && ownerId != selfAccount) {
+      return ownerId;
+    }
+
+    final teamType = conversationType == NIMConversationType.superTeam
+        ? NIMTeamType.typeSuper
+        : NIMTeamType.typeNormal;
+
+    String? nextToken;
+    var finished = false;
+    while (!finished) {
+      final option = NIMTeamMemberQueryOption(
+        roleQueryType: NIMTeamMemberRoleQueryType.memberRoleQueryTypeAll,
+        nextToken: nextToken,
+        limit: 100,
+      );
+      try {
+        final result = await NimCore.instance.teamService
+            .getTeamMemberList(teamId, teamType, option);
+        if (!result.isSuccess || result.data == null) {
+          break;
+        }
+        final members = result.data?.memberList;
+        if (members != null) {
+          for (final member in members) {
+            final account = member.accountId;
+            if (account.isNotEmpty && account != selfAccount) {
+              return account;
+            }
+          }
+        }
+        finished = result.data?.finished ?? true;
+        nextToken = result.data?.nextToken;
+        if (nextToken?.isEmpty ?? true) {
+          nextToken = null;
+        }
+        if (!finished && nextToken == null) {
+          finished = true;
+        }
+      } catch (_) {
+        break;
+      }
+    }
+    return null;
+  }
+
+  Future<bool> debugInjectIncomingTeamMessage(
+      {int count = 100, int intervalMs = 30}) async {
+    if (count <= 0 ||
+        conversationType != NIMConversationType.team &&
+            conversationType != NIMConversationType.superTeam) {
+      return false;
+    }
+    final senderId = await _resolveDebugIncomingTeamSenderId();
+    if (senderId == null || senderId.isEmpty) {
+      return false;
+    }
+
+    final now = DateTime.now().millisecondsSinceEpoch;
+    for (var i = 0; i < count; i++) {
+      final content = '临时模拟收到消息 ${i + 1}/$count ${DateTime.now()}';
+      final buildResult = await MessageCreator.createTextMessage(
+          Encrypt.shared.encrypt(content));
+      final msg = buildResult.data;
+      if (!buildResult.isSuccess || msg == null) {
+        return false;
+      }
+      msg.senderId = senderId;
+      msg.conversationId = conversationId;
+      msg.conversationType = conversationType;
+      msg.createTime = now + i;
+
+      final filled = await ChatMessageRepo.fillUserInfo([msg]);
+      final insertList = filled.isNotEmpty ? filled : [ChatMessage(msg)];
+      _insertMessages(insertList, toEnd: false);
+
+      if (i < count - 1 && intervalMs > 0) {
+        await Future.delayed(Duration(milliseconds: intervalMs));
+      }
+    }
+    return true;
+  }
+
   void sendInputNotification(bool isTyping) {
     Map<String, dynamic> content = {typeState: isTyping ? 1 : 0};
     var json = jsonEncode(content);

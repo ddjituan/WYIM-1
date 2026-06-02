@@ -8,6 +8,7 @@ import 'dart:convert';
 import 'package:bitsdojo_window/bitsdojo_window.dart';
 import 'package:common/common.dart';
 import 'package:common/enterprise_account.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
 import 'package:go_router/go_router.dart';
@@ -1922,13 +1923,35 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
                       ),
                     )
                   else
-                    Padding(
-                      padding: const EdgeInsets.only(right: 8),
-                      child: GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTap: () => _handleActionAvatarTap(context),
-                        child: _buildActionAvatar(chatViewModel),
-                      ),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (kDebugMode &&
+                            (widget.conversationType ==
+                                    NIMConversationType.team ||
+                                widget.conversationType ==
+                                    NIMConversationType.superTeam))
+                          IconButton(
+                            tooltip: '临时模拟收100条(带间隔)',
+                            onPressed: () async {
+                              final ok = await context
+                                  .read<ChatViewModel>()
+                                  .debugInjectIncomingTeamMessage();
+                              if (!ok && mounted) {
+                                ChatToast.toast('临时模拟100条消息插入失败');
+                              }
+                            },
+                            icon: const Icon(Icons.bug_report_outlined),
+                          ),
+                        Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: () => _handleActionAvatarTap(context),
+                            child: _buildActionAvatar(chatViewModel),
+                          ),
+                        ),
+                      ],
                     ),
                 ],
               ),
