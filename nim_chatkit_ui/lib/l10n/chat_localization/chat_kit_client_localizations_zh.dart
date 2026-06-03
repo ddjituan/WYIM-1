@@ -1219,6 +1219,9 @@ class ChatKitClientLocalizationsZh extends ChatKitClientLocalizations {
   String get chatUserLevelNormal => '普通星';
 
   @override
+  String get chatUserLevelIntermediate => '中级星';
+
+  @override
   String get chatUserLevelAdvanced => '高级星';
 
   @override

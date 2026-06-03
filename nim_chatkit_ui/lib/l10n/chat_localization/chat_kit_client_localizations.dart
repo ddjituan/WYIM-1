@@ -2236,6 +2236,12 @@ abstract class ChatKitClientLocalizations {
   /// **'Normal star'**
   String get chatUserLevelNormal;
 
+  /// No description provided for @chatUserLevelIntermediate.
+  ///
+  /// In en, this message translates to:
+  /// **'Intermediate star'**
+  String get chatUserLevelIntermediate;
+
   /// No description provided for @chatUserLevelAdvanced.
   ///
   /// In en, this message translates to:

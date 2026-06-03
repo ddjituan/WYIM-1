@@ -1249,6 +1249,9 @@ class ChatKitClientLocalizationsVi extends ChatKitClientLocalizations {
   String get chatUserLevelNormal => 'Sao thường';
 
   @override
+  String get chatUserLevelIntermediate => 'Sao trung cấp';
+
+  @override
   String get chatUserLevelAdvanced => 'Sao cao cấp';
 
   @override

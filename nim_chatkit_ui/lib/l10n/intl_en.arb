@@ -901,6 +901,7 @@
   ,"chatAccountTypeInternal":"Internal"
   ,"chatAccountTypeNormal":"Normal"
   ,"chatUserLevelNormal":"Normal star"
+  ,"chatUserLevelIntermediate":"Intermediate star"
   ,"chatUserLevelAdvanced":"Advanced star"
   ,"chatUserLevelCore":"Core star"
 }

@@ -1103,7 +1103,8 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
     if (level == null ||
         (level != 10000000000 &&
             level != 10000000001 &&
-            level != 10000000002)) {
+            level != 10000000002 &&
+            level != 10000000003)) {
       return null;
     }
     return level;
@@ -1112,8 +1113,10 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
   String _userLevelLabel(int level) {
     switch (level) {
       case 10000000001:
-        return S.of(context).chatUserLevelAdvanced;
+        return S.of(context).chatUserLevelIntermediate;
       case 10000000002:
+        return S.of(context).chatUserLevelAdvanced;
+      case 10000000003:
         return S.of(context).chatUserLevelCore;
       case 10000000000:
       default:
@@ -1143,8 +1146,11 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
       fontWeight: FontWeight.bold,
     );
     final displayName = senderInfo.displayName ?? name;
-    if (senderInfo.userLevel == 10000000002) {
+    if (senderInfo.userLevel == 10000000003) {
       return _DesktopRainbowText(displayName, style: style);
+    }
+    if (senderInfo.userLevel == 10000000002) {
+      return _DesktopStaticRainbowText(displayName, style: style);
     }
     if (senderInfo.userLevel == 10000000001) {
       return Text(
@@ -2796,6 +2802,39 @@ class _DesktopRainbowText extends StatefulWidget {
 
   @override
   State<_DesktopRainbowText> createState() => _DesktopRainbowTextState();
+}
+
+class _DesktopStaticRainbowText extends StatelessWidget {
+  const _DesktopStaticRainbowText(this.text, {required this.style});
+
+  final String text;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) {
+    return ShaderMask(
+      blendMode: BlendMode.srcIn,
+      shaderCallback: (bounds) {
+        final width = bounds.width <= 0 ? 1.0 : bounds.width;
+        return const LinearGradient(
+          colors: [
+            Color(0xFFFF6A00),
+            Color(0xFFFFD500),
+            Color(0xFF32D74B),
+            Color(0xFF0A84FF),
+            Color(0xFFBF5AF2),
+          ],
+          stops: [0.0, 0.25, 0.5, 0.75, 1.0],
+        ).createShader(Rect.fromLTWH(0, 0, width, bounds.height));
+      },
+      child: Text(
+        text,
+        overflow: TextOverflow.ellipsis,
+        maxLines: 1,
+        style: style,
+      ),
+    );
+  }
 }
 
 class _DesktopRainbowTextState extends State<_DesktopRainbowText>

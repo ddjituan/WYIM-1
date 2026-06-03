@@ -901,6 +901,7 @@
   ,"chatAccountTypeInternal":"内部号"
   ,"chatAccountTypeNormal":"普通号"
   ,"chatUserLevelNormal":"普通星"
+  ,"chatUserLevelIntermediate":"中级星"
   ,"chatUserLevelAdvanced":"高级星"
   ,"chatUserLevelCore":"核心星"
 }

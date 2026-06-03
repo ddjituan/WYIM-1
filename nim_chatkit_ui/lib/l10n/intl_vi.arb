@@ -897,6 +897,7 @@
 	,"chatAccountTypeInternal":"Tài khoản nội bộ"
 	,"chatAccountTypeNormal":"Tài khoản thường"
 	,"chatUserLevelNormal":"Sao thường"
+	,"chatUserLevelIntermediate":"Sao trung cấp"
 	,"chatUserLevelAdvanced":"Sao cao cấp"
 	,"chatUserLevelCore":"Sao cốt lõi"
 }

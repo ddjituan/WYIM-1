@@ -31,7 +31,6 @@ class _RoleLevelPageState extends State<RoleLevelPage> {
   @override
   void initState() {
     super.initState();
-    print("ddd==${loginService.userInfo?.toJson()}");
     _selectedLevel = _normalizeLevel(loginService.userInfo?.mobile);
   }
 
@@ -40,6 +39,7 @@ class _RoleLevelPageState extends State<RoleLevelPage> {
       case '10000000000':
       case '10000000001':
       case '10000000002':
+      case '10000000003':
         return mobile ?? '';
       default:
         return '';
@@ -51,8 +51,10 @@ class _RoleLevelPageState extends State<RoleLevelPage> {
       case '10000000000':
         return '普通星';
       case '10000000001':
-        return '高级星';
+        return '中级星';
       case '10000000002':
+        return '高级星';
+      case '10000000003':
         return '核心星';
       default:
         return '无';
@@ -114,7 +116,13 @@ class _RoleLevelPageState extends State<RoleLevelPage> {
                 isExpanded: true,
                 value: _selectedLevel,
                 underline: const SizedBox.shrink(),
-                items: <String>['', '10000000000', '10000000001', '10000000002']
+                items: <String>[
+                  '',
+                  '10000000000',
+                  '10000000001',
+                  '10000000002',
+                  '10000000003'
+                ]
                     .map(
                       (value) => DropdownMenuItem<String>(
                         value: value,

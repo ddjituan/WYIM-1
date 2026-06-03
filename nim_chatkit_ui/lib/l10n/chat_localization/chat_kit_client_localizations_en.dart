@@ -1247,6 +1247,9 @@ class ChatKitClientLocalizationsEn extends ChatKitClientLocalizations {
   String get chatUserLevelNormal => 'Normal star';
 
   @override
+  String get chatUserLevelIntermediate => 'Intermediate star';
+
+  @override
   String get chatUserLevelAdvanced => 'Advanced star';
 
   @override
