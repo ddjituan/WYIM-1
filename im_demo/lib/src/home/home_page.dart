@@ -117,7 +117,7 @@ class HomePageState extends State<HomePage>
   StreamSubscription<int>? _contactUnreadSubscription;
   StreamSubscription<int>? _teamUnreadSubscription;
   StreamSubscription<MessageNotificationPayload>?
-      _localNotificationSubscription;
+  _localNotificationSubscription;
 
   StreamSubscription<NIMKickedOfflineDetail>? _onKickedOfflineSubscription;
   StreamSubscription<NIMLoginStatus>? _onLoginStatusSubscription;
@@ -237,32 +237,33 @@ class HomePageState extends State<HomePage>
         _updateAppBadge();
       }
     });
-    _contactUnreadSubscription =
-        ContactRepo.addApplicationUnreadCountNotifier.listen((count) {
-      var viewModel = ValidationMessageViewModel();
-      viewModel.init();
-      List<ValidationFriendMessageMerged> friendMessages =
-          viewModel.friendAddApplications
+    _contactUnreadSubscription = ContactRepo.addApplicationUnreadCountNotifier
+        .listen((count) {
+          var viewModel = ValidationMessageViewModel();
+          viewModel.init();
+          List<ValidationFriendMessageMerged> friendMessages = viewModel
+              .friendAddApplications
               .where(
-                (e) => !(e.lastMsg.status ==
-                        NIMFriendAddApplicationStatus
-                            .nimFriendAddApplicationStatusDirectAdd &&
-                    e.lastMsg.applicantAccountId == IMKitClient.account()),
+                (e) =>
+                    !(e.lastMsg.status ==
+                            NIMFriendAddApplicationStatus
+                                .nimFriendAddApplicationStatusDirectAdd &&
+                        e.lastMsg.applicantAccountId == IMKitClient.account()),
               )
               .toList();
-      final newCount = friendMessages.where((e) => e.unread).length;
-      if (newCount > contactUnreadCount) {
-        NotificationSoundPlayer.instance.playAlertSound();
-      }
-      if (!mounted) {
-        contactUnreadCount = count;
-      } else {
-        setState(() {
-          contactUnreadCount = count;
+          final newCount = friendMessages.where((e) => e.unread).length;
+          if (newCount > contactUnreadCount) {
+            NotificationSoundPlayer.instance.playAlertSound();
+          }
+          if (!mounted) {
+            contactUnreadCount = count;
+          } else {
+            setState(() {
+              contactUnreadCount = count;
+            });
+          }
+          _updateAppBadge();
         });
-      }
-      _updateAppBadge();
-    });
     _teamUnreadSubscription = TeamRepo.teamActionsUnreadCountNotifier.listen((
       count,
     ) {
@@ -312,9 +313,11 @@ class HomePageState extends State<HomePage>
       if (_isDesktop) {
         unawaited(
           DesktopNavigatorRegistry.instance.navigateToChat(
-            userID:
-                conversationType == NIMConversationType.p2p ? sessionId : null,
-            groupID: (conversationType == NIMConversationType.team ||
+            userID: conversationType == NIMConversationType.p2p
+                ? sessionId
+                : null,
+            groupID:
+                (conversationType == NIMConversationType.team ||
                     conversationType == NIMConversationType.superTeam)
                 ? sessionId
                 : null,
@@ -359,12 +362,13 @@ class HomePageState extends State<HomePage>
   @override
   void initState() {
     super.initState();
-    Global.conversationTitleNotifier.value =
-        S.of().homeConversationStatusOnline;
+    Global.conversationTitleNotifier.value = S
+        .of()
+        .homeConversationStatusOnline;
     ChatToast.init(context);
     WidgetsBinding.instance.addObserver(this);
     initKickedOfflineListener();
-    initMessageFilter();
+    // initMessageFilter();
     // initPushConfig();
     final lifecycleState = WidgetsBinding.instance.lifecycleState;
     _isAppForeground =
@@ -392,22 +396,22 @@ class HomePageState extends State<HomePage>
 
     ChatKitClient.instance.chatUIConfig.onDesktopHistoryTap =
         (context, conversationId, type) {
-      final targetId = ChatKitUtils.getConversationTargetId(conversationId);
-      if (targetId.isEmpty) {
-        return;
-      }
-      if (type == NIMConversationType.team) {
-        NavigationHelper.pushPage(
-          context,
-          (_) => TeamMessageHistoryPage(teamId: targetId),
-        );
-      } else {
-        NavigationHelper.pushPage(
-          context,
-          (_) => P2PMessageHistoryPage(accId: targetId),
-        );
-      }
-    };
+          final targetId = ChatKitUtils.getConversationTargetId(conversationId);
+          if (targetId.isEmpty) {
+            return;
+          }
+          if (type == NIMConversationType.team) {
+            NavigationHelper.pushPage(
+              context,
+              (_) => TeamMessageHistoryPage(teamId: targetId),
+            );
+          } else {
+            NavigationHelper.pushPage(
+              context,
+              (_) => P2PMessageHistoryPage(accId: targetId),
+            );
+          }
+        };
 
     //设置自定义消息在会话列表的展示
     ConversationKitClient.instance.conversationUIConfig = ConversationUIConfig(
@@ -426,13 +430,13 @@ class HomePageState extends State<HomePage>
     _observeIncomingMessages();
 
     LocalNotificationService.instance.init();
-    _localNotificationSubscription =
-        LocalNotificationService.instance.responses.listen((payload) {
-      if (!mounted) {
-        return;
-      }
-      _dispatchMessage(payload.toNavigationArguments());
-    });
+    _localNotificationSubscription = LocalNotificationService.instance.responses
+        .listen((payload) {
+          if (!mounted) {
+            return;
+          }
+          _dispatchMessage(payload.toNavigationArguments());
+        });
     LocalNotificationService.instance.getInitialNotification().then((payload) {
       if (payload != null && mounted) {
         _dispatchMessage(payload.toNavigationArguments());
@@ -440,10 +444,10 @@ class HomePageState extends State<HomePage>
     });
 
     // 监听群加入事件，插入本地提示消息
-    _onTeamJoinedSubscription =
-        NimCore.instance.teamService.onTeamJoined.listen((event) async {
-      await _insertTeamJoinedTip(event);
-    });
+    _onTeamJoinedSubscription = NimCore.instance.teamService.onTeamJoined
+        .listen((event) async {
+          await _insertTeamJoinedTip(event);
+        });
   }
 
   initMessageFilter() {
@@ -492,10 +496,10 @@ class HomePageState extends State<HomePage>
   initKickedOfflineListener() {
     _onKickedOfflineSubscription = NimCore.instance.loginService.onKickedOffline
         .listen(_handleKickedOffline);
-    _onLoginStatusSubscription =
-        NimCore.instance.loginService.onLoginStatus.listen(_handleLoginStatus);
-    _onLoginFailedSubscription =
-        NimCore.instance.loginService.onLoginFailed.listen(_handleLoginFailed);
+    _onLoginStatusSubscription = NimCore.instance.loginService.onLoginStatus
+        .listen(_handleLoginStatus);
+    _onLoginFailedSubscription = NimCore.instance.loginService.onLoginFailed
+        .listen(_handleLoginFailed);
   }
 
   Future<void> _handleLoginFailed(NIMError loginError) async {
@@ -552,53 +556,60 @@ class HomePageState extends State<HomePage>
           Global.startDataSync = false;
         } else if (event.state == NIMDataSyncState.nimDataSyncStateInSyncing) {
           Global.startDataSync = true;
-          Global.conversationTitleNotifier.value =
-              S.of().homeConversationStatusSynchronizing;
+          Global.conversationTitleNotifier.value = S
+              .of()
+              .homeConversationStatusSynchronizing;
         }
       }
     });
-    _onUserProfileChangedSubscription =
-        NimCore.instance.userService.onUserProfileChanged.listen((event) {
-      final accountId =
-          _loginService.userInfo?.accountId ?? _userInfo?.accountId;
-      if (accountId == null) {
-        return;
-      }
-      for (final user in event) {
-        if (user.accountId == accountId) {
-          if (!mounted) {
-            _userInfo = user;
-          } else {
-            setState(() {
-              _userInfo = user;
-            });
+    _onUserProfileChangedSubscription = NimCore
+        .instance
+        .userService
+        .onUserProfileChanged
+        .listen((event) {
+          final accountId =
+              _loginService.userInfo?.accountId ?? _userInfo?.accountId;
+          if (accountId == null) {
+            return;
           }
-          break;
-        }
-      }
-    });
+          for (final user in event) {
+            if (user.accountId == accountId) {
+              if (!mounted) {
+                _userInfo = user;
+              } else {
+                setState(() {
+                  _userInfo = user;
+                });
+              }
+              break;
+            }
+          }
+        });
   }
 
   void _refreshUserInfo() {
     Alog.i(tag: 'HomePage', content: '_refreshUserInfo start');
-    _loginService.getUserInfo().then((info) {
-      Alog.i(tag: 'HomePage', content: '_refreshUserInfo success');
-      if (!mounted) {
-        _userInfo = info;
-        return;
-      }
-      if (Platform.isAndroid || Platform.isIOS) {
-        Bugly.updateUserId(info?.accountId ?? 'unknown');
-      }
-      setState(() {
-        _userInfo = info;
-      });
-    }).catchError((error) {
-      Alog.w(
-        tag: 'HomePage',
-        content: 'Failed to refresh user info: $error',
-      );
-    });
+    _loginService
+        .getUserInfo()
+        .then((info) {
+          Alog.i(tag: 'HomePage', content: '_refreshUserInfo success');
+          if (!mounted) {
+            _userInfo = info;
+            return;
+          }
+          if (Platform.isAndroid || Platform.isIOS) {
+            Bugly.updateUserId(info?.accountId ?? 'unknown');
+          }
+          setState(() {
+            _userInfo = info;
+          });
+        })
+        .catchError((error) {
+          Alog.w(
+            tag: 'HomePage',
+            content: 'Failed to refresh user info: $error',
+          );
+        });
   }
 
   Future<void> _handleLoginStatus(NIMLoginStatus status) async {
@@ -653,7 +664,8 @@ class HomePageState extends State<HomePage>
       return;
     }
 
-    final hasNoChanges = account == nextAccount &&
+    final hasNoChanges =
+        account == nextAccount &&
         nickname == nextNickname &&
         _serviceName == nextServiceName &&
         _accountRemark == nextRemark;
@@ -795,9 +807,8 @@ class HomePageState extends State<HomePage>
   Future<void> _insertTeamJoinedTip(NIMTeam team) async {
     final conversationId =
         (await NimCore.instance.conversationIdUtil.teamConversationId(
-      team.teamId,
-    ))
-            .data;
+          team.teamId,
+        )).data;
     if (conversationId == null) {
       return;
     }
@@ -987,7 +998,8 @@ class HomePageState extends State<HomePage>
         .conversationType(conversationId);
     endStage('解析会话类型', typeStart);
     final conversationType = conversationTypeResult.data;
-    final isGroupConversation = conversationType == NIMConversationType.team ||
+    final isGroupConversation =
+        conversationType == NIMConversationType.team ||
         conversationType == NIMConversationType.superTeam;
 
     String? sessionId;
@@ -1000,8 +1012,9 @@ class HomePageState extends State<HomePage>
       sessionType = "team";
     }
 
-    final sessionEnabled =
-        isGroupConversation ? config.backgroundGroup : config.backgroundC2C;
+    final sessionEnabled = isGroupConversation
+        ? config.backgroundGroup
+        : config.backgroundC2C;
     final alertEnabled = sessionEnabled && config.backgroundNotification;
     final soundEnabled = alertEnabled && config.backgroundSound;
 
@@ -1142,7 +1155,8 @@ class HomePageState extends State<HomePage>
 
   @override
   Widget build(BuildContext context) {
-    final isCompactDesktopLayout = _isDesktop &&
+    final isCompactDesktopLayout =
+        _isDesktop &&
         DesktopLayoutPreferences.shouldUseCompactHomeLayout(
           windowWidth: MediaQuery.sizeOf(context).width,
           quickAccountPanelExpanded: _showQuickAccountPanel,
@@ -1179,7 +1193,8 @@ class HomePageState extends State<HomePage>
                 index == currentIndex
                     ? tabs[index].selectedIcon
                     : tabs[index].unselectedIcon,
-                showRedPoint: (index == 1 &&
+                showRedPoint:
+                    (index == 1 &&
                         (contactUnreadCount + teamActionsUnreadCount) > 0) ||
                     (index == 0 && chatUnreadCount > 0),
               ),
@@ -1534,7 +1549,8 @@ class HomePageState extends State<HomePage>
     final lowerDevice = device.toLowerCase();
     final bool isDesktopLogin =
         lowerDevice == 'windows' || lowerDevice == 'mac';
-    final bool isMobileLogin = lowerDevice == 'android' ||
+    final bool isMobileLogin =
+        lowerDevice == 'android' ||
         lowerDevice == 'iphone' ||
         lowerDevice == 'ipad';
 
@@ -1612,90 +1628,90 @@ class HomePageState extends State<HomePage>
     Alog.i(tag: 'HomePage', content: '_observeIncomingMessages start');
     _messageSubscription = NimCore.instance.messageService.onReceiveMessages
         .listen((messages) async {
-      if (messages.isEmpty) {
-        return;
-      }
-
-      for (final message in messages) {
-        unawaited(_checkSecurityLoginAlert(message));
-      }
-
-      if (await _shouldSilenceP2PNotifications(messages)) {
-        return;
-      }
-
-      final initialCandidates =
-          messages.where(_shouldNotifyForMessage).toList();
-      if (initialCandidates.isEmpty) {
-        return;
-      }
-      final notificationCandidates = (await _filterUnreadMessages(
-        initialCandidates,
-      ))
-          .where((message) => !_isSelfMessage(message))
-          .where((message) {
-        final convId = message.conversationId;
-        final convIdx = Global.conversationList?.indexWhere(
-          (c) => c.conversation.conversationId == convId,
-        );
-        final conv = (convIdx != null && convIdx >= 0)
-            ? Global.conversationList![convIdx]
-            : null;
-        return conv?.isMute() != true;
-      }).toList();
-      if (notificationCandidates.isEmpty) {
-        return;
-      }
-      final settings = await NotificationAndSoundSettingsStore.load();
-      if (_isAppForeground) {
-        for (final message in notificationCandidates) {
-          unawaited(_handleForegroundInAppNotification(message, settings));
-        }
-        final shouldPlaySound = _shouldPlayForegroundSound(
-          notificationCandidates,
-          settings,
-        );
-        final shouldVibrate = _shouldVibrate(
-          notificationCandidates,
-          settings,
-        );
-        if ((shouldPlaySound || shouldVibrate) &&
-            _canTriggerMessageFeedback()) {
-          if (shouldPlaySound) {
-            NotificationSoundPlayer.instance.playMessageSound(
-              settings.sound,
-            );
+          if (messages.isEmpty) {
+            return;
           }
-          if (shouldVibrate) {
-            NotificationVibrator.instance.vibrate();
+
+          for (final message in messages) {
+            unawaited(_checkSecurityLoginAlert(message));
           }
-        }
-        if (Platform.isIOS) {
-          for (final message in notificationCandidates) {
-            if (message.messageType == NIMMessageType.notification) {
-              continue;
+
+          if (await _shouldSilenceP2PNotifications(messages)) {
+            return;
+          }
+
+          final initialCandidates = messages
+              .where(_shouldNotifyForMessage)
+              .toList();
+          if (initialCandidates.isEmpty) {
+            return;
+          }
+          final notificationCandidates =
+              (await _filterUnreadMessages(
+                initialCandidates,
+              )).where((message) => !_isSelfMessage(message)).where((message) {
+                final convId = message.conversationId;
+                final convIdx = Global.conversationList?.indexWhere(
+                  (c) => c.conversation.conversationId == convId,
+                );
+                final conv = (convIdx != null && convIdx >= 0)
+                    ? Global.conversationList![convIdx]
+                    : null;
+                return conv?.isMute() != true;
+              }).toList();
+          if (notificationCandidates.isEmpty) {
+            return;
+          }
+          final settings = await NotificationAndSoundSettingsStore.load();
+          if (_isAppForeground) {
+            for (final message in notificationCandidates) {
+              unawaited(_handleForegroundInAppNotification(message, settings));
             }
-            LocalNotificationService.instance.showIncomingMessage(message);
+            final shouldPlaySound = _shouldPlayForegroundSound(
+              notificationCandidates,
+              settings,
+            );
+            final shouldVibrate = _shouldVibrate(
+              notificationCandidates,
+              settings,
+            );
+            if ((shouldPlaySound || shouldVibrate) &&
+                _canTriggerMessageFeedback()) {
+              if (shouldPlaySound) {
+                NotificationSoundPlayer.instance.playMessageSound(
+                  settings.sound,
+                );
+              }
+              if (shouldVibrate) {
+                NotificationVibrator.instance.vibrate();
+              }
+            }
+            if (Platform.isIOS) {
+              for (final message in notificationCandidates) {
+                if (message.messageType == NIMMessageType.notification) {
+                  continue;
+                }
+                LocalNotificationService.instance.showIncomingMessage(message);
+              }
+            }
+          } else {
+            if (Platform.isIOS) {
+              return;
+            }
+            final shouldPlaySound = _shouldPlayBackgroundSound(
+              notificationCandidates,
+              settings,
+            );
+            if (shouldPlaySound && _canTriggerMessageFeedback()) {
+              NotificationSoundPlayer.instance.playMessageSound(settings.sound);
+            }
           }
-        }
-      } else {
-        if (Platform.isIOS) {
-          return;
-        }
-        final shouldPlaySound = _shouldPlayBackgroundSound(
-          notificationCandidates,
-          settings,
-        );
-        if (shouldPlaySound && _canTriggerMessageFeedback()) {
-          NotificationSoundPlayer.instance.playMessageSound(settings.sound);
-        }
-      }
-      if (Platform.isWindows) {
-        for (final message in notificationCandidates) {
-          LocalNotificationService.instance.showIncomingMessage(message);
-        }
-      }
-    });
+          if (Platform.isWindows) {
+            for (final message in notificationCandidates) {
+              LocalNotificationService.instance.showIncomingMessage(message);
+            }
+          }
+        });
   }
 
   Future<void> _syncAndroidNotificationState() async {
@@ -1825,7 +1841,7 @@ class HomePageState extends State<HomePage>
       final conversationType = message.conversationType;
       final isGroupConversation =
           conversationType == NIMConversationType.team ||
-              conversationType == NIMConversationType.superTeam;
+          conversationType == NIMConversationType.superTeam;
       if (allowSession(isGroupConversation)) {
         return true;
       }
@@ -1847,7 +1863,8 @@ class HomePageState extends State<HomePage>
     if (conversationType == null) {
       return false;
     }
-    final isGroupConversation = conversationType == NIMConversationType.team ||
+    final isGroupConversation =
+        conversationType == NIMConversationType.team ||
         conversationType == NIMConversationType.superTeam;
     if (isGroupConversation) {
       if (!config.foregroundGroup) {
@@ -1962,7 +1979,7 @@ class HomePageState extends State<HomePage>
               conversationId,
             )
           : await NimCore.instance.localConversationService
-              .getConversationReadTime(conversationId);
+                .getConversationReadTime(conversationId);
       if (result.isSuccess) {
         return result.data;
       }
