@@ -63,7 +63,7 @@ import 'package:im_demo/desktop/quick_switch/desktop_quick_account_panel.dart';
 import 'package:im_demo/desktop/desktop_window_state_store.dart';
 import 'package:im_demo/desktop/windows_toolbar.dart';
 
-const channelName = "com.jxh.chat/channel";
+const channelName = "com.lld.tahc/channel";
 const pushMethodName = "pushMessage";
 
 class _UserListFetchCacheEntry {
@@ -363,7 +363,7 @@ class HomePageState extends State<HomePage>
     ChatToast.init(context);
     WidgetsBinding.instance.addObserver(this);
     initKickedOfflineListener();
-    initMessageFilter();
+    // initMessageFilter();
     // initPushConfig();
     final lifecycleState = WidgetsBinding.instance.lifecycleState;
     _isAppForeground =
@@ -789,11 +789,9 @@ class HomePageState extends State<HomePage>
   }
 
   Future<void> _insertTeamJoinedTip(NIMTeam team) async {
-    final conversationId =
-        (await NimCore.instance.conversationIdUtil.teamConversationId(
-      team.teamId,
-    ))
-            .data;
+    final conversationId = (await NimCore.instance.conversationIdUtil
+            .teamConversationId(team.teamId))
+        .data;
     if (conversationId == null) {
       return;
     }
@@ -1017,7 +1015,7 @@ class HomePageState extends State<HomePage>
     final oppoParam = {"sessionId": sessionId, "sessionType": sessionType};
     final oppoField = {
       "click_action_type": 4,
-      "click_action_activity": 'com.jxh.chat.MainActivity',
+      "click_action_activity": 'com.lld.tahc.MainActivity',
       "action_parameters": oppoParam,
       if (!alertEnabled) "notify_type": 0,
       if (!soundEnabled) "sound": 'silent',
@@ -1032,7 +1030,7 @@ class HomePageState extends State<HomePage>
     }
     pushPayload["vivoField"] = vivoField;
 
-    final huaweiClickAction = {'type': 1, 'action': 'com.jxh.chat.push'};
+    final huaweiClickAction = {'type': 1, 'action': 'com.lld.tahc.push'};
 
     final huaweiConfig = {
       'category': 'IM',

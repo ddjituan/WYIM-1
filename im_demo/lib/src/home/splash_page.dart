@@ -484,31 +484,6 @@ class _SplashState extends State<SplashPage> {
     return IMDemoConfig.AppKey;
   }
 
-  initMessageFilter() {
-    if (Platform.isWindows || Platform.isMacOS) {
-      return;
-    }
-    Alog.i(tag: 'Main', content: 'initMessageFilter start');
-    NimCore.instance.messageService.setMessageFilter(_messageFilter);
-  }
-
-  Future<bool> _messageFilter(NIMMessage message) async {
-    if (message.conversationType == NIMConversationType.p2p) {
-      return false;
-    }
-
-    NIMMessageNotificationAttachment attachment =
-        message.attachment as NIMMessageNotificationAttachment;
-    if (attachment.type == NIMMessageNotificationType.teamInvite ||
-        attachment.type == NIMMessageNotificationType.teamInviteAccept ||
-        attachment.type == NIMMessageNotificationType.teamLeave ||
-        attachment.type == NIMMessageNotificationType.teamKick ||
-        attachment.type == NIMMessageNotificationType.teamApplyPass) {
-      return true;
-    }
-    return false;
-  }
-
   Future<bool> _tryRepairWindowsCorruptedJson(Object error) async {
     if (!Platform.isWindows) {
       return false;
@@ -604,6 +579,49 @@ class _SplashState extends State<SplashPage> {
         return;
       }
     }
+  }
+
+  initMessageFilter() {
+    Alog.i(tag: 'SplashPage', content: 'initMessageFilter start');
+    NimCore.instance.messageService.setMessageFilter(_messageFilter);
+  }
+
+  Future<bool> _messageFilter(NIMMessage message) async {
+    if (message.conversationType == NIMConversationType.p2p) {
+      return false;
+    }
+
+    final userInfo = getIt<IMLoginService>().userInfo;
+    final normalUser =
+        (userInfo?.gender ?? CustomUserType.normal) == CustomUserType.normal;
+    if (message.messageType != NIMMessageType.notification) {
+      return false;
+    }
+    if (!(message.attachment is NIMMessageNotificationAttachment)) {
+      return false;
+    }
+
+    NIMMessageNotificationAttachment attachment =
+        message.attachment as NIMMessageNotificationAttachment;
+    final containsUser =
+        attachment.targetIds?.contains(userInfo?.accountId) ?? false;
+
+    if (attachment.type == NIMMessageNotificationType.teamUpdateTInfo) {
+      return attachment.updatedTeamInfo?.serverExtension?.isNotEmpty ??
+          false || attachment.updatedTeamInfo?.chatBannedMode == null;
+    } else if (attachment.type == NIMMessageNotificationType.teamKick) {
+      return normalUser && !containsUser;
+    } else if (attachment.type ==
+        NIMMessageNotificationType.teamBannedTeamMember) {
+      return normalUser && !containsUser;
+    } else if (attachment.type == NIMMessageNotificationType.teamInvite ||
+        attachment.type == NIMMessageNotificationType.teamInviteAccept ||
+        attachment.type == NIMMessageNotificationType.teamLeave ||
+        attachment.type == NIMMessageNotificationType.teamKick ||
+        attachment.type == NIMMessageNotificationType.teamApplyPass) {
+      return normalUser;
+    }
+    return false;
   }
 
   Future<AuthResult> _handleResetPassword(
