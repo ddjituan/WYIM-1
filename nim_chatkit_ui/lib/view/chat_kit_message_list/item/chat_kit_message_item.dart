@@ -1149,10 +1149,11 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
     if (senderInfo.userLevel == 10000000003) {
       return _DesktopRainbowText(displayName, style: style);
     }
-    if (senderInfo.userLevel == 10000000002) {
-      return _DesktopStaticRainbowText(displayName, style: style);
-    }
-    if (senderInfo.userLevel == 10000000001) {
+    // if (senderInfo.userLevel == 10000000002) {
+    //   return _DesktopStaticRainbowText(displayName, style: style);
+    // }
+    if (senderInfo.userLevel == 10000000001 ||
+        senderInfo.userLevel == 10000000002) {
       return Text(
         displayName,
         overflow: TextOverflow.ellipsis,
