@@ -149,7 +149,4 @@ class ConversationKitClientLocalizationsVi
 
   @override
   String get nameCardMessageType => '[Danh thiếp]';
-
-  @override
-  String get conversationSearchHint => 'Tìm kiếm cuộc trò chuyện';
 }
