@@ -6,3 +6,11 @@
 **/local_plugins/
 **/dist/
 **/config/
+im_demo/windows/.cache/nuget/nuget.exe
+im_demo/windows/flutter/generated_plugin_registrant.cc
+im_demo/windows/flutter/generated_plugin_registrant.h
+im_demo/windows/flutter/generated_plugins.cmake
+netease_common_ui/.flutter-plugins-dependencies
+nim_contactkit_ui/.flutter-plugins-dependencies
+nim_teamkit_ui/.flutter-plugins-dependencies
+nim_searchkit_ui/.flutter-plugins-dependencies
