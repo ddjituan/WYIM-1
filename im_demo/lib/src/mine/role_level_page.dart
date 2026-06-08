@@ -40,9 +40,10 @@ class _RoleLevelPageState extends State<RoleLevelPage> {
       case '10000000000':
       case '10000000001':
       case '10000000002':
-        return mobile ?? '';
+      case '10000000003':
+        return mobile ?? '0';
       default:
-        return '';
+        return '0';
     }
   }
 
@@ -67,7 +68,6 @@ class _RoleLevelPageState extends State<RoleLevelPage> {
       mobile: _selectedLevel.isEmpty ? null : _selectedLevel,
     );
     final value = await userInfoProvider.updateUserInfo(updateParams);
-    print("ddd==${value.code}");
     if (!mounted) {
       return;
     }
@@ -115,7 +115,13 @@ class _RoleLevelPageState extends State<RoleLevelPage> {
                 isExpanded: true,
                 value: _selectedLevel,
                 underline: const SizedBox.shrink(),
-                items: <String>['', '10000000000', '10000000001', '10000000002']
+                items: <String>[
+                  '0',
+                  '10000000000',
+                  '10000000001',
+                  '10000000002',
+                  '10000000003'
+                ]
                     .map(
                       (value) => DropdownMenuItem<String>(
                         value: value,
