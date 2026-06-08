@@ -40,9 +40,9 @@ class _RoleLevelPageState extends State<RoleLevelPage> {
       case '10000000001':
       case '10000000002':
       case '10000000003':
-        return mobile ?? '';
+        return mobile ?? '0';
       default:
-        return '';
+        return '0';
     }
   }
 
@@ -68,7 +68,6 @@ class _RoleLevelPageState extends State<RoleLevelPage> {
     final updateParams = NIMUserUpdateParam(
         mobile: _selectedLevel.isEmpty ? null : _selectedLevel);
     final value = await userInfoProvider.updateUserInfo(updateParams);
-    print("ddd==${value.code}");
     if (!mounted) {
       return;
     }
@@ -117,7 +116,7 @@ class _RoleLevelPageState extends State<RoleLevelPage> {
                 value: _selectedLevel,
                 underline: const SizedBox.shrink(),
                 items: <String>[
-                  '',
+                  '0',
                   '10000000000',
                   '10000000001',
                   '10000000002',
