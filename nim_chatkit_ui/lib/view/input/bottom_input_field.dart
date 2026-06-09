@@ -1006,11 +1006,12 @@ class BottomInputFieldState extends State<BottomInputField>
     _focusNode.unfocus();
     _hideMobileAttachmentMenu();
 
+    PermissionState permissionState;
     try {
-      final PermissionState permissionState = await AssetPicker.permissionCheck(
+      permissionState = await AssetPicker.permissionCheck(
         requestOption: PermissionRequestOption(
           androidPermission: const AndroidPermission(
-            type: RequestType.common,
+            type: RequestType.image,
             mediaLocation: false,
           ),
         ),
@@ -1032,17 +1033,11 @@ class BottomInputFieldState extends State<BottomInputField>
       return;
     }
 
-    final List<AssetEntity>? result;
+    await _warmUpAlbumPermissionIfNeeded(permissionState);
+
+    List<AssetEntity>? result;
     try {
-      result = await AssetPicker.pickAssets(
-        context,
-        pickerConfig: AssetPickerConfig(
-          requestType: RequestType.common,
-          maxAssets: 9,
-          shouldRevertGrid: false,
-          limitedPermissionOverlayPredicate: (state) => false,
-        ),
-      );
+      result = await _pickChatImageAssets();
     } catch (_) {
       await PermissionDialogHelper.showPermissionDeniedDialog(
         context,
@@ -1116,6 +1111,38 @@ class BottomInputFieldState extends State<BottomInputField>
         }
       }
     }
+  }
+
+  Future<void> _warmUpAlbumPermissionIfNeeded(
+      PermissionState permissionState) async {
+    if (!Platform.isIOS) {
+      return;
+    }
+    if (permissionState != PermissionState.authorized &&
+        permissionState != PermissionState.limited) {
+      return;
+    }
+    try {
+      final status = await Permission.photos.status;
+      if (!status.isGranted && !status.isLimited) {
+        await Permission.photos.request();
+      }
+    } catch (_) {
+      // ignore warm-up failures
+    }
+    await Future.delayed(const Duration(milliseconds: 120));
+  }
+
+  Future<List<AssetEntity>?> _pickChatImageAssets() {
+    return AssetPicker.pickAssets(
+      context,
+      pickerConfig: AssetPickerConfig(
+        requestType: RequestType.image,
+        maxAssets: 9,
+        shouldRevertGrid: false,
+        limitedPermissionOverlayPredicate: (state) => false,
+      ),
+    );
   }
 
   Future<File?> _loadAssetFile(AssetEntity asset) async {

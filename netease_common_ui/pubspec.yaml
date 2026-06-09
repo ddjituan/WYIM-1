@@ -35,10 +35,10 @@ dependencies:
   device_info_plus: ^10.1.0
 
 #  imagePicker
-  wechat_assets_picker: ^10.1.1
+  wechat_assets_picker: ^10.1.2
 
   extended_image: '>=8.3.0 <11.0.0'
-  photo_manager: ^3.5.0
+  photo_manager: ^3.9.0
   photo_manager_image_provider: ^2.2.0
   video_player: ^2.7.0
   visibility_detector: ^0.4.0
