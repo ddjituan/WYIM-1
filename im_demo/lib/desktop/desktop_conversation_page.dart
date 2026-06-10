@@ -55,10 +55,13 @@ class DesktopConversationPageState extends State<DesktopConversationPage> {
   late final ConversationItemConfig _desktopItemConfig;
   static const Color _selectedBackgroundColor = Color(0xFFE0E0E0);
   bool _isCompactChatRouteVisible = false;
+  bool _showScrollToTop = false;
+  static const double _scrollToTopThreshold = 200.0;
 
   @override
   void initState() {
     super.initState();
+    _scrollController.addListener(_onScrollChanged);
     _baseConfig = ConversationKitClient.instance.conversationUIConfig;
     final baseItem = _baseConfig.itemConfig;
     _desktopItemConfig = ConversationItemConfig(
@@ -96,8 +99,27 @@ class DesktopConversationPageState extends State<DesktopConversationPage> {
     );
   }
 
+  void _onScrollChanged() {
+    final shouldShow = _scrollController.hasClients &&
+        _scrollController.offset > _scrollToTopThreshold;
+    if (shouldShow != _showScrollToTop) {
+      setState(() {
+        _showScrollToTop = shouldShow;
+      });
+    }
+  }
+
+  void _scrollToTop() {
+    _scrollController.animateTo(
+      0,
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeOut,
+    );
+  }
+
   @override
   void dispose() {
+    _scrollController.removeListener(_onScrollChanged);
     _scrollController.dispose();
     super.dispose();
   }
@@ -711,17 +733,45 @@ class DesktopConversationPageState extends State<DesktopConversationPage> {
                 child: widget.topWidget!,
               ),
             Expanded(
-              child: PrimaryScrollController(
-                controller: _scrollController,
-                child: Scrollbar(
-                  controller: _scrollController,
-                  thumbVisibility: Platform.isMacOS,
-                  child: ConversationList(
-                    config: _desktopItemConfig,
-                    onUnreadCountChanged: widget.onUnreadCountChanged,
-                    scrollController: _scrollController,
+              child: Stack(
+                children: [
+                  PrimaryScrollController(
+                    controller: _scrollController,
+                    child: Scrollbar(
+                      controller: _scrollController,
+                      thumbVisibility: Platform.isMacOS,
+                      child: ConversationList(
+                        config: _desktopItemConfig,
+                        onUnreadCountChanged: widget.onUnreadCountChanged,
+                        scrollController: _scrollController,
+                      ),
+                    ),
                   ),
-                ),
+                  if (_showScrollToTop)
+                    Positioned(
+                      right: 12,
+                      bottom: 12,
+                      child: AnimatedOpacity(
+                        opacity: _showScrollToTop ? 1.0 : 0.0,
+                        duration: const Duration(milliseconds: 200),
+                        child: SizedBox(
+                          width: 36,
+                          height: 36,
+                          child: FloatingActionButton(
+                            mini: true,
+                            heroTag: 'conversation_scroll_to_top',
+                            onPressed: _scrollToTop,
+                            backgroundColor: Colors.white,
+                            foregroundColor: const Color(0xFF666666),
+                            elevation: 3,
+                            tooltip: '回到顶部',
+                            child:
+                                const Icon(Icons.keyboard_arrow_up, size: 20),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
               ),
             ),
           ],
