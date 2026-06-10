@@ -1,7 +1,7 @@
 {
   "@@locale": "zh",
-  "appName": "有赞门店",
-  "yunxinName": "有赞门店",
+  "appName": "小鹅通",
+  "yunxinName": "小鹅通",
   "yunxinDesc": "真正稳定的IM 云服务",
   "welcomeButton": "注册/登录",
   "message": "消息",
@@ -18,7 +18,7 @@
     }
   },
   "mineCollect": "收藏",
-  "mineAbout": "关于有赞门店",
+  "mineAbout": "关于小鹅通",
   "mineSetting": "设置",
   "mineVersion": "版本号",
   "mineProduct": "产品介绍",
@@ -532,7 +532,7 @@
       }
     }
   },
-  "homeWindowsTitleFallback": "有赞门店",
+  "homeWindowsTitleFallback": "小鹅通",
   "homeQuickAccountPanelLabel": "账号快捷管理",
   "quickAccountEmptyTitle": "暂未添加任何账号",
   "quickAccountEmptySubtitle": "登录后会自动记录，或点击右上角加号快速添加。",

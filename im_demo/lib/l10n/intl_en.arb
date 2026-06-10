@@ -1,7 +1,7 @@
 {
   "@@locale": "en",
-  "appName": "有赞门店",
-  "yunxinName": "有赞门店",
+  "appName": "小鹅通",
+  "yunxinName": "小鹅通",
   "yunxinDesc": "Stable instant messaging service",
   "welcomeButton": "register/login",
   "message": "message",
@@ -550,7 +550,7 @@
   ,"trayMenuShow": "Show App"
   ,"trayMenuExit": "Exit"
   ,"errorUnknown": "Unknown error"
-  ,"homeWindowsTitleFallback": "有赞门店"
+  ,"homeWindowsTitleFallback": "小鹅通"
   ,"homeQuickAccountPanelLabel": "Switch account"
   ,"quickAccountEmptyTitle": "No accounts added yet"
   ,"quickAccountEmptySubtitle": "Accounts will be saved after login, or click the + in the top right to add quickly."
