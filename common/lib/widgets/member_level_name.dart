@@ -55,6 +55,7 @@ class MemberLevelName extends StatelessWidget {
     super.key,
     required this.name,
     this.level,
+    this.showLevelLabel = true,
     this.style,
     this.maxLines = 1,
     this.overflow = TextOverflow.ellipsis,
@@ -63,6 +64,7 @@ class MemberLevelName extends StatelessWidget {
 
   final String name;
   final dynamic level;
+  final bool showLevelLabel;
   final TextStyle? style;
   final int maxLines;
   final TextOverflow overflow;
@@ -78,7 +80,7 @@ class MemberLevelName extends StatelessWidget {
           fontWeight: FontWeight.bold,
         );
     final resolvedLevel = MemberLevel.parse(level);
-    final bool shouldPrefixUserLevel = resolvedLevel != null;
+    final bool shouldPrefixUserLevel = showLevelLabel && resolvedLevel != null;
     final displayName = shouldPrefixUserLevel
         ? '${MemberLevel.label(resolvedLevel)}·$name'
         : name;

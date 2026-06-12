@@ -268,6 +268,7 @@ class _TeamMessageHistoryPageState extends State<TeamMessageHistoryPage> {
         navigator.pop();
       }
     }
+    await WidgetsBinding.instance.endOfFrame;
 
     if (NavigationHelper.isDesktop) {
       final registry = DesktopNavigatorRegistry.instance;

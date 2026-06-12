@@ -34,6 +34,7 @@ import 'package:nim_chatkit/manager/ai_user_manager.dart';
 import 'package:nim_chatkit/message/message_helper.dart';
 import 'package:nim_chatkit/message/message_reply_info.dart';
 import 'package:nim_chatkit/message/message_revoke_info.dart';
+import 'package:nim_chatkit/model/team_models.dart';
 import 'package:nim_chatkit/repo/chat_message_repo.dart';
 import 'package:nim_chatkit/repo/team_repo.dart';
 import 'package:nim_chatkit_ui/chat_kit_client.dart';
@@ -1030,11 +1031,13 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
       NIMMessage message, String accId,
       {String? teamId}) async {
     try {
+      UserInfoWithTeam? teamMember;
       if (teamId != null && teamId.isNotEmpty) {
-        final cachedMember = NIMChatCache.instance.getTeamMember(accId, teamId);
-        if (cachedMember == null) {
+        teamMember = NIMChatCache.instance.getTeamMember(accId, teamId);
+        if (teamMember == null) {
           await getTeamMemberListByIdsDedup(
               teamId, _currentTeamType(), [accId]);
+          teamMember = NIMChatCache.instance.getTeamMember(accId, teamId);
         }
       }
 
@@ -1042,6 +1045,8 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
           await getIt<ContactProvider>().getContact(accId, needFriend: false);
       dynamic mobile = contact?.user.mobile;
       int? gender = contact?.user.gender;
+      mobile ??= teamMember?.userInfo?.mobile;
+      gender ??= teamMember?.userInfo?.gender;
       if ((mobile == null || (mobile is String && mobile.trim().isEmpty)) ||
           gender == null) {
         final messageMeta = _extractSenderMetaFromServerExtension(message);

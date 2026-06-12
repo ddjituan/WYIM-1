@@ -75,6 +75,7 @@ class _LastMessageInfo {
     this.isDraft = false,
     this.senderName,
     this.isSystemAccount = false,
+    this.userLevel,
     this.enterpriseAccount,
     this.serverExtension,
   });
@@ -83,6 +84,7 @@ class _LastMessageInfo {
   final bool isDraft;
   final String? senderName;
   final bool isSystemAccount;
+  final dynamic userLevel;
   final EnterpriseAccount? enterpriseAccount;
   final String? serverExtension;
 }
@@ -150,12 +152,14 @@ class ConversationItem extends StatelessWidget {
       }
     }
     bool isSystemAccount = false;
+    dynamic userLevel;
     EnterpriseAccount? enterpriseAccount;
     if (!_isGroupConversation && getIt.isRegistered<ContactProvider>()) {
       try {
         final contact = await getIt<ContactProvider>()
-            .getContact(conversationInfo.targetId);
+            .getContact(conversationInfo.targetId, needFriend: false);
         isSystemAccount = contact?.user.gender == CustomUserType.system;
+        userLevel = contact?.user.mobile;
         enterpriseAccount =
             EnterpriseAccount.fromJson(jsonDecode(contact?.user.email ?? '{}'));
       } catch (_) {}
@@ -165,6 +169,7 @@ class ConversationItem extends StatelessWidget {
       isDraft: isDraft,
       senderName: senderName,
       isSystemAccount: isSystemAccount,
+      userLevel: userLevel,
       enterpriseAccount: enterpriseAccount,
       serverExtension: lastMsg?.serverExtension,
     );
@@ -467,16 +472,16 @@ class ConversationItem extends StatelessWidget {
                                     child: Row(
                                       children: [
                                         Flexible(
-                                          child: Text(
-                                            conversationInfo.getName(),
-                                            overflow: TextOverflow.ellipsis,
+                                          child: MemberLevelName(
+                                            name: conversationInfo.getName(),
+                                            level: messageInfo.userLevel,
+                                            showLevelLabel: false,
                                             maxLines: 1,
-                                            textScaler: scaler,
+                                            overflow: TextOverflow.ellipsis,
+                                            forceRedColor: showSystemBadge,
                                             style: TextStyle(
                                               fontSize: config.itemTitleSize,
-                                              color: showSystemBadge
-                                                  ? const Color(0xFFE6605C)
-                                                  : config.itemTitleColor,
+                                              color: config.itemTitleColor,
                                               fontWeight: FontWeight.bold,
                                               height: 1.3,
                                             ),

@@ -589,10 +589,13 @@ class _ContactDetailCustomPageState extends State<ContactDetailCustomPage> {
                       Row(
                         children: [
                           Flexible(
-                            child: Text(
-                              primaryLabel,
+                            child: MemberLevelName(
+                              name: primaryLabel,
+                              level: contact.user.mobile,
+                              showLevelLabel: false,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
+                              forceRedColor: isSystemAccount,
                               style: TextStyle(
                                 fontSize: 20,
                                 color: primaryTextColor,
@@ -945,8 +948,13 @@ class _ContactDetailCustomPageState extends State<ContactDetailCustomPage> {
             ),
           ),
           const SizedBox(height: 6),
-          Text(
-            displayNickname,
+          MemberLevelName(
+            name: displayNickname,
+            level: contact.user.mobile,
+            showLevelLabel: false,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            forceRedColor: contact.user.gender == CustomUserType.system,
             style: const TextStyle(
               fontSize: 15,
               color: CommonColors.color_333333,

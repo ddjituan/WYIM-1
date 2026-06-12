@@ -156,9 +156,7 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
   Timer? _typingTimer;
 
   // 桌面端标题/状态可选中支持
-  final FocusNode _titleFocusNode = FocusNode(debugLabel: 'chat_title_focus');
   final FocusNode _statusFocusNode = FocusNode(debugLabel: 'chat_status_focus');
-  final GlobalKey _titleSelectableKey = GlobalKey();
   final GlobalKey _statusSelectableKey = GlobalKey();
 
   int _remainTime = 5;
@@ -189,6 +187,10 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
   bool _loadingPinnedMessage = false;
   StreamSubscription<NIMMessagePinNotification>? _pinSubscription;
   ChatViewModel? _cachedViewModel;
+  String? _consumedNavigationAnchorKey;
+  bool _navigationAnchorLocating = false;
+  String? _navigationAnchorRetryKey;
+  DateTime? _navigationAnchorRetryStartedAt;
 
   void _info(String msg) {
     LogUtils.instance.i('ChatPage', msg);
@@ -959,7 +961,6 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
     _typingTimer?.cancel();
     ChatAudioPlayer.instance.release();
     _teamDismissSub?.cancel();
-    _titleFocusNode.dispose();
     _statusFocusNode.dispose();
     _clearChattingAccount();
     autoController.removeListener(_handleScrollChange);
@@ -1317,11 +1318,25 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
       }
     }
 
-    return messages.indexWhere((element) {
+    final byTimeAndSender = messages.indexWhere((element) {
       final message = element.nimMessage;
       return message.createTime == target.createTime &&
           message.senderId == target.senderId;
     });
+    if (byTimeAndSender >= 0) {
+      return byTimeAndSender;
+    }
+
+    final targetCreateTime = target.createTime;
+    if (targetCreateTime != null) {
+      final byCreateTimeOnly = messages.indexWhere(
+          (element) => element.nimMessage.createTime == targetCreateTime);
+      if (byCreateTimeOnly >= 0) {
+        return byCreateTimeOnly;
+      }
+    }
+
+    return -1;
   }
 
   int? _findMessageIndexByRefer(
@@ -1362,11 +1377,11 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
     return null;
   }
 
-  Future<void> _scrollToPinnedMessage(NIMMessage message,
+  Future<bool> _scrollToPinnedMessage(NIMMessage message,
       {ChatViewModel? viewModel}) async {
     final vm = viewModel ?? _cachedViewModel;
     if (vm == null) {
-      return;
+      return false;
     }
 
     Future<bool> tryScroll() async {
@@ -1386,27 +1401,126 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
     }
 
     if (await tryScroll()) {
-      return;
+      return true;
     }
 
     await vm.loadMessageWithAnchor(message);
     if (!mounted) {
-      return;
+      return false;
     }
 
     await WidgetsBinding.instance.endOfFrame;
     if (!mounted) {
-      return;
+      return false;
     }
     if (await tryScroll()) {
+      return true;
+    }
+
+    final completer = Completer<bool>();
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) {
+        if (!completer.isCompleted) {
+          completer.complete(false);
+        }
+        return;
+      }
+      final located = await tryScroll();
+      if (!completer.isCompleted) {
+        completer.complete(located);
+      }
+    });
+    return completer.future;
+  }
+
+  String? _anchorIdentity(NIMMessage? message) {
+    if (message == null) {
+      return null;
+    }
+
+    final clientId = message.messageClientId;
+    if (clientId?.isNotEmpty == true) {
+      return 'c:$clientId';
+    }
+
+    final serverId = message.messageServerId;
+    if (serverId?.isNotEmpty == true && serverId != '0' && serverId != '-1') {
+      return 's:$serverId';
+    }
+
+    final createTime = message.createTime;
+    final senderId = message.senderId;
+    if (createTime != null && senderId?.isNotEmpty == true) {
+      return 't:$createTime:$senderId';
+    }
+
+    if (createTime != null) {
+      return 't:$createTime';
+    }
+
+    return null;
+  }
+
+  void _maybeLocateNavigationAnchor(ChatViewModel viewModel) {
+    const locateTimeout = Duration(seconds: 8);
+    const retryDelay = Duration(milliseconds: 220);
+
+    final anchor = widget.anchor;
+    final anchorKey = _anchorIdentity(anchor);
+    if (anchor == null || anchorKey == null) {
+      return;
+    }
+    if (_navigationAnchorRetryKey != anchorKey) {
+      _navigationAnchorRetryKey = anchorKey;
+      _navigationAnchorRetryStartedAt = null;
+    }
+    if (_consumedNavigationAnchorKey == anchorKey ||
+        _navigationAnchorLocating) {
       return;
     }
 
+    final now = DateTime.now();
+    _navigationAnchorRetryStartedAt ??= now;
+    final startedAt = _navigationAnchorRetryStartedAt!;
+    if (now.difference(startedAt) > locateTimeout) {
+      return;
+    }
+
+    final bool listReady =
+        _messageListKey.currentState != null && autoController.hasClients;
+    if (!listReady) {
+      Future.delayed(retryDelay, () {
+        if (!mounted) {
+          return;
+        }
+        _maybeLocateNavigationAnchor(viewModel);
+      });
+      return;
+    }
+
+    _navigationAnchorLocating = true;
     WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) {
+        _navigationAnchorLocating = false;
+        return;
+      }
+      final located =
+          await _scrollToPinnedMessage(anchor, viewModel: viewModel);
+      _navigationAnchorLocating = false;
       if (!mounted) {
         return;
       }
-      await tryScroll();
+      if (located) {
+        _consumedNavigationAnchorKey = anchorKey;
+        _navigationAnchorRetryStartedAt = null;
+        return;
+      }
+      Future.delayed(retryDelay, () {
+        if (!mounted) {
+          return;
+        }
+        _maybeLocateNavigationAnchor(viewModel);
+      });
     });
   }
 
@@ -1538,6 +1652,19 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
     setState(() {
       _showDesktopQuickReplyPanel = visible;
     });
+  }
+
+  @override
+  void didUpdateWidget(covariant ChatPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final oldAnchorKey = _anchorIdentity(oldWidget.anchor);
+    final newAnchorKey = _anchorIdentity(widget.anchor);
+    if (oldAnchorKey != newAnchorKey) {
+      _consumedNavigationAnchorKey = null;
+      _navigationAnchorLocating = false;
+      _navigationAnchorRetryKey = null;
+      _navigationAnchorRetryStartedAt = null;
+    }
   }
 
   Future<void> _ensureQuickRepliesLoaded() async {
@@ -1732,6 +1859,7 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
           builder: (context, wg) {
             final chatViewModel = context.watch<ChatViewModel>();
             _cachedViewModel = chatViewModel;
+            _maybeLocateNavigationAnchor(chatViewModel);
             final Widget? loginInfoBanner =
                 _buildLoginInfoBanner(chatViewModel);
             final Widget? pinnedBanner = _buildPinnedMessageBanner();
@@ -1812,12 +1940,6 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
               }
             }
 
-            final TextStyle titleTextStyle = const TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
-              color: CommonColors.color_333333,
-            );
-
             final TextStyle statusTextStyle = (Theme.of(context)
                         .textTheme
                         .bodySmall ??
@@ -1825,23 +1947,29 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
                 .copyWith(color: statusColor ?? Theme.of(context).primaryColor);
 
             final bool showSystemBadge = isSystemAccount;
+            final dynamic titleLevel = isP2PConversation
+                ? chatViewModel.contactInfo?.user.mobile
+                : null;
+            final Widget titleNameWidget = MemberLevelName(
+              name: title,
+              level: titleLevel,
+              showLevelLabel: false,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              forceRedColor: showSystemBadge,
+              style: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+                color: CommonColors.color_333333,
+              ),
+            );
             final Widget titleLabel = showSystemBadge
                 ? Row(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       Flexible(
-                        child: _buildDesktopSelectableText(
-                          title,
-                          const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFFE6605C),
-                          ),
-                          maxLines: 1,
-                          key: _titleSelectableKey,
-                          focusNode: _titleFocusNode,
-                        ),
+                        child: titleNameWidget,
                       ),
                       SvgPicture.asset(
                         'images/admin.svg',
@@ -1851,17 +1979,7 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
                       ),
                     ],
                   )
-                : _buildDesktopSelectableText(
-                    title,
-                    const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: CommonColors.color_333333,
-                    ),
-                    maxLines: 1,
-                    key: _titleSelectableKey,
-                    focusNode: _titleFocusNode,
-                  );
+                : titleNameWidget;
 
             final List<Widget> titleColumnChildren = <Widget>[
               titleLabel,
@@ -1978,7 +2096,8 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
                                       popMenuAction: widget.customPopActions ??
                                           chatUIConfig?.messageClickListener
                                               ?.customPopActions,
-                                      anchor: widget.anchor,
+                                      // 导航锚点统一走 _scrollToPinnedMessage，避免和列表内 anchor 逻辑互相抢滚动。
+                                      anchor: null,
                                       messageBuilder: widget.messageBuilder ??
                                           chatUIConfig?.messageBuilder,
                                       onTapAvatar: (String? userId,
