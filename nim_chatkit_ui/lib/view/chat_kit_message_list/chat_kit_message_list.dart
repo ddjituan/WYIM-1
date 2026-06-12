@@ -9,6 +9,7 @@ import 'package:common/error_code.dart';
 import 'package:flutter/material.dart';
 import 'package:common/common.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:netease_common/netease_common.dart';
 import 'package:netease_common_ui/ui/dialog.dart';
@@ -136,6 +137,10 @@ class ChatKitMessageListState extends State<ChatKitMessageList>
   int _seenRebaseVersion = 0;
   bool _pendingResetJump = false;
   Timer? _autoScrollRequestTimer;
+  int _frozenIncomingMessageCount = 0;
+  bool _anchorLoadInProgress = false;
+  bool _pendingCountNotifyScheduled = false;
+  int _lastNotifiedPendingCount = -1;
 
   void _applyResetIfNeeded() {
     if (widget.resetVersion == _seenResetVersion) {
@@ -166,7 +171,36 @@ class ChatKitMessageListState extends State<ChatKitMessageList>
   void _notifyPendingNewMessageCount() {
     final callback = widget.onPendingNewMessageCountChanged;
     if (callback != null) {
-      callback(_pendingNewMessageCount);
+      final count = _pendingNewMessageCount + _frozenIncomingMessageCount;
+      if (_lastNotifiedPendingCount == count) {
+        return;
+      }
+
+      final phase = WidgetsBinding.instance.schedulerPhase;
+      final shouldDefer = phase == SchedulerPhase.persistentCallbacks;
+      if (shouldDefer) {
+        if (_pendingCountNotifyScheduled) {
+          return;
+        }
+        _pendingCountNotifyScheduled = true;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          _pendingCountNotifyScheduled = false;
+          if (!mounted) {
+            return;
+          }
+          final deferredCount =
+              _pendingNewMessageCount + _frozenIncomingMessageCount;
+          if (_lastNotifiedPendingCount == deferredCount) {
+            return;
+          }
+          _lastNotifiedPendingCount = deferredCount;
+          callback(deferredCount);
+        });
+        return;
+      }
+
+      _lastNotifiedPendingCount = count;
+      callback(count);
     }
   }
 
@@ -235,6 +269,44 @@ class ChatKitMessageListState extends State<ChatKitMessageList>
       changeCount: changeCount,
       isRemove: isRemove,
     ));
+  }
+
+  void _syncIncomingMessageHoldState(ChatViewModel viewModel) {
+    viewModel.updateHoldIncomingMessages(!_isNearBottom);
+  }
+
+  void _handleFrozenIncomingMessageCountChanged(int count) {
+    if (!mounted || _frozenIncomingMessageCount == count) {
+      return;
+    }
+    setState(() {
+      _frozenIncomingMessageCount = count;
+    });
+    _notifyPendingNewMessageCount();
+  }
+
+  Future<void> jumpToMessageIndex(int index,
+      {bool rebaseUnreadAfterJump = false}) async {
+    if (!mounted || !widget.scrollController.hasClients || index < 0) {
+      return;
+    }
+    if (_isNearBottom) {
+      setState(() {
+        _isNearBottom = false;
+      });
+    }
+    try {
+      await _observerController.innerJumpTo(index: index, alignment: 0.5);
+      await widget.scrollController.highlight(index);
+      if (rebaseUnreadAfterJump) {
+        rebaseUnreadBaseline();
+      }
+      await Future.delayed(const Duration(milliseconds: 350));
+      if (!mounted) {
+        return;
+      }
+      await widget.scrollController.highlight(index);
+    } catch (_) {}
   }
 
   void _handleMessageVisible(ChatMessage message) {
@@ -756,27 +828,18 @@ class ChatKitMessageListState extends State<ChatKitMessageList>
 
     if (index >= 0) {
       findAnchor = null;
+      _anchorLoadInProgress = false;
       _logI('scrollToAnchor: found anchor index found:$index');
-      if (mounted) {
-        setState(() {
-          _isNearBottom = false;
-        });
-      }
-      widget.scrollController
-          .scrollToIndex(index, duration: Duration(milliseconds: 500))
-          .then((value) async {
-        await widget.scrollController
-            .scrollToIndex(index, preferPosition: AutoScrollPosition.middle);
-        await widget.scrollController.highlight(index);
-        rebaseUnreadBaseline();
-        await Future.delayed(const Duration(milliseconds: 350));
-        await widget.scrollController.highlight(index);
-      });
+      unawaited(jumpToMessageIndex(index, rebaseUnreadAfterJump: true));
       return;
     }
 
     _logI(
         'scrollToAnchor: not found in ${messages.length} items, _findAnchorRemote -->> ');
+    if (_anchorLoadInProgress) {
+      return;
+    }
+    _anchorLoadInProgress = true;
     _findAnchorRemote(anchor);
   }
 
@@ -822,6 +885,7 @@ class ChatKitMessageListState extends State<ChatKitMessageList>
     if (!mounted) {
       return;
     }
+    final viewModel = context.read<ChatViewModel>();
     final bool holdingPending = _awaitingUserScrollBeforeClearingUnread &&
         _firstUnreadMessageKey != null &&
         _pendingNewMessageCount > 0;
@@ -830,10 +894,10 @@ class ChatKitMessageListState extends State<ChatKitMessageList>
         setState(() {
           _isNearBottom = false;
         });
+        _syncIncomingMessageHoldState(viewModel);
       }
       return;
     }
-    final viewModel = context.read<ChatViewModel>();
     if (atBottom) {
       final messages = viewModel.messageList;
       var pending = _calculatePendingMessageCount(messages);
@@ -870,6 +934,7 @@ class ChatKitMessageListState extends State<ChatKitMessageList>
         _notifyPendingNewMessageCount();
         if (_isNearBottom) {}
       }
+      _syncIncomingMessageHoldState(viewModel);
       return;
     }
     if (_isNearBottom) {
@@ -877,6 +942,7 @@ class ChatKitMessageListState extends State<ChatKitMessageList>
         _isNearBottom = false;
       });
     }
+    _syncIncomingMessageHoldState(viewModel);
   }
 
   bool _isEffectivelyNearBottom() {
@@ -1467,7 +1533,23 @@ class ChatKitMessageListState extends State<ChatKitMessageList>
   }
 
   _findAnchorRemote(NIMMessage anchor) {
-    context.read<ChatViewModel>().loadMessageWithAnchor(anchor);
+    unawaited(_loadAnchorWindowAndScroll(anchor));
+  }
+
+  Future<void> _loadAnchorWindowAndScroll(NIMMessage anchor) async {
+    try {
+      await context.read<ChatViewModel>().loadMessageWithAnchor(anchor);
+    } finally {
+      _anchorLoadInProgress = false;
+    }
+    if (!mounted || findAnchor == null) {
+      return;
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && findAnchor != null) {
+        _scrollToAnchor(anchor);
+      }
+    });
   }
 
   _loadMore() async {
@@ -1597,7 +1679,10 @@ class ChatKitMessageListState extends State<ChatKitMessageList>
     widget.scrollController.addListener(_scrollListener!);
     _attachedViewModel = context.read<ChatViewModel>()
       ..scrollToEnd = _handleAutoScrollRequest
-      ..onMessageListWillChange = _handleMessageListWillChange;
+      ..onMessageListWillChange = _handleMessageListWillChange
+      ..onPendingIncomingMessageCountChanged =
+          _handleFrozenIncomingMessageCountChanged;
+    _syncIncomingMessageHoldState(_attachedViewModel!);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || !widget.scrollController.hasClients) {
         return;
@@ -1616,6 +1701,7 @@ class ChatKitMessageListState extends State<ChatKitMessageList>
     _autoScrollRequestTimer?.cancel();
     _attachedViewModel?.scrollToEnd = null;
     _attachedViewModel?.onMessageListWillChange = null;
+    _attachedViewModel?.onPendingIncomingMessageCountChanged = null;
     IMKitRouter.instance.routeObserver.unsubscribe(this);
     super.dispose();
   }

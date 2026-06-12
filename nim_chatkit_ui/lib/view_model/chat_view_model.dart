@@ -397,6 +397,7 @@ class ChatViewModel extends ChangeNotifier {
 
   bool initListener = false;
   static const int messageLimit = 100;
+  static const int anchorWindowLimit = 10;
 
   //是否是多选状态
   bool _isMultiSelected = false;
@@ -539,69 +540,66 @@ class ChatViewModel extends ChangeNotifier {
 
   List<ChatMessage> get messageList => _messageList.toList();
 
-  Future<void> _handleSensitiveAlerts(List<NIMMessage> messages) async {
-    if (conversationType != NIMConversationType.team ||
-        messages.isEmpty ||
-        _myTeamRole == null) {
-      return;
-    }
-    final isPrivileged = _myTeamRole == NIMTeamMemberRole.memberRoleOwner ||
-        _myTeamRole == NIMTeamMemberRole.memberRoleManager;
-    if (!isPrivileged) {
-      return;
+  bool _isSameMessageIdentity(NIMMessage left, NIMMessage right) {
+    final leftClientId = left.messageClientId;
+    final rightClientId = right.messageClientId;
+    if (leftClientId?.isNotEmpty == true &&
+        leftClientId == rightClientId &&
+        rightClientId?.isNotEmpty == true) {
+      return true;
     }
 
-    final hintMessages = <ChatMessage>[];
+    final leftServerId = left.messageServerId;
+    final rightServerId = right.messageServerId;
+    if (leftServerId?.isNotEmpty == true &&
+        leftServerId == rightServerId &&
+        rightServerId?.isNotEmpty == true) {
+      return true;
+    }
+
+    return left.createTime == right.createTime &&
+        left.senderId == right.senderId;
+  }
+
+  bool _holdIncomingMessageUpdates = false;
+  final List<ChatMessage> _pendingIncomingMessages = [];
+  ValueChanged<int>? onPendingIncomingMessageCountChanged;
+
+  void updateHoldIncomingMessages(bool hold) {
+    if (_holdIncomingMessageUpdates == hold) {
+      return;
+    }
+    _holdIncomingMessageUpdates = hold;
+    onPendingIncomingMessageCountChanged?.call(_pendingIncomingMessages.length);
+    if (!hold) {
+      _flushPendingIncomingMessages();
+    }
+  }
+
+  void _flushPendingIncomingMessages() {
+    if (_pendingIncomingMessages.isEmpty) {
+      onPendingIncomingMessageCountChanged?.call(0);
+      return;
+    }
+    final pending = List<ChatMessage>.from(_pendingIncomingMessages);
+    _pendingIncomingMessages.clear();
+    onPendingIncomingMessageCountChanged?.call(0);
+    _insertMessages(pending, toEnd: false);
+    _scrollToEnd?.call();
+  }
+
+  void _queueIncomingMessages(List<ChatMessage> messages) {
     for (final message in messages) {
-      if (_messageContainsSensitiveAlert(message)) {
-        final hint = await _buildSensitiveHintMessage(message.createTime);
-        if (hint != null) {
-          hintMessages.add(hint);
-        }
+      final index = _pendingIncomingMessages.indexWhere((element) {
+        return _isSameMessageIdentity(element.nimMessage, message.nimMessage);
+      });
+      if (index >= 0) {
+        _pendingIncomingMessages[index] = message;
+      } else {
+        _pendingIncomingMessages.add(message);
       }
     }
-
-    if (hintMessages.isNotEmpty) {
-      _insertMessages(hintMessages, toEnd: false);
-    }
-  }
-
-  bool _messageContainsSensitiveAlert(NIMMessage message) {
-    final extension = message.serverExtension;
-    if (extension == null || extension.isEmpty) {
-      return false;
-    }
-    try {
-      final data = jsonDecode(extension);
-      if (data is Map && data['sensitive_alert'] == true) {
-        return true;
-      }
-    } catch (_) {
-      return false;
-    }
-    return false;
-  }
-
-  Future<ChatMessage?> _buildSensitiveHintMessage(int? referenceTime) async {
-    final tipResult =
-        await MessageCreator.createTipsMessage('(该消息触发违禁词,仅群主管理员可见)');
-    if (!tipResult.isSuccess || tipResult.data == null) {
-      return null;
-    }
-    final message = tipResult.data!;
-    message.conversationId = conversationId;
-    message.conversationType = conversationType;
-    message.senderId = IMKitClient.account();
-    message.messageConfig =
-        NIMMessageConfig(unreadEnabled: false, historyEnabled: false);
-    if (referenceTime != null) {
-      message.createTime = referenceTime;
-    }
-    NimCore.instance.messageService.insertMessageToLocal(
-      message: tipResult.data!,
-      conversationId: conversationId,
-    );
-    return ChatMessage(message);
+    onPendingIncomingMessageCountChanged?.call(_pendingIncomingMessages.length);
   }
 
   final Map<String, List<NIMMessageQuickComment>> _quickCommentMap = {};
@@ -740,11 +738,17 @@ class ChatViewModel extends ChangeNotifier {
         var res = await ChatMessageRepo.fillUserInfo(list);
         //用户数据填充完成后再更新过滤
         //解决非常罕见的在填充数据时，消息状态更新回调，导致消息多一条的问题
-        _insertMessages(
-            res
-                .where((element) => !_updateNimMessage(element.nimMessage))
-                .toList(),
-            toEnd: false);
+        final incoming = res
+            .where((element) => !_updateNimMessage(element.nimMessage))
+            .toList();
+        if (incoming.isEmpty) {
+          return;
+        }
+        if (_holdIncomingMessageUpdates) {
+          _queueIncomingMessages(incoming);
+          return;
+        }
+        _insertMessages(incoming, toEnd: false);
         _scrollToEnd?.call();
       }
     }));
@@ -1243,6 +1247,8 @@ class ChatViewModel extends ChangeNotifier {
     isMultiSelected = false;
     _selectedMessages.clear();
     _messageList.clear();
+    _pendingIncomingMessages.clear();
+    onPendingIncomingMessageCountChanged?.call(0);
     _quickCommentMap.clear();
     hasMoreForwardMessages = true;
     hasMoreNewerMessages = false;
@@ -1258,23 +1264,25 @@ class ChatViewModel extends ChangeNotifier {
     }
   }
 
-  Future<void> loadMessageWithAnchor(NIMMessage anchor) async {
+  Future<void> loadMessageWithAnchor(NIMMessage anchor,
+      {int windowLimit = anchorWindowLimit}) async {
     _logI('initFetch -->> anchor:${anchor.text}');
     _messageList.clear();
     _quickCommentMap.clear();
     hasMoreForwardMessages = true;
     hasMoreNewerMessages = true;
-    await _fetchMessageListBothDirect(anchor);
+    await _fetchMessageListBothDirect(anchor, windowLimit: windowLimit);
   }
 
-  Future<void> _fetchMessageListBothDirect(NIMMessage anchor) async {
+  Future<void> _fetchMessageListBothDirect(NIMMessage anchor,
+      {int windowLimit = anchorWindowLimit}) async {
     _logI('fetchMessageListBothDirect');
 
     isLoading = true;
 
     NIMMessageListOption optionNewer = NIMMessageListOption(
       conversationId: conversationId,
-      limit: (messageLimit / 2).toInt(),
+      limit: windowLimit,
       direction: NIMQueryDirection.asc,
       anchorMessage: anchor,
       onlyQueryLocal: true,
@@ -1305,7 +1313,7 @@ class ChatViewModel extends ChangeNotifier {
 
     NIMMessageListOption optionOlder = NIMMessageListOption(
       conversationId: conversationId,
-      limit: (messageLimit / 2).toInt(),
+      limit: windowLimit,
       direction: NIMQueryDirection.desc,
       anchorMessage: anchor,
       onlyQueryLocal: true,
