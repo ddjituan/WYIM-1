@@ -512,10 +512,9 @@ class TeamMemberListItemState extends BaseState<TeamMemberListItem> {
             ),
             const Padding(padding: EdgeInsets.symmetric(horizontal: 7)),
             Expanded(
-              child: Text(
-                widget.teamMember.getName(),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+              child: MemberLevelName(
+                name: widget.teamMember.getName(),
+                level: widget.teamMember.userInfo?.mobile,
                 style: TextStyle(fontSize: 16, color: nameColor),
               ),
             ),
