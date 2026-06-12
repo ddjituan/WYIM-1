@@ -1012,10 +1012,6 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
 
     final roleLabel =
         await _resolveTeamRoleLabel(message, accId, teamId: teamId);
-    final bool shouldPrefixUserLevel = userLevel != null;
-    final String displayNameWithLevel = shouldPrefixUserLevel
-        ? '${_userLevelLabel(userLevel)}·$displayName'
-        : displayName;
     Color? nameColor;
     if (roleLabel != null) {
       nameColor = '#FF4D4F'.toColor();
@@ -1027,7 +1023,7 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
         enterpriseAccount: enterpriseAccount,
         accountTypeLabel: accountTypeLabel,
         userLevel: userLevel,
-        displayName: displayNameWithLevel);
+        displayName: displayName);
   }
 
   Future<_SenderMeta> _extractSenderMetaFromMessage(
@@ -1109,18 +1105,6 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
     return level;
   }
 
-  String _userLevelLabel(int level) {
-    switch (level) {
-      case 10000000001:
-        return S.of(context).chatUserLevelAdvanced;
-      case 10000000002:
-        return S.of(context).chatUserLevelCore;
-      case 10000000000:
-      default:
-        return S.of(context).chatUserLevelNormal;
-    }
-  }
-
   String? _accountTypeLabelByGender(int? gender,
       {required bool isSelfMessage}) {
     if (isSelfMessage || gender == null || gender == CustomUserType.system) {
@@ -1138,7 +1122,11 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
   Widget _buildDesktopSenderName(
       String name, _SenderInfo senderInfo, Color fallbackColor) {
     final displayName = senderInfo.displayName ?? name;
-    return MemberLevelName(name: displayName, level: senderInfo.userLevel);
+    return MemberLevelName(
+      name: displayName,
+      level: senderInfo.userLevel,
+      forceRedColor: senderInfo.roleLabel != null,
+    );
   }
 
   Future<String?> _resolveTeamRoleLabel(NIMMessage message, String senderId,
@@ -2536,8 +2524,8 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
                                                     _buildRoleBadge(
                                                         accountTypeLabel),
                                                   Flexible(
-                                                    child: true
-                                                        ? _buildDesktopSenderName(
+                                                    child:
+                                                        _buildDesktopSenderName(
                                                             avatarInfo.name,
                                                             senderInfo ??
                                                                 _SenderInfo(
@@ -2547,23 +2535,7 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
                                                                       avatarInfo
                                                                           .name,
                                                                 ),
-                                                            nameColor)
-                                                        : Text(
-                                                            senderInfo
-                                                                    ?.displayName ??
-                                                                avatarInfo.name,
-                                                            overflow:
-                                                                TextOverflow
-                                                                    .ellipsis,
-                                                            maxLines: 1,
-                                                            style: TextStyle(
-                                                              fontSize: 13,
-                                                              color: nameColor,
-                                                              fontWeight:
-                                                                  FontWeight
-                                                                      .bold,
-                                                            ),
-                                                          ),
+                                                            nameColor),
                                                   ),
                                                   if (enterpriseAccount != null)
                                                     _buildEnterpriseAccount(
