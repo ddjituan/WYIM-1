@@ -4,6 +4,7 @@
 
 import 'package:azlistview_plus/azlistview_plus.dart';
 import 'package:common/user_type.dart';
+import 'package:common/widgets/member_level_name.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:intl/intl.dart';
@@ -147,8 +148,10 @@ class ContactListViewState extends State<ContactListView> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  contact.getName(),
+                MemberLevelName(
+                  name: contact.getName(),
+                  level: contact.user.mobile,
+                  showLevelLabel: false,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(

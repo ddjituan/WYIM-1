@@ -39,8 +39,8 @@ class _RoleLevelPageState extends State<RoleLevelPage> {
       case '${MemberLevel.l0}':
       case '${MemberLevel.l1}':
       case '${MemberLevel.l2}':
-      case '10000000003':
         return mobile ?? '0';
+      case '10000000003':
       default:
         return '0';
     }
@@ -119,7 +119,7 @@ class _RoleLevelPageState extends State<RoleLevelPage> {
                   '${MemberLevel.l0}',
                   '${MemberLevel.l1}',
                   '${MemberLevel.l2}',
-                  // '10000000003'
+                  '10000000003'
                 ]
                     .map(
                       (value) => DropdownMenuItem<String>(
