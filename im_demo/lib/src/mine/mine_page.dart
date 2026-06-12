@@ -152,7 +152,7 @@ class _MinePageState extends State<MinePage> {
                             level: _loginService.userInfo?.mobile ??
                                 _userInfo?.mobile,
                             style: const TextStyle(
-                                fontSize: 22,
+                                fontSize: 18,
                                 color: CommonColors.color_333333,
                                 fontWeight: FontWeight.bold),
                           ),
