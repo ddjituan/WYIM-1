@@ -27,7 +27,6 @@ import 'package:nim_chatkit/im_kit_client.dart';
 import 'package:im_demo/src/mine/security/security_settings_page.dart';
 import 'package:im_demo/src/mine/user_info_page.dart';
 import 'package:nim_chatkit_ui/helper/navigation_helper.dart';
-import 'package:netease_common_ui/base/default_language.dart';
 
 class MinePage extends StatefulWidget {
   const MinePage({Key? key}) : super(key: key);
@@ -147,10 +146,11 @@ class _MinePageState extends State<MinePage> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Text(
-                            nick ?? _loginService.userInfo?.accountId ?? '',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+                          MemberLevelName(
+                            name:
+                                nick ?? _loginService.userInfo?.accountId ?? '',
+                            level: _loginService.userInfo?.mobile ??
+                                _userInfo?.mobile,
                             style: const TextStyle(
                                 fontSize: 22,
                                 color: CommonColors.color_333333,

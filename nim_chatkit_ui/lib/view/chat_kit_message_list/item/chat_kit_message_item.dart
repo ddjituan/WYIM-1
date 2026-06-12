@@ -1140,32 +1140,8 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
 
   Widget _buildDesktopSenderName(
       String name, _SenderInfo senderInfo, Color fallbackColor) {
-    final style = TextStyle(
-      fontSize: 13,
-      color: fallbackColor,
-      fontWeight: FontWeight.bold,
-    );
     final displayName = senderInfo.displayName ?? name;
-    if (senderInfo.userLevel == 10000000003) {
-      return _DesktopRainbowText(displayName, style: style);
-    }
-    if (senderInfo.userLevel == 10000000002) {
-      return _DesktopStaticRainbowText(displayName, style: style);
-    }
-    if (senderInfo.userLevel == 10000000001) {
-      return Text(
-        displayName,
-        overflow: TextOverflow.ellipsis,
-        maxLines: 1,
-        style: style.copyWith(color: const Color(0xFFFF4D4F)),
-      );
-    }
-    return Text(
-      displayName,
-      overflow: TextOverflow.ellipsis,
-      maxLines: 1,
-      style: style,
-    );
+    return MemberLevelName(name: displayName, level: senderInfo.userLevel);
   }
 
   Future<String?> _resolveTeamRoleLabel(NIMMessage message, String senderId,
@@ -2792,104 +2768,6 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
 
   @override
   bool get wantKeepAlive => _childKeepAlive;
-}
-
-class _DesktopRainbowText extends StatefulWidget {
-  const _DesktopRainbowText(this.text, {required this.style});
-
-  final String text;
-  final TextStyle style;
-
-  @override
-  State<_DesktopRainbowText> createState() => _DesktopRainbowTextState();
-}
-
-class _DesktopStaticRainbowText extends StatelessWidget {
-  const _DesktopStaticRainbowText(this.text, {required this.style});
-
-  final String text;
-  final TextStyle style;
-
-  @override
-  Widget build(BuildContext context) {
-    return ShaderMask(
-      blendMode: BlendMode.srcIn,
-      shaderCallback: (bounds) {
-        final width = bounds.width <= 0 ? 1.0 : bounds.width;
-        return const LinearGradient(
-          colors: [
-            Color(0xFFFF6A00),
-            Color(0xFFFFD500),
-            Color(0xFF32D74B),
-            Color(0xFF0A84FF),
-            Color(0xFFBF5AF2),
-          ],
-          stops: [0.0, 0.25, 0.5, 0.75, 1.0],
-        ).createShader(Rect.fromLTWH(0, 0, width, bounds.height));
-      },
-      child: Text(
-        text,
-        overflow: TextOverflow.ellipsis,
-        maxLines: 1,
-        style: style,
-      ),
-    );
-  }
-}
-
-class _DesktopRainbowTextState extends State<_DesktopRainbowText>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 3),
-    )..repeat(reverse: true);
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _controller,
-      builder: (context, child) {
-        final t = _controller.value;
-        return ShaderMask(
-          shaderCallback: (Rect bounds) {
-            return LinearGradient(
-              begin: Alignment(-1.0 + 2.0 * t, 0.0),
-              end: Alignment(1.0 + 2.0 * t, 0.0),
-              colors: const <Color>[
-                Colors.red,
-                Colors.orange,
-                Colors.yellow,
-                Colors.green,
-                Colors.blue,
-                Colors.indigo,
-                Colors.purple,
-              ],
-              tileMode: TileMode.mirror,
-            ).createShader(Offset.zero & bounds.size);
-          },
-          blendMode: BlendMode.srcIn,
-          child: Text(
-            widget.text,
-            overflow: TextOverflow.ellipsis,
-            maxLines: 1,
-            style: widget.style.copyWith(color: Colors.white),
-          ),
-        );
-      },
-    );
-  }
 }
 
 class MessageItemConfig {
