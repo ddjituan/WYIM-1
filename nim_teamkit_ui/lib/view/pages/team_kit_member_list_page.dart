@@ -516,6 +516,7 @@ class TeamMemberListItemState extends BaseState<TeamMemberListItem> {
                 name: widget.teamMember.getName(),
                 level: widget.teamMember.userInfo?.mobile,
                 style: TextStyle(fontSize: 16, color: nameColor),
+                forceRedColor: isPrivileged,
               ),
             ),
             if (!widget.isGroupTeam &&

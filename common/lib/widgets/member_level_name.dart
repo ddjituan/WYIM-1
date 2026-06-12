@@ -2,10 +2,25 @@ import 'package:flutter/material.dart';
 import 'package:netease_common_ui/utils/color_utils.dart';
 
 class MemberLevel {
-  static const int normal = 10000000000;
-  static const int intermediate = 10000000001;
-  static const int advanced = 10000000002;
-  static const int core = 10000000003;
+  static const int l0 = 10000000000;
+  static const int l1 = 10000000001;
+  static const int l2 = 10000000002;
+
+  static const String l0Label = '黄金';
+  static const String l1Label = '铂金';
+  static const String l2Label = '钻石';
+
+  static String label(int level) {
+    switch (level) {
+      case l1:
+        return l1Label;
+      case l2:
+        return l2Label;
+      case l0:
+      default:
+        return l0Label;
+    }
+  }
 
   static int? parse(dynamic rawLevel) {
     int? level;
@@ -20,10 +35,9 @@ class MemberLevel {
       return null;
     }
     switch (level) {
-      case normal:
-      case intermediate:
-      case advanced:
-      case core:
+      case l0:
+      case l1:
+      case l2:
         return level;
       default:
         return null;
@@ -51,36 +65,43 @@ class MemberLevelName extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = TextStyle(
-      fontSize: 13,
-      color: CommonColors.color_333333,
-      fontWeight: FontWeight.bold,
-    );
+    final style =
+        this.style ??
+        TextStyle(
+          fontSize: 13,
+          color: CommonColors.color_333333,
+          fontWeight: FontWeight.bold,
+        );
+    final resolvedLevel = MemberLevel.parse(level);
+    final bool shouldPrefixUserLevel = resolvedLevel != null;
+    final displayName = shouldPrefixUserLevel
+        ? '${MemberLevel.label(resolvedLevel)}·$name'
+        : name;
+
     if (forceRedColor) {
       return Text(
-        name,
+        displayName,
         overflow: overflow,
         maxLines: maxLines,
         style: style.copyWith(color: const Color(0xFFFF4D4F)),
       );
     }
-    final resolvedLevel = MemberLevel.parse(level);
-    if (resolvedLevel == MemberLevel.core) {
-      return _DesktopRainbowText(name, style: style);
+    if (resolvedLevel == MemberLevel.l2) {
+      return _DesktopRainbowText(displayName, style: style);
     }
-    if (resolvedLevel == MemberLevel.advanced) {
-      return _DesktopStaticRainbowText(name, style: style);
-    }
-    if (resolvedLevel == MemberLevel.intermediate) {
+    // if (resolvedLevel == MemberLevel.l1) {
+    //   return _DesktopStaticRainbowText(displayName, style: style);
+    // }
+    if (resolvedLevel == MemberLevel.l1) {
       return Text(
-        name,
+        displayName,
         overflow: TextOverflow.ellipsis,
         maxLines: 1,
         style: style.copyWith(color: const Color(0xFFFF4D4F)),
       );
     }
     return Text(
-      name,
+      displayName,
       overflow: TextOverflow.ellipsis,
       maxLines: 1,
       style: style,
@@ -96,39 +117,6 @@ class _DesktopRainbowText extends StatefulWidget {
 
   @override
   State<_DesktopRainbowText> createState() => _DesktopRainbowTextState();
-}
-
-class _DesktopStaticRainbowText extends StatelessWidget {
-  const _DesktopStaticRainbowText(this.text, {required this.style});
-
-  final String text;
-  final TextStyle style;
-
-  @override
-  Widget build(BuildContext context) {
-    return ShaderMask(
-      blendMode: BlendMode.srcIn,
-      shaderCallback: (bounds) {
-        final width = bounds.width <= 0 ? 1.0 : bounds.width;
-        return const LinearGradient(
-          colors: [
-            Color(0xFFFF6A00),
-            Color(0xFFFFD500),
-            Color(0xFF32D74B),
-            Color(0xFF0A84FF),
-            Color(0xFFBF5AF2),
-          ],
-          stops: [0.0, 0.25, 0.5, 0.75, 1.0],
-        ).createShader(Rect.fromLTWH(0, 0, width, bounds.height));
-      },
-      child: Text(
-        text,
-        overflow: TextOverflow.ellipsis,
-        maxLines: 1,
-        style: style,
-      ),
-    );
-  }
 }
 
 class _DesktopRainbowTextState extends State<_DesktopRainbowText>
