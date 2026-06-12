@@ -1137,11 +1137,6 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
 
   Widget _buildDesktopSenderName(
       String name, _SenderInfo senderInfo, Color fallbackColor) {
-    final style = TextStyle(
-      fontSize: 13,
-      color: fallbackColor,
-      fontWeight: FontWeight.bold,
-    );
     final displayName = senderInfo.displayName ?? name;
     if (senderInfo.userLevel == 10000000002) {
       return _DesktopRainbowText(displayName, style: style);
