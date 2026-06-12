@@ -143,6 +143,8 @@ class BottomOption extends StatelessWidget {
 class ChatPageState extends BaseState<ChatPage> with RouteAware {
   late AutoScrollController autoController;
   final GlobalKey<dynamic> _inputField = GlobalKey();
+  final GlobalKey<ChatKitMessageListState> _messageListKey =
+      GlobalKey<ChatKitMessageListState>();
 
   //合并转发限制的消息数
   static const int mergedMessageLimit = 100;
@@ -1374,13 +1376,12 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
       if (index < 0) {
         return false;
       }
-      if (!autoController.hasClients) {
+      final listState = _messageListKey.currentState;
+      if (listState == null || !autoController.hasClients) {
         return false;
       }
       try {
-        await autoController.scrollToIndex(index,
-            preferPosition: AutoScrollPosition.middle);
-        await autoController.highlight(index);
+        await listState.jumpToMessageIndex(index);
       } catch (_) {}
       return true;
     }
@@ -1390,16 +1391,24 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
     }
 
     await vm.loadMessageWithAnchor(message);
+    if (!mounted) {
+      return;
+    }
 
-    for (var attempt = 0; attempt < 20; attempt++) {
-      await Future.delayed(const Duration(milliseconds: 80));
+    await WidgetsBinding.instance.endOfFrame;
+    if (!mounted) {
+      return;
+    }
+    if (await tryScroll()) {
+      return;
+    }
+
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) {
         return;
       }
-      if (await tryScroll()) {
-        return;
-      }
-    }
+      await tryScroll();
+    });
   }
 
   Future<void> _handlePinnedMessageTap() async {
@@ -1981,6 +1990,7 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
                                       }
                                     },
                                     child: ChatKitMessageList(
+                                      key: _messageListKey,
                                       scrollController: autoController,
                                       resetVersion: _scrollResetVersion,
                                       rebaseVersion: _unreadRebaseVersion,
