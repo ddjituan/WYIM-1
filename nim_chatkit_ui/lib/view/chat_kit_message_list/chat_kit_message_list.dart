@@ -139,8 +139,23 @@ class ChatKitMessageListState extends State<ChatKitMessageList>
   Timer? _autoScrollRequestTimer;
   int _frozenIncomingMessageCount = 0;
   bool _anchorLoadInProgress = false;
+  bool _anchorNavigationInProgress = false;
   bool _pendingCountNotifyScheduled = false;
   int _lastNotifiedPendingCount = -1;
+  DateTime? _suppressAutoScrollUntil;
+
+  bool _isAutoScrollSuppressedNow() {
+    final suppressUntil = _suppressAutoScrollUntil;
+    if (suppressUntil == null) {
+      return false;
+    }
+    final now = DateTime.now();
+    if (now.isBefore(suppressUntil)) {
+      return true;
+    }
+    _suppressAutoScrollUntil = null;
+    return false;
+  }
 
   void _applyResetIfNeeded() {
     if (widget.resetVersion == _seenResetVersion) {
@@ -272,7 +287,10 @@ class ChatKitMessageListState extends State<ChatKitMessageList>
   }
 
   void _syncIncomingMessageHoldState(ChatViewModel viewModel) {
-    viewModel.updateHoldIncomingMessages(!_isNearBottom);
+    final holdIncoming = !_isNearBottom ||
+        _anchorNavigationInProgress ||
+        _isAutoScrollSuppressedNow();
+    viewModel.updateHoldIncomingMessages(holdIncoming);
   }
 
   void _handleFrozenIncomingMessageCountChanged(int count) {
@@ -290,13 +308,15 @@ class ChatKitMessageListState extends State<ChatKitMessageList>
     if (!mounted || !widget.scrollController.hasClients || index < 0) {
       return;
     }
+    _suppressAutoScrollUntil =
+        DateTime.now().add(const Duration(milliseconds: 2000));
     if (_isNearBottom) {
       setState(() {
         _isNearBottom = false;
       });
     }
     try {
-      await _observerController.innerJumpTo(index: index, alignment: 0.5);
+      await _observerController.innerJumpTo(index: index, alignment: 0.1);
       await widget.scrollController.highlight(index);
       if (rebaseUnreadAfterJump) {
         rebaseUnreadBaseline();
@@ -792,6 +812,7 @@ class ChatKitMessageListState extends State<ChatKitMessageList>
   }
 
   _scrollToAnchor(NIMMessage anchor) {
+    _anchorNavigationInProgress = true;
     if (!widget.scrollController.hasClients) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
@@ -803,6 +824,8 @@ class ChatKitMessageListState extends State<ChatKitMessageList>
     final messages = context.read<ChatViewModel>().messageList;
     if (messages.isEmpty) {
       _logI('scrollToAnchor: messageList is empty');
+      _anchorNavigationInProgress = false;
+      _syncIncomingMessageHoldState(context.read<ChatViewModel>());
       return;
     }
 
@@ -827,10 +850,8 @@ class ChatKitMessageListState extends State<ChatKitMessageList>
     }
 
     if (index >= 0) {
-      findAnchor = null;
-      _anchorLoadInProgress = false;
       _logI('scrollToAnchor: found anchor index found:$index');
-      unawaited(jumpToMessageIndex(index, rebaseUnreadAfterJump: true));
+      unawaited(_completeAnchorJump(index));
       return;
     }
 
@@ -841,6 +862,20 @@ class ChatKitMessageListState extends State<ChatKitMessageList>
     }
     _anchorLoadInProgress = true;
     _findAnchorRemote(anchor);
+  }
+
+  Future<void> _completeAnchorJump(int index) async {
+    try {
+      await jumpToMessageIndex(index, rebaseUnreadAfterJump: true);
+    } finally {
+      if (!mounted) {
+        return;
+      }
+      findAnchor = null;
+      _anchorLoadInProgress = false;
+      _anchorNavigationInProgress = false;
+      _syncIncomingMessageHoldState(context.read<ChatViewModel>());
+    }
   }
 
   Future<void> _animateToBottom() async {
@@ -962,6 +997,10 @@ class ChatKitMessageListState extends State<ChatKitMessageList>
     _autoScrollRequestTimer?.cancel();
     _autoScrollRequestTimer = Timer(const Duration(milliseconds: 32), () {
       if (!mounted) {
+        return;
+      }
+      if (_anchorNavigationInProgress || _isAutoScrollSuppressedNow()) {
+        _syncIncomingMessageHoldState(context.read<ChatViewModel>());
         return;
       }
       final viewModel = context.read<ChatViewModel>();
@@ -1543,6 +1582,10 @@ class ChatKitMessageListState extends State<ChatKitMessageList>
       _anchorLoadInProgress = false;
     }
     if (!mounted || findAnchor == null) {
+      if (mounted) {
+        _anchorNavigationInProgress = false;
+        _syncIncomingMessageHoldState(context.read<ChatViewModel>());
+      }
       return;
     }
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -1647,6 +1690,20 @@ class ChatKitMessageListState extends State<ChatKitMessageList>
   @override
   void didUpdateWidget(covariant ChatKitMessageList oldWidget) {
     super.didUpdateWidget(oldWidget);
+    final nextAnchor = widget.anchor;
+    final oldAnchor = oldWidget.anchor;
+    final bool anchorChanged = !_isSameAnchorMessage(oldAnchor, nextAnchor);
+    final bool shouldConsumeAnchor = nextAnchor != null && anchorChanged;
+    if (shouldConsumeAnchor) {
+      findAnchor = nextAnchor;
+      _anchorLoadInProgress = false;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || findAnchor == null) {
+          return;
+        }
+        _scrollToAnchor(findAnchor!);
+      });
+    }
     if (widget.rebaseVersion != _seenRebaseVersion) {
       _seenRebaseVersion = widget.rebaseVersion;
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -1656,6 +1713,36 @@ class ChatKitMessageListState extends State<ChatKitMessageList>
         rebaseUnreadBaseline();
       });
     }
+  }
+
+  bool _isSameAnchorMessage(NIMMessage? left, NIMMessage? right) {
+    if (left == null && right == null) {
+      return true;
+    }
+    if (left == null || right == null) {
+      return false;
+    }
+
+    final leftClientId = left.messageClientId;
+    final rightClientId = right.messageClientId;
+    if (leftClientId?.isNotEmpty == true && rightClientId?.isNotEmpty == true) {
+      return leftClientId == rightClientId;
+    }
+
+    final leftServerId = left.messageServerId;
+    final rightServerId = right.messageServerId;
+    final bool leftServerValid = leftServerId?.isNotEmpty == true &&
+        leftServerId != '0' &&
+        leftServerId != '-1';
+    final bool rightServerValid = rightServerId?.isNotEmpty == true &&
+        rightServerId != '0' &&
+        rightServerId != '-1';
+    if (leftServerValid && rightServerValid) {
+      return leftServerId == rightServerId;
+    }
+
+    return left.createTime == right.createTime &&
+        left.senderId == right.senderId;
   }
 
   ChatViewModel? _attachedViewModel;

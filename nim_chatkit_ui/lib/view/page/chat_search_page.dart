@@ -115,8 +115,8 @@ Future<void> _popAndNavigateToChat(
   required String conversationId,
   required NIMConversationType conversationType,
   required NIMMessage anchor,
-  required int popCount,
   String? teamId,
+  int popCount = 2,
 }) async {
   final navigator = Navigator.of(context);
   final navigationContext = navigator.context;
@@ -126,6 +126,7 @@ Future<void> _popAndNavigateToChat(
       navigator.pop();
     }
   }
+  await WidgetsBinding.instance.endOfFrame;
 
   if (NavigationHelper.isDesktop) {
     final registry = DesktopNavigatorRegistry.instance;
@@ -421,8 +422,9 @@ class _ChatSearchPageState extends State<ChatSearchPage> {
           keywordList: [keyWord], conversationId: '$myId|2|$sessionId');
       final result = await NimCore.instance.messageService
           .searchLocalMessages(localParams);
+      final items = result.data?.items;
       final List<NIMMessage>? messages =
-          result.data?.items?.firstOrNull?.messages;
+          (items != null && items.isNotEmpty) ? items.first.messages : null;
       res = NIMResult(result.code, messages, result.errorDetails);
     }
     if (res.isSuccess && res.data != null) {
@@ -667,6 +669,43 @@ class SearchItem extends StatelessWidget {
     return senderId;
   }
 
+  dynamic _messageLevel() {
+    final senderId = message.nimMessage.senderId;
+    if (senderId == null || senderId.isEmpty) {
+      return null;
+    }
+
+    final isTeam =
+        message.nimMessage.conversationType == NIMConversationType.team;
+    if (isTeam) {
+      final member = NIMChatCache.instance.getTeamMember(senderId, teamId);
+      final memberLevel = member?.userInfo?.mobile;
+      if (memberLevel != null) {
+        return memberLevel;
+      }
+    }
+
+    final contact = getIt<ContactProvider>().getContactInCache(senderId);
+    if (contact?.user.mobile != null) {
+      return contact?.user.mobile;
+    }
+    return message.fromUser?.mobile;
+  }
+
+  bool _isPrivilegedMember() {
+    if (message.nimMessage.conversationType != NIMConversationType.team) {
+      return false;
+    }
+    final senderId = message.nimMessage.senderId;
+    if (senderId == null || senderId.isEmpty) {
+      return false;
+    }
+    final member = NIMChatCache.instance.getTeamMember(senderId, teamId);
+    final role = member?.teamInfo.memberRole;
+    return role == NIMTeamMemberRole.memberRoleOwner ||
+        role == NIMTeamMemberRole.memberRoleManager;
+  }
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -699,10 +738,10 @@ class SearchItem extends StatelessWidget {
                   child: FutureBuilder<String>(
                       future: _getUserName(),
                       builder: (context, snap) {
-                        return Text(
-                          snap.data ?? '',
-                          overflow: TextOverflow.ellipsis,
-                          maxLines: 1,
+                        return MemberLevelName(
+                          name: snap.data ?? '',
+                          level: _messageLevel(),
+                          forceRedColor: _isPrivilegedMember(),
                           style: const TextStyle(
                               fontSize: 16, color: CommonColors.color_333333),
                         );
@@ -941,10 +980,10 @@ class _TeamMemberQuickSelectorPageState
             ),
             const Padding(padding: EdgeInsets.symmetric(horizontal: 7)),
             Expanded(
-              child: Text(
-                teamMember.getName(),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+              child: MemberLevelName(
+                name: teamMember.getName(),
+                level: teamMember.userInfo?.mobile,
+                forceRedColor: isPrivileged,
                 style: TextStyle(fontSize: 16, color: nameColor),
               ),
             ),
@@ -1274,7 +1313,7 @@ class _TeamMemberMessageSearchPageState
       conversationType: NIMConversationType.team,
       anchor: item.nimMessage,
       teamId: widget.teamId,
-      popCount: 2,
+      popCount: 3,
     );
   }
 
@@ -1626,7 +1665,7 @@ class _TeamCategoryMessageSearchPageState
       conversationType: NIMConversationType.team,
       anchor: item.nimMessage,
       teamId: widget.teamId,
-      popCount: 2,
+      popCount: 3,
     );
   }
 
