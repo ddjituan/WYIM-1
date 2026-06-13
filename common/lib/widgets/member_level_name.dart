@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:netease_common_ui/utils/color_utils.dart';
 
@@ -60,6 +62,7 @@ class MemberLevelName extends StatelessWidget {
     this.maxLines = 1,
     this.overflow = TextOverflow.ellipsis,
     this.forceRedColor = false,
+    this.selectable = false,
   });
 
   final String name;
@@ -69,6 +72,17 @@ class MemberLevelName extends StatelessWidget {
   final int maxLines;
   final TextOverflow overflow;
   final bool forceRedColor;
+  final bool selectable;
+
+  Widget _wrapSelection(Widget child) {
+    if (!selectable) {
+      return child;
+    }
+    if (!Platform.isWindows && !Platform.isMacOS) {
+      return child;
+    }
+    return SelectionArea(child: child);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -86,32 +100,35 @@ class MemberLevelName extends StatelessWidget {
         : name;
 
     if (forceRedColor) {
-      return Text(
-        displayName,
-        overflow: overflow,
-        maxLines: maxLines,
-        style: style.copyWith(color: const Color(0xFFFF4D4F)),
+      return _wrapSelection(
+        Text(
+          displayName,
+          overflow: overflow,
+          maxLines: maxLines,
+          style: style.copyWith(color: const Color(0xFFFF4D4F)),
+        ),
       );
     }
     if (resolvedLevel == MemberLevel.l3) {
-      return _DesktopRainbowText(displayName, style: style);
+      return _wrapSelection(_DesktopRainbowText(displayName, style: style));
     }
     if (resolvedLevel == MemberLevel.l2) {
-      return _DesktopStaticRainbowText(displayName, style: style);
-    }
-    if (resolvedLevel == MemberLevel.l1) {
-      return Text(
-        displayName,
-        overflow: TextOverflow.ellipsis,
-        maxLines: 1,
-        style: style.copyWith(color: const Color(0xFFFF4D4F)),
+      return _wrapSelection(
+        _DesktopStaticRainbowText(displayName, style: style),
       );
     }
-    return Text(
-      displayName,
-      overflow: TextOverflow.ellipsis,
-      maxLines: 1,
-      style: style,
+    if (resolvedLevel == MemberLevel.l1) {
+      return _wrapSelection(
+        Text(
+          displayName,
+          overflow: overflow,
+          maxLines: maxLines,
+          style: style.copyWith(color: const Color(0xFFFF4D4F)),
+        ),
+      );
+    }
+    return _wrapSelection(
+      Text(displayName, overflow: overflow, maxLines: maxLines, style: style),
     );
   }
 }
