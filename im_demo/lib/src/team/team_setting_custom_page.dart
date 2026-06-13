@@ -624,10 +624,7 @@ class _TeamSettingCustomPageState extends State<TeamSettingCustomPage> {
       {required bool isGroupTeam, required bool memberInfoRestricted}) {
     final appStrings = AppStrings.S.of(context);
     if (members.isEmpty) {
-      return Text(
-        appStrings.teamSettingNoOwnerOrManager,
-        style: const TextStyle(fontSize: 14, color: CommonColors.color_999999),
-      );
+      return Container();
     }
 
     return Column(
