@@ -101,6 +101,7 @@ class ChatKitMessageListState extends State<ChatKitMessageList>
   bool isInCurrentPage = true;
 
   static const double _kAutoScrollThreshold = 48.0;
+  static const double _kIncomingRefreshThreshold = 600.0;
 
   bool _isNearBottom = false;
 
@@ -287,7 +288,10 @@ class ChatKitMessageListState extends State<ChatKitMessageList>
   }
 
   void _syncIncomingMessageHoldState(ChatViewModel viewModel) {
-    final holdIncoming = !_isNearBottom ||
+    final bool inIncomingRefreshRange = widget.scrollController.hasClients
+        ? widget.scrollController.position.pixels <= _kIncomingRefreshThreshold
+        : _isNearBottom;
+    final holdIncoming = !inIncomingRefreshRange ||
         _anchorNavigationInProgress ||
         _isAutoScrollSuppressedNow();
     viewModel.updateHoldIncomingMessages(holdIncoming);
@@ -987,7 +991,8 @@ class ChatKitMessageListState extends State<ChatKitMessageList>
     if (!widget.scrollController.hasClients) {
       return false;
     }
-    return widget.scrollController.position.pixels <= _kAutoScrollThreshold;
+    return widget.scrollController.position.pixels <=
+        _kIncomingRefreshThreshold;
   }
 
   void _handleAutoScrollRequest() {
