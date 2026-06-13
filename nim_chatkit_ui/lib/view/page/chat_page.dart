@@ -1953,6 +1953,7 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
             final Widget titleNameWidget = MemberLevelName(
               name: title,
               level: titleLevel,
+              selectable: true,
               showLevelLabel: false,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
