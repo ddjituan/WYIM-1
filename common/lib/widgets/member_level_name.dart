@@ -113,10 +113,9 @@ class MemberLevelName extends StatelessWidget {
       return _wrapSelection(_DesktopRainbowText(displayName, style: style));
     }
     if (resolvedLevel == MemberLevel.l2) {
-      return _wrapSelection(_DesktopRainbowText(displayName, style: style));
-    }
-    if (resolvedLevel == MemberLevel.l2) {
-      return _DesktopStaticRainbowText(displayName, style: style);
+      return _wrapSelection(
+        _DesktopStaticRainbowText(displayName, style: style),
+      );
     }
     if (resolvedLevel == MemberLevel.l1) {
       return _wrapSelection(
