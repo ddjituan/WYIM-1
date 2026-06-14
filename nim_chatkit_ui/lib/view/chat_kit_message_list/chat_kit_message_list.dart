@@ -290,7 +290,7 @@ class ChatKitMessageListState extends State<ChatKitMessageList>
   void _syncIncomingMessageHoldState(ChatViewModel viewModel) {
     final bool inIncomingRefreshRange = widget.scrollController.hasClients
         ? widget.scrollController.position.pixels <= _kIncomingRefreshThreshold
-        : _isNearBottom;
+        : true;
     final holdIncoming = !inIncomingRefreshRange ||
         _anchorNavigationInProgress ||
         _isAutoScrollSuppressedNow();
@@ -1752,6 +1752,23 @@ class ChatKitMessageListState extends State<ChatKitMessageList>
 
   ChatViewModel? _attachedViewModel;
 
+  void _scheduleInitialScrollStateSync({int attempts = 0}) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) {
+        return;
+      }
+      if (!widget.scrollController.hasClients) {
+        if (attempts < 12) {
+          _scheduleInitialScrollStateSync(attempts: attempts + 1);
+        }
+        return;
+      }
+      final position = widget.scrollController.position;
+      final atBottom = position.pixels <= _kAutoScrollThreshold;
+      _onNearBottomChanged(atBottom);
+    });
+  }
+
   _initScrollController() {
     _scrollListener = () {
       if (!mounted || !widget.scrollController.hasClients) {
@@ -1775,14 +1792,7 @@ class ChatKitMessageListState extends State<ChatKitMessageList>
       ..onPendingIncomingMessageCountChanged =
           _handleFrozenIncomingMessageCountChanged;
     _syncIncomingMessageHoldState(_attachedViewModel!);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || !widget.scrollController.hasClients) {
-        return;
-      }
-      final position = widget.scrollController.position;
-      final atBottom = position.pixels <= _kAutoScrollThreshold;
-      _onNearBottomChanged(atBottom);
-    });
+    _scheduleInitialScrollStateSync();
   }
 
   @override
