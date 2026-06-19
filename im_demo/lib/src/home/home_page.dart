@@ -63,7 +63,7 @@ import 'package:im_demo/desktop/quick_switch/desktop_quick_account_panel.dart';
 import 'package:im_demo/desktop/desktop_window_state_store.dart';
 import 'package:im_demo/desktop/windows_toolbar.dart';
 
-const channelName = "com.jxh.chat/channel";
+const channelName = "com.xingyuji.chat/channel";
 const pushMethodName = "pushMessage";
 
 class _UserListFetchCacheEntry {
@@ -1051,7 +1051,7 @@ class HomePageState extends State<HomePage>
     final oppoParam = {"sessionId": sessionId, "sessionType": sessionType};
     final oppoField = {
       "click_action_type": 4,
-      "click_action_activity": 'com.jxh.chat.MainActivity',
+      "click_action_activity": 'com.xingyuji.chat.MainActivity',
       "action_parameters": oppoParam,
       if (!alertEnabled) "notify_type": 0,
       if (!soundEnabled) "sound": 'silent',
@@ -1066,7 +1066,7 @@ class HomePageState extends State<HomePage>
     }
     pushPayload["vivoField"] = vivoField;
 
-    final huaweiClickAction = {'type': 1, 'action': 'com.jxh.chat.push'};
+    final huaweiClickAction = {'type': 1, 'action': 'com.xingyuji.chat.push'};
 
     final huaweiConfig = {
       'category': 'IM',

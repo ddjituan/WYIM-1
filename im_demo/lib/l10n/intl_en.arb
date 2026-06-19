@@ -1,7 +1,7 @@
 {
   "@@locale": "en",
-  "appName": "聚星汇",
-  "yunxinName": "聚星汇",
+  "appName": "星遇纪",
+  "yunxinName": "星遇纪",
   "yunxinDesc": "Stable instant messaging service",
   "welcomeButton": "register/login",
   "message": "message",
@@ -550,7 +550,7 @@
   ,"trayMenuShow": "Show App"
   ,"trayMenuExit": "Exit"
   ,"errorUnknown": "Unknown error"
-  ,"homeWindowsTitleFallback": "聚星汇"
+  ,"homeWindowsTitleFallback": "星遇纪"
   ,"homeQuickAccountPanelLabel": "Switch account"
   ,"quickAccountEmptyTitle": "No accounts added yet"
   ,"quickAccountEmptySubtitle": "Accounts will be saved after login, or click the + in the top right to add quickly."

@@ -150,7 +150,7 @@ void main(List<String> args) async {
           );
         }
         if (Platform.isWindows) {
-          appWindow.title = '聚星汇';
+          appWindow.title = '星遇纪';
         }
         print('[Window Init] Calling appWindow.show()');
         appWindow.show();
@@ -193,7 +193,7 @@ class _MainAppState extends State<MainApp> with TrayListener {
     try {
       appWindow.show();
       if (Platform.isWindows) {
-        appWindow.title = '聚星汇';
+        appWindow.title = '星遇纪';
       }
     } catch (_) {}
     if (Platform.isWindows) {

@@ -47,7 +47,7 @@ android {
 
     buildToolsVersion "36.0.0"
 
-    namespace 'com.jxh.chat'
+    namespace 'com.xingyuji.chat'
 
     sourceSets {
         main.java.srcDirs += 'src/main/kotlin'
@@ -75,7 +75,7 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId "com.jxh.chat"
+        applicationId "com.xingyuji.chat"
         minSdkVersion 24
         targetSdkVersion flutter.targetSdkVersion
         versionCode flutterVersionCode.toInteger()

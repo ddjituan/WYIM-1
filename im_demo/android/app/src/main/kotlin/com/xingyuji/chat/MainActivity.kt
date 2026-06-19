@@ -4,7 +4,7 @@
  * found in the LICENSE file.
  */
 
-package com.jxh.chat
+package com.xingyuji.chat
 
 import android.content.Intent
 import android.os.Bundle
@@ -24,7 +24,7 @@ const val EXTRA_NOTIFY_SESSION_CONTENT = "com.netease.nim.EXTRA.NOTIFY_SESSION_C
 class MainActivity : FlutterActivity() {
 
     // MethodChannel的名称
-    private val channelName = "com.jxh.chat/channel"
+    private val channelName = "com.xingyuji.chat/channel"
 
     private val methodName = "pushMessage"
     private val toggleNotificationMethod = "toggleAndroidNotification"
