@@ -4,7 +4,7 @@
  * found in the LICENSE file.
  */
 
-package com.gobox.chat
+package com.centralsm.chat
 
 import android.app.Application
 import com.heytap.msp.push.HeytapPushManager

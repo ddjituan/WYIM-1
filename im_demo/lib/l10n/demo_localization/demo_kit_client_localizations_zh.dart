@@ -13,10 +13,10 @@ class DemoKitClientLocalizationsZh extends DemoKitClientLocalizations {
   DemoKitClientLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
-  String get appName => 'GOBOX';
+  String get appName => 'Central SM';
 
   @override
-  String get yunxinName => 'GOBOX';
+  String get yunxinName => 'Central SM';
 
   @override
   String get yunxinDesc => '真正稳定的IM 云服务';
@@ -48,7 +48,7 @@ class DemoKitClientLocalizationsZh extends DemoKitClientLocalizations {
   String get mineCollect => '收藏';
 
   @override
-  String get mineAbout => '关于GOBOX';
+  String get mineAbout => '关于Central SM';
 
   @override
   String get mineSetting => '设置';
@@ -1289,7 +1289,7 @@ class DemoKitClientLocalizationsZh extends DemoKitClientLocalizations {
   String get errorUnknown => '未知错误';
 
   @override
-  String get homeWindowsTitleFallback => 'GOBOX';
+  String get homeWindowsTitleFallback => 'Central SM';
 
   @override
   String get homeQuickAccountPanelLabel => '账号快捷管理';

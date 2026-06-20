@@ -102,11 +102,11 @@ class NIMSDKOptionsConfig {
       final macHome = Platform.environment['HOME'];
       final sdkRootDir = Platform.isWindows
           ? (windowsLocalAppData != null && windowsLocalAppData.isNotEmpty
-                ? '$windowsLocalAppData${Platform.pathSeparator}${Global.dirName}${Platform.pathSeparator}${Global.dirName}-$appKey'
-                : null)
+              ? '$windowsLocalAppData${Platform.pathSeparator}${Global.dirName}${Platform.pathSeparator}${Global.dirName}-$appKey'
+              : null)
           : (macHome != null && macHome.isNotEmpty
-                ? '$macHome/Library/Application Support/${Global.dirName}-$appKey'
-                : null);
+              ? '$macHome/Library/Application Support/${Global.dirName}-$appKey'
+              : null);
       options = NIMPCSDKOptions(
         appKey: appKey,
         basicOption: basicOption,
@@ -118,23 +118,23 @@ class NIMSDKOptionsConfig {
   }
 
   static Future<NIMStatusBarNotificationConfig>
-  loadStatusBarNotificationConfig() async {
+      loadStatusBarNotificationConfig() async {
     final config = await ConfigRepo.getStatusBarNotificationConfig();
     if (config == null) {
       return NIMStatusBarNotificationConfig(
-        notificationEntranceClassName: 'com.gobox.chat.MainActivity',
+        notificationEntranceClassName: 'com.centralsm.chat.MainActivity',
         notificationExtraType: NIMNotificationExtraType.jsonArrStr,
         notificationFoldStyle: NIMNotificationFoldStyle.expand,
       );
     } else {
       if (config.notificationFoldStyle != NIMNotificationFoldStyle.expand) {
         return NIMStatusBarNotificationConfig(
-          notificationEntranceClassName: 'com.gobox.chat.MainActivity',
+          notificationEntranceClassName: 'com.centralsm.chat.MainActivity',
           notificationExtraType: NIMNotificationExtraType.jsonArrStr,
           notificationFoldStyle: NIMNotificationFoldStyle.expand,
         );
       }
-      config.notificationEntranceClassName = 'com.gobox.chat.MainActivity';
+      config.notificationEntranceClassName = 'com.centralsm.chat.MainActivity';
       config.notificationExtraType = NIMNotificationExtraType.jsonArrStr;
       return config;
     }
@@ -149,7 +149,7 @@ class NIMSDKOptionsConfig {
       // xmCertificateName: 'xmCertificateName',
       // // huawei
       // hwAppId: '116583155',
-      // hwCertificateName: 'com.gobox.chat.hw',
+      // hwCertificateName: 'com.centralsm.chat.hw',
       // // meizu
       // mzAppId: 'mzAppId',
       // mzAppKey: 'mzAppKey',

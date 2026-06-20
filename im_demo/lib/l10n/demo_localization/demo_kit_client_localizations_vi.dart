@@ -13,10 +13,10 @@ class DemoKitClientLocalizationsVi extends DemoKitClientLocalizations {
   DemoKitClientLocalizationsVi([String locale = 'vi']) : super(locale);
 
   @override
-  String get appName => 'GOBOX';
+  String get appName => 'Central SM';
 
   @override
-  String get yunxinName => 'GOBOX';
+  String get yunxinName => 'Central SM';
 
   @override
   String get yunxinDesc => 'Dịch vụ đám mây IM cực kỳ ổn định';
@@ -48,7 +48,7 @@ class DemoKitClientLocalizationsVi extends DemoKitClientLocalizations {
   String get mineCollect => 'Yêu thích';
 
   @override
-  String get mineAbout => 'Giới thiệu GOBOX';
+  String get mineAbout => 'Giới thiệu Central SM';
 
   @override
   String get mineSetting => 'Cài đặt';
@@ -1352,7 +1352,7 @@ class DemoKitClientLocalizationsVi extends DemoKitClientLocalizations {
   String get errorUnknown => 'Lỗi không xác định';
 
   @override
-  String get homeWindowsTitleFallback => 'GOBOX';
+  String get homeWindowsTitleFallback => 'Central SM';
 
   @override
   String get homeQuickAccountPanelLabel => 'Chuyển đổi tài khoản';
