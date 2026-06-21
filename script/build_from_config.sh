@@ -125,21 +125,12 @@ copy_apk() {
   echo "$OUTPUT_DIR/$apk_name"
 }
 
-build_one_branch() {
-  local branch="$1"
-  local output_base="$2"
+run_build_with_retry() {
+  local attempt=1
 
-  echo "========================================"
-  echo "开始处理分支: $branch"
-  echo "输出前缀: $output_base"
+  while true; do
+    echo "开始构建，第 ${attempt} 次尝试"
 
-  (
-    cd "$REPO_ROOT"
-    git checkout "$branch"
-  )
-
-  (
-    cd "$IM_DEMO_DIR"
     flutter clean
     sleep 3
 
@@ -155,11 +146,30 @@ build_one_branch() {
     wait "$ios_pid" || ios_ret=$?
     wait "$apk_pid" || apk_ret=$?
 
-    if [[ "$ios_ret" -ne 0 || "$apk_ret" -ne 0 ]]; then
-      echo "构建失败: ios=$ios_ret apk=$apk_ret"
-      exit 1
+    if [[ "$ios_ret" -eq 0 && "$apk_ret" -eq 0 ]]; then
+      echo "构建成功，第 ${attempt} 次尝试完成"
+      break
     fi
-  )
+
+    echo "构建失败: ios=$ios_ret apk=$apk_ret，5 秒后重试"
+    attempt=$((attempt + 1))
+    sleep 5
+  done
+}
+
+build_one_branch() {
+  local branch="$1"
+  local output_base="$2"
+
+  echo "========================================"
+  echo "开始处理分支: $branch"
+  echo "输出前缀: $output_base"
+
+  git -C "$REPO_ROOT" reset --hard HEAD
+  git -C "$REPO_ROOT" clean -fd
+  git -C "$REPO_ROOT" checkout "$branch"
+
+  run_build_with_retry
 
   local build_number ipa_path apk_path
   build_number="$(read_build_number)"
@@ -173,6 +183,12 @@ build_one_branch() {
 
 main() {
   local pairs_text branch output
+
+  if [[ ! -d "$IM_DEMO_DIR" ]]; then
+    echo "目录不存在: $IM_DEMO_DIR"
+    exit 1
+  fi
+  cd "$IM_DEMO_DIR"
 
   pairs_text="$(parse_pairs)"
   if [[ -z "$pairs_text" ]]; then
