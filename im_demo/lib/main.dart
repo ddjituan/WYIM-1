@@ -54,6 +54,16 @@ import 'package:tray_manager/tray_manager.dart';
 
 const String languageSystem = 'system';
 
+void _reportUnhandledStartupError(Object error, StackTrace stack) {
+  debugPrint('[GlobalError][runZonedGuarded] $error\n$stack');
+}
+
+void _runWithGlobalGuard(Future<void> Function() bootstrap) {
+  runZonedGuarded(() async {
+    await bootstrap();
+  }, _reportUnhandledStartupError);
+}
+
 void _installErrorFilters() {
   bool shouldIgnore(Object error) {
     final message = error.toString();
@@ -90,80 +100,82 @@ void _installErrorFilters() {
   };
 }
 
-void main(List<String> args) async {
-  WidgetsFlutterBinding.ensureInitialized();
-  SystemChrome.setSystemUIOverlayStyle(
-    const SystemUiOverlayStyle(statusBarColor: Colors.transparent),
-  );
-  if (args.isNotEmpty && args.first == 'multi_window') {
-    _installErrorFilters();
-    runApp(DesktopNotificationWindow.fromLaunchArgs(args));
-    return;
-  }
+void main(List<String> args) {
+  _runWithGlobalGuard(() async {
+    WidgetsFlutterBinding.ensureInitialized();
+    SystemChrome.setSystemUIOverlayStyle(
+      const SystemUiOverlayStyle(statusBarColor: Colors.transparent),
+    );
+    if (args.isNotEmpty && args.first == 'multi_window') {
+      _installErrorFilters();
+      runApp(DesktopNotificationWindow.fromLaunchArgs(args));
+      return;
+    }
 
-  if (Platform.isMacOS || Platform.isWindows) {
-    _installErrorFilters();
-    GoogleTranslateService().setApiKey(googleAPIKey);
-    // fvp.registerWith(
-    //   options: {
-    //     'platforms': ['windows', 'macos'],
-    //   },
-    // );
-    try {
-      doWhenWindowReady(() async {
-        print('[Window Init] doWhenWindowReady called');
-        final desktopState = (Platform.isMacOS || Platform.isWindows)
-            ? await DesktopWindowStateStore.load()
-            : null;
-        print(
-          '[Window Init] Loaded state: rect=${desktopState?.windowRect}, panel=${desktopState?.quickAccountPanelExpanded}',
-        );
-        DesktopLayoutPreferences.instance.quickAccountPanelExpanded =
-            desktopState?.quickAccountPanelExpanded ?? true;
-        const initialSize = Size(1300, 820);
-        appWindow.minSize = const Size(
-          DesktopLayoutPreferences.desktopMinWindowWidth,
-          620,
-        );
-        final savedRect = desktopState?.windowRect;
-        if (savedRect != null) {
-          final restoredRect = Rect.fromLTWH(
-            savedRect.left,
-            savedRect.top,
-            savedRect.width < DesktopLayoutPreferences.desktopMinWindowWidth
-                ? DesktopLayoutPreferences.desktopMinWindowWidth
-                : savedRect.width,
-            savedRect.height < 540 ? 540 : savedRect.height,
-          );
-          print('[Window Init] Restoring rect: $restoredRect');
-          appWindow.rect = restoredRect;
-          appWindow.alignment = Alignment.center;
-          NativeWindowUtils.recordWindowRect(restoredRect);
-        } else {
+    if (Platform.isMacOS || Platform.isWindows) {
+      _installErrorFilters();
+      GoogleTranslateService().setApiKey(googleAPIKey);
+      // fvp.registerWith(
+      //   options: {
+      //     'platforms': ['windows', 'macos'],
+      //   },
+      // );
+      try {
+        doWhenWindowReady(() async {
+          print('[Window Init] doWhenWindowReady called');
+          final desktopState = (Platform.isMacOS || Platform.isWindows)
+              ? await DesktopWindowStateStore.load()
+              : null;
           print(
-            '[Window Init] No saved state, setting default size: $initialSize',
+            '[Window Init] Loaded state: rect=${desktopState?.windowRect}, panel=${desktopState?.quickAccountPanelExpanded}',
           );
-          appWindow.size = initialSize;
-          appWindow.alignment = Alignment.center;
-          NativeWindowUtils.recordWindowRect(
-            Rect.fromLTWH(0, 0, initialSize.width, initialSize.height),
+          DesktopLayoutPreferences.instance.quickAccountPanelExpanded =
+              desktopState?.quickAccountPanelExpanded ?? true;
+          const initialSize = Size(1300, 820);
+          appWindow.minSize = const Size(
+            DesktopLayoutPreferences.desktopMinWindowWidth,
+            620,
           );
-        }
-        if (Platform.isWindows) {
-          appWindow.title = '星遇纪';
-        }
-        print('[Window Init] Calling appWindow.show()');
-        appWindow.show();
-        print(
-          '[Window Init] After show: size=${appWindow.size}, position=${appWindow.position}',
-        );
-      });
-    } catch (_) {}
-    runApp(const MainApp());
-  } else {
-    _installErrorFilters();
-    runApp(const MainApp());
-  }
+          final savedRect = desktopState?.windowRect;
+          if (savedRect != null) {
+            final restoredRect = Rect.fromLTWH(
+              savedRect.left,
+              savedRect.top,
+              savedRect.width < DesktopLayoutPreferences.desktopMinWindowWidth
+                  ? DesktopLayoutPreferences.desktopMinWindowWidth
+                  : savedRect.width,
+              savedRect.height < 540 ? 540 : savedRect.height,
+            );
+            print('[Window Init] Restoring rect: $restoredRect');
+            appWindow.rect = restoredRect;
+            appWindow.alignment = Alignment.center;
+            NativeWindowUtils.recordWindowRect(restoredRect);
+          } else {
+            print(
+              '[Window Init] No saved state, setting default size: $initialSize',
+            );
+            appWindow.size = initialSize;
+            appWindow.alignment = Alignment.center;
+            NativeWindowUtils.recordWindowRect(
+              Rect.fromLTWH(0, 0, initialSize.width, initialSize.height),
+            );
+          }
+          if (Platform.isWindows) {
+            appWindow.title = '星遇纪';
+          }
+          print('[Window Init] Calling appWindow.show()');
+          appWindow.show();
+          print(
+            '[Window Init] After show: size=${appWindow.size}, position=${appWindow.position}',
+          );
+        });
+      } catch (_) {}
+      runApp(const MainApp());
+    } else {
+      _installErrorFilters();
+      runApp(const MainApp());
+    }
+  });
 }
 
 class MainApp extends StatefulWidget {
@@ -244,7 +256,7 @@ class _MainAppState extends State<MainApp> with TrayListener {
         accId: IMKitRouter.getArgumentFormMap<String>(context, 'accId')!,
         fromP2PChat:
             IMKitRouter.getArgumentFormMap<bool>(context, 'fromP2PChat') ??
-            false,
+                false,
       ),
       cover: true,
     );
@@ -279,8 +291,8 @@ class _MainAppState extends State<MainApp> with TrayListener {
     };
     AIUserManager.instance.aiTranslateLanguagesProvider =
         (List<NIMAIUser> users) {
-          return ["简体中文", "English", "Tiếng Việt"];
-        };
+      return ["简体中文", "English", "Tiếng Việt"];
+    };
   }
 
   Uint8List? _deviceToken;
@@ -310,8 +322,8 @@ class _MainAppState extends State<MainApp> with TrayListener {
   }
 
   String _resolveSystemLanguage() {
-    final systemCode = PlatformDispatcher.instance.locale.languageCode
-        .toLowerCase();
+    final systemCode =
+        PlatformDispatcher.instance.locale.languageCode.toLowerCase();
     if (systemCode == 'zh' || systemCode == 'vi') {
       return systemCode;
     }
@@ -346,8 +358,7 @@ class _MainAppState extends State<MainApp> with TrayListener {
     }
     try {
       // 优先读取原生实时窗口值，失败时回退到记录值。
-      final rect =
-          await NativeWindowUtils.getWindowRect() ??
+      final rect = await NativeWindowUtils.getWindowRect() ??
           NativeWindowUtils.lastSetRect;
       if (rect == null) {
         print('[Window State] No available window rect, skipping');
@@ -407,9 +418,8 @@ class _MainAppState extends State<MainApp> with TrayListener {
           );
         } else if (event.state == NIMDataSyncState.nimDataSyncStateInSyncing) {
           Global.startDataSync = true;
-          Global.conversationTitleNotifier.value = S
-              .of(context)
-              .homeConversationStatusSynchronizing;
+          Global.conversationTitleNotifier.value =
+              S.of(context).homeConversationStatusSynchronizing;
         }
       }
     });
