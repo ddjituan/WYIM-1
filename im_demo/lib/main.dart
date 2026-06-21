@@ -55,6 +55,16 @@ import 'package:tray_manager/tray_manager.dart';
 
 const String languageSystem = 'system';
 
+void _reportUnhandledStartupError(Object error, StackTrace stack) {
+  debugPrint('[GlobalError][runZonedGuarded] $error\n$stack');
+}
+
+void _runWithGlobalGuard(Future<void> Function() bootstrap) {
+  runZonedGuarded(() async {
+    await bootstrap();
+  }, _reportUnhandledStartupError);
+}
+
 void _installErrorFilters() {
   bool shouldIgnore(Object error) {
     final message = error.toString();
@@ -91,107 +101,82 @@ void _installErrorFilters() {
   };
 }
 
-void main(List<String> args) async {
-  WidgetsFlutterBinding.ensureInitialized();
-  SystemChrome.setSystemUIOverlayStyle(
-    const SystemUiOverlayStyle(statusBarColor: Colors.transparent),
-  );
-  if (args.isNotEmpty && args.first == 'multi_window') {
-    _installErrorFilters();
-    runApp(DesktopNotificationWindow.fromLaunchArgs(args));
-    return;
-  }
-
-  if (Platform.isMacOS || Platform.isWindows) {
-    _installErrorFilters();
-    GoogleTranslateService().setApiKey(googleAPIKey);
-    // fvp.registerWith(
-    //   options: {
-    //     'platforms': ['windows', 'macos'],
-    //   },
-    // );
-    try {
-      doWhenWindowReady(() async {
-        print('[Window Init] doWhenWindowReady called');
-        final desktopState = (Platform.isMacOS || Platform.isWindows)
-            ? await DesktopWindowStateStore.load()
-            : null;
-        print(
-          '[Window Init] Loaded state: rect=${desktopState?.windowRect}, panel=${desktopState?.quickAccountPanelExpanded}',
-        );
-        DesktopLayoutPreferences.instance.quickAccountPanelExpanded =
-            desktopState?.quickAccountPanelExpanded ?? true;
-        const initialSize = Size(1300, 820);
-        appWindow.minSize = const Size(
-          DesktopLayoutPreferences.desktopMinWindowWidth,
-          620,
-        );
-        final savedRect = desktopState?.windowRect;
-        if (savedRect != null) {
-          final restoredRect = Rect.fromLTWH(
-            savedRect.left,
-            savedRect.top,
-            savedRect.width < DesktopLayoutPreferences.desktopMinWindowWidth
-                ? DesktopLayoutPreferences.desktopMinWindowWidth
-                : savedRect.width,
-            savedRect.height < 540 ? 540 : savedRect.height,
-          );
-          print('[Window Init] Restoring rect: $restoredRect');
-          appWindow.rect = restoredRect;
-          appWindow.alignment = Alignment.center;
-          NativeWindowUtils.recordWindowRect(restoredRect);
-        } else {
-          print(
-            '[Window Init] No saved state, setting default size: $initialSize',
-          );
-          appWindow.size = initialSize;
-          appWindow.alignment = Alignment.center;
-          NativeWindowUtils.recordWindowRect(
-            Rect.fromLTWH(0, 0, initialSize.width, initialSize.height),
-          );
-        }
-        if (Platform.isWindows) {
-          appWindow.title = 'Central SM';
-        }
-        print('[Window Init] Calling appWindow.show()');
-        appWindow.show();
-        print(
-          '[Window Init] After show: size=${appWindow.size}, position=${appWindow.position}',
-        );
-      });
-    } catch (_) {}
-    runApp(const MainApp());
-  } else {
-    BuglyOptions options = BuglyOptions(
-      appId: '13ad0359b4',
-      appKey: 'b468fb23-d718-49d8-86f9-8219ab7289d8',
-      bundleId: 'com.centralsm.chat',
-    );
-    options.monitorTypes = [
-      MonitorType.launchMetric,
-      MonitorType.looperMetric,
-      MonitorType.looperStack,
-      MonitorType.exception,
-    ];
-    options.userId = 'pro_tester';
-
+void main(List<String> args) {
+  _runWithGlobalGuard(() async {
     WidgetsFlutterBinding.ensureInitialized();
-    final zone = Zone.current; // ！！！！！！获取zone！！！！！
-
-    Bugly.init(
-      options,
-      appRunner: () {
-        _installErrorFilters();
-        zone.run(() => runApp(const MainApp()));
-        Bugly.enableLooperStack(true);
-      },
-      beforeInitRunner: (options) {
-        options.appId = '13ad0359b4'; // 注册产品的appid
-        options.appKey = 'b468fb23-d718-49d8-86f9-8219ab7289d8'; // 注册产品的appkey
-        options.bundleId = 'com.centralsm.chat';
-      },
+    SystemChrome.setSystemUIOverlayStyle(
+      const SystemUiOverlayStyle(statusBarColor: Colors.transparent),
     );
-  }
+    if (args.isNotEmpty && args.first == 'multi_window') {
+      _installErrorFilters();
+      runApp(DesktopNotificationWindow.fromLaunchArgs(args));
+      return;
+    }
+
+    if (Platform.isMacOS || Platform.isWindows) {
+      _installErrorFilters();
+      GoogleTranslateService().setApiKey(googleAPIKey);
+      // fvp.registerWith(
+      //   options: {
+      //     'platforms': ['windows', 'macos'],
+      //   },
+      // );
+      try {
+        doWhenWindowReady(() async {
+          print('[Window Init] doWhenWindowReady called');
+          final desktopState = (Platform.isMacOS || Platform.isWindows)
+              ? await DesktopWindowStateStore.load()
+              : null;
+          print(
+            '[Window Init] Loaded state: rect=${desktopState?.windowRect}, panel=${desktopState?.quickAccountPanelExpanded}',
+          );
+          DesktopLayoutPreferences.instance.quickAccountPanelExpanded =
+              desktopState?.quickAccountPanelExpanded ?? true;
+          const initialSize = Size(1300, 820);
+          appWindow.minSize = const Size(
+            DesktopLayoutPreferences.desktopMinWindowWidth,
+            620,
+          );
+          final savedRect = desktopState?.windowRect;
+          if (savedRect != null) {
+            final restoredRect = Rect.fromLTWH(
+              savedRect.left,
+              savedRect.top,
+              savedRect.width < DesktopLayoutPreferences.desktopMinWindowWidth
+                  ? DesktopLayoutPreferences.desktopMinWindowWidth
+                  : savedRect.width,
+              savedRect.height < 540 ? 540 : savedRect.height,
+            );
+            print('[Window Init] Restoring rect: $restoredRect');
+            appWindow.rect = restoredRect;
+            appWindow.alignment = Alignment.center;
+            NativeWindowUtils.recordWindowRect(restoredRect);
+          } else {
+            print(
+              '[Window Init] No saved state, setting default size: $initialSize',
+            );
+            appWindow.size = initialSize;
+            appWindow.alignment = Alignment.center;
+            NativeWindowUtils.recordWindowRect(
+              Rect.fromLTWH(0, 0, initialSize.width, initialSize.height),
+            );
+          }
+          if (Platform.isWindows) {
+            appWindow.title = 'Central SM';
+          }
+          print('[Window Init] Calling appWindow.show()');
+          appWindow.show();
+          print(
+            '[Window Init] After show: size=${appWindow.size}, position=${appWindow.position}',
+          );
+        });
+      } catch (_) {}
+      runApp(const MainApp());
+    } else {
+      _installErrorFilters();
+      runApp(const MainApp());
+    }
+  });
 }
 
 class MainApp extends StatefulWidget {
