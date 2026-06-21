@@ -1,4 +1,10 @@
 #!/usr/bin/env bash
+
+# If invoked via `sh`, re-exec with bash because this script uses bash features.
+if [[ -z "${BASH_VERSION:-}" ]]; then
+  exec bash "$0" "$@"
+fi
+
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -135,6 +141,7 @@ build_one_branch() {
   (
     cd "$IM_DEMO_DIR"
     flutter clean
+    sleep 3
 
     flutter build ios --release &
     local ios_pid=$!
@@ -165,20 +172,18 @@ build_one_branch() {
 }
 
 main() {
-  local pairs pair branch output
+  local pairs_text branch output
 
-  mapfile -t pairs < <(parse_pairs)
-  if [[ "${#pairs[@]}" -eq 0 ]]; then
+  pairs_text="$(parse_pairs)"
+  if [[ -z "$pairs_text" ]]; then
     echo "config.json 为空，没有可处理项"
     exit 1
   fi
 
-  for pair in "${pairs[@]}"; do
-    branch="${pair%%$'\t'*}"
-    output="${pair#*$'\t'}"
-
+  while IFS=$'\t' read -r branch output; do
+    [[ -z "${branch:-}" ]] && continue
     build_one_branch "$branch" "$output"
-  done
+  done <<< "$pairs_text"
 
   echo "========================================"
   echo "全部分支构建完成，输出目录: $OUTPUT_DIR"
