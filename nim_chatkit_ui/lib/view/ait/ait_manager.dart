@@ -106,7 +106,12 @@ class AitManager {
   ///[endIndex] 输入的结束位置
   ///[length] 输入的长度
   void addTextWithoutAit(String changeText, int endIndex, int length) {
-    _aitContactsModel.insertText(changeText, endIndex, length);
+    try {
+      _aitContactsModel.insertText(changeText, endIndex, length);
+    } catch (_) {
+      // 插入态索引异常时兜底重置，避免输入过程崩溃
+      _aitContactsModel.reset();
+    }
   }
 
   ///后去需要推送的用户列表

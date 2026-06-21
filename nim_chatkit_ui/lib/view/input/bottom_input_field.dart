@@ -2598,6 +2598,9 @@ class BottomInputFieldState extends State<BottomInputField>
         TextPosition(offset: (cursorPos < 0 ? 0 : cursorPos) + emoji.length));
 
     Future.delayed(const Duration(milliseconds: 20), () {
+      if (!mounted) {
+        return;
+      }
       if (_scrollController.hasClients) {
         _scrollController.jumpTo(_scrollController.position.maxScrollExtent);
       }
@@ -2779,6 +2782,9 @@ class BottomInputFieldState extends State<BottomInputField>
     }
     String name = await getUserNickInTeam(_viewModel.teamInfo!.teamId, account,
         showAlias: false);
+    if (!mounted) {
+      return;
+    }
     //已经在ait列表中，不再添加
     if (!reAdd && _aitManager?.haveBeAit(account) == true) {
       return;
@@ -2874,6 +2880,9 @@ class BottomInputFieldState extends State<BottomInputField>
             (endIndex >= 0 && endIndex <= value.length) ? endIndex : len;
         final future = _showMentionMemberPicker(triggerIndex);
         future?.then((aitUser) {
+          if (!mounted) {
+            return;
+          }
           if (aitUser == AitContactsModel.accountAll) {
             final String allStr = Global.aitAllText();
             _aitManager?.addAitWithText(AitContactsModel.accountAll,
@@ -2915,7 +2924,8 @@ class BottomInputFieldState extends State<BottomInputField>
         var endIndex = inputController.selection.baseOffset;
         //新增长度
         var addLen = len - inputText.length;
-        _aitManager?.addTextWithoutAit(value, endIndex, addLen);
+        final safeEndIndex = endIndex.clamp(0, len);
+        _aitManager?.addTextWithoutAit(value, safeEndIndex, addLen);
       }
     }
     inputText = value;
@@ -3073,6 +3083,9 @@ class BottomInputFieldState extends State<BottomInputField>
 
   void _scrollToBottom() {
     Future.delayed(const Duration(milliseconds: 16), () {
+      if (!mounted) {
+        return;
+      }
       if (widget.scrollController.positions.isNotEmpty &&
           widget.scrollController.positions.length == 1) {
         widget.scrollController.animateTo(
@@ -3145,6 +3158,9 @@ class BottomInputFieldState extends State<BottomInputField>
   }
 
   onViewModelChange() {
+    if (!mounted) {
+      return;
+    }
     if (_viewModel.reeditMessage != null) {
       _aitManager?.cleanAit();
       var reeditMessageContent =
@@ -3279,6 +3295,9 @@ class BottomInputFieldState extends State<BottomInputField>
     );
     _viewModel = context.read<ChatViewModel>();
     _inputActionSub = _viewModel.inputActionStream.listen((event) {
+      if (!mounted) {
+        return;
+      }
       if (event['action'] == 'at') {
         final data = event['data'];
         if (data is Map) {
@@ -3339,6 +3358,9 @@ class BottomInputFieldState extends State<BottomInputField>
     _viewModel.addListener(onViewModelChange);
     if (enableAit()) {
       _viewModel.sessionId.then((sessionId) {
+        if (!mounted) {
+          return;
+        }
         _aitManager = AitManager(sessionId);
       });
       _currentConversationId = widget.conversationId;
@@ -3404,6 +3426,9 @@ class BottomInputFieldState extends State<BottomInputField>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (!mounted) {
+      return;
+    }
     if (state == AppLifecycleState.resumed) {
       if (_focusNode.hasFocus) {
         showKeyboard();
@@ -3499,7 +3524,14 @@ class BottomInputFieldState extends State<BottomInputField>
 
   @override
   void didChangeMetrics() {
-    final bottomInset = View.of(context).viewInsets.bottom;
+    if (!mounted) {
+      return;
+    }
+    final view = View.maybeOf(context);
+    if (view == null) {
+      return;
+    }
+    final bottomInset = view.viewInsets.bottom;
     final newValue = bottomInset > 0.0;
     if (newValue != _keyboardShow) {
       setState(() {

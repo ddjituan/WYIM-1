@@ -1932,8 +1932,21 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
                   ? Theme.of(context).primaryColor
                   : const Color(0xFF999999);
 
-              final enterpriseAccount = EnterpriseAccount.fromJson(jsonDecode(
-                  chatViewModel.contactInfo?.user.email.or('{}') ?? '{}'));
+              EnterpriseAccount? enterpriseAccount;
+              final rawEnterprise = chatViewModel.contactInfo?.user.email;
+              if (rawEnterprise?.isNotEmpty == true) {
+                try {
+                  final decoded = jsonDecode(rawEnterprise!);
+                  if (decoded is Map<String, dynamic>) {
+                    enterpriseAccount = EnterpriseAccount.fromJson(decoded);
+                  } else if (decoded is Map) {
+                    enterpriseAccount = EnterpriseAccount.fromJson(
+                        decoded.cast<String, dynamic>());
+                  }
+                } catch (_) {
+                  enterpriseAccount = null;
+                }
+              }
               if (enterpriseAccount != null) {
                 statusLabel = '@${enterpriseAccount.enterprise}';
                 statusColor = const Color(0xFFF59A23);
