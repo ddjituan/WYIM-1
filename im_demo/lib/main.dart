@@ -54,6 +54,16 @@ import 'package:tray_manager/tray_manager.dart';
 
 const String languageSystem = 'system';
 
+void _reportUnhandledStartupError(Object error, StackTrace stack) {
+  debugPrint('[GlobalError][runZonedGuarded] $error\n$stack');
+}
+
+void _runWithGlobalGuard(Future<void> Function() bootstrap) {
+  runZonedGuarded(() async {
+    await bootstrap();
+  }, _reportUnhandledStartupError);
+}
+
 bool _isLikelyInvalidDesktopRect(Rect rect) {
   if (!rect.left.isFinite ||
       !rect.top.isFinite ||
@@ -112,90 +122,92 @@ void _installErrorFilters() {
   };
 }
 
-void main(List<String> args) async {
-  WidgetsFlutterBinding.ensureInitialized();
-  SystemChrome.setSystemUIOverlayStyle(
-    const SystemUiOverlayStyle(statusBarColor: Colors.transparent),
-  );
-  if (args.isNotEmpty && args.first == 'multi_window') {
-    _installErrorFilters();
-    runApp(DesktopNotificationWindow.fromLaunchArgs(args));
-    return;
-  }
+void main(List<String> args) {
+  _runWithGlobalGuard(() async {
+    WidgetsFlutterBinding.ensureInitialized();
+    SystemChrome.setSystemUIOverlayStyle(
+      const SystemUiOverlayStyle(statusBarColor: Colors.transparent),
+    );
+    if (args.isNotEmpty && args.first == 'multi_window') {
+      _installErrorFilters();
+      runApp(DesktopNotificationWindow.fromLaunchArgs(args));
+      return;
+    }
 
-  if (Platform.isMacOS || Platform.isWindows) {
-    _installErrorFilters();
-    GoogleTranslateService().setApiKey(googleAPIKey);
-    // fvp.registerWith(
-    //   options: {
-    //     'platforms': ['windows', 'macos'],
-    //   },
-    // );
-    try {
-      doWhenWindowReady(() async {
-        print('[Window Init] doWhenWindowReady called');
-        final desktopState = (Platform.isMacOS || Platform.isWindows)
-            ? await DesktopWindowStateStore.load()
-            : null;
-        print(
-          '[Window Init] Loaded state: rect=${desktopState?.windowRect}, panel=${desktopState?.quickAccountPanelExpanded}',
-        );
-        DesktopLayoutPreferences.instance.quickAccountPanelExpanded =
-            desktopState?.quickAccountPanelExpanded ?? true;
-        const initialSize = Size(1300, 820);
-        appWindow.minSize = const Size(
-          DesktopLayoutPreferences.desktopMinWindowWidth,
-          620,
-        );
-        final savedRect = desktopState?.windowRect;
-        if (savedRect != null && !_isLikelyInvalidDesktopRect(savedRect)) {
-          final restoredRect = Rect.fromLTWH(
-            savedRect.left,
-            savedRect.top,
-            savedRect.width < DesktopLayoutPreferences.desktopMinWindowWidth
-                ? DesktopLayoutPreferences.desktopMinWindowWidth
-                : savedRect.width,
-            savedRect.height < 540 ? 540 : savedRect.height,
-          );
-          print('[Window Init] Restoring rect: $restoredRect');
-          appWindow.rect = restoredRect;
-          appWindow.alignment = Alignment.center;
-          NativeWindowUtils.recordWindowRect(restoredRect);
-        } else {
+    if (Platform.isMacOS || Platform.isWindows) {
+      _installErrorFilters();
+      GoogleTranslateService().setApiKey(googleAPIKey);
+      // fvp.registerWith(
+      //   options: {
+      //     'platforms': ['windows', 'macos'],
+      //   },
+      // );
+      try {
+        doWhenWindowReady(() async {
+          print('[Window Init] doWhenWindowReady called');
+          final desktopState = (Platform.isMacOS || Platform.isWindows)
+              ? await DesktopWindowStateStore.load()
+              : null;
           print(
-            '[Window Init] No saved state, setting default size: $initialSize',
+            '[Window Init] Loaded state: rect=${desktopState?.windowRect}, panel=${desktopState?.quickAccountPanelExpanded}',
           );
-          appWindow.size = initialSize;
-          appWindow.alignment = Alignment.center;
-          NativeWindowUtils.recordWindowRect(
-            Rect.fromLTWH(0, 0, initialSize.width, initialSize.height),
+          DesktopLayoutPreferences.instance.quickAccountPanelExpanded =
+              desktopState?.quickAccountPanelExpanded ?? true;
+          const initialSize = Size(1300, 820);
+          appWindow.minSize = const Size(
+            DesktopLayoutPreferences.desktopMinWindowWidth,
+            620,
           );
-        }
-        if (Platform.isWindows) {
-          appWindow.title = '小鹅通';
-        }
-        print('[Window Init] Calling appWindow.show()');
-        appWindow.show();
-        if (Platform.isWindows) {
-          const MethodChannel channel = MethodChannel('app.window/control');
-          unawaited(
-            Future<void>.delayed(const Duration(milliseconds: 120), () async {
-              try {
-                await channel.invokeMethod('activateAndFocus');
-              } catch (_) {}
-            }),
+          final savedRect = desktopState?.windowRect;
+          if (savedRect != null && !_isLikelyInvalidDesktopRect(savedRect)) {
+            final restoredRect = Rect.fromLTWH(
+              savedRect.left,
+              savedRect.top,
+              savedRect.width < DesktopLayoutPreferences.desktopMinWindowWidth
+                  ? DesktopLayoutPreferences.desktopMinWindowWidth
+                  : savedRect.width,
+              savedRect.height < 540 ? 540 : savedRect.height,
+            );
+            print('[Window Init] Restoring rect: $restoredRect');
+            appWindow.rect = restoredRect;
+            appWindow.alignment = Alignment.center;
+            NativeWindowUtils.recordWindowRect(restoredRect);
+          } else {
+            print(
+              '[Window Init] No saved state, setting default size: $initialSize',
+            );
+            appWindow.size = initialSize;
+            appWindow.alignment = Alignment.center;
+            NativeWindowUtils.recordWindowRect(
+              Rect.fromLTWH(0, 0, initialSize.width, initialSize.height),
+            );
+          }
+          if (Platform.isWindows) {
+            appWindow.title = '小鹅通';
+          }
+          print('[Window Init] Calling appWindow.show()');
+          appWindow.show();
+          if (Platform.isWindows) {
+            const MethodChannel channel = MethodChannel('app.window/control');
+            unawaited(
+              Future<void>.delayed(const Duration(milliseconds: 120), () async {
+                try {
+                  await channel.invokeMethod('activateAndFocus');
+                } catch (_) {}
+              }),
+            );
+          }
+          print(
+            '[Window Init] After show: size=${appWindow.size}, position=${appWindow.position}',
           );
-        }
-        print(
-          '[Window Init] After show: size=${appWindow.size}, position=${appWindow.position}',
-        );
-      });
-    } catch (_) {}
-    runApp(const MainApp());
-  } else {
-    _installErrorFilters();
-    runApp(const MainApp());
-  }
+        });
+      } catch (_) {}
+      runApp(const MainApp());
+    } else {
+      _installErrorFilters();
+      runApp(const MainApp());
+    }
+  });
 }
 
 class MainApp extends StatefulWidget {

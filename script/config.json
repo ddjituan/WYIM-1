@@ -1,0 +1,22 @@
+[
+  {
+    "branch": "central_mart-vi",
+    "output": "centralmart"
+  },
+  {
+    "branch": "central_sm-vi",
+    "output": "centralsm"
+  },
+  {
+    "branch": "xet-cn",
+    "output": "xet"
+  },
+  {
+    "branch": "xyj-cn",
+    "output": "xyj"
+  },
+  {
+    "branch": "yx-cn",
+    "output": "dlk"
+  }
+]
