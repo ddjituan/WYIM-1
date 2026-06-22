@@ -1575,6 +1575,7 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
 
   Widget _buildDesktopDeviceInfoBadge(
       String deviceId, String? deviceInfoCopyText) {
+    final displayDeviceId = _ellipsizeMiddle(deviceId);
     return InkWell(
       borderRadius: BorderRadius.circular(10),
       onTap: () async {
@@ -1585,7 +1586,7 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
         }
       },
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 220),
+        constraints: const BoxConstraints(maxWidth: 110),
         child: Container(
           margin: const EdgeInsets.only(left: 4, right: 4),
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
@@ -1594,7 +1595,7 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
             borderRadius: BorderRadius.circular(10),
           ),
           child: Text(
-            deviceId,
+            displayDeviceId,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
@@ -1605,6 +1606,15 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
         ),
       ),
     );
+  }
+
+  String _ellipsizeMiddle(String value, {int head = 4, int tail = 4}) {
+    if (value.length <= head + tail + 1) {
+      return value;
+    }
+    final prefix = value.substring(0, head);
+    final suffix = value.substring(value.length - tail);
+    return '$prefix...$suffix';
   }
 
   bool _showTime(ChatMessage currentMessage, ChatMessage? lastMessage) {
