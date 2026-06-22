@@ -54,12 +54,37 @@ class ChatKitMessageImageState extends State<ChatKitMessageImageItem> {
 
   int _resolveInitialIndex(List<NIMMessage> messages) {
     final message = widget.message;
-    final index = messages.indexWhere((element) =>
-        element.messageClientId == message.messageClientId &&
-        element.messageServerId == message.messageServerId);
-    if (index >= 0) {
-      return index;
+    final clientId = message.messageClientId;
+    if (clientId != null && clientId.isNotEmpty) {
+      final byClientId =
+          messages.indexWhere((element) => element.messageClientId == clientId);
+      if (byClientId >= 0) {
+        return byClientId;
+      }
     }
+
+    final serverId = message.messageServerId;
+    if (serverId != null &&
+        serverId.isNotEmpty &&
+        serverId != '0' &&
+        serverId != '-1') {
+      final byServerId =
+          messages.indexWhere((element) => element.messageServerId == serverId);
+      if (byServerId >= 0) {
+        return byServerId;
+      }
+    }
+
+    final createTime = message.createTime;
+    final senderId = message.senderId;
+    if (createTime != null && senderId != null && senderId.isNotEmpty) {
+      final byTimeAndSender = messages.indexWhere((element) =>
+          element.createTime == createTime && element.senderId == senderId);
+      if (byTimeAndSender >= 0) {
+        return byTimeAndSender;
+      }
+    }
+
     final fallback = messages.indexOf(message);
     return fallback >= 0 ? fallback : 0;
   }
