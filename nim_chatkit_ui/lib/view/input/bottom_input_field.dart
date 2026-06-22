@@ -813,12 +813,14 @@ class BottomInputFieldState extends State<BottomInputField>
             widget.conversationType == NIMConversationType.superTeam;
     final isWindowsOrMac = defaultTargetPlatform == TargetPlatform.windows ||
         defaultTargetPlatform == TargetPlatform.macOS;
-    if (isWindowsOrMac && isTeamConversation) {
-      actions.add(ActionItem(
-          type: _kDesktopAccountTypeAction,
-          title: S.of(context).bottomInputToggleAccountType,
-          icon: const SizedBox.shrink(),
-          onTap: _onDesktopToggleAccountTypeTap));
+    if (isWindowsOrMac) {
+      if (isTeamConversation) {
+        actions.add(ActionItem(
+            type: _kDesktopAccountTypeAction,
+            title: S.of(context).bottomInputToggleAccountType,
+            icon: const SizedBox.shrink(),
+            onTap: _onDesktopToggleAccountTypeTap));
+      }
       actions.add(ActionItem(
           type: _kDesktopDeviceInfoAction,
           title: S.of(context).bottomInputToggleDeviceInfo,
