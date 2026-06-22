@@ -2710,10 +2710,6 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
                                                       widget.chatMessage))
                                                 _getMessageStatus(
                                                     widget.chatMessage),
-                                              if (deviceId != null && isSelf())
-                                                _buildDesktopDeviceInfoBadge(
-                                                    deviceId,
-                                                    deviceInfoCopyText),
                                               Container(
                                                 margin: EdgeInsets.only(
                                                     left: isSelf() ? 8 : 0),
@@ -2722,10 +2718,6 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
                                                         .isMultiSelected,
                                                     maxWidth: messageMaxWidth),
                                               ),
-                                              if (deviceId != null && !isSelf())
-                                                _buildDesktopDeviceInfoBadge(
-                                                    deviceId,
-                                                    deviceInfoCopyText),
                                               if (!chatViewModel
                                                       .isMultiSelected &&
                                                   _showStopOrRegenMessage(widget
@@ -2803,6 +2795,15 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
                                                 ),
                                             ],
                                           ),
+                                          if (deviceId != null)
+                                            Container(
+                                              margin:
+                                                  const EdgeInsets.only(top: 4),
+                                              child:
+                                                  _buildDesktopDeviceInfoBadge(
+                                                      deviceId,
+                                                      deviceInfoCopyText),
+                                            ),
                                           if (quickReactionSection != null)
                                             quickReactionSection,
                                           _buildTranslationBubble(
