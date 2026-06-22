@@ -377,23 +377,24 @@ class _TeamSettingCustomPageState extends State<TeamSettingCustomPage> {
             );
           },
         ),
-      _buildArrowRow(
-        context,
-        title: appStrings.teamSettingSearchHistory,
-        onTap: () {
-          if (Platform.isWindows || Platform.isMacOS) {
-            NavigationHelper.pushNamed(
-                context, RouterConstants.PATH_CHAT_SEARCH_PAGE,
-                arguments: {
-                  'teamId': widget.teamId,
-                  'searchInCloud': false,
-                });
-            return;
-          }
+      if (Platform.isWindows || Platform.isMacOS)
+        _buildArrowRow(
+          context,
+          title: appStrings.teamSettingSearchHistory,
+          onTap: () {
+            if (Platform.isWindows || Platform.isMacOS) {
+              NavigationHelper.pushNamed(
+                  context, RouterConstants.PATH_CHAT_SEARCH_PAGE,
+                  arguments: {
+                    'teamId': widget.teamId,
+                    'searchInCloud': false,
+                  });
+              return;
+            }
 
-          goToTeamChatHistoryPage(context, widget.teamId);
-        },
-      ),
+            goToTeamChatHistoryPage(context, widget.teamId);
+          },
+        ),
       if (getIt<IMLoginService>().userInfo?.gender == CustomUserType.admin)
         _buildArrowRow(
           context,
