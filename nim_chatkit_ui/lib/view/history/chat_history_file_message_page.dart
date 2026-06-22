@@ -487,6 +487,7 @@ class ChatHistoryFileMessagePageState
     }) {
       haveConnectivity().then((value) async {
         if (value) {
+          await ChatMessageHelper.attachDeviceServerExtension(message);
           final params = await ChatMessageHelper.getSenderParams(
             message,
             conversationId,
@@ -506,9 +507,9 @@ class ChatHistoryFileMessagePageState
         }
       });
       if (postScript?.isNotEmpty == true) {
-        ChatMessageRepo.sendTextMessageWithMessageAck(
-          conversationId: conversationId,
-          text: postScript!,
+        ChatMessageHelper.sendTextMessageWithAckAndDeviceExtension(
+          conversationId,
+          postScript!,
         );
       }
     }, sessionName: sessionName);

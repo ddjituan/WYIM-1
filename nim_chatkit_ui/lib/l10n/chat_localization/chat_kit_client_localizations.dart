@@ -2218,6 +2218,18 @@ abstract class ChatKitClientLocalizations {
   /// **'Account type'**
   String get bottomInputToggleAccountType;
 
+  /// No description provided for @bottomInputToggleDeviceInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Device info'**
+  String get bottomInputToggleDeviceInfo;
+
+  /// No description provided for @chatDeviceInfoCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Device info copied'**
+  String get chatDeviceInfoCopied;
+
   /// No description provided for @chatAccountTypeInternal.
   ///
   /// In en, this message translates to:

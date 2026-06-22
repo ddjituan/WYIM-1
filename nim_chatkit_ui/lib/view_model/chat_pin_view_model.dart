@@ -157,6 +157,7 @@ class ChatPinViewModel extends ChangeNotifier {
 
   void forwardMessage(NIMMessage message, String conversationId) async {
     if (await haveConnectivity()) {
+      await ChatMessageHelper.attachDeviceServerExtension(message);
       final params =
           await ChatMessageHelper.getSenderParams(message, conversationId);
       ChatMessageRepo.forwardMessage(message, conversationId, params: params)

@@ -97,6 +97,8 @@ class ChatViewModel extends ChangeNotifier {
   final Map<String, String> _requestIdToLanguage = {};
 
   String? _sessionId;
+  Map<String, dynamic>? _deviceServerExtension;
+  Future<Map<String, dynamic>?>? _deviceServerExtensionFuture;
 
   // 翻译 request id
   String? translationLanguageRequestId;
@@ -491,6 +493,7 @@ class ChatViewModel extends ChangeNotifier {
       });
     }
     _initFetch();
+    unawaited(_ensureDeviceServerExtension());
     _info('初始化结束，启动首轮消息拉取');
   }
 
@@ -527,6 +530,98 @@ class ChatViewModel extends ChangeNotifier {
       }
     } catch (_) {}
     notifyListeners();
+  }
+
+  Future<Map<String, dynamic>?> _ensureDeviceServerExtension() {
+    final cached = _deviceServerExtension;
+    if (cached != null) {
+      return Future.value(cached);
+    }
+    final pending = _deviceServerExtensionFuture;
+    if (pending != null) {
+      return pending;
+    }
+    _deviceServerExtensionFuture = _loadDeviceServerExtension();
+    return _deviceServerExtensionFuture!;
+  }
+
+  Future<Map<String, dynamic>?> _loadDeviceServerExtension() async {
+    try {
+      final result =
+          await NimCore.instance.loginService.getCurrentLoginClient();
+      final client = result.isSuccess ? result.data : null;
+      final extension = _buildDeviceServerExtension(client);
+      _deviceServerExtension = extension;
+      return extension;
+    } catch (_) {
+      return null;
+    } finally {
+      _deviceServerExtensionFuture = null;
+    }
+  }
+
+  Map<String, dynamic> _buildDeviceServerExtension(NIMLoginClient? client) {
+    String typeLabel;
+    switch (client?.type) {
+      case NIMLoginClientType.loginClientTypeAndroid:
+        typeLabel = 'android';
+        break;
+      case NIMLoginClientType.loginClientTypeIOS:
+        typeLabel = 'ios';
+        break;
+      case NIMLoginClientType.loginClientTypePC:
+        typeLabel = 'pc';
+        break;
+      case NIMLoginClientType.loginClientTypeMac:
+        typeLabel = 'mac';
+        break;
+      case NIMLoginClientType.loginClientTypeWeb:
+        typeLabel = 'web';
+        break;
+      case NIMLoginClientType.loginClientTypeRestful:
+        typeLabel = 'rest';
+        break;
+      case NIMLoginClientType.loginClientTypeHarmony:
+        typeLabel = 'harmony';
+        break;
+      case NIMLoginClientType.loginClientTypeWinPhone:
+        typeLabel = 'winphone';
+        break;
+      case NIMLoginClientType.loginClientTypeUnknown:
+      case null:
+        typeLabel = 'unknown';
+        break;
+    }
+
+    return {
+      'type': typeLabel,
+      'os': client?.os ?? '',
+      'clientId': client?.clientId ?? '',
+      'clientIp': client?.clientIP ?? '',
+    };
+  }
+
+  Future<void> _applyDeviceServerExtension(NIMMessage message) async {
+    final deviceExtension = await _ensureDeviceServerExtension();
+    if (deviceExtension == null || deviceExtension.isEmpty) {
+      return;
+    }
+
+    final merged = <String, dynamic>{};
+    final existingExtension = message.serverExtension;
+    if (existingExtension?.isNotEmpty == true) {
+      try {
+        final decoded = jsonDecode(existingExtension!);
+        if (decoded is Map) {
+          merged.addAll(Map<String, dynamic>.from(decoded));
+        }
+      } catch (_) {
+        merged['raw'] = existingExtension;
+      }
+    }
+
+    merged['d'] = deviceExtension;
+    message.serverExtension = jsonEncode(merged);
   }
 
   ///初始化用户在线状态
@@ -1600,6 +1695,38 @@ class ChatViewModel extends ChangeNotifier {
     });
   }
 
+  Future<void> _sendTextMessageWithAck(String conversationId, String text,
+      {NIMMessageAIConfigParams? aiConfigParams}) async {
+    final msgBuildResult = await MessageCreator.createTextMessage(text);
+    if (!msgBuildResult.isSuccess || msgBuildResult.data == null) {
+      return;
+    }
+
+    await _applyDeviceServerExtension(msgBuildResult.data!);
+
+    final readEnable = await ConfigRepo.getShowReadStatus();
+    final params = NIMSendMessageParams(
+      messageConfig: NIMMessageConfig(readReceiptEnabled: readEnable),
+    );
+    params.aiConfig = aiConfigParams;
+
+    final result = await ChatMessageRepo.sendMessage(
+      message: msgBuildResult.data!,
+      conversationId: conversationId,
+      params: params,
+    );
+    if (!result.isSuccess) {
+      if (result.code == ChatMessageRepo.errorInBlackList) {
+        ChatMessageRepo.saveTipsMessage(
+            conversationId, S.of().chatMessageSendFailedByBlackList);
+      }
+      if (result.code == 104404) {
+        ChatMessageRepo.saveTipsMessage(
+            conversationId, S.of().notFriendLocalTips);
+      }
+    }
+  }
+
   Future<void> sendImageMessage(
     String filePath,
     String? name,
@@ -2024,6 +2151,8 @@ class ChatViewModel extends ChangeNotifier {
       logStage('messageAction 回调执行完成');
     }
 
+    await _applyDeviceServerExtension(message);
+
     if (replyMsg != null) {
       enterStage('调用SDK回复消息', beginLog: '即将调用 replyMessage');
       final sdkInvokeStartedMs = sw.elapsedMilliseconds;
@@ -2379,36 +2508,25 @@ class ChatViewModel extends ChangeNotifier {
       MergeMessageHelper.createMergedMessage(selectedMessages)
           .then((value) async {
         if (value.isSuccess && value.data != null) {
+          await _applyDeviceServerExtension(value.data!);
           final params = await ChatMessageHelper.getSenderParams(
               value.data!, conversationId);
-          ChatMessageRepo.sendMessage(
-                  message: value.data!,
-                  conversationId: conversationId,
-                  params: params)
-              .then((value) {
-            if (value.code == ChatMessageRepo.errorInBlackList) {
-              ChatMessageRepo.saveTipsMessage(
-                  conversationId, S.of().chatMessageSendFailedByBlackList);
-            }
-            if (value.code == 104404) {
-              _saveNoFriendTips();
-            }
-            if (postScript?.isNotEmpty == true) {
-              final newText = Encrypt.shared.encrypt(postScript!);
-              ChatMessageRepo.sendTextMessageWithMessageAck(
-                      conversationId: conversationId, text: newText)
-                  .then((msgSend) {
-                if (msgSend.code == ChatMessageRepo.errorInBlackList) {
-                  ChatMessageRepo.saveTipsMessage(
-                      conversationId, S.of().chatMessageSendFailedByBlackList);
-                }
-                if (msgSend.code == 104404) {
-                  ChatMessageRepo.saveTipsMessage(
-                      conversationId, '你还不是他(她)的好友，请重新申请添加对方，对方通过后，才能聊天。');
-                }
-              });
-            }
-          });
+          final sendResult = await ChatMessageRepo.sendMessage(
+            message: value.data!,
+            conversationId: conversationId,
+            params: params,
+          );
+          if (sendResult.code == ChatMessageRepo.errorInBlackList) {
+            ChatMessageRepo.saveTipsMessage(
+                conversationId, S.of().chatMessageSendFailedByBlackList);
+          }
+          if (sendResult.code == 104404) {
+            _saveNoFriendTips();
+          }
+          if (postScript?.isNotEmpty == true) {
+            final newText = Encrypt.shared.encrypt(postScript!);
+            await _sendTextMessageWithAck(conversationId, newText);
+          }
         } else {
           _logI(
               'createMergedMessage failed, code = ${value.code}, error = ${value.errorDetails}');
@@ -2448,18 +2566,7 @@ class ChatViewModel extends ChangeNotifier {
     }
     if (postScript?.isNotEmpty == true) {
       final newText = Encrypt.shared.encrypt(postScript!);
-      ChatMessageRepo.sendTextMessageWithMessageAck(
-              conversationId: conversationId, text: newText)
-          .then((msgSend) {
-        if (msgSend.code == ChatMessageRepo.errorInBlackList) {
-          ChatMessageRepo.saveTipsMessage(
-              conversationId, S.of().chatMessageSendFailedByBlackList);
-        }
-        if (msgSend.code == 104404) {
-          ChatMessageRepo.saveTipsMessage(
-              conversationId, '你还不是他(她)的好友，请重新申请添加对方，对方通过后，才能聊天。');
-        }
-      });
+      await _sendTextMessageWithAck(conversationId, newText);
     }
     if (exitMultiMode) {
       isMultiSelected = false;
@@ -2552,6 +2659,8 @@ class ChatViewModel extends ChangeNotifier {
           await ChatMessageHelper.getSenderParams(message, conversationId);
       params.aiConfig = aiConfigParams;
 
+      await _applyDeviceServerExtension(message);
+
       var pc = NIMMessagePushConfig();
       if (Platform.isWindows || Platform.isMacOS) {
         pc.pushContent = Global.pushContentByLocale();
@@ -2632,20 +2741,8 @@ class ChatViewModel extends ChangeNotifier {
             }
           }
           final newText = Encrypt.shared.encrypt(postScript!);
-          ChatMessageRepo.sendTextMessageWithMessageAck(
-                  conversationId: conversationId,
-                  text: newText,
-                  aiConfigParams: aiConfigParams)
-              .then((msgSend) {
-            if (msgSend.code == ChatMessageRepo.errorInBlackList) {
-              ChatMessageRepo.saveTipsMessage(
-                  conversationId, S.of().chatMessageSendFailedByBlackList);
-            }
-            if (msgSend.code == 104404) {
-              ChatMessageRepo.saveTipsMessage(
-                  conversationId, '你还不是他(她)的好友，请重新申请添加对方，对方通过后，才能聊天。');
-            }
-          });
+          await _sendTextMessageWithAck(conversationId, newText,
+              aiConfigParams: aiConfigParams);
         }
         notifyListeners();
       });

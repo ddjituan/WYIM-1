@@ -1210,6 +1210,12 @@ class ChatKitClientLocalizationsZh extends ChatKitClientLocalizations {
   String get bottomInputToggleAccountType => '账号类型';
 
   @override
+  String get bottomInputToggleDeviceInfo => '设备信息';
+
+  @override
+  String get chatDeviceInfoCopied => '设备信息已复制';
+
+  @override
   String get chatAccountTypeInternal => '内部号';
 
   @override
