@@ -95,9 +95,10 @@ void ToastWindow::Show(const ToastPayload& payload) {
                               nullptr, nullptr, s_hinst_, nullptr);
   if (!hWnd) return;
 
-  auto* data = new InstanceData();
+  auto data = std::make_shared<InstanceData>();
   data->payload = payload;
-  SetWindowLongPtrW(hWnd, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(data));
+  auto* dataHolder = new std::shared_ptr<InstanceData>(data);
+  SetWindowLongPtrW(hWnd, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(dataHolder));
 
   HRGN rgn = CreateRoundRectRgn(0, 0, width, height, 6, 6);
   SetWindowRgn(hWnd, rgn, FALSE);
@@ -109,22 +110,26 @@ void ToastWindow::Show(const ToastPayload& payload) {
   PositionAndShow(hWnd);
 
   if (!payload.avatar_url.empty()) {
-    std::thread([hWnd]() {
-      auto* d = reinterpret_cast<InstanceData*>(GetWindowLongPtrW(hWnd, GWLP_USERDATA));
-      if (!d) return;
+    std::thread([hWnd, data]() {
+      if (!data || !data->alive.load()) return;
 
       auto starts_with = [](const std::wstring& s, const wchar_t* pfx) -> bool {
         return s.rfind(pfx, 0) == 0;
       };
 
       std::wstring localPath;
-      const std::wstring& src = d->payload.avatar_url;
+      const std::wstring& src = data->payload.avatar_url;
       if (starts_with(src, L"http://") || starts_with(src, L"https://")) {
         wchar_t tmpPath[MAX_PATH]; GetTempPathW(MAX_PATH, tmpPath);
         wchar_t tmpFile[MAX_PATH]; GetTempFileNameW(tmpPath, L"avt", 0, tmpFile);
         HRESULT hr = URLDownloadToFileW(nullptr, src.c_str(), tmpFile, 0, nullptr);
         if (SUCCEEDED(hr)) {
-          d->temp_path = tmpFile;
+          std::lock_guard<std::mutex> lock(data->mutex);
+          if (!data->alive.load()) {
+            DeleteFileW(tmpFile);
+            return;
+          }
+          data->temp_path = tmpFile;
           localPath = tmpFile;
         }
       } else if (starts_with(src, L"file:///")) {
@@ -136,12 +141,14 @@ void ToastWindow::Show(const ToastPayload& payload) {
       }
 
       if (!localPath.empty()) {
-        Bitmap* bmp = new Bitmap(localPath.c_str());
+        std::shared_ptr<Bitmap> bmp(new Bitmap(localPath.c_str()));
         if (bmp && bmp->GetLastStatus() == Ok) {
-          d->avatar_bitmap = bmp;
+          std::lock_guard<std::mutex> lock(data->mutex);
+          if (!data->alive.load()) {
+            return;
+          }
+          data->avatar_bitmap = bmp;
           InvalidateRect(hWnd, nullptr, FALSE);
-        } else {
-          delete bmp;
         }
       }
     }).detach();
@@ -169,8 +176,8 @@ void ToastWindow::PositionAndShow(HWND hWnd) {
                SWP_NOACTIVATE | SWP_SHOWWINDOW);
   ShowWindow(hWnd, SW_SHOWNOACTIVATE);
 
-  auto* data = reinterpret_cast<InstanceData*>(GetWindowLongPtrW(hWnd, GWLP_USERDATA));
-  int duration = data ? data->payload.duration_ms : 5000;
+  auto* dataHolder = reinterpret_cast<std::shared_ptr<InstanceData>*>(GetWindowLongPtrW(hWnd, GWLP_USERDATA));
+  int duration = dataHolder && *dataHolder ? (*dataHolder)->payload.duration_ms : 5000;
   SetTimer(hWnd, 1, duration, nullptr);
 }
 
@@ -206,9 +213,9 @@ LRESULT CALLBACK ToastWindow::WndProc(HWND hWnd, UINT message, WPARAM wParam, LP
         PostMessageW(hWnd, WM_CLOSE, 0, 0);
         return 0;
       }
-      auto* data = reinterpret_cast<InstanceData*>(GetWindowLongPtrW(hWnd, GWLP_USERDATA));
-      if (data) {
-        NotifyClick(data->payload);
+      auto* dataHolder = reinterpret_cast<std::shared_ptr<InstanceData>*>(GetWindowLongPtrW(hWnd, GWLP_USERDATA));
+      if (dataHolder && *dataHolder) {
+        NotifyClick((*dataHolder)->payload);
       }
       PostMessageW(hWnd, WM_CLOSE, 0, 0);
       return 0;
@@ -223,7 +230,8 @@ LRESULT CALLBACK ToastWindow::WndProc(HWND hWnd, UINT message, WPARAM wParam, LP
     case WM_PAINT: {
       PAINTSTRUCT ps; HDC hdc = BeginPaint(hWnd, &ps);
       RECT rc; GetClientRect(hWnd, &rc);
-      auto* data = reinterpret_cast<InstanceData*>(GetWindowLongPtrW(hWnd, GWLP_USERDATA));
+      auto* dataHolder = reinterpret_cast<std::shared_ptr<InstanceData>*>(GetWindowLongPtrW(hWnd, GWLP_USERDATA));
+      auto data = dataHolder ? *dataHolder : std::shared_ptr<InstanceData>();
       bool isDark = data ? data->payload.is_dark : true;
       COLORREF bg = isDark ? RGB(30,36,44) : RGB(255,255,255);
       COLORREF border = isDark ? RGB(60,70,80) : RGB(225,228,232);
@@ -252,24 +260,28 @@ LRESULT CALLBACK ToastWindow::WndProc(HWND hWnd, UINT message, WPARAM wParam, LP
       if (avatarSize < 40) avatarSize = 40;
       const int marginTop = vMargin;
       RECT avatarRc{ marginX, marginTop, marginX + avatarSize, marginTop + avatarSize };
-      if (data && data->avatar_bitmap) {
+      std::shared_ptr<Bitmap> avatarBmp;
+      if (data) {
+        std::lock_guard<std::mutex> lock(data->mutex);
+        if (data->alive.load()) avatarBmp = data->avatar_bitmap;
+      }
+      if (avatarBmp) {
         Graphics g(hdc);
         g.SetSmoothingMode(SmoothingModeHighQuality);
-        Bitmap* bmp = reinterpret_cast<Bitmap*>(data->avatar_bitmap);
         GraphicsPath path;
         path.AddEllipse(avatarRc.left, avatarRc.top, avatarSize, avatarSize);
         Region clip(&path);
         g.SetClip(&clip, CombineModeReplace);
 
-        const UINT srcWidth = bmp->GetWidth();
-        const UINT srcHeight = bmp->GetHeight();
+          const UINT srcWidth = avatarBmp->GetWidth();
+          const UINT srcHeight = avatarBmp->GetHeight();
         if (srcWidth > 0 && srcHeight > 0) {
           const UINT cropSize = srcWidth < srcHeight ? srcWidth : srcHeight;
           const UINT offsetX = (srcWidth - cropSize) / 2;
           const UINT offsetY = (srcHeight - cropSize) / 2;
           Rect destRect(avatarRc.left, avatarRc.top, avatarSize, avatarSize);
           g.DrawImage(
-              bmp,
+            avatarBmp.get(),
               destRect,
               static_cast<INT>(offsetX),
               static_cast<INT>(offsetY),
@@ -376,17 +388,21 @@ LRESULT CALLBACK ToastWindow::WndProc(HWND hWnd, UINT message, WPARAM wParam, LP
           break;
         }
       }
-      auto* data = reinterpret_cast<InstanceData*>(GetWindowLongPtrW(hWnd, GWLP_USERDATA));
-      if (data) {
-        if (data->avatar_bitmap) {
-          delete reinterpret_cast<Bitmap*>(data->avatar_bitmap);
-          data->avatar_bitmap = nullptr;
+      auto* dataHolder = reinterpret_cast<std::shared_ptr<InstanceData>*>(GetWindowLongPtrW(hWnd, GWLP_USERDATA));
+      if (dataHolder && *dataHolder) {
+        auto data = *dataHolder;
+        {
+          std::lock_guard<std::mutex> lock(data->mutex);
+          data->alive.store(false);
+          data->avatar_bitmap.reset();
+          if (!data->temp_path.empty()) {
+            DeleteFileW(data->temp_path.c_str());
+            data->temp_path.clear();
+          }
         }
-        if (!data->temp_path.empty()) {
-          DeleteFileW(data->temp_path.c_str());
-        }
-        delete data;
       }
+      SetWindowLongPtrW(hWnd, GWLP_USERDATA, 0);
+      delete dataHolder;
       ReflowAll();
       return 0;
     }

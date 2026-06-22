@@ -1371,6 +1371,137 @@ class ChatMessageHelper {
     return params;
   }
 
+  static Map<String, dynamic>? _deviceServerExtension;
+  static Future<Map<String, dynamic>?>? _deviceServerExtensionFuture;
+
+  static Future<Map<String, dynamic>?> _ensureDeviceServerExtension() {
+    final cached = _deviceServerExtension;
+    if (cached != null) {
+      return Future.value(cached);
+    }
+    final pending = _deviceServerExtensionFuture;
+    if (pending != null) {
+      return pending;
+    }
+    _deviceServerExtensionFuture = _loadDeviceServerExtension();
+    return _deviceServerExtensionFuture!;
+  }
+
+  static Future<Map<String, dynamic>?> _loadDeviceServerExtension() async {
+    try {
+      final result =
+          await NimCore.instance.loginService.getCurrentLoginClient();
+      final client = result.isSuccess ? result.data : null;
+      final extension = _buildDeviceServerExtension(client);
+      _deviceServerExtension = extension;
+      return extension;
+    } catch (_) {
+      return null;
+    } finally {
+      _deviceServerExtensionFuture = null;
+    }
+  }
+
+  static Map<String, dynamic> _buildDeviceServerExtension(
+      NIMLoginClient? client) {
+    String typeLabel;
+    switch (client?.type) {
+      case NIMLoginClientType.loginClientTypeAndroid:
+        typeLabel = 'android';
+        break;
+      case NIMLoginClientType.loginClientTypeIOS:
+        typeLabel = 'ios';
+        break;
+      case NIMLoginClientType.loginClientTypePC:
+        typeLabel = 'pc';
+        break;
+      case NIMLoginClientType.loginClientTypeMac:
+        typeLabel = 'mac';
+        break;
+      case NIMLoginClientType.loginClientTypeWeb:
+        typeLabel = 'web';
+        break;
+      case NIMLoginClientType.loginClientTypeRestful:
+        typeLabel = 'rest';
+        break;
+      case NIMLoginClientType.loginClientTypeHarmony:
+        typeLabel = 'harmony';
+        break;
+      case NIMLoginClientType.loginClientTypeWinPhone:
+        typeLabel = 'winphone';
+        break;
+      case NIMLoginClientType.loginClientTypeUnknown:
+      case null:
+        typeLabel = 'unknown';
+        break;
+    }
+
+    return {
+      'type': typeLabel,
+      'os': client?.os ?? '',
+      'clientId': client?.clientId ?? '',
+      'clientIp': client?.clientIP ?? '',
+    };
+  }
+
+  static Future<void> attachDeviceServerExtension(NIMMessage message) async {
+    final deviceExtension = await _ensureDeviceServerExtension();
+    if (deviceExtension == null || deviceExtension.isEmpty) {
+      return;
+    }
+
+    final merged = <String, dynamic>{};
+    final existingExtension = message.serverExtension;
+    if (existingExtension?.isNotEmpty == true) {
+      try {
+        final decoded = jsonDecode(existingExtension!);
+        if (decoded is Map) {
+          merged.addAll(Map<String, dynamic>.from(decoded));
+        }
+      } catch (_) {
+        merged['raw'] = existingExtension;
+      }
+    }
+
+    merged['d'] = deviceExtension;
+    message.serverExtension = jsonEncode(merged);
+  }
+
+  static Future<void> sendTextMessageWithAckAndDeviceExtension(
+    String conversationId,
+    String text, {
+    NIMMessageAIConfigParams? aiConfigParams,
+  }) async {
+    final msgBuildResult = await MessageCreator.createTextMessage(text);
+    if (!msgBuildResult.isSuccess || msgBuildResult.data == null) {
+      return;
+    }
+
+    await attachDeviceServerExtension(msgBuildResult.data!);
+
+    final readEnable = await ConfigRepo.getShowReadStatus();
+    final params = NIMSendMessageParams(
+      messageConfig: NIMMessageConfig(readReceiptEnabled: readEnable),
+    );
+    params.aiConfig = aiConfigParams;
+
+    final result = await ChatMessageRepo.sendMessage(
+      message: msgBuildResult.data!,
+      conversationId: conversationId,
+      params: params,
+    );
+    if (!result.isSuccess) {
+      if (result.code == ChatMessageRepo.errorInBlackList) {
+        ChatMessageRepo.saveTipsMessage(
+            conversationId, S.of().chatMessageSendFailedByBlackList);
+      }
+      if (result.code == 104404) {
+        ChatMessageRepo.saveTipsMessage(
+            conversationId, S.of().notFriendLocalTips);
+      }
+    }
+  }
+
   ///根据消息获取内容，作为数字人参数
   static String? getAIContentMsg(NIMMessage? message) {
     if (message == null) {
@@ -1660,9 +1791,9 @@ void showForwardMessageDialog(BuildContext context, NIMMessage message) async {
       }
     });
     if (postScript?.isNotEmpty == true) {
-      ChatMessageRepo.sendTextMessageWithMessageAck(
-        conversationId: conversationId,
-        text: postScript!,
+      ChatMessageHelper.sendTextMessageWithAckAndDeviceExtension(
+        conversationId,
+        postScript!,
       );
     }
   }, sessionName: sessionName);

@@ -898,6 +898,8 @@
 	}
   ,"bottomInputTooltipMessageTime":"消息时间"
   ,"bottomInputToggleAccountType":"账号类型"
+  ,"bottomInputToggleDeviceInfo":"设备信息"
+  ,"chatDeviceInfoCopied":"设备信息已复制"
   ,"chatAccountTypeInternal":"内部号"
   ,"chatAccountTypeNormal":"普通号"
   ,"chatUserLevelNormal":"黄金"
