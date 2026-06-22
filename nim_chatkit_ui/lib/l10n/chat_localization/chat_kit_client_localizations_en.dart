@@ -1238,6 +1238,12 @@ class ChatKitClientLocalizationsEn extends ChatKitClientLocalizations {
   String get bottomInputToggleAccountType => 'Account type';
 
   @override
+  String get bottomInputToggleDeviceInfo => 'Device info';
+
+  @override
+  String get chatDeviceInfoCopied => 'Device info copied';
+
+  @override
   String get chatAccountTypeInternal => 'Internal';
 
   @override

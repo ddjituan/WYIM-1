@@ -1240,6 +1240,12 @@ class ChatKitClientLocalizationsVi extends ChatKitClientLocalizations {
   String get bottomInputToggleAccountType => 'Loại tài khoản';
 
   @override
+  String get bottomInputToggleDeviceInfo => 'Thông tin thiết bị';
+
+  @override
+  String get chatDeviceInfoCopied => 'Đã sao chép thông tin thiết bị';
+
+  @override
   String get chatAccountTypeInternal => 'Tài khoản nội bộ';
 
   @override

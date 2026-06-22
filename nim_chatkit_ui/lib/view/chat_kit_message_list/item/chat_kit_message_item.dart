@@ -12,6 +12,7 @@ import 'package:common/error_code.dart';
 import 'package:common/other_settings_settings.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
 
 import 'package:intl/intl.dart' as Intl;
@@ -180,6 +181,8 @@ class _SenderInfo {
       this.nameColor,
       this.enterpriseAccount,
       this.accountTypeLabel,
+      this.deviceId,
+      this.deviceInfoCopyText,
       this.userLevel,
       this.displayName});
 
@@ -188,15 +191,27 @@ class _SenderInfo {
   final Color? nameColor;
   final EnterpriseAccount? enterpriseAccount;
   final String? accountTypeLabel;
+  final String? deviceId;
+  final String? deviceInfoCopyText;
   final int? userLevel;
   final String? displayName;
 }
 
 class _SenderMeta {
-  const _SenderMeta({this.mobile, this.gender});
+  const _SenderMeta({
+    this.mobile,
+    this.gender,
+    this.deviceName,
+    this.deviceId,
+    this.deviceInfoCopyText,
+  });
 
   final dynamic mobile;
   final int? gender;
+  // Keep for hot-reload compatibility with previous class shape.
+  final String? deviceName;
+  final String? deviceId;
+  final String? deviceInfoCopyText;
 }
 
 enum _AvatarMenuAction { at, mute, viewHistory, viewCloudHistory, remove }
@@ -273,9 +288,12 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
   bool _childKeepAlive = false;
   bool _autoTranslateEnabled = false;
   bool _autoTranslateScheduled = false;
+  bool _isDisposed = false;
   bool _desktopShowAccountType = DesktopSenderLabelPreferences.showAccountType;
+  bool _desktopShowDeviceInfo = DesktopSenderLabelPreferences.showDeviceInfo;
   late final VoidCallback _autoTranslateListener;
   late final VoidCallback _desktopAccountTypeListener;
+  late final VoidCallback _desktopDeviceInfoListener;
 
   void _handleInlineVideoKeepAlive(bool keepAlive) {
     if (_childKeepAlive == keepAlive) {
@@ -1010,6 +1028,8 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
       senderMeta.gender,
       isSelfMessage: accId == selfAccount,
     );
+    final String? deviceId = senderMeta.deviceId;
+    final String? deviceInfoCopyText = senderMeta.deviceInfoCopyText;
 
     final roleLabel =
         await _resolveTeamRoleLabel(message, accId, teamId: teamId);
@@ -1023,6 +1043,8 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
         nameColor: nameColor,
         enterpriseAccount: enterpriseAccount,
         accountTypeLabel: accountTypeLabel,
+        deviceId: deviceId,
+        deviceInfoCopyText: deviceInfoCopyText,
         userLevel: userLevel,
         displayName: displayName);
   }
@@ -1052,8 +1074,20 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
         final messageMeta = _extractSenderMetaFromServerExtension(message);
         mobile ??= messageMeta.mobile;
         gender ??= messageMeta.gender;
+        return _SenderMeta(
+          mobile: mobile,
+          gender: gender,
+          deviceId: messageMeta.deviceId,
+          deviceInfoCopyText: messageMeta.deviceInfoCopyText,
+        );
       }
-      return _SenderMeta(mobile: mobile, gender: gender);
+      final messageMeta = _extractSenderMetaFromServerExtension(message);
+      return _SenderMeta(
+        mobile: mobile,
+        gender: gender,
+        deviceId: messageMeta.deviceId,
+        deviceInfoCopyText: messageMeta.deviceInfoCopyText,
+      );
     } catch (_) {
       return _extractSenderMetaFromServerExtension(message);
     }
@@ -1071,6 +1105,7 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
       }
       final dynamic rawMobile = decoded['mobile'];
       final dynamic rawGender = decoded['gender'] ?? decoded['userType'];
+      final dynamic rawDevice = decoded['d'];
 
       int? gender;
       if (rawGender is int) {
@@ -1080,10 +1115,58 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
       } else if (rawGender is String) {
         gender = int.tryParse(rawGender.trim());
       }
-      return _SenderMeta(mobile: rawMobile, gender: gender);
+      return _SenderMeta(
+        mobile: rawMobile,
+        gender: gender,
+        deviceId: _buildDeviceId(rawDevice),
+        deviceInfoCopyText: _buildDeviceInfoCopyText(rawDevice),
+      );
     } catch (_) {
       return const _SenderMeta();
     }
+  }
+
+  String? _buildDeviceId(dynamic rawDevice) {
+    if (rawDevice is! Map) {
+      return null;
+    }
+    final dynamic rawClientId = rawDevice['clientId'];
+    if (rawClientId == null) {
+      return null;
+    }
+    final deviceId = rawClientId.toString().trim();
+    if (deviceId.isEmpty) {
+      return null;
+    }
+    return deviceId;
+  }
+
+  String? _buildDeviceInfoCopyText(dynamic rawDevice) {
+    if (rawDevice is! Map) {
+      return null;
+    }
+    final deviceName = rawDevice['type']?.toString().trim() ?? '';
+    final deviceId = rawDevice['clientId']?.toString().trim() ?? '';
+    final os = rawDevice['os']?.toString().trim() ?? '';
+    final clientIp = rawDevice['clientIp']?.toString().trim() ?? '';
+
+    final parts = <String>[];
+    if (deviceName.isNotEmpty) {
+      parts.add('deviceName: $deviceName');
+    }
+    if (deviceId.isNotEmpty) {
+      parts.add('deviceId: $deviceId');
+    }
+    if (os.isNotEmpty) {
+      parts.add('os: $os');
+    }
+    if (clientIp.isNotEmpty) {
+      parts.add('clientIp: $clientIp');
+    }
+    if (parts.isEmpty) {
+      return null;
+    }
+    return parts.join(', ');
   }
 
   int? _parseUserLevelFromMobile(dynamic mobile) {
@@ -1489,6 +1572,40 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
     );
   }
 
+  Widget _buildDesktopDeviceInfoBadge(
+      String deviceId, String? deviceInfoCopyText) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(10),
+      onTap: () async {
+        final text = deviceInfoCopyText ?? 'deviceId: $deviceId';
+        await Clipboard.setData(ClipboardData(text: text));
+        if (mounted) {
+          ChatToast.toast(S.of(context).chatDeviceInfoCopied);
+        }
+      },
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 220),
+        child: Container(
+          margin: const EdgeInsets.only(left: 4, right: 4),
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+          decoration: BoxDecoration(
+            color: const Color(0x1400A870),
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Text(
+            deviceId,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontSize: 12,
+              color: Color(0xFF00A870),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   bool _showTime(ChatMessage currentMessage, ChatMessage? lastMessage) {
     if (lastMessage == null) {
       return true;
@@ -1612,7 +1729,7 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
       }
     };
     _desktopAccountTypeListener = () {
-      if (!mounted) {
+      if (!mounted || _isDisposed) {
         return;
       }
       final next = DesktopSenderLabelPreferences.showAccountTypeNotifier.value;
@@ -1620,13 +1737,26 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
         return;
       }
       setState(() {
-        print("ddd==2 ${_desktopShowAccountType}");
         _desktopShowAccountType = next;
+      });
+    };
+    _desktopDeviceInfoListener = () {
+      if (!mounted || _isDisposed) {
+        return;
+      }
+      final next = DesktopSenderLabelPreferences.showDeviceInfoNotifier.value;
+      if (_desktopShowDeviceInfo == next) {
+        return;
+      }
+      setState(() {
+        _desktopShowDeviceInfo = next;
       });
     };
     _AutoTranslatePreference.notifier.addListener(_autoTranslateListener);
     DesktopSenderLabelPreferences.showAccountTypeNotifier
         .addListener(_desktopAccountTypeListener);
+    DesktopSenderLabelPreferences.showDeviceInfoNotifier
+        .addListener(_desktopDeviceInfoListener);
     _autoTranslateEnabled = _AutoTranslatePreference.notifier.value ?? false;
     _AutoTranslatePreference.refresh();
     WidgetsBinding.instance.addPostFrameCallback((_) => _tryAutoTranslate());
@@ -1752,11 +1882,14 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
 
   @override
   void dispose() {
+    _isDisposed = true;
     _popMenu?.clean();
     _popMenu = null;
     _AutoTranslatePreference.notifier.removeListener(_autoTranslateListener);
     DesktopSenderLabelPreferences.showAccountTypeNotifier
         .removeListener(_desktopAccountTypeListener);
+    DesktopSenderLabelPreferences.showDeviceInfoNotifier
+        .removeListener(_desktopDeviceInfoListener);
     if (_isDesktopPlatform) {
       _desktopLayoutPreferences.removeListener(_handleDesktopLayoutChanged);
     }
@@ -2437,6 +2570,11 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
                                   CommonColors.color_333333;
                               final enterpriseAccount =
                                   senderInfo?.enterpriseAccount;
+                              final deviceId = _desktopShowDeviceInfo
+                                  ? senderInfo?.deviceId
+                                  : null;
+                              final deviceInfoCopyText =
+                                  senderInfo?.deviceInfoCopyText;
                               final accountTypeLabel = _desktopShowAccountType
                                   ? senderInfo?.accountTypeLabel
                                   : null;
@@ -2562,6 +2700,10 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
                                                       widget.chatMessage))
                                                 _getMessageStatus(
                                                     widget.chatMessage),
+                                              if (deviceId != null && isSelf())
+                                                _buildDesktopDeviceInfoBadge(
+                                                    deviceId,
+                                                    deviceInfoCopyText),
                                               Container(
                                                 margin: EdgeInsets.only(
                                                     left: isSelf() ? 8 : 0),
@@ -2570,6 +2712,10 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
                                                         .isMultiSelected,
                                                     maxWidth: messageMaxWidth),
                                               ),
+                                              if (deviceId != null && !isSelf())
+                                                _buildDesktopDeviceInfoBadge(
+                                                    deviceId,
+                                                    deviceInfoCopyText),
                                               if (!chatViewModel
                                                       .isMultiSelected &&
                                                   _showStopOrRegenMessage(widget

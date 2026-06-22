@@ -97,6 +97,7 @@ class BottomInputFieldState extends State<BottomInputField>
   static const String _kDesktopMessageTimeAction = 'desktop_message_time';
   static const String _kDesktopAccountTypeAction = 'desktop_account_type';
   static const String blank = ' ';
+  static const String _kDesktopDeviceInfoAction = 'desktop_device_info';
   static const double _kMobileActionButtonSize = 40;
   static const double _kMobileInputMinHeight = 36;
 
@@ -124,6 +125,7 @@ class BottomInputFieldState extends State<BottomInputField>
   bool _inputStateRebuildScheduled = false;
   bool _desktopShowEachMessageTime = false;
   bool _desktopShowAccountType = DesktopSenderLabelPreferences.showAccountType;
+  bool _desktopShowDeviceInfo = DesktopSenderLabelPreferences.showDeviceInfo;
   bool _desktopMessageTimeListenerAttached = false;
   bool _lastMuteState = false;
   bool _muteCleanupScheduled = false;
@@ -546,6 +548,7 @@ class BottomInputFieldState extends State<BottomInputField>
     final bool isEmojiAction = action.type == ActionConstants.emoji;
     final bool isMessageTimeAction = action.type == _kDesktopMessageTimeAction;
     final bool isAccountTypeAction = action.type == _kDesktopAccountTypeAction;
+    final bool isDeviceInfoAction = action.type == _kDesktopDeviceInfoAction;
     final bool emojiActive = isEmojiAction && _desktopEmojiVisible;
     final bool isQuickReplyAction = action.type == ActionConstants.quickReply;
     final bool quickReplyActive =
@@ -554,7 +557,8 @@ class BottomInputFieldState extends State<BottomInputField>
       final bool isActive = emojiActive ||
           quickReplyActive ||
           (isMessageTimeAction && showMessageTime) ||
-          (isAccountTypeAction && _desktopShowAccountType);
+          (isAccountTypeAction && _desktopShowAccountType) ||
+          (isDeviceInfoAction && _desktopShowDeviceInfo);
       final Widget icon = isMessageTimeAction
           ? Icon(
               Icons.schedule_outlined,
@@ -570,7 +574,15 @@ class BottomInputFieldState extends State<BottomInputField>
                       ? const Color(0xFF337EFF)
                       : const Color(0xFF232832),
                 )
-              : action.icon;
+              : isDeviceInfoAction
+                  ? Icon(
+                      Icons.devices_other_outlined,
+                      size: 18,
+                      color: isActive
+                          ? const Color(0xFF337EFF)
+                          : const Color(0xFF232832),
+                    )
+                  : action.icon;
       Widget button = GestureDetector(
         onTap: tapHandler,
         child: Container(
@@ -604,6 +616,9 @@ class BottomInputFieldState extends State<BottomInputField>
       return buildButton(_desktopShowEachMessageTime);
     }
     if (isAccountTypeAction) {
+      return buildButton(false);
+    }
+    if (isDeviceInfoAction) {
       return buildButton(false);
     }
     return buildButton(false);
@@ -712,6 +727,24 @@ class BottomInputFieldState extends State<BottomInputField>
     });
   }
 
+  void _onDesktopToggleDeviceInfoTap(
+      BuildContext context, String sessionId, NIMConversationType sessionType,
+      {NIMMessageSender? messageSender}) {
+    final _ = context;
+    final __ = sessionId;
+    final ___ = sessionType;
+    final ____ = messageSender;
+    final nextValue = !_desktopShowDeviceInfo;
+    DesktopSenderLabelPreferences.toggleShowDeviceInfo();
+    if (!mounted) {
+      _desktopShowDeviceInfo = nextValue;
+      return;
+    }
+    setState(() {
+      _desktopShowDeviceInfo = nextValue;
+    });
+  }
+
   void _onDesktopMessageTimePreferenceChanged() {
     final value = OtherSettingsStore.showEachMessageTimeNotifier.value;
     if (_desktopShowEachMessageTime == value) {
@@ -786,6 +819,11 @@ class BottomInputFieldState extends State<BottomInputField>
           title: S.of(context).bottomInputToggleAccountType,
           icon: const SizedBox.shrink(),
           onTap: _onDesktopToggleAccountTypeTap));
+      actions.add(ActionItem(
+          type: _kDesktopDeviceInfoAction,
+          title: S.of(context).bottomInputToggleDeviceInfo,
+          icon: const SizedBox.shrink(),
+          onTap: _onDesktopToggleDeviceInfoTap));
     }
     return actions;
   }

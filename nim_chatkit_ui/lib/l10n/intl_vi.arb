@@ -894,6 +894,8 @@
 	}
 	,"bottomInputTooltipMessageTime":"Thời gian tin nhắn"
 	,"bottomInputToggleAccountType":"Loại tài khoản"
+	,"bottomInputToggleDeviceInfo":"Thông tin thiết bị"
+	,"chatDeviceInfoCopied":"Đã sao chép thông tin thiết bị"
 	,"chatAccountTypeInternal":"Tài khoản nội bộ"
 	,"chatAccountTypeNormal":"Tài khoản thường"
 	,"chatUserLevelNormal":"Sao thường"

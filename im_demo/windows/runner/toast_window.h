@@ -3,8 +3,14 @@
 #include <string>
 #include <vector>
 #include <memory>
+#include <atomic>
+#include <mutex>
 #include <flutter/method_channel.h>
 #include <flutter/standard_method_codec.h>
+
+namespace Gdiplus {
+class Bitmap;
+}
 
 struct ToastPayload {
   std::wstring title;
@@ -31,8 +37,10 @@ class ToastWindow {
 
   struct InstanceData {
     ToastPayload payload;
-    void* avatar_bitmap = nullptr;
+    std::shared_ptr<Gdiplus::Bitmap> avatar_bitmap;
     std::wstring temp_path;
+    std::mutex mutex;
+    std::atomic<bool> alive{true};
   };
 
   static inline std::unique_ptr<flutter::MethodChannel<flutter::EncodableValue>> s_channel_;

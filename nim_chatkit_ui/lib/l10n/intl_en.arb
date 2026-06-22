@@ -898,6 +898,8 @@
 	}
   ,"bottomInputTooltipMessageTime":"Message time"
   ,"bottomInputToggleAccountType":"Account type"
+  ,"bottomInputToggleDeviceInfo":"Device info"
+  ,"chatDeviceInfoCopied":"Device info copied"
   ,"chatAccountTypeInternal":"Internal"
   ,"chatAccountTypeNormal":"Normal"
   ,"chatUserLevelNormal":"Normal star"

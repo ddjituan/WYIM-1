@@ -279,6 +279,7 @@ class _ChatKitPinMessageItemState extends State<ChatKitPinMessageItem> {
       } else {
         haveConnectivity().then((value) async {
           if (value) {
+            await ChatMessageHelper.attachDeviceServerExtension(msg);
             final params = await ChatMessageHelper.getSenderParams(
               msg,
               conversationId,
@@ -299,9 +300,9 @@ class _ChatKitPinMessageItemState extends State<ChatKitPinMessageItem> {
         });
       }
       if (postScript?.isNotEmpty == true) {
-        ChatMessageRepo.sendTextMessageWithMessageAck(
-          conversationId: conversationId,
-          text: postScript!,
+        ChatMessageHelper.sendTextMessageWithAckAndDeviceExtension(
+          conversationId,
+          postScript!,
         );
       }
     }, sessionName: widget.chatTitle);
