@@ -28,7 +28,7 @@ class NativeWindowUtils {
     }
   }
 
-  /// 使用 bitsdojo_window 设置窗口大小和位置
+  /// 使用窗口管理组件设置窗口大小和位置
   /// 这个可能无法正确读取，但设置时我们记录值
   static Rect? _lastSetRect;
 

@@ -6,7 +6,6 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/cupertino.dart';
-import 'package:bitsdojo_window/bitsdojo_window.dart';
 import 'package:bot_toast/bot_toast.dart';
 import 'package:bugly_pro_flutter/bugly.dart';
 import 'package:common/common.dart';
@@ -51,6 +50,7 @@ import 'package:netease_common_ui/base/default_language.dart';
 import 'package:nim_chatkit/repo/config_repo.dart';
 import 'package:nim_chatkit_ui/services/media_settings_service.dart';
 import 'package:tray_manager/tray_manager.dart';
+import 'package:window_manager/window_manager.dart';
 // import 'package:fvp/fvp.dart' as fvp;
 
 const String languageSystem = 'system';
@@ -122,7 +122,11 @@ void main(List<String> args) {
       //   },
       // );
       try {
-        doWhenWindowReady(() async {
+        await windowManager.ensureInitialized();
+        const windowOptions = WindowOptions(
+          titleBarStyle: TitleBarStyle.hidden,
+        );
+        windowManager.waitUntilReadyToShow(windowOptions, () async {
           print('[Window Init] doWhenWindowReady called');
           final desktopState = (Platform.isMacOS || Platform.isWindows)
               ? await DesktopWindowStateStore.load()
@@ -133,10 +137,10 @@ void main(List<String> args) {
           DesktopLayoutPreferences.instance.quickAccountPanelExpanded =
               desktopState?.quickAccountPanelExpanded ?? true;
           const initialSize = Size(1300, 820);
-          appWindow.minSize = const Size(
+          await windowManager.setMinimumSize(const Size(
             DesktopLayoutPreferences.desktopMinWindowWidth,
             620,
-          );
+          ));
           final savedRect = desktopState?.windowRect;
           if (savedRect != null) {
             final restoredRect = Rect.fromLTWH(
@@ -148,26 +152,27 @@ void main(List<String> args) {
               savedRect.height < 540 ? 540 : savedRect.height,
             );
             print('[Window Init] Restoring rect: $restoredRect');
-            appWindow.rect = restoredRect;
-            appWindow.alignment = Alignment.center;
+            await windowManager.setBounds(restoredRect);
             NativeWindowUtils.recordWindowRect(restoredRect);
           } else {
             print(
               '[Window Init] No saved state, setting default size: $initialSize',
             );
-            appWindow.size = initialSize;
-            appWindow.alignment = Alignment.center;
+            await windowManager.setSize(initialSize);
+            await windowManager.center();
             NativeWindowUtils.recordWindowRect(
               Rect.fromLTWH(0, 0, initialSize.width, initialSize.height),
             );
           }
           if (Platform.isWindows) {
-            appWindow.title = 'Central SM';
+            await windowManager.setTitle('Central SM');
           }
           print('[Window Init] Calling appWindow.show()');
-          appWindow.show();
+          await windowManager.show();
+          final size = await windowManager.getSize();
+          final position = await windowManager.getPosition();
           print(
-            '[Window Init] After show: size=${appWindow.size}, position=${appWindow.position}',
+            '[Window Init] After show: size=$size, position=$position',
           );
         });
       } catch (_) {}
@@ -204,9 +209,10 @@ class _MainAppState extends State<MainApp> with TrayListener {
       return;
     }
     try {
-      appWindow.show();
+      await windowManager.show();
+      await windowManager.focus();
       if (Platform.isWindows) {
-        appWindow.title = 'Central SM';
+        await windowManager.setTitle('Central SM');
       }
     } catch (_) {}
     if (Platform.isWindows) {
@@ -485,7 +491,7 @@ class _MainAppState extends State<MainApp> with TrayListener {
   @override
   void onTrayMenuItemClick(MenuItem menuItem) {
     if (menuItem.key == 'exit') {
-      appWindow.close();
+      unawaited(windowManager.close());
     } else if (menuItem.key == 'show') {
       unawaited(_showAndFocusMainWindow());
     }
