@@ -22,6 +22,7 @@ import 'package:nim_chatkit/manager/subscription_manager.dart';
 import 'package:nim_chatkit/model/ait/ait_contacts_model.dart';
 import 'package:nim_chatkit/model/contact_info.dart';
 import 'package:nim_chatkit/repo/config_repo.dart';
+import 'package:nim_chatkit/repo/team_repo.dart';
 import 'package:nim_chatkit/service_locator.dart';
 import 'package:nim_chatkit/services/contact/contact_provider.dart';
 import 'package:nim_chatkit/services/message/chat_message.dart';
@@ -87,6 +88,9 @@ class ChatViewModel extends ChangeNotifier {
 
   static const String _translateLanguagePrefPrefix = 'chat_translate_language_';
   static const String _translateCachePrefPrefix = 'chat_translate_cache_';
+  static const String _teamTopMessageKey = 'topMessage';
+  static const String _teamTopMessageAltKey = 'yxTopMessage';
+  static const String _teamLastOptKey = 'lastOpt';
 
   String? _conversationTranslateLanguage;
 
@@ -2753,20 +2757,20 @@ class ChatViewModel extends ChangeNotifier {
     if (!await haveConnectivity()) {
       return NIMResult.failure();
     }
-    return ChatMessageRepo.addMessagePin(message, ext: ext).then((value) {
-      if (value.isSuccess) {
-        _updateMessagePin(NIMMessagePin(
-            messageRefer: NIMMessageRefer(
-                senderId: message.senderId,
-                receiverId: message.receiverId,
-                messageClientId: message.messageClientId,
-                messageServerId: message.messageServerId,
-                conversationId: message.conversationId,
-                conversationType: message.conversationType,
-                createTime: message.createTime)));
-      }
-      return value;
-    });
+    final value = await ChatMessageRepo.addMessagePin(message, ext: ext);
+    if (value.isSuccess) {
+      _updateMessagePin(NIMMessagePin(
+          messageRefer: NIMMessageRefer(
+              senderId: message.senderId,
+              receiverId: message.receiverId,
+              messageClientId: message.messageClientId,
+              messageServerId: message.messageServerId,
+              conversationId: message.conversationId,
+              conversationType: message.conversationType,
+              createTime: message.createTime)));
+      unawaited(_updateTeamTopMessageExtension(message, operation: 0));
+    }
+    return value;
   }
 
   void removeMessagePin(NIMMessage message, {String? ext}) async {
@@ -2786,8 +2790,70 @@ class ChatViewModel extends ChangeNotifier {
                     conversationType: message.conversationType,
                     createTime: message.createTime)),
             delete: true);
+        unawaited(_updateTeamTopMessageExtension(message, operation: 1));
       }
     });
+  }
+
+  Future<void> _updateTeamTopMessageExtension(NIMMessage message,
+      {required int operation}) async {
+    if (conversationType != NIMConversationType.team &&
+        conversationType != NIMConversationType.superTeam) {
+      return;
+    }
+    final tid = await sessionId;
+    if (tid.isEmpty) {
+      return;
+    }
+    final teamType = conversationType == NIMConversationType.superTeam
+        ? NIMTeamType.typeSuper
+        : NIMTeamType.typeNormal;
+    final latestTeam = await TeamRepo.getTeamInfo(tid, teamType);
+    final extensionText = latestTeam?.serverExtension ?? teamInfo?.serverExtension;
+    Map<String, dynamic> extMap = <String, dynamic>{};
+    if (extensionText?.isNotEmpty == true) {
+      try {
+        final parsed = jsonDecode(extensionText!);
+        if (parsed is Map) {
+          extMap = Map<String, dynamic>.from(parsed);
+        }
+      } catch (_) {}
+    }
+
+    final topMessageKey = extMap.containsKey(_teamTopMessageKey)
+        ? _teamTopMessageKey
+        : (extMap.containsKey(_teamTopMessageAltKey)
+            ? _teamTopMessageAltKey
+            : _teamTopMessageKey);
+    final payload = <String, dynamic>{
+      "idClient": message.messageClientId,
+      "scene": message.conversationType?.index ?? conversationType.index,
+      "from": message.senderId,
+      "receiverId": message.receiverId,
+      "to": message.conversationId,
+      "idServer": message.messageServerId,
+      "time": message.createTime ?? 0,
+      "operator": IMKitClient.account(),
+      "operation": operation,
+      "previewContent":
+          operation == 0 ? ChatMessageHelper.getMessageBrief(message) : "",
+      "previewSenderName": chatTitle,
+      "previewThumbUrl":
+          operation == 0
+              ? ((message.attachment is NIMMessageAttachment)
+                  ? (_prefetchThumbUrl(message.attachment as NIMMessageAttachment) ?? "")
+                  : "")
+              : "",
+      "previewIsVideo":
+          operation == 0 && message.attachment is NIMMessageVideoAttachment,
+    };
+    extMap[topMessageKey] = payload;
+    extMap[_teamLastOptKey] = topMessageKey;
+    final success =
+        await TeamRepo.updateTeamExtension(tid, teamType, jsonEncode(extMap));
+    if (success) {
+      notifyListeners();
+    }
   }
 
   void collectMessage(NIMMessage message) {
