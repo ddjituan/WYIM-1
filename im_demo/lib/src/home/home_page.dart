@@ -7,7 +7,6 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:app_badge_plus/app_badge_plus.dart';
-import 'package:bugly_pro_flutter/bugly.dart';
 import 'package:common/common.dart';
 import 'package:common/error_code.dart';
 import 'package:flutter/cupertino.dart';
