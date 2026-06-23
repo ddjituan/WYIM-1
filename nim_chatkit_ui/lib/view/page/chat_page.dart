@@ -5,7 +5,6 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:bitsdojo_window/bitsdojo_window.dart';
 import 'package:common/common.dart';
 import 'package:common/enterprise_account.dart';
 import 'package:flutter/foundation.dart';
@@ -1288,8 +1287,9 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
 
       setState(() {
         _currentPinnedMessage = latestPinnedMessage;
-        _currentPinnedPreviewText =
-            latestPinnedMessage == null ? null : ChatMessageHelper.getMessageBrief(latestPinnedMessage);
+        _currentPinnedPreviewText = latestPinnedMessage == null
+            ? null
+            : ChatMessageHelper.getMessageBrief(latestPinnedMessage);
       });
       _info(
           'loadPinnedMessagePreview ok hasMsg:${latestPinnedMessage != null}');
@@ -1325,7 +1325,8 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
         return;
       }
       final map = Map<String, dynamic>.from(decoded);
-      final dynamic topInfo = map[_teamTopMessageKey] ?? map[_teamTopMessageAltKey];
+      final dynamic topInfo =
+          map[_teamTopMessageKey] ?? map[_teamTopMessageAltKey];
       if (topInfo is! Map) {
         return;
       }
@@ -2435,9 +2436,10 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
             );
             return PopScope(
                 child: NavigationHelper.isDesktop
-                    ? WindowBorder(
-                        color: Colors.black,
-                        width: 1,
+                    ? Container(
+                        decoration: BoxDecoration(
+                          border: Border.all(color: Colors.black, width: 1),
+                        ),
                         child: page,
                       )
                     : page,

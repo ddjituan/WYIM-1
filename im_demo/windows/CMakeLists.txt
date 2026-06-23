@@ -43,6 +43,7 @@ function(APPLY_STANDARD_SETTINGS TARGET)
   # Suppress upstream plugin warnings that fail builds under /WX on Windows.
   target_compile_options(${TARGET} PRIVATE
     /W4 /WX
+    /FS # serialize access to PDB to avoid C1041 in parallel builds
     /wd"4100" # unreferenced formal parameter
     /wd"4244" # narrowing conversion
     /wd"4267" # size_t to int truncation

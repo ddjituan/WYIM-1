@@ -7,7 +7,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:app_badge_plus/app_badge_plus.dart';
-import 'package:bitsdojo_window/bitsdojo_window.dart';
+import 'package:bugly_pro_flutter/bugly.dart';
 import 'package:common/common.dart';
 import 'package:common/error_code.dart';
 import 'package:flutter/cupertino.dart';
@@ -50,6 +50,7 @@ import 'package:nim_conversationkit_ui/conversation_kit_client.dart';
 import 'package:nim_conversationkit_ui/page/conversation_page.dart';
 import 'package:nim_core_v2/nim_core.dart';
 import 'package:tray_manager/tray_manager.dart';
+import 'package:window_manager/window_manager.dart';
 import 'package:nim_chatkit_ui/helper/desktop_layout_preferences.dart';
 import 'package:nim_chatkit_ui/helper/navigation_helper.dart';
 import 'package:nim_core_v2_platform_interface/nim_core_v2_platform_interface.dart';
@@ -730,11 +731,9 @@ class HomePageState extends State<HomePage>
     } else {
       title = serviceTitle;
     }
-    try {
-      appWindow.title = title;
-    } catch (error) {
+    unawaited(windowManager.setTitle(title).catchError((error) {
       Alog.w(tag: 'HomePage', content: 'Failed to update window title: $error');
-    }
+    }));
   }
 
   String _resolveConversationTitle(NIMLoginStatus status) {
@@ -1233,9 +1232,10 @@ class HomePageState extends State<HomePage>
     return Scaffold(
       resizeToAvoidBottomInset: false,
       backgroundColor: const Color(0xffeff1f4),
-      body: WindowBorder(
-        color: Colors.black,
-        width: 1,
+      body: Container(
+        decoration: BoxDecoration(
+          border: Border.all(color: Colors.black, width: 1),
+        ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

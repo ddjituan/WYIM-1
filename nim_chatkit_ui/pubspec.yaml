@@ -86,7 +86,6 @@ dependencies:
   lpinyin: ^2.0.3
   azlistview_plus: ^3.0.0
   permission_handler: ^11.0.1
-  bitsdojo_window: ^0.1.5
   super_clipboard: ^0.9.1
   pasteboard: ^0.4.0
   desktop_drop: ^0.7.0
