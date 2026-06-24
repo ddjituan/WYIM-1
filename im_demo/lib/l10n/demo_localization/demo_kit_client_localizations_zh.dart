@@ -718,6 +718,9 @@ class DemoKitClientLocalizationsZh extends DemoKitClientLocalizations {
   String get loginErrorAccountClientForbidden => '该账号类型禁止登录该客户端类型';
 
   @override
+  String get loginErrorVersionDeprecated => '当前版本已停止使用,请更新!';
+
+  @override
   String loginErrorFallback(int code) {
     return '登录失败($code)';
   }

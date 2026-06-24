@@ -80,6 +80,9 @@ Future<AuthResult> registerAccount(
     case 20094:
       msg = s.loginErrorAccountClientForbidden;
       break;
+    case 20095:
+      msg = s.loginErrorVersionDeprecated;
+      break;
     case 20099:
       msg = s.commonServiceExceptionShort;
       break;

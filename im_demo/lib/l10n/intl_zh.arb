@@ -567,6 +567,7 @@
   "loginErrorIpDisabled": "禁用IP",
   "loginErrorInternalIpRequired": "非内部IP",
   "loginErrorAccountClientForbidden": "该账号类型禁止登录该客户端类型",
+  "loginErrorVersionDeprecated": "当前版本已停止使用,请更新!",
   "loginErrorFallback": "登录失败({code})",
   "@loginErrorFallback": {
     "placeholders": {

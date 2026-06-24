@@ -753,6 +753,10 @@ class DemoKitClientLocalizationsVi extends DemoKitClientLocalizations {
       'Loại tài khoản này không được đăng nhập loại ứng dụng này';
 
   @override
+  String get loginErrorVersionDeprecated =>
+      'Phiên bản hiện tại đã ngừng hỗ trợ, vui lòng cập nhật!';
+
+  @override
   String loginErrorFallback(int code) {
     return 'Đăng nhập thất bại($code)';
   }
