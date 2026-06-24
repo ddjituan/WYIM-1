@@ -970,6 +970,60 @@ abstract class ChatKitClientLocalizations {
   /// **'Find sticker messages'**
   String get messageSearchResultSticker;
 
+  /// No description provided for @historyImageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Images'**
+  String get historyImageTitle;
+
+  /// No description provided for @historyNoRelatedMessages.
+  ///
+  /// In en, this message translates to:
+  /// **'No related messages'**
+  String get historyNoRelatedMessages;
+
+  /// No description provided for @historyNoMoreMessages.
+  ///
+  /// In en, this message translates to:
+  /// **'No more messages'**
+  String get historyNoMoreMessages;
+
+  /// No description provided for @historyCustomMessageFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'[Custom message]'**
+  String get historyCustomMessageFallback;
+
+  /// No description provided for @dateSearchPickerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by date'**
+  String get dateSearchPickerTitle;
+
+  /// No description provided for @dateSearchPickerDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get dateSearchPickerDone;
+
+  /// No description provided for @dateSearchPickerToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get dateSearchPickerToday;
+
+  /// No description provided for @dateSearchPickerLast7Days.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 7 days'**
+  String get dateSearchPickerLast7Days;
+
+  /// No description provided for @dateSearchPickerLast30Days.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 30 days'**
+  String get dateSearchPickerLast30Days;
+
   /// No description provided for @messageForwardToP2p.
   ///
   /// In en, this message translates to:

@@ -1855,18 +1855,13 @@ Future<String> _getSessionName(
 
 String getFormatTime(int timestamp, BuildContext context) {
   final date = DateTime.fromMillisecondsSinceEpoch(timestamp);
+  final locale = S.of(context).localeName;
   final now = DateTime.now();
   if (date.year == now.year && date.month == now.month && date.day == now.day) {
-    return DateFormat(S.of(context).chatHistoryDateFormatHourMine).format(date);
+    return DateFormat.Hm(locale).format(date);
   } else if (date.year == now.year) {
-    return DateFormat(
-      S.of(context).chatHistoryDateFormatMonthDayHourMine,
-      'zh',
-    ).format(date);
+    return '${DateFormat.MMMd(locale).format(date)} ${DateFormat.Hm(locale).format(date)}';
   } else {
-    return DateFormat(
-      S.of(context).chatHistoryDateFormatYearMonthDayHourMine,
-      'zh',
-    ).format(date);
+    return '${DateFormat.yMMMd(locale).format(date)} ${DateFormat.Hm(locale).format(date)}';
   }
 }

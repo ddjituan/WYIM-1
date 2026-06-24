@@ -123,7 +123,7 @@ class ChatHistoryImageMessagePageState
       return content;
     }
     return TransparentScaffold(
-      title: S.of(context).chatQuickSearchPicture,
+      title: S.of(context).historyImageTitle,
       body: content,
     );
   }
@@ -138,7 +138,7 @@ class ChatHistoryImageMessagePageState
               SvgPicture.asset('images/ic_list_empty.svg', package: kPackage),
               const SizedBox(height: 18),
               Text(
-                S.of(context).chatSearchImageMessageEmpty,
+                S.of(context).historyNoRelatedMessages,
                 style: TextStyle(color: Color(0xffb3b7bc), fontSize: 14),
               ),
             ],
@@ -154,12 +154,9 @@ class ChatHistoryImageMessagePageState
       controller: _scrollController,
       padding: EdgeInsets.zero,
       reverse: true, // 让最新的分组显示在列表“顶部”（屏幕可见的首屏）
-      itemCount: dates.length + 1,
+      itemCount: dates.length,
       shrinkWrap: true,
       itemBuilder: (context, index) {
-        if (index == dates.length) {
-          return _buildFooter();
-        }
         final date = dates[index];
         final messages = grouped[date]!;
         return Column(
@@ -203,42 +200,12 @@ class ChatHistoryImageMessagePageState
     );
   }
 
-  Widget _buildFooter() {
-    if (_isLoading) {
-      return Container(
-        padding: const EdgeInsets.all(16.0),
-        alignment: Alignment.center,
-        child: SizedBox(
-          width: 24,
-          height: 24,
-          child: CircularProgressIndicator(strokeWidth: 2),
-        ),
-      );
-    }
-    if (!_hasMore && _historyMessages.isNotEmpty == true) {
-      return Container(
-        padding: const EdgeInsets.all(16.0),
-        alignment: Alignment.center,
-        child: Text(
-          S.of(context).chatHistoryMessageNotAnyMore,
-          style: TextStyle(fontSize: 12, color: CommonColors.color_999999),
-        ),
-      );
-    }
-    return Container();
-  }
-
   Map<String, List<NIMMessage>> _groupByDate(List<NIMMessage> list) {
     final map = LinkedHashMap<String, List<NIMMessage>>();
+    final locale = S.of(context).localeName;
     final now = DateTime.now();
-    final currentYearFormatter = DateFormat(
-      S.of(context).chatHistoryDateFormatMonthDay,
-      'zh',
-    );
-    final otherYearFormatter = DateFormat(
-      S.of(context).chatHistoryDateFormaYearMonthDay,
-      'zh',
-    );
+    final currentYearFormatter = DateFormat.MMMd(locale);
+    final otherYearFormatter = DateFormat.yMMMd(locale);
 
     for (final msg in list) {
       final date = DateTime.fromMillisecondsSinceEpoch(msg.createTime!.toInt());

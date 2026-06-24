@@ -539,6 +539,33 @@ class ChatKitClientLocalizationsVi extends ChatKitClientLocalizations {
   String get messageSearchResultSticker => 'Tìm tin nhắn nhãn dán';
 
   @override
+  String get historyImageTitle => 'Hình ảnh';
+
+  @override
+  String get historyNoRelatedMessages => 'Không có tin nhắn phù hợp';
+
+  @override
+  String get historyNoMoreMessages => 'Không còn tin nhắn';
+
+  @override
+  String get historyCustomMessageFallback => '[Tin nhắn tùy chỉnh]';
+
+  @override
+  String get dateSearchPickerTitle => 'Tìm theo ngày';
+
+  @override
+  String get dateSearchPickerDone => 'Xong';
+
+  @override
+  String get dateSearchPickerToday => 'Hôm nay';
+
+  @override
+  String get dateSearchPickerLast7Days => '7 ngày gần đây';
+
+  @override
+  String get dateSearchPickerLast30Days => '30 ngày gần đây';
+
+  @override
   String get messageForwardToP2p => 'Chuyển tiếp cho cá nhân';
 
   @override
@@ -635,7 +662,7 @@ class ChatKitClientLocalizationsVi extends ChatKitClientLocalizations {
   String get chatHaveNoPinMessage => 'Chưa có tin nhắn ghim';
 
   @override
-  String get chatPinnedMessageTitle => 'Pinned messages';
+  String get chatPinnedMessageTitle => 'Tin nhắn ghim';
 
   @override
   String get chatMessageMergeForward => 'Gộp chuyển tiếp';

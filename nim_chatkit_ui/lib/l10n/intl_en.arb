@@ -504,6 +504,15 @@
   "@messageSearchResultSticker": {
     "description": "Title for the message list when browsing sticker messages"
   },
+  "historyImageTitle": "Images",
+  "historyNoRelatedMessages": "No related messages",
+  "historyNoMoreMessages": "No more messages",
+  "historyCustomMessageFallback": "[Custom message]",
+  "dateSearchPickerTitle": "Search by date",
+  "dateSearchPickerDone": "Done",
+  "dateSearchPickerToday": "Today",
+  "dateSearchPickerLast7Days": "Last 7 days",
+  "dateSearchPickerLast30Days": "Last 30 days",
   "messageForwardToP2p": "Forward to person",
   "messageForwardToTeam": "Forward to team",
   "messageForwardTo": "Send to",

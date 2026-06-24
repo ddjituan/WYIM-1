@@ -241,7 +241,7 @@ class ChatHistoryFileMessagePageState
         padding: const EdgeInsets.all(16.0),
         alignment: Alignment.center,
         child: Text(
-          S.of(context).chatHistoryMessageNotAnyMore,
+          S.of(context).historyNoMoreMessages,
           style: TextStyle(fontSize: 12, color: CommonColors.color_999999),
         ),
       );
@@ -251,15 +251,10 @@ class ChatHistoryFileMessagePageState
 
   Map<String, List<NIMMessage>> _groupByDate(List<NIMMessage> list) {
     final map = LinkedHashMap<String, List<NIMMessage>>();
+    final locale = S.of(context).localeName;
     final now = DateTime.now();
-    final currentYearFormatter = DateFormat(
-      S.of(context).chatHistoryDateFormatMonthDay,
-      'zh',
-    );
-    final otherYearFormatter = DateFormat(
-      S.of(context).chatHistoryDateFormaYearMonthDay,
-      'zh',
-    );
+    final currentYearFormatter = DateFormat.MMMd(locale);
+    final otherYearFormatter = DateFormat.yMMMd(locale);
 
     for (final msg in list) {
       final date = DateTime.fromMillisecondsSinceEpoch(msg.createTime!.toInt());
@@ -276,6 +271,7 @@ class ChatHistoryFileMessagePageState
   }
 
   Widget _buildFileItem(NIMMessage message) {
+    final locale = S.of(context).localeName;
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
       child: FutureBuilder<UserAvatarInfo>(
@@ -310,10 +306,7 @@ class ChatHistoryFileMessagePageState
                   ),
                   const SizedBox(width: 8),
                   Text(
-                    DateFormat(
-                      S.of(context).chatHistoryDateFormatMonthDay,
-                      'zh',
-                    ).format(
+                    DateFormat.MMMd(locale).format(
                       DateTime.fromMillisecondsSinceEpoch(
                         message.createTime!.toInt(),
                       ),
