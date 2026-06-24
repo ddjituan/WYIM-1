@@ -503,6 +503,15 @@
 	"@messageSearchResultSticker": {
 		"description": "Tiêu đề danh sách khi lọc nhãn dán"
 	},
+	"historyImageTitle": "Hình ảnh",
+	"historyNoRelatedMessages": "Không có tin nhắn phù hợp",
+	"historyNoMoreMessages": "Không còn tin nhắn",
+	"historyCustomMessageFallback": "[Tin nhắn tùy chỉnh]",
+	"dateSearchPickerTitle": "Tìm theo ngày",
+	"dateSearchPickerDone": "Xong",
+	"dateSearchPickerToday": "Hôm nay",
+	"dateSearchPickerLast7Days": "7 ngày gần đây",
+	"dateSearchPickerLast30Days": "30 ngày gần đây",
 	"messageForwardToP2p": "Chuyển tiếp cho cá nhân",
 	"messageForwardToTeam": "Chuyển tiếp cho nhóm",
 	"messageForwardTo": "Gửi cho",
@@ -560,6 +569,7 @@
 	"chatTeamBeRemovedContent": "Nhóm đã bị giải tán",
 	"chatMessageSendFailedByBlackList": "Đối phương đã chặn bạn, gửi thất bại",
 	"chatHaveNoPinMessage": "Chưa có tin nhắn ghim",
+	"chatPinnedMessageTitle": "Tin nhắn ghim",
 	"chatMessageMergeForward": "Gộp chuyển tiếp",
 	"chatMessageItemsForward": "Chuyển tiếp từng tin",
 	"chatMessageMergedTitle": "Tin nhắn của {user}",

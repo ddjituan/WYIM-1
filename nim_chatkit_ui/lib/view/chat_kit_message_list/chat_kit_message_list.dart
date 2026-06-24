@@ -1205,9 +1205,28 @@ class ChatKitMessageListState extends State<ChatKitMessageList>
         customActions!.onMessageCollect!(message)) {
       return true;
     }
-    context.read<ChatViewModel>().collectMessage(message.nimMessage);
-    ChatToast.toast(S.of().chatMessageCollectSuccess);
+    unawaited(_collectMessageWithMeta(message));
     return true;
+  }
+
+  Future<void> _collectMessageWithMeta(ChatMessage message) async {
+    final viewModel = context.read<ChatViewModel>();
+    final result = await ChatMessageRepo.addCollectMessage(
+      message.nimMessage,
+      conversationName: viewModel.chatTitle,
+      senderName: message.getNickName(),
+      avatar: message.fromUser?.avatar,
+    );
+    if (!mounted) {
+      return;
+    }
+    if (result.isSuccess) {
+      ChatToast.toast(S.of().chatMessageCollectSuccess);
+    } else if (result.code == ChatMessage.CollectionMessageLimit) {
+      ChatToast.toast(S.of().chatMessageCollectedLimit);
+    } else {
+      ChatToast.toast(result.errorDetails ?? S.of().chatMessageNonsupport);
+    }
   }
 
   bool _onMessageQuickReaction(ChatMessage message, String emoji) {

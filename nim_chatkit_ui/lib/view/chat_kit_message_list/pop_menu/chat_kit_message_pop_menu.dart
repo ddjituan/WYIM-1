@@ -1268,14 +1268,14 @@ class ChatKitMessagePopMenu {
           "id": _messageHavePined(message) ? cancelPinMessageId : pinMessageId,
           "icon": "images/ic_chat_pin.svg"
         },
-      // if (config?.popMenuConfig?.enableCollect != false &&
-      //     _enableStatus(message))
-      //   {
-      //     "label": S.of(context).chatMessageActionCollect,
-      //     "id": collectMessageId,
-      //     "icon": "images/ic_chat_collect.svg"
-      //   },
-      if (_showDelete(config, message))
+      if (config?.popMenuConfig?.enableCollect != false &&
+          _enableStatus(message))
+        {
+          "label": S.of(context).chatMessageActionCollect,
+          "id": collectMessageId,
+          "icon": "images/ic_chat_collect.svg"
+        },
+      if (config?.popMenuConfig?.enableDelete != false)
         {
           "label": S.of(context).chatMessageActionDelete,
           "id": deleteMessageId,

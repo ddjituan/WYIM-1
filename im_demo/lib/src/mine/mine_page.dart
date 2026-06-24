@@ -11,6 +11,7 @@ import 'package:im_demo/src/auth/auto_login_storage.dart';
 import 'package:im_demo/src/mine/mobile_about.dart';
 import 'package:im_demo/src/mine/setting/language_setting.dart';
 import 'package:netease_common_ui/utils/color_utils.dart';
+import 'package:netease_common_ui/ui/background.dart';
 import 'package:nim_chatkit/service_locator.dart';
 import 'package:nim_chatkit/services/login/im_login_service.dart';
 import 'package:flutter/material.dart';
@@ -27,6 +28,7 @@ import 'package:nim_chatkit/im_kit_client.dart';
 import 'package:im_demo/src/mine/security/security_settings_page.dart';
 import 'package:im_demo/src/mine/user_info_page.dart';
 import 'package:nim_chatkit_ui/helper/navigation_helper.dart';
+import 'package:nim_chatkit/router/imkit_router_constants.dart';
 
 class MinePage extends StatefulWidget {
   const MinePage({Key? key}) : super(key: key);
@@ -196,6 +198,38 @@ class _MinePageState extends State<MinePage> {
                     )
                   ],
                 ),
+              ),
+            ),
+            _divider(),
+            CardBackground(
+              child: Column(
+                children: ListTile.divideTiles(
+                  context: context,
+                  tiles: [
+                    ListTile(
+                      contentPadding:
+                          const EdgeInsets.symmetric(horizontal: 20),
+                      leading: SvgPicture.asset(
+                        'assets/ic_collect.svg',
+                        width: 24,
+                      ),
+                      title: Text(
+                        S.of(context).mineCollect,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          color: CommonColors.color_333333,
+                        ),
+                      ),
+                      trailing: arrow,
+                      onTap: () {
+                        NavigationHelper.pushNamed(
+                          context,
+                          RouterConstants.PATH_CHAT_COLLECTION_LIST_PAGE,
+                        );
+                      },
+                    ),
+                  ],
+                ).toList(),
               ),
             ),
             _divider(),

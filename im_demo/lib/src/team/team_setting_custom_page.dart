@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:common/common.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
@@ -392,24 +393,23 @@ class _TeamSettingCustomPageState extends State<TeamSettingCustomPage> {
             );
           },
         ),
-      if (Platform.isWindows || Platform.isMacOS)
+      if ((Platform.isWindows || Platform.isMacOS) || kDebugMode)
         _buildArrowRow(
           context,
           title: appStrings.teamSettingSearchHistory,
           onTap: () {
-            if (Platform.isWindows || Platform.isMacOS) {
-              NavigationHelper.pushNamed(
-                context,
-                RouterConstants.PATH_CHAT_SEARCH_PAGE,
-                arguments: {'teamId': widget.teamId, 'searchInCloud': false},
-              );
-              return;
-            }
-
-            goToTeamChatHistoryPage(context, widget.teamId);
+            NavigationHelper.pushNamed(
+              context,
+              RouterConstants.PATH_CHAT_SEARCH_PAGE,
+              arguments: {
+                'teamId': widget.teamId,
+                'searchInCloud': false,
+              },
+            );
           },
         ),
-      if (getIt<IMLoginService>().userInfo?.gender == CustomUserType.admin)
+      if (getIt<IMLoginService>().userInfo?.gender == CustomUserType.admin &&
+          ((Platform.isWindows || Platform.isMacOS) || kDebugMode))
         _buildArrowRow(
           context,
           title: appStrings.teamSettingSearchCloudHistory,

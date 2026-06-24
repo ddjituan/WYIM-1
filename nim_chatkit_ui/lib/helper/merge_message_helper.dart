@@ -24,12 +24,18 @@ class MergeMessageHelper {
   static MergedMessage? parseMergeMessage(NIMMessage message) {
     if (message.messageType == NIMMessageType.custom &&
         message.attachment?.raw?.isNotEmpty == true) {
-      var data = jsonDecode(message.attachment!.raw!);
-      if (data?[CustomMessageKey.type] ==
-              CustomMessageType.customMergeMessageType &&
-          data?[CustomMessageKey.data] is Map) {
-        return MergedMessage.fromMap(
-            (data![CustomMessageKey.data] as Map).cast<String, dynamic>());
+      try {
+        final data = jsonDecode(message.attachment!.raw!);
+        if (data?[CustomMessageKey.type] ==
+                CustomMessageType.customMergeMessageType &&
+            data?[CustomMessageKey.data] is Map) {
+          return MergedMessage.fromMap(
+              (data![CustomMessageKey.data] as Map).cast<String, dynamic>());
+        }
+      } on FormatException catch (error) {
+        print('parseMergeMessage invalid json: $error');
+      } on TypeError catch (error) {
+        print('parseMergeMessage invalid merge payload: $error');
       }
     }
     return null;
