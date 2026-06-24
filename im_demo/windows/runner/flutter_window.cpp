@@ -31,14 +31,9 @@ bool FlutterWindow::OnCreate() {
   RegisterPlugins(flutter_controller_->engine());
   SetChildContent(flutter_controller_->view()->GetNativeWindow());
 
-  flutter_controller_->engine()->SetNextFrameCallback([&]() {
-    this->Show();
-  });
-
-  // Flutter can complete the first frame before the "show window" callback is
-  // registered. The following call ensures a frame is pending to ensure the
-  // window is shown. It is a no-op if the first frame hasn't completed yet.
-  flutter_controller_->ForceRedraw();
+  // Window visibility is controlled by Dart via window_manager.waitUntilReadyToShow.
+  // Do not show on first Flutter frame here, otherwise startup can flash
+  // intermediate sizes before the final bounds are applied.
 
   auto messenger = flutter_controller_->engine()->messenger();
   method_channel_ = std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(

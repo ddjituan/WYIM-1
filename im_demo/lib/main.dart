@@ -21,7 +21,6 @@ import 'package:im_demo/desktop/desktop_navigation.dart';
 import 'package:im_demo/desktop/native_toast.dart';
 import 'package:im_demo/desktop/notification_window.dart';
 import 'package:im_demo/desktop/desktop_window_state_store.dart';
-import 'package:im_demo/desktop/native_window_utils.dart';
 import 'package:im_demo/src/home/home_page.dart';
 import 'package:im_demo/src/home/splash_page.dart';
 import 'package:im_demo/src/mine/user_info_page.dart';
@@ -53,8 +52,56 @@ import 'package:window_manager/window_manager.dart';
 // import 'package:fvp/fvp.dart' as fvp;
 
 const String languageSystem = 'system';
+const String _startupTag = 'WindowsStartup';
+
+void _logStartupInfo(String message) {
+  LogUtils.instance.i(_startupTag, message);
+}
+
+void _logStartupError(
+  String message, [
+  Object? error,
+  StackTrace? stackTrace,
+]) {
+  LogUtils.instance.e(_startupTag, message, error, stackTrace);
+}
+
+Future<void> _recoverWindowsStartupWindow(String stage) async {
+  if (!Platform.isWindows) {
+    return;
+  }
+  const MethodChannel channel = MethodChannel('app.window/control');
+  try {
+    await windowManager.show();
+    await windowManager.focus();
+    await channel.invokeMethod('activateAndFocus');
+    _logStartupInfo('Startup recover succeeded: $stage');
+  } catch (e, stack) {
+    _logStartupError('Startup recover failed: $stage', e, stack);
+  }
+}
+
+void _scheduleWindowsStartupRecovery() {
+  if (!Platform.isWindows) {
+    return;
+  }
+  _logStartupInfo('Schedule startup recovery attempts');
+  unawaited(
+    Future<void>.delayed(
+      const Duration(milliseconds: 320),
+      () => _recoverWindowsStartupWindow('startup#1'),
+    ),
+  );
+  unawaited(
+    Future<void>.delayed(
+      const Duration(milliseconds: 1300),
+      () => _recoverWindowsStartupWindow('startup#2'),
+    ),
+  );
+}
 
 void _reportUnhandledStartupError(Object error, StackTrace stack) {
+  _logStartupError('Unhandled startup error', error, stack);
   debugPrint('[GlobalError][runZonedGuarded] $error\n$stack');
 }
 
@@ -62,6 +109,43 @@ void _runWithGlobalGuard(Future<void> Function() bootstrap) {
   runZonedGuarded(() async {
     await bootstrap();
   }, _reportUnhandledStartupError);
+}
+
+bool _isLikelyInvalidDesktopRect(Rect rect) {
+  if (!rect.left.isFinite ||
+      !rect.top.isFinite ||
+      !rect.width.isFinite ||
+      !rect.height.isFinite) {
+    return true;
+  }
+  if (rect.width <= 0 || rect.height <= 0) {
+    return true;
+  }
+  if (rect.width < 300 || rect.height < 200) {
+    return true;
+  }
+  if (Platform.isWindows && rect.left <= -10000 && rect.top <= -10000) {
+    return true;
+  }
+  if (rect.left.abs() > 100000 || rect.top.abs() > 100000) {
+    return true;
+  }
+  return false;
+}
+
+Future<void> _normalizeDesktopViewport() async {
+  if (!Platform.isWindows) {
+    return;
+  }
+  try {
+    final size = await windowManager.getSize();
+    final position = await windowManager.getPosition();
+    await windowManager.setSize(size);
+    await windowManager.setPosition(position);
+    _logStartupInfo('Viewport normalized with size=$size, position=$position');
+  } catch (e, stack) {
+    _logStartupError('Viewport normalize failed', e, stack);
+  }
 }
 
 void _installErrorFilters() {
@@ -103,6 +187,8 @@ void _installErrorFilters() {
 void main(List<String> args) {
   _runWithGlobalGuard(() async {
     WidgetsFlutterBinding.ensureInitialized();
+    await LogUtils.instance.init();
+    _logStartupInfo('main entered, args=$args');
     SystemChrome.setSystemUIOverlayStyle(
       const SystemUiOverlayStyle(statusBarColor: Colors.transparent),
     );
@@ -122,16 +208,17 @@ void main(List<String> args) {
       // );
       try {
         await windowManager.ensureInitialized();
+        _logStartupInfo('windowManager initialized');
         const windowOptions = WindowOptions(
           titleBarStyle: TitleBarStyle.hidden,
         );
         windowManager.waitUntilReadyToShow(windowOptions, () async {
-          print('[Window Init] doWhenWindowReady called');
+          _logStartupInfo('waitUntilReadyToShow callback entered');
           final desktopState = (Platform.isMacOS || Platform.isWindows)
               ? await DesktopWindowStateStore.load()
               : null;
-          print(
-            '[Window Init] Loaded state: rect=${desktopState?.windowRect}, panel=${desktopState?.quickAccountPanelExpanded}',
+          _logStartupInfo(
+            'Loaded state: rect=${desktopState?.windowRect}, panel=${desktopState?.quickAccountPanelExpanded}',
           );
           DesktopLayoutPreferences.instance.quickAccountPanelExpanded =
               desktopState?.quickAccountPanelExpanded ?? true;
@@ -150,31 +237,33 @@ void main(List<String> args) {
                   : savedRect.width,
               savedRect.height < 540 ? 540 : savedRect.height,
             );
-            print('[Window Init] Restoring rect: $restoredRect');
+            _logStartupInfo('Restoring rect: $restoredRect');
             await windowManager.setBounds(restoredRect);
-            NativeWindowUtils.recordWindowRect(restoredRect);
           } else {
-            print(
-              '[Window Init] No saved state, setting default size: $initialSize',
-            );
+            _logStartupInfo('Use default size: $initialSize');
             await windowManager.setSize(initialSize);
             await windowManager.center();
-            NativeWindowUtils.recordWindowRect(
-              Rect.fromLTWH(0, 0, initialSize.width, initialSize.height),
-            );
           }
           if (Platform.isWindows) {
             await windowManager.setTitle('星遇纪');
           }
-          print('[Window Init] Calling appWindow.show()');
+          _logStartupInfo('Calling windowManager.show');
           await windowManager.show();
+          unawaited(
+            Future<void>.delayed(
+              const Duration(milliseconds: 80),
+              _normalizeDesktopViewport,
+            ),
+          );
+          await _recoverWindowsStartupWindow('startup#0');
+          _scheduleWindowsStartupRecovery();
           final size = await windowManager.getSize();
           final position = await windowManager.getPosition();
-          print(
-            '[Window Init] After show: size=$size, position=$position',
-          );
+          _logStartupInfo('After show: size=$size, position=$position');
         });
-      } catch (_) {}
+      } catch (e, stack) {
+        _logStartupError('Desktop startup init failed', e, stack);
+      }
       runApp(const MainApp());
     } else {
       _installErrorFilters();
@@ -207,18 +296,18 @@ class _MainAppState extends State<MainApp> with TrayListener {
     if (kIsWeb) {
       return;
     }
+    _logStartupInfo('_showAndFocusMainWindow called');
     try {
       await windowManager.show();
       await windowManager.focus();
       if (Platform.isWindows) {
         await windowManager.setTitle('星遇纪');
       }
-    } catch (_) {}
+    } catch (e, stack) {
+      _logStartupError('_showAndFocusMainWindow failed', e, stack);
+    }
     if (Platform.isWindows) {
-      const MethodChannel channel = MethodChannel('app.window/control');
-      try {
-        await channel.invokeMethod('activateAndFocus');
-      } catch (_) {}
+      await _recoverWindowsStartupWindow('tray_or_notification');
     }
   }
 
@@ -363,11 +452,19 @@ class _MainAppState extends State<MainApp> with TrayListener {
       return;
     }
     try {
-      // 优先读取原生实时窗口值，失败时回退到记录值。
-      final rect = await NativeWindowUtils.getWindowRect() ??
-          NativeWindowUtils.lastSetRect;
-      if (rect == null) {
-        print('[Window State] No available window rect, skipping');
+      if (await windowManager.isMinimized()) {
+        return;
+      }
+
+      if (await windowManager.isMaximized() ||
+          await windowManager.isFullScreen()) {
+        return;
+      }
+
+      final rect = await windowManager.getBounds();
+      if (_isLikelyInvalidDesktopRect(rect)) {
+        print(
+            '[Window State] Ignoring invalid rect from window_manager: $rect');
         return;
       }
 
