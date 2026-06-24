@@ -504,6 +504,15 @@
   "@messageSearchResultSticker": {
     "description": "按贴纸表情筛选后的消息列表标题"
   },
+  "historyImageTitle": "图片",
+  "historyNoRelatedMessages": "暂无相关消息",
+  "historyNoMoreMessages": "没有更多了",
+  "historyCustomMessageFallback": "[自定义消息]",
+  "dateSearchPickerTitle": "按日期搜索",
+  "dateSearchPickerDone": "完成",
+  "dateSearchPickerToday": "今天",
+  "dateSearchPickerLast7Days": "近7天",
+  "dateSearchPickerLast30Days": "近30天",
   "messageForwardToP2p": "转发到个人",
   "messageForwardToTeam": "转发到群组",
   "messageForwardTo": "发送给",

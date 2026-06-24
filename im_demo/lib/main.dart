@@ -24,6 +24,7 @@ import 'package:im_demo/desktop/desktop_window_state_store.dart';
 import 'package:im_demo/src/home/home_page.dart';
 import 'package:im_demo/src/home/splash_page.dart';
 import 'package:im_demo/src/mine/user_info_page.dart';
+import 'package:im_demo/src/mine/collect_message_page.dart';
 import 'package:im_demo/src/mine/device_managment/device_management.dart';
 import 'package:im_demo/src/mine/security/security_settings_page.dart';
 import 'package:im_demo/src/contact/contact_detail_custom_page.dart';
@@ -353,6 +354,11 @@ class _MainAppState extends State<MainApp> with TrayListener {
             IMKitRouter.getArgumentFormMap<bool>(context, 'fromP2PChat') ??
                 false,
       ),
+      cover: true,
+    );
+    IMKitRouter.instance.registerRouter(
+      RouterConstants.PATH_CHAT_COLLECTION_LIST_PAGE,
+      (context) => const CollectMessagePage(),
       cover: true,
     );
     IMKitRouter.instance.registerRouter(

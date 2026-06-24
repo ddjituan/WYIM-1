@@ -6,14 +6,13 @@ import 'package:azlistview_plus/azlistview_plus.dart';
 import 'package:nim_chatkit/services/login/im_login_service.dart';
 import 'package:nim_teamkit_ui/widgets/team_az_list_view.dart';
 import 'package:common/common.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:intl/intl.dart';
 import 'package:lpinyin/lpinyin.dart';
 import 'package:netease_common_ui/extension.dart';
 import 'package:netease_common_ui/utils/color_utils.dart';
 import 'package:netease_common_ui/utils/text_search.dart';
-import 'package:netease_common_ui/widgets/search_page.dart';
 import 'package:nim_chatkit/model/team_models.dart';
 import 'package:nim_chatkit/router/imkit_router_factory.dart';
 import 'package:nim_chatkit/services/message/chat_message.dart';
@@ -33,6 +32,9 @@ import 'package:nim_core_v2/nim_core.dart';
 
 import '../../chat_kit_client.dart';
 import '../../l10n/S.dart';
+import '../history/chat_history_date_message_page.dart';
+import '../history/chat_history_image_message_page.dart';
+import '../history/chat_history_video_message_page.dart';
 
 class ChatSearchPage extends StatefulWidget {
   const ChatSearchPage(this.teamId, this.searchInCloud, {Key? key})
@@ -152,6 +154,103 @@ Future<void> _popAndNavigateToChat(
 class _ChatSearchPageState extends State<ChatSearchPage> {
   TextEditingController inputController = TextEditingController();
   bool _isSelectingMember = false;
+  String _keyword = '';
+
+  Widget _buildSearchTopBar(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+      child: Row(
+        children: [
+          Expanded(
+            child: Container(
+              height: 40,
+              decoration: BoxDecoration(
+                color: const Color(0xFFF2F4F5),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: TextField(
+                controller: inputController,
+                autofocus: true,
+                textInputAction: TextInputAction.search,
+                style: const TextStyle(
+                  color: CommonColors.color_333333,
+                  fontSize: 16,
+                ),
+                decoration: InputDecoration(
+                  border: InputBorder.none,
+                  isDense: true,
+                  contentPadding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                  hintText: S.of(context).messageSearchHint,
+                  hintStyle: const TextStyle(
+                    color: CommonColors.color_a8adb6,
+                    fontSize: 16,
+                  ),
+                  prefixIcon: const Icon(
+                    Icons.search_rounded,
+                    color: CommonColors.color_a8adb6,
+                  ),
+                  suffixIcon: inputController.text.isNotEmpty
+                      ? IconButton(
+                          icon: SvgPicture.asset(
+                            'images/ic_clear.svg',
+                            package: 'netease_common_ui',
+                          ),
+                          onPressed: () {
+                            inputController.clear();
+                            setState(() {
+                              _keyword = '';
+                            });
+                          },
+                        )
+                      : null,
+                ),
+                onChanged: (value) {
+                  if (value.isEmpty && _keyword.isNotEmpty) {
+                    setState(() {
+                      _keyword = '';
+                    });
+                    return;
+                  }
+                  if (value.isNotEmpty || _keyword.isNotEmpty) {
+                    setState(() {});
+                  }
+                },
+                onSubmitted: (value) {
+                  FocusScope.of(context).unfocus();
+                  setState(() {
+                    _keyword = value.trim();
+                  });
+                },
+                onEditingComplete: () {
+                  FocusScope.of(context).unfocus();
+                  setState(() {
+                    _keyword = inputController.text.trim();
+                  });
+                },
+              ),
+            ),
+          ),
+          const SizedBox(width: 10),
+          GestureDetector(
+            onTap: () => Navigator.of(context).pop(),
+            behavior: HitTestBehavior.opaque,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 6),
+              child: Text(
+                S.of(context).messageCancel,
+                style: const TextStyle(
+                  color: Color(0xFF4A4A4A),
+                  fontSize: 17,
+                  fontWeight: FontWeight.w400,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 
   Widget _buildQuickEntry(BuildContext context) {
     final bool memberDisabled = _isSelectingMember;
@@ -180,16 +279,12 @@ class _ChatSearchPageState extends State<ChatSearchPage> {
               onTap: () => _openDateSearch(context),
             ),
             _quickEntryButton(
-              label: S.of(context).messageSearchEntryMedia,
-              onTap: () => _openMediaSearch(context),
+              label: S.of(context).historyImageTitle,
+              onTap: () => _openImageSearch(context),
             ),
             _quickEntryButton(
-              label: S.of(context).messageSearchEntryUserCard,
-              onTap: () => _openUserCardSearch(context),
-            ),
-            _quickEntryButton(
-              label: S.of(context).messageSearchEntrySticker,
-              onTap: () => _openStickerSearch(context),
+              label: S.of(context).chatMessagePickVideo,
+              onTap: () => _openVideoSearch(context),
             ),
           ],
         ),
@@ -271,133 +366,61 @@ class _ChatSearchPageState extends State<ChatSearchPage> {
   }
 
   Future<void> _openDateSearch(BuildContext context) async {
-    final now = DateTime.now();
-    final DateTime? picked = await _showCupertinoDatePicker(context,
-        initial: now, min: DateTime(now.year - 5), max: now);
-    if (picked == null || !mounted) {
+    final selection = await NavigationHelper.pushPage<_DateSearchSelection?>(
+      context,
+      (_) => const _DateSearchPickerPage(),
+    );
+    if (selection == null || !mounted) {
       return;
     }
-    final DateTime utcStart =
-        DateTime.utc(picked.year, picked.month, picked.day, 0, 0, 0, 0, 0);
-    final int startOfDay = utcStart.millisecondsSinceEpoch;
-    // 覆盖整天，searchStartTime 为“起点”，searchTimePeriod 向前回溯。
-    final int searchPeriod = const Duration(days: 1).inMilliseconds;
-    final int searchStartTime = startOfDay + searchPeriod; // 当天结束时刻作为起点，回溯一天
 
-    await _openCategorySearch(
+    final result = await NimCore.instance.conversationIdUtil
+        .teamConversationId(widget.teamId);
+    final conversationId = result.data;
+    if (conversationId == null || !mounted) {
+      return;
+    }
+    await NavigationHelper.pushPage(
       context,
-      title: S.of(context).messageSearchResultDate,
-      filter: (message) => true,
-      searchStartTime: searchStartTime,
-      searchTimePeriod: searchPeriod,
-      stopBeforeTime: startOfDay,
-      messageTypes: const [
-        NIMMessageType.custom,
-        NIMMessageType.audio,
-        NIMMessageType.image,
-        NIMMessageType.text,
-        NIMMessageType.video,
-      ],
-    );
-  }
-
-  Future<DateTime?> _showCupertinoDatePicker(BuildContext context,
-      {required DateTime initial,
-      required DateTime min,
-      required DateTime max}) {
-    DateTime temp = initial;
-    return showCupertinoModalPopup<DateTime>(
-      context: context,
-      builder: (_) {
-        return Container(
-          height: 320,
-          color: Colors.white,
-          child: Column(
-            children: [
-              Container(
-                height: 48,
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                alignment: Alignment.centerRight,
-                child: TextButton(
-                  onPressed: () => Navigator.of(context).pop(temp),
-                  child: Text(
-                    S.of(context).messageSure,
-                    style:
-                        const TextStyle(fontSize: 16, color: Color(0xFF337EFF)),
-                  ),
-                ),
-              ),
-              const Divider(height: 1),
-              Expanded(
-                child: CupertinoDatePicker(
-                  mode: CupertinoDatePickerMode.date,
-                  minimumDate: min,
-                  maximumDate: max,
-                  initialDateTime: initial,
-                  onDateTimeChanged: (date) {
-                    temp = date;
-                  },
-                ),
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  Future<void> _openMediaSearch(BuildContext context) {
-    return _openCategorySearch(
-      context,
-      title: S.of(context).messageSearchResultMedia,
-      messageTypes: const [NIMMessageType.image, NIMMessageType.video],
-      filter: (message) {
-        final type = message.nimMessage.messageType;
-        return type == NIMMessageType.image || type == NIMMessageType.video;
-      },
-    );
-  }
-
-  Future<void> _openUserCardSearch(BuildContext context) {
-    return _openCategorySearch(
-      context,
-      title: S.of(context).messageSearchResultUserCard,
-      messageTypes: const [NIMMessageType.custom],
-      filter: (message) =>
-          UserCardAttachment.fromMessage(message.nimMessage) != null,
-    );
-  }
-
-  Future<void> _openStickerSearch(BuildContext context) {
-    return _openCategorySearch(
-      context,
-      title: S.of(context).messageSearchResultSticker,
-      messageTypes: const [NIMMessageType.custom],
-      filter: (message) =>
-          StickerAttachment.fromMessage(message.nimMessage) != null,
-    );
-  }
-
-  Future<void> _openCategorySearch(
-    BuildContext context, {
-    required String title,
-    required bool Function(ChatMessage) filter,
-    List<NIMMessageType>? messageTypes,
-    int? searchStartTime,
-    int? searchTimePeriod,
-    int? stopBeforeTime,
-  }) {
-    return NavigationHelper.pushPage(
-      context,
-      (_) => TeamCategoryMessageSearchPage(
+      (_) => ChatHistoryDateMessagePage(
         teamId: widget.teamId,
-        title: title,
-        filter: filter,
-        messageTypes: messageTypes,
-        searchStartTime: searchStartTime,
-        searchTimePeriod: searchTimePeriod,
+        conversationId: conversationId,
+        conversationType: NIMConversationType.team,
         searchInCloud: widget.searchInCloud,
-        stopBeforeTime: stopBeforeTime,
+        searchStartTime: selection.searchStartTime,
+        searchTimePeriod: selection.searchTimePeriod,
+      ),
+    );
+  }
+
+  Future<void> _openImageSearch(BuildContext context) async {
+    final result = await NimCore.instance.conversationIdUtil
+        .teamConversationId(widget.teamId);
+    final conversationId = result.data;
+    if (conversationId == null || !mounted) {
+      return;
+    }
+    await NavigationHelper.pushPage(
+      context,
+      (_) => ChatHistoryImageMessagePage(
+        conversationId: conversationId,
+        conversationType: NIMConversationType.team,
+      ),
+    );
+  }
+
+  Future<void> _openVideoSearch(BuildContext context) async {
+    final result = await NimCore.instance.conversationIdUtil
+        .teamConversationId(widget.teamId);
+    final conversationId = result.data;
+    if (conversationId == null || !mounted) {
+      return;
+    }
+    await NavigationHelper.pushPage(
+      context,
+      (_) => ChatHistoryVideoMessagePage(
+        conversationId: conversationId,
+        conversationType: NIMConversationType.team,
       ),
     );
   }
@@ -448,34 +471,257 @@ class _ChatSearchPageState extends State<ChatSearchPage> {
 
   @override
   Widget build(BuildContext context) {
-    return SearchPage(
-      title: S.of(context).messageSearchTitle,
-      searchHint: S.of(context).messageSearchHint,
-      buildOnComplete: true,
-      builder: (context, keyword) {
-        if (keyword.isEmpty) {
-          return _buildQuickEntry(context);
-        } else {
-          return FutureBuilder<List<ChatMessage>?>(
-              future: searchMessage(
-                Encrypt.shared.encrypt(keyword),
-                widget.teamId,
-                NIMConversationType.team,
+    return Scaffold(
+      backgroundColor: Colors.white,
+      body: SafeArea(
+        child: Column(
+          children: [
+            _buildSearchTopBar(context),
+            Expanded(
+              child: _keyword.isEmpty
+                  ? _buildQuickEntry(context)
+                  : FutureBuilder<List<ChatMessage>?>(
+                      future: searchMessage(
+                        Encrypt.shared.encrypt(_keyword),
+                        widget.teamId,
+                        NIMConversationType.team,
+                      ),
+                      builder: (context, snapshot) {
+                        if (snapshot.connectionState == ConnectionState.done) {
+                          return ChatSearchResult(
+                            keyword: _keyword,
+                            teamId: widget.teamId,
+                            searchResult: snapshot.data,
+                          );
+                        }
+                        return const Center(
+                          child: CircularProgressIndicator(),
+                        );
+                      },
+                    ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _DateSearchSelection {
+  final int searchStartTime;
+  final int searchTimePeriod;
+
+  const _DateSearchSelection({
+    required this.searchStartTime,
+    required this.searchTimePeriod,
+  });
+}
+
+class _DateSearchPickerPage extends StatefulWidget {
+  const _DateSearchPickerPage();
+
+  @override
+  State<_DateSearchPickerPage> createState() => _DateSearchPickerPageState();
+}
+
+class _DateSearchPickerPageState extends State<_DateSearchPickerPage> {
+  static const int _dayMs = 24 * 60 * 60 * 1000;
+  int _quickDays = 1;
+  DateTime _selectedDate = DateTime.now();
+  DateTime _displayedMonth = DateTime.now();
+
+  @override
+  Widget build(BuildContext context) {
+    final s = S.of(context);
+    final localeName = s.localeName;
+    final localeParts = localeName.split('_');
+    final pickerLocale = Locale.fromSubtags(
+      languageCode: localeParts.first,
+      countryCode: localeParts.length > 1 ? localeParts[1] : null,
+    );
+    final now = DateTime.now();
+    final firstDate = DateTime(now.year - 5, 1, 1);
+    final lastDate = DateTime(now.year, now.month, now.day);
+    final monthText = DateFormat.yMMMM(localeName).format(_displayedMonth);
+    final weekStart = DateTime.utc(2024, 1, 7);
+    final weekLabels = List.generate(
+      7,
+      (index) =>
+          DateFormat.E(localeName).format(weekStart.add(Duration(days: index))),
+    );
+
+    return Scaffold(
+      backgroundColor: Colors.white,
+      appBar: AppBar(
+        backgroundColor: Colors.white,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios_new, color: Color(0xFF1F2329)),
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+        centerTitle: true,
+        title: Text(
+          s.dateSearchPickerTitle,
+          style: const TextStyle(
+            color: Color(0xFF1F2329),
+            fontSize: 24,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: _confirm,
+            child: Text(
+              s.dateSearchPickerDone,
+              style: const TextStyle(
+                color: Color(0xFF59C36A),
+                fontSize: 18,
+                fontWeight: FontWeight.w500,
               ),
-              builder: (context, snapshot) {
-                if (snapshot.connectionState == ConnectionState.done) {
-                  return ChatSearchResult(
-                    keyword: keyword,
-                    teamId: widget.teamId,
-                    searchResult: snapshot.data,
-                  );
-                }
-                return Center(
-                  child: CircularProgressIndicator(),
-                );
-              });
-        }
-      },
+            ),
+          ),
+        ],
+      ),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+            child: Row(
+              children: [
+                _buildQuickButton(s.dateSearchPickerToday, 1),
+                const SizedBox(width: 12),
+                _buildQuickButton(s.dateSearchPickerLast7Days, 7),
+                const SizedBox(width: 12),
+                _buildQuickButton(s.dateSearchPickerLast30Days, 30),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 4),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                monthText,
+                style: const TextStyle(
+                  color: Color(0xFF9EA4AD),
+                  fontSize: 16,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+          ),
+          Padding(
+            padding: EdgeInsets.fromLTRB(20, 0, 20, 0),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: weekLabels
+                  .map(
+                    (label) => Text(
+                      label,
+                      style: const TextStyle(
+                        color: Color(0xFFA5ABB3),
+                        fontSize: 16,
+                      ),
+                    ),
+                  )
+                  .toList(),
+            ),
+          ),
+          Expanded(
+            child: Theme(
+              data: Theme.of(context).copyWith(
+                colorScheme: Theme.of(context).colorScheme.copyWith(
+                      primary: const Color(0xFF59C36A),
+                    ),
+              ),
+              child: Localizations.override(
+                context: context,
+                locale: pickerLocale,
+                child: CalendarDatePicker(
+                  initialDate: _selectedDate,
+                  firstDate: firstDate,
+                  lastDate: lastDate,
+                  currentDate: now,
+                  onDateChanged: (date) {
+                    setState(() {
+                      _quickDays = 0;
+                      _selectedDate = date;
+                      _displayedMonth = DateTime(date.year, date.month, 1);
+                    });
+                  },
+                  onDisplayedMonthChanged: (month) {
+                    setState(() {
+                      _displayedMonth = DateTime(month.year, month.month, 1);
+                    });
+                  },
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildQuickButton(String text, int days) {
+    final selected = _quickDays == days;
+    return Expanded(
+      child: GestureDetector(
+        onTap: () {
+          setState(() {
+            _quickDays = days;
+            _selectedDate = DateTime.now();
+            _displayedMonth =
+                DateTime(_selectedDate.year, _selectedDate.month, 1);
+          });
+        },
+        child: Container(
+          height: 46,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: selected ? const Color(0xFF59C36A) : Colors.white,
+            borderRadius: BorderRadius.circular(6),
+            border: Border.all(
+              color:
+                  selected ? const Color(0xFF59C36A) : const Color(0xFFD4D8DD),
+            ),
+          ),
+          child: Text(
+            text,
+            style: TextStyle(
+              color: selected ? Colors.white : const Color(0xFF4E545E),
+              fontSize: 16,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _confirm() {
+    final now = DateTime.now();
+    late final int searchStartTime;
+    late final int searchTimePeriod;
+
+    if (_quickDays == 7 || _quickDays == 30) {
+      final endExclusive = DateTime(now.year, now.month, now.day + 1);
+      searchStartTime = endExclusive.millisecondsSinceEpoch;
+      searchTimePeriod = _quickDays * _dayMs;
+    } else {
+      final day =
+          DateTime(_selectedDate.year, _selectedDate.month, _selectedDate.day);
+      final endExclusive = day.add(const Duration(days: 1));
+      searchStartTime = endExclusive.millisecondsSinceEpoch;
+      searchTimePeriod = _dayMs;
+    }
+
+    Navigator.of(context).pop(
+      _DateSearchSelection(
+        searchStartTime: searchStartTime,
+        searchTimePeriod: searchTimePeriod,
+      ),
     );
   }
 }

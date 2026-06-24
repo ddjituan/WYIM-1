@@ -531,6 +531,33 @@ class ChatKitClientLocalizationsZh extends ChatKitClientLocalizations {
   String get messageSearchResultSticker => '查找贴纸表情消息';
 
   @override
+  String get historyImageTitle => '图片';
+
+  @override
+  String get historyNoRelatedMessages => '暂无相关消息';
+
+  @override
+  String get historyNoMoreMessages => '没有更多了';
+
+  @override
+  String get historyCustomMessageFallback => '[自定义消息]';
+
+  @override
+  String get dateSearchPickerTitle => '按日期搜索';
+
+  @override
+  String get dateSearchPickerDone => '完成';
+
+  @override
+  String get dateSearchPickerToday => '今天';
+
+  @override
+  String get dateSearchPickerLast7Days => '近7天';
+
+  @override
+  String get dateSearchPickerLast30Days => '近30天';
+
+  @override
   String get messageForwardToP2p => '转发到个人';
 
   @override

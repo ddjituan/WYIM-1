@@ -223,7 +223,7 @@ class ChatHistoryMemberMessagePageState
         padding: const EdgeInsets.all(16.0),
         alignment: Alignment.center,
         child: Text(
-          S.of(context).chatHistoryMessageNotAnyMore,
+          S.of(context).historyNoMoreMessages,
           style: TextStyle(fontSize: 12, color: CommonColors.color_999999),
         ),
       );

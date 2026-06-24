@@ -538,6 +538,33 @@ class ChatKitClientLocalizationsEn extends ChatKitClientLocalizations {
   String get messageSearchResultSticker => 'Find sticker messages';
 
   @override
+  String get historyImageTitle => 'Images';
+
+  @override
+  String get historyNoRelatedMessages => 'No related messages';
+
+  @override
+  String get historyNoMoreMessages => 'No more messages';
+
+  @override
+  String get historyCustomMessageFallback => '[Custom message]';
+
+  @override
+  String get dateSearchPickerTitle => 'Search by date';
+
+  @override
+  String get dateSearchPickerDone => 'Done';
+
+  @override
+  String get dateSearchPickerToday => 'Today';
+
+  @override
+  String get dateSearchPickerLast7Days => 'Last 7 days';
+
+  @override
+  String get dateSearchPickerLast30Days => 'Last 30 days';
+
+  @override
   String get messageForwardToP2p => 'Forward to person';
 
   @override
