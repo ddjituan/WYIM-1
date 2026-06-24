@@ -758,6 +758,10 @@ class DemoKitClientLocalizationsEn extends DemoKitClientLocalizations {
       'This account type is not allowed to log in with this client type';
 
   @override
+  String get loginErrorVersionDeprecated =>
+      'This version is no longer supported. Please update.';
+
+  @override
   String loginErrorFallback(int code) {
     return 'Login failed ($code)';
   }

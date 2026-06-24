@@ -1469,6 +1469,12 @@ abstract class DemoKitClientLocalizations {
   /// **'This account type is not allowed to log in with this client type'**
   String get loginErrorAccountClientForbidden;
 
+  /// No description provided for @loginErrorVersionDeprecated.
+  ///
+  /// In en, this message translates to:
+  /// **'This version is no longer supported. Please update.'**
+  String get loginErrorVersionDeprecated;
+
   /// No description provided for @loginErrorFallback.
   ///
   /// In en, this message translates to:

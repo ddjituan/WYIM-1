@@ -2296,6 +2296,8 @@ String _mapLoginErrorMessage(
       return s.loginErrorInternalIpRequired;
     case 20094:
       return s.loginErrorAccountClientForbidden;
+    case 20095:
+      return s.loginErrorVersionDeprecated;
     case 20099:
       return s.commonServiceExceptionShort;
     default:
