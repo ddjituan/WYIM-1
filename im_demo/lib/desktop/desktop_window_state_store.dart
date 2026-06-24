@@ -14,10 +14,12 @@ class DesktopWindowState {
 class DesktopWindowStateStore {
   DesktopWindowStateStore._();
 
+  static const String _windowStateSourceValue = 'window_manager_v1';
   static const String _windowLeftKey = 'desktop.window.left';
   static const String _windowTopKey = 'desktop.window.top';
   static const String _windowWidthKey = 'desktop.window.width';
   static const String _windowHeightKey = 'desktop.window.height';
+  static const String _windowStateSourceKey = 'desktop.window.state.source';
   static const String _quickAccountPanelExpandedKey =
       'desktop.quick_account_panel.expanded';
 
@@ -27,11 +29,16 @@ class DesktopWindowStateStore {
     final top = prefs.getDouble(_windowTopKey);
     final width = prefs.getDouble(_windowWidthKey);
     final height = prefs.getDouble(_windowHeightKey);
+    final stateSource = prefs.getString(_windowStateSourceKey);
     final quickAccountPanelExpanded =
         prefs.getBool(_quickAccountPanelExpandedKey) ?? true;
 
     Rect? windowRect;
-    if (left != null && top != null && width != null && height != null) {
+    if (stateSource == _windowStateSourceValue &&
+        left != null &&
+        top != null &&
+        width != null &&
+        height != null) {
       if (width > 0 && height > 0) {
         windowRect = Rect.fromLTWH(left, top, width, height);
       }
@@ -53,6 +60,7 @@ class DesktopWindowStateStore {
       prefs.setDouble(_windowTopKey, rect.top),
       prefs.setDouble(_windowWidthKey, rect.width),
       prefs.setDouble(_windowHeightKey, rect.height),
+      prefs.setString(_windowStateSourceKey, _windowStateSourceValue),
     ]);
   }
 
