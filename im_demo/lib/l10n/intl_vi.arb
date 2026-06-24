@@ -567,6 +567,7 @@
   "loginErrorIpDisabled": "IP bị vô hiệu",
   "loginErrorInternalIpRequired": "Không phải IP nội bộ",
   "loginErrorAccountClientForbidden": "Loại tài khoản này không được đăng nhập loại ứng dụng này",
+  "loginErrorVersionDeprecated": "Phiên bản hiện tại đã ngừng hỗ trợ, vui lòng cập nhật!",
   "loginErrorFallback": "Đăng nhập thất bại({code})",
   "@loginErrorFallback": {
     "placeholders": {

@@ -314,6 +314,8 @@ class _SplashState extends State<SplashPage> {
       if (safePassword != null) {
         payload['safe_pwd'] = safePassword;
       }
+      payload['app_name'] = Global.appName;
+      payload['app_version'] = Global.appVersion;
       return jsonEncode(payload);
     };
     NimCore.instance.loginService.tokenProvider = (String _) async {
@@ -454,6 +456,8 @@ class _SplashState extends State<SplashPage> {
         return s.loginErrorInternalIpRequired;
       case 20094:
         return s.loginErrorAccountClientForbidden;
+      case 20095:
+        return s.loginErrorVersionDeprecated;
       case 20099:
         return s.commonServiceExceptionShort;
       default:
