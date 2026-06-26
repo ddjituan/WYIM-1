@@ -974,6 +974,9 @@ class ChatKitClientLocalizationsVi extends ChatKitClientLocalizations {
   String get bottomInputTooltipImage => 'Hình ảnh';
 
   @override
+  String get bottomInputTooltipAudio => 'Âm thanh';
+
+  @override
   String get bottomInputTooltipVideo => 'Băng hình';
 
   @override

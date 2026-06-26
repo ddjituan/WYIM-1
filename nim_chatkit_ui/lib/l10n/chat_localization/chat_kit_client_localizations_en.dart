@@ -973,6 +973,9 @@ class ChatKitClientLocalizationsEn extends ChatKitClientLocalizations {
   String get bottomInputTooltipImage => 'Image';
 
   @override
+  String get bottomInputTooltipAudio => 'Audio';
+
+  @override
   String get bottomInputTooltipVideo => 'Video';
 
   @override

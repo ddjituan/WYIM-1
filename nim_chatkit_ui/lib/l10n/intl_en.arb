@@ -730,6 +730,7 @@
   "nameCardMessageType": "[business card]",
   "bottomInputTooltipSticker": "Emoji",
   "bottomInputTooltipImage": "Image",
+  "bottomInputTooltipAudio": "Audio",
   "bottomInputTooltipVideo": "Video",
   "bottomInputTooltipNamecard": "Namecard",
   "bottomInputAttachmentAlbum": "Album",
