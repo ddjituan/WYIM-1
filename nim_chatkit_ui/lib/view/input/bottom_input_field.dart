@@ -19,6 +19,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:audioplayers/audioplayers.dart';
 
 import 'package:image_picker/image_picker.dart';
 import 'package:netease_common/netease_common.dart';
@@ -778,6 +779,11 @@ class BottomInputFieldState extends State<BottomInputField>
               const ColorFilter.mode(Color(0xFF232832), BlendMode.srcIn),
         ),
         onTap: _onDesktopImageActionTap));
+    actions.add(ActionItem(
+        type: 'desktop_audio',
+        title: S.of(context).bottomInputTooltipAudio,
+        icon: const Icon(Icons.mic, size: 18, color: Color(0xFF232832)),
+        onTap: _onDesktopAudioActionTap));
     actions.add(ActionItem(
         type: 'desktop_video',
         title: S.of(context).bottomInputTooltipVideo,
@@ -2039,6 +2045,291 @@ class BottomInputFieldState extends State<BottomInputField>
         false;
   }
 
+  Future<bool> _showDesktopAudioSendConfirmDialog({
+    required String filePath,
+    required String fileName,
+    required int durationMs,
+  }) async {
+    if (!mounted) {
+      return false;
+    }
+    final title = _buildDesktopPasteDialogTitle();
+    final theme = Theme.of(context);
+    final cancelText = S.of(context).messageCancel;
+    final sendText = S.of(context).chatMessageSendAction;
+    final player = AudioPlayer();
+    var isPlaying = false;
+    var position = Duration.zero;
+    var totalDuration = Duration(milliseconds: max(durationMs, 0));
+    StreamSubscription<PlayerState>? stateSub;
+    StreamSubscription<Duration>? positionSub;
+    StreamSubscription<Duration>? durationSub;
+    StateSetter? dialogSetState;
+
+    try {
+      return await showDialog<bool>(
+            context: context,
+            barrierDismissible: false,
+            builder: (dialogContext) {
+              void refreshDialog() {
+                final setState = dialogSetState;
+                if (setState == null || !dialogContext.mounted) {
+                  return;
+                }
+                setState(() {});
+              }
+
+              stateSub ??= player.onPlayerStateChanged.listen((state) {
+                isPlaying = state == PlayerState.playing;
+                refreshDialog();
+              });
+              positionSub ??= player.onPositionChanged.listen((nextPosition) {
+                position = nextPosition;
+                refreshDialog();
+              });
+              durationSub ??= player.onDurationChanged.listen((nextDuration) {
+                if (nextDuration > Duration.zero) {
+                  totalDuration = nextDuration;
+                }
+                refreshDialog();
+              });
+
+              return StatefulBuilder(
+                builder: (context, setState) {
+                  dialogSetState = setState;
+                  final viewSize = MediaQuery.sizeOf(dialogContext);
+                  final horizontalInset =
+                      min(160.0, max(16.0, viewSize.width * 0.12));
+                  final verticalInset =
+                      min(120.0, max(12.0, viewSize.height * 0.06));
+                  final dialogMaxHeight =
+                      max(220.0, viewSize.height - verticalInset * 2);
+                  final canPreview = totalDuration > Duration.zero;
+                  final maxMs = max(1, totalDuration.inMilliseconds);
+                  final clampedPositionMs = min(position.inMilliseconds, maxMs);
+
+                  return Dialog(
+                    insetPadding: EdgeInsets.symmetric(
+                      horizontal: horizontalInset,
+                      vertical: verticalInset,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(18),
+                    ),
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxWidth: 460,
+                        maxHeight: dialogMaxHeight,
+                      ),
+                      child: SingleChildScrollView(
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      title,
+                                      style: const TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w600,
+                                        color: Color(0xFF111927),
+                                      ),
+                                    ),
+                                  ),
+                                  IconButton(
+                                    splashRadius: 18,
+                                    icon: const Icon(
+                                      Icons.close,
+                                      size: 18,
+                                      color: Color(0xFF9CA3AF),
+                                    ),
+                                    onPressed: () =>
+                                        Navigator.of(dialogContext).pop(false),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 12),
+                              Container(
+                                width: double.infinity,
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 14, vertical: 16),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFF5F6FA),
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(
+                                      color: const Color(0xFFE5E7EB)),
+                                ),
+                                child: Row(
+                                  children: [
+                                    Icon(
+                                      Icons.graphic_eq,
+                                      size: 20,
+                                      color: theme.primaryColor,
+                                    ),
+                                    const SizedBox(width: 10),
+                                    Expanded(
+                                      child: Text(
+                                        fileName,
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(
+                                          fontSize: 14,
+                                          color: Color(0xFF111927),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(height: 14),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 12, vertical: 10),
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(10),
+                                  border: Border.all(
+                                      color: const Color(0xFFE5E7EB)),
+                                ),
+                                child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    Row(
+                                      children: [
+                                        IconButton(
+                                          onPressed: !canPreview
+                                              ? null
+                                              : () async {
+                                                  if (isPlaying) {
+                                                    await player.pause();
+                                                    return;
+                                                  }
+                                                  try {
+                                                    if (position >
+                                                            Duration.zero &&
+                                                        position <
+                                                            totalDuration) {
+                                                      await player.resume();
+                                                    } else {
+                                                      await player.play(
+                                                        DeviceFileSource(
+                                                            filePath),
+                                                      );
+                                                    }
+                                                  } catch (_) {
+                                                    await player.play(
+                                                      DeviceFileSource(
+                                                          filePath),
+                                                    );
+                                                  }
+                                                },
+                                          icon: Icon(
+                                            isPlaying
+                                                ? Icons.pause_circle_filled
+                                                : Icons.play_circle_fill,
+                                            size: 30,
+                                            color: canPreview
+                                                ? theme.primaryColor
+                                                : const Color(0xFFB6BCC8),
+                                          ),
+                                        ),
+                                        const SizedBox(width: 6),
+                                        Expanded(
+                                          child: Text(
+                                            '${_formatDuration(position)} / ${_formatDuration(totalDuration)}',
+                                            style: const TextStyle(
+                                              fontSize: 13,
+                                              color: Color(0xFF4B5563),
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 8),
+                                    ClipRRect(
+                                      borderRadius: BorderRadius.circular(4),
+                                      child: LinearProgressIndicator(
+                                        minHeight: 6,
+                                        value: clampedPositionMs / maxMs,
+                                        backgroundColor:
+                                            const Color(0xFFE5E7EB),
+                                        color: theme.primaryColor,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(height: 20),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: OutlinedButton(
+                                      onPressed: () =>
+                                          Navigator.of(dialogContext)
+                                              .pop(false),
+                                      style: OutlinedButton.styleFrom(
+                                        padding: const EdgeInsets.symmetric(
+                                          vertical: 12,
+                                        ),
+                                      ),
+                                      child: Text(cancelText),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: FilledButton(
+                                      onPressed: () =>
+                                          Navigator.of(dialogContext).pop(true),
+                                      style: FilledButton.styleFrom(
+                                        backgroundColor: theme.primaryColor,
+                                        padding: const EdgeInsets.symmetric(
+                                          vertical: 12,
+                                        ),
+                                      ),
+                                      child: Text(sendText),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              );
+            },
+          ) ??
+          false;
+    } finally {
+      await player.stop();
+      await stateSub?.cancel();
+      await positionSub?.cancel();
+      await durationSub?.cancel();
+      await player.dispose();
+    }
+  }
+
+  String _formatDuration(Duration value) {
+    final totalSeconds = max(0, value.inSeconds);
+    final hours = totalSeconds ~/ 3600;
+    final minutes = (totalSeconds % 3600) ~/ 60;
+    final seconds = totalSeconds % 60;
+    final mm = minutes.toString().padLeft(2, '0');
+    final ss = seconds.toString().padLeft(2, '0');
+    if (hours > 0) {
+      final hh = hours.toString().padLeft(2, '0');
+      return '$hh:$mm:$ss';
+    }
+    return '$mm:$ss';
+  }
+
   String _buildDesktopPasteDialogTitle() {
     final prefix = S.of(context).messageForwardTo;
     final chatName = _viewModel.chatTitle.trim();
@@ -2254,6 +2545,70 @@ class BottomInputFieldState extends State<BottomInputField>
     }
   }
 
+  Future<void> _onDesktopAudioActionTap(
+      BuildContext context, String sessionId, NIMConversationType sessionType,
+      {NIMMessageSender? messageSender}) async {
+    if (_isTextOnlyRestricted()) {
+      _showTextOnlyToast();
+      return;
+    }
+    final _ = messageSender;
+    _focusNode.unfocus();
+    if (!_acquireDesktopMediaPicker()) {
+      return;
+    }
+    try {
+      final FilePickerResult? result = await FilePicker.platform.pickFiles(
+        allowMultiple: false,
+        type: FileType.custom,
+        allowedExtensions: const ['wav', 'amr', 'aac'],
+      );
+      if (result == null || result.files.isEmpty) {
+        return;
+      }
+      final file = result.files.first;
+      final path = file.path;
+      if (path == null || !_isAudioFilePath(path)) {
+        ChatToast.toast(S.of(context).chatMessageNonsupport);
+        return;
+      }
+      final audioFile = File(path);
+      if (!audioFile.existsSync()) {
+        ChatToast.toast(S.of(context).chatMessageNonsupport);
+        return;
+      }
+      final overSize = ChatKitClient.instance.chatUIConfig.maxFileSize ?? 200;
+      int fileSize = file.size;
+      if (fileSize <= 0) {
+        fileSize = await audioFile.length();
+      }
+      if (fileSize > overSize * 1024 * 1024) {
+        ChatToast.toast(
+            S.of(context).chatMessageFileSizeOverLimit("$overSize"));
+        return;
+      }
+      final int? durationMs = await _readAudioDurationInMilliseconds(audioFile);
+      if (durationMs == null || durationMs <= 0) {
+        ChatToast.toast(S.of(context).chatMessageNonsupport);
+        return;
+      }
+      if (durationMs <= 1000) {
+        ChatToast.toast(S.of(context).chatSpeakTooShort);
+        return;
+      }
+      final int? allowance = _prepareSpeakIntervalAllowance();
+      if (allowance == null) {
+        return;
+      }
+      _viewModel.sendAudioMessage(path, file.name, durationMs);
+      if (allowance > 0) {
+        _startSpeakIntervalCountdown(allowance);
+      }
+    } finally {
+      _releaseDesktopMediaPicker();
+    }
+  }
+
   /// Handle drag-and-drop files on desktop
   Future<void> _handleDesktopDropFiles(List<XFile> files) async {
     debugPrint('[chat-dnd] onDrop files=${files.length}');
@@ -2333,6 +2688,47 @@ class BottomInputFieldState extends State<BottomInputField>
         } catch (_) {
           ChatToast.toast(S.of(context).chatMessageNonsupport);
         }
+      } else if (_isAudioFilePath(xFile.path)) {
+        try {
+          final overSize =
+              ChatKitClient.instance.chatUIConfig.maxFileSize ?? 200;
+          final fileSize = await file.length();
+          if (fileSize > overSize * 1024 * 1024) {
+            ChatToast.toast(
+                S.of(context).chatMessageFileSizeOverLimit("$overSize"));
+            continue;
+          }
+          final durationMs = await _runWithDesktopBlockingLoading(
+              () => _readAudioDurationInMilliseconds(file));
+          if (durationMs == null || durationMs <= 0) {
+            ChatToast.toast(S.of(context).chatMessageNonsupport);
+            continue;
+          }
+          if (durationMs <= 1000) {
+            ChatToast.toast(S.of(context).chatSpeakTooShort);
+            continue;
+          }
+          final fileName = _fileNameFromPath(xFile.path);
+          final confirmed = await _showDesktopAudioSendConfirmDialog(
+            filePath: xFile.path,
+            fileName: fileName,
+            durationMs: durationMs,
+          );
+          if (!confirmed) {
+            continue;
+          }
+          final int? allowance = _prepareSpeakIntervalAllowance();
+          if (allowance == null) {
+            return;
+          }
+          _viewModel.sendAudioMessage(xFile.path, fileName, durationMs);
+          if (allowance > 0) {
+            _startSpeakIntervalCountdown(allowance);
+            return;
+          }
+        } catch (_) {
+          ChatToast.toast(S.of(context).chatMessageNonsupport);
+        }
       }
     }
   }
@@ -2341,6 +2737,95 @@ class BottomInputFieldState extends State<BottomInputField>
     final lower = path.toLowerCase();
     const suffixes = ['.mp4', '.mov', '.avi', '.mkv', '.flv', '.wmv', '.webm'];
     return suffixes.any((suffix) => lower.endsWith(suffix));
+  }
+
+  bool _isAudioFilePath(String path) {
+    final lower = path.toLowerCase();
+    const suffixes = ['.wav', '.amr', '.aac'];
+    return suffixes.any((suffix) => lower.endsWith(suffix));
+  }
+
+  Future<int?> _readAudioDurationInMilliseconds(File audioFile) async {
+    final controller = VideoPlayerController.file(audioFile);
+    try {
+      await controller.initialize().timeout(const Duration(seconds: 8));
+      final duration = controller.value.duration;
+      if (duration <= Duration.zero) {
+        return null;
+      }
+      return duration.inMilliseconds;
+    } catch (_) {
+      return null;
+    } finally {
+      await controller.dispose();
+    }
+  }
+
+  Future<T> _runWithDesktopBlockingLoading<T>(Future<T> Function() task) async {
+    if (!mounted || !_isDesktopPlatform) {
+      return task();
+    }
+    OverlayEntry? loadingEntry;
+    Timer? delayTimer;
+    final overlayState = Overlay.of(context, rootOverlay: true);
+
+    delayTimer = Timer(const Duration(milliseconds: 600), () {
+      if (!mounted || loadingEntry != null) {
+        return;
+      }
+      loadingEntry = OverlayEntry(
+        builder: (context) {
+          return Positioned.fill(
+            child: Material(
+              color: const Color(0x33000000),
+              child: Center(
+                child: Container(
+                  width: 120,
+                  height: 120,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(14),
+                    boxShadow: const [
+                      BoxShadow(
+                        color: Color(0x22000000),
+                        blurRadius: 14,
+                        offset: Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const SizedBox(
+                        width: 26,
+                        height: 26,
+                        child: CircularProgressIndicator(strokeWidth: 2.6),
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        S.of(context).commonLoading,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          color: Color(0xFF4B5563),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
+      );
+      overlayState.insert(loadingEntry!);
+    });
+
+    try {
+      return await task();
+    } finally {
+      delayTimer?.cancel();
+      loadingEntry?.remove();
+    }
   }
 
   void _showDesktopEmojiPanel() {

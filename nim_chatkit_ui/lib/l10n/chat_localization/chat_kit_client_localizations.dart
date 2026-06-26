@@ -1756,6 +1756,12 @@ abstract class ChatKitClientLocalizations {
   /// **'Image'**
   String get bottomInputTooltipImage;
 
+  /// No description provided for @bottomInputTooltipAudio.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio'**
+  String get bottomInputTooltipAudio;
+
   /// No description provided for @bottomInputTooltipVideo.
   ///
   /// In en, this message translates to:

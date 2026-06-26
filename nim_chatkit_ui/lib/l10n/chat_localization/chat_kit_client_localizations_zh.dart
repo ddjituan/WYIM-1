@@ -952,6 +952,9 @@ class ChatKitClientLocalizationsZh extends ChatKitClientLocalizations {
   String get bottomInputTooltipImage => '图片';
 
   @override
+  String get bottomInputTooltipAudio => '音频';
+
+  @override
   String get bottomInputTooltipVideo => '视频';
 
   @override
