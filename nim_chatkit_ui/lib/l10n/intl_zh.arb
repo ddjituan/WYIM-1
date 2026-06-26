@@ -730,6 +730,7 @@
   "nameCardMessageType": "[名片]",
   "bottomInputTooltipSticker": "表情",
   "bottomInputTooltipImage": "图片",
+  "bottomInputTooltipAudio": "音频",
   "bottomInputTooltipVideo": "视频",
   "bottomInputTooltipNamecard": "名片",
   "bottomInputAttachmentAlbum": "相册",

@@ -113,10 +113,14 @@ class ChatKitMessageAudioState extends State<ChatKitMessageAudioItem>
     isPlaying = true;
     _timer?.cancel();
     var attachment = message.attachment as NIMMessageAudioAttachment;
-    if (attachment.url?.isNotEmpty == true) {
-      _playAudio(UrlSource(attachment.url!), attachment.duration!);
-    } else if (attachment.path != null && File(attachment.path!).existsSync()) {
-      _playAudio(DeviceFileSource(attachment.path!), attachment.duration!);
+    try {
+      if (attachment.path != null && File(attachment.path!).existsSync()) {
+        _playAudio(DeviceFileSource(attachment.path!), attachment.duration!);
+      } else if (attachment.url?.isNotEmpty == true) {
+        _playAudio(UrlSource(attachment.url!), attachment.duration!);
+      }
+    } catch (e) {
+      print("ddd==$e");
     }
   }
 

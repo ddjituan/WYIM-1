@@ -728,6 +728,7 @@
 	"nameCardMessageType": "[Danh thiếp]",
 	"bottomInputTooltipSticker": "mức độ emo",
 	"bottomInputTooltipImage": "Hình ảnh",
+	"bottomInputTooltipAudio": "Âm thanh",
 	"bottomInputTooltipVideo": "Băng hình",
 	"bottomInputTooltipNamecard": "Danh thiếp",
 	"bottomInputAttachmentAlbum": "Album",
