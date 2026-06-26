@@ -454,6 +454,42 @@ class _MobileAboutPageState extends State<MobileAboutPage> {
                   onTap: () {},
                 ),
                 const Divider(height: 1, color: CommonColors.color_f5f8fc),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+                  child: SizedBox(
+                    height: 48,
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      onPressed: _uploadingLogs ? null : _uploadLogs,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF337EFF),
+                        disabledBackgroundColor: const Color(0xFFD5D8DC),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
+                      child: _uploadingLogs
+                          ? const SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                valueColor: AlwaysStoppedAnimation<Color>(
+                                  Colors.white,
+                                ),
+                              ),
+                            )
+                          : Text(
+                              S.of(context).otherSettingsUploadLogs,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                    ),
+                  ),
+                ),
               ],
             ),
           ),
