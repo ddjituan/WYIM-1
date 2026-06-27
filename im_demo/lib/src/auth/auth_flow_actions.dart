@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:common/error_code.dart';
+import 'package:common/global.dart';
 import 'package:flutter/widgets.dart';
 import 'package:nim_core_v2/nim_core.dart';
 import 'package:netease_common_ui/base/default_language.dart';
@@ -24,6 +25,8 @@ Future<AuthResult> registerAccount(
       'password': password,
       'safe_pwd': safePassword!,
       'nickname': nickname!,
+      'app_name': Global.appName,
+      'app_version': Global.appVersion,
     };
     return jsonEncode(payload);
   };
@@ -113,6 +116,8 @@ Future<AuthResult> resetPassword(
       'username': account,
       'safe_pwd': safePassword!,
       'new_pwd': password,
+      'app_name': Global.appName,
+      'app_version': Global.appVersion,
     };
     return jsonEncode(payload);
   };

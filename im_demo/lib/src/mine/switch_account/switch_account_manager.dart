@@ -311,6 +311,8 @@ class SwitchAccountManager {
         if (safePassword != null) {
           payload['safe_pwd'] = safePassword;
         }
+        payload['app_name'] = Global.appName;
+        payload['app_version'] = Global.appVersion;
         return jsonEncode(payload);
       };
 

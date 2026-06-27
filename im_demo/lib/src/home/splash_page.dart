@@ -752,6 +752,14 @@ class _SplashState extends State<SplashPage> {
       return password;
     };
 
+    NimCore.instance.loginService.loginExtensionProvider = (String _) async {
+      final payload = <String, String>{
+        'app_name': Global.appName,
+        'app_version': Global.appVersion,
+      };
+      return jsonEncode(payload);
+    };
+
     final result = await _loginIMWithManualRetry(
       account,
       password,
@@ -762,6 +770,8 @@ class _SplashState extends State<SplashPage> {
         forceMode: shouldForceLogin || Platform.isWindows || Platform.isMacOS,
       ),
     );
+
+    NimCore.instance.loginService.loginExtensionProvider = null;
 
     if (!mounted) {
       return const AuthResult(success: false);
