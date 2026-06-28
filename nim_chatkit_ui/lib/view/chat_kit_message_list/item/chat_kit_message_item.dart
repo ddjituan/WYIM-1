@@ -1519,20 +1519,70 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
   }
 
   Future<void> _handleRemoveMember(String teamId, String accountId) async {
-    final confirm = await showCommonDialog(
+    bool deleteMessages = false;
+    final bool? confirm = await showDialog<bool>(
       context: context,
-      title: S.of(context).chatAvatarRemoveMember,
-      content: S.of(context).chatAvatarRemoveConfirm,
-      positiveContent: S.of(context).chatAvatarRemoveMember,
-      navigateContent: S.of(context).messageCancel,
+      barrierDismissible: false,
+      builder: (dialogContext) {
+        return StatefulBuilder(
+          builder: (context, setState) {
+            return AlertDialog(
+              title: Text(S.of(dialogContext).chatAvatarRemoveMember),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(S.of(dialogContext).chatAvatarRemoveConfirm),
+                  const SizedBox(height: 12),
+                  InkWell(
+                    onTap: () {
+                      setState(() {
+                        deleteMessages = !deleteMessages;
+                      });
+                    },
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Checkbox(
+                          value: deleteMessages,
+                          onChanged: (value) {
+                            setState(() {
+                              deleteMessages = value ?? false;
+                            });
+                          },
+                        ),
+                        const Flexible(
+                          child: Text('同时删除最近50条发言'),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.of(dialogContext).pop(false),
+                  child: Text(S.of(dialogContext).messageCancel),
+                ),
+                ElevatedButton(
+                  onPressed: () => Navigator.of(dialogContext).pop(true),
+                  child: Text(S.of(dialogContext).chatAvatarRemoveMember),
+                ),
+              ],
+            );
+          },
+        );
+      },
     );
     if (confirm != true) {
       return;
     }
     final result = await TeamMemberHelper.removeTeamMembersAndDeleteMessages(
-        teamId: teamId,
-        teamType: _currentTeamType(),
-        memberAccountIds: [accountId]);
+      teamId: teamId,
+      teamType: _currentTeamType(),
+      memberAccountIds: [accountId],
+      deleteMessages: deleteMessages,
+    );
     if (!result.isSuccess) {
       ChatToast.toast(ErrorCode.message(
         result.code,
