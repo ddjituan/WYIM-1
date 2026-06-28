@@ -93,6 +93,21 @@
 	},
 	"chatMessageHaveBeenRevoked": "Tin nhắn đã bị thu hồi",
 	"chatMessageReedit": " Soạn lại >",
+	"chatMessageYou": "Bạn",
+	"chatMessageEditedHint": "{displayName} đã chỉnh sửa vào {time}",
+	"@chatMessageEditedHint": {
+	  "placeholders": {
+	    "displayName": {
+	      "type": "String"
+	    },
+	    "time": {
+	      "type": "String"
+	    }
+	  }
+	},
+	"chatMessageEditTitle": "Chỉnh sửa tin nhắn",
+	"chatMessageEditOriginalContent": "Nội dung trước khi chỉnh sửa sẽ hiển thị ở đây",
+	"chatMessageEditOriginalContentInInput": "Nội dung trước khi chỉnh sửa bên dưới",
 	"chatMessageRevokeOverTime": "Quá thời gian, không thể thu hồi",
 	"chatMessageRevokeFailed": "Thu hồi thất bại",
 	"chatMessageHaveBeenRevokedOrDelete": "Tin nhắn đã bị thu hồi hoặc xóa",
@@ -444,7 +459,6 @@
 	"chatAvatarViewCloudHistory": "Xem lịch sử phát biểu trên đám mây",
 	"chatAvatarRemoveMember": "Xóa khỏi nhóm",
 	"chatAvatarRemoveConfirm": "Xóa thành viên này?",
-	"chatMessageYou": "bạn",
 	"messageSearchTitle": "Lịch sử",
 	"messageSearchHint": "Tìm nội dung chat",
 	"searchTeamMember": "Tìm thành viên nhóm",

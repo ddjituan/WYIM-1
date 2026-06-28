@@ -137,6 +137,21 @@
   },
   "chatMessageHaveBeenRevoked": "Message revoked",
   "chatMessageReedit": " Reedit >",
+  "chatMessageYou": "You",
+  "chatMessageEditedHint": "{displayName} edited at {time}",
+  "@chatMessageEditedHint": {
+    "placeholders": {
+      "displayName": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "chatMessageEditTitle": "Edit message",
+  "chatMessageEditOriginalContent": "The original content is shown here before editing",
+  "chatMessageEditOriginalContentInInput": "The original content is shown below",
   "chatMessageRevokeOverTime": "Over Time,Revoke failed",
   "chatMessageRevokeFailed": "Revoke failed",
   "chatMessageReplySomeone": "Reply {content}",
@@ -445,7 +460,6 @@
   "chatAvatarViewCloudHistory": "查看云端发言记录",
   "chatAvatarRemoveMember": "Remove from group",
   "chatAvatarRemoveConfirm": "Remove this member from the chat?",
-  "chatMessageYou": "you",
   "messageSearchTitle": "Search History",
   "messageSearchHint": "Search chat content",
   "searchTeamMember": "搜索群成员",

@@ -496,6 +496,36 @@ abstract class ChatKitClientLocalizations {
   /// **' Reedit >'**
   String get chatMessageReedit;
 
+  /// No description provided for @chatMessageYou.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get chatMessageYou;
+
+  /// No description provided for @chatMessageEditedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'{displayName} edited at {time}'**
+  String chatMessageEditedHint(String displayName, String time);
+
+  /// No description provided for @chatMessageEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit message'**
+  String get chatMessageEditTitle;
+
+  /// No description provided for @chatMessageEditOriginalContent.
+  ///
+  /// In en, this message translates to:
+  /// **'The original content is shown here before editing'**
+  String get chatMessageEditOriginalContent;
+
+  /// No description provided for @chatMessageEditOriginalContentInInput.
+  ///
+  /// In en, this message translates to:
+  /// **'The original content is shown below'**
+  String get chatMessageEditOriginalContentInInput;
+
   /// No description provided for @chatMessageRevokeOverTime.
   ///
   /// In en, this message translates to:
@@ -855,12 +885,6 @@ abstract class ChatKitClientLocalizations {
   /// In en, this message translates to:
   /// **'Remove this member from the chat?'**
   String get chatAvatarRemoveConfirm;
-
-  /// No description provided for @chatMessageYou.
-  ///
-  /// In en, this message translates to:
-  /// **'you'**
-  String get chatMessageYou;
 
   /// No description provided for @messageSearchTitle.
   ///

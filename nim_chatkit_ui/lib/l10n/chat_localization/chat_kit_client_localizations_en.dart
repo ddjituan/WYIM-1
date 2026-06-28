@@ -229,6 +229,25 @@ class ChatKitClientLocalizationsEn extends ChatKitClientLocalizations {
   String get chatMessageReedit => ' Reedit >';
 
   @override
+  String get chatMessageYou => 'You';
+
+  @override
+  String chatMessageEditedHint(String displayName, String time) {
+    return '$displayName edited at $time';
+  }
+
+  @override
+  String get chatMessageEditTitle => 'Edit message';
+
+  @override
+  String get chatMessageEditOriginalContent =>
+      'The original content is shown here before editing';
+
+  @override
+  String get chatMessageEditOriginalContentInInput =>
+      'The original content is shown below';
+
+  @override
   String get chatMessageRevokeOverTime => 'Over Time,Revoke failed';
 
   @override
@@ -475,9 +494,6 @@ class ChatKitClientLocalizationsEn extends ChatKitClientLocalizations {
 
   @override
   String get chatAvatarRemoveConfirm => 'Remove this member from the chat?';
-
-  @override
-  String get chatMessageYou => 'you';
 
   @override
   String get messageSearchTitle => 'Search History';

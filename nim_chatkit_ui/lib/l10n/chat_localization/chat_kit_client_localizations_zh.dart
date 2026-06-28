@@ -227,6 +227,23 @@ class ChatKitClientLocalizationsZh extends ChatKitClientLocalizations {
   String get chatMessageReedit => ' 重新编辑 >';
 
   @override
+  String get chatMessageYou => '你';
+
+  @override
+  String chatMessageEditedHint(String displayName, String time) {
+    return '$displayName 已于 $time 重新编辑';
+  }
+
+  @override
+  String get chatMessageEditTitle => '编辑消息';
+
+  @override
+  String get chatMessageEditOriginalContent => '编辑前的内容会显示在这里';
+
+  @override
+  String get chatMessageEditOriginalContentInInput => '编辑前的内容如下';
+
+  @override
   String get chatMessageRevokeOverTime => '已超过时间无法撤回';
 
   @override
@@ -470,9 +487,6 @@ class ChatKitClientLocalizationsZh extends ChatKitClientLocalizations {
 
   @override
   String get chatAvatarRemoveConfirm => '确定移除该成员？';
-
-  @override
-  String get chatMessageYou => '你';
 
   @override
   String get messageSearchTitle => '历史记录';

@@ -752,13 +752,13 @@ class _SplashState extends State<SplashPage> {
       return password;
     };
 
-    // NimCore.instance.loginService.loginExtensionProvider = (String _) async {
-    //   final payload = <String, String>{
-    //     'app_name': Global.appName,
-    //     'app_version': Global.appVersion,
-    //   };
-    //   return jsonEncode(payload);
-    // };
+    NimCore.instance.loginService.loginExtensionProvider = (String _) async {
+      final payload = <String, String>{
+        'app_name': Global.appName,
+        'app_version': Global.appVersion,
+      };
+      return jsonEncode(payload);
+    };
 
     final result = await _loginIMWithManualRetry(
       account,
