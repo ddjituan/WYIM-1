@@ -1533,6 +1533,44 @@ class ChatMessageHelper {
     }
     return false;
   }
+
+  /// 删除群内指定成员的全部消息（云端+本地）
+  static Future<void> deleteAllMessagesBySenderInTeam({
+    required String teamId,
+    required String senderAccountId,
+  }) async {
+    final conversationId =
+        (await NimCore.instance.conversationIdUtil.teamConversationId(teamId))
+            .data;
+    if (conversationId == null || conversationId.isEmpty) {
+      return;
+    }
+    while (true) {
+      final params = NIMMessageSearchExParams(
+        conversationId: conversationId,
+        senderAccountIds: [senderAccountId],
+        direction: NIMSearchDirection.V2NIM_SEARCH_DIRECTION_BACKWARD,
+        limit: 50,
+      );
+      final result = await ChatMessageRepo.searchMessageEx(params, limit: 50);
+      if (!result.isSuccess || result.data == null) {
+        break;
+      }
+      final messages = <NIMMessage>[];
+      for (final item in result.data!.items ?? []) {
+        if (item.conversationId == conversationId) {
+          messages.addAll(item.messages ?? []);
+        }
+      }
+      if (messages.isEmpty) {
+        break;
+      }
+      await ChatMessageRepo.deleteMessageList(messages);
+      if (result.data!.hasMore != true) {
+        break;
+      }
+    }
+  }
 }
 
 enum ForwardType { normal, oneByOne, merge }

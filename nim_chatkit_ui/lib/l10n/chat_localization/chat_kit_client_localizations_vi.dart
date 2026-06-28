@@ -110,6 +110,9 @@ class ChatKitClientLocalizationsVi extends ChatKitClientLocalizations {
   String get chatMessageActionReply => 'Trả lời';
 
   @override
+  String get chatMessageActionEdit => 'Chỉnh sửa';
+
+  @override
   String get chatMessageActionForward => 'Chuyển tiếp';
 
   @override

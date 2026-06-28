@@ -109,6 +109,9 @@ class ChatKitClientLocalizationsEn extends ChatKitClientLocalizations {
   String get chatMessageActionReply => 'reply';
 
   @override
+  String get chatMessageActionEdit => 'edit';
+
+  @override
   String get chatMessageActionForward => 'forward';
 
   @override

@@ -108,6 +108,9 @@ class ChatKitClientLocalizationsZh extends ChatKitClientLocalizations {
   String get chatMessageActionReply => '回复';
 
   @override
+  String get chatMessageActionEdit => '编辑';
+
+  @override
   String get chatMessageActionForward => '转发';
 
   @override

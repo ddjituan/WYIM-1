@@ -291,6 +291,12 @@ abstract class ChatKitClientLocalizations {
   /// **'reply'**
   String get chatMessageActionReply;
 
+  /// No description provided for @chatMessageActionEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'edit'**
+  String get chatMessageActionEdit;
+
   /// No description provided for @chatMessageActionForward.
   ///
   /// In en, this message translates to:
