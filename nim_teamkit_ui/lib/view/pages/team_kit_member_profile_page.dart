@@ -29,6 +29,7 @@ import 'package:nim_chatkit/services/team/team_provider.dart';
 import 'package:nim_chatkit/services/contact/contact_provider.dart';
 import 'package:nim_core_v2/nim_core.dart';
 import 'package:nim_teamkit_ui/helper/navigation_helper.dart';
+import 'package:nim_teamkit_ui/helper/team_member_message_helper.dart';
 import 'package:common/utils/copy_menu_helper.dart';
 import 'package:netease_common_ui/base/default_language.dart';
 
@@ -641,14 +642,63 @@ class _TeamKitMemberProfilePageState extends State<TeamKitMemberProfilePage> {
     if (_removing) {
       return;
     }
-    final confirm = await showCommonDialog(
+
+    bool deleteMessages = false;
+    final bool? confirmed = await showDialog<bool>(
       context: context,
-      title: S.of(context).teamRemoveConfirm,
-      content: S.of(context).teamMemberRemoveContent,
-      positiveContent: S.of(context).teamMemberRemove,
-      navigateContent: S.of(context).teamCancel,
+      barrierDismissible: false,
+      builder: (dialogContext) {
+        return StatefulBuilder(
+          builder: (context, setState) {
+            return AlertDialog(
+              title: Text(S.of(dialogContext).teamRemoveConfirm),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(S.of(dialogContext).teamMemberRemoveContent),
+                  const SizedBox(height: 12),
+                  InkWell(
+                    onTap: () {
+                      setState(() {
+                        deleteMessages = !deleteMessages;
+                      });
+                    },
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Checkbox(
+                          value: deleteMessages,
+                          onChanged: (value) {
+                            setState(() {
+                              deleteMessages = value ?? false;
+                            });
+                          },
+                        ),
+                        const Flexible(
+                          child: Text('同时删除最近50条发言'),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.of(dialogContext).pop(false),
+                  child: Text(S.of(dialogContext).teamCancel),
+                ),
+                ElevatedButton(
+                  onPressed: () => Navigator.of(dialogContext).pop(true),
+                  child: Text(S.of(dialogContext).teamMemberRemove),
+                ),
+              ],
+            );
+          },
+        );
+      },
     );
-    if (confirm != true) {
+    if (confirmed != true) {
       return;
     }
     if (!(await haveConnectivity())) {
@@ -657,10 +707,11 @@ class _TeamKitMemberProfilePageState extends State<TeamKitMemberProfilePage> {
     setState(() {
       _removing = true;
     });
-    final result = await TeamMemberMessageHelper.removeTeamMembersAndDeleteMessages(
+    final removeResult = await TeamMemberMessageHelper.removeTeamMembersAndDeleteMessages(
       teamId: widget.teamId,
       teamType: NIMTeamType.typeNormal,
       memberAccountIds: [widget.accountId],
+      deleteMessages: deleteMessages,
     );
     if (!mounted) {
       return;
@@ -668,7 +719,7 @@ class _TeamKitMemberProfilePageState extends State<TeamKitMemberProfilePage> {
     setState(() {
       _removing = false;
     });
-    if (result.isSuccess) {
+    if (removeResult.isSuccess) {
       Navigator.of(context).pop(true);
     } else {
       ChatToast.toast(S.of(context).teamMemberRemoveFailed);

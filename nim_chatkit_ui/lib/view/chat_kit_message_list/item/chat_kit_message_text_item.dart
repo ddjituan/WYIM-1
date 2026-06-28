@@ -161,15 +161,26 @@ class ChatKitMessageTextState extends State<ChatKitMessageTextItem> {
     }
     final bool isDesktop = NavigationHelper.isDesktop;
     final Widget textWidget = isDesktop
-        ? GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: () => _desktopFocusNode.requestFocus(),
-            child: SelectableText.rich(TextSpan(children: spans),
+        ? Listener(
+            behavior: HitTestBehavior.translucent,
+            onPointerDown: (event) {
+              if (event.kind == PointerDeviceKind.mouse &&
+                  event.buttons == kSecondaryMouseButton) {
+                widget.onSecondaryTap?.call(event.position);
+              }
+            },
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => _desktopFocusNode.requestFocus(),
+              child: SelectableText.rich(
+                TextSpan(children: spans),
                 key: _selectableTextKey,
                 maxLines: widget.maxLines,
                 focusNode: _desktopFocusNode,
                 enableInteractiveSelection: true,
-                contextMenuBuilder: _buildDesktopSelectAllCopyMenu),
+                contextMenuBuilder: _buildDesktopEmptyMenu,
+              ),
+            ),
           )
         : widget.maxLines == null
             ? Text.rich(TextSpan(children: spans))
@@ -320,39 +331,9 @@ class AitItemModel {
   AitItemModel(this.account, this.text, this.segment);
 }
 
-Widget _buildDesktopSelectAllCopyMenu(
+Widget _buildDesktopEmptyMenu(
   BuildContext context,
   EditableTextState state,
 ) {
-  if (!NavigationHelper.isDesktop) {
-    return const SizedBox.shrink();
-  }
-  final localizations = MaterialLocalizations.of(context);
-  final anchors = state.contextMenuAnchors;
-  final selection = state.textEditingValue.selection;
-  final bool canCopy = !selection.isCollapsed;
-  return TextSelectionToolbar(
-    anchorAbove: anchors.primaryAnchor,
-    anchorBelow: anchors.primaryAnchor,
-    children: [
-      TextSelectionToolbarTextButton(
-        padding: const EdgeInsets.all(8),
-        onPressed: () {
-          state.selectAll(SelectionChangedCause.toolbar);
-          state.hideToolbar();
-        },
-        child: Text(localizations.selectAllButtonLabel),
-      ),
-      TextSelectionToolbarTextButton(
-        padding: const EdgeInsets.all(8),
-        onPressed: canCopy
-            ? () {
-                state.copySelection(SelectionChangedCause.toolbar);
-                state.hideToolbar();
-              }
-            : null,
-        child: Text(localizations.copyButtonLabel),
-      ),
-    ],
-  );
+  return const SizedBox.shrink();
 }

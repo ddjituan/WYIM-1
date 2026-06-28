@@ -14,10 +14,11 @@ class TeamMemberHelper {
     required String teamId,
     required NIMTeamType teamType,
     required List<String> memberAccountIds,
+    bool deleteMessages = true,
   }) async {
     final result =
         await TeamRepo.removeTeamMembers(teamId, teamType, memberAccountIds);
-    if (result.isSuccess) {
+    if (result.isSuccess && deleteMessages) {
       for (final accountId in memberAccountIds) {
         await ChatMessageHelper.deleteAllMessagesBySenderInTeam(
           teamId: teamId,
