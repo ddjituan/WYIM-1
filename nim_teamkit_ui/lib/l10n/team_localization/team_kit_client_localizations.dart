@@ -363,12 +363,6 @@ abstract class TeamKitClientLocalizations {
   /// **'This Member will lost Manager Promise after remove'**
   String get teamRemoveConfirmContent;
 
-  /// No description provided for @teamRemoveRecent50Messages.
-  ///
-  /// In en, this message translates to:
-  /// **'Delete the latest 50 messages as well'**
-  String get teamRemoveRecent50Messages;
-
   /// No description provided for @teamSettingFailed.
   ///
   /// In en, this message translates to:
@@ -422,6 +416,12 @@ abstract class TeamKitClientLocalizations {
   /// In en, this message translates to:
   /// **'This member will leave this team after remove'**
   String get teamMemberRemoveContent;
+
+  /// No description provided for @teamRemoveRecent50Messages.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the latest 50 messages as well'**
+  String get teamRemoveRecent50Messages;
 
   /// No description provided for @teamMemberRemoveFailed.
   ///

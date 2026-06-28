@@ -633,14 +633,12 @@ class ChatViewModel extends ChangeNotifier {
     };
   }
 
-  Future<void> _applyDeviceServerExtension(NIMMessage message) async {
-    final deviceExtension = await _ensureDeviceServerExtension();
-    if (deviceExtension == null || deviceExtension.isEmpty) {
-      return;
-    }
-
+  Future<Map<String, dynamic>?> _mergeServerExtension(
+    String? existingExtension, {
+    Map<String, dynamic>? extraFields,
+    bool includeDeviceExtension = true,
+  }) async {
     final merged = <String, dynamic>{};
-    final existingExtension = message.serverExtension;
     if (existingExtension?.isNotEmpty == true) {
       try {
         final decoded = jsonDecode(existingExtension!);
@@ -652,7 +650,29 @@ class ChatViewModel extends ChangeNotifier {
       }
     }
 
-    merged['d'] = deviceExtension;
+    if (includeDeviceExtension) {
+      final deviceExtension = await _ensureDeviceServerExtension();
+      if (deviceExtension != null && deviceExtension.isNotEmpty) {
+        merged['d'] = deviceExtension;
+      }
+    }
+
+    extraFields?.forEach((key, value) {
+      if (value == null) {
+        merged.remove(key);
+      } else {
+        merged[key] = value;
+      }
+    });
+
+    return merged.isEmpty ? null : merged;
+  }
+
+  Future<void> _applyDeviceServerExtension(NIMMessage message) async {
+    final merged = await _mergeServerExtension(message.serverExtension);
+    if (merged == null) {
+      return;
+    }
     message.serverExtension = jsonEncode(merged);
   }
 
@@ -1849,25 +1869,17 @@ class ChatViewModel extends ChangeNotifier {
       }
     }
 
-    var aitMap = aitContactsModel?.toMap();
-    final existingExt = nimMessage.serverExtension;
-    Map<String, dynamic>? extMap;
-    if (existingExt?.isNotEmpty == true) {
-      try {
-        final decoded = jsonDecode(existingExt!);
-        if (decoded is Map<String, dynamic>) {
-          extMap = Map<String, dynamic>.from(decoded);
-        }
-      } catch (_) {}
-    }
-    extMap ??= <String, dynamic>{};
-    if (aitMap != null) {
-      extMap[ChatMessage.keyAitMsg] = aitMap;
-    } else {
-      extMap.remove(ChatMessage.keyAitMsg);
-    }
-    if (extMap.isNotEmpty) {
-      params.serverExtension = jsonEncode(extMap);
+    final mergedExtension = await _mergeServerExtension(
+      nimMessage.serverExtension,
+      extraFields: {
+        ChatMessage.keyAitMsg: aitContactsModel?.toMap(),
+        'originalText': Encrypt.shared.decrypt(nimMessage.text ?? ''),
+        'mt': DateTime.now().millisecondsSinceEpoch,
+        'ma': getIt<IMLoginService>().userInfo?.accountId,
+      },
+    );
+    if (mergedExtension != null) {
+      params.serverExtension = jsonEncode(mergedExtension);
     }
 
     final result =

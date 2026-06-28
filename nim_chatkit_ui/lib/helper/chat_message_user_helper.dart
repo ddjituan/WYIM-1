@@ -7,6 +7,7 @@ import 'dart:convert';
 import 'package:common/common.dart';
 import 'package:nim_chatkit/service_locator.dart';
 import 'package:nim_chatkit/services/contact/contact_provider.dart';
+import 'package:nim_chatkit/services/login/im_login_service.dart';
 import 'package:nim_chatkit/services/message/nim_chat_cache.dart';
 import 'package:nim_core_v2/nim_core.dart';
 
@@ -131,6 +132,45 @@ Future<String> getUserNickInTeam(String tId, String accId,
     LogUtils.instance.e('teamService', "${e.toString()} $st");
     return '';
   }
+}
+
+Future<String> getEditedMessageDisplayName(
+  String teamId,
+  String accId, {
+  NIMTeamType teamType = NIMTeamType.typeNormal,
+}) async {
+  if (accId.isEmpty) {
+    return accId;
+  }
+  final currentUser = getIt<IMLoginService>().userInfo;
+  if (currentUser?.accountId == accId) {
+    return '你';
+  }
+  try {
+    final contact = await getIt<ContactProvider>().getContact(accId, needFriend: false);
+    if (contact?.friend?.alias?.isNotEmpty == true) {
+      return contact!.friend!.alias!;
+    }
+    final cachedMember = NIMChatCache.instance.getTeamMember(accId, teamId);
+    final cachedTeamNick = cachedMember?.getName(needAlias: false);
+    if (cachedTeamNick?.isNotEmpty == true) {
+      return cachedTeamNick!;
+    }
+    final teamMemberResult = await getTeamMemberListByIdsDedup(
+      teamId,
+      teamType,
+      [accId],
+    );
+    for (final member in teamMemberResult.data ?? const <NIMTeamMember>[]) {
+      if (member.accountId == accId && member.teamNick?.isNotEmpty == true) {
+        return member.teamNick!;
+      }
+    }
+    if (contact?.user.name?.isNotEmpty == true) {
+      return contact!.user.name!;
+    }
+  } catch (_) {}
+  return accId;
 }
 
 class UserAvatarInfo {

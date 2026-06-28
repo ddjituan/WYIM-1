@@ -39,9 +39,9 @@ import 'package:nim_chatkit/model/team_models.dart';
 import 'package:nim_chatkit/repo/chat_message_repo.dart';
 import 'package:nim_chatkit_ui/chat_kit_client.dart';
 import 'package:nim_chatkit_ui/helper/chat_message_helper.dart';
-import 'package:nim_chatkit_ui/helper/team_member_helper.dart';
 import 'package:nim_chatkit_ui/helper/chat_message_user_helper.dart';
 import 'package:nim_chatkit_ui/helper/desktop_layout_preferences.dart';
+import 'package:nim_chatkit_ui/helper/team_member_helper.dart';
 import 'package:nim_chatkit_ui/helper/desktop_sender_label_preferences.dart';
 import 'package:nim_chatkit_ui/helper/navigation_helper.dart';
 import 'package:nim_chatkit_ui/l10n/S.dart';
@@ -1717,16 +1717,15 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
   }
 
   String _timeFormat(int milliSecond) {
-    var nowTime = DateTime.now();
-    var messageTime = DateTime.fromMillisecondsSinceEpoch(milliSecond);
-    if (nowTime.year != messageTime.year) {
-      return Intl.DateFormat('yyyy-MM-dd HH:mm').format(messageTime);
-    } else if (nowTime.month != messageTime.month ||
-        nowTime.day != messageTime.day) {
-      return Intl.DateFormat('MM-dd HH:mm').format(messageTime);
-    } else {
-      return Intl.DateFormat('HH:mm').format(messageTime);
+    final nowTime = DateTime.now();
+    final messageTime = DateTime.fromMillisecondsSinceEpoch(milliSecond);
+    final isSameDay = nowTime.year == messageTime.year &&
+        nowTime.month == messageTime.month &&
+        nowTime.day == messageTime.day;
+    if (isSameDay) {
+      return Intl.DateFormat('HH:mm:ss').format(messageTime);
     }
+    return Intl.DateFormat('MM-dd HH:mm:ss').format(messageTime);
   }
 
   BoxDecoration _getMessageDecoration() {
@@ -2446,6 +2445,117 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
     );
   }
 
+  ({int? modifyTime, String? modifyAccountId}) _getEditedMetadata() {
+    final message = widget.chatMessage.nimMessage;
+    var modifyTime = message.modifyTime;
+    var modifyAccountId = message.modifyAccountId;
+    final needsFallback = (modifyTime == null || modifyTime <= 0) ||
+        (modifyAccountId?.isNotEmpty != true);
+    if (needsFallback && message.serverExtension?.isNotEmpty == true) {
+      try {
+        final decoded = jsonDecode(message.serverExtension!);
+        if (decoded is Map) {
+          modifyTime ??= (decoded['mt'] is num)
+              ? (decoded['mt'] as num).toInt()
+              : int.tryParse(decoded['mt']?.toString() ?? '');
+          modifyAccountId ??= decoded['ma']?.toString();
+        }
+      } catch (_) {}
+    }
+    return (modifyTime: modifyTime, modifyAccountId: modifyAccountId);
+  }
+
+  bool _shouldShowEditedHint() {
+    final message = widget.chatMessage.nimMessage;
+    final editedMeta = _getEditedMetadata();
+    if (editedMeta.modifyTime == null || editedMeta.modifyTime! <= 0) {
+      return false;
+    }
+    if (editedMeta.modifyAccountId?.isNotEmpty != true) {
+      return false;
+    }
+    final currentAccountId = getIt<IMLoginService>().userInfo?.accountId;
+    if (currentAccountId?.isNotEmpty != true) {
+      return false;
+    }
+    if (message.conversationType == NIMConversationType.team ||
+        message.conversationType == NIMConversationType.superTeam) {
+      final ownerAccountId = widget.teamInfo?.ownerAccountId ??
+          context.read<ChatViewModel>().teamInfo?.ownerAccountId;
+      return currentAccountId == message.senderId ||
+          currentAccountId == ownerAccountId;
+    }
+    return currentAccountId == message.senderId;
+  }
+
+  Future<String> _resolveEditedHintDisplayName() async {
+    final message = widget.chatMessage.nimMessage;
+    final modifyAccountId = _getEditedMetadata().modifyAccountId;
+    if (modifyAccountId == null || modifyAccountId.isEmpty) {
+      return '';
+    }
+    final currentAccountId = getIt<IMLoginService>().userInfo?.accountId;
+    if (currentAccountId == modifyAccountId) {
+      return S.of().chatMessageYou;
+    }
+    final teamId = widget.teamInfo?.teamId;
+    if (teamId != null && teamId.isNotEmpty) {
+      final teamType = widget.teamInfo?.teamType ??
+          (message.conversationType == NIMConversationType.superTeam
+              ? NIMTeamType.typeSuper
+              : NIMTeamType.typeNormal);
+      return getEditedMessageDisplayName(
+        teamId,
+        modifyAccountId,
+        teamType: teamType,
+      );
+    }
+    final contact = await getIt<ContactProvider>().getContact(
+      modifyAccountId,
+      needFriend: false,
+    );
+    if (contact?.friend?.alias?.isNotEmpty == true) {
+      return contact!.friend!.alias!;
+    }
+    if (contact?.user.name?.isNotEmpty == true) {
+      return contact!.user.name!;
+    }
+    return modifyAccountId;
+  }
+
+  Widget _buildEditedHint() {
+    if (!_shouldShowEditedHint()) {
+      return const SizedBox.shrink();
+    }
+    final modifyTime = _getEditedMetadata().modifyTime;
+    if (modifyTime == null || modifyTime <= 0) {
+      return const SizedBox.shrink();
+    }
+    return Padding(
+      padding: const EdgeInsets.only(top: 4),
+      child: FutureBuilder<String>(
+        future: _resolveEditedHintDisplayName(),
+        builder: (context, snapshot) {
+          final displayName = snapshot.data;
+          if (displayName == null || displayName.isEmpty) {
+            return const SizedBox.shrink();
+          }
+          return Text(
+            S.of(context).chatMessageEditedHint(
+                  displayName,
+                  _timeFormat(modifyTime),
+                ),
+            style: const TextStyle(
+              fontSize: 11,
+              color: Color(0xFF8A93A3),
+              height: 1.2,
+            ),
+          );
+        },
+      ),
+    );
+  }
+
   Future<void> _showTranslationContextMenu(
       Offset position, ChatViewModel chatViewModel) async {
     final overlay = Overlay.of(context);
@@ -2847,6 +2957,7 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
                                                 ),
                                             ],
                                           ),
+                                          _buildEditedHint(),
                                           if (deviceId != null)
                                             Container(
                                               margin:

@@ -8,6 +8,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:common/avatar.dart';
+import 'package:common/user_type.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
@@ -1022,6 +1023,10 @@ class ChatKitMessagePopMenu {
     if (!NavigationHelper.isDesktop) {
       return false;
     }
+    final loginUser = getIt<IMLoginService>().userInfo;
+    if (loginUser?.gender != CustomUserType.admin) {
+      return false;
+    }
     if (!_isTextEditable(message) || !_enableStatus(message)) {
       return false;
     }
@@ -1037,12 +1042,6 @@ class ChatKitMessagePopMenu {
     }
     final nimMessage = message.nimMessage;
     if (_isSelf(nimMessage)) {
-      if (nimMessage.conversationType == NIMConversationType.p2p) {
-        final createTime = nimMessage.createTime ?? 0;
-        const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
-        return DateTime.now().millisecondsSinceEpoch - createTime <=
-            sevenDaysMs;
-      }
       return true;
     }
     final conversationType = nimMessage.conversationType;
