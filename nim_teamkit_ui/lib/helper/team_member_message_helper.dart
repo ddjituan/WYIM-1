@@ -60,7 +60,8 @@ class TeamMemberMessageHelper {
                           },
                         ),
                         Flexible(
-                          child: Text(S.of(dialogContext).teamRemoveRecent50Messages),
+                          child: Text(
+                              S.of(dialogContext).teamRemoveRecent50Messages),
                         ),
                       ],
                     ),
