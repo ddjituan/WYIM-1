@@ -37,9 +37,9 @@ import 'package:nim_chatkit/message/message_reply_info.dart';
 import 'package:nim_chatkit/message/message_revoke_info.dart';
 import 'package:nim_chatkit/model/team_models.dart';
 import 'package:nim_chatkit/repo/chat_message_repo.dart';
-import 'package:nim_chatkit/repo/team_repo.dart';
 import 'package:nim_chatkit_ui/chat_kit_client.dart';
 import 'package:nim_chatkit_ui/helper/chat_message_helper.dart';
+import 'package:nim_chatkit_ui/helper/team_member_helper.dart';
 import 'package:nim_chatkit_ui/helper/chat_message_user_helper.dart';
 import 'package:nim_chatkit_ui/helper/desktop_layout_preferences.dart';
 import 'package:nim_chatkit_ui/helper/desktop_sender_label_preferences.dart';
@@ -1529,8 +1529,10 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
     if (confirm != true) {
       return;
     }
-    final result = await TeamRepo.removeTeamMembers(
-        teamId, _currentTeamType(), [accountId]);
+    final result = await TeamMemberHelper.removeTeamMembersAndDeleteMessages(
+        teamId: teamId,
+        teamType: _currentTeamType(),
+        memberAccountIds: [accountId]);
     if (!result.isSuccess) {
       ChatToast.toast(ErrorCode.message(
         result.code,

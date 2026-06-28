@@ -1315,6 +1315,16 @@ class ChatKitMessageListState extends State<ChatKitMessageList>
     return true;
   }
 
+  bool _onMessageEdit(ChatMessage message) {
+    var customActions = widget.popMenuAction;
+    if (customActions?.onMessageEdit != null &&
+        customActions!.onMessageEdit!(message)) {
+      return true;
+    }
+    context.read<ChatViewModel>().startEditingMessage(message);
+    return true;
+  }
+
   bool _onMessageForward(ChatMessage message) {
     var customActions = widget.popMenuAction;
     if (customActions?.onMessageForward != null &&
@@ -1631,6 +1641,7 @@ class ChatKitMessageListState extends State<ChatKitMessageList>
     actions.onMessageCopy = _onMessageCopy;
     actions.onMessageSave = _onMessageSave;
     actions.onMessageReply = _onMessageReply;
+    actions.onMessageEdit = _onMessageEdit;
     actions.onMessageCollect = _onMessageCollect;
     actions.onMessageForward = _onMessageForward;
     actions.onMessagePin = _onMessagePin;

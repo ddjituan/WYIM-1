@@ -20,6 +20,7 @@ import 'package:nim_chatkit/model/team_models.dart';
 import 'package:nim_chatkit/repo/conversation_repo.dart';
 import 'package:nim_chatkit/repo/contact_repo.dart';
 import 'package:nim_chatkit/repo/team_repo.dart';
+import 'package:nim_teamkit_ui/helper/team_member_message_helper.dart';
 import 'package:nim_chatkit/router/imkit_router_factory.dart';
 import 'package:nim_chatkit/service_locator.dart';
 import 'package:nim_chatkit/services/login/im_login_service.dart';
@@ -656,10 +657,10 @@ class _TeamKitMemberProfilePageState extends State<TeamKitMemberProfilePage> {
     setState(() {
       _removing = true;
     });
-    final result = await TeamRepo.removeTeamMembers(
-      widget.teamId,
-      NIMTeamType.typeNormal,
-      [widget.accountId],
+    final result = await TeamMemberMessageHelper.removeTeamMembersAndDeleteMessages(
+      teamId: widget.teamId,
+      teamType: NIMTeamType.typeNormal,
+      memberAccountIds: [widget.accountId],
     );
     if (!mounted) {
       return;

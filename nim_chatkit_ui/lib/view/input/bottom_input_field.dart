@@ -38,6 +38,7 @@ import 'package:nim_chatkit/services/message/chat_message.dart';
 import 'package:nim_chatkit/services/message/nim_chat_cache.dart';
 import 'package:nim_chatkit/chatkit_utils.dart';
 import 'package:nim_chatkit/manager/ai_user_manager.dart';
+import 'package:nim_chatkit/message/message_revoke_info.dart';
 import 'package:nim_chatkit_ui/helper/chat_draft_store.dart';
 import 'package:nim_chatkit_ui/helper/chat_message_helper.dart';
 import 'package:nim_chatkit_ui/helper/chat_message_user_helper.dart';
@@ -3682,52 +3683,54 @@ class BottomInputFieldState extends State<BottomInputField>
     });
   }
 
+  void _populateInputFromRevokedInfo(RevokedMessageInfo info) {
+    var messageContent =
+        Encrypt.shared.decrypt(info.reeditMessage ?? "");
+
+    var multiLineMap = info.multiLineMessage;
+    String? titleText;
+    if (multiLineMap?.isNotEmpty == true) {
+      messageContent = multiLineMap![ChatMessage.keyMultiLineBody] ?? "";
+      titleText = multiLineMap[ChatMessage.keyMultiLineTitle];
+    }
+
+    if (messageContent.isNotEmpty) {
+      var needBlank = false;
+      if (info.aitContactsModel != null) {
+        _aitManager?.forkAit(info.aitContactsModel!);
+        if (_aitManager?.aitEnd(messageContent) == true) {
+          needBlank = true;
+        }
+      }
+      inputController.text = messageContent + (needBlank ? blank : '');
+      inputController.selection = TextSelection.fromPosition(
+          TextPosition(offset: messageContent.length));
+      inputText = inputController.text;
+    }
+    if (titleText?.isNotEmpty == true) {
+      titleController.text = titleText!;
+      titleController.selection =
+          TextSelection.fromPosition(TextPosition(offset: titleText.length));
+      setState(() {
+        _isExpanded = true;
+      });
+    } else {
+      if (!_viewModel.isMultiSelected) _focusNode.requestFocus();
+    }
+  }
+
   onViewModelChange() {
     if (!mounted) {
       return;
     }
     if (_viewModel.reeditMessage != null) {
       _aitManager?.cleanAit();
-      var reeditMessageContent =
-          Encrypt.shared.decrypt(_viewModel.reeditMessage!.reeditMessage ?? "");
-
-      var multiLineMap = _viewModel.reeditMessage!.multiLineMessage;
-      String? titleText;
-      if (multiLineMap?.isNotEmpty == true) {
-        reeditMessageContent =
-            multiLineMap![ChatMessage.keyMultiLineBody] ?? "";
-        titleText = multiLineMap[ChatMessage.keyMultiLineTitle];
-      }
-
-      //处理文本body
-      if (reeditMessageContent.isNotEmpty) {
-        //由于发送消息的时候会把Text中的空格trim
-        //判断如果是@信息在最后则补充空格
-        var needBlank = false;
-        if (_viewModel.reeditMessage?.aitContactsModel != null) {
-          _aitManager?.forkAit(_viewModel.reeditMessage!.aitContactsModel!);
-          if (_aitManager?.aitEnd(reeditMessageContent) == true) {
-            needBlank = true;
-          }
-        }
-        inputController.text = reeditMessageContent + (needBlank ? blank : '');
-        inputController.selection = TextSelection.fromPosition(
-            TextPosition(offset: reeditMessageContent.length));
-        inputText = inputController.text;
-      }
-      //处理title
-      if (titleText?.isNotEmpty == true) {
-        titleController.text = titleText!;
-        titleController.selection =
-            TextSelection.fromPosition(TextPosition(offset: titleText.length));
-        setState(() {
-          _isExpanded = true;
-        });
-      } else {
-        if (!_viewModel.isMultiSelected) _focusNode.requestFocus();
-      }
-
+      _populateInputFromRevokedInfo(_viewModel.reeditMessage!);
       _viewModel.reeditMessage = null;
+    }
+    final editPayload = _viewModel.consumeEditInputPayload();
+    if (editPayload != null) {
+      _populateInputFromRevokedInfo(editPayload);
     }
     if (_viewModel.replyMessage != null) {
       _handleReplyAit(_viewModel.replyMessage!);

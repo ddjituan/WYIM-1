@@ -178,6 +178,13 @@ class ChatViewModel extends ChangeNotifier {
 
   RevokedMessageInfo? get reeditMessage => _reeditMessage;
 
+  // 正在编辑的消息（桌面端文本消息编辑）
+  ChatMessage? _editingMessage;
+
+  ChatMessage? get editingMessage => _editingMessage;
+
+  RevokedMessageInfo? _editInputPayload;
+
   List<String> _sensitiveWords = [];
   String? _myTeamNick;
   NIMTeamMemberRole? _myTeamRole;
@@ -380,6 +387,27 @@ class ChatViewModel extends ChangeNotifier {
         }
       });
     }
+    notifyListeners();
+  }
+
+  void startEditingMessage(ChatMessage message) {
+    _editingMessage = message;
+    _editInputPayload =
+        RevokedMessageInfo.getRevokedMessage(message.nimMessage);
+    _reeditMessage = null;
+    _replyMessage = null;
+    notifyListeners();
+  }
+
+  RevokedMessageInfo? consumeEditInputPayload() {
+    final payload = _editInputPayload;
+    _editInputPayload = null;
+    return payload;
+  }
+
+  void cancelEditingMessage() {
+    _editingMessage = null;
+    _editInputPayload = null;
     notifyListeners();
   }
 
@@ -1711,6 +1739,14 @@ class ChatViewModel extends ChangeNotifier {
       List<String>? pushList,
       AitContactsModel? aitContactsModel,
       String? title}) async {
+    if (_editingMessage != null) {
+      await _modifyEditingTextMessage(
+        text,
+        title: title,
+        aitContactsModel: aitContactsModel,
+      );
+      return;
+    }
     final body = text.trim();
     final trimmedTitle = title?.trim();
 
@@ -1781,6 +1817,76 @@ class ChatViewModel extends ChangeNotifier {
         pushConfig: pushConfig,
         targetConfig: targetConfig,
       );
+    }
+  }
+
+  Future<void> _modifyEditingTextMessage(
+    String text, {
+    String? title,
+    AitContactsModel? aitContactsModel,
+  }) async {
+    final editingMessage = _editingMessage;
+    if (editingMessage == null) {
+      return;
+    }
+    final nimMessage = editingMessage.nimMessage;
+    final trimmedTitle = title?.trim();
+    final body = text.trim();
+    if (trimmedTitle?.isEmpty != false && body.isEmpty) {
+      return;
+    }
+
+    final params = NIMModifyMessageParams();
+    if (nimMessage.messageType == NIMMessageType.text) {
+      params.text = Encrypt.shared.encrypt(body);
+    } else {
+      final customData = ChatMessageHelper.getMultiLineMessageMap(
+        title: trimmedTitle,
+        content: body,
+      );
+      if (customData != null) {
+        params.attachment = NIMMessageAttachment(raw: jsonEncode(customData));
+      }
+    }
+
+    var aitMap = aitContactsModel?.toMap();
+    final existingExt = nimMessage.serverExtension;
+    Map<String, dynamic>? extMap;
+    if (existingExt?.isNotEmpty == true) {
+      try {
+        final decoded = jsonDecode(existingExt!);
+        if (decoded is Map<String, dynamic>) {
+          extMap = Map<String, dynamic>.from(decoded);
+        }
+      } catch (_) {}
+    }
+    extMap ??= <String, dynamic>{};
+    if (aitMap != null) {
+      extMap[ChatMessage.keyAitMsg] = aitMap;
+    } else {
+      extMap.remove(ChatMessage.keyAitMsg);
+    }
+    if (extMap.isNotEmpty) {
+      params.serverExtension = jsonEncode(extMap);
+    }
+
+    final result =
+        await NimCore.instance.messageService.modifyMessage(nimMessage, params);
+    if (result.isSuccess && result.data?.message != null) {
+      final updated = result.data!.message!;
+      final index = _messageList.indexWhere((element) =>
+          element.nimMessage.messageClientId == nimMessage.messageClientId);
+      if (index >= 0) {
+        _messageList[index].nimMessage = updated;
+      }
+      _editingMessage = null;
+      _editInputPayload = null;
+      notifyListeners();
+    } else {
+      ChatToast.toast(ErrorCode.message(
+        result.code,
+        locale: CommonUIDefaultLanguage.commonDefaultLanguage,
+      ));
     }
   }
 
