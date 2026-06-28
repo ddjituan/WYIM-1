@@ -38,6 +38,7 @@
   "chatMessageActionCopy": "copy",
   "chatMessageActionSave": "save",
   "chatMessageActionReply": "reply",
+  "chatMessageActionEdit": "edit",
   "chatMessageActionForward": "forward",
   "chatMessageActionPin": "pin",
   "chatMessageActionUnPin": "unPin",

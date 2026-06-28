@@ -38,6 +38,7 @@
   "chatMessageActionCopy": "复制",
   "chatMessageActionSave": "保存",
   "chatMessageActionReply": "回复",
+  "chatMessageActionEdit": "编辑",
   "chatMessageActionForward": "转发",
   "chatMessageActionPin": "置顶",
   "chatMessageActionUnPin": "取消置顶",

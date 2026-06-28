@@ -37,6 +37,7 @@ class ChatKitMessagePopMenu {
   static const String copyMessageId = 'copyMessage';
   static const String saveMessageId = 'saveMessage';
   static const String replyMessageId = 'replyMessage';
+  static const String editMessageId = 'editMessage';
   static const String collectMessageId = 'collectMessage';
   static const String forwardMessageId = 'forwardMessage';
   static const String pinMessageId = 'pinMessage';
@@ -1008,6 +1009,51 @@ class ChatKitMessagePopMenu {
         _enableStatus(message);
   }
 
+  bool _isTextEditable(ChatMessage message) {
+    if (message.nimMessage.messageType == NIMMessageType.text) {
+      return true;
+    }
+    final multiLineMap = MessageHelper.parseMultiLineMessage(message.nimMessage);
+    return multiLineMap != null &&
+        multiLineMap[ChatMessage.keyMultiLineBody]?.isNotEmpty == true;
+  }
+
+  bool _showEdit(ChatUIConfig? config, ChatMessage message) {
+    if (!NavigationHelper.isDesktop) {
+      return false;
+    }
+    if (!_isTextEditable(message) || !_enableStatus(message)) {
+      return false;
+    }
+    if (_hasSensitiveAlert(message.nimMessage)) {
+      return false;
+    }
+    return _canEditMessage(message);
+  }
+
+  bool _canEditMessage(ChatMessage message) {
+    if (ChatMessageHelper.isReceivedMessageFromAi(message.nimMessage)) {
+      return false;
+    }
+    final nimMessage = message.nimMessage;
+    if (_isSelf(nimMessage)) {
+      if (nimMessage.conversationType == NIMConversationType.p2p) {
+        final createTime = nimMessage.createTime ?? 0;
+        const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
+        return DateTime.now().millisecondsSinceEpoch - createTime <=
+            sevenDaysMs;
+      }
+      return true;
+    }
+    final conversationType = nimMessage.conversationType;
+    if (conversationType == NIMConversationType.team ||
+        conversationType == NIMConversationType.superTeam) {
+      return NIMChatCache.instance.myTeamRole() ==
+          NIMTeamMemberRole.memberRoleOwner;
+    }
+    return false;
+  }
+
   /// 是否展示pin
   bool _showPin(ChatUIConfig? config, ChatMessage message) {
     if (message.nimMessage.messageType == NIMMessageType.call) {
@@ -1172,6 +1218,12 @@ class ChatKitMessagePopMenu {
           "id": replyMessageId,
           "icon": "images/ic_chat_reply.svg"
         },
+      if (_showEdit(config, message))
+        {
+          "label": S.of(context).chatMessageActionEdit,
+          "id": editMessageId,
+          "icon": "images/ic_chat_edit.svg"
+        },
       if (_showTranslate(message))
         {
           "label": _isMessageTranslated(message)
@@ -1333,6 +1385,11 @@ class ChatKitMessagePopMenu {
       case replyMessageId:
         if (popMenuAction?.onMessageReply != null) {
           popMenuAction?.onMessageReply!(message);
+        }
+        break;
+      case editMessageId:
+        if (popMenuAction?.onMessageEdit != null) {
+          popMenuAction?.onMessageEdit!(message);
         }
         break;
       case revokeMessageId:

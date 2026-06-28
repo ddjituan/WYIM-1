@@ -15,6 +15,7 @@ import 'package:nim_chatkit/services/message/nim_chat_cache.dart';
 import 'package:nim_chatkit/services/team/team_provider.dart';
 import 'package:nim_core_v2/nim_core.dart';
 import 'package:nim_chatkit/repo/team_repo.dart';
+import 'package:nim_teamkit_ui/helper/team_member_message_helper.dart';
 import 'package:nim_teamkit_ui/utils/team_extension_utils.dart';
 
 class TeamSettingViewModel extends ChangeNotifier {
@@ -244,7 +245,11 @@ class TeamSettingViewModel extends ChangeNotifier {
   }
 
   Future<NIMResult<void>> removeTeamMember(String tid, String accId) {
-    return TeamRepo.removeTeamMembers(tid, NIMTeamType.typeNormal, [accId]);
+    return TeamMemberMessageHelper.removeTeamMembersAndDeleteMessages(
+      teamId: tid,
+      teamType: NIMTeamType.typeNormal,
+      memberAccountIds: [accId],
+    );
   }
 
   void _updateForbidAddFriend(String? extension) {

@@ -11,6 +11,8 @@ class PopMenuAction {
 
   bool Function(ChatMessage message)? onMessageReply;
 
+  bool Function(ChatMessage message)? onMessageEdit;
+
   bool Function(ChatMessage message)? onMessageForward;
 
   bool Function(ChatMessage message, bool isCancel)? onMessagePin;
@@ -38,6 +40,7 @@ class PopMenuAction {
       this.onMessageCopy,
       this.onMessageSave,
       this.onMessageReply,
+      this.onMessageEdit,
       this.onMessageForward,
       this.onMessagePin,
       this.onMessageMultiSelect,
