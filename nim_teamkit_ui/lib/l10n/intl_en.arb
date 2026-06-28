@@ -59,6 +59,7 @@
   "teamNoOperatePermission": "No operate permission",
   "teamManagerEmpty": "No manager",
   "teamMemberRemoveContent": "This member will leave this team after remove",
+  "teamRemoveRecent50Messages": "Delete the latest 50 messages as well",
   "teamMemberRemoveFailed": "Remove failed",
   "teamManagerManagers": "Manager managers",
   "teamMemberSelect": "Select member",

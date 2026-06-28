@@ -244,11 +244,16 @@ class TeamSettingViewModel extends ChangeNotifier {
     return TeamRepo.removeTeamManager(tid, NIMTeamType.typeNormal, [accId]);
   }
 
-  Future<NIMResult<void>> removeTeamMember(String tid, String accId) {
+  Future<NIMResult<void>> removeTeamMember(
+    String tid,
+    String accId, {
+    bool deleteMessages = true,
+  }) {
     return TeamMemberMessageHelper.removeTeamMembersAndDeleteMessages(
       teamId: tid,
       teamType: NIMTeamType.typeNormal,
       memberAccountIds: [accId],
+      deleteMessages: deleteMessages,
     );
   }
 

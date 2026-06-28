@@ -19,6 +19,7 @@ import 'package:nim_chatkit/services/login/im_login_service.dart';
 import 'package:nim_chatkit/services/message/nim_chat_cache.dart';
 import 'package:nim_core_v2/nim_core.dart';
 import 'package:nim_teamkit_ui/helper/navigation_helper.dart';
+import 'package:nim_teamkit_ui/helper/team_member_message_helper.dart';
 import 'package:nim_teamkit_ui/widgets/team_az_list_view.dart';
 import 'package:nim_teamkit_ui/team_kit_client.dart';
 import 'package:provider/provider.dart';
@@ -405,28 +406,31 @@ class TeamMemberListItemState extends BaseState<TeamMemberListItem> {
     return false;
   }
 
-  void _showRemoveConfirmDialog(
-      BuildContext context, String tid, String account) {
-    showCommonDialog(
-      context: context,
+  Future<void> _showRemoveConfirmDialog(
+      BuildContext context, String tid, String account) async {
+    final result = await TeamMemberMessageHelper.showRemoveMemberDialog(
+      context,
       title: S.of(context).teamRemoveConfirm,
       content: S.of(context).teamMemberRemoveContent,
-      positiveContent: S.of(context).teamMemberRemove,
-      navigateContent: S.of(context).teamCancel,
-    ).then((value) {
-      if (value == true) {
-        if (checkNetwork()) {
-          context
-              .read<TeamSettingViewModel>()
-              .removeTeamMember(tid, account)
-              .then((value) {
-            if (value.isSuccess == false) {
-              ChatToast.toast(S.of(context).teamMemberRemoveFailed);
-            }
-          });
-        }
-      }
-    });
+      confirmText: S.of(context).teamMemberRemove,
+      cancelText: S.of(context).teamCancel,
+    );
+    if (result == null) {
+      return;
+    }
+    if (!checkNetwork()) {
+      return;
+    }
+    final value = await context
+        .read<TeamSettingViewModel>()
+        .removeTeamMember(
+          tid,
+          account,
+          deleteMessages: result.deleteMessages,
+        );
+    if (value.isSuccess == false) {
+      ChatToast.toast(S.of(context).teamMemberRemoveFailed);
+    }
   }
 
   @override

@@ -2,47 +2,109 @@
 // Use of this source code is governed by a MIT license that can be
 // found in the LICENSE file.
 
-import 'dart:async';
-
+import 'package:flutter/material.dart';
 import 'package:nim_chatkit/repo/chat_message_repo.dart';
 import 'package:nim_chatkit/repo/team_repo.dart';
 import 'package:nim_core_v2/nim_core.dart';
 
+import 'package:nim_teamkit_ui/l10n/S.dart';
+
+class TeamMemberRemoveDialogResult {
+  const TeamMemberRemoveDialogResult({
+    required this.deleteMessages,
+  });
+
+  final bool deleteMessages;
+}
+
 class TeamMemberMessageHelper {
   TeamMemberMessageHelper._();
+
+  static Future<TeamMemberRemoveDialogResult?> showRemoveMemberDialog(
+    BuildContext context, {
+    required String title,
+    required String content,
+    required String confirmText,
+    required String cancelText,
+  }) async {
+    bool deleteMessages = false;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) {
+        return StatefulBuilder(
+          builder: (context, setState) {
+            return AlertDialog(
+              title: Text(title),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(content),
+                  const SizedBox(height: 12),
+                  InkWell(
+                    onTap: () {
+                      setState(() {
+                        deleteMessages = !deleteMessages;
+                      });
+                    },
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Checkbox(
+                          value: deleteMessages,
+                          onChanged: (value) {
+                            setState(() {
+                              deleteMessages = value ?? false;
+                            });
+                          },
+                        ),
+                        Flexible(
+                          child: Text(S.of(dialogContext).teamRemoveRecent50Messages),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.of(dialogContext).pop(false),
+                  child: Text(cancelText),
+                ),
+                ElevatedButton(
+                  onPressed: () => Navigator.of(dialogContext).pop(true),
+                  child: Text(confirmText),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+    if (confirmed != true) {
+      return null;
+    }
+    return TeamMemberRemoveDialogResult(deleteMessages: deleteMessages);
+  }
 
   static Future<NIMResult<void>> removeTeamMembersAndDeleteMessages({
     required String teamId,
     required NIMTeamType teamType,
     required List<String> memberAccountIds,
+    bool deleteMessages = true,
   }) async {
     final result =
         await TeamRepo.removeTeamMembers(teamId, teamType, memberAccountIds);
-    if (result.isSuccess) {
-      _deleteMessagesBySenderInTeamBackground(
-        teamId: teamId,
-        senderAccountIds: memberAccountIds,
-      );
+    if (result.isSuccess && deleteMessages) {
+      for (final accountId in memberAccountIds) {
+        await deleteAllMessagesBySenderInTeam(
+          teamId: teamId,
+          senderAccountId: accountId,
+        );
+      }
     }
     return result;
-  }
-
-  static void _deleteMessagesBySenderInTeamBackground({
-    required String teamId,
-    required List<String> senderAccountIds,
-  }) {
-    unawaited(() async {
-      try {
-        for (final accountId in senderAccountIds) {
-          await deleteAllMessagesBySenderInTeam(
-            teamId: teamId,
-            senderAccountId: accountId,
-          );
-        }
-      } catch (_) {
-        // Intentionally swallow cleanup failures so member removal stays silent.
-      }
-    }());
   }
 
   static Future<void> deleteAllMessagesBySenderInTeam({
@@ -55,41 +117,28 @@ class TeamMemberMessageHelper {
     if (conversationId == null || conversationId.isEmpty) {
       return;
     }
-    var retryCount = 0;
-    while (true) {
-      final params = NIMMessageSearchExParams(
-        conversationId: conversationId,
-        senderAccountIds: [senderAccountId],
-        direction: NIMSearchDirection.V2NIM_SEARCH_DIRECTION_BACKWARD,
-        limit: 50,
-      );
-      final result = await ChatMessageRepo.searchMessageEx(params, limit: 50);
-      if (!result.isSuccess || result.data == null) {
-        if (retryCount >= 3) {
-          break;
-        }
-        retryCount += 1;
-        await Future<void>.delayed(const Duration(milliseconds: 200));
-        continue;
-      }
-      retryCount = 0;
-      final messages = <NIMMessage>[];
-      for (final item in result.data!.items ?? []) {
-        if (item.conversationId == conversationId) {
-          messages.addAll(item.messages ?? []);
-        }
-      }
-      if (messages.isEmpty) {
-        break;
-      }
-      for (var index = 0; index < messages.length; index += 50) {
-        final end = index + 50 > messages.length ? messages.length : index + 50;
-        await ChatMessageRepo.deleteMessageList(messages.sublist(index, end));
-      }
-      if (result.data!.hasMore != true) {
-        break;
-      }
-      await Future<void>.delayed(const Duration(milliseconds: 200));
+
+    final params = NIMMessageSearchExParams(
+      conversationId: conversationId,
+      senderAccountIds: [senderAccountId],
+      direction: NIMSearchDirection.V2NIM_SEARCH_DIRECTION_BACKWARD,
+      limit: 50,
+    );
+    final result = await ChatMessageRepo.searchMessageEx(params, limit: 50);
+    if (!result.isSuccess || result.data == null) {
+      return;
     }
+
+    final messages = <NIMMessage>[];
+    for (final item in result.data!.items ?? []) {
+      if (item.conversationId == conversationId) {
+        messages.addAll(item.messages ?? []);
+      }
+    }
+    if (messages.isEmpty) {
+      return;
+    }
+
+    await ChatMessageRepo.deleteMessageList(messages);
   }
 }
