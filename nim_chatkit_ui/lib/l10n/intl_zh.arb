@@ -94,6 +94,21 @@
   },
   "chatMessageHaveBeenRevoked": "此消息已撤回",
   "chatMessageReedit": " 重新编辑 >",
+  "chatMessageYou": "你",
+  "chatMessageEditedHint": "{displayName} 已于 {time} 重新编辑",
+  "@chatMessageEditedHint": {
+    "placeholders": {
+      "displayName": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "chatMessageEditTitle": "编辑消息",
+  "chatMessageEditOriginalContent": "编辑前的内容会显示在这里",
+  "chatMessageEditOriginalContentInInput": "编辑前的内容如下",
   "chatMessageRevokeOverTime": "已超过时间无法撤回",
   "chatMessageRevokeFailed": "撤回失败",
   "chatMessageHaveBeenRevokedOrDelete": "该消息已被撤回或者删除",
@@ -445,7 +460,6 @@
   "chatAvatarViewCloudHistory": "查看云端发言记录",
   "chatAvatarRemoveMember": "移出群聊",
   "chatAvatarRemoveConfirm": "确定移除该成员？",
-  "chatMessageYou": "你",
   "messageSearchTitle": "历史记录",
   "messageSearchHint": "搜索聊天内容",
   "searchTeamMember": "搜索群成员",

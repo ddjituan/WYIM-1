@@ -230,6 +230,25 @@ class ChatKitClientLocalizationsVi extends ChatKitClientLocalizations {
   String get chatMessageReedit => ' Soạn lại >';
 
   @override
+  String get chatMessageYou => 'Bạn';
+
+  @override
+  String chatMessageEditedHint(String displayName, String time) {
+    return '$displayName đã chỉnh sửa vào $time';
+  }
+
+  @override
+  String get chatMessageEditTitle => 'Chỉnh sửa tin nhắn';
+
+  @override
+  String get chatMessageEditOriginalContent =>
+      'Nội dung trước khi chỉnh sửa sẽ hiển thị ở đây';
+
+  @override
+  String get chatMessageEditOriginalContentInInput =>
+      'Nội dung trước khi chỉnh sửa bên dưới';
+
+  @override
   String get chatMessageRevokeOverTime => 'Quá thời gian, không thể thu hồi';
 
   @override
@@ -476,9 +495,6 @@ class ChatKitClientLocalizationsVi extends ChatKitClientLocalizations {
 
   @override
   String get chatAvatarRemoveConfirm => 'Xóa thành viên này?';
-
-  @override
-  String get chatMessageYou => 'bạn';
 
   @override
   String get messageSearchTitle => 'Lịch sử';

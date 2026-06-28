@@ -145,10 +145,6 @@ class TeamKitClientLocalizationsEn extends TeamKitClientLocalizations {
       'This Member will lost Manager Promise after remove';
 
   @override
-  String get teamRemoveRecent50Messages =>
-      'Delete the latest 50 messages as well';
-
-  @override
   String get teamSettingFailed => 'Setting failed';
 
   @override
@@ -178,6 +174,10 @@ class TeamKitClientLocalizationsEn extends TeamKitClientLocalizations {
   @override
   String get teamMemberRemoveContent =>
       'This member will leave this team after remove';
+
+  @override
+  String get teamRemoveRecent50Messages =>
+      'Delete the latest 50 messages as well';
 
   @override
   String get teamMemberRemoveFailed => 'Remove failed';

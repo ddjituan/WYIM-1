@@ -38,6 +38,7 @@ import 'package:nim_chatkit/services/message/chat_message.dart';
 import 'package:nim_chatkit/services/message/nim_chat_cache.dart';
 import 'package:nim_chatkit/chatkit_utils.dart';
 import 'package:nim_chatkit/manager/ai_user_manager.dart';
+import 'package:nim_chatkit/message/message_helper.dart';
 import 'package:nim_chatkit/message/message_revoke_info.dart';
 import 'package:nim_chatkit_ui/helper/chat_draft_store.dart';
 import 'package:nim_chatkit_ui/helper/chat_message_helper.dart';
@@ -3684,14 +3685,13 @@ class BottomInputFieldState extends State<BottomInputField>
   }
 
   void _populateInputFromRevokedInfo(RevokedMessageInfo info) {
-    var messageContent =
-        Encrypt.shared.decrypt(info.reeditMessage ?? "");
-
-    var multiLineMap = info.multiLineMessage;
+    final messageContent = info.reeditMessage?.isNotEmpty == true
+        ? Encrypt.shared.decrypt(info.reeditMessage ?? '')
+        : '';
+    final multiLineMap = info.multiLineMessage;
     String? titleText;
     if (multiLineMap?.isNotEmpty == true) {
-      messageContent = multiLineMap![ChatMessage.keyMultiLineBody] ?? "";
-      titleText = multiLineMap[ChatMessage.keyMultiLineTitle];
+      titleText = multiLineMap![ChatMessage.keyMultiLineTitle];
     }
 
     if (messageContent.isNotEmpty) {
@@ -3719,6 +3719,83 @@ class BottomInputFieldState extends State<BottomInputField>
     }
   }
 
+  void _cancelEditingMessage() {
+    _viewModel.cancelEditingMessage();
+    _viewModel.replyMessage = null;
+    _replyMessageTemp = null;
+    _aitManager?.cleanAit();
+    inputController.clear();
+    titleController.clear();
+    inputText = '';
+    if (mounted) {
+      setState(() {
+        _isExpanded = false;
+      });
+    }
+    _focusNode.requestFocus();
+    _updateSendButtonVisibility();
+    _scheduleInputStateRebuild();
+  }
+
+  Widget _buildEditingMessageBanner() {
+    final editingMessage = _viewModel.editingMessage;
+    if (editingMessage == null) {
+      return const SizedBox.shrink();
+    }
+    final originalContent = ChatMessageHelper.getMessageBrief(
+      editingMessage.nimMessage,
+    );
+    return Container(
+      height: 36,
+      padding: const EdgeInsets.only(left: 11, right: 7),
+      child: Row(
+        children: [
+          InkWell(
+            onTap: _cancelEditingMessage,
+            child: const Icon(
+              Icons.close_rounded,
+              color: CommonColors.color_999999,
+              size: 14,
+            ),
+          ),
+          const VerticalDivider(
+            thickness: 1,
+            indent: 11,
+            endIndent: 11,
+            color: Color(0xffd8eae4),
+          ),
+          Expanded(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  S.of(context).chatMessageEditTitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: Color(0xff555555),
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                Text(
+                  originalContent,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: Color(0xff929299),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   onViewModelChange() {
     if (!mounted) {
       return;
@@ -3730,6 +3807,7 @@ class BottomInputFieldState extends State<BottomInputField>
     }
     final editPayload = _viewModel.consumeEditInputPayload();
     if (editPayload != null) {
+      _aitManager?.cleanAit();
       _populateInputFromRevokedInfo(editPayload);
     }
     if (_viewModel.replyMessage != null) {
@@ -4193,52 +4271,56 @@ class BottomInputFieldState extends State<BottomInputField>
                     ),
                   )
                 : Container(),
-            _viewModel.replyMessage != null && !_isExpanded
-                ? Container(
-                    height: 36,
-                    padding: const EdgeInsets.only(left: 11, right: 7),
-                    child: Row(
-                      children: [
-                        InkWell(
-                          onTap: () {
-                            context.read<ChatViewModel>().replyMessage = null;
-                            _replyMessageTemp = null;
-                          },
-                          child: const Icon(
-                            Icons.close_rounded,
-                            color: CommonColors.color_999999,
-                            size: 14,
-                          ),
+            _viewModel.editingMessage != null
+                ? _buildEditingMessageBanner()
+                : _viewModel.replyMessage != null && !_isExpanded
+                    ? Container(
+                        height: 36,
+                        padding: const EdgeInsets.only(left: 11, right: 7),
+                        child: Row(
+                          children: [
+                            InkWell(
+                              onTap: () {
+                                context.read<ChatViewModel>().replyMessage =
+                                    null;
+                                _replyMessageTemp = null;
+                              },
+                              child: const Icon(
+                                Icons.close_rounded,
+                                color: CommonColors.color_999999,
+                                size: 14,
+                              ),
+                            ),
+                            const VerticalDivider(
+                              thickness: 1,
+                              indent: 11,
+                              endIndent: 11,
+                              color: Color(0xffd8eae4),
+                            ),
+                            Expanded(
+                              child: FutureBuilder<String>(
+                                future:
+                                    ChatMessageHelper.getReplayMessageTextById(
+                                        context,
+                                        _viewModel.replyMessage!.nimMessage
+                                            .messageClientId!,
+                                        _viewModel.conversationId),
+                                builder: (context, snapshot) {
+                                  return Text(
+                                    S.of(context).chatMessageReplySomeone(
+                                        snapshot.data ?? ''),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                        fontSize: 12, color: Color(0xff929299)),
+                                  );
+                                },
+                              ),
+                            )
+                          ],
                         ),
-                        const VerticalDivider(
-                          thickness: 1,
-                          indent: 11,
-                          endIndent: 11,
-                          color: Color(0xffd8eae4),
-                        ),
-                        Expanded(
-                          child: FutureBuilder<String>(
-                            future: ChatMessageHelper.getReplayMessageTextById(
-                                context,
-                                _viewModel
-                                    .replyMessage!.nimMessage.messageClientId!,
-                                _viewModel.conversationId),
-                            builder: (context, snapshot) {
-                              return Text(
-                                S.of(context).chatMessageReplySomeone(
-                                    snapshot.data ?? ''),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                    fontSize: 12, color: Color(0xff929299)),
-                              );
-                            },
-                          ),
-                        )
-                      ],
-                    ),
-                  )
-                : Container(),
+                      )
+                    : Container(),
             _recording
                 ? const SizedBox(
                     height: 54,

@@ -142,9 +142,6 @@ class TeamKitClientLocalizationsZh extends TeamKitClientLocalizations {
   String get teamRemoveConfirmContent => '移除后该成员将无管理权限';
 
   @override
-  String get teamRemoveRecent50Messages => '同时删除最近50条发言';
-
-  @override
   String get teamSettingFailed => '设置失败';
 
   @override
@@ -172,6 +169,9 @@ class TeamKitClientLocalizationsZh extends TeamKitClientLocalizations {
 
   @override
   String get teamMemberRemoveContent => '移除后该成员将离开当前群组';
+
+  @override
+  String get teamRemoveRecent50Messages => '同时删除最近50条发言';
 
   @override
   String get teamMemberRemoveFailed => '移除失败';
