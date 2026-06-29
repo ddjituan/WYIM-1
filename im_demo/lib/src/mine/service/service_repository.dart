@@ -203,7 +203,7 @@ class ServiceDataBundle {
 class ServiceRepository {
   static const String _fileExtension = '.json';
   static const String _builtInRemark = '企业品牌资讯';
-  static const String _builtInAppKey = '953c6c7d42d811903bdbbfec48e461ea';
+  static const String _builtInAppKey = '154340cb99497b2cb5dbd28f18b07e6d';
   static const String _serviceListFile = 'service.json';
   static bool enableBuiltInService = true;
 
