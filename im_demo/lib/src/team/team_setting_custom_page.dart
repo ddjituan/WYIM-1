@@ -26,6 +26,7 @@ import 'package:nim_teamkit_ui/view/pages/team_kit_manage_v2_page.dart';
 import 'package:nim_teamkit_ui/view/pages/team_kit_member_list_page.dart';
 import 'package:nim_teamkit_ui/view/pages/team_kit_member_profile_page.dart';
 import 'package:nim_teamkit_ui/view/pages/team_kit_team_info_page.dart';
+import 'package:nim_teamkit_ui/utils/team_extension_utils.dart';
 import 'package:nim_teamkit_ui/view_model/team_setting_view_model.dart';
 import 'package:provider/provider.dart';
 import 'package:nim_teamkit_ui/helper/navigation_helper.dart';
@@ -72,8 +73,11 @@ class _TeamSettingCustomPageState extends State<TeamSettingCustomPage> {
         myRole == NIMTeamMemberRole.memberRoleOwner;
   }
 
-  Future<void> _addGroupMembers(BuildContext context,
-      TeamWithMember teamWithMember, TeamSettingViewModel viewModel) async {
+  Future<void> _addGroupMembers(
+    BuildContext context,
+    TeamWithMember teamWithMember,
+    TeamSettingViewModel viewModel,
+  ) async {
     final appStrings = AppStrings.S.of(context);
     final team = teamWithMember.team;
     await NIMChatCache.instance.fetchAllMember(team.teamId);
@@ -95,20 +99,24 @@ class _TeamSettingCustomPageState extends State<TeamSettingCustomPage> {
     var result;
     if (Platform.isWindows || Platform.isMacOS) {
       result = await NavigationHelper.pushNamed(
-          context, '/contact/selectorPage',
-          arguments: {
-            'mostCount': maxInvite,
-            'filterUser': filterAccIds,
-            'returnContact': true,
-            'includeAIUser': true,
-            'showSelectAllButton': true,
-          });
+        context,
+        '/contact/selectorPage',
+        arguments: {
+          'mostCount': maxInvite,
+          'filterUser': filterAccIds,
+          'returnContact': true,
+          'includeAIUser': true,
+          'showSelectAllButton': true,
+        },
+      );
     } else {
-      result = await goToContactSelector(context,
-          filter: filterAccIds,
-          mostCount: maxInvite,
-          returnContact: true,
-          includeAIUser: true);
+      result = await goToContactSelector(
+        context,
+        filter: filterAccIds,
+        mostCount: maxInvite,
+        returnContact: true,
+        includeAIUser: true,
+      );
     }
 
     if (result is List<ContactInfo> && result.isNotEmpty) {
@@ -155,7 +163,9 @@ class _TeamSettingCustomPageState extends State<TeamSettingCustomPage> {
   }
 
   Future<void> _handleTransferOwner(
-      BuildContext context, TeamWithMember teamWithMember) async {
+    BuildContext context,
+    TeamWithMember teamWithMember,
+  ) async {
     final appStrings = AppStrings.S.of(context);
     if (teamWithMember.teamMember?.memberRole !=
         NIMTeamMemberRole.memberRoleOwner) {
@@ -239,7 +249,9 @@ class _TeamSettingCustomPageState extends State<TeamSettingCustomPage> {
   }
 
   Future<void> _openAnnouncementEditor(
-      BuildContext context, TeamWithMember teamWithMember) async {
+    BuildContext context,
+    TeamWithMember teamWithMember,
+  ) async {
     final team = teamWithMember.team;
     final canEdit = _hasPrivilegeToModify(teamWithMember);
     await NavigationHelper.pushPage(
@@ -258,7 +270,9 @@ class _TeamSettingCustomPageState extends State<TeamSettingCustomPage> {
   }
 
   Future<void> _editNickname(
-      BuildContext context, TeamWithMember teamWithMember) async {
+    BuildContext context,
+    TeamWithMember teamWithMember,
+  ) async {
     final teamId = teamWithMember.team.teamId;
     final viewModel = context.read<TeamSettingViewModel>();
     Future<bool> _updateNick(String nickname) async {
@@ -282,8 +296,10 @@ class _TeamSettingCustomPageState extends State<TeamSettingCustomPage> {
         onSave: _updateNick,
         leading: Text(
           S.of(context).teamCancel,
-          style:
-              const TextStyle(fontSize: 16, color: CommonColors.color_666666),
+          style: const TextStyle(
+            fontSize: 16,
+            color: CommonColors.color_666666,
+          ),
         ),
         sureStr: S.of(context).teamSave,
       ),
@@ -291,7 +307,9 @@ class _TeamSettingCustomPageState extends State<TeamSettingCustomPage> {
   }
 
   List<Widget> _buildActionTiles(
-      BuildContext context, TeamWithMember teamWithMember) {
+    BuildContext context,
+    TeamWithMember teamWithMember,
+  ) {
     final appStrings = AppStrings.S.of(context);
     final viewModel = context.watch<TeamSettingViewModel>();
     final team = teamWithMember.team;
@@ -317,9 +335,10 @@ class _TeamSettingCustomPageState extends State<TeamSettingCustomPage> {
           value: viewModel.muteAdmin,
           subtitle: appStrings.teamMuteAdminSubTitle,
           onChanged: (value) {
-            context
-                .read<TeamSettingViewModel>()
-                .updateTeamNotifyMuteAdmin(teamId, value);
+            context.read<TeamSettingViewModel>().updateTeamNotifyMuteAdmin(
+                  teamId,
+                  value,
+                );
           },
         ),
       const Divider(height: 1, color: Color(0xFFE5E6EB)),
@@ -330,9 +349,7 @@ class _TeamSettingCustomPageState extends State<TeamSettingCustomPage> {
           context.read<TeamSettingViewModel>().configStick(teamId, value);
         },
       ),
-      SizedBox(
-        height: 8,
-      ),
+      SizedBox(height: 8),
       if (canManage) ...[
         const Divider(height: 1, color: Color(0xFFE5E6EB)),
         _buildArrowRow(
@@ -356,9 +373,7 @@ class _TeamSettingCustomPageState extends State<TeamSettingCustomPage> {
           _openAnnouncementEditor(context, teamWithMember);
         },
       ),
-      SizedBox(
-        height: 8,
-      ),
+      SizedBox(height: 8),
       if (getIt<IMLoginService>().userInfo?.gender == CustomUserType.admin)
         _buildArrowRow(
           context,
@@ -384,11 +399,10 @@ class _TeamSettingCustomPageState extends State<TeamSettingCustomPage> {
           onTap: () {
             if (Platform.isWindows || Platform.isMacOS) {
               NavigationHelper.pushNamed(
-                  context, RouterConstants.PATH_CHAT_SEARCH_PAGE,
-                  arguments: {
-                    'teamId': widget.teamId,
-                    'searchInCloud': false,
-                  });
+                context,
+                RouterConstants.PATH_CHAT_SEARCH_PAGE,
+                arguments: {'teamId': widget.teamId, 'searchInCloud': false},
+              );
               return;
             }
 
@@ -401,17 +415,14 @@ class _TeamSettingCustomPageState extends State<TeamSettingCustomPage> {
           title: appStrings.teamSettingSearchCloudHistory,
           onTap: () {
             NavigationHelper.pushNamed(
-                context, RouterConstants.PATH_CHAT_SEARCH_PAGE,
-                arguments: {
-                  'teamId': widget.teamId,
-                  'searchInCloud': true,
-                });
+              context,
+              RouterConstants.PATH_CHAT_SEARCH_PAGE,
+              arguments: {'teamId': widget.teamId, 'searchInCloud': true},
+            );
             return;
           },
         ),
-      SizedBox(
-        height: 8,
-      ),
+      SizedBox(height: 8),
       _buildArrowRow(
         context,
         title: appStrings.teamSettingMyNickname,
@@ -424,11 +435,12 @@ class _TeamSettingCustomPageState extends State<TeamSettingCustomPage> {
     return tiles;
   }
 
-  Widget _buildSwitchRow(
-      {required String title,
-      required bool value,
-      required ValueChanged<bool> onChanged,
-      String? subtitle}) {
+  Widget _buildSwitchRow({
+    required String title,
+    required bool value,
+    required ValueChanged<bool> onChanged,
+    String? subtitle,
+  }) {
     return Container(
       color: Colors.white,
       child: Padding(
@@ -436,21 +448,13 @@ class _TeamSettingCustomPageState extends State<TeamSettingCustomPage> {
         child: Row(
           children: [
             if (subtitle == null)
-              Expanded(
-                child: Text(
-                  title,
-                  style: _titleStyle,
-                ),
-              )
+              Expanded(child: Text(title, style: _titleStyle))
             else
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      title,
-                      style: _titleStyle,
-                    ),
+                    Text(title, style: _titleStyle),
                     Padding(
                       padding: const EdgeInsets.only(top: 4),
                       child: Text(
@@ -477,8 +481,12 @@ class _TeamSettingCustomPageState extends State<TeamSettingCustomPage> {
     );
   }
 
-  Widget _buildArrowRow(BuildContext context,
-      {required String title, String? subtitle, required VoidCallback onTap}) {
+  Widget _buildArrowRow(
+    BuildContext context, {
+    required String title,
+    String? subtitle,
+    required VoidCallback onTap,
+  }) {
     return InkWell(
       onTap: onTap,
       child: Container(
@@ -507,8 +515,10 @@ class _TeamSettingCustomPageState extends State<TeamSettingCustomPage> {
                 ],
               ),
             ),
-            const Icon(Icons.keyboard_arrow_right_outlined,
-                color: CommonColors.color_999999),
+            const Icon(
+              Icons.keyboard_arrow_right_outlined,
+              color: CommonColors.color_999999,
+            ),
           ],
         ),
       ),
@@ -516,15 +526,25 @@ class _TeamSettingCustomPageState extends State<TeamSettingCustomPage> {
   }
 
   Widget _buildMemberSection(
-      BuildContext context,
-      TeamWithMember teamWithMember,
-      List<UserInfoWithTeam>? members,
-      TeamSettingViewModel viewModel) {
+    BuildContext context,
+    TeamWithMember teamWithMember,
+    List<UserInfoWithTeam>? members,
+    TeamSettingViewModel viewModel,
+  ) {
     final appStrings = AppStrings.S.of(context);
     final team = teamWithMember.team;
     final memberList = members ?? <UserInfoWithTeam>[];
     final canInvite = _canInviteMembers(team);
     final restrictMemberInfo = viewModel.memberInfoRestricted;
+    final int virtualMemberCount = (readTeamExtensionInt(
+              team.serverExtension,
+              kTeamExtensionVirtualMemberCount,
+            ) ??
+            0)
+        .clamp(0, 99999)
+        .toInt();
+    final int displayMemberCount = team.memberCount + virtualMemberCount;
+    final int displayMemberLimit = team.memberLimit + virtualMemberCount;
     final privilegedMembers = memberList
       ..sort((a, b) {
         final roleA = a.teamInfo.memberRole;
@@ -561,7 +581,9 @@ class _TeamSettingCustomPageState extends State<TeamSettingCustomPage> {
                   viewModel.memberInfoRestricted
                       ? appStrings.teamSettingsNormalMembersTitle
                       : appStrings.teamSettingMembersTitle(
-                          team.memberCount, team.memberLimit),
+                          displayMemberCount,
+                          displayMemberLimit,
+                        ),
                   style: const TextStyle(
                     fontSize: 16,
                     color: CommonColors.color_333333,
@@ -569,8 +591,10 @@ class _TeamSettingCustomPageState extends State<TeamSettingCustomPage> {
                   ),
                 ),
                 const Spacer(),
-                const Icon(Icons.keyboard_arrow_right_outlined,
-                    color: CommonColors.color_999999),
+                const Icon(
+                  Icons.keyboard_arrow_right_outlined,
+                  color: CommonColors.color_999999,
+                ),
               ],
             ),
           ),
@@ -621,8 +645,11 @@ class _TeamSettingCustomPageState extends State<TeamSettingCustomPage> {
     );
   }
 
-  Widget _buildPrivilegedMemberList(List<UserInfoWithTeam> members,
-      {required bool isGroupTeam, required bool memberInfoRestricted}) {
+  Widget _buildPrivilegedMemberList(
+    List<UserInfoWithTeam> members, {
+    required bool isGroupTeam,
+    required bool memberInfoRestricted,
+  }) {
     final appStrings = AppStrings.S.of(context);
     if (members.isEmpty) {
       return Container();
@@ -633,20 +660,24 @@ class _TeamSettingCustomPageState extends State<TeamSettingCustomPage> {
         for (var i = 0; i < members.length; i++)
           Column(
             children: [
-              _buildMemberTile(members[i],
-                  isGroupTeam: isGroupTeam,
-                  memberInfoRestricted: memberInfoRestricted,
-                  showDivider: i != members.length - 1),
+              _buildMemberTile(
+                members[i],
+                isGroupTeam: isGroupTeam,
+                memberInfoRestricted: memberInfoRestricted,
+                showDivider: i != members.length - 1,
+              ),
             ],
           ),
       ],
     );
   }
 
-  Widget _buildMemberTile(UserInfoWithTeam member,
-      {required bool isGroupTeam,
-      required bool memberInfoRestricted,
-      bool showDivider = true}) {
+  Widget _buildMemberTile(
+    UserInfoWithTeam member, {
+    required bool isGroupTeam,
+    required bool memberInfoRestricted,
+    bool showDivider = true,
+  }) {
     final appStrings = AppStrings.S.of(context);
     final accountId = member.teamInfo.accountId;
     final memberId = accountId ?? '';
@@ -735,8 +766,10 @@ class _TeamSettingCustomPageState extends State<TeamSettingCustomPage> {
                     ),
                   ),
                   Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 2,
+                    ),
                     decoration: BoxDecoration(
                       color: const Color(0x14337EFF),
                       borderRadius: BorderRadius.circular(10),
@@ -753,18 +786,16 @@ class _TeamSettingCustomPageState extends State<TeamSettingCustomPage> {
               ),
             ),
           ),
-          if (showDivider)
-            Container(
-              height: 1,
-              color: const Color(0xFFF0F1F5),
-            ),
+          if (showDivider) Container(height: 1, color: const Color(0xFFF0F1F5)),
         ],
       ),
     );
   }
 
   Widget _buildActionButtons(
-      BuildContext context, TeamWithMember teamWithMember) {
+    BuildContext context,
+    TeamWithMember teamWithMember,
+  ) {
     final appStrings = AppStrings.S.of(context);
     final team = teamWithMember.team;
     final isOwner = teamWithMember.teamMember?.memberRole ==
@@ -780,8 +811,9 @@ class _TeamSettingCustomPageState extends State<TeamSettingCustomPage> {
     }
 
     Future<void> _quitTeam() async {
-      final success =
-          await context.read<TeamSettingViewModel>().quitTeam(widget.teamId);
+      final success = await context.read<TeamSettingViewModel>().quitTeam(
+            widget.teamId,
+          );
       if (success) {
         context.read<TeamSettingViewModel>().muteTeam(widget.teamId, true);
         context.read<TeamSettingViewModel>().configStick(widget.teamId, false);
@@ -790,8 +822,9 @@ class _TeamSettingCustomPageState extends State<TeamSettingCustomPage> {
     }
 
     Future<void> _dismissTeam() async {
-      final success =
-          await context.read<TeamSettingViewModel>().dismissTeam(widget.teamId);
+      final success = await context.read<TeamSettingViewModel>().dismissTeam(
+            widget.teamId,
+          );
       if (success) {
         _popSelf();
       }
@@ -809,10 +842,7 @@ class _TeamSettingCustomPageState extends State<TeamSettingCustomPage> {
           width: double.infinity,
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           color: Colors.white,
-          child: Text(
-            title,
-            style: TextStyle(fontSize: 15, color: textColor),
-          ),
+          child: Text(title, style: TextStyle(fontSize: 15, color: textColor)),
         ),
       );
     }
@@ -830,20 +860,24 @@ class _TeamSettingCustomPageState extends State<TeamSettingCustomPage> {
           ).then((value) async {
             if (value == true) {
               final conversationId = ChatKitUtils.conversationId(
-                  widget.teamId, NIMConversationType.team);
+                widget.teamId,
+                NIMConversationType.team,
+              );
               if (conversationId == null) {
                 ChatToast.toast(appStrings.teamSettingClearChatFailed);
                 return;
               }
               final option = NIMClearHistoryMessageOption(
-                  conversationId: conversationId,
-                  clearMode:
-                      NIMClearHistoryMode.V2NIM_CLEAR_HISTORY_MODE_LOCAL);
+                conversationId: conversationId,
+                clearMode: NIMClearHistoryMode.V2NIM_CLEAR_HISTORY_MODE_LOCAL,
+              );
               final result = await NimCore.instance.messageService
                   .clearHistoryMessage(option: option);
-              ChatToast.toast(result.isSuccess
-                  ? appStrings.teamSettingChatCleared
-                  : appStrings.teamSettingClearChatFailed);
+              ChatToast.toast(
+                result.isSuccess
+                    ? appStrings.teamSettingChatCleared
+                    : appStrings.teamSettingClearChatFailed,
+              );
             }
           });
         },
@@ -853,65 +887,69 @@ class _TeamSettingCustomPageState extends State<TeamSettingCustomPage> {
 
     if (!isGroupTeam && isOwner) {
       rows.add(_buildDividerLine());
-      rows.add(buildActionRow(
-        title: appStrings.teamSettingTransferTitle,
-        onTap: () {
-          _handleTransferOwner(context, teamWithMember);
-        },
-        textColor: CommonColors.color_666666,
-      ));
+      rows.add(
+        buildActionRow(
+          title: appStrings.teamSettingTransferTitle,
+          onTap: () {
+            _handleTransferOwner(context, teamWithMember);
+          },
+          textColor: CommonColors.color_666666,
+        ),
+      );
     }
 
     rows.add(_buildDividerLine());
-    rows.add(buildActionRow(
-      title: isGroupTeam
-          ? S.of(context).teamGroupQuit
-          : isOwner
-              ? S.of(context).teamAdvancedDismiss
-              : S.of(context).teamAdvancedQuit,
-      onTap: () {
-        final title = isGroupTeam
+    rows.add(
+      buildActionRow(
+        title: isGroupTeam
             ? S.of(context).teamGroupQuit
             : isOwner
                 ? S.of(context).teamAdvancedDismiss
-                : S.of(context).teamAdvancedQuit;
-        final content = isGroupTeam
-            ? S.of(context).teamQuitGroupTeamQuery
-            : isOwner
-                ? S.of(context).teamDismissAdvancedTeamQuery
-                : S.of(context).teamQuitAdvancedTeamQuery;
+                : S.of(context).teamAdvancedQuit,
+        onTap: () {
+          final title = isGroupTeam
+              ? S.of(context).teamGroupQuit
+              : isOwner
+                  ? S.of(context).teamAdvancedDismiss
+                  : S.of(context).teamAdvancedQuit;
+          final content = isGroupTeam
+              ? S.of(context).teamQuitGroupTeamQuery
+              : isOwner
+                  ? S.of(context).teamDismissAdvancedTeamQuery
+                  : S.of(context).teamQuitAdvancedTeamQuery;
 
-        showCommonDialog(
-          context: context,
-          title: title,
-          content: content,
-          positiveContent: S.of(context).teamConfirm,
-          navigateContent: S.of(context).teamCancel,
-        ).then((value) {
-          if (value == true) {
-            if (isGroupTeam || !isOwner) {
-              _quitTeam();
-            } else {
-              _dismissTeam();
+          showCommonDialog(
+            context: context,
+            title: title,
+            content: content,
+            positiveContent: S.of(context).teamConfirm,
+            navigateContent: S.of(context).teamCancel,
+          ).then((value) {
+            if (value == true) {
+              if (isGroupTeam || !isOwner) {
+                _quitTeam();
+              } else {
+                _dismissTeam();
+              }
             }
-          }
-        });
-      },
-      textColor: const Color(0xFFE6605C),
-    ));
+          });
+        },
+        textColor: const Color(0xFFE6605C),
+      ),
+    );
 
     return Column(children: rows);
   }
 
   Widget _buildDividerLine() {
-    return Container(
-      height: 1,
-      color: const Color(0xFFF0F1F5),
-    );
+    return Container(height: 1, color: const Color(0xFFF0F1F5));
   }
 
-  Widget _buildHeaderCard(BuildContext context, TeamWithMember teamWithMember,
-      List<UserInfoWithTeam>? _) {
+  Widget _buildHeaderCard(
+    BuildContext context,
+    TeamWithMember teamWithMember,
+    List<UserInfoWithTeam>? _,
+  ) {
     final team = teamWithMember.team;
     final appStrings = AppStrings.S.of(context);
     final hasPrivilegeToUpdate = _hasPrivilegeToModify(teamWithMember);
@@ -941,9 +979,7 @@ class _TeamSettingCustomPageState extends State<TeamSettingCustomPage> {
             width: 72,
             height: 72,
             radius: 36,
-            bgCode: CustomAvatarColor.avatarColor(
-              content: team.teamId,
-            ),
+            bgCode: CustomAvatarColor.avatarColor(content: team.teamId),
           ),
         ),
         const SizedBox(height: 12),
@@ -1015,8 +1051,9 @@ class _TeamSettingCustomPageState extends State<TeamSettingCustomPage> {
                           context,
                           (_) => TeamKitTeamInfoPage(
                             team: teamInfo,
-                            hasPrivilegeToUpdateInfo:
-                                _hasPrivilegeToModify(teamWithMember),
+                            hasPrivilegeToUpdateInfo: _hasPrivilegeToModify(
+                              teamWithMember,
+                            ),
                           ),
                         );
                       },
@@ -1034,19 +1071,27 @@ class _TeamSettingCustomPageState extends State<TeamSettingCustomPage> {
                     child: SingleChildScrollView(
                       child: Padding(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 0, vertical: 16),
+                          horizontal: 0,
+                          vertical: 16,
+                        ),
                         child: Column(
                           children: [
                             _buildHeaderCard(context, teamWithMember, members),
                             const SizedBox(height: 16),
                             Column(
                               crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children:
-                                  _buildActionTiles(context, teamWithMember),
+                              children: _buildActionTiles(
+                                context,
+                                teamWithMember,
+                              ),
                             ),
                             const SizedBox(height: 16),
                             _buildMemberSection(
-                                context, teamWithMember, managerMembers, vm),
+                              context,
+                              teamWithMember,
+                              managerMembers,
+                              vm,
+                            ),
                             const SizedBox(height: 16),
                             _buildActionButtons(context, teamWithMember),
                           ],

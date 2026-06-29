@@ -288,6 +288,9 @@ class TeamKitClientLocalizationsZh extends TeamKitClientLocalizations {
   String get teamManageSpeakInterval => '发言频率限制(秒)';
 
   @override
+  String get teamManageVirtualMemberCount => '虚拟人数';
+
+  @override
   String get teamManageSpeakIntervalOff => '关闭';
 
   @override

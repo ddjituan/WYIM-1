@@ -98,6 +98,7 @@
   "teamManageAnnouncePopup": "Thông báo bật lên",
   "teamManageMuteAll": "Bật tắt tiếng toàn bộ",
   "teamManageSpeakInterval": "Giới hạn tần suất gửi (giây)",
+  "teamManageVirtualMemberCount": "Số lượng thành viên ảo",
   "teamManageSpeakIntervalOff": "Tắt",
   "teamManageSpeakIntervalValue": "{seconds} giây",
   "@teamManageSpeakIntervalValue": {
