@@ -763,8 +763,6 @@ class _SplashState extends State<SplashPage> {
       ),
     );
 
-    NimCore.instance.loginService.loginExtensionProvider = null;
-
     if (!mounted) {
       return const AuthResult(success: false);
     }
