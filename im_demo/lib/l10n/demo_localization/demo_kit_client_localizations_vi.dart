@@ -1595,4 +1595,11 @@ class DemoKitClientLocalizationsVi extends DemoKitClientLocalizations {
   @override
   String get discoverRetryWithProxy =>
       'Hãy thử lại bằng cách sử dụng đường dây VIP.';
+
+  @override
+  String get registerInviteCode => 'Mã mời';
+
+  @override
+  String get registerInviteCodeRule =>
+      '*Mã mời có độ dài từ 6 đến 20 ký tự và bao gồm sự kết hợp giữa chữ cái và số.';
 }

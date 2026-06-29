@@ -628,4 +628,6 @@
   ,"teamMuteAdminSubTitle":"Tin nhắn @Me, @Everyone, Chủ nhóm & Quản trị viên"
     ,"teamMessageHistory":"Lịch sử trò chuyện"
     ,"discoverRetryWithProxy":"Hãy thử lại bằng cách sử dụng đường dây VIP."
+     ,"registerInviteCode": "Mã mời"
+  ,"registerInviteCodeRule": "*Mã mời có độ dài từ 6 đến 20 ký tự và bao gồm sự kết hợp giữa chữ cái và số."
 }

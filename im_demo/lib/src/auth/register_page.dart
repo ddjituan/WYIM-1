@@ -36,15 +36,18 @@ class _RegisterPageState extends State<RegisterPage> {
   final TextEditingController _passwordCtrl = TextEditingController();
   final TextEditingController _safePasswordCtrl = TextEditingController();
   final TextEditingController _nicknameCtrl = TextEditingController();
+  final TextEditingController _inviteCodeCtrl = TextEditingController();
   final ScrollController _scrollController = ScrollController();
   final FocusNode _accountFocus = FocusNode();
   final FocusNode _passwordFocus = FocusNode();
   final FocusNode _safePasswordFocus = FocusNode();
   final FocusNode _nicknameFocus = FocusNode();
+  final FocusNode _inviteCodeFocus = FocusNode();
   String? _accountError;
   String? _passwordError;
   String? _safePasswordError;
   String? _nicknameError;
+  String? _inviteCodeError;
 
   static const Color _primaryColor = Color(0xFF337EFF);
   static final RegExp _safePasswordRegex = RegExp(r'^\d{8}$');
@@ -66,6 +69,7 @@ class _RegisterPageState extends State<RegisterPage> {
     _passwordCtrl.addListener(_updateSubmitState);
     _safePasswordCtrl.addListener(_updateSubmitState);
     _nicknameCtrl.addListener(_updateSubmitState);
+    _inviteCodeCtrl.addListener(_updateSubmitState);
     _accountFocus.addListener(() {
       if (_accountFocus.hasFocus) {
         _validateAccount();
@@ -90,6 +94,12 @@ class _RegisterPageState extends State<RegisterPage> {
         _ensureFieldVisible(_nicknameFocus);
       }
     });
+    _inviteCodeFocus.addListener(() {
+      if (_inviteCodeFocus.hasFocus) {
+        _validateInviteCode();
+        _ensureFieldVisible(_inviteCodeFocus);
+      }
+    });
     _updateSubmitState();
   }
 
@@ -99,15 +109,18 @@ class _RegisterPageState extends State<RegisterPage> {
     _passwordCtrl.removeListener(_updateSubmitState);
     _safePasswordCtrl.removeListener(_updateSubmitState);
     _nicknameCtrl.removeListener(_updateSubmitState);
+    _inviteCodeCtrl.removeListener(_updateSubmitState);
     _accountCtrl.dispose();
     _passwordCtrl.dispose();
     _safePasswordCtrl.dispose();
     _nicknameCtrl.dispose();
+    _inviteCodeCtrl.dispose();
     _scrollController.dispose();
     _accountFocus.dispose();
     _passwordFocus.dispose();
     _safePasswordFocus.dispose();
     _nicknameFocus.dispose();
+    _inviteCodeFocus.dispose();
     super.dispose();
   }
 
@@ -120,10 +133,13 @@ class _RegisterPageState extends State<RegisterPage> {
         AuthValidators.isPasswordValid(context, _passwordCtrl.text);
     final safePasswordValid = _isSafePasswordValid(_safePasswordCtrl.text);
     final nicknameValid = _nicknameCtrl.text.trim().isNotEmpty;
+    final inviteCodeValid =
+        !Global.useInviteCode || _inviteCodeCtrl.text.trim().isNotEmpty;
     final next = accountValid &&
         passwordValid &&
         safePasswordValid &&
         nicknameValid &&
+        inviteCodeValid &&
         _agreed;
     if (!mounted) {
       return;
@@ -142,6 +158,9 @@ class _RegisterPageState extends State<RegisterPage> {
     }
     if (_nicknameFocus.hasFocus) {
       _validateNickname();
+    }
+    if (_inviteCodeFocus.hasFocus) {
+      _validateInviteCode();
     }
   }
 
@@ -201,6 +220,29 @@ class _RegisterPageState extends State<RegisterPage> {
     }
     setState(() {
       _nicknameError = error;
+    });
+    return error == null;
+  }
+
+  bool _validateInviteCode({bool force = false}) {
+    final inviteCode = _inviteCodeCtrl.text.trim();
+    String? error;
+    if (!Global.useInviteCode) {
+      error = null;
+    } else if (inviteCode.isEmpty) {
+      error = force ? S.of(context).registerInviteCodeRule : null;
+    } else {
+      error = AuthValidators.validateInviteCode(
+        context,
+        inviteCode,
+        allowEmpty: false,
+      );
+    }
+    if (!mounted) {
+      return error == null;
+    }
+    setState(() {
+      _inviteCodeError = error;
     });
     return error == null;
   }
@@ -372,10 +414,12 @@ class _RegisterPageState extends State<RegisterPage> {
     final passwordValid = _validatePassword(force: true);
     final safePasswordValid = _validateSafePassword(force: true);
     final nicknameValid = _validateNickname(force: true);
+    final inviteCodeValid = _validateInviteCode(force: true);
     if (!accountValid ||
         !passwordValid ||
         !safePasswordValid ||
         !nicknameValid ||
+        !inviteCodeValid ||
         !_agreed) {
       if (!_agreed) {
         ChatToast.toast(S.of(context).registerAgreementToast);
@@ -391,9 +435,17 @@ class _RegisterPageState extends State<RegisterPage> {
     final password = _passwordCtrl.text;
     final safePassword = _safePasswordCtrl.text;
     final nickname = _nicknameCtrl.text.trim();
+    final inviteCode =
+        Global.useInviteCode ? _inviteCodeCtrl.text.trim() : null;
     late AuthResult result;
     try {
-      result = await widget.onSubmit(account, password, safePassword, nickname);
+      result = await widget.onSubmit(
+        account,
+        password,
+        safePassword,
+        nickname,
+        inviteCode,
+      );
     } catch (e) {
       result = AuthResult.failure(
         '${S.of(context).registerErrorPrefix}${e.toString()}',
@@ -544,7 +596,7 @@ class _RegisterPageState extends State<RegisterPage> {
                               textInputAction: Platform.isIOS
                                   ? TextInputAction.done
                                   : TextInputAction.none,
-                              // inputFormatters: [AuthInputFormatters.account],
+                              inputFormatters: [AuthInputFormatters.account],
                               onSubmitted: (_) => _passwordFocus.requestFocus(),
                             ),
                             _buildFieldError(_accountError),
@@ -623,9 +675,32 @@ class _RegisterPageState extends State<RegisterPage> {
                               textInputAction: Platform.isIOS
                                   ? TextInputAction.done
                                   : TextInputAction.none,
-                              onSubmitted: (_) => _handleSubmit(),
+                              onSubmitted: (_) => Global.useInviteCode
+                                  ? _inviteCodeFocus.requestFocus()
+                                  : _handleSubmit(),
                             ),
                             _buildFieldError(_nicknameError),
+                            if (Global.useInviteCode) ...[
+                              const SizedBox(height: 12),
+                              TextField(
+                                controller: _inviteCodeCtrl,
+                                focusNode: _inviteCodeFocus,
+                                decoration: _inputDecoration(
+                                        S.of(context).registerInviteCode)
+                                    .copyWith(
+                                  suffixIcon:
+                                      _buildClearSuffix(_inviteCodeCtrl),
+                                ),
+                                textInputAction: Platform.isIOS
+                                    ? TextInputAction.done
+                                    : TextInputAction.none,
+                                inputFormatters: [
+                                  AuthInputFormatters.account,
+                                ],
+                                onSubmitted: (_) => _handleSubmit(),
+                              ),
+                              _buildFieldError(_inviteCodeError),
+                            ],
                           ],
                         ),
                         const SizedBox(height: 16),

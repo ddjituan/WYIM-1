@@ -19,6 +19,18 @@ class AuthValidators {
     return null;
   }
 
+  static String? validateInviteCode(BuildContext context, String? value,
+      {bool allowEmpty = false}) {
+    final text = value?.trim() ?? '';
+    if (text.isEmpty) {
+      return allowEmpty ? null : S.of(context).registerInviteCodeRule;
+    }
+    if (!_accountPattern.hasMatch(text)) {
+      return S.of(context).registerInviteCodeRule;
+    }
+    return null;
+  }
+
   static String? validatePassword(BuildContext context, String? value,
       {bool allowEmpty = false}) {
     final text = value ?? '';

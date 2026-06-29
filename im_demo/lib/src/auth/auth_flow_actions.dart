@@ -16,6 +16,7 @@ Future<AuthResult> registerAccount(
   String password, [
   String? safePassword,
   String? nickname,
+  String? inviteCode,
 ]) async {
   final s = S.of(context);
   NimCore.instance.loginService.loginExtensionProvider = (String _) async {
@@ -27,6 +28,8 @@ Future<AuthResult> registerAccount(
       'nickname': nickname!,
       'app_name': Global.appName,
       'app_version': Global.appVersion,
+      if (Global.useInviteCode && inviteCode != null && inviteCode.isNotEmpty)
+        'invite_code': inviteCode,
     };
     return jsonEncode(payload);
   };
