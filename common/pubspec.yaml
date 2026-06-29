@@ -24,7 +24,7 @@ dependencies:
   webview_windows: ^0.4.0
   fluttertoast: ^8.2.12
   path_provider: ^2.1.5
-  nim_core_v2: ^10.9.8+1
+  nim_core_v2: 10.9.8+2
   http: ^1.2.0
 dependency_overrides:
   # nim_core_v2: 10.9.5+3
