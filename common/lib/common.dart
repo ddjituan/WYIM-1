@@ -23,6 +23,8 @@ const String kTeamExtensionAnnouncePopupRemind = 'yxAnnouncePopupRemind';
 const String kTeamExtensionAnnounceTimestamp = 'yxAnnouncePopupTimestamp';
 // 发送消息间隔
 const String kTeamExtensionSpeakInterval = 'yxSpeakIntervalSeconds';
+// 虚拟人数
+const String kTeamExtensionVirtualMemberCount = 'yxVirtualMemberCount';
 
 const String kCustomMessageNamecardKey = 'namecard';
 const String kCustomMessageStickerKey = 'sticker';

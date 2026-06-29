@@ -298,6 +298,9 @@ class TeamKitClientLocalizationsVi extends TeamKitClientLocalizations {
   String get teamManageSpeakInterval => 'Giới hạn tần suất gửi (giây)';
 
   @override
+  String get teamManageVirtualMemberCount => 'Số lượng thành viên ảo';
+
+  @override
   String get teamManageSpeakIntervalOff => 'Tắt';
 
   @override
