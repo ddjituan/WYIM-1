@@ -8,7 +8,7 @@ import 'package:nim_core_v2/nim_core.dart';
 class Global {
   static String appName = "星遇纪";
 
-  static String appVersion = "062901";
+  static String appVersion = "062902";
   static ConversationViewModel? conversationViewModel;
 
   static bool isOut = false;
@@ -48,6 +48,7 @@ class Global {
   // static String pushLanguage = 'en';
   // static String pushLanguage = 'vi';
   static String dirName = "laicaiIM";
+  static bool useInviteCode = false;
   static bool get useProxy => pushLanguage == 'zh';
   static String get pushContent {
     switch (pushLanguage) {

@@ -1598,4 +1598,11 @@ class DemoKitClientLocalizationsEn extends DemoKitClientLocalizations {
 
   @override
   String get discoverRetryWithProxy => 'Retry using the VIP line.';
+
+  @override
+  String get registerInviteCode => 'Invitation code';
+
+  @override
+  String get registerInviteCodeRule =>
+      '*Invitation codes are 6-20 characters long and consist of a combination of letters and numbers.';
 }
