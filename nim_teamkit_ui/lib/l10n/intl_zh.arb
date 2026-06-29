@@ -98,6 +98,7 @@
   "teamManageAnnouncePopup": "群公告弹窗提示",
   "teamManageMuteAll": "开启全员禁言",
   "teamManageSpeakInterval": "发言频率限制(秒)",
+  "teamManageVirtualMemberCount": "虚拟人数",
   "teamManageSpeakIntervalOff": "关闭",
   "teamManageSpeakIntervalValue": "{seconds}秒",
   "@teamManageSpeakIntervalValue": {

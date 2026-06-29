@@ -98,6 +98,7 @@
   "teamManageAnnouncePopup": "Announcement popup reminder",
   "teamManageMuteAll": "Enable mute all",
   "teamManageSpeakInterval": "Message interval limit (s)",
+  "teamManageVirtualMemberCount": "Virtual member count",
   "teamManageSpeakIntervalOff": "Off",
   "teamManageSpeakIntervalValue": "{seconds}s",
   "@teamManageSpeakIntervalValue": {

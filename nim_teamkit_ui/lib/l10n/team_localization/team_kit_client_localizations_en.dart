@@ -299,6 +299,9 @@ class TeamKitClientLocalizationsEn extends TeamKitClientLocalizations {
   String get teamManageSpeakInterval => 'Message interval limit (s)';
 
   @override
+  String get teamManageVirtualMemberCount => 'Virtual member count';
+
+  @override
   String get teamManageSpeakIntervalOff => 'Off';
 
   @override

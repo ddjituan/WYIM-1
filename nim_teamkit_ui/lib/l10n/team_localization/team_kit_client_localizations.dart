@@ -651,6 +651,12 @@ abstract class TeamKitClientLocalizations {
   /// **'Message interval limit (s)'**
   String get teamManageSpeakInterval;
 
+  /// No description provided for @teamManageVirtualMemberCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Virtual member count'**
+  String get teamManageVirtualMemberCount;
+
   /// No description provided for @teamManageSpeakIntervalOff.
   ///
   /// In en, this message translates to:

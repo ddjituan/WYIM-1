@@ -7,6 +7,7 @@ import 'dart:async';
 import 'package:common/common.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:netease_common_ui/ui/dialog.dart';
 import 'package:netease_common_ui/utils/color_utils.dart';
 import 'package:netease_common_ui/utils/connectivity_checker.dart';
@@ -35,6 +36,7 @@ class TeamKitManageV2Page extends StatefulWidget {
 }
 
 class _TeamKitManageV2PageState extends State<TeamKitManageV2Page> {
+  static const int _maxVirtualMemberCount = 99999;
   static const List<int> _speakIntervalOptions = <int>[
     0,
     1,
@@ -60,6 +62,7 @@ class _TeamKitManageV2PageState extends State<TeamKitManageV2Page> {
   bool _announcePopupRemind = false;
   bool _muteAll = false;
   int _speakIntervalSeconds = 0;
+  int _virtualMemberCount = 0;
   late NIMTeam _team;
   late NIMTeamJoinMode _joinMode;
   late NIMTeamAgreeMode _agreeMode;
@@ -74,6 +77,7 @@ class _TeamKitManageV2PageState extends State<TeamKitManageV2Page> {
   bool _updatingUpdateInfo = false;
   bool _updatingAitPrivilege = false;
   bool _updatingSpeakInterval = false;
+  bool _updatingVirtualMemberCount = false;
   bool _updatingForbidRecall = false;
   bool _updatingForbidAddFriend = false;
   bool _updatingTextOnlyMode = false;
@@ -85,10 +89,14 @@ class _TeamKitManageV2PageState extends State<TeamKitManageV2Page> {
   bool _loadingMutedMembers = false;
   bool _addingMutedMembers = false;
   final Set<String> _pendingUnmuteAccounts = <String>{};
+  late final TextEditingController _virtualCountController;
+  late final FocusNode _virtualCountFocusNode;
 
   @override
   void initState() {
     super.initState();
+    _virtualCountController = TextEditingController();
+    _virtualCountFocusNode = FocusNode();
     _team = widget.team;
     _joinMode = _team.joinMode;
     _agreeMode = _team.agreeMode;
@@ -119,6 +127,8 @@ class _TeamKitManageV2PageState extends State<TeamKitManageV2Page> {
   @override
   void dispose() {
     _teamInfoSubscription?.cancel();
+    _virtualCountController.dispose();
+    _virtualCountFocusNode.dispose();
     super.dispose();
   }
 
@@ -536,6 +546,13 @@ class _TeamKitManageV2PageState extends State<TeamKitManageV2Page> {
         readTeamExtensionInt(extension, kTeamExtensionAnnounceTimestamp);
     _speakIntervalSeconds =
         readTeamExtensionInt(extension, kTeamExtensionSpeakInterval) ?? 0;
+    _virtualMemberCount =
+        readTeamExtensionInt(extension, kTeamExtensionVirtualMemberCount) ?? 0;
+    _virtualMemberCount = _virtualMemberCount.clamp(0, _maxVirtualMemberCount);
+    if (!_virtualCountFocusNode.hasFocus) {
+      _virtualCountController.text =
+          _virtualMemberCount == 0 ? '' : _virtualMemberCount.toString();
+    }
     _aitPrivilege =
         readTeamExtensionString(extension, aitPrivilegeKey) ?? aitPrivilegeAll;
   }
@@ -792,6 +809,71 @@ class _TeamKitManageV2PageState extends State<TeamKitManageV2Page> {
       _updatingSpeakInterval = false;
       _speakIntervalSeconds = targetSeconds;
     });
+    _serverExtensionCache = extension;
+    _refreshTeamInfo();
+  }
+
+  Future<void> _applyVirtualMemberCountUpdate(String rawValue) async {
+    if (_updatingVirtualMemberCount) {
+      return;
+    }
+
+    final trimmed = rawValue.trim();
+    final int targetValue = (trimmed.isEmpty ? 0 : (int.tryParse(trimmed) ?? 0))
+        .clamp(0, _maxVirtualMemberCount);
+    if (targetValue == _virtualMemberCount) {
+      return;
+    }
+
+    final strings = S.of(context);
+    if (!_hasManagePrivilege) {
+      ChatToast.toast(strings.teamNoOperatePermission);
+      _virtualCountController.text =
+          _virtualMemberCount == 0 ? '' : _virtualMemberCount.toString();
+      return;
+    }
+    if (!await haveConnectivity()) {
+      _virtualCountController.text =
+          _virtualMemberCount == 0 ? '' : _virtualMemberCount.toString();
+      return;
+    }
+
+    final previous = _virtualMemberCount;
+    setState(() {
+      _updatingVirtualMemberCount = true;
+      _virtualMemberCount = targetValue;
+    });
+
+    final extension = writeTeamExtensionValue(
+      _serverExtensionCache,
+      kTeamExtensionVirtualMemberCount,
+      targetValue <= 0 ? null : targetValue,
+    );
+
+    final success = await TeamRepo.updateTeamExtension(
+      _team.teamId,
+      _team.teamType,
+      extension,
+    );
+
+    if (!mounted) {
+      return;
+    }
+
+    if (!success) {
+      setState(() {
+        _updatingVirtualMemberCount = false;
+        _virtualMemberCount = previous;
+      });
+      _virtualCountController.text = previous == 0 ? '' : previous.toString();
+      ChatToast.toast(strings.teamSettingFailed);
+      return;
+    }
+
+    setState(() {
+      _updatingVirtualMemberCount = false;
+    });
+
     _serverExtensionCache = extension;
     _refreshTeamInfo();
   }
@@ -1360,6 +1442,8 @@ class _TeamKitManageV2PageState extends State<TeamKitManageV2Page> {
             ]),
             const SizedBox(height: 16),
             _buildCard([
+              _buildVirtualMemberCountTile(),
+              _buildDivider(),
               _buildSpeakIntervalTile(),
               _buildDivider(),
               _buildSwitchTile(
@@ -1632,6 +1716,69 @@ class _TeamKitManageV2PageState extends State<TeamKitManageV2Page> {
               ),
             ),
           ),
+          const SizedBox(width: 12),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildVirtualMemberCountTile() {
+    final strings = S.of(context);
+    final bool enabled = _hasManagePrivilege && !_updatingVirtualMemberCount;
+
+    return SizedBox(
+      height: 52,
+      child: Row(
+        children: [
+          const SizedBox(width: 16),
+          Expanded(
+            child: Text(
+              strings.teamManageVirtualMemberCount,
+              style: TextStyle(
+                fontSize: 16,
+                color: CommonColors.color_333333,
+              ),
+            ),
+          ),
+          SizedBox(
+            width: 100,
+            child: TextField(
+              controller: _virtualCountController,
+              focusNode: _virtualCountFocusNode,
+              enabled: enabled,
+              keyboardType: TextInputType.number,
+              textInputAction: TextInputAction.done,
+              inputFormatters: [
+                FilteringTextInputFormatter.digitsOnly,
+                LengthLimitingTextInputFormatter(5),
+              ],
+              textAlign: TextAlign.right,
+              style: const TextStyle(
+                fontSize: 14,
+                color: Color(0xFF8F9399),
+              ),
+              decoration: const InputDecoration(
+                isDense: true,
+                border: InputBorder.none,
+                hintText: '0',
+                hintStyle: TextStyle(
+                  fontSize: 14,
+                  color: Color(0xFFBDC1C9),
+                ),
+              ),
+              onSubmitted: _applyVirtualMemberCountUpdate,
+              onEditingComplete: () {
+                _applyVirtualMemberCountUpdate(_virtualCountController.text);
+                FocusScope.of(context).unfocus();
+              },
+            ),
+          ),
+          if (_updatingVirtualMemberCount)
+            const SizedBox(
+              width: 16,
+              height: 16,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
           const SizedBox(width: 12),
         ],
       ),
