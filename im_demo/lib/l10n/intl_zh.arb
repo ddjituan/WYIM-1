@@ -628,4 +628,6 @@
   ,"teamMuteAdminSubTitle":"@我 @所有人 群主管理员消息"
   ,"teamMessageHistory":"历史聊天记录"
   ,"discoverRetryWithProxy":"使用VIP线路重试"
+  ,"registerInviteCode": "邀请码"
+  ,"registerInviteCodeRule": "*邀请码为6-20位,字母与数字组合"
 }

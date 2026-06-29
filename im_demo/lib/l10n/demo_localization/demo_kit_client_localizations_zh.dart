@@ -1517,4 +1517,10 @@ class DemoKitClientLocalizationsZh extends DemoKitClientLocalizations {
 
   @override
   String get discoverRetryWithProxy => '使用VIP线路重试';
+
+  @override
+  String get registerInviteCode => '邀请码';
+
+  @override
+  String get registerInviteCodeRule => '*邀请码为6-20位,字母与数字组合';
 }

@@ -3015,6 +3015,18 @@ abstract class DemoKitClientLocalizations {
   /// In en, this message translates to:
   /// **'Retry using the VIP line.'**
   String get discoverRetryWithProxy;
+
+  /// No description provided for @registerInviteCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitation code'**
+  String get registerInviteCode;
+
+  /// No description provided for @registerInviteCodeRule.
+  ///
+  /// In en, this message translates to:
+  /// **'*Invitation codes are 6-20 characters long and consist of a combination of letters and numbers.'**
+  String get registerInviteCodeRule;
 }
 
 class _DemoKitClientLocalizationsDelegate

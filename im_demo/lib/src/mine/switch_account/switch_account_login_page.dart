@@ -49,27 +49,20 @@ class _SwitchAccountLoginPageState extends State<SwitchAccountLoginPage> {
     return const AuthResult(success: false);
   }
 
-  Future<AuthResult> _handleRegister(
-    String account,
-    String password, [
-    String? safePassword,
-    String? nickname,
-  ]) {
+  Future<AuthResult> _handleRegister(String account, String password,
+      [String? safePassword, String? nickname, String? inviteCode]) {
     return registerAccount(
       context,
       account,
       password,
       safePassword,
       nickname,
+      inviteCode,
     );
   }
 
-  Future<AuthResult> _handleResetPassword(
-    String account,
-    String password, [
-    String? safePassword,
-    String? nickname,
-  ]) {
+  Future<AuthResult> _handleResetPassword(String account, String password,
+      [String? safePassword, String? nickname, String? _]) {
     return resetPassword(
       context,
       account,
@@ -84,7 +77,8 @@ class _SwitchAccountLoginPageState extends State<SwitchAccountLoginPage> {
     return LoginPage(
       initialAccount: widget.initialAccount,
       initialPassword: widget.initialPassword,
-      onSubmit: (a, p, [s, n]) => _handleSubmit(a, p, _rememberPassword, s, n),
+      onSubmit: (a, p, [s, n, _]) =>
+          _handleSubmit(a, p, _rememberPassword, s, n),
       onSubmitWithRemember: _handleSubmit,
       onRegister: _handleRegister,
       onBack: () => Navigator.of(context).maybePop(),

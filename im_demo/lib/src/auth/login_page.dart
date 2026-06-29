@@ -653,12 +653,8 @@ class _LoginPageState extends State<LoginPage> {
     }
   }
 
-  Future<AuthResult> _defaultResetPassword(
-    String account,
-    String password, [
-    String? safePassword,
-    String? _nickname,
-  ]) async {
+  Future<AuthResult> _defaultResetPassword(String account, String password,
+      [String? safePassword, String? _nickname, String? _]) async {
     return AuthResult(
       success: false,
       message: S.of(context).loginResetUnsupported,

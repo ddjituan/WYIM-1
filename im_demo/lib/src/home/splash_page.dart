@@ -628,12 +628,8 @@ class _SplashState extends State<SplashPage> {
     return false;
   }
 
-  Future<AuthResult> _handleResetPassword(
-    String account,
-    String password, [
-    String? safePassword,
-    String? _nickname,
-  ]) async {
+  Future<AuthResult> _handleResetPassword(String account, String password,
+      [String? safePassword, String? _nickname, String? _]) async {
     await _doInit();
     return resetPassword(
       context,
@@ -644,12 +640,8 @@ class _SplashState extends State<SplashPage> {
     );
   }
 
-  Future<AuthResult> _handleLogin(
-    String account,
-    String password, [
-    String? safePassword,
-    String? nickname,
-  ]) async {
+  Future<AuthResult> _handleLogin(String account, String password,
+      [String? safePassword, String? nickname, String? _]) async {
     await _doInit();
     return _handleLoginInternal(
       account,
@@ -859,6 +851,7 @@ class _SplashState extends State<SplashPage> {
     String password, [
     String? safePassword,
     String? nickname,
+    String? inviteCode,
   ]) async {
     final hasConfig = await _ensureServiceConfigAvailable();
     if (!hasConfig) {
@@ -874,6 +867,7 @@ class _SplashState extends State<SplashPage> {
       password,
       safePassword,
       nickname,
+      inviteCode,
     );
   }
 }
