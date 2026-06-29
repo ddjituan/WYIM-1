@@ -151,7 +151,8 @@ class NotifyHelper {
     String fromAccId,
     NIMMessageNotificationAttachment attachment,
   ) async {
-    if (attachment.updatedTeamInfo?.name != null) {
+    if (attachment.updatedTeamInfo?.name != null &&
+        attachment.updatedTeamInfo?.name?.isNotEmpty == true) {
       var fromName = await getTeamMemberDisplayName(tid, fromAccId);
       return S.of().chatTeamNotifyUpdateName(
             fromName,
