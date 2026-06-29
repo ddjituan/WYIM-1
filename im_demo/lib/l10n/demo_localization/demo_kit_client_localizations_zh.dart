@@ -13,10 +13,10 @@ class DemoKitClientLocalizationsZh extends DemoKitClientLocalizations {
   DemoKitClientLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
-  String get appName => '小鹅通';
+  String get appName => '企业品牌资讯';
 
   @override
-  String get yunxinName => '小鹅通';
+  String get yunxinName => '企业品牌资讯';
 
   @override
   String get yunxinDesc => '真正稳定的IM 云服务';
@@ -48,7 +48,7 @@ class DemoKitClientLocalizationsZh extends DemoKitClientLocalizations {
   String get mineCollect => '收藏';
 
   @override
-  String get mineAbout => '关于小鹅通';
+  String get mineAbout => '关于企业品牌资讯';
 
   @override
   String get mineSetting => '设置';
@@ -1292,7 +1292,7 @@ class DemoKitClientLocalizationsZh extends DemoKitClientLocalizations {
   String get errorUnknown => '未知错误';
 
   @override
-  String get homeWindowsTitleFallback => '小鹅通';
+  String get homeWindowsTitleFallback => '企业品牌资讯';
 
   @override
   String get homeQuickAccountPanelLabel => '账号快捷管理';

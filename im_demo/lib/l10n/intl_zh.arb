@@ -1,7 +1,7 @@
 {
   "@@locale": "zh",
-  "appName": "小鹅通",
-  "yunxinName": "小鹅通",
+  "appName": "企业品牌资讯",
+  "yunxinName": "企业品牌资讯",
   "yunxinDesc": "真正稳定的IM 云服务",
   "welcomeButton": "注册/登录",
   "message": "消息",
@@ -18,7 +18,7 @@
     }
   },
   "mineCollect": "收藏",
-  "mineAbout": "关于小鹅通",
+  "mineAbout": "关于企业品牌资讯",
   "mineSetting": "设置",
   "mineVersion": "版本号",
   "mineProduct": "产品介绍",
@@ -532,7 +532,7 @@
       }
     }
   },
-  "homeWindowsTitleFallback": "小鹅通",
+  "homeWindowsTitleFallback": "企业品牌资讯",
   "homeQuickAccountPanelLabel": "账号快捷管理",
   "quickAccountEmptyTitle": "暂未添加任何账号",
   "quickAccountEmptySubtitle": "登录后会自动记录，或点击右上角加号快速添加。",

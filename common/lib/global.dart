@@ -6,7 +6,7 @@ import 'package:nim_conversationkit_ui/view_model/conversation_view_model.dart';
 import 'package:nim_core_v2/nim_core.dart';
 
 class Global {
-  static String appName = "小鹅通";
+  static String appName = "企业品牌资讯";
 
   static String appVersion = "062902";
   static ConversationViewModel? conversationViewModel;
