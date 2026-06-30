@@ -71,6 +71,9 @@ Future<AuthResult> registerAccount(
     case 20008:
       msg = s.registerSafePasswordSequenceRule;
       break;
+    case 20010:
+      msg = s.registerInviteCodeFormatRule;
+      break;
     case 20090:
       msg = s.loginErrorDeviceDisabled;
       break;

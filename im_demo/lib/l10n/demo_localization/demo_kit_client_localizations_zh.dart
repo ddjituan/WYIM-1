@@ -759,6 +759,9 @@ class DemoKitClientLocalizationsZh extends DemoKitClientLocalizations {
   String get registerSafePasswordSequenceRule => '安全密码不能是连续数字';
 
   @override
+  String get registerInviteCodeFormatRule => '邀请码无效';
+
+  @override
   String get deviceManagementTitle => '设备管理';
 
   @override
