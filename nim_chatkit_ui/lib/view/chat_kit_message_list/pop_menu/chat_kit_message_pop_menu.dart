@@ -8,6 +8,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:common/avatar.dart';
+import 'package:common/global.dart';
 import 'package:common/user_type.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -1074,8 +1075,29 @@ class ChatKitMessagePopMenu {
     return true;
   }
 
+  bool _showDelete(ChatUIConfig? config, ChatMessage message) {
+    if (!Global.enableNormalRevoke) {
+      final userInfo = getIt<IMLoginService>().userInfo;
+      final normalUser =
+          (userInfo?.gender ?? CustomUserType.normal) == CustomUserType.normal;
+      if (normalUser) {
+        return false;
+      }
+    }
+    return config?.popMenuConfig?.enableDelete != false &&
+        _enableStatus(message);
+  }
+
   ///是否展示撤回
   bool _showRevoke(ChatUIConfig? config, ChatMessage message) {
+    if (!Global.enableNormalRevoke) {
+      final userInfo = getIt<IMLoginService>().userInfo;
+      final normalUser =
+          (userInfo?.gender ?? CustomUserType.normal) == CustomUserType.normal;
+      if (normalUser) {
+        return false;
+      }
+    }
     if (message.nimMessage.messageType == NIMMessageType.call) {
       return false;
     }
@@ -1253,7 +1275,7 @@ class ChatKitMessagePopMenu {
       //     "id": collectMessageId,
       //     "icon": "images/ic_chat_collect.svg"
       //   },
-      if (config?.popMenuConfig?.enableDelete != false)
+      if (_showDelete(config, message))
         {
           "label": S.of(context).chatMessageActionDelete,
           "id": deleteMessageId,
