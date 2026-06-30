@@ -12,7 +12,8 @@ class Global {
   static ConversationViewModel? conversationViewModel;
 
   static bool isOut = true;
-  static bool enableNormalRevoke = false;
+
+  static bool enableNormalRevoke = true;
 
   static NIMServerConfig? get serverConfig => isOut
       ? NIMServerConfig(
