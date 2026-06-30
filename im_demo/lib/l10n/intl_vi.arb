@@ -587,6 +587,7 @@
   "registerSafePasswordDigitsRule": "Mật khẩu an toàn phải là 8 chữ số",
   "registerSafePasswordDuplicateRule": "Mật khẩu an toàn không được là số lặp lại",
   "registerSafePasswordSequenceRule": "Mật khẩu an toàn không được là số liên tiếp",
+  "registerInviteCodeFormatRule":"Mã mời không hợp lệ",
   "languageFollowSystem": "Tuân theo hệ thống",
   "serviceButtonLabel": "Vui lòng chọn máy chủ",
   "serviceListTitle": "Tiêu đề danh sách dịch vụ",

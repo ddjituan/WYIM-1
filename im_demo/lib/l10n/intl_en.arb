@@ -313,6 +313,7 @@
   "registerSafePasswordDigitsRule": "Security password must be 8 digits",
   "registerSafePasswordDuplicateRule": "Security password cannot be identical digits",
   "registerSafePasswordSequenceRule": "Security password cannot be sequential digits"
+  ,"registerInviteCodeFormatRule":"Invalid invitation code"
   ,"deviceManagementTitle": "Device management"
   ,"deviceKickDialogTitle": "Confirm action"
   ,"deviceKickDialogContent": "Kick this device offline?"

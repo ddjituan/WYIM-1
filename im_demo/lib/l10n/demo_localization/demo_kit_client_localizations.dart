@@ -1545,6 +1545,12 @@ abstract class DemoKitClientLocalizations {
   /// **'Security password cannot be sequential digits'**
   String get registerSafePasswordSequenceRule;
 
+  /// No description provided for @registerInviteCodeFormatRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid invitation code'**
+  String get registerInviteCodeFormatRule;
+
   /// No description provided for @deviceManagementTitle.
   ///
   /// In en, this message translates to:

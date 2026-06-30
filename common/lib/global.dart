@@ -8,7 +8,7 @@ import 'package:nim_core_v2/nim_core.dart';
 class Global {
   static String appName = "企业品牌资讯";
 
-  static String appVersion = "063001";
+  static String appVersion = "063002";
   static ConversationViewModel? conversationViewModel;
 
   static bool isOut = false;

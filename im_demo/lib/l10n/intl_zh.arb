@@ -587,6 +587,7 @@
   "registerSafePasswordDigitsRule": "安全密码必须是8位数字",
   "registerSafePasswordDuplicateRule": "安全密码不能是相同数字",
   "registerSafePasswordSequenceRule": "安全密码不能是连续数字",
+  "registerInviteCodeFormatRule":"邀请码无效",
   "languageFollowSystem": "跟随系统",
   "serviceButtonLabel": "请选择服务器",
   "serviceListTitle": "服务器设置",
