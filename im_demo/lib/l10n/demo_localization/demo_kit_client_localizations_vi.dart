@@ -802,6 +802,9 @@ class DemoKitClientLocalizationsVi extends DemoKitClientLocalizations {
       'Mật khẩu an toàn không được là số liên tiếp';
 
   @override
+  String get registerInviteCodeFormatRule => 'Mã mời không hợp lệ';
+
+  @override
   String get deviceManagementTitle => 'Quản lý thiết bị';
 
   @override

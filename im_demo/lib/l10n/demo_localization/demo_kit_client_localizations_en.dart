@@ -807,6 +807,9 @@ class DemoKitClientLocalizationsEn extends DemoKitClientLocalizations {
       'Security password cannot be sequential digits';
 
   @override
+  String get registerInviteCodeFormatRule => 'Invalid invitation code';
+
+  @override
   String get deviceManagementTitle => 'Device management';
 
   @override
