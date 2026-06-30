@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:common/common.dart';
 import 'package:common/error_code.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:netease_common_ui/base/default_language.dart';
 import 'package:netease_common_ui/utils/connectivity_checker.dart';
 import 'package:nim_chatkit/model/team_models.dart';
@@ -155,6 +156,8 @@ class _CreateTeamQuickPageState extends State<CreateTeamQuickPage> {
             TextField(
               controller: _nameController,
               maxLength: 64,
+              maxLengthEnforcement: MaxLengthEnforcement.none,
+              inputFormatters: const [ComposingSafeLengthFormatter(64)],
               autofocus: true,
               decoration: _inputDecoration(S.of(context).teamCreateNameHint),
             ),

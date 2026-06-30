@@ -3,7 +3,9 @@
 // found in the LICENSE file.
 
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:common/utils/composing_safe_length_formatter.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:netease_common_ui/extension.dart';
 import 'package:netease_common_ui/ui/background.dart';
@@ -112,6 +114,10 @@ class _UpdateTextInfoPageState extends State<UpdateTextInfoPage> {
               ),
               controller: _controller,
               maxLength: widget.maxLength,
+              maxLengthEnforcement: MaxLengthEnforcement.none,
+              inputFormatters: [
+                ComposingSafeLengthFormatter(widget.maxLength),
+              ],
               readOnly: !widget.privilege,
               minLines: 1,
               maxLines: widget.maxLines ?? (widget.maxLength / 10).ceil(),

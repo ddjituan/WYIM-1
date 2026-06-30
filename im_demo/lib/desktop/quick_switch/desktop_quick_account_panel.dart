@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:common/common.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:nim_chatkit/im_kit_client.dart';
 import 'package:nim_chatkit/service_locator.dart';
 import 'package:nim_chatkit/services/login/im_login_service.dart';
@@ -716,6 +717,8 @@ class _DesktopQuickAccountPanelState extends State<DesktopQuickAccountPanel> {
             controller: controller,
             autofocus: true,
             maxLength: 20,
+            maxLengthEnforcement: MaxLengthEnforcement.none,
+            inputFormatters: const [ComposingSafeLengthFormatter(20)],
             decoration: InputDecoration(
               hintText: S.of(context).quickAccountRemarkHint,
             ),
@@ -779,6 +782,8 @@ class _DesktopQuickAccountPanelState extends State<DesktopQuickAccountPanel> {
           controller: controller,
           autofocus: true,
           maxLength: 12,
+          maxLengthEnforcement: MaxLengthEnforcement.none,
+          inputFormatters: const [ComposingSafeLengthFormatter(12)],
           decoration: InputDecoration(
             hintText: S.of(context).quickAccountGroupNameHint,
           ),
