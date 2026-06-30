@@ -1,7 +1,9 @@
 import 'dart:io';
 
+import 'package:common/utils/composing_safe_length_formatter.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'quick_reply_store.dart';
 import '../../../l10n/S.dart';
@@ -370,6 +372,8 @@ class _DesktopQuickReplyEditorDialogState
         TextField(
           controller: _titleController,
           maxLength: 32,
+          maxLengthEnforcement: MaxLengthEnforcement.none,
+          inputFormatters: const [ComposingSafeLengthFormatter(32)],
           decoration: InputDecoration(
             hintText: l10n.quickReplyTitleHint,
             errorText: _titleError,

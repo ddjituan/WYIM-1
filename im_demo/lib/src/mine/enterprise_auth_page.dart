@@ -9,7 +9,6 @@ import 'package:common/common.dart';
 import 'package:common/error_code.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:im_demo/l10n/S.dart';
 import 'package:netease_common_ui/ui/background.dart';
 import 'package:netease_common_ui/widgets/common_list_tile.dart';
@@ -230,7 +229,7 @@ class _EnterpriseAuthPageState extends State<EnterpriseAuthPage> {
                     FilteringTextInputFormatter.deny(RegExp('.*'))
                   else ...[
                     if (maxLength != null)
-                      LengthLimitingTextInputFormatter(maxLength),
+                      ComposingSafeLengthFormatter(maxLength),
                   ],
                 ],
               ),

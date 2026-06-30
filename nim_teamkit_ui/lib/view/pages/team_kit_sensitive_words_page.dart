@@ -3,6 +3,7 @@
 // found in the LICENSE file.
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:netease_common_ui/ui/background.dart';
 import 'package:common/common.dart';
@@ -141,6 +142,8 @@ class _TeamKitSensitiveWordsPageState extends State<TeamKitSensitiveWordsPage> {
               controller: _controller,
               maxLines: 6,
               maxLength: 500,
+              maxLengthEnforcement: MaxLengthEnforcement.none,
+              inputFormatters: const [ComposingSafeLengthFormatter(500)],
               minLines: 1,
               keyboardType: TextInputType.multiline,
               decoration: InputDecoration(
