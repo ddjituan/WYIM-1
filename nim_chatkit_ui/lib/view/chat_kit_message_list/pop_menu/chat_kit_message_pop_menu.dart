@@ -66,9 +66,7 @@ class ChatKitMessagePopMenu {
   static const List<String> _kDefaultQuickReactions = [
     '❤️',
     '👍',
-    '👎',
     '🔥',
-    '💩',
   ];
 
   static const List<String> defaultQuickReactionEmojis =
@@ -1014,7 +1012,8 @@ class ChatKitMessagePopMenu {
     if (message.nimMessage.messageType == NIMMessageType.text) {
       return true;
     }
-    final multiLineMap = MessageHelper.parseMultiLineMessage(message.nimMessage);
+    final multiLineMap =
+        MessageHelper.parseMultiLineMessage(message.nimMessage);
     return multiLineMap != null &&
         multiLineMap[ChatMessage.keyMultiLineBody]?.isNotEmpty == true;
   }

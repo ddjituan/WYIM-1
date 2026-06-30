@@ -4404,6 +4404,10 @@ class BottomInputFieldState extends State<BottomInputField>
                                     LogicalKeySet(LogicalKeyboardKey.shiftRight,
                                             LogicalKeyboardKey.enter):
                                         const _InsertNewlineIntent(),
+                                    LogicalKeySet(LogicalKeyboardKey.shift,
+                                            LogicalKeyboardKey.insert):
+                                        const PasteTextIntent(
+                                            SelectionChangedCause.keyboard),
                                   },
                                   child: Actions(
                                     actions: <Type, Action<Intent>>{
