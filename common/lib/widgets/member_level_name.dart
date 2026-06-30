@@ -8,9 +8,9 @@ class MemberLevel {
   static const int l1 = 10000000001;
   static const int l2 = 10000000002;
 
-  static const String l0Label = '黄金';
-  static const String l1Label = '铂金';
-  static const String l2Label = '钻石';
+  static const String l0Label = '实习学员';
+  static const String l1Label = '正式学员';
+  static const String l2Label = '工作人员';
 
   static String label(int level) {
     switch (level) {

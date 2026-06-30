@@ -918,7 +918,7 @@
   ,"chatDeviceInfoCopied":"设备信息已复制"
   ,"chatAccountTypeInternal":"内部号"
   ,"chatAccountTypeNormal":"普通号"
-  ,"chatUserLevelNormal":"黄金"
-  ,"chatUserLevelAdvanced":"铂金"
-  ,"chatUserLevelCore":"钻石"
+  ,"chatUserLevelNormal":"实习学员"
+  ,"chatUserLevelAdvanced":"正式学员"
+  ,"chatUserLevelCore":"工作人员"
 }
