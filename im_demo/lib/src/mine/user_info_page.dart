@@ -315,6 +315,7 @@ class _UserInfoPageState extends State<UserInfoPage> {
   }
 
   Widget _editTextInfo() {
+    final maxLength = _maxLength();
     return CardBackground(
       child: TextField(
         style: const TextStyle(fontSize: 16, color: CommonColors.color_333333),
@@ -334,7 +335,9 @@ class _UserInfoPageState extends State<UserInfoPage> {
         ),
         controller: _controller,
         keyboardType: _inputType(),
-        inputFormatters: [LengthLimitingTextInputFormatter(_maxLength())],
+        inputFormatters: [
+          if (maxLength != null) ComposingSafeLengthFormatter(maxLength),
+        ],
       ),
     );
   }

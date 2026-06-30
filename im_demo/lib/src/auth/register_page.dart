@@ -667,6 +667,10 @@ class _RegisterPageState extends State<RegisterPage> {
                               controller: _nicknameCtrl,
                               focusNode: _nicknameFocus,
                               maxLength: 64,
+                              maxLengthEnforcement: MaxLengthEnforcement.none,
+                              inputFormatters: const [
+                                ComposingSafeLengthFormatter(64),
+                              ],
                               decoration:
                                   _inputDecoration(s.registerNicknameHint)
                                       .copyWith(
