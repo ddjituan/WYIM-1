@@ -200,6 +200,14 @@ class SwitchAccountManager {
             _forceNextLogin || Platform.isWindows || Platform.isMacOS;
         _forceNextLogin = false;
 
+        NimCore.instance.loginService.loginExtensionProvider = (String _) async {
+      final payload = <String, String>{
+        'app_name': Global.appName,
+        'app_version': Global.appVersion,
+      };
+      return jsonEncode(payload);
+    };
+
         NimCore.instance.loginService.tokenProvider = (String _) async {
           return password;
         };
@@ -334,7 +342,6 @@ class SwitchAccountManager {
         }
         return result;
       } finally {
-        NimCore.instance.loginService.loginExtensionProvider = null;
       }
     });
   }
