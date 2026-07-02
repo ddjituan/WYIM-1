@@ -148,6 +148,13 @@ class _TeamKitManageV2PageState extends State<TeamKitManageV2Page> {
     }
   }
 
+  Future<String?> _latestTeamExtension() async {
+    final latest = await TeamRepo.getTeamInfo(_team.teamId, _team.teamType);
+    return latest?.serverExtension ??
+        _serverExtensionCache ??
+        _team.serverExtension;
+  }
+
   Future<void> _fetchMutedMembers() async {
     setState(() {
       _loadingMutedMembers = true;
@@ -782,8 +789,9 @@ class _TeamKitManageV2PageState extends State<TeamKitManageV2Page> {
       _updatingSpeakInterval = true;
     });
 
+    final latestExtension = await _latestTeamExtension();
     final extension = writeTeamExtensionValue(
-      _serverExtensionCache,
+      latestExtension,
       kTeamExtensionSpeakInterval,
       targetSeconds == 0 ? null : targetSeconds,
     );
@@ -844,8 +852,9 @@ class _TeamKitManageV2PageState extends State<TeamKitManageV2Page> {
       _virtualMemberCount = targetValue;
     });
 
+    final latestExtension = await _latestTeamExtension();
     final extension = writeTeamExtensionValue(
-      _serverExtensionCache,
+      latestExtension,
       kTeamExtensionVirtualMemberCount,
       targetValue <= 0 ? null : targetValue,
     );
@@ -976,8 +985,9 @@ class _TeamKitManageV2PageState extends State<TeamKitManageV2Page> {
       _updatingAitPrivilege = true;
     });
 
+    final latestExtension = await _latestTeamExtension();
     final extension = writeTeamExtensionValue(
-        _serverExtensionCache, aitPrivilegeKey, targetPrivilege);
+        latestExtension, aitPrivilegeKey, targetPrivilege);
     final success = await TeamRepo.updateTeamExtension(
       _team.teamId,
       _team.teamType,
@@ -1024,8 +1034,9 @@ class _TeamKitManageV2PageState extends State<TeamKitManageV2Page> {
       _forbidMemberRecall = value;
     });
 
+    final latestExtension = await _latestTeamExtension();
     final extension = writeTeamExtensionFlag(
-      _serverExtensionCache,
+      latestExtension,
       kTeamExtensionForbidRecall,
       value,
     );
@@ -1077,8 +1088,9 @@ class _TeamKitManageV2PageState extends State<TeamKitManageV2Page> {
       _forbidMemberAddFriend = value;
     });
 
+    final latestExtension = await _latestTeamExtension();
     final extension = writeTeamExtensionFlag(
-      _serverExtensionCache,
+      latestExtension,
       kTeamExtensionForbidAddFriend,
       value,
     );
@@ -1132,9 +1144,10 @@ class _TeamKitManageV2PageState extends State<TeamKitManageV2Page> {
     });
 
     final int timestampToPersist = _announcePopupTimestamp ?? 0;
+    final latestExtension = await _latestTeamExtension();
 
     var extension = writeTeamExtensionValue(
-      _serverExtensionCache,
+      latestExtension,
       kTeamExtensionAnnounceTimestamp,
       timestampToPersist,
     );
@@ -1194,8 +1207,9 @@ class _TeamKitManageV2PageState extends State<TeamKitManageV2Page> {
       _textOnlyMode = value;
     });
 
+    final latestExtension = await _latestTeamExtension();
     final extension = writeTeamExtensionFlag(
-      _serverExtensionCache,
+      latestExtension,
       kTeamExtensionTextOnlyMode,
       value,
     );

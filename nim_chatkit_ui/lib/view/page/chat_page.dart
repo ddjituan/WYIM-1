@@ -29,6 +29,7 @@ import 'package:nim_chatkit/services/message/nim_chat_cache.dart';
 import 'package:nim_chatkit/services/team/team_provider.dart';
 import 'package:nim_chatkit/message/merge_message.dart';
 import 'package:nim_chatkit/repo/chat_message_repo.dart';
+import 'package:nim_chatkit/repo/team_repo.dart';
 import 'package:nim_chatkit_ui/helper/navigation_helper.dart';
 import 'package:nim_chatkit_ui/helper/merge_message_helper.dart';
 import 'package:nim_chatkit_ui/router/chat_route_names.dart';
@@ -141,6 +142,7 @@ class BottomOption extends StatelessWidget {
 class ChatPageState extends BaseState<ChatPage> with RouteAware {
   static const String _teamTopMessageKey = 'topMessage';
   static const String _teamTopMessageAltKey = 'yxTopMessage';
+  static const String _teamLastOptKey = 'lastOpt';
   late AutoScrollController autoController;
   final GlobalKey<dynamic> _inputField = GlobalKey();
   final GlobalKey<ChatKitMessageListState> _messageListKey =
@@ -186,7 +188,6 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
   // Pin message preview
   NIMMessage? _currentPinnedMessage;
   String? _currentPinnedPreviewText;
-  bool _loadingPinnedMessage = false;
   StreamSubscription<NIMMessagePinNotification>? _pinSubscription;
   ChatViewModel? _cachedViewModel;
   String? _consumedNavigationAnchorKey;
@@ -843,12 +844,11 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
       _initQuickReplyPreferences();
     }
     if (IMKitClient.enablePin) {
-      unawaited(_loadPinnedMessagePreviewFromTeamExtension());
-      _loadPinnedMessagePreview();
+      unawaited(_syncPinnedPreviewFromExtensionAndRemote());
       _pinSubscription = NimCore
           .instance.messageService.onMessagePinNotification
           .listen((event) {
-        _loadPinnedMessagePreview();
+        unawaited(_syncPinnedPreviewFromExtensionAndRemote());
       });
     }
     Future.delayed(const Duration(milliseconds: 500), () {
@@ -1244,110 +1244,66 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
     );
   }
 
-  Future<void> _loadPinnedMessagePreview() async {
-    _info('loadPinnedMessagePreview start');
-    if (_loadingPinnedMessage || !IMKitClient.enablePin) {
+  Future<void> _syncPinnedPreviewFromExtensionAndRemote() async {
+    final extensionState = await _loadPinnedMessagePreviewFromTeamExtension();
+    final remoteState = await _queryLatestPinnedFromRemote();
+    if (!remoteState.queried || !mounted) {
       return;
     }
-    _loadingPinnedMessage = true;
-    try {
-      final result = await NimCore.instance.messageService
-          .getPinnedMessageList(conversationId: widget.conversationId);
-      if (!mounted) {
-        return;
-      }
 
-      if (!result.isSuccess || result.data?.isEmpty != false) {
-        setState(() {
-          _currentPinnedMessage = null;
-          _currentPinnedPreviewText = null;
-        });
-        _info('loadPinnedMessagePreview empty');
-        return;
-      }
-
-      final sorted = [...result.data!]..sort((a, b) {
-          final left =
-              a.messageRefer?.createTime ?? a.createTime ?? a.updateTime ?? 0;
-          final right =
-              b.messageRefer?.createTime ?? b.createTime ?? b.updateTime ?? 0;
-          return right.compareTo(left); // 按消息时间降序，最新优先
-        });
-
-      NIMMessage? latestPinnedMessage;
-      final latestRefer = sorted.first.messageRefer;
-      if (latestRefer != null) {
-        final msgRes = await NimCore.instance.messageService
-            .getMessageListByRefers(messageRefers: [latestRefer]);
-        if (msgRes.isSuccess && msgRes.data?.isNotEmpty == true) {
-          latestPinnedMessage = msgRes.data!.first;
-        }
-      }
-
-      setState(() {
-        _currentPinnedMessage = latestPinnedMessage;
-        _currentPinnedPreviewText = latestPinnedMessage == null
-            ? null
-            : ChatMessageHelper.getMessageBrief(latestPinnedMessage);
-      });
-      _info(
-          'loadPinnedMessagePreview ok hasMsg:${latestPinnedMessage != null}');
-    } catch (_) {
-      if (!mounted) {
-        return;
-      }
-      setState(() {
-        _currentPinnedMessage = null;
-        _currentPinnedPreviewText = null;
-      });
-      _info('loadPinnedMessagePreview error');
-    } finally {
-      _loadingPinnedMessage = false;
-      _info('loadPinnedMessagePreview end');
+    if (_isSamePinnedState(extensionState, remoteState)) {
+      return;
     }
+
+    _applyPinnedPreviewFromRemote(remoteState);
+    await _syncTeamTopMessageExtensionFromRemote(remoteState);
   }
 
-  Future<void> _loadPinnedMessagePreviewFromTeamExtension() async {
+  Future<_PinnedExtensionState>
+      _loadPinnedMessagePreviewFromTeamExtension() async {
     if (widget.conversationType != NIMConversationType.team &&
         widget.conversationType != NIMConversationType.superTeam) {
-      return;
+      return const _PinnedExtensionState.none();
     }
     final extension = _cachedViewModel?.teamInfo?.serverExtension ??
         NIMChatCache.instance.teamInfo?.serverExtension;
     if (extension?.isNotEmpty != true) {
-      return;
+      return const _PinnedExtensionState.none();
     }
 
     try {
       final decoded = jsonDecode(extension!);
       if (decoded is! Map) {
-        return;
+        return const _PinnedExtensionState.none();
       }
       final map = Map<String, dynamic>.from(decoded);
       final dynamic topInfo =
           map[_teamTopMessageKey] ?? map[_teamTopMessageAltKey];
       if (topInfo is! Map) {
-        return;
+        return const _PinnedExtensionState.none();
       }
       final topMap = Map<String, dynamic>.from(topInfo);
+      final state = _PinnedExtensionState.fromTopMap(topMap);
       final operation = topMap['operation'];
       if (operation is num && operation.toInt() == 1) {
         if (mounted) {
           setState(() {
+            _currentPinnedMessage = null;
             _currentPinnedPreviewText = null;
           });
         }
-        return;
+        return state;
       }
       final previewContent = topMap['previewContent']?.toString();
       if (previewContent?.isNotEmpty == true && mounted) {
         setState(() {
+          _currentPinnedMessage = null;
           _currentPinnedPreviewText = previewContent;
         });
       }
       final messageClientId = topMap['idClient']?.toString();
       if (messageClientId == null || messageClientId.isEmpty) {
-        return;
+        return state;
       }
 
       final rawTime = topMap['time'];
@@ -1375,7 +1331,7 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
       final msgRes = await NimCore.instance.messageService
           .getMessageListByRefers(messageRefers: [refer]);
       if (!mounted) {
-        return;
+        return state;
       }
       if (msgRes.isSuccess && msgRes.data?.isNotEmpty == true) {
         setState(() {
@@ -1384,7 +1340,169 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
               ChatMessageHelper.getMessageBrief(msgRes.data!.first);
         });
       }
-    } catch (_) {}
+      return state;
+    } catch (_) {
+      return const _PinnedExtensionState.none();
+    }
+  }
+
+  Future<_PinnedRemoteState> _queryLatestPinnedFromRemote() async {
+    if (!IMKitClient.enablePin) {
+      return const _PinnedRemoteState.notQueried();
+    }
+    try {
+      final result = await NimCore.instance.messageService
+          .getPinnedMessageList(conversationId: widget.conversationId);
+      if (!result.isSuccess) {
+        return const _PinnedRemoteState.notQueried();
+      }
+      if (result.data?.isEmpty != false) {
+        return const _PinnedRemoteState.queried();
+      }
+      final sorted = [...result.data!]..sort((a, b) {
+          final left =
+              a.messageRefer?.createTime ?? a.createTime ?? a.updateTime ?? 0;
+          final right =
+              b.messageRefer?.createTime ?? b.createTime ?? b.updateTime ?? 0;
+          return right.compareTo(left);
+        });
+      final latestRefer = sorted.first.messageRefer;
+      if (latestRefer == null) {
+        return const _PinnedRemoteState.queried();
+      }
+      NIMMessage? latestPinnedMessage;
+      final msgRes = await NimCore.instance.messageService
+          .getMessageListByRefers(messageRefers: [latestRefer]);
+      if (msgRes.isSuccess && msgRes.data?.isNotEmpty == true) {
+        latestPinnedMessage = msgRes.data!.first;
+      }
+      return _PinnedRemoteState.queried(
+        message: latestPinnedMessage,
+        refer: latestRefer,
+      );
+    } catch (_) {
+      return const _PinnedRemoteState.notQueried();
+    }
+  }
+
+  bool _isSamePinnedState(
+      _PinnedExtensionState extensionState, _PinnedRemoteState remoteState) {
+    final extHasPin = extensionState.hasTopInfo && !extensionState.removed;
+    final remoteHasPin =
+        remoteState.message != null || remoteState.refer != null;
+
+    if (!extHasPin && !remoteHasPin) {
+      return true;
+    }
+    if (extHasPin != remoteHasPin) {
+      return false;
+    }
+
+    final remoteMessage = remoteState.message;
+    if (remoteMessage != null) {
+      if (extensionState.clientId?.isNotEmpty == true &&
+          remoteMessage.messageClientId?.isNotEmpty == true) {
+        return extensionState.clientId == remoteMessage.messageClientId;
+      }
+      if (extensionState.serverId?.isNotEmpty == true &&
+          remoteMessage.messageServerId?.isNotEmpty == true &&
+          remoteMessage.messageServerId != '-1' &&
+          remoteMessage.messageServerId != '0') {
+        return extensionState.serverId == remoteMessage.messageServerId;
+      }
+      return extensionState.createTime == remoteMessage.createTime &&
+          extensionState.senderId == remoteMessage.senderId;
+    }
+
+    final refer = remoteState.refer;
+    if (refer == null) {
+      return false;
+    }
+    if (extensionState.clientId?.isNotEmpty == true &&
+        refer.messageClientId?.isNotEmpty == true) {
+      return extensionState.clientId == refer.messageClientId;
+    }
+    if (extensionState.serverId?.isNotEmpty == true &&
+        refer.messageServerId?.isNotEmpty == true &&
+        refer.messageServerId != '-1' &&
+        refer.messageServerId != '0') {
+      return extensionState.serverId == refer.messageServerId;
+    }
+    return extensionState.createTime == refer.createTime &&
+        extensionState.senderId == refer.senderId;
+  }
+
+  void _applyPinnedPreviewFromRemote(_PinnedRemoteState remoteState) {
+    if (!mounted) {
+      return;
+    }
+    final latestPinnedMessage = remoteState.message;
+    setState(() {
+      _currentPinnedMessage = latestPinnedMessage;
+      _currentPinnedPreviewText = latestPinnedMessage == null
+          ? null
+          : ChatMessageHelper.getMessageBrief(latestPinnedMessage);
+    });
+  }
+
+  Future<void> _syncTeamTopMessageExtensionFromRemote(
+      _PinnedRemoteState remoteState) async {
+    if (widget.conversationType != NIMConversationType.team &&
+        widget.conversationType != NIMConversationType.superTeam) {
+      return;
+    }
+    final teamId = ChatKitUtils.getConversationTargetId(widget.conversationId);
+    if (teamId.isEmpty) {
+      return;
+    }
+    final teamType = widget.conversationType == NIMConversationType.superTeam
+        ? NIMTeamType.typeSuper
+        : NIMTeamType.typeNormal;
+    final latestTeam = await TeamRepo.getTeamInfo(teamId, teamType);
+    final extensionText = latestTeam?.serverExtension ??
+        _cachedViewModel?.teamInfo?.serverExtension;
+    Map<String, dynamic> extMap = <String, dynamic>{};
+    if (extensionText?.isNotEmpty == true) {
+      try {
+        final parsed = jsonDecode(extensionText!);
+        if (parsed is Map) {
+          extMap = Map<String, dynamic>.from(parsed);
+        }
+      } catch (_) {}
+    }
+
+    final topMessageKey = extMap.containsKey(_teamTopMessageKey)
+        ? _teamTopMessageKey
+        : (extMap.containsKey(_teamTopMessageAltKey)
+            ? _teamTopMessageAltKey
+            : _teamTopMessageKey);
+    final message = remoteState.message;
+    final refer = remoteState.refer;
+    final operation = message == null && refer == null ? 1 : 0;
+    final payload = <String, dynamic>{
+      "idClient": message?.messageClientId ?? refer?.messageClientId,
+      "scene":
+          message?.conversationType?.index ?? widget.conversationType.index,
+      "from": message?.senderId ?? refer?.senderId,
+      "receiverId": message?.receiverId ?? refer?.receiverId,
+      "to": message?.conversationId ??
+          refer?.conversationId ??
+          widget.conversationId,
+      "idServer": message?.messageServerId ?? refer?.messageServerId,
+      "time": message?.createTime ?? refer?.createTime ?? 0,
+      "operator": IMKitClient.account(),
+      "operation": operation,
+      "previewContent": operation == 0 && message != null
+          ? ChatMessageHelper.getMessageBrief(message)
+          : "",
+      "previewSenderName": _cachedViewModel?.chatTitle,
+      "previewThumbUrl": "",
+      "previewIsVideo":
+          operation == 0 && message?.attachment is NIMMessageVideoAttachment,
+    };
+    extMap[topMessageKey] = payload;
+    extMap[_teamLastOptKey] = topMessageKey;
+    await TeamRepo.updateTeamExtension(teamId, teamType, jsonEncode(extMap));
   }
 
   int _findMessageIndex(List<ChatMessage> messages, NIMMessage target) {
@@ -2429,6 +2547,72 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
           }),
     );
   }
+}
+
+class _PinnedExtensionState {
+  final bool hasTopInfo;
+  final bool removed;
+  final String? clientId;
+  final String? serverId;
+  final int? createTime;
+  final String? senderId;
+
+  const _PinnedExtensionState({
+    required this.hasTopInfo,
+    required this.removed,
+    this.clientId,
+    this.serverId,
+    this.createTime,
+    this.senderId,
+  });
+
+  const _PinnedExtensionState.none()
+      : hasTopInfo = false,
+        removed = false,
+        clientId = null,
+        serverId = null,
+        createTime = null,
+        senderId = null;
+
+  factory _PinnedExtensionState.fromTopMap(Map<String, dynamic> topMap) {
+    final operation = topMap['operation'];
+    final dynamic rawTime = topMap['time'];
+    int? createTime;
+    if (rawTime is int) {
+      createTime = rawTime;
+    } else if (rawTime is num) {
+      createTime = rawTime.toInt();
+    } else if (rawTime is String) {
+      createTime = int.tryParse(rawTime);
+    }
+    if (createTime != null && createTime > 0 && createTime < 100000000000) {
+      createTime = createTime * 1000;
+    }
+    return _PinnedExtensionState(
+      hasTopInfo: true,
+      removed: operation is num && operation.toInt() == 1,
+      clientId: topMap['idClient']?.toString(),
+      serverId: topMap['idServer']?.toString(),
+      createTime: createTime,
+      senderId: topMap['from']?.toString(),
+    );
+  }
+}
+
+class _PinnedRemoteState {
+  final bool queried;
+  final NIMMessage? message;
+  final NIMMessageRefer? refer;
+
+  const _PinnedRemoteState.notQueried()
+      : queried = false,
+        message = null,
+        refer = null;
+
+  const _PinnedRemoteState.queried({
+    this.message,
+    this.refer,
+  }) : queried = true;
 }
 
 Widget _buildDesktopSelectableText(
