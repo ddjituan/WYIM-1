@@ -1059,7 +1059,7 @@ class BottomInputFieldState extends State<BottomInputField>
       permissionState = await AssetPicker.permissionCheck(
         requestOption: PermissionRequestOption(
           androidPermission: const AndroidPermission(
-            type: RequestType.image,
+            type: RequestType.common,
             mediaLocation: false,
           ),
         ),
@@ -1085,7 +1085,7 @@ class BottomInputFieldState extends State<BottomInputField>
 
     List<AssetEntity>? result;
     try {
-      result = await _pickChatImageAssets();
+      result = await _pickChatAssets();
     } catch (_) {
       await PermissionDialogHelper.showPermissionDeniedDialog(
         context,
@@ -1181,14 +1181,15 @@ class BottomInputFieldState extends State<BottomInputField>
     await Future.delayed(const Duration(milliseconds: 120));
   }
 
-  Future<List<AssetEntity>?> _pickChatImageAssets() {
+  Future<List<AssetEntity>?> _pickChatAssets() {
     return AssetPicker.pickAssets(
       context,
       pickerConfig: AssetPickerConfig(
-        requestType: RequestType.image,
+        requestType: RequestType.common,
         maxAssets: 9,
         shouldRevertGrid: false,
         limitedPermissionOverlayPredicate: (state) => false,
+        specialPickerType: SpecialPickerType.wechatMoment,
       ),
     );
   }
