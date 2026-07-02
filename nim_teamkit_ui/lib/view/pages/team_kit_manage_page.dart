@@ -218,13 +218,23 @@ class _TeamKitManagerPageState extends State<TeamKitManagerPage> {
               if (value != null) {
                 var aitModel =
                     value == 1 ? aitPrivilegeAll : aitPrivilegeManager;
-                TeamRepo.updateTeamExtension(team.teamId, team.teamType,
-                        _updateTeamExtensionByAitPrivilegeAll(aitModel))
-                    .then((value) async {
-                  if (value == false) {
+                () async {
+                  final NIMTeam? latestTeam =
+                      await TeamRepo.getTeamInfo(team.teamId, team.teamType);
+                  final latestExtension =
+                      latestTeam?.serverExtension ?? team.serverExtension;
+                  final success = await TeamRepo.updateTeamExtension(
+                    team.teamId,
+                    team.teamType,
+                    _updateTeamExtensionByAitPrivilegeAll(
+                      aitModel,
+                      latestExtension,
+                    ),
+                  );
+                  if (!success) {
                     ChatToast.toast(S.of(context).teamSettingFailed);
                   }
-                });
+                }();
               }
             });
           },
@@ -291,8 +301,8 @@ class _TeamKitManagerPageState extends State<TeamKitManagerPage> {
     );
   }
 
-  String _updateTeamExtensionByAitPrivilegeAll(String aitModel) {
-    var extension = widget.team.serverExtension;
+  String _updateTeamExtensionByAitPrivilegeAll(
+      String aitModel, String? extension) {
     if (extension?.isNotEmpty == true) {
       var extMap = (json.decode(extension!) as Map?)?.cast<dynamic, dynamic>();
       if (extMap != null) {
