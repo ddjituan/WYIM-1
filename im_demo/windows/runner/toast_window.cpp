@@ -8,10 +8,57 @@
 using namespace Gdiplus;
 #include <windowsx.h>
 
-static RECT GetWorkArea() {
+static RECT GetDefaultWorkArea() {
   RECT rc{};
   SystemParametersInfoW(SPI_GETWORKAREA, 0, &rc, 0);
   return rc;
+}
+
+static HWND FindToastOwnerWindow() {
+  struct FindWindowState {
+    DWORD process_id;
+    HWND result = nullptr;
+  } state{GetCurrentProcessId(), nullptr};
+
+  EnumWindows(
+      [](HWND hwnd, LPARAM lParam) -> BOOL {
+        auto* state = reinterpret_cast<FindWindowState*>(lParam);
+        if (!state || state->result) return FALSE;
+
+        DWORD window_process_id = 0;
+        GetWindowThreadProcessId(hwnd, &window_process_id);
+        if (window_process_id != state->process_id) return TRUE;
+        if (!IsWindowVisible(hwnd)) return TRUE;
+        if (GetWindow(hwnd, GW_OWNER) != nullptr) return TRUE;
+
+        wchar_t class_name[128]{};
+        GetClassNameW(hwnd, class_name, 128);
+        if (wcscmp(class_name, L"NativeToastWindow") == 0) return TRUE;
+
+        state->result = hwnd;
+        return FALSE;
+      },
+      reinterpret_cast<LPARAM>(&state));
+
+  return state.result;
+}
+
+static RECT GetWorkAreaForWindow(HWND hWnd) {
+  HWND anchor = GetWindow(hWnd, GW_OWNER);
+  if (!anchor || !IsWindow(anchor)) {
+    anchor = hWnd;
+  }
+
+  if (anchor && IsWindow(anchor)) {
+    MONITORINFO monitor_info{};
+    monitor_info.cbSize = sizeof(monitor_info);
+    HMONITOR monitor = MonitorFromWindow(anchor, MONITOR_DEFAULTTONEAREST);
+    if (monitor && GetMonitorInfoW(monitor, &monitor_info)) {
+      return monitor_info.rcWork;
+    }
+  }
+
+  return GetDefaultWorkArea();
 }
 
 static HFONT CreateDefaultFont(int height) {
@@ -89,10 +136,11 @@ void ToastWindow::Show(const ToastPayload& payload) {
 
   DWORD exStyle = WS_EX_TOOLWINDOW | WS_EX_TOPMOST | WS_EX_NOACTIVATE | WS_EX_LAYERED;
   DWORD style = WS_POPUP;
+  HWND owner = FindToastOwnerWindow();
 
   HWND hWnd = CreateWindowExW(exStyle, L"NativeToastWindow", L"",
                               style, CW_USEDEFAULT, CW_USEDEFAULT, width, height,
-                              nullptr, nullptr, s_hinst_, nullptr);
+                              owner, nullptr, s_hinst_, nullptr);
   if (!hWnd) return;
 
   auto data = std::make_shared<InstanceData>();
@@ -156,7 +204,7 @@ void ToastWindow::Show(const ToastPayload& payload) {
 }
 
 void ToastWindow::PositionAndShow(HWND hWnd) {
-  RECT wa = GetWorkArea();
+  RECT wa = GetWorkAreaForWindow(hWnd);
   const int margin = 16;
   const int gap = 8;
 
@@ -175,6 +223,7 @@ void ToastWindow::PositionAndShow(HWND hWnd) {
   SetWindowPos(hWnd, HWND_TOPMOST, x, y, width, height,
                SWP_NOACTIVATE | SWP_SHOWWINDOW);
   ShowWindow(hWnd, SW_SHOWNOACTIVATE);
+  UpdateWindow(hWnd);
 
   auto* dataHolder = reinterpret_cast<std::shared_ptr<InstanceData>*>(GetWindowLongPtrW(hWnd, GWLP_USERDATA));
   int duration = dataHolder && *dataHolder ? (*dataHolder)->payload.duration_ms : 5000;
