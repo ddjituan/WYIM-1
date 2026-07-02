@@ -39,6 +39,11 @@ class _TeamAnnouncementPageState extends State<TeamAnnouncementPage> {
     _announcement = _team.announcement ?? '';
   }
 
+  Future<String?> _latestTeamExtension() async {
+    final latestTeam = await TeamRepo.getTeamInfo(_team.teamId, _team.teamType);
+    return latestTeam?.serverExtension ?? _team.serverExtension;
+  }
+
   Future<bool> _updateAnnouncement(String value) async {
     final appStrings = AppStrings.S.of(context);
     if (_saving) {
@@ -62,8 +67,9 @@ class _TeamAnnouncementPageState extends State<TeamAnnouncementPage> {
       return false;
     }
     final timestamp = DateTime.now().millisecondsSinceEpoch;
+    final latestExtension = await _latestTeamExtension();
     final updatedExtension = writeTeamExtensionValue(
-      _team.serverExtension,
+      latestExtension,
       kTeamExtensionAnnounceTimestamp,
       timestamp,
     );
