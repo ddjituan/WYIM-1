@@ -1189,6 +1189,7 @@ class BottomInputFieldState extends State<BottomInputField>
         maxAssets: 9,
         shouldRevertGrid: false,
         limitedPermissionOverlayPredicate: (state) => false,
+        specialPickerType: SpecialPickerType.wechatMoment,
       ),
     );
   }
