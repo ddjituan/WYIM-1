@@ -11,6 +11,7 @@ class WindowsToolbar extends StatelessWidget {
     this.title,
     this.backgroundColor,
     this.iconColor,
+    this.onDebugPressed,
     this.hideOnClose = true,
     this.onClose,
   }) : super(key: key);
@@ -18,6 +19,7 @@ class WindowsToolbar extends StatelessWidget {
   final String? title;
   final Color? backgroundColor;
   final Color? iconColor;
+  final VoidCallback? onDebugPressed;
   final bool hideOnClose;
   final VoidCallback? onClose;
 
@@ -42,7 +44,8 @@ class WindowsToolbar extends StatelessWidget {
         backgroundColor ?? theme.colorScheme.surface;
     final Color resolvedIconColor =
         iconColor ?? theme.colorScheme.onSurface.withValues(alpha: 0.8);
-    final TextStyle resolvedTextStyle = theme.textTheme.titleSmall ??
+    final TextStyle resolvedTextStyle =
+        theme.textTheme.titleSmall ??
         const TextStyle(fontSize: 14, fontWeight: FontWeight.w500);
 
     return Container(
@@ -60,7 +63,25 @@ class WindowsToolbar extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const SizedBox(width: 140),
+          SizedBox(
+            width: 140,
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: kDebugMode && onDebugPressed != null
+                  ? Padding(
+                      padding: const EdgeInsets.only(left: 8),
+                      child: _ToolbarActionButton(
+                        label: 'Toast',
+                        icon: Icons.bug_report_outlined,
+                        iconColor: resolvedIconColor,
+                        borderColor: resolvedIconColor.withValues(alpha: 0.18),
+                        backgroundColor: resolvedBackground,
+                        onPressed: onDebugPressed!,
+                      ),
+                    )
+                  : const SizedBox.shrink(),
+            ),
+          ),
           Expanded(
             child: GestureDetector(
               behavior: HitTestBehavior.translucent,
@@ -122,6 +143,81 @@ class WindowsToolbar extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _ToolbarActionButton extends StatefulWidget {
+  const _ToolbarActionButton({
+    required this.label,
+    required this.icon,
+    required this.iconColor,
+    required this.borderColor,
+    required this.backgroundColor,
+    required this.onPressed,
+  });
+
+  final String label;
+  final IconData icon;
+  final Color iconColor;
+  final Color borderColor;
+  final Color backgroundColor;
+  final VoidCallback onPressed;
+
+  @override
+  State<_ToolbarActionButton> createState() => _ToolbarActionButtonState();
+}
+
+class _ToolbarActionButtonState extends State<_ToolbarActionButton> {
+  bool _hovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final bg = _hovered
+        ? widget.iconColor.withValues(alpha: 0.08)
+        : widget.backgroundColor;
+
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) {
+        setState(() {
+          _hovered = true;
+        });
+      },
+      onExit: (_) {
+        setState(() {
+          _hovered = false;
+        });
+      },
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: widget.onPressed,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 150),
+          height: 28,
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          decoration: BoxDecoration(
+            color: bg,
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: widget.borderColor),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(widget.icon, size: 15, color: widget.iconColor),
+              const SizedBox(width: 6),
+              Text(
+                widget.label,
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: widget.iconColor,
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
