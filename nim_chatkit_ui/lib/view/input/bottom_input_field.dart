@@ -13,6 +13,7 @@ import 'package:common/common.dart';
 import 'package:desktop_drop/desktop_drop.dart';
 import 'package:extended_text_field/extended_text_field.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/foundation.dart';
@@ -370,60 +371,6 @@ class BottomInputFieldState extends State<BottomInputField>
       _currentType = ActionConstants.emoji;
     }
     setState(() {});
-  }
-
-  void showImagePicker(
-      BuildContext context, RequestType requestType, int maxAssets) async {
-    final List<AssetEntity>? result = await AssetPicker.pickAssets(context,
-        pickerConfig: AssetPickerConfig(
-          requestType: requestType,
-          shouldRevertGrid: false,
-          maxAssets: maxAssets,
-          limitedPermissionOverlayPredicate: (state) => false,
-        ));
-    if (result != null) {
-      for (var entity in result) {
-        final File? file = await entity.originFile;
-        if (file != null) {
-          if (requestType == RequestType.image) {
-            String? imageType;
-            if (file.path.lastIndexOf('.') + 1 < file.path.length) {
-              imageType = file.path.substring(file.path.lastIndexOf('.') + 1);
-            }
-            final int? allowance = _prepareSpeakIntervalAllowance();
-            if (allowance == null) {
-              return;
-            }
-            _viewModel.sendImageMessage(
-                file.path, entity.title, entity.width, entity.height,
-                imageType: imageType);
-            if (allowance > 0) {
-              _startSpeakIntervalCountdown(allowance);
-              return;
-            }
-          } else if (requestType == RequestType.video) {
-            var size = await file.length();
-            int overSize =
-                ChatKitClient.instance.chatUIConfig.maxVideoSize ?? 200;
-            if (size > overSize * 1024 * 1024) {
-              ChatToast.toast(
-                  S.of(context).chatMessageFileSizeOverLimit("$overSize"));
-              return;
-            }
-            final int? allowance = _prepareSpeakIntervalAllowance();
-            if (allowance == null) {
-              return;
-            }
-            _viewModel.sendVideoMessage(file.path, entity.title,
-                entity.duration * 1000, entity.width, entity.height);
-            if (allowance > 0) {
-              _startSpeakIntervalCountdown(allowance);
-              return;
-            }
-          }
-        }
-      }
-    }
   }
 
   _onImageActionTap(
@@ -1137,17 +1084,18 @@ class BottomInputFieldState extends State<BottomInputField>
           return;
         }
       } else {
+        final File fileToSend = await _prepareCompressedImageForSend(file);
         String? imageType;
-        final extIndex = file.path.lastIndexOf('.');
-        if (extIndex >= 0 && extIndex < file.path.length - 1) {
-          imageType = file.path.substring(extIndex + 1);
+        final extIndex = fileToSend.path.lastIndexOf('.');
+        if (extIndex >= 0 && extIndex < fileToSend.path.length - 1) {
+          imageType = fileToSend.path.substring(extIndex + 1);
         }
         final int? allowance = _prepareSpeakIntervalAllowance();
         if (allowance == null) {
           return;
         }
         _viewModel.sendImageMessage(
-          file.path,
+          fileToSend.path,
           asset.title,
           asset.width,
           asset.height,
@@ -1239,7 +1187,7 @@ class BottomInputFieldState extends State<BottomInputField>
     try {
       final XFile? photo = await _cameraPicker.pickImage(
         source: ImageSource.camera,
-        imageQuality: 85,
+        imageQuality: 80,
       );
       if (photo == null) {
         return;
@@ -2409,6 +2357,40 @@ class BottomInputFieldState extends State<BottomInputField>
     }
     final ext = _imageExtensionFromPath(path);
     return 'image_${DateTime.now().millisecondsSinceEpoch}.$ext';
+  }
+
+  Future<File> _prepareCompressedImageForSend(File sourceFile) async {
+    final compressedPath = await _compressImageToJpeg(sourceFile.path);
+    if (compressedPath == null || compressedPath.isEmpty) {
+      return sourceFile;
+    }
+    final compressedFile = File(compressedPath);
+    if (!compressedFile.existsSync()) {
+      return sourceFile;
+    }
+    return compressedFile;
+  }
+
+  Future<String?> _compressImageToJpeg(String sourcePath) async {
+    try {
+      final tempDir = await getTemporaryDirectory();
+      final fileName = _fileNameFromPath(sourcePath);
+      final dotIndex = fileName.lastIndexOf('.');
+      final baseName =
+          dotIndex > 0 ? fileName.substring(0, dotIndex) : fileName;
+      final targetPath =
+          '${tempDir.path}/${baseName}_${DateTime.now().microsecondsSinceEpoch}.jpg';
+      final result = await FlutterImageCompress.compressAndGetFile(
+        sourcePath,
+        targetPath,
+        format: CompressFormat.jpeg,
+        quality: 80,
+        keepExif: true,
+      );
+      return result?.path;
+    } catch (_) {
+      return null;
+    }
   }
 
   // ignore: unused_element
