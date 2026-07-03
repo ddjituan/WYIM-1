@@ -8,6 +8,7 @@ import 'dart:ui';
 
 import 'package:common/common.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
@@ -430,12 +431,80 @@ class _MorePanelState extends BaseState<MorePanel> {
         moduleName: 'more action',
         content: 'take photo path:${photo?.path}');
     if (photo != null) {
-      final codec =
-          await instantiateImageCodec(File(photo.path).readAsBytesSync());
+      final sourceFile = File(photo.path);
+      final fileToSend = await _prepareCompressedImageForSend(sourceFile);
+      final codec = await instantiateImageCodec(fileToSend.readAsBytesSync());
       final frame = await codec.getNextFrame();
+      final fileName = _fileNameFromPath(fileToSend.path);
       context.read<ChatViewModel>().sendImageMessage(
-          photo.path, photo.name, frame.image.width, frame.image.height);
+          fileToSend.path, fileName, frame.image.width, frame.image.height);
     }
+  }
+
+  Future<File> _prepareCompressedImageForSend(File sourceFile) async {
+    if (!sourceFile.existsSync()) {
+      return sourceFile;
+    }
+    final originalBytes = await sourceFile.length();
+    final compressedPath = await _compressImageToJpeg(sourceFile.path);
+    if (compressedPath == null || compressedPath.isEmpty) {
+      print(
+          '[ImageCompress] before=${_formatFileSize(originalBytes)}, after=${_formatFileSize(originalBytes)} use=source (compress failed)');
+      return sourceFile;
+    }
+    final compressedFile = File(compressedPath);
+    if (!compressedFile.existsSync()) {
+      print(
+          '[ImageCompress] before=${_formatFileSize(originalBytes)}, after=${_formatFileSize(originalBytes)} use=source (compressed file missing)');
+      return sourceFile;
+    }
+    final compressedBytes = await compressedFile.length();
+    if (compressedBytes < originalBytes) {
+      print(
+          '[ImageCompress] before=${_formatFileSize(originalBytes)}, after=${_formatFileSize(compressedBytes)} use=compressed');
+      return compressedFile;
+    }
+    print(
+        '[ImageCompress] before=${_formatFileSize(originalBytes)}, after=${_formatFileSize(compressedBytes)} use=source (compressed not smaller)');
+    try {
+      await compressedFile.delete();
+    } catch (_) {}
+    return sourceFile;
+  }
+
+  Future<String?> _compressImageToJpeg(String sourcePath) async {
+    try {
+      final fileName = _fileNameFromPath(sourcePath);
+      final dotIndex = fileName.lastIndexOf('.');
+      final baseName =
+          dotIndex > 0 ? fileName.substring(0, dotIndex) : fileName;
+      final targetPath =
+          '${Directory.systemTemp.path}/${baseName}_${DateTime.now().microsecondsSinceEpoch}.jpg';
+      final result = await FlutterImageCompress.compressAndGetFile(
+        sourcePath,
+        targetPath,
+        format: CompressFormat.jpeg,
+        quality: 80,
+        keepExif: true,
+      );
+      return result?.path;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  String _formatFileSize(int bytes) {
+    final mb = bytes / (1024 * 1024);
+    return '${mb.toStringAsFixed(2)}MB(${bytes}B)';
+  }
+
+  String _fileNameFromPath(String path) {
+    final normalized = path.replaceAll('\\', '/');
+    final segments = normalized.split('/');
+    if (segments.isNotEmpty && segments.last.isNotEmpty) {
+      return segments.last;
+    }
+    return 'image_${DateTime.now().millisecondsSinceEpoch}.jpg';
   }
 
   _onTakeVideo() async {
