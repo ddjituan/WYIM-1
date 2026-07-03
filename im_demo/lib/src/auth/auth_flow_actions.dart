@@ -43,8 +43,6 @@ Future<AuthResult> registerAccount(
     ),
   );
 
-  NimCore.instance.loginService.loginExtensionProvider = null;
-
   String msg;
   switch (result.code) {
     case 20001:
@@ -136,8 +134,6 @@ Future<AuthResult> resetPassword(
       retryCount: 0,
     ),
   );
-
-  NimCore.instance.loginService.loginExtensionProvider = null;
 
   String msg;
   switch (result.code) {

@@ -357,7 +357,9 @@ class _TeamKitManageV2PageState extends State<TeamKitManageV2Page> {
       positiveContent: S.of(context).teamManageUnmuteAction,
       navigateContent: S.of(context).teamCancel,
     ).then((value) {
-      _handleUnmuteMember(member);
+      if (value == true) {
+        _handleUnmuteMember(member);
+      }
     });
   }
 
@@ -395,25 +397,32 @@ class _TeamKitManageV2PageState extends State<TeamKitManageV2Page> {
       return const SizedBox.shrink();
     }
 
-    final List<Widget> mutedTiles = <Widget>[];
-    for (var i = 0; i < _mutedMembers.length; i++) {
-      mutedTiles.add(_buildMutedMemberItem(_mutedMembers[i]));
-      if (i != _mutedMembers.length - 1) {
-        mutedTiles.add(const Divider(
-          height: 1,
-          indent: 72,
-          color: Color(0xFFE5E6EB),
-        ));
-      }
-    }
+    const double itemEstimatedHeight = 66;
+    const double itemDividerHeight = 1;
+    const double maxListHeight = 360;
+    final double estimatedHeight =
+        _mutedMembers.length * (itemEstimatedHeight + itemDividerHeight);
+    final double listHeight =
+        estimatedHeight.clamp(0, maxListHeight).toDouble();
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(12),
       child: Container(
         color: Colors.white,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: mutedTiles,
+        child: SizedBox(
+          height: listHeight,
+          child: ListView.separated(
+            primary: false,
+            itemCount: _mutedMembers.length,
+            itemBuilder: (_, index) {
+              return _buildMutedMemberItem(_mutedMembers[index]);
+            },
+            separatorBuilder: (_, __) => const Divider(
+              height: 1,
+              indent: 72,
+              color: Color(0xFFE5E6EB),
+            ),
+          ),
         ),
       ),
     );
