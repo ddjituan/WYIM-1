@@ -19,6 +19,12 @@ class SearchKitClientLocalizationsZh extends SearchKitClientLocalizations {
   String get searchSearchHit => '请输入你要搜索的关键字';
 
   @override
+  String get messageSearchTitle => '历史记录';
+
+  @override
+  String get messageSearchHint => '搜索聊天内容';
+
+  @override
   String get searchSearchFriend => '好友';
 
   @override

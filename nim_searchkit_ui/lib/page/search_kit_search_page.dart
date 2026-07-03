@@ -3,6 +3,7 @@
 // found in the LICENSE file.
 
 import 'package:common/common.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:go_router/go_router.dart';
@@ -23,9 +24,15 @@ import 'package:nim_chatkit/model/hit_type.dart';
 import 'package:nim_chatkit/model/team_search_info.dart';
 import 'package:nim_chatkit/repo/search_repo.dart';
 import 'package:nim_chatkit/repo/text_search.dart';
+import 'package:nim_chatkit/services/message/chat_message.dart';
 import 'package:nim_chatkit_ui/helper/desktop_navigation_helper.dart';
+import 'package:nim_chatkit_ui/model/sticker_attachment.dart';
+import 'package:nim_chatkit_ui/model/user_card_attachment.dart';
+import 'package:nim_chatkit_ui/view/page/chat_search_page.dart'
+    show TeamCategoryMessageSearchPage;
 import 'package:nim_searchkit_ui/model/new_search_info.dart';
 import 'package:nim_searchkit_ui/helper/navigation_helper.dart';
+import 'package:nim_chatkit_ui/l10n/S.dart' as ChatS;
 
 import '../l10n/S.dart';
 import '../search_kit_client.dart';
@@ -53,6 +60,19 @@ class SearchKitGlobalSearchPage extends StatefulWidget {
 class _SearchKitGlobalState extends State<SearchKitGlobalSearchPage> {
   bool get _scopedConversationSearch =>
       widget.conversationId?.isNotEmpty == true;
+
+  bool get _isScopedP2PSearch {
+    if (!_scopedConversationSearch) {
+      return false;
+    }
+    final conversationId = widget.conversationId;
+    if (conversationId == null || conversationId.isEmpty) {
+      return false;
+    }
+    final type =
+        widget.conversationType ?? _inferConversationType(null, conversationId);
+    return type == NIMConversationType.p2p;
+  }
 
   bool searchInCloud = false;
 
@@ -312,6 +332,212 @@ class _SearchKitGlobalState extends State<SearchKitGlobalSearchPage> {
       default:
         return NIMConversationType.p2p;
     }
+  }
+
+  Widget _buildQuickEntry(BuildContext context) {
+    return ListView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 48),
+      children: [
+        Text(
+          ChatS.S.of(context).groupQuickSearch,
+          textAlign: TextAlign.center,
+          style: TextStyle(fontSize: 14, color: '#8A93A3'.toColor()),
+        ),
+        const SizedBox(height: 12),
+        Wrap(
+          alignment: WrapAlignment.center,
+          spacing: 12,
+          runSpacing: 12,
+          children: [
+            _quickEntryButton(
+              label: ChatS.S.of(context).messageSearchEntryDate,
+              onTap: () => _openDateSearch(context),
+            ),
+            _quickEntryButton(
+              label: ChatS.S.of(context).messageSearchEntryMedia,
+              onTap: () => _openMediaSearch(context),
+            ),
+            _quickEntryButton(
+              label: ChatS.S.of(context).messageSearchEntryUserCard,
+              onTap: () => _openUserCardSearch(context),
+            ),
+            _quickEntryButton(
+              label: ChatS.S.of(context).messageSearchEntrySticker,
+              onTap: () => _openStickerSearch(context),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _quickEntryButton({
+    required String label,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        decoration: BoxDecoration(
+          color: Colors.transparent,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w500,
+            color: '#337EFF'.toColor(),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _openDateSearch(BuildContext context) async {
+    final now = DateTime.now();
+    final DateTime? picked = await _showCupertinoDatePicker(
+      context,
+      initial: now,
+      min: DateTime(now.year - 5),
+      max: now,
+    );
+    if (picked == null || !mounted) {
+      return;
+    }
+    final DateTime utcStart =
+        DateTime.utc(picked.year, picked.month, picked.day, 0, 0, 0, 0, 0);
+    final int startOfDay = utcStart.millisecondsSinceEpoch;
+    final int searchPeriod = const Duration(days: 1).inMilliseconds;
+    final int searchStartTime = startOfDay + searchPeriod;
+
+    await _openCategorySearch(
+      context,
+      title: ChatS.S.of(context).messageSearchResultDate,
+      filter: (message) => true,
+      searchStartTime: searchStartTime,
+      searchTimePeriod: searchPeriod,
+      stopBeforeTime: startOfDay,
+      messageTypes: const [
+        NIMMessageType.custom,
+        NIMMessageType.audio,
+        NIMMessageType.image,
+        NIMMessageType.text,
+        NIMMessageType.video,
+      ],
+    );
+  }
+
+  Future<DateTime?> _showCupertinoDatePicker(
+    BuildContext context, {
+    required DateTime initial,
+    required DateTime min,
+    required DateTime max,
+  }) {
+    DateTime temp = initial;
+    return showCupertinoModalPopup<DateTime>(
+      context: context,
+      builder: (_) {
+        return Container(
+          height: 320,
+          color: Colors.white,
+          child: Column(
+            children: [
+              Container(
+                height: 48,
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                alignment: Alignment.centerRight,
+                child: TextButton(
+                  onPressed: () => Navigator.of(context).pop(temp),
+                  child: Text(
+                    ChatS.S.of(context).messageSure,
+                    style:
+                        const TextStyle(fontSize: 16, color: Color(0xFF337EFF)),
+                  ),
+                ),
+              ),
+              const Divider(height: 1),
+              Expanded(
+                child: CupertinoDatePicker(
+                  mode: CupertinoDatePickerMode.date,
+                  minimumDate: min,
+                  maximumDate: max,
+                  initialDateTime: initial,
+                  onDateTimeChanged: (date) {
+                    temp = date;
+                  },
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _openMediaSearch(BuildContext context) {
+    return _openCategorySearch(
+      context,
+      title: ChatS.S.of(context).messageSearchResultMedia,
+      messageTypes: const [NIMMessageType.image, NIMMessageType.video],
+      filter: (message) {
+        final type = message.nimMessage.messageType;
+        return type == NIMMessageType.image || type == NIMMessageType.video;
+      },
+    );
+  }
+
+  Future<void> _openUserCardSearch(BuildContext context) {
+    return _openCategorySearch(
+      context,
+      title: ChatS.S.of(context).messageSearchResultUserCard,
+      messageTypes: const [NIMMessageType.custom],
+      filter: (message) =>
+          UserCardAttachment.fromMessage(message.nimMessage) != null,
+    );
+  }
+
+  Future<void> _openStickerSearch(BuildContext context) {
+    return _openCategorySearch(
+      context,
+      title: ChatS.S.of(context).messageSearchResultSticker,
+      messageTypes: const [NIMMessageType.custom],
+      filter: (message) =>
+          StickerAttachment.fromMessage(message.nimMessage) != null,
+    );
+  }
+
+  Future<void> _openCategorySearch(
+    BuildContext context, {
+    required String title,
+    required bool Function(ChatMessage) filter,
+    List<NIMMessageType>? messageTypes,
+    int? searchStartTime,
+    int? searchTimePeriod,
+    int? stopBeforeTime,
+  }) {
+    final conversationId = widget.conversationId;
+    if (conversationId == null || conversationId.isEmpty) {
+      return Future.value();
+    }
+    return NavigationHelper.pushPage(
+      context,
+      (_) => TeamCategoryMessageSearchPage(
+        teamId: _extractAccountId(conversationId),
+        title: title,
+        filter: filter,
+        messageTypes: messageTypes,
+        searchStartTime: searchStartTime,
+        searchTimePeriod: searchTimePeriod,
+        searchInCloud: searchInCloud,
+        stopBeforeTime: stopBeforeTime,
+        conversationIdOverride: conversationId,
+        conversationTypeOverride: NIMConversationType.p2p,
+      ),
+    );
   }
 
   Widget _buildItem(BuildContext context, CustomSearchInfo currentItem,
@@ -814,10 +1040,10 @@ class _SearchKitGlobalState extends State<SearchKitGlobalSearchPage> {
   Widget build(BuildContext context) {
     return SearchPage(
       key: widget.key,
-      title: S.of(context).searchSearch,
+      title: S.of(context).messageSearchTitle,
       searchHint: widget.conversationId == null
           ? S.of(context).searchSearchHit
-          : S.of(context).searchScopedHint,
+          : S.of(context).messageSearchHint,
       keyword: widget.initialKeyword,
       builder: (context, keyword) {
         if (keyword.isEmpty && widget.conversationId == null) {
@@ -862,6 +1088,8 @@ class _SearchKitGlobalState extends State<SearchKitGlobalSearchPage> {
               ],
             ],
           );
+        } else if (keyword.isEmpty && _isScopedP2PSearch) {
+          return _buildQuickEntry(context);
         } else {
           return FutureBuilder<List<CustomSearchInfo>>(
               future: _search(keyword),

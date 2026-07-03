@@ -2,6 +2,8 @@
   "@@locale": "zh",
   "searchSearch": "搜索",
   "searchSearchHit": "请输入你要搜索的关键字",
+    "messageSearchTitle": "历史记录",
+  "messageSearchHint": "搜索聊天内容",
   "searchSearchFriend": "好友",
   "searchSearchNormalTeam": "讨论组",
   "searchSearchAdvanceTeam": "高级群",

@@ -1399,6 +1399,8 @@ class TeamCategoryMessageSearchPage extends StatefulWidget {
     this.searchStartTime,
     this.searchTimePeriod,
     this.stopBeforeTime,
+    this.conversationIdOverride,
+    this.conversationTypeOverride,
   }) : super(key: key);
 
   final String teamId;
@@ -1409,6 +1411,8 @@ class TeamCategoryMessageSearchPage extends StatefulWidget {
   final int? searchStartTime;
   final int? searchTimePeriod;
   final int? stopBeforeTime;
+  final String? conversationIdOverride;
+  final NIMConversationType? conversationTypeOverride;
 
   @override
   State<TeamCategoryMessageSearchPage> createState() =>
@@ -1472,6 +1476,10 @@ class _TeamCategoryMessageSearchPageState
 
   Future<void> _ensureConversationId() async {
     if (_conversationId != null) {
+      return;
+    }
+    if (widget.conversationIdOverride?.isNotEmpty == true) {
+      _conversationId = widget.conversationIdOverride;
       return;
     }
     final result = await NimCore.instance.conversationIdUtil
@@ -1659,12 +1667,17 @@ class _TeamCategoryMessageSearchPageState
     if (_conversationId == null) {
       return;
     }
+    final conversationType =
+        widget.conversationTypeOverride ?? NIMConversationType.team;
     await _popAndNavigateToChat(
       context,
       conversationId: _conversationId!,
-      conversationType: NIMConversationType.team,
+      conversationType: conversationType,
       anchor: item.nimMessage,
-      teamId: widget.teamId,
+      teamId: conversationType == NIMConversationType.team ||
+              conversationType == NIMConversationType.superTeam
+          ? widget.teamId
+          : null,
       popCount: 3,
     );
   }
