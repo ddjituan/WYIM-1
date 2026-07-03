@@ -1693,6 +1693,7 @@ class ChatViewModel extends ChangeNotifier {
 
     if (aitContactsModel?.aitBlocks.isNotEmpty == true) {
       aitMap = aitContactsModel?.toMap();
+      print("ddd2==${aitMap}");
     }
     aitMap ??= {};
     String effectiveContent = text;
@@ -2928,7 +2929,8 @@ class ChatViewModel extends ChangeNotifier {
         ? NIMTeamType.typeSuper
         : NIMTeamType.typeNormal;
     final latestTeam = await TeamRepo.getTeamInfo(tid, teamType);
-    final extensionText = latestTeam?.serverExtension ?? teamInfo?.serverExtension;
+    final extensionText =
+        latestTeam?.serverExtension ?? teamInfo?.serverExtension;
     Map<String, dynamic> extMap = <String, dynamic>{};
     if (extensionText?.isNotEmpty == true) {
       try {
@@ -2957,12 +2959,13 @@ class ChatViewModel extends ChangeNotifier {
       "previewContent":
           operation == 0 ? ChatMessageHelper.getMessageBrief(message) : "",
       "previewSenderName": chatTitle,
-      "previewThumbUrl":
-          operation == 0
-              ? ((message.attachment is NIMMessageAttachment)
-                  ? (_prefetchThumbUrl(message.attachment as NIMMessageAttachment) ?? "")
-                  : "")
-              : "",
+      "previewThumbUrl": operation == 0
+          ? ((message.attachment is NIMMessageAttachment)
+              ? (_prefetchThumbUrl(
+                      message.attachment as NIMMessageAttachment) ??
+                  "")
+              : "")
+          : "",
       "previewIsVideo":
           operation == 0 && message.attachment is NIMMessageVideoAttachment,
     };
