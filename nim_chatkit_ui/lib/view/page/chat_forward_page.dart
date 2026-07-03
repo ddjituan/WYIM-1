@@ -492,13 +492,14 @@ class _ChatForwardPageState extends State<ChatForwardPage>
   }
 
   void addSelected(List<SelectedBeam> selectedList, SelectedBeam selected) {
-    if (selectedList.length >= widget.maxSelectedCount) {
-      ChatToast.toast(S
-          .of(context)
-          .maxSelectConversationLimit(widget.maxSelectedCount.toString()));
-    } else {
-      _model.addSelected(selected);
-    }
+    _model.addSelected(selected);
+    // if (selectedList.length >= widget.maxSelectedCount) {
+    //   ChatToast.toast(S
+    //       .of(context)
+    //       .maxSelectConversationLimit(widget.maxSelectedCount.toString()));
+    // } else {
+
+    // }
   }
 
   /// 构建最近会话列表
