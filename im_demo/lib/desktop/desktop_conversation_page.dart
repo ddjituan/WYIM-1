@@ -361,50 +361,57 @@ class DesktopConversationPageState extends State<DesktopConversationPage> {
         },
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 180),
-          margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-          decoration: BoxDecoration(
-            color: Colors.transparent,
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(12),
-            child: ConversationItem(
-              conversationInfo: info,
-              config: ConversationItemConfig(
-                itemTitleColor: baseConfig.itemTitleColor,
-                itemTitleSize: baseConfig.itemTitleSize,
-                itemContentColor: baseConfig.itemContentColor,
-                itemContentSize: baseConfig.itemContentSize,
-                itemDateColor: baseConfig.itemDateColor,
-                itemDateSize: baseConfig.itemDateSize,
-                itemAitTextColor: baseConfig.itemAitTextColor,
-                avatarCornerRadius: baseConfig.avatarCornerRadius,
-                itemClick: (info, index) {
-                  _handleSelect(info);
-                  final original = baseConfig.itemClick;
-                  if (original != null) {
-                    original(info, index);
-                  }
-                  return true;
-                },
-                itemLongClick: baseConfig.itemLongClick,
-                avatarClick: (info, index) {
-                  _handleSelect(info);
-                  final original = baseConfig.avatarClick;
-                  if (original != null) {
-                    original(info, index);
-                  }
-                  return true;
-                },
-                avatarLongClick: baseConfig.avatarLongClick,
-                conversationComparator: baseConfig.conversationComparator,
-                lastMessageContentBuilder: baseConfig.lastMessageContentBuilder,
-                clearMessageWhenDeleteSession:
-                    baseConfig.clearMessageWhenDeleteSession,
+          margin: const EdgeInsets.symmetric(vertical: 2),
+          color: Colors.transparent,
+          child: Stack(
+            children: [
+              ConversationItem(
+                conversationInfo: info,
+                config: ConversationItemConfig(
+                  itemTitleColor: baseConfig.itemTitleColor,
+                  itemTitleSize: baseConfig.itemTitleSize,
+                  itemContentColor: baseConfig.itemContentColor,
+                  itemContentSize: baseConfig.itemContentSize,
+                  itemDateColor: baseConfig.itemDateColor,
+                  itemDateSize: baseConfig.itemDateSize,
+                  itemAitTextColor: baseConfig.itemAitTextColor,
+                  avatarCornerRadius: baseConfig.avatarCornerRadius,
+                  itemClick: (info, index) {
+                    _handleSelect(info);
+                    final original = baseConfig.itemClick;
+                    if (original != null) {
+                      original(info, index);
+                    }
+                    return true;
+                  },
+                  itemLongClick: baseConfig.itemLongClick,
+                  avatarClick: (info, index) {
+                    _handleSelect(info);
+                    final original = baseConfig.avatarClick;
+                    if (original != null) {
+                      original(info, index);
+                    }
+                    return true;
+                  },
+                  avatarLongClick: baseConfig.avatarLongClick,
+                  conversationComparator: baseConfig.conversationComparator,
+                  lastMessageContentBuilder:
+                      baseConfig.lastMessageContentBuilder,
+                  clearMessageWhenDeleteSession:
+                      baseConfig.clearMessageWhenDeleteSession,
+                ),
+                index: index,
+                backgroundColor: isSelected ? _selectedBackgroundColor : null,
               ),
-              index: index,
-              backgroundColor: isSelected ? _selectedBackgroundColor : null,
-            ),
+              if (info.isStickTop())
+                const Positioned(
+                  left: 0,
+                  top: 0,
+                  child: IgnorePointer(
+                    child: _PinnedCornerBadge(),
+                  ),
+                ),
+            ],
           ),
         ),
       ),
@@ -861,6 +868,45 @@ class DesktopConversationPageState extends State<DesktopConversationPage> {
     }
     return '$myId|$typeCode|$targetId';
   }
+}
+
+class _PinnedCornerBadge extends StatelessWidget {
+  const _PinnedCornerBadge();
+
+  static const double _size = 16;
+  static const Color _color = Color(0xFF2F80FF);
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: _size,
+      height: _size,
+      child: CustomPaint(
+        painter: _PinnedCornerBadgePainter(),
+      ),
+    );
+  }
+}
+
+class _PinnedCornerBadgePainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = _PinnedCornerBadge._color
+      ..style = PaintingStyle.fill
+      ..isAntiAlias = true;
+
+    final path = Path()
+      ..moveTo(0, 0)
+      ..lineTo(size.width, 0)
+      ..lineTo(0, size.height)
+      ..close();
+
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
 enum _DesktopConversationMenuAction {
