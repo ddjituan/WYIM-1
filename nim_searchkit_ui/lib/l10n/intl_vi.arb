@@ -2,6 +2,8 @@
   "@@locale": "vi",
   "searchSearch": "Tìm kiếm",
   "searchSearchHit": "Nhập từ khóa cần tìm",
+  	"messageSearchTitle": "Lịch sử",
+	"messageSearchHint": "Tìm nội dung chat",
   "searchSearchFriend": "Bạn bè",
   "searchSearchNormalTeam": "Nhóm thảo luận",
   "searchSearchAdvanceTeam": "Nhóm nâng cao",

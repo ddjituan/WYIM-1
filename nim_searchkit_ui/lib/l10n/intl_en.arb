@@ -2,6 +2,8 @@
   "@@locale": "en",
   "searchSearch": "Search",
   "searchSearchHit": "Please input your key word",
+    "messageSearchTitle": "Search History",
+  "messageSearchHint": "Search chat content",
   "searchSearchFriend": "Friend",
   "searchSearchNormalTeam": "Normal team",
   "searchSearchAdvanceTeam": "Advance Team",

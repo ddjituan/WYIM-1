@@ -117,6 +117,18 @@ abstract class SearchKitClientLocalizations {
   /// **'Please input your key word'**
   String get searchSearchHit;
 
+  /// No description provided for @messageSearchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Search History'**
+  String get messageSearchTitle;
+
+  /// No description provided for @messageSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search chat content'**
+  String get messageSearchHint;
+
   /// No description provided for @searchSearchFriend.
   ///
   /// In en, this message translates to:
