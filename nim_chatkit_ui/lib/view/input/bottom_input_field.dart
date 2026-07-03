@@ -3518,12 +3518,21 @@ class BottomInputFieldState extends State<BottomInputField>
         _updateDesktopMentionOverlayState();
         return;
       } else if (_aitManager?.haveAitMember() == true) {
-        //光标位置
-        var endIndex = inputController.selection.baseOffset;
-        //新增长度
-        var addLen = len - inputText.length;
-        final safeEndIndex = endIndex.clamp(0, len);
-        _aitManager?.addTextWithoutAit(value, safeEndIndex, addLen);
+        final previousInputText = inputText;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) {
+            return;
+          }
+          final latestValue = inputController.text;
+          final latestLen = latestValue.length;
+          final latestEndIndex = inputController.selection.baseOffset;
+          final safeEndIndex = latestEndIndex.clamp(0, latestLen);
+          final addLen = max(0, latestLen - previousInputText.length);
+          _aitManager?.addTextWithoutAit(latestValue, safeEndIndex, addLen);
+          inputText = latestValue;
+          _updateDesktopMentionOverlayState();
+        });
+        return;
       }
     }
     inputText = value;
