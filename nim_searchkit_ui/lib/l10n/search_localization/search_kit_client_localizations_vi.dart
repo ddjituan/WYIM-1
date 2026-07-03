@@ -19,6 +19,12 @@ class SearchKitClientLocalizationsVi extends SearchKitClientLocalizations {
   String get searchSearchHit => 'Nhập từ khóa cần tìm';
 
   @override
+  String get messageSearchTitle => 'Lịch sử';
+
+  @override
+  String get messageSearchHint => 'Tìm nội dung chat';
+
+  @override
   String get searchSearchFriend => 'Bạn bè';
 
   @override

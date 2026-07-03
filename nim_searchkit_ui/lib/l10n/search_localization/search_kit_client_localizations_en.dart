@@ -19,6 +19,12 @@ class SearchKitClientLocalizationsEn extends SearchKitClientLocalizations {
   String get searchSearchHit => 'Please input your key word';
 
   @override
+  String get messageSearchTitle => 'Search History';
+
+  @override
+  String get messageSearchHint => 'Search chat content';
+
+  @override
   String get searchSearchFriend => 'Friend';
 
   @override

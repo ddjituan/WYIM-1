@@ -1770,6 +1770,29 @@ class BottomInputFieldState extends State<BottomInputField>
     }
   }
 
+  Widget _wrapDesktopSendShortcut(BuildContext dialogContext, Widget child) {
+    return Shortcuts(
+      shortcuts: const <ShortcutActivator, Intent>{
+        SingleActivator(LogicalKeyboardKey.enter): ActivateIntent(),
+        SingleActivator(LogicalKeyboardKey.numpadEnter): ActivateIntent(),
+      },
+      child: Actions(
+        actions: <Type, Action<Intent>>{
+          ActivateIntent: CallbackAction<ActivateIntent>(
+            onInvoke: (_) {
+              Navigator.of(dialogContext).pop(true);
+              return null;
+            },
+          ),
+        },
+        child: Focus(
+          autofocus: true,
+          child: child,
+        ),
+      ),
+    );
+  }
+
   Future<bool> _showDesktopPastePreviewDialog({
     required Uint8List bytes,
     required int width,
@@ -1792,23 +1815,163 @@ class BottomInputFieldState extends State<BottomInputField>
             final verticalInset = min(120.0, max(12.0, viewSize.height * 0.06));
             final dialogMaxHeight =
                 max(220.0, viewSize.height - verticalInset * 2);
-            return Dialog(
-              insetPadding: EdgeInsets.symmetric(
-                horizontal: horizontalInset,
-                vertical: verticalInset,
-              ),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(18),
-              ),
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxWidth: 460,
-                  maxHeight: dialogMaxHeight,
+            return _wrapDesktopSendShortcut(
+              dialogContext,
+              Dialog(
+                insetPadding: EdgeInsets.symmetric(
+                  horizontal: horizontalInset,
+                  vertical: verticalInset,
                 ),
-                child: LayoutBuilder(builder: (context, constraints) {
-                  final imageMaxHeight =
-                      min(360.0, max(120.0, constraints.maxHeight - 190));
-                  return SingleChildScrollView(
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(18),
+                ),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: 460,
+                    maxHeight: dialogMaxHeight,
+                  ),
+                  child: LayoutBuilder(builder: (context, constraints) {
+                    final imageMaxHeight =
+                        min(360.0, max(120.0, constraints.maxHeight - 190));
+                    return SingleChildScrollView(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    title,
+                                    style: const TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w600,
+                                      color: Color(0xFF111927),
+                                    ),
+                                  ),
+                                ),
+                                IconButton(
+                                  splashRadius: 18,
+                                  icon: const Icon(
+                                    Icons.close,
+                                    size: 18,
+                                    color: Color(0xFF9CA3AF),
+                                  ),
+                                  onPressed: () =>
+                                      Navigator.of(dialogContext).pop(false),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 12),
+                            Container(
+                              width: double.infinity,
+                              constraints: BoxConstraints(
+                                minHeight: 120,
+                                maxHeight: imageMaxHeight,
+                              ),
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFF5F6FA),
+                                borderRadius: BorderRadius.circular(12),
+                                border:
+                                    Border.all(color: const Color(0xFFE5E7EB)),
+                              ),
+                              child: Center(
+                                child: AspectRatio(
+                                  aspectRatio:
+                                      _normalizedImageRatio(width, height),
+                                  child: ClipRRect(
+                                    borderRadius: BorderRadius.circular(8),
+                                    child: Image.memory(
+                                      bytes,
+                                      fit: BoxFit.contain,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 20),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: OutlinedButton(
+                                    onPressed: () =>
+                                        Navigator.of(dialogContext).pop(false),
+                                    style: OutlinedButton.styleFrom(
+                                      padding: const EdgeInsets.symmetric(
+                                        vertical: 12,
+                                      ),
+                                    ),
+                                    child: Text(cancelText),
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: FilledButton(
+                                    onPressed: () =>
+                                        Navigator.of(dialogContext).pop(true),
+                                    style: FilledButton.styleFrom(
+                                      backgroundColor: theme.primaryColor,
+                                      padding: const EdgeInsets.symmetric(
+                                        vertical: 12,
+                                      ),
+                                    ),
+                                    child: Text(sendText),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  }),
+                ),
+              ),
+            );
+          },
+        ) ??
+        false;
+  }
+
+  Future<bool> _showDesktopVideoSendConfirmDialog({
+    required String fileName,
+  }) async {
+    if (!mounted) {
+      return false;
+    }
+    final title = _buildDesktopPasteDialogTitle();
+    final theme = Theme.of(context);
+    final cancelText = S.of(context).messageCancel;
+    final sendText = S.of(context).chatMessageSendAction;
+    return await showDialog<bool>(
+          context: context,
+          barrierDismissible: false,
+          builder: (dialogContext) {
+            final viewSize = MediaQuery.sizeOf(dialogContext);
+            final horizontalInset =
+                min(160.0, max(16.0, viewSize.width * 0.12));
+            final verticalInset = min(120.0, max(12.0, viewSize.height * 0.06));
+            final dialogMaxHeight =
+                max(220.0, viewSize.height - verticalInset * 2);
+            return _wrapDesktopSendShortcut(
+              dialogContext,
+              Dialog(
+                insetPadding: EdgeInsets.symmetric(
+                  horizontal: horizontalInset,
+                  vertical: verticalInset,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(18),
+                ),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: 460,
+                    maxHeight: dialogMaxHeight,
+                  ),
+                  child: SingleChildScrollView(
                     child: Padding(
                       padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
                       child: Column(
@@ -1842,29 +2005,34 @@ class BottomInputFieldState extends State<BottomInputField>
                           const SizedBox(height: 12),
                           Container(
                             width: double.infinity,
-                            constraints: BoxConstraints(
-                              minHeight: 120,
-                              maxHeight: imageMaxHeight,
-                            ),
-                            padding: const EdgeInsets.all(8),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 14, vertical: 16),
                             decoration: BoxDecoration(
                               color: const Color(0xFFF5F6FA),
                               borderRadius: BorderRadius.circular(12),
                               border:
                                   Border.all(color: const Color(0xFFE5E7EB)),
                             ),
-                            child: Center(
-                              child: AspectRatio(
-                                aspectRatio:
-                                    _normalizedImageRatio(width, height),
-                                child: ClipRRect(
-                                  borderRadius: BorderRadius.circular(8),
-                                  child: Image.memory(
-                                    bytes,
-                                    fit: BoxFit.contain,
+                            child: Row(
+                              children: [
+                                Icon(
+                                  Icons.videocam_outlined,
+                                  size: 20,
+                                  color: theme.primaryColor,
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Text(
+                                    fileName,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      fontSize: 14,
+                                      color: Color(0xFF111927),
+                                    ),
                                   ),
                                 ),
-                              ),
+                              ],
                             ),
                           ),
                           const SizedBox(height: 20),
@@ -1900,144 +2068,6 @@ class BottomInputFieldState extends State<BottomInputField>
                           ),
                         ],
                       ),
-                    ),
-                  );
-                }),
-              ),
-            );
-          },
-        ) ??
-        false;
-  }
-
-  Future<bool> _showDesktopVideoSendConfirmDialog({
-    required String fileName,
-  }) async {
-    if (!mounted) {
-      return false;
-    }
-    final title = _buildDesktopPasteDialogTitle();
-    final theme = Theme.of(context);
-    final cancelText = S.of(context).messageCancel;
-    final sendText = S.of(context).chatMessageSendAction;
-    return await showDialog<bool>(
-          context: context,
-          barrierDismissible: false,
-          builder: (dialogContext) {
-            final viewSize = MediaQuery.sizeOf(dialogContext);
-            final horizontalInset =
-                min(160.0, max(16.0, viewSize.width * 0.12));
-            final verticalInset = min(120.0, max(12.0, viewSize.height * 0.06));
-            final dialogMaxHeight =
-                max(220.0, viewSize.height - verticalInset * 2);
-            return Dialog(
-              insetPadding: EdgeInsets.symmetric(
-                horizontal: horizontalInset,
-                vertical: verticalInset,
-              ),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(18),
-              ),
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxWidth: 460,
-                  maxHeight: dialogMaxHeight,
-                ),
-                child: SingleChildScrollView(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                title,
-                                style: const TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w600,
-                                  color: Color(0xFF111927),
-                                ),
-                              ),
-                            ),
-                            IconButton(
-                              splashRadius: 18,
-                              icon: const Icon(
-                                Icons.close,
-                                size: 18,
-                                color: Color(0xFF9CA3AF),
-                              ),
-                              onPressed: () =>
-                                  Navigator.of(dialogContext).pop(false),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 12),
-                        Container(
-                          width: double.infinity,
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 14, vertical: 16),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFF5F6FA),
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: const Color(0xFFE5E7EB)),
-                          ),
-                          child: Row(
-                            children: [
-                              Icon(
-                                Icons.videocam_outlined,
-                                size: 20,
-                                color: theme.primaryColor,
-                              ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: Text(
-                                  fileName,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    fontSize: 14,
-                                    color: Color(0xFF111927),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 20),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: OutlinedButton(
-                                onPressed: () =>
-                                    Navigator.of(dialogContext).pop(false),
-                                style: OutlinedButton.styleFrom(
-                                  padding: const EdgeInsets.symmetric(
-                                    vertical: 12,
-                                  ),
-                                ),
-                                child: Text(cancelText),
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: FilledButton(
-                                onPressed: () =>
-                                    Navigator.of(dialogContext).pop(true),
-                                style: FilledButton.styleFrom(
-                                  backgroundColor: theme.primaryColor,
-                                  padding: const EdgeInsets.symmetric(
-                                    vertical: 12,
-                                  ),
-                                ),
-                                child: Text(sendText),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
                     ),
                   ),
                 ),
@@ -2097,215 +2127,221 @@ class BottomInputFieldState extends State<BottomInputField>
                 refreshDialog();
               });
 
-              return StatefulBuilder(
-                builder: (context, setState) {
-                  dialogSetState = setState;
-                  final viewSize = MediaQuery.sizeOf(dialogContext);
-                  final horizontalInset =
-                      min(160.0, max(16.0, viewSize.width * 0.12));
-                  final verticalInset =
-                      min(120.0, max(12.0, viewSize.height * 0.06));
-                  final dialogMaxHeight =
-                      max(220.0, viewSize.height - verticalInset * 2);
-                  final canPreview = totalDuration > Duration.zero;
-                  final maxMs = max(1, totalDuration.inMilliseconds);
-                  final clampedPositionMs = min(position.inMilliseconds, maxMs);
+              return _wrapDesktopSendShortcut(
+                dialogContext,
+                StatefulBuilder(
+                  builder: (context, setState) {
+                    dialogSetState = setState;
+                    final viewSize = MediaQuery.sizeOf(dialogContext);
+                    final horizontalInset =
+                        min(160.0, max(16.0, viewSize.width * 0.12));
+                    final verticalInset =
+                        min(120.0, max(12.0, viewSize.height * 0.06));
+                    final dialogMaxHeight =
+                        max(220.0, viewSize.height - verticalInset * 2);
+                    final canPreview = totalDuration > Duration.zero;
+                    final maxMs = max(1, totalDuration.inMilliseconds);
+                    final clampedPositionMs =
+                        min(position.inMilliseconds, maxMs);
 
-                  return Dialog(
-                    insetPadding: EdgeInsets.symmetric(
-                      horizontal: horizontalInset,
-                      vertical: verticalInset,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(18),
-                    ),
-                    child: ConstrainedBox(
-                      constraints: BoxConstraints(
-                        maxWidth: 460,
-                        maxHeight: dialogMaxHeight,
+                    return Dialog(
+                      insetPadding: EdgeInsets.symmetric(
+                        horizontal: horizontalInset,
+                        vertical: verticalInset,
                       ),
-                      child: SingleChildScrollView(
-                        child: Padding(
-                          padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: Text(
-                                      title,
-                                      style: const TextStyle(
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.w600,
-                                        color: Color(0xFF111927),
-                                      ),
-                                    ),
-                                  ),
-                                  IconButton(
-                                    splashRadius: 18,
-                                    icon: const Icon(
-                                      Icons.close,
-                                      size: 18,
-                                      color: Color(0xFF9CA3AF),
-                                    ),
-                                    onPressed: () =>
-                                        Navigator.of(dialogContext).pop(false),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 12),
-                              Container(
-                                width: double.infinity,
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 14, vertical: 16),
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFFF5F6FA),
-                                  borderRadius: BorderRadius.circular(12),
-                                  border: Border.all(
-                                      color: const Color(0xFFE5E7EB)),
-                                ),
-                                child: Row(
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(18),
+                      ),
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxWidth: 460,
+                          maxHeight: dialogMaxHeight,
+                        ),
+                        child: SingleChildScrollView(
+                          child: Padding(
+                            padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Row(
                                   children: [
-                                    Icon(
-                                      Icons.graphic_eq,
-                                      size: 20,
-                                      color: theme.primaryColor,
-                                    ),
-                                    const SizedBox(width: 10),
                                     Expanded(
                                       child: Text(
-                                        fileName,
-                                        maxLines: 2,
-                                        overflow: TextOverflow.ellipsis,
+                                        title,
                                         style: const TextStyle(
-                                          fontSize: 14,
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.w600,
                                           color: Color(0xFF111927),
                                         ),
                                       ),
                                     ),
+                                    IconButton(
+                                      splashRadius: 18,
+                                      icon: const Icon(
+                                        Icons.close,
+                                        size: 18,
+                                        color: Color(0xFF9CA3AF),
+                                      ),
+                                      onPressed: () =>
+                                          Navigator.of(dialogContext)
+                                              .pop(false),
+                                    ),
                                   ],
                                 ),
-                              ),
-                              const SizedBox(height: 14),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 12, vertical: 10),
-                                decoration: BoxDecoration(
-                                  color: Colors.white,
-                                  borderRadius: BorderRadius.circular(10),
-                                  border: Border.all(
-                                      color: const Color(0xFFE5E7EB)),
+                                const SizedBox(height: 12),
+                                Container(
+                                  width: double.infinity,
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 14, vertical: 16),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFFF5F6FA),
+                                    borderRadius: BorderRadius.circular(12),
+                                    border: Border.all(
+                                        color: const Color(0xFFE5E7EB)),
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Icon(
+                                        Icons.graphic_eq,
+                                        size: 20,
+                                        color: theme.primaryColor,
+                                      ),
+                                      const SizedBox(width: 10),
+                                      Expanded(
+                                        child: Text(
+                                          fileName,
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: const TextStyle(
+                                            fontSize: 14,
+                                            color: Color(0xFF111927),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                 ),
-                                child: Column(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.stretch,
-                                  children: [
-                                    Row(
-                                      children: [
-                                        IconButton(
-                                          onPressed: !canPreview
-                                              ? null
-                                              : () async {
-                                                  if (isPlaying) {
-                                                    await player.pause();
-                                                    return;
-                                                  }
-                                                  try {
-                                                    if (position >
-                                                            Duration.zero &&
-                                                        position <
-                                                            totalDuration) {
-                                                      await player.resume();
-                                                    } else {
+                                const SizedBox(height: 14),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 12, vertical: 10),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    borderRadius: BorderRadius.circular(10),
+                                    border: Border.all(
+                                        color: const Color(0xFFE5E7EB)),
+                                  ),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
+                                      Row(
+                                        children: [
+                                          IconButton(
+                                            onPressed: !canPreview
+                                                ? null
+                                                : () async {
+                                                    if (isPlaying) {
+                                                      await player.pause();
+                                                      return;
+                                                    }
+                                                    try {
+                                                      if (position >
+                                                              Duration.zero &&
+                                                          position <
+                                                              totalDuration) {
+                                                        await player.resume();
+                                                      } else {
+                                                        await player.play(
+                                                          DeviceFileSource(
+                                                              filePath),
+                                                        );
+                                                      }
+                                                    } catch (_) {
                                                       await player.play(
                                                         DeviceFileSource(
                                                             filePath),
                                                       );
                                                     }
-                                                  } catch (_) {
-                                                    await player.play(
-                                                      DeviceFileSource(
-                                                          filePath),
-                                                    );
-                                                  }
-                                                },
-                                          icon: Icon(
-                                            isPlaying
-                                                ? Icons.pause_circle_filled
-                                                : Icons.play_circle_fill,
-                                            size: 30,
-                                            color: canPreview
-                                                ? theme.primaryColor
-                                                : const Color(0xFFB6BCC8),
-                                          ),
-                                        ),
-                                        const SizedBox(width: 6),
-                                        Expanded(
-                                          child: Text(
-                                            '${_formatDuration(position)} / ${_formatDuration(totalDuration)}',
-                                            style: const TextStyle(
-                                              fontSize: 13,
-                                              color: Color(0xFF4B5563),
+                                                  },
+                                            icon: Icon(
+                                              isPlaying
+                                                  ? Icons.pause_circle_filled
+                                                  : Icons.play_circle_fill,
+                                              size: 30,
+                                              color: canPreview
+                                                  ? theme.primaryColor
+                                                  : const Color(0xFFB6BCC8),
                                             ),
                                           ),
+                                          const SizedBox(width: 6),
+                                          Expanded(
+                                            child: Text(
+                                              '${_formatDuration(position)} / ${_formatDuration(totalDuration)}',
+                                              style: const TextStyle(
+                                                fontSize: 13,
+                                                color: Color(0xFF4B5563),
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                      const SizedBox(height: 8),
+                                      ClipRRect(
+                                        borderRadius: BorderRadius.circular(4),
+                                        child: LinearProgressIndicator(
+                                          minHeight: 6,
+                                          value: clampedPositionMs / maxMs,
+                                          backgroundColor:
+                                              const Color(0xFFE5E7EB),
+                                          color: theme.primaryColor,
                                         ),
-                                      ],
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(height: 20),
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: OutlinedButton(
+                                        onPressed: () =>
+                                            Navigator.of(dialogContext)
+                                                .pop(false),
+                                        style: OutlinedButton.styleFrom(
+                                          padding: const EdgeInsets.symmetric(
+                                            vertical: 12,
+                                          ),
+                                        ),
+                                        child: Text(cancelText),
+                                      ),
                                     ),
-                                    const SizedBox(height: 8),
-                                    ClipRRect(
-                                      borderRadius: BorderRadius.circular(4),
-                                      child: LinearProgressIndicator(
-                                        minHeight: 6,
-                                        value: clampedPositionMs / maxMs,
-                                        backgroundColor:
-                                            const Color(0xFFE5E7EB),
-                                        color: theme.primaryColor,
+                                    const SizedBox(width: 12),
+                                    Expanded(
+                                      child: FilledButton(
+                                        onPressed: () =>
+                                            Navigator.of(dialogContext)
+                                                .pop(true),
+                                        style: FilledButton.styleFrom(
+                                          backgroundColor: theme.primaryColor,
+                                          padding: const EdgeInsets.symmetric(
+                                            vertical: 12,
+                                          ),
+                                        ),
+                                        child: Text(sendText),
                                       ),
                                     ),
                                   ],
                                 ),
-                              ),
-                              const SizedBox(height: 20),
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: OutlinedButton(
-                                      onPressed: () =>
-                                          Navigator.of(dialogContext)
-                                              .pop(false),
-                                      style: OutlinedButton.styleFrom(
-                                        padding: const EdgeInsets.symmetric(
-                                          vertical: 12,
-                                        ),
-                                      ),
-                                      child: Text(cancelText),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 12),
-                                  Expanded(
-                                    child: FilledButton(
-                                      onPressed: () =>
-                                          Navigator.of(dialogContext).pop(true),
-                                      style: FilledButton.styleFrom(
-                                        backgroundColor: theme.primaryColor,
-                                        padding: const EdgeInsets.symmetric(
-                                          vertical: 12,
-                                        ),
-                                      ),
-                                      child: Text(sendText),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                  );
-                },
+                    );
+                  },
+                ),
               );
             },
           ) ??
