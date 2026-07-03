@@ -98,16 +98,11 @@ class ChatForwardViewModel extends ChangeNotifier {
     final conversationResult = await ConversationRepo.getConversationList(
         conversationOffset, conversationLimit);
 
-    conversationList = conversationResult?.conversationList ?? [];
+    conversationList = _sortConversationsByStickTop(
+      conversationResult?.conversationList ?? [],
+    );
 
-    conversationShowList = conversationList
-        .where((conversation) =>
-            filterSessions?.contains(ChatKitUtils.getConversationTargetId(
-                conversation.conversationId)) !=
-            true)
-        .map(
-            (conversation) => SearchResult<NIMConversation>(data: conversation))
-        .toList();
+    conversationShowList = _buildConversationShowList(conversationList);
 
     conversationOffset = conversationResult?.offset ?? 0;
 
@@ -175,14 +170,7 @@ class ChatForwardViewModel extends ChangeNotifier {
   ///搜索会话
   void searchConversationByKeyword(String? keyword) {
     if (keyword?.isNotEmpty != true) {
-      conversationShowList = conversationList
-          .where((conversation) =>
-              filterSessions?.contains(ChatKitUtils.getConversationTargetId(
-                  conversation.conversationId)) !=
-              true)
-          .map((conversation) =>
-              SearchResult<NIMConversation>(data: conversation))
-          .toList();
+      conversationShowList = _buildConversationShowList(conversationList);
       notifyListeners();
       return;
     }
@@ -193,11 +181,65 @@ class ChatForwardViewModel extends ChangeNotifier {
               ChatKitUtils.getConversationTargetId(conversation.conversationId),
           keyword!);
       if (res != null) {
+        if (filterSessions?.contains(
+              ChatKitUtils.getConversationTargetId(
+                conversation.conversationId,
+              ),
+            ) ==
+            true) {
+          continue;
+        }
         conversationShowList
             .add(SearchResult(data: conversation, searchInfo: res));
       }
     }
+    conversationShowList =
+        _sortConversationResultsByStickTop(conversationShowList);
     notifyListeners();
+  }
+
+  List<SearchResult<NIMConversation>> _buildConversationShowList(
+    List<NIMConversation> source,
+  ) {
+    final list = source
+        .where((conversation) =>
+            filterSessions?.contains(ChatKitUtils.getConversationTargetId(
+                conversation.conversationId)) !=
+            true)
+        .map(
+            (conversation) => SearchResult<NIMConversation>(data: conversation))
+        .toList();
+    return _sortConversationResultsByStickTop(list);
+  }
+
+  List<NIMConversation> _sortConversationsByStickTop(
+    List<NIMConversation> source,
+  ) {
+    final stickTopList = <NIMConversation>[];
+    final normalList = <NIMConversation>[];
+    for (final conversation in source) {
+      if (conversation.stickTop) {
+        stickTopList.add(conversation);
+      } else {
+        normalList.add(conversation);
+      }
+    }
+    return [...stickTopList, ...normalList];
+  }
+
+  List<SearchResult<NIMConversation>> _sortConversationResultsByStickTop(
+    List<SearchResult<NIMConversation>> source,
+  ) {
+    final stickTopList = <SearchResult<NIMConversation>>[];
+    final normalList = <SearchResult<NIMConversation>>[];
+    for (final item in source) {
+      if (item.data.stickTop) {
+        stickTopList.add(item);
+      } else {
+        normalList.add(item);
+      }
+    }
+    return [...stickTopList, ...normalList];
   }
 
   ///获取联系人列表
