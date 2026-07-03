@@ -1196,16 +1196,17 @@ class BottomInputFieldState extends State<BottomInputField>
       if (!file.existsSync()) {
         return;
       }
-      final bytes = await file.readAsBytes();
+      final File fileToSend = await _prepareCompressedImageForSend(file);
+      final bytes = await fileToSend.readAsBytes();
       final uiImage = await _decodeUiImage(bytes);
-      final fileName = _fileNameFromPath(photo.path);
-      final imageType = _imageExtensionFromPath(photo.path);
+      final fileName = _fileNameFromPath(fileToSend.path);
+      final imageType = _imageExtensionFromPath(fileToSend.path);
       final int? allowance = _prepareSpeakIntervalAllowance();
       if (allowance == null) {
         return;
       }
       _viewModel.sendImageMessage(
-        file.path,
+        fileToSend.path,
         fileName,
         uiImage.width,
         uiImage.height,
@@ -2360,15 +2361,36 @@ class BottomInputFieldState extends State<BottomInputField>
   }
 
   Future<File> _prepareCompressedImageForSend(File sourceFile) async {
+    final originalBytes = await sourceFile.length();
     final compressedPath = await _compressImageToJpeg(sourceFile.path);
     if (compressedPath == null || compressedPath.isEmpty) {
+      print(
+          '[ImageCompress] before=${_formatFileSize(originalBytes)}, after=${_formatFileSize(originalBytes)} use=source (compress failed)');
       return sourceFile;
     }
     final compressedFile = File(compressedPath);
     if (!compressedFile.existsSync()) {
+      print(
+          '[ImageCompress] before=${_formatFileSize(originalBytes)}, after=${_formatFileSize(originalBytes)} use=source (compressed file missing)');
       return sourceFile;
     }
-    return compressedFile;
+    final compressedBytes = await compressedFile.length();
+    if (compressedBytes < originalBytes) {
+      print(
+          '[ImageCompress] before=${_formatFileSize(originalBytes)}, after=${_formatFileSize(compressedBytes)} use=compressed');
+      return compressedFile;
+    }
+    print(
+        '[ImageCompress] before=${_formatFileSize(originalBytes)}, after=${_formatFileSize(compressedBytes)} use=source (compressed not smaller)');
+    try {
+      await compressedFile.delete();
+    } catch (_) {}
+    return sourceFile;
+  }
+
+  String _formatFileSize(int bytes) {
+    final mb = bytes / (1024 * 1024);
+    return '${mb.toStringAsFixed(2)}MB(${bytes}B)';
   }
 
   Future<String?> _compressImageToJpeg(String sourcePath) async {
