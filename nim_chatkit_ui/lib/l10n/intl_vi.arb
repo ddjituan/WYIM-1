@@ -872,6 +872,14 @@
 	,"newMessagePush":"Bạn vừa nhận được một tin nhắn mới"
 	,"chatUserNotInTeam": "Thành viên này không còn thuộc nhóm nữa!"
 	,"teamGetMemberInfoError": "Không thể truy xuất thông tin thành viên nhóm. Vui lòng thử lại sau."
+	,"chatTeamMemberCount": "{count} thành viên"
+	,"@chatTeamMemberCount": {
+		"placeholders": {
+		"count": {
+			"type": "int"
+		}
+		}
+	}
 	,"pendingNewMessageCountTips":"{count}tin nhắn chưa đọc"
 	,"@pendingNewMessageCountTips": {
 		"placeholders": {

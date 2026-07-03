@@ -876,6 +876,14 @@
   ,"newMessagePush":"你收到一条新消息"
   ,"chatUserNotInTeam": "该成员已不在群内！"
   ,"teamGetMemberInfoError": "获取群成员信息失败，请稍候再试！"
+  ,"chatTeamMemberCount": "{count} 位成员"
+  ,"@chatTeamMemberCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
   ,"pendingNewMessageCountTips":"{count}条未读消息"
   ,"@pendingNewMessageCountTips": {
     "placeholders": {
