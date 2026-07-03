@@ -544,53 +544,80 @@ class _ChatForwardPageState extends State<ChatForwardPage>
               }
             },
             child: Container(
-              padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
-              decoration: const BoxDecoration(color: Colors.white),
+              decoration: BoxDecoration(
+                  color: conversation.data.stickTop
+                      ? Theme.of(context).primaryColor.withOpacity(.1)
+                      : Colors.white),
               child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  if (conversation.data.stickTop)
+                    const Padding(
+                      padding: EdgeInsets.only(right: 8, top: 0),
+                      child: IgnorePointer(
+                        child: _PinnedCornerBadge(),
+                      ),
+                    )
+                  else
+                    SizedBox(width: 20), // 占位，保持布局一致
                   if (isMultiSelect) ...[
                     _SelectBox(
                       selected: selected,
                     ),
                     const SizedBox(width: 8),
                   ],
-                  CustomAvatar(
-                    avatar: conversation.data.avatar,
-                    width: 48,
-                    height: 48,
-                    name: conversation.data.name,
-                    bgCode: CustomAvatarColor.avatarColor(
-                      content: ChatKitUtils.getConversationTargetId(
-                          conversation.data.conversationId),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
                   Expanded(
-                    child: Row(
-                      children: [
-                        Flexible(
-                          child: _hitWidget(
-                              name,
-                              TextStyle(
-                                  fontSize: 16, color: '#333333'.toColor()),
-                              TextStyle(
-                                  fontSize: 16,
-                                  color: CommonColors.color_337eff),
-                              hitInfo: conversation.searchInfo),
-                        ),
-                        if (count != null && count > 0) ...[
-                          const SizedBox(width: 4),
-                          Text(
-                            '($count)',
-                            maxLines: 1,
-                            softWrap: false,
-                            style: TextStyle(
-                                fontSize: 16, color: '#333333'.toColor()),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      child: Row(
+                        children: [
+                          CustomAvatar(
+                            avatar: conversation.data.avatar,
+                            width: 48,
+                            height: 48,
+                            name: conversation.data.name,
+                            bgCode: CustomAvatarColor.avatarColor(
+                              content: ChatKitUtils.getConversationTargetId(
+                                  conversation.data.conversationId),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Container(
+                              height: 48,
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.center,
+                                children: [
+                                  Flexible(
+                                    child: _hitWidget(
+                                        name,
+                                        TextStyle(
+                                            fontSize: 16,
+                                            color: '#333333'.toColor()),
+                                        TextStyle(
+                                            fontSize: 16,
+                                            color: CommonColors.color_337eff),
+                                        hitInfo: conversation.searchInfo),
+                                  ),
+                                  if (count != null && count > 0) ...[
+                                    const SizedBox(width: 4),
+                                    Text(
+                                      '($count)',
+                                      maxLines: 1,
+                                      softWrap: false,
+                                      style: TextStyle(
+                                          fontSize: 16,
+                                          color: '#333333'.toColor()),
+                                    ),
+                                  ],
+                                ],
+                              ),
+                            ),
                           ),
                         ],
-                      ],
+                      ),
                     ),
-                  ),
+                  )
                 ],
               ),
             ),
@@ -934,4 +961,43 @@ class _SelectBox extends StatelessWidget {
           : const SizedBox.shrink(),
     );
   }
+}
+
+class _PinnedCornerBadge extends StatelessWidget {
+  const _PinnedCornerBadge();
+
+  static const double _size = 12;
+  static const Color _color = Color(0xFF2F80FF);
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: _size,
+      height: _size,
+      child: CustomPaint(
+        painter: _PinnedCornerBadgePainter(),
+      ),
+    );
+  }
+}
+
+class _PinnedCornerBadgePainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = _PinnedCornerBadge._color
+      ..style = PaintingStyle.fill
+      ..isAntiAlias = true;
+
+    final path = Path()
+      ..moveTo(0, 0)
+      ..lineTo(size.width, 0)
+      ..lineTo(0, size.height)
+      ..close();
+
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
