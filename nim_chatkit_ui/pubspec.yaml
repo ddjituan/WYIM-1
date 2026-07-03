@@ -52,7 +52,7 @@ dependencies:
   scroll_to_index: ^3.0.1
   scrollview_observer: ^1.26.2
   image_picker: ^1.0.1
-  image: ^4.9.1
+  image: 4.3.0
   # 用于将 iOS 相机拍摄的 HEIC/Display P3 宽色域图片转换为标准 sRGB JPEG，
   # 修复发送/展示时图片严重偏绿的问题
   flutter_image_compress: ^2.3.0

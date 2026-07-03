@@ -22,10 +22,10 @@
   },
   {
     "code": "190002",
-    "message_en": "illegal state",
-    "message_zh": "当前状态不支持此操作，请稍后再试。",
+    "message_en": "The current account is offline; please check your network connection.",
+    "message_zh": "当前账号已离线,请检查网络。",
     "section": "通用错误码",
-    "message_vi": "Trạng thái hiện tại không hỗ trợ thao tác này, vui lòng thử lại sau."
+    "message_vi": "Tài khoản hiện đang ngoại tuyến; vui lòng kiểm tra kết nối mạng của bạn."
   },
   {
     "code": "191001",

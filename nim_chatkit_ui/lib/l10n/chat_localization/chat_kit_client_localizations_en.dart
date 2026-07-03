@@ -1221,6 +1221,11 @@ class ChatKitClientLocalizationsEn extends ChatKitClientLocalizations {
       'Failed to retrieve group member information. Please try again later.';
 
   @override
+  String chatTeamMemberCount(int count) {
+    return '$count members';
+  }
+
+  @override
   String pendingNewMessageCountTips(int count) {
     return '${count}unread messages';
   }

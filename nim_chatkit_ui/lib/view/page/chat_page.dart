@@ -57,6 +57,7 @@ import '../input/quick_reply/desktop_quick_reply_panel.dart';
 import '../input/quick_reply/quick_reply_store.dart';
 import 'chat_pin_page.dart';
 import 'package:nim_teamkit_ui/view/pages/team_kit_member_profile_page.dart';
+import 'package:nim_teamkit_ui/utils/team_extension_utils.dart';
 
 class ChatPage extends StatefulWidget {
   final String conversationId;
@@ -2166,6 +2167,24 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
                     const TextStyle(fontSize: 12))
                 .copyWith(color: statusColor ?? Theme.of(context).primaryColor);
 
+            String? teamMemberCountLabel;
+            if ((widget.conversationType == NIMConversationType.team ||
+                    widget.conversationType == NIMConversationType.superTeam) &&
+                chatViewModel.teamInfo != null) {
+              final team = chatViewModel.teamInfo!;
+              final int virtualMemberCount = (readTeamExtensionInt(
+                        team.serverExtension,
+                        kTeamExtensionVirtualMemberCount,
+                      ) ??
+                      0)
+                  .clamp(0, 99999)
+                  .toInt();
+              final int displayMemberCount =
+                  team.memberCount + virtualMemberCount;
+              teamMemberCountLabel =
+                  S.of(context).chatTeamMemberCount(displayMemberCount);
+            }
+
             final bool showSystemBadge = isSystemAccount;
             final dynamic titleLevel = isP2PConversation
                 ? chatViewModel.contactInfo?.user.mobile
@@ -2205,6 +2224,17 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
             final List<Widget> titleColumnChildren = <Widget>[
               titleLabel,
             ];
+
+            if (teamMemberCountLabel?.isNotEmpty == true) {
+              titleColumnChildren.add(const SizedBox(height: 4));
+              titleColumnChildren.add(_buildDesktopSelectableText(
+                teamMemberCountLabel!,
+                (Theme.of(context).textTheme.bodySmall ??
+                        const TextStyle(fontSize: 12))
+                    .copyWith(color: CommonColors.color_999999),
+                maxLines: 1,
+              ));
+            }
 
             if (statusLabel != null) {
               titleColumnChildren.add(const SizedBox(height: 4));
