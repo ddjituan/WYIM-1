@@ -1223,6 +1223,11 @@ class ChatKitClientLocalizationsVi extends ChatKitClientLocalizations {
       'Không thể truy xuất thông tin thành viên nhóm. Vui lòng thử lại sau.';
 
   @override
+  String chatTeamMemberCount(int count) {
+    return '$count thành viên';
+  }
+
+  @override
   String pendingNewMessageCountTips(int count) {
     return '${count}tin nhắn chưa đọc';
   }

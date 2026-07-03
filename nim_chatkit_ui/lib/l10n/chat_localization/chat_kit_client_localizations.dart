@@ -2194,6 +2194,12 @@ abstract class ChatKitClientLocalizations {
   /// **'Failed to retrieve group member information. Please try again later.'**
   String get teamGetMemberInfoError;
 
+  /// No description provided for @chatTeamMemberCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} members'**
+  String chatTeamMemberCount(int count);
+
   /// No description provided for @pendingNewMessageCountTips.
   ///
   /// In en, this message translates to:

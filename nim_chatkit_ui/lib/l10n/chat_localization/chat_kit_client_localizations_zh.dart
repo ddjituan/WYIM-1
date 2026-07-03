@@ -1192,6 +1192,11 @@ class ChatKitClientLocalizationsZh extends ChatKitClientLocalizations {
   String get teamGetMemberInfoError => '获取群成员信息失败，请稍候再试！';
 
   @override
+  String chatTeamMemberCount(int count) {
+    return '$count 位成员';
+  }
+
+  @override
   String pendingNewMessageCountTips(int count) {
     return '$count条未读消息';
   }
