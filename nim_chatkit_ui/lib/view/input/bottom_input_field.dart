@@ -21,6 +21,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:audioplayers/audioplayers.dart';
+import 'package:image/image.dart' as img;
 
 import 'package:image_picker/image_picker.dart';
 import 'package:netease_common/netease_common.dart';
@@ -2395,6 +2396,9 @@ class BottomInputFieldState extends State<BottomInputField>
 
   Future<String?> _compressImageToJpeg(String sourcePath) async {
     try {
+      if (Platform.isWindows) {
+        return _compressImageToJpegOnWindows(sourcePath);
+      }
       final tempDir = await getTemporaryDirectory();
       final fileName = _fileNameFromPath(sourcePath);
       final dotIndex = fileName.lastIndexOf('.');
@@ -2410,6 +2414,30 @@ class BottomInputFieldState extends State<BottomInputField>
         keepExif: true,
       );
       return result?.path;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<String?> _compressImageToJpegOnWindows(String sourcePath) async {
+    try {
+      final sourceBytes = await File(sourcePath).readAsBytes();
+      final decoded = img.decodeImage(sourceBytes);
+      if (decoded == null) {
+        return null;
+      }
+      final oriented = img.bakeOrientation(decoded);
+      final encoded = img.encodeJpg(oriented, quality: 80);
+      final tempDir = await getTemporaryDirectory();
+      final fileName = _fileNameFromPath(sourcePath);
+      final dotIndex = fileName.lastIndexOf('.');
+      final baseName =
+          dotIndex > 0 ? fileName.substring(0, dotIndex) : fileName;
+      final targetPath =
+          '${tempDir.path}/${baseName}_${DateTime.now().microsecondsSinceEpoch}.jpg';
+      final targetFile = File(targetPath);
+      await targetFile.writeAsBytes(encoded, flush: true);
+      return targetFile.path;
     } catch (_) {
       return null;
     }
@@ -2494,18 +2522,20 @@ class BottomInputFieldState extends State<BottomInputField>
           continue;
         }
         try {
-          final bytes = await imageFile.readAsBytes();
+          final fileToSend = await _prepareCompressedImageForSend(imageFile);
+          final bytes = await fileToSend.readAsBytes();
           final uiImage = await _decodeUiImage(bytes);
-          final extIndex = path.lastIndexOf('.');
-          final imageType =
-              extIndex > -1 ? path.substring(extIndex + 1).toLowerCase() : null;
+          final extIndex = fileToSend.path.lastIndexOf('.');
+          final imageType = extIndex > -1
+              ? fileToSend.path.substring(extIndex + 1).toLowerCase()
+              : null;
           final int? allowance = _prepareSpeakIntervalAllowance();
           if (allowance == null) {
             return;
           }
           _viewModel.sendImageMessage(
-            path,
-            file.name,
+            fileToSend.path,
+            _fileNameFromPath(fileToSend.path),
             uiImage.width,
             uiImage.height,
             imageType: imageType,
@@ -3708,6 +3738,7 @@ class BottomInputFieldState extends State<BottomInputField>
         return;
       }
     }
+
     if (!mounted) {
       return;
     }
