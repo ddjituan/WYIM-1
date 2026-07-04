@@ -1049,7 +1049,10 @@ class BottomInputFieldState extends State<BottomInputField>
     final pickedAssets = List<AssetEntity>.from(result);
 
     for (final asset in pickedAssets) {
-      final file = await _loadAssetFile(asset);
+      final file = await _loadAssetFile(
+        asset,
+        isOrigin: asset.type == AssetType.video,
+      );
       if (file == null) {
         if (mounted) {
           ChatToast.toast(S.of(context).chatPermissionSystemCheck);
@@ -1073,13 +1076,28 @@ class BottomInputFieldState extends State<BottomInputField>
         if (allowance == null) {
           return;
         }
-        _viewModel.sendVideoMessage(
-          file.path,
-          asset.title,
-          asset.duration * 1000,
-          asset.width,
-          asset.height,
-        );
+        VideoPlayerController controller;
+        if (Platform.isAndroid) {
+          controller = VideoPlayerController.file(
+            file,
+            viewType: VideoViewType.platformView,
+          );
+        } else {
+          controller = VideoPlayerController.file(file);
+        }
+        try {
+          await controller.initialize();
+          final videoSize = controller.value.size;
+          _viewModel.sendVideoMessage(
+            file.path,
+            asset.title,
+            asset.duration * 1000,
+            videoSize.width.isFinite ? videoSize.width.toInt() : asset.width,
+            videoSize.height.isFinite ? videoSize.height.toInt() : asset.height,
+          );
+        } finally {
+          await controller.dispose();
+        }
         if (allowance > 0) {
           _startSpeakIntervalCountdown(allowance);
           return;
@@ -1143,9 +1161,10 @@ class BottomInputFieldState extends State<BottomInputField>
     );
   }
 
-  Future<File?> _loadAssetFile(AssetEntity asset) async {
+  Future<File?> _loadAssetFile(AssetEntity asset,
+      {bool isOrigin = false}) async {
     try {
-      final file = await asset.loadFile(isOrigin: false);
+      final file = await asset.loadFile(isOrigin: isOrigin);
       if (file != null) {
         return file;
       }
@@ -2363,7 +2382,13 @@ class BottomInputFieldState extends State<BottomInputField>
 
   Future<File> _prepareCompressedImageForSend(File sourceFile) async {
     final originalBytes = await sourceFile.length();
-    final compressedPath = await _compressImageToJpeg(sourceFile.path);
+    final sourceBytes = await sourceFile.readAsBytes();
+    final originalImage = img.decodeImage(sourceBytes);
+    final compressedPath = await _compressImageToJpeg(
+      sourceFile.path,
+      minWidth: originalImage?.width,
+      minHeight: originalImage?.height,
+    );
     if (compressedPath == null || compressedPath.isEmpty) {
       print(
           '[ImageCompress] before=${_formatFileSize(originalBytes)}, after=${_formatFileSize(originalBytes)} use=source (compress failed)');
@@ -2394,7 +2419,11 @@ class BottomInputFieldState extends State<BottomInputField>
     return '${mb.toStringAsFixed(2)}MB(${bytes}B)';
   }
 
-  Future<String?> _compressImageToJpeg(String sourcePath) async {
+  Future<String?> _compressImageToJpeg(
+    String sourcePath, {
+    int? minWidth,
+    int? minHeight,
+  }) async {
     try {
       if (Platform.isWindows) {
         return _compressImageToJpegOnWindows(sourcePath);
@@ -2409,6 +2438,8 @@ class BottomInputFieldState extends State<BottomInputField>
       final result = await FlutterImageCompress.compressAndGetFile(
         sourcePath,
         targetPath,
+        minWidth: minWidth ?? 0,
+        minHeight: minHeight ?? 0,
         format: CompressFormat.jpeg,
         quality: 80,
         keepExif: true,
