@@ -35,6 +35,8 @@ class PopMenuAction {
 
   bool Function(ChatMessage message)? onMessageCancelTranslate;
 
+  bool Function(ChatMessage message)? onMessageLocate;
+
   PopMenuAction(
       {this.onMessageCollect,
       this.onMessageCopy,
@@ -50,5 +52,6 @@ class PopMenuAction {
       this.onMessageQuickReaction,
       this.onMessageReadStatus,
       this.onMessageTranslate,
-      this.onMessageCancelTranslate});
+      this.onMessageCancelTranslate,
+      this.onMessageLocate});
 }

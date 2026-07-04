@@ -22,9 +22,14 @@ import '../../helper/media_attachment_actions.dart';
 import '../../services/media_settings_service.dart';
 
 class DesktopVideoViewer extends StatefulWidget {
-  const DesktopVideoViewer({Key? key, required this.message}) : super(key: key);
+  const DesktopVideoViewer({
+    Key? key,
+    required this.message,
+    this.onLocateToChat,
+  }) : super(key: key);
 
   final NIMMessage message;
+  final Future<void> Function(NIMMessage message)? onLocateToChat;
 
   @override
   State<StatefulWidget> createState() => _DesktopVideoViewerState();
@@ -417,11 +422,18 @@ class _DesktopVideoViewerState extends State<DesktopVideoViewer>
   }
 
   PopMenuAction _buildContextMenuActions() {
+    final locateCallback = widget.onLocateToChat;
     return PopMenuAction(
       onMessageSave: (chatMessage) {
         unawaited(MediaAttachmentActions.saveVideo(chatMessage.nimMessage));
         return true;
       },
+      onMessageLocate: locateCallback == null
+          ? null
+          : (chatMessage) {
+              unawaited(locateCallback(chatMessage.nimMessage));
+              return true;
+            },
     );
   }
 }

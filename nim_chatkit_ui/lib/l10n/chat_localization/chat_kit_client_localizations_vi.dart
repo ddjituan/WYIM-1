@@ -128,6 +128,9 @@ class ChatKitClientLocalizationsVi extends ChatKitClientLocalizations {
   String get chatMessageActionCollect => 'Lưu trữ';
 
   @override
+  String get chatSearchLocateMessage => 'Tìm cuộc trò chuyện';
+
+  @override
   String get chatMessageActionDelete => 'Xóa';
 
   @override

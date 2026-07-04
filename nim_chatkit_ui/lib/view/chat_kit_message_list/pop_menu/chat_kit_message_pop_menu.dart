@@ -51,6 +51,7 @@ class ChatKitMessagePopMenu {
   static const String readStatusId = 'readStatus';
   static const String translateMessageId = 'translateMessage';
   static const String cancelTranslateMessageId = 'cancelTranslateMessage';
+  static const String locateMessageId = 'locateMessage';
 
   static String heroTagForMessage(ChatMessage message) {
     final nimMessage = message.nimMessage;
@@ -357,7 +358,10 @@ class ChatKitMessagePopMenu {
     if (emojis.isEmpty) {
       return null;
     }
-    final chatViewModel = context.read<ChatViewModel>();
+    final chatViewModel = Provider.of<ChatViewModel?>(context, listen: false);
+    if (chatViewModel == null) {
+      return null;
+    }
     final quickCommentGroups =
         chatViewModel.quickCommentGroupsForMessage(message.nimMessage);
     final accountId = getIt<IMLoginService>().userInfo?.accountId;
@@ -989,8 +993,15 @@ class ChatKitMessagePopMenu {
     return true;
   }
 
+  bool _showLocate(ChatMessage message) {
+    return popMenuAction?.onMessageLocate != null && _enableStatus(message);
+  }
+
   bool _isMessageTranslated(ChatMessage message) {
-    final chatViewModel = context.read<ChatViewModel>();
+    final chatViewModel = Provider.of<ChatViewModel?>(context, listen: false);
+    if (chatViewModel == null) {
+      return false;
+    }
     final translation = chatViewModel.translationForMessage(message.nimMessage);
     return translation != null && translation.isNotEmpty;
   }
@@ -1260,6 +1271,12 @@ class ChatKitMessagePopMenu {
           "id": forwardMessageId,
           "icon": "images/ic_chat_forward.svg"
         },
+      if (_showLocate(message))
+        {
+          "label": S.of(context).chatSearchLocateMessage,
+          "id": locateMessageId,
+          "icon": "images/ic_chat_forward.svg"
+        },
       if (_showPin(config, message))
         {
           "label": _messageHavePined(message)
@@ -1360,19 +1377,22 @@ class ChatKitMessagePopMenu {
       _targetRect = _calculateTargetRect(context);
     }
     final navigator = Navigator.of(context);
-    final chatViewModel = context.read<ChatViewModel>();
+    final chatViewModel = Provider.of<ChatViewModel?>(context, listen: false);
     HapticFeedback.lightImpact();
+    final sheet = _ChatMessageActionSheet(
+      controller: this,
+      targetRect: _targetRect!,
+      direction: _popupDirection,
+      desktopYOffset: desktopMenuYOffset,
+    );
     final capturedPage = InheritedTheme.captureAll(
       context,
-      ChangeNotifierProvider<ChatViewModel>.value(
-        value: chatViewModel,
-        child: _ChatMessageActionSheet(
-          controller: this,
-          targetRect: _targetRect!,
-          direction: _popupDirection,
-          desktopYOffset: desktopMenuYOffset,
-        ),
-      ),
+      chatViewModel == null
+          ? sheet
+          : ChangeNotifierProvider<ChatViewModel>.value(
+              value: chatViewModel,
+              child: sheet,
+            ),
     );
     final route = _MessageActionRoute(
       builder: (routeContext) => capturedPage,
@@ -1420,6 +1440,11 @@ class ChatKitMessagePopMenu {
       case forwardMessageId:
         if (popMenuAction?.onMessageForward != null) {
           popMenuAction?.onMessageForward!(message);
+        }
+        break;
+      case locateMessageId:
+        if (popMenuAction?.onMessageLocate != null) {
+          popMenuAction?.onMessageLocate!(message);
         }
         break;
       case pinMessageId:
