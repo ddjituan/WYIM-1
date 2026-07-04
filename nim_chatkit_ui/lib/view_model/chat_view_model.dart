@@ -103,6 +103,7 @@ class ChatViewModel extends ChangeNotifier {
   String? _sessionId;
   Map<String, dynamic>? _deviceServerExtension;
   Future<Map<String, dynamic>?>? _deviceServerExtensionFuture;
+  DateTime? _deviceServerExtensionFutureStartedAt;
 
   // 翻译 request id
   String? translationLanguageRequestId;
@@ -571,24 +572,44 @@ class ChatViewModel extends ChangeNotifier {
     }
     final pending = _deviceServerExtensionFuture;
     if (pending != null) {
-      return pending;
+      final startedAt = _deviceServerExtensionFutureStartedAt;
+      final now = DateTime.now();
+      if (startedAt != null &&
+          now.difference(startedAt) > const Duration(seconds: 5)) {
+        _deviceServerExtensionFuture = null;
+        _deviceServerExtensionFutureStartedAt = null;
+      } else {
+        return pending.timeout(
+          const Duration(seconds: 4),
+          onTimeout: () {
+            _deviceServerExtensionFuture = null;
+            _deviceServerExtensionFutureStartedAt = null;
+            return null;
+          },
+        );
+      }
     }
+    _deviceServerExtensionFutureStartedAt = DateTime.now();
     _deviceServerExtensionFuture = _loadDeviceServerExtension();
     return _deviceServerExtensionFuture!;
   }
 
   Future<Map<String, dynamic>?> _loadDeviceServerExtension() async {
     try {
-      final result =
-          await NimCore.instance.loginService.getCurrentLoginClient();
+      final result = await NimCore.instance.loginService
+          .getCurrentLoginClient()
+          .timeout(const Duration(seconds: 3));
       final client = result.isSuccess ? result.data : null;
       final extension = _buildDeviceServerExtension(client);
       _deviceServerExtension = extension;
       return extension;
+    } on TimeoutException {
+      return null;
     } catch (_) {
       return null;
     } finally {
       _deviceServerExtensionFuture = null;
+      _deviceServerExtensionFutureStartedAt = null;
     }
   }
 
@@ -1089,7 +1110,9 @@ class ChatViewModel extends ChangeNotifier {
     //监听消息修改
     subscriptions
         .add(ChatServiceObserverRepo.observeModifyMessage().listen((msgList) {
-      _logI('received modifyMessage notify and save a local message');
+      if (msgList.isEmpty) {
+        return;
+      }
       // 将 msgList 转换为 Map<messageId, Message>
       final msgMap = {for (var msg in msgList) msg.messageClientId: msg};
       // 生成新列表：存在则替换，否则保留原元素
@@ -1846,60 +1869,104 @@ class ChatViewModel extends ChangeNotifier {
     String? title,
     AitContactsModel? aitContactsModel,
   }) async {
-    final editingMessage = _editingMessage;
-    if (editingMessage == null) {
+    try {
+      final editingMessage = _editingMessage;
+      if (editingMessage == null) {
+        _logI('modifyEditingTextMessage ignored: editingMessage is null');
+        LogUtils.instance.i('ConversationKit',
+            'ChatViewModel: editFlow modify ignored editingMessage=null');
+        return;
+      }
+      final nimMessage = editingMessage.nimMessage;
+      final trimmedTitle = title?.trim();
+      final body = text.trim();
+      if (trimmedTitle?.isEmpty != false && body.isEmpty) {
+        return;
+      }
+
+      final params = NIMModifyMessageParams();
+      if (nimMessage.messageType == NIMMessageType.text) {
+        params.text = Encrypt.shared.encrypt(body);
+      } else {
+        final customData = ChatMessageHelper.getMultiLineMessageMap(
+          title: trimmedTitle,
+          content: body,
+        );
+        if (customData != null) {
+          params.attachment = NIMMessageAttachment(raw: jsonEncode(customData));
+        }
+      }
+
+      _logI(
+          'modifyEditingTextMessage mergeExtension start cid=${nimMessage.conversationId}');
+      Map<String, dynamic>? mergedExtension;
+      try {
+        mergedExtension = await _mergeServerExtension(
+          nimMessage.serverExtension,
+          extraFields: {
+            ChatMessage.keyAitMsg: aitContactsModel?.toMap(),
+            'originalText': Encrypt.shared.decrypt(nimMessage.text ?? ''),
+            'mt': DateTime.now().millisecondsSinceEpoch,
+            'ma': getIt<IMLoginService>().userInfo?.accountId,
+          },
+        ).timeout(
+          const Duration(seconds: 2),
+          onTimeout: () {
+            return null;
+          },
+        );
+      } catch (e, s) {
+        LogUtils.instance.e(
+            logTag, 'modifyEditingTextMessage mergeExtension exception', e, s);
+      }
+      if (mergedExtension != null) {
+        params.serverExtension = jsonEncode(mergedExtension);
+      }
+
+      final result = await NimCore.instance.messageService
+          .modifyMessage(nimMessage, params);
+      if (result.isSuccess && result.data?.message != null) {
+        final updated = result.data!.message!;
+        final index = _messageList.indexWhere((element) =>
+            element.nimMessage.messageClientId == nimMessage.messageClientId);
+        if (index >= 0) {
+          _messageList[index].nimMessage = updated;
+        }
+        unawaited(_refreshConversationAfterMessageModified(updated));
+        _editingMessage = null;
+        _editInputPayload = null;
+        notifyListeners();
+      } else {
+        ChatToast.toast(ErrorCode.message(
+          result.code,
+          locale: CommonUIDefaultLanguage.commonDefaultLanguage,
+        ));
+      }
+    } catch (e, s) {
+      LogUtils.instance.e(logTag, 'modifyEditingTextMessage exception', e, s);
+    }
+  }
+
+  Future<void> _refreshConversationAfterMessageModified(
+      NIMMessage message) async {
+    final vm = Global.conversationViewModel;
+    if (vm == null) {
       return;
     }
-    final nimMessage = editingMessage.nimMessage;
-    final trimmedTitle = title?.trim();
-    final body = text.trim();
-    if (trimmedTitle?.isEmpty != false && body.isEmpty) {
-      return;
-    }
+    await vm.syncModifiedMessageToConversation(message, notify: true);
 
-    final params = NIMModifyMessageParams();
-    if (nimMessage.messageType == NIMMessageType.text) {
-      params.text = Encrypt.shared.encrypt(body);
-    } else {
-      final customData = ChatMessageHelper.getMultiLineMessageMap(
-        title: trimmedTitle,
-        content: body,
-      );
-      if (customData != null) {
-        params.attachment = NIMMessageAttachment(raw: jsonEncode(customData));
-      }
-    }
-
-    final mergedExtension = await _mergeServerExtension(
-      nimMessage.serverExtension,
-      extraFields: {
-        ChatMessage.keyAitMsg: aitContactsModel?.toMap(),
-        'originalText': Encrypt.shared.decrypt(nimMessage.text ?? ''),
-        'mt': DateTime.now().millisecondsSinceEpoch,
-        'ma': getIt<IMLoginService>().userInfo?.accountId,
-      },
-    );
-    if (mergedExtension != null) {
-      params.serverExtension = jsonEncode(mergedExtension);
-    }
-
-    final result =
-        await NimCore.instance.messageService.modifyMessage(nimMessage, params);
-    if (result.isSuccess && result.data?.message != null) {
-      final updated = result.data!.message!;
-      final index = _messageList.indexWhere((element) =>
-          element.nimMessage.messageClientId == nimMessage.messageClientId);
-      if (index >= 0) {
-        _messageList[index].nimMessage = updated;
-      }
-      _editingMessage = null;
-      _editInputPayload = null;
-      notifyListeners();
-    } else {
-      ChatToast.toast(ErrorCode.message(
-        result.code,
-        locale: CommonUIDefaultLanguage.commonDefaultLanguage,
-      ));
+    // 会话快照可能存在短暂延迟，补两次重试，避免最后一条消息预览停留旧值。
+    for (final delay in const [
+      Duration(milliseconds: 500),
+      Duration(milliseconds: 1500),
+    ]) {
+      Future.delayed(delay, () async {
+        final retryVm = Global.conversationViewModel;
+        if (retryVm == null) {
+          return;
+        }
+        await retryVm.syncModifiedMessageToConversation(message, notify: true);
+      });
     }
   }
 
