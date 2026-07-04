@@ -12,6 +12,7 @@ import 'package:netease_common_ui/utils/connectivity_checker.dart';
 import 'package:nim_chatkit/im_kit_client.dart';
 import 'package:nim_chatkit/im_kit_config_center.dart';
 import 'package:nim_chatkit/repo/team_repo.dart';
+import 'package:nim_chatkit/repo/chat_service_observer_repo.dart';
 import 'package:nim_chatkit/service_locator.dart';
 import 'package:nim_chatkit/services/contact/contact_provider.dart';
 import 'package:nim_chatkit/services/login/im_login_service.dart';
@@ -52,6 +53,7 @@ class ConversationViewModel extends ChangeNotifier {
 
   final Map<String, int> _priorityIndexMap;
   late final Comparator<ConversationInfo> _baseComparator;
+  final Map<String, NIMMessage> _pendingModifiedLastMessageByConversation = {};
 
   set conversationList(List<ConversationInfo> value) {
     Global.conversationList = value;
@@ -68,6 +70,7 @@ class ConversationViewModel extends ChangeNotifier {
       List<String>? prioritySessionIds)
       : _priorityIndexMap = _buildPriorityIndexMap(prioritySessionIds) {
     _logI('ConversationViewModel created');
+    Global.conversationViewModel = this;
     onUnreadCountChanged = onUnreadChanged;
     _baseComparator = comparator ?? _createDefaultComparator();
     _init();
@@ -322,6 +325,43 @@ class ConversationViewModel extends ChangeNotifier {
         subscribeP2PUserStatus([conversationInfo]);
       }
       doUnreadCallback();
+    }));
+
+    // 消息被编辑后，主动刷新对应会话快照，确保会话列表最后一条消息及时更新。
+    subscriptions.add(ChatServiceObserverRepo.observeModifyMessage()
+        .listen((List<NIMMessage> msgList) async {
+      if (msgList.isEmpty) {
+        return;
+      }
+      final conversationIds = <String>{};
+      var changed = false;
+      for (final msg in msgList) {
+        final cid = msg.conversationId;
+        if (cid != null && cid.isNotEmpty) {
+          _pendingModifiedLastMessageByConversation[cid] = msg;
+        }
+        if (_patchConversationLastMessageFromModifiedMessage(msg)) {
+          changed = true;
+          continue;
+        }
+        if (cid != null && cid.isNotEmpty) {
+          conversationIds.add(cid);
+        }
+      }
+      if (conversationIds.isEmpty) {
+        if (changed) {
+          _notifyListenersPostFrame();
+        }
+        return;
+      }
+
+      for (final cid in conversationIds) {
+        final updated = await refreshConversationById(cid, notify: false);
+        changed = changed || updated;
+      }
+      if (changed) {
+        _notifyListenersPostFrame();
+      }
     }));
 
     // ait observer
@@ -775,6 +815,113 @@ class ConversationViewModel extends ChangeNotifier {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       notifyListeners();
     });
+  }
+
+  bool _patchConversationLastMessageFromModifiedMessage(NIMMessage message) {
+    final cid = message.conversationId;
+    final clientId = message.messageClientId;
+    if (cid == null || cid.isEmpty || clientId == null || clientId.isEmpty) {
+      return false;
+    }
+    final index = _conversationList
+        .indexWhere((element) => element.getConversationId() == cid);
+    if (index < 0) {
+      return false;
+    }
+    final lastMessage = _conversationList[index].conversation.lastMessage;
+    if (lastMessage == null) {
+      return false;
+    }
+    if (lastMessage.messageRefer?.messageClientId != clientId) {
+      return false;
+    }
+
+    // 会话快照可能滞后，命中同一条消息时先本地回写预览所需字段。
+    try {
+      final dynamic mutableLastMessage = lastMessage;
+      mutableLastMessage.text = message.text;
+      mutableLastMessage.serverExtension = message.serverExtension;
+      mutableLastMessage.attachment = message.attachment;
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  bool _applyPendingModifiedLastMessage(NIMConversation conversation) {
+    final cid = conversation.conversationId;
+    if (cid.isEmpty) {
+      return false;
+    }
+    final pending = _pendingModifiedLastMessageByConversation[cid];
+    if (pending == null) {
+      return false;
+    }
+    final lastMessage = conversation.lastMessage;
+    if (lastMessage == null) {
+      return false;
+    }
+    final pendingClientId = pending.messageClientId;
+    final lastClientId = lastMessage.messageRefer?.messageClientId;
+    if (pendingClientId == null ||
+        pendingClientId.isEmpty ||
+        pendingClientId != lastClientId) {
+      return false;
+    }
+    try {
+      final dynamic mutableLastMessage = lastMessage;
+      mutableLastMessage.text = pending.text;
+      mutableLastMessage.serverExtension = pending.serverExtension;
+      mutableLastMessage.attachment = pending.attachment;
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<void> syncModifiedMessageToConversation(
+    NIMMessage message, {
+    bool notify = true,
+  }) async {
+    final cid = message.conversationId;
+    if (cid == null || cid.isEmpty) {
+      return;
+    }
+    _pendingModifiedLastMessageByConversation[cid] = message;
+    final patched = _patchConversationLastMessageFromModifiedMessage(message);
+    final refreshed =
+        await refreshConversationByMessage(message, notify: false);
+    if (notify && (patched || refreshed)) {
+      _notifyListenersPostFrame();
+    }
+  }
+
+  Future<bool> refreshConversationById(
+    String conversationId, {
+    bool notify = true,
+  }) async {
+    if (conversationId.isEmpty) {
+      return false;
+    }
+    final result = await ConversationRepo.getConversation(conversationId);
+    final data = result.data;
+    if (data == null) {
+      return false;
+    }
+    _applyPendingModifiedLastMessage(data);
+    await _updateItem(ConversationInfo(data), notify: notify);
+    return true;
+  }
+
+  Future<bool> refreshConversationByMessage(
+    NIMMessage message, {
+    bool notify = true,
+  }) async {
+    final cid = message.conversationId;
+    if (cid == null || cid.isEmpty) {
+      return false;
+    }
+    return refreshConversationById(cid, notify: notify);
   }
 
   @override

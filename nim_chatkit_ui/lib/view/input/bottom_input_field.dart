@@ -3583,6 +3583,7 @@ class BottomInputFieldState extends State<BottomInputField>
       text += blank;
     }
     if (title.isNotEmpty || text.isNotEmpty) {
+      final bool isEditingSend = _viewModel.editingMessage != null;
       final int? allowance = _prepareSpeakIntervalAllowance();
       if (allowance == null) {
         return;
@@ -3606,7 +3607,7 @@ class BottomInputFieldState extends State<BottomInputField>
       inputController.clear();
       titleController.clear();
       inputText = '';
-      _clearDesktopDraft();
+      _clearDesktopDraft(notifyConversationList: !isEditingSend);
       _aitManager?.cleanAit();
       setState(() {
         _isExpanded = false;
