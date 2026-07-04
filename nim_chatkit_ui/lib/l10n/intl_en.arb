@@ -44,6 +44,7 @@
   "chatMessageActionUnPin": "unPin",
   "chatMessageActionMultiSelect": "multiSelect",
   "chatMessageActionCollect": "collect",
+  "chatSearchLocateMessage": "Navigate to the chat",
   "chatMessageActionDelete": "delete",
   "chatMessageActionRevoke": "revoke",
   "chatMessagePopSeen": "{count} Seen",

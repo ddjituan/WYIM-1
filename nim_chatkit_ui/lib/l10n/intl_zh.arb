@@ -44,6 +44,7 @@
   "chatMessageActionUnPin": "取消置顶",
   "chatMessageActionMultiSelect": "多选",
   "chatMessageActionCollect": "收藏",
+  "chatSearchLocateMessage": "定位到聊天",
   "chatMessageActionDelete": "删除",
   "chatMessageActionRevoke": "撤回",
   "chatMessagePopSeen": "已读 {count}",

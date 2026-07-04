@@ -327,6 +327,12 @@ abstract class ChatKitClientLocalizations {
   /// **'collect'**
   String get chatMessageActionCollect;
 
+  /// No description provided for @chatSearchLocateMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Navigate to the chat'**
+  String get chatSearchLocateMessage;
+
   /// No description provided for @chatMessageActionDelete.
   ///
   /// In en, this message translates to:

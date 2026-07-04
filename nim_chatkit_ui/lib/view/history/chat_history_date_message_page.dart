@@ -4,20 +4,15 @@ import 'package:netease_common_ui/base/base_state.dart';
 import 'package:netease_common_ui/ui/avatar.dart';
 import 'package:netease_common_ui/utils/color_utils.dart';
 import 'package:netease_common_ui/widgets/transparent_scaffold.dart';
-import 'package:nim_chatkit_ui/model/sticker_attachment.dart';
-import 'package:nim_chatkit_ui/model/user_card_attachment.dart';
-import 'package:nim_chatkit/chatkit_utils.dart';
 import 'package:nim_chatkit/repo/chat_message_repo.dart';
-import 'package:nim_chatkit/router/imkit_router_factory.dart';
 import 'package:nim_chatkit/services/message/chat_message.dart';
 import 'package:nim_chatkit/services/message/nim_chat_cache.dart';
 import 'package:nim_core_v2/nim_core.dart';
-import 'package:lottie/lottie.dart';
 
 import '../../chat_kit_client.dart';
+import '../../helper/chat_navigation_helper.dart';
 import '../../helper/chat_message_helper.dart';
 import '../../l10n/S.dart';
-import '../chat_kit_message_list/widgets/chat_thumb_view.dart';
 
 class ChatHistoryDateMessagePage extends StatefulWidget {
   final String teamId;
@@ -67,9 +62,15 @@ class _ChatHistoryDateMessagePageState
   }
 
   void _onScroll() {
+    if (!_scrollController.hasClients) {
+      return;
+    }
     if (!_hasMore || _loadingMore) return;
-    if (_scrollController.position.pixels >=
-        _scrollController.position.maxScrollExtent - 120) {
+    final position = _scrollController.position;
+    if (position.maxScrollExtent <= 0) {
+      return;
+    }
+    if (position.pixels >= position.maxScrollExtent - 120) {
       _fetchMessages(reset: false);
     }
   }
@@ -91,6 +92,11 @@ class _ChatHistoryDateMessagePageState
     }
 
     try {
+      if (widget.searchInCloud && !checkNetwork()) {
+        _hasMore = false;
+        return;
+      }
+
       final params = NIMMessageSearchExParams(
         conversationId: widget.conversationId,
         limit: 30,
@@ -178,6 +184,17 @@ class _ChatHistoryDateMessagePageState
     return null;
   }
 
+  Future<void> _jumpToMessage(ChatMessage item) async {
+    await popAndNavigateToChat(
+      context,
+      conversationId: widget.conversationId,
+      conversationType: widget.conversationType,
+      anchor: item.nimMessage,
+      teamId: widget.teamId,
+      popCount: 3,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return TransparentScaffold(
@@ -250,7 +267,6 @@ class _ChatHistoryDateMessagePageState
   }
 
   Widget _buildItem(ChatMessage message) {
-    final isDesktopOrWeb = ChatKitUtils.isDesktopOrWeb;
     final time = message.nimMessage.createTime != null
         ? getFormatTime(message.nimMessage.createTime!, context)
         : '';
@@ -261,16 +277,9 @@ class _ChatHistoryDateMessagePageState
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       child: InkWell(
-        onTap: isDesktopOrWeb
-            ? null
-            : () {
-                goToChatAndKeepHome(
-                  context,
-                  widget.conversationId,
-                  widget.conversationType,
-                  message: message.nimMessage,
-                );
-              },
+        onTap: () {
+          _jumpToMessage(message);
+        },
         hoverColor: const Color(0xFFF6F8FA),
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
@@ -301,7 +310,10 @@ class _ChatHistoryDateMessagePageState
                       ),
                     ),
                     const SizedBox(height: 4),
-                    _buildPreview(message),
+                    buildHistoryMessage(
+                      context,
+                      message.nimMessage,
+                    ),
                   ],
                 ),
               ),
@@ -316,131 +328,6 @@ class _ChatHistoryDateMessagePageState
             ],
           ),
         ),
-      ),
-    );
-  }
-
-  Widget _buildPreview(ChatMessage message) {
-    final nimMessage = message.nimMessage;
-    final attachment = nimMessage.attachment;
-    if (nimMessage.messageType == NIMMessageType.image &&
-        attachment is NIMMessageImageAttachment) {
-      return _mediaThumb(nimMessage, false);
-    }
-    if (nimMessage.messageType == NIMMessageType.video &&
-        attachment is NIMMessageVideoAttachment) {
-      return _mediaThumb(nimMessage, true);
-    }
-
-    final userCard = UserCardAttachment.fromMessage(nimMessage);
-    if (userCard != null) {
-      return _userCardPreview(userCard);
-    }
-
-    final sticker = StickerAttachment.fromMessage(nimMessage);
-    if (sticker != null && sticker.path.isNotEmpty) {
-      return SizedBox(
-        width: 60,
-        height: 60,
-        child: Lottie.asset(
-          sticker.path,
-          package: 'nim_chatkit_ui',
-          fit: BoxFit.contain,
-          decoder: LottieComposition.decodeGZip,
-        ),
-      );
-    }
-
-    String digest;
-    try {
-      digest = ChatMessageHelper.getMessageBrief(nimMessage);
-    } catch (_) {
-      digest = S.of(context).historyCustomMessageFallback;
-    }
-    return Text(
-      digest,
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      style: const TextStyle(
-        fontSize: 13,
-        color: CommonColors.color_999999,
-      ),
-    );
-  }
-
-  Widget _mediaThumb(NIMMessage message, bool isVideo) {
-    final thumb = ChatThumbView(
-      message: message,
-      radius: BorderRadius.circular(6),
-      size: const Size(72, 56),
-      thumbFromRemote: true,
-    );
-    if (!isVideo) return thumb;
-    return Stack(
-      alignment: Alignment.center,
-      children: [
-        thumb,
-        Container(
-          width: 22,
-          height: 22,
-          decoration: const BoxDecoration(
-            color: Colors.black54,
-            shape: BoxShape.circle,
-          ),
-          child: const Icon(Icons.play_arrow, color: Colors.white, size: 14),
-        ),
-      ],
-    );
-  }
-
-  Widget _userCardPreview(UserCardAttachment userCard) {
-    return Container(
-      padding: const EdgeInsets.all(8),
-      decoration: BoxDecoration(
-        color: const Color(0xFFF5F8FC),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: const Color(0xFFE1E5EB)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Avatar(
-            avatar: userCard.avatar,
-            name: userCard.name,
-            width: 32,
-            height: 32,
-            radius: 16,
-            bgCode: AvatarColor.avatarColor(content: userCard.id),
-          ),
-          const SizedBox(width: 8),
-          Flexible(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  userCard.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    color: CommonColors.color_333333,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-                Text(
-                  'ID: ${userCard.id}',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: CommonColors.color_999999,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
       ),
     );
   }

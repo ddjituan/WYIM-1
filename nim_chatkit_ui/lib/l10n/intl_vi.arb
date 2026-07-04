@@ -43,6 +43,7 @@
 	"chatMessageActionUnPin": "Bỏ ghim",
 	"chatMessageActionMultiSelect": "Chọn nhiều",
 	"chatMessageActionCollect": "Lưu trữ",
+	"chatSearchLocateMessage": "Tìm cuộc trò chuyện",
 	"chatMessageActionDelete": "Xóa",
 	"chatMessageActionRevoke": "Thu hồi",
 	"chatMessagePopSeen": "Đã đọc {count}",

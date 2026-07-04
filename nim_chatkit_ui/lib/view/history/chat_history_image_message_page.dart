@@ -17,11 +17,15 @@ import 'package:nim_chatkit/router/imkit_router_factory.dart';
 import 'package:nim_core_v2/nim_core.dart';
 
 import '../../chat_kit_client.dart';
+import '../../helper/chat_navigation_helper.dart';
 import '../../helper/chat_message_helper.dart';
+import '../../media/desktop/desktop_picture_viewer.dart';
 import '../../l10n/S.dart';
 import '../../media/picture.dart';
+import '../../view_model/chat_view_model.dart';
 import '../chat_kit_message_list/widgets/chat_thumb_view.dart';
 import 'chat_history_locate_menu.dart';
+import 'package:provider/provider.dart';
 
 class ChatHistoryImageMessagePage extends StatefulWidget {
   final String conversationId;
@@ -226,26 +230,98 @@ class ChatHistoryImageMessagePageState
     ChatHistoryLocateMenu(
       context: context,
       globalPosition: globalPos,
-      onLocate: () {
+      onLocate: () async {
         widget.onClose?.call();
         if (widget.onLocateMessage != null) {
           widget.onLocateMessage!(message);
         } else {
-          goToChatAndKeepHome(
+          await popAndNavigateToChat(
             context,
-            message.conversationId!,
-            message.conversationType!,
-            message: message,
+            conversationId: message.conversationId!,
+            conversationType: message.conversationType!,
+            anchor: message,
+            popCount: 3,
           );
         }
       },
     ).show();
   }
 
+  ChatViewModel? _tryReadChatViewModel() {
+    try {
+      return context.read<ChatViewModel>();
+    } catch (_) {
+      return null;
+    }
+  }
+
   Widget _buildImageItem(NIMMessage message) {
+    void openPreview() {
+      final messagesList = _historyMessages;
+      final initialIndex = messagesList.indexOf(message);
+      if (ChatKitUtils.isDesktopOrWeb) {
+        final chatViewModel = _tryReadChatViewModel();
+        Navigator.of(context).push(
+          PageRouteBuilder<void>(
+            opaque: false,
+            barrierDismissible: true,
+            barrierColor: Colors.black.withOpacity(0.8),
+            transitionDuration: const Duration(milliseconds: 200),
+            reverseTransitionDuration: const Duration(milliseconds: 200),
+            pageBuilder: (_, __, ___) {
+              final viewer = DesktopPictureViewer(
+                messages: messagesList,
+                initialIndex: initialIndex < 0 ? 0 : initialIndex,
+                onLocateToChat: (targetMessage) async {
+                  widget.onClose?.call();
+                  if (widget.onLocateMessage != null) {
+                    widget.onLocateMessage!(targetMessage);
+                    return;
+                  }
+                  await popAndNavigateToChat(
+                    context,
+                    conversationId: targetMessage.conversationId!,
+                    conversationType: targetMessage.conversationType!,
+                    anchor: targetMessage,
+                    popCount: 4,
+                  );
+                },
+              );
+              if (chatViewModel == null) {
+                return viewer;
+              }
+              return ChangeNotifierProvider<ChatViewModel>.value(
+                value: chatViewModel,
+                child: viewer,
+              );
+            },
+            transitionsBuilder: (_, animation, __, child) {
+              final curved = CurvedAnimation(
+                parent: animation,
+                curve: Curves.easeOutCubic,
+                reverseCurve: Curves.easeInCubic,
+              );
+              return FadeTransition(opacity: curved, child: child);
+            },
+          ),
+        );
+      } else {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => PictureViewer(
+              messages: messagesList,
+              showIndex: initialIndex < 0 ? 0 : initialIndex,
+            ),
+          ),
+        );
+      }
+    }
+
     // 桌面/Web 端：右键弹出"定位到原始消息"菜单，左键无响应
     if (ChatKitUtils.isDesktopOrWeb) {
       return GestureDetector(
+        onTap: openPreview,
         onSecondaryTapDown: (d) =>
             _showLocateMenu(context, d.globalPosition, message),
         child: ChatThumbView(
@@ -265,18 +341,7 @@ class ChatHistoryImageMessagePageState
       child: ChatThumbView(
         size: const Size(92, 92),
         message: message,
-        onTap: () {
-          final messagesList = _historyMessages;
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (context) => PictureViewer(
-                messages: messagesList,
-                showIndex: messagesList.indexOf(message),
-              ),
-            ),
-          );
-        },
+        onTap: openPreview,
         radius: BorderRadius.zero,
       ),
     );

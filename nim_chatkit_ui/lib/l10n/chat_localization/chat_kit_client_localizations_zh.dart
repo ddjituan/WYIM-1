@@ -126,6 +126,9 @@ class ChatKitClientLocalizationsZh extends ChatKitClientLocalizations {
   String get chatMessageActionCollect => '收藏';
 
   @override
+  String get chatSearchLocateMessage => '定位到聊天';
+
+  @override
   String get chatMessageActionDelete => '删除';
 
   @override

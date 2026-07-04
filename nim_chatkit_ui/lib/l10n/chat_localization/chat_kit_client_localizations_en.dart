@@ -127,6 +127,9 @@ class ChatKitClientLocalizationsEn extends ChatKitClientLocalizations {
   String get chatMessageActionCollect => 'collect';
 
   @override
+  String get chatSearchLocateMessage => 'Navigate to the chat';
+
+  @override
   String get chatMessageActionDelete => 'delete';
 
   @override
