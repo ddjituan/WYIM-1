@@ -8,6 +8,7 @@ import 'dart:ui';
 
 import 'package:common/common.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:image/image.dart' as img;
 import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -331,12 +332,29 @@ class _MorePanelState extends BaseState<MorePanel> {
                   S.of(context).chatMessageFileSizeOverLimit("$overSize"));
               return;
             }
-            context.read<ChatViewModel>().sendVideoMessage(
-                file.path,
-                entity.title,
-                entity.duration * 1000,
-                entity.width,
-                entity.height);
+            VideoPlayerController controller;
+            if (Platform.isAndroid) {
+              controller = VideoPlayerController.file(file,
+                  viewType: VideoViewType.platformView);
+            } else {
+              controller = VideoPlayerController.file(file);
+            }
+            try {
+              await controller.initialize();
+              final videoSize = controller.value.size;
+              context.read<ChatViewModel>().sendVideoMessage(
+                  file.path,
+                  entity.title,
+                  entity.duration * 1000,
+                  videoSize.width.isFinite
+                      ? videoSize.width.toInt()
+                      : entity.width,
+                  videoSize.height.isFinite
+                      ? videoSize.height.toInt()
+                      : entity.height);
+            } finally {
+              await controller.dispose();
+            }
           }
         }
       }
@@ -446,7 +464,13 @@ class _MorePanelState extends BaseState<MorePanel> {
       return sourceFile;
     }
     final originalBytes = await sourceFile.length();
-    final compressedPath = await _compressImageToJpeg(sourceFile.path);
+    final sourceBytes = await sourceFile.readAsBytes();
+    final originalImage = img.decodeImage(sourceBytes);
+    final compressedPath = await _compressImageToJpeg(
+      sourceFile.path,
+      minWidth: originalImage?.width,
+      minHeight: originalImage?.height,
+    );
     if (compressedPath == null || compressedPath.isEmpty) {
       print(
           '[ImageCompress] before=${_formatFileSize(originalBytes)}, after=${_formatFileSize(originalBytes)} use=source (compress failed)');
@@ -472,7 +496,11 @@ class _MorePanelState extends BaseState<MorePanel> {
     return sourceFile;
   }
 
-  Future<String?> _compressImageToJpeg(String sourcePath) async {
+  Future<String?> _compressImageToJpeg(
+    String sourcePath, {
+    int? minWidth,
+    int? minHeight,
+  }) async {
     try {
       final fileName = _fileNameFromPath(sourcePath);
       final dotIndex = fileName.lastIndexOf('.');
@@ -483,6 +511,8 @@ class _MorePanelState extends BaseState<MorePanel> {
       final result = await FlutterImageCompress.compressAndGetFile(
         sourcePath,
         targetPath,
+        minWidth: minWidth ?? 0,
+        minHeight: minHeight ?? 0,
         format: CompressFormat.jpeg,
         quality: 80,
         keepExif: true,
