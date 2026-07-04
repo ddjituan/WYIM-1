@@ -25,6 +25,7 @@ import 'package:nim_chatkit/utils/toast_utils.dart';
 import 'package:nim_core_v2/nim_core.dart';
 
 import '../../chat_kit_client.dart';
+import '../../helper/chat_navigation_helper.dart';
 import '../../helper/chat_message_helper.dart';
 import '../../helper/chat_message_user_helper.dart';
 import '../../l10n/S.dart';
@@ -379,7 +380,16 @@ class ChatHistoryFileMessagePageState
           _addCollectionMessage(message, userInfo);
         } else if (value == 'locate') {
           widget.onClose?.call();
-          widget.onLocateMessage?.call(message);
+          if (widget.onLocateMessage != null) {
+            widget.onLocateMessage!(message);
+          } else {
+            await popAndNavigateToChat(
+              context,
+              conversationId: widget.conversationId,
+              conversationType: widget.conversationType,
+              anchor: message,
+            );
+          }
         }
       },
       itemBuilder: (ctx) => [

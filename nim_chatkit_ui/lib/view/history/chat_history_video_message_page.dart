@@ -3,6 +3,7 @@
 // found in the LICENSE file.
 
 import 'dart:collection';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
@@ -17,11 +18,15 @@ import 'package:nim_chatkit/router/imkit_router_factory.dart';
 import 'package:nim_core_v2/nim_core.dart';
 
 import '../../chat_kit_client.dart';
+import '../../helper/chat_navigation_helper.dart';
 import '../../helper/chat_message_helper.dart';
 import '../../l10n/S.dart';
+import '../../media/desktop/desktop_video_viewer.dart';
 import '../../media/video.dart';
+import '../../view_model/chat_view_model.dart';
 import '../chat_kit_message_list/widgets/chat_thumb_view.dart';
 import 'chat_history_locate_menu.dart';
+import 'package:provider/provider.dart';
 
 class ChatHistoryVideoMessagePage extends StatefulWidget {
   final String conversationId;
@@ -211,23 +216,95 @@ class ChatHistoryVideoMessagePageState
     ChatHistoryLocateMenu(
       context: context,
       globalPosition: globalPos,
-      onLocate: () {
+      onLocate: () async {
         widget.onClose?.call();
         if (widget.onLocateMessage != null) {
           widget.onLocateMessage!(message);
         } else {
-          goToChatAndKeepHome(
+          await popAndNavigateToChat(
             context,
-            message.conversationId!,
-            message.conversationType!,
-            message: message,
+            conversationId: message.conversationId!,
+            conversationType: message.conversationType!,
+            anchor: message,
+            popCount: 3,
           );
         }
       },
     ).show();
   }
 
+  ChatViewModel? _tryReadChatViewModel() {
+    try {
+      return context.read<ChatViewModel>();
+    } catch (_) {
+      return null;
+    }
+  }
+
   Widget _buildVideoItem(NIMMessage message) {
+    void openPreview() {
+      if (ChatKitUtils.isDesktopOrWeb) {
+        final attachment = message.attachment as NIMMessageVideoAttachment;
+        final localPath = attachment.path;
+        final hasLocal = localPath != null &&
+            localPath.isNotEmpty &&
+            File(localPath).existsSync();
+        if (hasLocal) {
+          final chatViewModel = _tryReadChatViewModel();
+          Navigator.of(context).push(
+            PageRouteBuilder<void>(
+              opaque: false,
+              barrierDismissible: true,
+              barrierColor: Colors.black.withOpacity(0.8),
+              transitionDuration: const Duration(milliseconds: 200),
+              reverseTransitionDuration: const Duration(milliseconds: 200),
+              pageBuilder: (_, __, ___) {
+                final viewer = DesktopVideoViewer(
+                  message: message,
+                  onLocateToChat: (targetMessage) async {
+                    widget.onClose?.call();
+                    if (widget.onLocateMessage != null) {
+                      widget.onLocateMessage!(targetMessage);
+                      return;
+                    }
+                    await popAndNavigateToChat(
+                      context,
+                      conversationId: targetMessage.conversationId!,
+                      conversationType: targetMessage.conversationType!,
+                      anchor: targetMessage,
+                      popCount: 4,
+                    );
+                  },
+                );
+                if (chatViewModel == null) {
+                  return viewer;
+                }
+                return ChangeNotifierProvider<ChatViewModel>.value(
+                  value: chatViewModel,
+                  child: viewer,
+                );
+              },
+              transitionsBuilder: (_, animation, __, child) {
+                final curved = CurvedAnimation(
+                  parent: animation,
+                  curve: Curves.easeOutCubic,
+                  reverseCurve: Curves.easeInCubic,
+                );
+                return FadeTransition(opacity: curved, child: child);
+              },
+            ),
+          );
+          return;
+        }
+      }
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => VideoViewer(message: message),
+        ),
+      );
+    }
+
     final thumb = Stack(
       alignment: Alignment.center,
       children: [
@@ -251,6 +328,7 @@ class ChatHistoryVideoMessagePageState
 
     if (ChatKitUtils.isDesktopOrWeb) {
       return GestureDetector(
+        onTap: openPreview,
         onSecondaryTapDown: (d) =>
             _showLocateMenu(context, d.globalPosition, message),
         child: thumb,
@@ -261,14 +339,7 @@ class ChatHistoryVideoMessagePageState
       onLongPress: () {
         _showOptionDialog(context, message);
       },
-      onTap: () {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (context) => VideoViewer(message: message),
-          ),
-        );
-      },
+      onTap: openPreview,
       child: thumb,
     );
   }

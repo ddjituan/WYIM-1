@@ -16,6 +16,7 @@ import 'package:nim_chatkit/router/imkit_router_factory.dart';
 import 'package:nim_core_v2/nim_core.dart';
 
 import '../../chat_kit_client.dart';
+import '../../helper/chat_navigation_helper.dart';
 import '../../helper/chat_message_helper.dart';
 import '../../helper/chat_message_user_helper.dart';
 import '../../l10n/S.dart';
@@ -236,16 +237,17 @@ class ChatHistoryMemberMessagePageState
     ChatHistoryLocateMenu(
       context: context,
       globalPosition: globalPos,
-      onLocate: () {
+      onLocate: () async {
         widget.onClose?.call();
         if (widget.onLocateMessage != null) {
           widget.onLocateMessage!(message);
         } else {
-          goToChatAndKeepHome(
+          await popAndNavigateToChat(
             context,
-            widget.conversationId,
-            widget.conversationType,
-            message: message,
+            conversationId: widget.conversationId,
+            conversationType: widget.conversationType,
+            anchor: message,
+            popCount: 3,
           );
         }
       },

@@ -3,8 +3,12 @@
 // found in the LICENSE file.
 
 import 'package:azlistview_plus/azlistview_plus.dart';
+import 'package:netease_common_ui/ui/avatar.dart';
+import 'package:nim_chatkit/chatkit_utils.dart';
 import 'package:nim_chatkit/services/login/im_login_service.dart';
+import 'package:nim_chatkit_ui/helper/navigation_helper.dart';
 import 'package:nim_teamkit_ui/widgets/team_az_list_view.dart';
+import 'package:netease_common_ui/base/base_state.dart';
 import 'package:common/common.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
@@ -22,8 +26,7 @@ import 'package:nim_chatkit/service_locator.dart';
 import 'package:nim_chatkit/services/contact/contact_provider.dart';
 import 'package:nim_chatkit_ui/helper/chat_message_helper.dart';
 import 'package:nim_chatkit_ui/helper/chat_message_user_helper.dart';
-import 'package:nim_chatkit_ui/helper/desktop_navigation_helper.dart';
-import 'package:nim_chatkit_ui/helper/navigation_helper.dart';
+import 'package:nim_chatkit_ui/helper/chat_navigation_helper.dart';
 import 'package:nim_chatkit_ui/view/chat_kit_message_list/widgets/chat_thumb_view.dart';
 import 'package:nim_chatkit_ui/model/sticker_attachment.dart';
 import 'package:nim_chatkit_ui/model/user_card_attachment.dart';
@@ -120,34 +123,13 @@ Future<void> _popAndNavigateToChat(
   String? teamId,
   int popCount = 2,
 }) async {
-  final navigator = Navigator.of(context);
-  final navigationContext = navigator.context;
-
-  for (var i = 0; i < popCount; i++) {
-    if (navigator.canPop()) {
-      navigator.pop();
-    }
-  }
-  await WidgetsBinding.instance.endOfFrame;
-
-  if (NavigationHelper.isDesktop) {
-    final registry = DesktopNavigatorRegistry.instance;
-    if (registry.navigator != null) {
-      await registry.navigateToChat(
-        groupID: teamId,
-        conversationId: conversationId,
-        conversationType: conversationType,
-        anchor: anchor,
-      );
-      return;
-    }
-  }
-
-  goToChatAndKeepHome(
-    navigationContext,
-    conversationId,
-    conversationType,
-    message: anchor,
+  await popAndNavigateToChat(
+    context,
+    conversationId: conversationId,
+    conversationType: conversationType,
+    anchor: anchor,
+    teamId: teamId,
+    popCount: popCount,
   );
 }
 
@@ -178,7 +160,7 @@ class _ChatSearchPageState extends State<ChatSearchPage> {
                 ),
                 decoration: InputDecoration(
                   border: InputBorder.none,
-                  isDense: true,
+                  isDense: false,
                   contentPadding:
                       const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                   hintText: S.of(context).messageSearchHint,
@@ -565,7 +547,6 @@ class _DateSearchPickerPageState extends State<_DateSearchPickerPage> {
           s.dateSearchPickerTitle,
           style: const TextStyle(
             color: Color(0xFF1F2329),
-            fontSize: 24,
             fontWeight: FontWeight.w600,
           ),
         ),
@@ -574,8 +555,8 @@ class _DateSearchPickerPageState extends State<_DateSearchPickerPage> {
             onPressed: _confirm,
             child: Text(
               s.dateSearchPickerDone,
-              style: const TextStyle(
-                color: Color(0xFF59C36A),
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.primary,
                 fontSize: 18,
                 fontWeight: FontWeight.w500,
               ),
@@ -597,65 +578,58 @@ class _DateSearchPickerPageState extends State<_DateSearchPickerPage> {
               ],
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 4),
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: Text(
-                monthText,
-                style: const TextStyle(
-                  color: Color(0xFF9EA4AD),
-                  fontSize: 16,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ),
-          ),
-          Padding(
-            padding: EdgeInsets.fromLTRB(20, 0, 20, 0),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: weekLabels
-                  .map(
-                    (label) => Text(
-                      label,
-                      style: const TextStyle(
-                        color: Color(0xFFA5ABB3),
-                        fontSize: 16,
-                      ),
-                    ),
-                  )
-                  .toList(),
-            ),
-          ),
+          // Padding(
+          //   padding: const EdgeInsets.fromLTRB(20, 8, 20, 4),
+          //   child: Align(
+          //     alignment: Alignment.centerLeft,
+          //     child: Text(
+          //       monthText,
+          //       style: const TextStyle(
+          //         color: Color(0xFF9EA4AD),
+          //         fontSize: 16,
+          //         fontWeight: FontWeight.w500,
+          //       ),
+          //     ),
+          //   ),
+          // ),
+          // Padding(
+          //   padding: EdgeInsets.fromLTRB(20, 0, 20, 0),
+          //   child: Row(
+          //     mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          //     children: weekLabels
+          //         .map(
+          //           (label) => Text(
+          //             label,
+          //             style: const TextStyle(
+          //               color: Color(0xFFA5ABB3),
+          //               fontSize: 16,
+          //             ),
+          //           ),
+          //         )
+          //         .toList(),
+          //   ),
+          // ),
           Expanded(
-            child: Theme(
-              data: Theme.of(context).copyWith(
-                colorScheme: Theme.of(context).colorScheme.copyWith(
-                      primary: const Color(0xFF59C36A),
-                    ),
-              ),
-              child: Localizations.override(
-                context: context,
-                locale: pickerLocale,
-                child: CalendarDatePicker(
-                  initialDate: _selectedDate,
-                  firstDate: firstDate,
-                  lastDate: lastDate,
-                  currentDate: now,
-                  onDateChanged: (date) {
-                    setState(() {
-                      _quickDays = 0;
-                      _selectedDate = date;
-                      _displayedMonth = DateTime(date.year, date.month, 1);
-                    });
-                  },
-                  onDisplayedMonthChanged: (month) {
-                    setState(() {
-                      _displayedMonth = DateTime(month.year, month.month, 1);
-                    });
-                  },
-                ),
+            child: Localizations.override(
+              context: context,
+              locale: pickerLocale,
+              child: CalendarDatePicker(
+                initialDate: _selectedDate,
+                firstDate: firstDate,
+                lastDate: lastDate,
+                currentDate: now,
+                onDateChanged: (date) {
+                  setState(() {
+                    _quickDays = 0;
+                    _selectedDate = date;
+                    _displayedMonth = DateTime(date.year, date.month, 1);
+                  });
+                },
+                onDisplayedMonthChanged: (month) {
+                  setState(() {
+                    _displayedMonth = DateTime(month.year, month.month, 1);
+                  });
+                },
               ),
             ),
           ),
@@ -680,11 +654,12 @@ class _DateSearchPickerPageState extends State<_DateSearchPickerPage> {
           height: 46,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: selected ? const Color(0xFF59C36A) : Colors.white,
+            color: selected ? Theme.of(context).primaryColor : Colors.white,
             borderRadius: BorderRadius.circular(6),
             border: Border.all(
-              color:
-                  selected ? const Color(0xFF59C36A) : const Color(0xFFD4D8DD),
+              color: selected
+                  ? Theme.of(context).primaryColor
+                  : const Color(0xFFD4D8DD),
             ),
           ),
           child: Text(
@@ -1371,33 +1346,18 @@ class _TeamMemberMessageSearchPageState
   }
 
   void _handleScroll() {
-    if (!_hasMore || _isLoadingMore || _initialLoading) {
-      return;
-    }
-    if (_scrollController.position.pixels >=
-        _scrollController.position.maxScrollExtent - 80) {
-      _fetchMessages();
-    }
-  }
-
-  void _maybePrefetchMore() {
-    if (!_hasMore || _isLoadingMore || _initialLoading) {
-      return;
-    }
     if (!_scrollController.hasClients) {
       return;
     }
-    // Auto-fetch another page when the list is shorter than the viewport so
-    // users are not stuck with a loading tile they cannot scroll to trigger.
-    if (_scrollController.position.maxScrollExtent <= 0) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) {
-          return;
-        }
-        if (_hasMore && !_isLoadingMore) {
-          _fetchMessages();
-        }
-      });
+    if (!_hasMore || _isLoadingMore || _initialLoading) {
+      return;
+    }
+    final position = _scrollController.position;
+    if (position.maxScrollExtent <= 0) {
+      return;
+    }
+    if (position.pixels >= position.maxScrollExtent - 80) {
+      _fetchMessages();
     }
   }
 
@@ -1446,6 +1406,11 @@ class _TeamMemberMessageSearchPageState
     }
 
     try {
+      if (widget.searchInCloud) {
+        _hasMore = false;
+        return;
+      }
+
       final params = NIMMessageSearchExParams(
           conversationId: _conversationId,
           senderAccountIds: [widget.memberAccountId],
@@ -1494,14 +1459,6 @@ class _TeamMemberMessageSearchPageState
         final bool hasMore = nextToken != null &&
             nextToken.isNotEmpty &&
             (result.data?.hasMore ?? false);
-        if (filtered.length < 20 && hasMore) {
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (!mounted) {
-              return;
-            }
-            _fetchMessages(reset: false);
-          });
-        }
         setState(() {
           if (reset) {
             _messages
@@ -1534,10 +1491,6 @@ class _TeamMemberMessageSearchPageState
         }
       });
     }
-
-    if (mounted) {
-      _maybePrefetchMore();
-    }
   }
 
   String? _messageKey(NIMMessage message) {
@@ -1563,22 +1516,6 @@ class _TeamMemberMessageSearchPageState
     );
   }
 
-  Widget _buildLoadingTile() {
-    if (!_hasMore) {
-      return const SizedBox.shrink();
-    }
-    return const Padding(
-      padding: EdgeInsets.symmetric(vertical: 16),
-      child: Center(
-        child: SizedBox(
-          width: 20,
-          height: 20,
-          child: CircularProgressIndicator(strokeWidth: 2),
-        ),
-      ),
-    );
-  }
-
   Widget _buildEmptyView() {
     return Column(
       children: [
@@ -1593,21 +1530,131 @@ class _TeamMemberMessageSearchPageState
     );
   }
 
+  Widget _buildFooter() {
+    if (_isLoadingMore) {
+      return const Padding(
+        padding: EdgeInsets.all(16),
+        child: Center(
+          child: SizedBox(
+            width: 24,
+            height: 24,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          ),
+        ),
+      );
+    }
+    if (!_hasMore && _messages.isNotEmpty) {
+      return Padding(
+        padding: const EdgeInsets.all(16),
+        child: Center(
+          child: Text(
+            S.of(context).historyNoMoreMessages,
+            style: const TextStyle(
+              fontSize: 12,
+              color: CommonColors.color_999999,
+            ),
+          ),
+        ),
+      );
+    }
+    return const SizedBox.shrink();
+  }
+
+  Widget _buildItem(ChatMessage message) {
+    final time = message.nimMessage.createTime != null
+        ? getFormatTime(message.nimMessage.createTime!, context)
+        : '';
+    final senderId = message.nimMessage.senderId ?? '';
+    final senderName = _senderName(message);
+    final avatar = message.fromUser?.avatar;
+
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      child: InkWell(
+        onTap: () {
+          _jumpToMessage(message);
+        },
+        hoverColor: const Color(0xFFF6F8FA),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Avatar(
+                avatar: avatar,
+                name: senderName,
+                height: 32,
+                width: 32,
+                radius: 16,
+                bgCode: AvatarColor.avatarColor(content: senderId),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      senderName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        color: CommonColors.color_333333,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    buildHistoryMessage(
+                      context,
+                      message.nimMessage,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 12),
+              Text(
+                time,
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: CommonColors.color_999999,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  String _senderName(ChatMessage message) {
+    final senderId = message.nimMessage.senderId;
+    if (senderId == null || senderId.isEmpty) {
+      return '';
+    }
+    final member = NIMChatCache.instance.getTeamMember(senderId, widget.teamId);
+    if (member?.teamInfo.teamNick?.isNotEmpty == true) {
+      return member!.teamInfo.teamNick!;
+    }
+    if (member?.userInfo?.name?.isNotEmpty == true) {
+      return member!.userInfo!.name!;
+    }
+    if (message.fromUser?.name?.isNotEmpty == true) {
+      return message.fromUser!.name!;
+    }
+    return senderId;
+  }
+
   Widget _buildMessageList() {
-    final itemCount = _messages.length + (_hasMore ? 1 : 0);
+    final itemCount = _messages.length + 1;
     return ListView.builder(
       controller: _scrollController,
       physics: const AlwaysScrollableScrollPhysics(),
       itemCount: itemCount,
       itemBuilder: (context, index) {
         if (index < _messages.length) {
-          final item = _messages[index];
-          return InkWell(
-            onTap: () => _jumpToMessage(item),
-            child: SearchItem(item, '', teamId: widget.teamId),
-          );
+          return _buildItem(_messages[index]);
         }
-        return _buildLoadingTile();
+        return _buildFooter();
       },
     );
   }

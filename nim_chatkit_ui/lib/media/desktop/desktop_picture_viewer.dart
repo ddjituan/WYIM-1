@@ -13,6 +13,7 @@ import 'package:flutter/services.dart';
 import 'package:nim_chatkit/extension.dart';
 import 'package:nim_chatkit/services/message/chat_message.dart';
 import 'package:nim_chatkit_ui/helper/thumb_helper.dart';
+import 'package:nim_chatkit_ui/l10n/S.dart';
 import 'package:nim_chatkit_ui/media/media_bottom_actions.dart';
 import 'package:nim_chatkit_ui/view/chat_kit_message_list/pop_menu/chat_kit_message_pop_menu.dart';
 import 'package:nim_chatkit_ui/view/chat_kit_message_list/pop_menu/chat_kit_pop_actions.dart';
@@ -29,10 +30,12 @@ class DesktopPictureViewer extends StatefulWidget {
     Key? key,
     required this.messages,
     required this.initialIndex,
+    this.onLocateToChat,
   }) : super(key: key);
 
   final List<NIMMessage> messages;
   final int initialIndex;
+  final Future<void> Function(NIMMessage message)? onLocateToChat;
 
   @override
   State<StatefulWidget> createState() => _DesktopPictureViewerState();
@@ -208,7 +211,8 @@ class _DesktopPictureViewerState extends State<DesktopPictureViewer> {
       thumbSize: NIMSize(),
       messageClientId: message.messageClientId,
     );
-    final result = await NimCore.instance.storageService.downloadAttachment(params);
+    final result =
+        await NimCore.instance.storageService.downloadAttachment(params);
     if (!mounted || !result.isSuccess) {
       return;
     }
@@ -293,20 +297,63 @@ class _DesktopPictureViewerState extends State<DesktopPictureViewer> {
   }
 
   void _showContextMenu(Offset globalPosition, NIMMessage message) {
-    final controller = ChatKitMessagePopMenu(
-      ChatMessage(message),
-      true,
-      context,
-      popMenuAction: _contextMenuActions,
-      chatUIConfig: _contextMenuConfig,
-      desktopMenuYOffset: 0,
-      initialRect: Rect.fromCenter(
-        center: globalPosition,
-        width: 2,
-        height: 2,
-      ),
+    final chatMessage = ChatMessage(message);
+    try {
+      final controller = ChatKitMessagePopMenu(
+        chatMessage,
+        true,
+        context,
+        popMenuAction: _contextMenuActions,
+        chatUIConfig: _contextMenuConfig,
+        desktopMenuYOffset: 0,
+        initialRect: Rect.fromCenter(
+          center: globalPosition,
+          width: 2,
+          height: 2,
+        ),
+      );
+      controller.show();
+    } catch (error) {
+      _log('show context menu fallback: $error');
+      _showFallbackContextMenu(globalPosition, chatMessage);
+    }
+  }
+
+  void _showFallbackContextMenu(
+      Offset globalPosition, ChatMessage chatMessage) {
+    final overlay =
+        Overlay.of(context).context.findRenderObject() as RenderBox?;
+    if (overlay == null) {
+      return;
+    }
+    final position = RelativeRect.fromRect(
+      Rect.fromLTWH(globalPosition.dx, globalPosition.dy, 1, 1),
+      Offset.zero & overlay.size,
     );
-    controller.show();
+    showMenu<String>(
+      context: context,
+      position: position,
+      items: [
+        PopupMenuItem<String>(
+          value: 'copy',
+          child: Text(S.of(context).chatMessageActionCopy),
+        ),
+        PopupMenuItem<String>(
+          value: 'save',
+          child: Text(S.of(context).chatMessageActionSave),
+        ),
+      ],
+    ).then((value) {
+      if (value == 'copy') {
+        unawaited(
+          MediaAttachmentActions.copyImageToClipboard(chatMessage.nimMessage),
+        );
+      } else if (value == 'save') {
+        unawaited(
+          MediaAttachmentActions.saveImage(chatMessage.nimMessage),
+        );
+      }
+    });
   }
 
   Rect _calculateImageRect(
@@ -454,6 +501,7 @@ class _DesktopPictureViewerState extends State<DesktopPictureViewer> {
   }
 
   PopMenuAction _buildContextMenuActions() {
+    final locateCallback = widget.onLocateToChat;
     return PopMenuAction(
       onMessageCopy: (chatMessage) {
         unawaited(MediaAttachmentActions.copyImageToClipboard(
@@ -469,6 +517,12 @@ class _DesktopPictureViewerState extends State<DesktopPictureViewer> {
         }
         return true;
       },
+      onMessageLocate: locateCallback == null
+          ? null
+          : (chatMessage) {
+              unawaited(locateCallback(chatMessage.nimMessage));
+              return true;
+            },
     );
   }
 
@@ -520,5 +574,4 @@ class _DesktopPictureViewerState extends State<DesktopPictureViewer> {
       ),
     );
   }
-
 }
