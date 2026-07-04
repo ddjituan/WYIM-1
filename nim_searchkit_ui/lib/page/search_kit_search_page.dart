@@ -3,7 +3,6 @@
 // found in the LICENSE file.
 
 import 'package:common/common.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:go_router/go_router.dart';
@@ -26,10 +25,9 @@ import 'package:nim_chatkit/repo/search_repo.dart';
 import 'package:nim_chatkit/repo/text_search.dart';
 import 'package:nim_chatkit/services/message/chat_message.dart';
 import 'package:nim_chatkit_ui/helper/desktop_navigation_helper.dart';
-import 'package:nim_chatkit_ui/model/sticker_attachment.dart';
-import 'package:nim_chatkit_ui/model/user_card_attachment.dart';
-import 'package:nim_chatkit_ui/view/page/chat_search_page.dart'
-    show TeamCategoryMessageSearchPage;
+import 'package:nim_chatkit_ui/view/history/chat_history_date_message_page.dart';
+import 'package:nim_chatkit_ui/view/history/chat_history_image_message_page.dart';
+import 'package:nim_chatkit_ui/view/history/chat_history_video_message_page.dart';
 import 'package:nim_searchkit_ui/model/new_search_info.dart';
 import 'package:nim_searchkit_ui/helper/navigation_helper.dart';
 import 'package:nim_chatkit_ui/l10n/S.dart' as ChatS;
@@ -355,16 +353,12 @@ class _SearchKitGlobalState extends State<SearchKitGlobalSearchPage> {
               onTap: () => _openDateSearch(context),
             ),
             _quickEntryButton(
-              label: ChatS.S.of(context).messageSearchEntryMedia,
-              onTap: () => _openMediaSearch(context),
+              label: ChatS.S.of(context).historyImageTitle,
+              onTap: () => _openImageSearch(context),
             ),
             _quickEntryButton(
-              label: ChatS.S.of(context).messageSearchEntryUserCard,
-              onTap: () => _openUserCardSearch(context),
-            ),
-            _quickEntryButton(
-              label: ChatS.S.of(context).messageSearchEntrySticker,
-              onTap: () => _openStickerSearch(context),
+              label: ChatS.S.of(context).chatMessagePickVideo,
+              onTap: () => _openVideoSearch(context),
             ),
           ],
         ),
@@ -398,144 +392,56 @@ class _SearchKitGlobalState extends State<SearchKitGlobalSearchPage> {
   }
 
   Future<void> _openDateSearch(BuildContext context) async {
-    final now = DateTime.now();
-    final DateTime? picked = await _showCupertinoDatePicker(
+    final selection = await NavigationHelper.pushPage<_DateSearchSelection?>(
       context,
-      initial: now,
-      min: DateTime(now.year - 5),
-      max: now,
+      (_) => const _DateSearchPickerPage(),
     );
-    if (picked == null || !mounted) {
+    if (selection == null || !mounted) {
       return;
     }
-    final DateTime utcStart =
-        DateTime.utc(picked.year, picked.month, picked.day, 0, 0, 0, 0, 0);
-    final int startOfDay = utcStart.millisecondsSinceEpoch;
-    final int searchPeriod = const Duration(days: 1).inMilliseconds;
-    final int searchStartTime = startOfDay + searchPeriod;
 
-    await _openCategorySearch(
+    final conversationId = widget.conversationId;
+    if (conversationId == null || conversationId.isEmpty || !mounted) {
+      return;
+    }
+
+    await NavigationHelper.pushPage(
       context,
-      title: ChatS.S.of(context).messageSearchResultDate,
-      filter: (message) => true,
-      searchStartTime: searchStartTime,
-      searchTimePeriod: searchPeriod,
-      stopBeforeTime: startOfDay,
-      messageTypes: const [
-        NIMMessageType.custom,
-        NIMMessageType.audio,
-        NIMMessageType.image,
-        NIMMessageType.text,
-        NIMMessageType.video,
-      ],
+      (_) => ChatHistoryDateMessagePage(
+        teamId: _extractAccountId(conversationId),
+        conversationId: conversationId,
+        conversationType: NIMConversationType.p2p,
+        searchInCloud: searchInCloud,
+        searchStartTime: selection.searchStartTime,
+        searchTimePeriod: selection.searchTimePeriod,
+      ),
     );
   }
 
-  Future<DateTime?> _showCupertinoDatePicker(
-    BuildContext context, {
-    required DateTime initial,
-    required DateTime min,
-    required DateTime max,
-  }) {
-    DateTime temp = initial;
-    return showCupertinoModalPopup<DateTime>(
-      context: context,
-      builder: (_) {
-        return Container(
-          height: 320,
-          color: Colors.white,
-          child: Column(
-            children: [
-              Container(
-                height: 48,
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                alignment: Alignment.centerRight,
-                child: TextButton(
-                  onPressed: () => Navigator.of(context).pop(temp),
-                  child: Text(
-                    ChatS.S.of(context).messageSure,
-                    style:
-                        const TextStyle(fontSize: 16, color: Color(0xFF337EFF)),
-                  ),
-                ),
-              ),
-              const Divider(height: 1),
-              Expanded(
-                child: CupertinoDatePicker(
-                  mode: CupertinoDatePickerMode.date,
-                  minimumDate: min,
-                  maximumDate: max,
-                  initialDateTime: initial,
-                  onDateTimeChanged: (date) {
-                    temp = date;
-                  },
-                ),
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  Future<void> _openMediaSearch(BuildContext context) {
-    return _openCategorySearch(
-      context,
-      title: ChatS.S.of(context).messageSearchResultMedia,
-      messageTypes: const [NIMMessageType.image, NIMMessageType.video],
-      filter: (message) {
-        final type = message.nimMessage.messageType;
-        return type == NIMMessageType.image || type == NIMMessageType.video;
-      },
-    );
-  }
-
-  Future<void> _openUserCardSearch(BuildContext context) {
-    return _openCategorySearch(
-      context,
-      title: ChatS.S.of(context).messageSearchResultUserCard,
-      messageTypes: const [NIMMessageType.custom],
-      filter: (message) =>
-          UserCardAttachment.fromMessage(message.nimMessage) != null,
-    );
-  }
-
-  Future<void> _openStickerSearch(BuildContext context) {
-    return _openCategorySearch(
-      context,
-      title: ChatS.S.of(context).messageSearchResultSticker,
-      messageTypes: const [NIMMessageType.custom],
-      filter: (message) =>
-          StickerAttachment.fromMessage(message.nimMessage) != null,
-    );
-  }
-
-  Future<void> _openCategorySearch(
-    BuildContext context, {
-    required String title,
-    required bool Function(ChatMessage) filter,
-    List<NIMMessageType>? messageTypes,
-    int? searchStartTime,
-    int? searchTimePeriod,
-    int? stopBeforeTime,
-  }) {
+  Future<void> _openImageSearch(BuildContext context) {
     final conversationId = widget.conversationId;
     if (conversationId == null || conversationId.isEmpty) {
       return Future.value();
     }
     return NavigationHelper.pushPage(
       context,
-      (_) => TeamCategoryMessageSearchPage(
-        teamId: _extractAccountId(conversationId),
-        title: title,
-        filter: filter,
-        messageTypes: messageTypes,
-        searchStartTime: searchStartTime,
-        searchTimePeriod: searchTimePeriod,
-        searchInCloud: searchInCloud,
-        stopBeforeTime: stopBeforeTime,
-        conversationIdOverride: conversationId,
-        conversationTypeOverride: NIMConversationType.p2p,
+      (_) => ChatHistoryImageMessagePage(
+        conversationId: conversationId,
+        conversationType: NIMConversationType.p2p,
+      ),
+    );
+  }
+
+  Future<void> _openVideoSearch(BuildContext context) {
+    final conversationId = widget.conversationId;
+    if (conversationId == null || conversationId.isEmpty) {
+      return Future.value();
+    }
+    return NavigationHelper.pushPage(
+      context,
+      (_) => ChatHistoryVideoMessagePage(
+        conversationId: conversationId,
+        conversationType: NIMConversationType.p2p,
       ),
     );
   }
@@ -1124,6 +1030,180 @@ class _SearchKitGlobalState extends State<SearchKitGlobalSearchPage> {
               });
         }
       },
+    );
+  }
+}
+
+class _DateSearchSelection {
+  final int searchStartTime;
+  final int searchTimePeriod;
+
+  const _DateSearchSelection({
+    required this.searchStartTime,
+    required this.searchTimePeriod,
+  });
+}
+
+class _DateSearchPickerPage extends StatefulWidget {
+  const _DateSearchPickerPage();
+
+  @override
+  State<_DateSearchPickerPage> createState() => _DateSearchPickerPageState();
+}
+
+class _DateSearchPickerPageState extends State<_DateSearchPickerPage> {
+  static const int _dayMs = 24 * 60 * 60 * 1000;
+  int _quickDays = 1;
+  DateTime _selectedDate = DateTime.now();
+  DateTime _displayedMonth = DateTime.now();
+
+  @override
+  Widget build(BuildContext context) {
+    final s = ChatS.S.of(context);
+    final localeName = s.localeName;
+    final localeParts = localeName.split('_');
+    final pickerLocale = Locale.fromSubtags(
+      languageCode: localeParts.first,
+      countryCode: localeParts.length > 1 ? localeParts[1] : null,
+    );
+    final now = DateTime.now();
+    final firstDate = DateTime(now.year - 5, 1, 1);
+    final lastDate = DateTime(now.year, now.month, now.day);
+
+    return Scaffold(
+      backgroundColor: Colors.white,
+      appBar: AppBar(
+        backgroundColor: Colors.white,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios_new, color: Color(0xFF1F2329)),
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+        centerTitle: true,
+        title: Text(
+          s.dateSearchPickerTitle,
+          style: const TextStyle(
+            color: Color(0xFF1F2329),
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: _confirm,
+            child: Text(
+              s.dateSearchPickerDone,
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.primary,
+                fontSize: 18,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
+        ],
+      ),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+            child: Row(
+              children: [
+                _buildQuickButton(s.dateSearchPickerToday, 1),
+                const SizedBox(width: 12),
+                _buildQuickButton(s.dateSearchPickerLast7Days, 7),
+                const SizedBox(width: 12),
+                _buildQuickButton(s.dateSearchPickerLast30Days, 30),
+              ],
+            ),
+          ),
+          Expanded(
+            child: Localizations.override(
+              context: context,
+              locale: pickerLocale,
+              child: CalendarDatePicker(
+                initialDate: _selectedDate,
+                firstDate: firstDate,
+                lastDate: lastDate,
+                currentDate: now,
+                onDateChanged: (date) {
+                  setState(() {
+                    _quickDays = 0;
+                    _selectedDate = date;
+                    _displayedMonth = DateTime(date.year, date.month, 1);
+                  });
+                },
+                onDisplayedMonthChanged: (month) {
+                  setState(() {
+                    _displayedMonth = DateTime(month.year, month.month, 1);
+                  });
+                },
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildQuickButton(String text, int days) {
+    final selected = _quickDays == days;
+    return Expanded(
+      child: GestureDetector(
+        onTap: () {
+          setState(() {
+            _quickDays = days;
+            _selectedDate = DateTime.now();
+            _displayedMonth =
+                DateTime(_selectedDate.year, _selectedDate.month, 1);
+          });
+        },
+        child: Container(
+          height: 46,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: selected ? Theme.of(context).primaryColor : Colors.white,
+            borderRadius: BorderRadius.circular(6),
+            border: Border.all(
+              color: selected
+                  ? Theme.of(context).primaryColor
+                  : const Color(0xFFD4D8DD),
+            ),
+          ),
+          child: Text(
+            text,
+            style: TextStyle(
+              color: selected ? Colors.white : const Color(0xFF4E545E),
+              fontSize: 16,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _confirm() {
+    final now = DateTime.now();
+    late final int searchStartTime;
+    late final int searchTimePeriod;
+
+    if (_quickDays == 7 || _quickDays == 30) {
+      final endExclusive = DateTime(now.year, now.month, now.day + 1);
+      searchStartTime = endExclusive.millisecondsSinceEpoch;
+      searchTimePeriod = _quickDays * _dayMs;
+    } else {
+      final day =
+          DateTime(_selectedDate.year, _selectedDate.month, _selectedDate.day);
+      final endExclusive = day.add(const Duration(days: 1));
+      searchStartTime = endExclusive.millisecondsSinceEpoch;
+      searchTimePeriod = _dayMs;
+    }
+
+    Navigator.of(context).pop(
+      _DateSearchSelection(
+        searchStartTime: searchStartTime,
+        searchTimePeriod: searchTimePeriod,
+      ),
     );
   }
 }
