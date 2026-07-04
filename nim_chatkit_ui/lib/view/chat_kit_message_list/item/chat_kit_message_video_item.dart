@@ -9,6 +9,7 @@ import 'package:common/common.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:netease_common_ui/extension.dart';
 import 'package:netease_common_ui/widgets/neListView/frame_separate_widget.dart';
@@ -61,7 +62,23 @@ class _InlineVideoSession {
 
   void disposeNow() {
     cancelAutoDispose();
-    controller.dispose();
+    void doDispose() {
+      try {
+        controller.dispose();
+      } catch (_) {}
+    }
+
+    final phase = SchedulerBinding.instance.schedulerPhase;
+    final shouldDefer = phase == SchedulerPhase.transientCallbacks ||
+        phase == SchedulerPhase.midFrameMicrotasks ||
+        phase == SchedulerPhase.persistentCallbacks;
+    if (shouldDefer) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        doDispose();
+      });
+      return;
+    }
+    doDispose();
   }
 }
 
@@ -131,6 +148,7 @@ class _ChatKitMessageVideoState extends State<ChatKitMessageVideoItem>
   String? _currentControllerSource;
   Duration _inlinePlaybackPosition = Duration.zero;
   VoidCallback? _controllerListener;
+  VideoPlayerController? _listenerAttachedController;
   Timer? _visibilityLossDebounce;
   bool _pausedByVisibilityLoss = false;
   Timer? _visibilityRecoveryTimer;
@@ -142,6 +160,9 @@ class _ChatKitMessageVideoState extends State<ChatKitMessageVideoItem>
   Timer? _visibilityGraceTimer;
   bool _inPreview = false;
   bool _resumeCheckScheduled = false;
+  bool _controllerDisposedCleanupScheduled = false;
+  final Set<VideoPlayerController> _deferredDisposeControllers =
+      <VideoPlayerController>{};
 
   String get _messageCacheKey => _messageCacheKeyForMessage(widget.message);
 
@@ -402,6 +423,73 @@ class _ChatKitMessageVideoState extends State<ChatKitMessageVideoItem>
     widget.keepAliveChanged?.call(_shouldBePlaying);
   }
 
+  VideoPlayerValue? _tryGetControllerValue(
+    VideoPlayerController? controller, {
+    required String scene,
+  }) {
+    if (controller == null) {
+      return null;
+    }
+    try {
+      return controller.value;
+    } catch (error) {
+      _log('controller value unavailable at $scene: $error');
+      _handleDisposedInlineController(controller, scene: scene);
+      return null;
+    }
+  }
+
+  void _handleDisposedInlineController(
+    VideoPlayerController controller, {
+    required String scene,
+  }) {
+    if (!identical(_inlineController, controller)) {
+      return;
+    }
+    _info('inline controller disposed unexpectedly at $scene, reset state');
+    _inlineController = null;
+    _controllerInitializeFuture = null;
+    _currentControllerSource = null;
+    _controllerListener = null;
+    _listenerAttachedController = null;
+    _isInlinePlaying = false;
+    _shouldBePlaying = false;
+    _pausedByVisibilityLoss = false;
+    _inlinePlaybackPosition = Duration.zero;
+    _notifyKeepAlive();
+    if (!mounted || _controllerDisposedCleanupScheduled) {
+      return;
+    }
+    _controllerDisposedCleanupScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _controllerDisposedCleanupScheduled = false;
+      if (!mounted) {
+        return;
+      }
+      setState(() {});
+    });
+  }
+
+  void _disposeControllerSafely(VideoPlayerController controller) {
+    if (_deferredDisposeControllers.contains(controller)) {
+      return;
+    }
+
+    void disposeAtFrameEnd() {
+      _deferredDisposeControllers.remove(controller);
+      try {
+        controller.dispose();
+      } catch (error) {
+        _log('dispose inline controller failed: $error');
+      }
+    }
+
+    _deferredDisposeControllers.add(controller);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      disposeAtFrameEnd();
+    });
+  }
+
   void _beginVisibilityGracePeriod() {
     _visibilityGraceActive = true;
     _visibilityGraceTimer?.cancel();
@@ -437,6 +525,7 @@ class _ChatKitMessageVideoState extends State<ChatKitMessageVideoItem>
         _inlineController!.removeListener(activeState._controllerListener!);
         activeState._controllerListener = null;
       }
+      activeState._listenerAttachedController = null;
       activeState._inlineController = null;
       activeState._currentControllerSource = null;
 
@@ -973,12 +1062,14 @@ class _ChatKitMessageVideoState extends State<ChatKitMessageVideoItem>
         return;
       }
       final controller = _inlineController;
-      if (controller == null || !controller.value.isInitialized) {
+      final controllerValue =
+          _tryGetControllerValue(controller, scene: 'startInlinePlayback');
+      if (controller == null || controllerValue?.isInitialized != true) {
         LogUtils.instance.w('VideoItem', '自动播放中止: controller未初始化');
         return;
       }
       controller.setVolume(0);
-      if (!controller.value.isPlaying) {
+      if (controllerValue?.isPlaying != true) {
         try {
           await controller.play();
           LogUtils.instance.i('VideoItem', '自动播放开始');
@@ -995,7 +1086,10 @@ class _ChatKitMessageVideoState extends State<ChatKitMessageVideoItem>
       if (!mounted) {
         return;
       }
-      final currentPosition = controller.value.position;
+      final currentPosition =
+          _tryGetControllerValue(controller, scene: 'startInlinePlayback.pos')
+                  ?.position ??
+              _inlinePlaybackPosition;
       if (!_isInlinePlaying) {
         setState(() {
           _isInlinePlaying = true;
@@ -1014,9 +1108,13 @@ class _ChatKitMessageVideoState extends State<ChatKitMessageVideoItem>
   }
 
   Future<void> _initializeControllerIfNeeded(String path) async {
+    final currentValue = _tryGetControllerValue(
+      _inlineController,
+      scene: 'initializeControllerIfNeeded.current',
+    );
     if (_inlineController != null &&
         _currentControllerSource == path &&
-        _inlineController!.value.isInitialized) {
+        currentValue?.isInitialized == true) {
       return;
     }
     if (_inlineController != null && _currentControllerSource == path) {
@@ -1038,6 +1136,13 @@ class _ChatKitMessageVideoState extends State<ChatKitMessageVideoItem>
     _attachControllerListener(controller);
     final future = controller.initialize().then((_) {
       if (!mounted) {
+        return;
+      }
+      final initializedValue = _tryGetControllerValue(
+        controller,
+        scene: 'initializeControllerIfNeeded.initialized',
+      );
+      if (initializedValue?.isInitialized != true) {
         return;
       }
       LogUtils.instance.i('VideoItem', 'controller初始化成功');
@@ -1062,8 +1167,10 @@ class _ChatKitMessageVideoState extends State<ChatKitMessageVideoItem>
 
   void _pauseInlinePlayback({bool dueToVisibilityLoss = false}) {
     final controller = _inlineController;
-    if (controller?.value.isPlaying == true) {
-      controller?.pause();
+    final controllerValue =
+        _tryGetControllerValue(controller, scene: 'pauseInlinePlayback');
+    if (controller != null && controllerValue?.isPlaying == true) {
+      controller.pause();
     }
     if (mounted && _isInlinePlaying) {
       setState(() {
@@ -1091,39 +1198,48 @@ class _ChatKitMessageVideoState extends State<ChatKitMessageVideoItem>
     if (controller == null) {
       return;
     }
-    if (_controllerListener != null) {
-      controller.removeListener(_controllerListener!);
+    if (_controllerListener != null && _listenerAttachedController != null) {
+      try {
+        _listenerAttachedController!.removeListener(_controllerListener!);
+      } catch (error) {
+        _log('remove listener failed while disposing: $error');
+      }
     }
+    final controllerValue =
+        _tryGetControllerValue(controller, scene: 'disposeInlineController');
     final shouldCache = cacheForReuse &&
         widget.reuseInlineSession &&
-        controller.value.isInitialized &&
+        controllerValue?.isInitialized == true &&
         (_shouldBePlaying || _isInlinePlaying);
     if (shouldCache) {
       _log('cache inline session: $_messageCacheKey');
       final session = _InlineVideoSession(
         controller: controller,
         sourcePath: _currentControllerSource,
-        position: controller.value.position,
+        position: controllerValue?.position ?? _inlinePlaybackPosition,
         inlinePlaying: _isInlinePlaying,
         shouldBePlaying: _shouldBePlaying,
         pausedByVisibilityLoss: _pausedByVisibilityLoss,
       );
       _InlineVideoSessionCache.store(_messageCacheKey, session);
     } else {
-      controller.dispose();
+      _disposeControllerSafely(controller);
     }
     _inlineController = null;
     _controllerInitializeFuture = null;
     _currentControllerSource = null;
     _controllerListener = null;
+    _listenerAttachedController = null;
   }
 
   Widget _buildInlineVideo() {
     final controller = _inlineController;
-    if (controller == null || !controller.value.isInitialized) {
+    final controllerValue =
+        _tryGetControllerValue(controller, scene: 'buildInlineVideo');
+    if (controller == null || controllerValue?.isInitialized != true) {
       return const SizedBox.shrink();
     }
-    final videoSize = controller.value.size;
+    final videoSize = controllerValue?.size ?? Size.zero;
     if (videoSize.isEmpty) {
       return VideoPlayer(controller);
     }
@@ -1173,27 +1289,16 @@ class _ChatKitMessageVideoState extends State<ChatKitMessageVideoItem>
   Widget build(BuildContext context) {
     super.build(context);
     final controller = _inlineController;
-    final bool controllerInitialized = controller?.value.isInitialized == true;
+    final controllerValue =
+        _tryGetControllerValue(controller, scene: 'build.showInlineVideo');
+    final bool controllerInitialized = controllerValue?.isInitialized == true;
     final bool showInlineVideo = controllerInitialized && _isInlinePlaying;
     final size = _getVideoSize(context);
     const borderRadius = BorderRadius.all(Radius.circular(12));
-
-    Widget placeholder;
-    if (showInlineVideo) {
-      placeholder = SizedBox(
-        width: size.width,
-        height: size.height,
-        child: ClipRRect(
-          borderRadius: borderRadius,
-          child: _buildInlineVideo(),
-        ),
-      );
-    } else {
-      placeholder = SizedBox(
-        width: size.width,
-        height: size.height,
-      );
-    }
+    final placeholder = SizedBox(
+      width: size.width,
+      height: size.height,
+    );
 
     return FrameSeparateWidget.builder(
       id: widget.message.messageClientId,
@@ -1330,8 +1435,12 @@ class _ChatKitMessageVideoState extends State<ChatKitMessageVideoItem>
   }
 
   void _attachControllerListener(VideoPlayerController controller) {
-    if (_controllerListener != null) {
-      controller.removeListener(_controllerListener!);
+    if (_controllerListener != null && _listenerAttachedController != null) {
+      try {
+        _listenerAttachedController!.removeListener(_controllerListener!);
+      } catch (error) {
+        _log('remove previous listener failed: $error');
+      }
     }
     _controllerListener = () {
       if (!mounted) {
@@ -1340,7 +1449,12 @@ class _ChatKitMessageVideoState extends State<ChatKitMessageVideoItem>
       if (!_isInlinePlaying) {
         return;
       }
-      final current = controller.value.position;
+      final controllerValue =
+          _tryGetControllerValue(controller, scene: 'controllerListener');
+      if (controllerValue == null) {
+        return;
+      }
+      final current = controllerValue.position;
       if ((current - _inlinePlaybackPosition).abs().inMilliseconds >= 500) {
         setState(() {
           _inlinePlaybackPosition = current;
@@ -1348,6 +1462,7 @@ class _ChatKitMessageVideoState extends State<ChatKitMessageVideoItem>
       }
       _ensureControllerPlaying();
     };
+    _listenerAttachedController = controller;
     controller.addListener(_controllerListener!);
   }
 
@@ -1356,10 +1471,12 @@ class _ChatKitMessageVideoState extends State<ChatKitMessageVideoItem>
     if (!_shouldBePlaying || controller == null) {
       return;
     }
-    if (!controller.value.isInitialized) {
+    final controllerValue =
+        _tryGetControllerValue(controller, scene: 'ensureControllerPlaying');
+    if (controllerValue?.isInitialized != true) {
       return;
     }
-    if (controller.value.isPlaying) {
+    if (controllerValue?.isPlaying == true) {
       return;
     }
     if (!_shouldTreatAsVisible()) {
@@ -1378,7 +1495,9 @@ class _ChatKitMessageVideoState extends State<ChatKitMessageVideoItem>
 
   Widget _buildInlinePlaybackBadge() {
     final controller = _inlineController;
-    Duration totalDuration = controller?.value.duration ?? Duration.zero;
+    final controllerValue =
+        _tryGetControllerValue(controller, scene: 'buildInlinePlaybackBadge');
+    Duration totalDuration = controllerValue?.duration ?? Duration.zero;
     if (totalDuration == Duration.zero && attachment.duration != null) {
       totalDuration = Duration(milliseconds: attachment.duration!);
     }
