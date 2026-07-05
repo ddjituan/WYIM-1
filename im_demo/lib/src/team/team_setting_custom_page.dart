@@ -897,44 +897,49 @@ class _TeamSettingCustomPageState extends State<TeamSettingCustomPage> {
     }
 
     rows.add(_buildDividerLine());
-    rows.add(
-      buildActionRow(
-        title: isGroupTeam
-            ? S.of(context).teamGroupQuit
-            : isOwner
-                ? S.of(context).teamAdvancedDismiss
-                : S.of(context).teamAdvancedQuit,
-        onTap: () {
-          final title = isGroupTeam
+    final isNormal =
+        (getIt<IMLoginService>().userInfo?.gender ?? CustomUserType.normal) ==
+            CustomUserType.normal;
+    if (!isNormal) {
+      rows.add(
+        buildActionRow(
+          title: isGroupTeam
               ? S.of(context).teamGroupQuit
               : isOwner
                   ? S.of(context).teamAdvancedDismiss
-                  : S.of(context).teamAdvancedQuit;
-          final content = isGroupTeam
-              ? S.of(context).teamQuitGroupTeamQuery
-              : isOwner
-                  ? S.of(context).teamDismissAdvancedTeamQuery
-                  : S.of(context).teamQuitAdvancedTeamQuery;
+                  : S.of(context).teamAdvancedQuit,
+          onTap: () {
+            final title = isGroupTeam
+                ? S.of(context).teamGroupQuit
+                : isOwner
+                    ? S.of(context).teamAdvancedDismiss
+                    : S.of(context).teamAdvancedQuit;
+            final content = isGroupTeam
+                ? S.of(context).teamQuitGroupTeamQuery
+                : isOwner
+                    ? S.of(context).teamDismissAdvancedTeamQuery
+                    : S.of(context).teamQuitAdvancedTeamQuery;
 
-          showCommonDialog(
-            context: context,
-            title: title,
-            content: content,
-            positiveContent: S.of(context).teamConfirm,
-            navigateContent: S.of(context).teamCancel,
-          ).then((value) {
-            if (value == true) {
-              if (isGroupTeam || !isOwner) {
-                _quitTeam();
-              } else {
-                _dismissTeam();
+            showCommonDialog(
+              context: context,
+              title: title,
+              content: content,
+              positiveContent: S.of(context).teamConfirm,
+              navigateContent: S.of(context).teamCancel,
+            ).then((value) {
+              if (value == true) {
+                if (isGroupTeam || !isOwner) {
+                  _quitTeam();
+                } else {
+                  _dismissTeam();
+                }
               }
-            }
-          });
-        },
-        textColor: const Color(0xFFE6605C),
-      ),
-    );
+            });
+          },
+          textColor: const Color(0xFFE6605C),
+        ),
+      );
+    }
 
     return Column(children: rows);
   }

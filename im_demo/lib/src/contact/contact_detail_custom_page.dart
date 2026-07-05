@@ -986,7 +986,9 @@ class _ContactDetailCustomPageState extends State<ContactDetailCustomPage> {
     final bool notifyReady = _notifyEnabled != null && _settingsLoaded;
     final bool stickReady = _conversationId != null && _settingsLoaded;
     final bool doNotDisturb = _notifyEnabled == null ? false : !_notifyEnabled!;
-
+    final isNormal =
+        (getIt<IMLoginService>().userInfo?.gender ?? CustomUserType.normal) ==
+            CustomUserType.normal;
     return Container(
       color: Colors.white,
       child: Column(
@@ -1004,13 +1006,15 @@ class _ContactDetailCustomPageState extends State<ContactDetailCustomPage> {
             enabled: stickReady,
             onChanged: _handleStickChanged,
           ),
-          _buildDivider(),
-          _buildSwitchRow(
-            label: s.contactBlockUser,
-            value: _isBlackList,
-            enabled: true,
-            onChanged: (value) => _toggleBlackList(contact, value),
-          ),
+          if (!isNormal) ...[
+            _buildDivider(),
+            _buildSwitchRow(
+              label: s.contactBlockUser,
+              value: _isBlackList,
+              enabled: true,
+              onChanged: (value) => _toggleBlackList(contact, value),
+            ),
+          ]
         ],
       ),
     );
@@ -1087,14 +1091,19 @@ class _ContactDetailCustomPageState extends State<ContactDetailCustomPage> {
 
   Widget _buildDangerGroup(ContactInfo contact) {
     final s = S.of(context);
+    final isNormal =
+        (getIt<IMLoginService>().userInfo?.gender ?? CustomUserType.normal) ==
+            CustomUserType.normal;
     return Container(
       color: Colors.white,
       child: Column(
         children: [
           _buildDangerRow(s.contactClearChatHistory, _confirmClearChatHistory),
-          _buildDivider(),
-          _buildDangerRow(
-              s.contactDeleteFriendAction, () => _deleteFriend(contact)),
+          if (!isNormal) ...[
+            _buildDivider(),
+            _buildDangerRow(
+                s.contactDeleteFriendAction, () => _deleteFriend(contact)),
+          ]
         ],
       ),
     );
