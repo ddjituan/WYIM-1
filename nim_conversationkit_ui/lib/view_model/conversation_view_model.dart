@@ -8,6 +8,7 @@ import 'dart:io';
 
 import 'package:common/global.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:netease_common_ui/utils/connectivity_checker.dart';
 import 'package:nim_chatkit/im_kit_client.dart';
 import 'package:nim_chatkit/im_kit_config_center.dart';
@@ -812,6 +813,14 @@ class ConversationViewModel extends ChangeNotifier {
   }
 
   void _notifyListenersPostFrame() {
+    final phase = SchedulerBinding.instance.schedulerPhase;
+    // In idle/post-frame we can notify immediately; otherwise defer to avoid
+    // triggering setState-like updates while widgets are building.
+    if (phase == SchedulerPhase.idle ||
+        phase == SchedulerPhase.postFrameCallbacks) {
+      notifyListeners();
+      return;
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       notifyListeners();
     });
