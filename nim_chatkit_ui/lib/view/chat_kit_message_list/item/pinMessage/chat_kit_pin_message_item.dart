@@ -89,7 +89,6 @@ class _ChatKitPinMessageItemState extends State<ChatKitPinMessageItem> {
           message: message.nimMessage,
           chatUIConfig: widget.chatUIConfig,
           needPadding: false,
-          maxLines: 3,
         );
       case NIMMessageType.audio:
         if (messageItemBuilder?.audioMessageBuilder != null) {

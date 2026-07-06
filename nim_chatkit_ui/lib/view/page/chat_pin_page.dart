@@ -6,8 +6,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:netease_common_ui/base/base_state.dart';
 import 'package:netease_common_ui/widgets/transparent_scaffold.dart';
-import 'package:nim_chatkit/router/imkit_router_constants.dart';
 import 'package:nim_chatkit/router/imkit_router_factory.dart';
+import 'package:nim_chatkit_ui/helper/desktop_navigation_helper.dart';
+import 'package:nim_chatkit_ui/helper/navigation_helper.dart'
+    show NavigationHelper;
 import 'package:nim_chatkit_ui/view/chat_kit_message_list/item/pinMessage/chat_kit_pin_message_item.dart';
 import 'package:nim_chatkit_ui/view_model/chat_pin_view_model.dart';
 import 'package:nim_core_v2/nim_core.dart';
@@ -102,7 +104,22 @@ class _ChatPinPageState extends BaseState<ChatPinPage> {
                   itemBuilder: (context, index) {
                     var message = model.pinnedMessages[index];
                     return InkWell(
-                      onTap: () {
+                      onTap: () async {
+                        if (NavigationHelper.isDesktop) {
+                          final registry = DesktopNavigatorRegistry.instance;
+                          if (registry.navigator != null) {
+                            await registry.navigateToChat(
+                              conversationId: widget.conversationId,
+                              conversationType: NIMConversationType.team,
+                              anchor: message.nimMessage,
+                            );
+                            if (!mounted) {
+                              return;
+                            }
+                            Navigator.of(context).pop();
+                            return;
+                          }
+                        }
                         goToChatAndKeepHome(context, widget.conversationId,
                             widget.conversationType,
                             message: message.nimMessage);
