@@ -341,6 +341,12 @@ abstract class DemoKitClientLocalizations {
   /// **'Avatar upload failed'**
   String get userInfoAvatarUploadFailed;
 
+  /// No description provided for @userInfoAvatarUpdateSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Avatar updated successfully'**
+  String get userInfoAvatarUpdateSuccess;
+
   /// No description provided for @userInfoSelectPhoto.
   ///
   /// In en, this message translates to:

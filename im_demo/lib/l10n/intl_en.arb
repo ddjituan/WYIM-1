@@ -70,6 +70,7 @@
   "userInfoEmail": "Email",
   "userInfoSign": "Signature",
   "userInfoAvatarUploadFailed": "Avatar upload failed",
+  "userInfoAvatarUpdateSuccess": "Avatar updated successfully",
   "userInfoSelectPhoto": "Choose Photo",
   "userInfoSelectVideo": "Choose Video",
   "actionCopySuccess": "Copy success!",

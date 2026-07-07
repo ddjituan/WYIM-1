@@ -11,8 +11,6 @@ import 'package:nim_chatkit/repo/config_repo.dart';
 import '../../../l10n/S.dart';
 import '../../home/home_page.dart';
 
-const String languageSystem = 'system';
-
 class LanguageSettingPage extends StatefulWidget {
   final Widget? backWidget;
   final WidgetBuilder? backPageBuilder;
@@ -25,17 +23,32 @@ class LanguageSettingPage extends StatefulWidget {
 }
 
 class _LanguageSettingPageState extends State<LanguageSettingPage> {
-  String selectedLanguage = languageSystem;
+  String selectedLanguage = languageEn;
+
+  String _resolveCurrentLanguage() {
+    final current = CommonUIDefaultLanguage.commonDefaultLanguage;
+    if (current == languageZh || current == languageEn || current == 'vi') {
+      return current!;
+    }
+    final localeCode =
+        Localizations.localeOf(context).languageCode.toLowerCase();
+    if (localeCode == languageZh || localeCode == 'vi') {
+      return localeCode;
+    }
+    return languageEn;
+  }
 
   void initLanguage() async {
     final saveLanguage = await ConfigRepo.getLanguage();
     if (!mounted) {
       return;
     }
-    if (saveLanguage?.isNotEmpty == true) {
+    if (saveLanguage == languageZh ||
+        saveLanguage == languageEn ||
+        saveLanguage == 'vi') {
       selectedLanguage = saveLanguage!;
     } else {
-      selectedLanguage = languageSystem;
+      selectedLanguage = _resolveCurrentLanguage();
     }
     setState(() {});
   }
@@ -47,13 +60,8 @@ class _LanguageSettingPageState extends State<LanguageSettingPage> {
   }
 
   void saveLanguage() {
-    if (selectedLanguage == languageSystem) {
-      CommonUIDefaultLanguage.commonDefaultLanguage = null;
-      ConfigRepo.updateLanguage(languageSystem);
-    } else {
-      CommonUIDefaultLanguage.commonDefaultLanguage = selectedLanguage;
-      ConfigRepo.updateLanguage(selectedLanguage);
-    }
+    CommonUIDefaultLanguage.commonDefaultLanguage = selectedLanguage;
+    ConfigRepo.updateLanguage(selectedLanguage);
 
     // Recreate the target page to avoid reusing a disposed widget instance.
     final Widget target = widget.backPageBuilder != null
@@ -85,22 +93,6 @@ class _LanguageSettingPageState extends State<LanguageSettingPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            ListTile(
-              title: Text(
-                S.of(context).languageFollowSystem,
-                style: const TextStyle(
-                    color: CommonColors.color_333333, fontSize: 16),
-              ),
-              trailing: Radio<String>(
-                value: languageSystem,
-                groupValue: selectedLanguage,
-                onChanged: (value) {
-                  setState(() {
-                    selectedLanguage = value!;
-                  });
-                },
-              ),
-            ),
             ListTile(
               title: Text(
                 S.of(context).languageChinese,
