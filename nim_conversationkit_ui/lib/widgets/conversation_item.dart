@@ -13,6 +13,7 @@ import 'package:nim_chatkit/model/custom_type_constant.dart';
 import 'package:nim_chatkit/router/imkit_router_constants.dart';
 import 'package:nim_chatkit/services/login/im_login_service.dart';
 import 'package:nim_chatkit/services/message/chat_message.dart';
+import 'package:nim_chatkit/repo/team_repo.dart';
 import 'package:nim_chatkit/router/imkit_router_factory.dart';
 import 'package:nim_chatkit/service_locator.dart';
 import 'package:nim_chatkit/services/contact/contact_provider.dart';
@@ -31,6 +32,39 @@ import 'package:nim_core_v2/nim_core.dart';
 import 'package:nim_chatkit/message/message_helper.dart';
 
 import '../model/conversation_info.dart';
+
+Future<void> preparePendingPinnedPreviewBeforeEnterChat(
+    ConversationInfo conversationInfo) async {
+  final conversationType = conversationInfo.getConversationType();
+  final conversationId = conversationInfo.getConversationId();
+  if (conversationType != NIMConversationType.team &&
+      conversationType != NIMConversationType.superTeam) {
+    ChatNavigationCache.setPendingPinnedServerExtension(
+      conversationId: conversationId,
+      conversationType: conversationType,
+      serverExtension: null,
+    );
+    return;
+  }
+
+  final teamType = conversationType == NIMConversationType.superTeam
+      ? NIMTeamType.typeSuper
+      : NIMTeamType.typeNormal;
+  String? serverExtension;
+  try {
+    final teamInfo =
+        await TeamRepo.getTeamInfo(conversationInfo.targetId, teamType);
+    serverExtension = teamInfo?.serverExtension;
+  } catch (_) {
+    serverExtension = null;
+  }
+
+  ChatNavigationCache.setPendingPinnedServerExtension(
+    conversationId: conversationId,
+    conversationType: conversationType,
+    serverExtension: serverExtension,
+  );
+}
 
 Map<String, String> _buildEmojiTagMap(String targetKey) {
   final result = <String, String>{};
@@ -431,11 +465,13 @@ class ConversationItem extends StatelessWidget {
                           )
                       ],
                     ),
-                    onTap: () {
+                    onTap: () async {
                       if (config.avatarClick != null &&
                           config.avatarClick!(conversationInfo, index)) {
                         return;
                       }
+                      await preparePendingPinnedPreviewBeforeEnterChat(
+                          conversationInfo);
                       ChatNavigationCache.setPendingInitialUnread(
                           conversationInfo.getUnreadCount());
                       goToChatPage(
