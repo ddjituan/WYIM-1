@@ -21,14 +21,11 @@ import 'package:im_demo/desktop/windows_toolbar.dart';
 import 'package:im_demo/l10n/S.dart';
 import 'package:tray_manager/tray_manager.dart';
 
-import 'auth_input_formatters.dart';
 import 'auth_models.dart';
 import 'auth_validators.dart';
 import 'auth_widgets.dart';
 import 'forgot_password_page.dart';
 import 'register_page.dart';
-
-const String languageSystem = 'system';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({
@@ -80,7 +77,7 @@ class _LoginPageState extends State<LoginPage> {
   QuickAccount? _matchedAccount;
   bool _hasInitialPrefill = false;
 
-  String selectedLanguage = languageSystem;
+  String selectedLanguage = languageEn;
   String? _serviceRemark;
   String? _currentServiceId;
 
@@ -150,12 +147,27 @@ class _LoginPageState extends State<LoginPage> {
     if (!mounted) {
       return;
     }
-    if (saveLanguage?.isNotEmpty == true) {
+    if (saveLanguage == languageZh ||
+        saveLanguage == languageEn ||
+        saveLanguage == 'vi') {
       selectedLanguage = saveLanguage!;
     } else {
-      selectedLanguage = languageSystem;
+      selectedLanguage = _resolveCurrentLanguage();
     }
     setState(() {});
+  }
+
+  String _resolveCurrentLanguage() {
+    final current = CommonUIDefaultLanguage.commonDefaultLanguage;
+    if (current == languageZh || current == languageEn || current == 'vi') {
+      return current!;
+    }
+    final localeCode =
+        Localizations.localeOf(context).languageCode.toLowerCase();
+    if (localeCode == languageZh || localeCode == 'vi') {
+      return localeCode;
+    }
+    return languageEn;
   }
 
   @override
@@ -814,9 +826,7 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   String _getSelectedLanguageText() {
-    if (selectedLanguage == languageSystem) {
-      return S.of(context).languageFollowSystem;
-    } else if (selectedLanguage == languageZh) {
+    if (selectedLanguage == languageZh) {
       return S.of(context).languageChinese;
     } else if (selectedLanguage == 'vi') {
       return S.of(context).languageVietnamese;
@@ -877,8 +887,7 @@ class _LoginPageState extends State<LoginPage> {
     }
 
     setState(() {
-      _serviceRemark =
-          (service?.remark.isNotEmpty == true) ? service!.remark : null;
+      _serviceRemark = service.remark.isNotEmpty ? service.remark : null;
       _currentServiceId = nextServiceId;
     });
     if (prevServiceId != nextServiceId && !_hasInitialPrefill) {

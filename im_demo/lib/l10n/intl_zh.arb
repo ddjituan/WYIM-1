@@ -79,6 +79,7 @@
   "userInfoEmail": "邮箱",
   "userInfoSign": "个性签名",
   "userInfoAvatarUploadFailed": "头像上传失败",
+  "userInfoAvatarUpdateSuccess": "头像修改成功",
   "userInfoSelectPhoto": "选择图片",
   "userInfoSelectVideo": "选择视频",
   "actionCopySuccess": "复制成功！",

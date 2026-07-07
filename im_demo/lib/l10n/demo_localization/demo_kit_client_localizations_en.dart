@@ -140,6 +140,9 @@ class DemoKitClientLocalizationsEn extends DemoKitClientLocalizations {
   String get userInfoAvatarUploadFailed => 'Avatar upload failed';
 
   @override
+  String get userInfoAvatarUpdateSuccess => 'Avatar updated successfully';
+
+  @override
   String get userInfoSelectPhoto => 'Choose Photo';
 
   @override

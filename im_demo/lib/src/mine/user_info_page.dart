@@ -3,6 +3,7 @@
 // found in the LICENSE file.
 
 import 'dart:io';
+import 'dart:async';
 
 import 'package:common/common.dart';
 import 'package:common/error_code.dart';
@@ -83,6 +84,87 @@ class _UserInfoPageState extends State<UserInfoPage> {
   String? _localAvatarPath;
   bool _avatarUploading = false;
   bool _desktopAvatarPickerLocked = false;
+  OverlayEntry? _avatarSuccessToastEntry;
+
+  Future<void> _waitAvatarImageReady(String? avatarUrl) async {
+    if (!mounted || avatarUrl == null || avatarUrl.isEmpty) {
+      return;
+    }
+    try {
+      await precacheImage(NetworkImage(avatarUrl), context);
+    } catch (_) {
+      // Keep the loading flow resilient even if precache fails.
+    }
+  }
+
+  void _showAvatarUpdatedToast() {
+    if (!mounted) {
+      return;
+    }
+    _avatarSuccessToastEntry?.remove();
+    _avatarSuccessToastEntry = null;
+
+    final overlay = Overlay.of(context, rootOverlay: true);
+
+    final text = S.of(context).userInfoAvatarUpdateSuccess;
+    final entry = OverlayEntry(
+      builder: (context) {
+        return Material(
+          color: Colors.transparent,
+          child: IgnorePointer(
+            ignoring: true,
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: Center(
+                    child: Container(
+                      margin: const EdgeInsets.symmetric(horizontal: 40),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 10,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.black54,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.check_rounded,
+                            size: 18,
+                            color: Colors.white,
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            text,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 14,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+
+    _avatarSuccessToastEntry = entry;
+    overlay.insert(entry);
+    Future<void>.delayed(const Duration(seconds: 1), () {
+      if (!mounted || _avatarSuccessToastEntry != entry) {
+        return;
+      }
+      entry.remove();
+      _avatarSuccessToastEntry = null;
+    });
+  }
 
   Future<void> _uploadCustomAvatar(String path) async {
     if (!mounted) {
@@ -94,6 +176,7 @@ class _UserInfoPageState extends State<UserInfoPage> {
       _avatarUploading = true;
     });
 
+    bool updateSuccess = false;
     try {
       final fileParams = NIMUploadFileParams(filePath: path);
       final task = await NimCore.instance.storageService
@@ -122,9 +205,12 @@ class _UserInfoPageState extends State<UserInfoPage> {
         return;
       }
 
-      await _updateInfo(
+      updateSuccess = await _updateInfo(
         NIMUserUpdateParam(avatar: uploadUrl.data),
       );
+      if (updateSuccess) {
+        await _waitAvatarImageReady(userInfo.avatar ?? uploadUrl.data);
+      }
     } catch (e) {
       ChatToast.toast(s.userInfoAvatarUploadFailed);
     } finally {
@@ -135,6 +221,9 @@ class _UserInfoPageState extends State<UserInfoPage> {
         _avatarUploading = false;
         _localAvatarPath = null;
       });
+      if (updateSuccess) {
+        _showAvatarUpdatedToast();
+      }
     }
   }
 
@@ -400,6 +489,14 @@ class _UserInfoPageState extends State<UserInfoPage> {
   }
 
   @override
+  void dispose() {
+    _avatarSuccessToastEntry?.remove();
+    _avatarSuccessToastEntry = null;
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     Widget body;
     bool isEditText = editType == EditType.nick ||
@@ -467,16 +564,18 @@ class _PersonalInfoPage extends StatelessWidget {
   final Function(EditType type) onEditClick;
   final String? localAvatarPath;
   final bool isAvatarUploading;
+  static const double _avatarSize = 36;
+  static const double _avatarRadius = 3;
 
   Widget _buildAvatarPreview() {
     Widget avatar;
     if (localAvatarPath != null && localAvatarPath!.isNotEmpty) {
       avatar = ClipRRect(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(_avatarRadius),
         child: Image.file(
           File(localAvatarPath!),
-          width: 36,
-          height: 36,
+          width: _avatarSize,
+          height: _avatarSize,
           fit: BoxFit.cover,
         ),
       );
@@ -485,38 +584,38 @@ class _PersonalInfoPage extends StatelessWidget {
         avatar: userInfo.avatar,
         name: userInfo.name ?? userInfo.accountId,
         bgCode: CustomAvatarColor.avatarColor(content: userInfo.accountId),
-        height: 36,
-        width: 36,
+        height: _avatarSize,
+        width: _avatarSize,
       );
     }
 
-    return SizedBox(
-      width: 36,
-      height: 36,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          avatar,
-          if (isAvatarUploading)
-            Container(
-              width: 36,
-              height: 36,
-              decoration: BoxDecoration(
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(_avatarRadius),
+      child: SizedBox(
+        width: _avatarSize,
+        height: _avatarSize,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            avatar,
+            if (isAvatarUploading)
+              Container(
+                width: _avatarSize,
+                height: _avatarSize,
                 color: Colors.black45,
-                borderRadius: BorderRadius.circular(18),
-              ),
-              child: const Center(
-                child: SizedBox(
-                  width: 18,
-                  height: 18,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                child: const Center(
+                  child: SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                    ),
                   ),
                 ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }
