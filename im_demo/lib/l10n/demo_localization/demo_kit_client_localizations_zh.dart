@@ -138,6 +138,9 @@ class DemoKitClientLocalizationsZh extends DemoKitClientLocalizations {
   String get userInfoAvatarUploadFailed => '头像上传失败';
 
   @override
+  String get userInfoAvatarUpdateSuccess => '头像修改成功';
+
+  @override
   String get userInfoSelectPhoto => '选择图片';
 
   @override

@@ -139,6 +139,9 @@ class DemoKitClientLocalizationsVi extends DemoKitClientLocalizations {
   String get userInfoAvatarUploadFailed => 'Tải ảnh đại diện thất bại';
 
   @override
+  String get userInfoAvatarUpdateSuccess => 'Cập nhật ảnh đại diện thành công';
+
+  @override
   String get userInfoSelectPhoto => 'Chọn ảnh';
 
   @override

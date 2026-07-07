@@ -79,6 +79,7 @@
   "userInfoEmail": "Email",
   "userInfoSign": "Chữ ký cá nhân",
   "userInfoAvatarUploadFailed": "Tải ảnh đại diện thất bại",
+  "userInfoAvatarUpdateSuccess": "Cập nhật ảnh đại diện thành công",
   "userInfoSelectPhoto": "Chọn ảnh",
   "userInfoSelectVideo": "Chọn video",
   "actionCopySuccess": "Sao chép thành công!",
