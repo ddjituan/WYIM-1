@@ -1262,12 +1262,20 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
 
   Future<_PinnedExtensionState>
       _loadPinnedMessagePreviewFromTeamExtension() async {
-    if (widget.conversationType != NIMConversationType.team &&
-        widget.conversationType != NIMConversationType.superTeam) {
-      return const _PinnedExtensionState.none();
+    final pendingExtension =
+        ChatNavigationCache.takePendingPinnedServerExtension(
+      conversationId: widget.conversationId,
+      conversationType: widget.conversationType,
+    );
+    String? fallbackExtension;
+    if (widget.conversationType == NIMConversationType.team ||
+        widget.conversationType == NIMConversationType.superTeam) {
+      fallbackExtension = _cachedViewModel?.teamInfo?.serverExtension ??
+          NIMChatCache.instance.teamInfo?.serverExtension;
     }
-    final extension = _cachedViewModel?.teamInfo?.serverExtension ??
-        NIMChatCache.instance.teamInfo?.serverExtension;
+    final extension = (pendingExtension?.isNotEmpty == true)
+        ? pendingExtension
+        : fallbackExtension;
     if (extension?.isNotEmpty != true) {
       return const _PinnedExtensionState.none();
     }
