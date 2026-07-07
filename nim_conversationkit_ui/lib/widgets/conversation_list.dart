@@ -291,13 +291,14 @@ class _ConversationListState extends BaseState<ConversationList> {
             return;
           }
         },
-        onTap: () {
+        onTap: () async {
           if (widget.config.itemClick != null &&
               widget.config.itemClick!(conversationInfo, index)) {
             return;
           }
           LogUtils.instance.i('ConversationList',
               'tap item cid:${conversationInfo.getConversationId()} type:${conversationInfo.getConversationType()} unread:${conversationInfo.getUnreadCount()}');
+          await preparePendingPinnedPreviewBeforeEnterChat(conversationInfo);
           ChatNavigationCache.setPendingInitialUnread(
               conversationInfo.getUnreadCount());
           goToChatPage(context, conversationInfo.getConversationId(),
