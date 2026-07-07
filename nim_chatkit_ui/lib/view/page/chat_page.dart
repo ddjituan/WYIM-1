@@ -2233,16 +2233,16 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
               titleLabel,
             ];
 
-            if (teamMemberCountLabel?.isNotEmpty == true) {
-              titleColumnChildren.add(const SizedBox(height: 4));
-              titleColumnChildren.add(_buildDesktopSelectableText(
-                teamMemberCountLabel!,
-                (Theme.of(context).textTheme.bodySmall ??
-                        const TextStyle(fontSize: 12))
-                    .copyWith(color: CommonColors.color_999999),
-                maxLines: 1,
-              ));
-            }
+            // if (teamMemberCountLabel?.isNotEmpty == true) {
+            //   titleColumnChildren.add(const SizedBox(height: 4));
+            //   titleColumnChildren.add(_buildDesktopSelectableText(
+            //     teamMemberCountLabel!,
+            //     (Theme.of(context).textTheme.bodySmall ??
+            //             const TextStyle(fontSize: 12))
+            //         .copyWith(color: CommonColors.color_999999),
+            //     maxLines: 1,
+            //   ));
+            // }
 
             if (statusLabel != null) {
               titleColumnChildren.add(const SizedBox(height: 4));
