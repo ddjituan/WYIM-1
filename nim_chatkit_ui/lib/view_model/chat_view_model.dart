@@ -1618,7 +1618,7 @@ class ChatViewModel extends ChangeNotifier {
       strictMode: init,
       direction: direction,
       anchorMessage: anchor,
-      onlyQueryLocal: true,
+      onlyQueryLocal: init,
     );
     ChatMessageRepo.getMessageList(option,
             enablePin: IMKitClient.enablePin, addUserInfo: true)
