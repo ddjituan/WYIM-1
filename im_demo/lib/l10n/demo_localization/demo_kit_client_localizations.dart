@@ -74,9 +74,7 @@ abstract class DemoKitClientLocalizations {
 
   static DemoKitClientLocalizations? of(BuildContext context) {
     return Localizations.of<DemoKitClientLocalizations>(
-      context,
-      DemoKitClientLocalizations,
-    );
+        context, DemoKitClientLocalizations);
   }
 
   static const LocalizationsDelegate<DemoKitClientLocalizations> delegate =
@@ -104,7 +102,7 @@ abstract class DemoKitClientLocalizations {
   static const List<Locale> supportedLocales = <Locale>[
     Locale('en'),
     Locale('vi'),
-    Locale('zh'),
+    Locale('zh')
   ];
 
   /// No description provided for @appName.
@@ -2572,11 +2570,7 @@ abstract class DemoKitClientLocalizations {
   /// In en, this message translates to:
   /// **'Server:  {service}\nAccount:  {account}\nRemark:  {remark}\nNickname:  {nickname}'**
   String homeTrayTooltip(
-    String service,
-    String account,
-    String remark,
-    String nickname,
-  );
+      String service, String account, String remark, String nickname);
 
   /// No description provided for @trayMenuShow.
   ///
@@ -3054,8 +3048,7 @@ class _DemoKitClientLocalizationsDelegate
   @override
   Future<DemoKitClientLocalizations> load(Locale locale) {
     return SynchronousFuture<DemoKitClientLocalizations>(
-      lookupDemoKitClientLocalizations(locale),
-    );
+        lookupDemoKitClientLocalizations(locale));
   }
 
   @override
@@ -3078,9 +3071,8 @@ DemoKitClientLocalizations lookupDemoKitClientLocalizations(Locale locale) {
   }
 
   throw FlutterError(
-    'DemoKitClientLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
-    'an issue with the localizations generation tool. Please file an issue '
-    'on GitHub with a reproducible sample app and the gen-l10n configuration '
-    'that was used.',
-  );
+      'DemoKitClientLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+      'an issue with the localizations generation tool. Please file an issue '
+      'on GitHub with a reproducible sample app and the gen-l10n configuration '
+      'that was used.');
 }
