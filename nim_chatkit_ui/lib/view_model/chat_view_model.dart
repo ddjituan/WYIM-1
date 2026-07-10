@@ -431,8 +431,8 @@ class ChatViewModel extends ChangeNotifier {
   bool isLoading = false;
 
   bool initListener = false;
-  static const int messageLimit = 100;
-  static const int anchorWindowLimit = 10;
+  static const int messageLimit = 20;
+  static const int anchorWindowLimit = 20;
 
   //是否是多选状态
   bool _isMultiSelected = false;
