@@ -1,7 +1,7 @@
 {
   "@@locale": "zh",
-  "appName": "星遇纪",
-  "yunxinName": "星遇纪",
+  "appName": "光之岛",
+  "yunxinName": "光之岛",
   "yunxinDesc": "真正稳定的IM 云服务",
   "welcomeButton": "注册/登录",
   "message": "消息",
@@ -18,7 +18,7 @@
     }
   },
   "mineCollect": "收藏",
-  "mineAbout": "关于星遇纪",
+  "mineAbout": "关于光之岛",
   "mineSetting": "设置",
   "mineVersion": "版本号",
   "mineProduct": "产品介绍",
@@ -533,7 +533,7 @@
       }
     }
   },
-  "homeWindowsTitleFallback": "星遇纪",
+  "homeWindowsTitleFallback": "光之岛",
   "homeQuickAccountPanelLabel": "账号快捷管理",
   "quickAccountEmptyTitle": "暂未添加任何账号",
   "quickAccountEmptySubtitle": "登录后会自动记录，或点击右上角加号快速添加。",

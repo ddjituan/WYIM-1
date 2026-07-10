@@ -1,7 +1,7 @@
 {
   "@@locale": "en",
-  "appName": "星遇纪",
-  "yunxinName": "星遇纪",
+  "appName": "光之岛",
+  "yunxinName": "光之岛",
   "yunxinDesc": "Stable instant messaging service",
   "welcomeButton": "register/login",
   "message": "message",
@@ -553,7 +553,7 @@
   ,"trayMenuShow": "Show App"
   ,"trayMenuExit": "Exit"
   ,"errorUnknown": "Unknown error"
-  ,"homeWindowsTitleFallback": "星遇纪"
+  ,"homeWindowsTitleFallback": "光之岛"
   ,"homeQuickAccountPanelLabel": "Switch account"
   ,"quickAccountEmptyTitle": "No accounts added yet"
   ,"quickAccountEmptySubtitle": "Accounts will be saved after login, or click the + in the top right to add quickly."
