@@ -99,6 +99,8 @@
   "teamManageMuteAll": "Bật tắt tiếng toàn bộ",
   "teamManageSpeakInterval": "Giới hạn tần suất gửi (giây)",
   "teamManageVirtualMemberCount": "Số lượng thành viên ảo",
+  "teamManageMemberLimit": "Giới hạn số thành viên nhóm",
+  "teamManageMemberLimitRangeInvalid": "Giới hạn thành viên phải từ 3000 đến 5000",
   "teamManageSpeakIntervalOff": "Tắt",
   "teamManageSpeakIntervalValue": "{seconds} giây",
   "@teamManageSpeakIntervalValue": {

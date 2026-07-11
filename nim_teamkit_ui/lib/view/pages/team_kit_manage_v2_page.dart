@@ -37,6 +37,8 @@ class TeamKitManageV2Page extends StatefulWidget {
 
 class _TeamKitManageV2PageState extends State<TeamKitManageV2Page> {
   static const int _maxVirtualMemberCount = 99999;
+  static const int _minTeamMemberLimit = 3000;
+  static const int _maxTeamMemberLimit = 5000;
   static const List<int> _speakIntervalOptions = <int>[
     0,
     1,
@@ -63,6 +65,7 @@ class _TeamKitManageV2PageState extends State<TeamKitManageV2Page> {
   bool _muteAll = false;
   int _speakIntervalSeconds = 0;
   int _virtualMemberCount = 0;
+  int _memberLimit = 0;
   late NIMTeam _team;
   late NIMTeamJoinMode _joinMode;
   late NIMTeamAgreeMode _agreeMode;
@@ -78,6 +81,7 @@ class _TeamKitManageV2PageState extends State<TeamKitManageV2Page> {
   bool _updatingAitPrivilege = false;
   bool _updatingSpeakInterval = false;
   bool _updatingVirtualMemberCount = false;
+  bool _updatingMemberLimit = false;
   bool _updatingForbidRecall = false;
   bool _updatingForbidAddFriend = false;
   bool _updatingTextOnlyMode = false;
@@ -91,13 +95,18 @@ class _TeamKitManageV2PageState extends State<TeamKitManageV2Page> {
   final Set<String> _pendingUnmuteAccounts = <String>{};
   late final TextEditingController _virtualCountController;
   late final FocusNode _virtualCountFocusNode;
+  late final TextEditingController _memberLimitController;
+  late final FocusNode _memberLimitFocusNode;
 
   @override
   void initState() {
     super.initState();
     _virtualCountController = TextEditingController();
     _virtualCountFocusNode = FocusNode();
+    _memberLimitController = TextEditingController();
+    _memberLimitFocusNode = FocusNode();
     _team = widget.team;
+    _syncMemberLimitFromTeam(_team);
     _joinMode = _team.joinMode;
     _agreeMode = _team.agreeMode;
     _inviteMode = _team.inviteMode;
@@ -117,6 +126,7 @@ class _TeamKitManageV2PageState extends State<TeamKitManageV2Page> {
           _sensitiveWords = teamInfo.intro ?? _sensitiveWords;
           _applyServerExtension(teamInfo.serverExtension);
           _muteAll = _isTeamMuted(teamInfo);
+          _syncMemberLimitFromTeam(teamInfo);
         });
       }
     });
@@ -129,6 +139,8 @@ class _TeamKitManageV2PageState extends State<TeamKitManageV2Page> {
     _teamInfoSubscription?.cancel();
     _virtualCountController.dispose();
     _virtualCountFocusNode.dispose();
+    _memberLimitController.dispose();
+    _memberLimitFocusNode.dispose();
     super.dispose();
   }
 
@@ -144,7 +156,15 @@ class _TeamKitManageV2PageState extends State<TeamKitManageV2Page> {
         _sensitiveWords = latest.intro ?? _sensitiveWords;
         _applyServerExtension(latest.serverExtension);
         _muteAll = _isTeamMuted(latest);
+        _syncMemberLimitFromTeam(latest);
       });
+    }
+  }
+
+  void _syncMemberLimitFromTeam(NIMTeam team) {
+    _memberLimit = team.memberLimit;
+    if (!_memberLimitFocusNode.hasFocus) {
+      _memberLimitController.text = _memberLimit.toString();
     }
   }
 
@@ -896,6 +916,71 @@ class _TeamKitManageV2PageState extends State<TeamKitManageV2Page> {
     _refreshTeamInfo();
   }
 
+  Future<void> _applyMemberLimitUpdate(String rawValue) async {
+    if (_updatingMemberLimit) {
+      return;
+    }
+
+    final strings = S.of(context);
+    final trimmed = rawValue.trim();
+    final targetValue = int.tryParse(trimmed);
+
+    if (!_hasManagePrivilege) {
+      ChatToast.toast(strings.teamNoOperatePermission);
+      _memberLimitController.text = _memberLimit.toString();
+      return;
+    }
+    if (!await haveConnectivity()) {
+      _memberLimitController.text = _memberLimit.toString();
+      return;
+    }
+
+    if (targetValue == null ||
+        targetValue < _minTeamMemberLimit ||
+        targetValue > _maxTeamMemberLimit) {
+      _memberLimitController.text = _memberLimit.toString();
+      ChatToast.toast(strings.teamManageMemberLimitRangeInvalid);
+      return;
+    }
+    if (targetValue == _memberLimit) {
+      return;
+    }
+
+    final previous = _memberLimit;
+    setState(() {
+      _updatingMemberLimit = true;
+      _memberLimit = targetValue;
+    });
+
+    final params = NIMUpdateTeamInfoParams()..memberLimit = targetValue;
+    final result = await NimCore.instance.teamService.updateTeamInfo(
+      _team.teamId,
+      _team.teamType,
+      params,
+      NIMAntispamConfig(),
+    );
+
+    if (!mounted) {
+      return;
+    }
+
+    if (!result.isSuccess) {
+      setState(() {
+        _updatingMemberLimit = false;
+        _memberLimit = previous;
+      });
+      _memberLimitController.text = previous.toString();
+      ChatToast.toast(strings.teamSettingFailed);
+      return;
+    }
+
+    setState(() {
+      _updatingMemberLimit = false;
+    });
+
+    _refreshTeamInfo();
+  }
+
   Future<void> _onSelectUpdateInfoMode() async {
     if (_updatingUpdateInfo) {
       return;
@@ -1467,6 +1552,8 @@ class _TeamKitManageV2PageState extends State<TeamKitManageV2Page> {
             _buildCard([
               _buildVirtualMemberCountTile(),
               _buildDivider(),
+              _buildMemberLimitTile(),
+              _buildDivider(),
               _buildSpeakIntervalTile(),
               _buildDivider(),
               _buildSwitchTile(
@@ -1797,6 +1884,69 @@ class _TeamKitManageV2PageState extends State<TeamKitManageV2Page> {
             ),
           ),
           if (_updatingVirtualMemberCount)
+            const SizedBox(
+              width: 16,
+              height: 16,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
+          const SizedBox(width: 12),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMemberLimitTile() {
+    final strings = S.of(context);
+    final bool enabled = _hasManagePrivilege && !_updatingMemberLimit;
+
+    return SizedBox(
+      height: 52,
+      child: Row(
+        children: [
+          const SizedBox(width: 16),
+          Expanded(
+            child: Text(
+              strings.teamManageMemberLimit,
+              style: const TextStyle(
+                fontSize: 16,
+                color: CommonColors.color_333333,
+              ),
+            ),
+          ),
+          SizedBox(
+            width: 100,
+            child: TextField(
+              controller: _memberLimitController,
+              focusNode: _memberLimitFocusNode,
+              enabled: enabled,
+              keyboardType: TextInputType.number,
+              textInputAction: TextInputAction.done,
+              inputFormatters: [
+                FilteringTextInputFormatter.digitsOnly,
+                LengthLimitingTextInputFormatter(4),
+              ],
+              textAlign: TextAlign.right,
+              style: const TextStyle(
+                fontSize: 14,
+                color: Color(0xFF8F9399),
+              ),
+              decoration: const InputDecoration(
+                isDense: true,
+                border: InputBorder.none,
+                hintText: '3000-5000',
+                hintStyle: TextStyle(
+                  fontSize: 14,
+                  color: Color(0xFFBDC1C9),
+                ),
+              ),
+              onSubmitted: _applyMemberLimitUpdate,
+              onEditingComplete: () {
+                _applyMemberLimitUpdate(_memberLimitController.text);
+                FocusScope.of(context).unfocus();
+              },
+            ),
+          ),
+          if (_updatingMemberLimit)
             const SizedBox(
               width: 16,
               height: 16,
