@@ -13,6 +13,7 @@ class Global {
 
   static bool isOut = false;
   static bool enableNormalRevoke = false;
+  static bool enableVoiceToText = true;
 
   static NIMServerConfig? get serverConfig => isOut
       ? NIMServerConfig(
