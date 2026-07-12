@@ -189,13 +189,14 @@ void _installErrorFilters() {
 
 void main(List<String> args) {
   _runWithGlobalGuard(() async {
-    WidgetsFlutterBinding.ensureInitialized().addPostFrameCallback((timeStamp) {
-      //初始化位置消息插件
-      ChatKitLocation.instance.init(
-          aMapAndroidKey: IMDemoConfig.AMapAndroid,
-          aMapIOSKey: IMDemoConfig.AMapIOS,
-          aMapWebKey: IMDemoConfig.AMapWeb);
-    });
+    WidgetsFlutterBinding.ensureInitialized();
+    // .addPostFrameCallback((timeStamp) {
+    //   //初始化位置消息插件
+    //   ChatKitLocation.instance.init(
+    //       aMapAndroidKey: IMDemoConfig.AMapAndroid,
+    //       aMapIOSKey: IMDemoConfig.AMapIOS,
+    //       aMapWebKey: IMDemoConfig.AMapWeb);
+    // });
     await LogUtils.instance.init();
     _logStartupInfo('main entered, args=$args');
     SystemChrome.setSystemUIOverlayStyle(
