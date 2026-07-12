@@ -9,6 +9,7 @@ import 'dart:math' as math;
 
 import 'package:common/common.dart';
 import 'package:common/error_code.dart';
+import 'package:common/global.dart';
 import 'package:common/other_settings_settings.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -2555,6 +2556,9 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
   }
 
   Widget _buildAudioToTextBubble(double maxWidth) {
+    if (!Global.enableVoiceToText) {
+      return const SizedBox.shrink();
+    }
     if (widget.chatMessage.nimMessage.messageType != NIMMessageType.audio) {
       return const SizedBox.shrink();
     }
