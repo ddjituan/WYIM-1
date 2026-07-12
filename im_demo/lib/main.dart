@@ -21,6 +21,7 @@ import 'package:im_demo/desktop/desktop_navigation.dart';
 import 'package:im_demo/desktop/native_toast.dart';
 import 'package:im_demo/desktop/notification_window.dart';
 import 'package:im_demo/desktop/desktop_window_state_store.dart';
+import 'package:im_demo/src/config.dart';
 import 'package:im_demo/src/home/home_page.dart';
 import 'package:im_demo/src/home/splash_page.dart';
 import 'package:im_demo/src/mine/user_info_page.dart';
@@ -35,7 +36,7 @@ import 'package:netease_common_ui/utils/color_utils.dart';
 import 'package:nim_chatkit/im_kit_client.dart';
 import 'package:nim_chatkit/router/imkit_router.dart';
 import 'package:nim_chatkit/router/imkit_router_constants.dart';
-// import 'package:nim_chatkit_location/chat_kit_location.dart';
+import 'package:nim_chatkit_location/chat_kit_location.dart';
 import 'package:nim_chatkit_ui/chat_kit_client.dart';
 import 'package:nim_chatkit_ui/helper/desktop_layout_preferences.dart';
 import 'package:nim_chatkit_ui/router/chat_route_names.dart';
@@ -187,7 +188,13 @@ void _installErrorFilters() {
 
 void main(List<String> args) {
   _runWithGlobalGuard(() async {
-    WidgetsFlutterBinding.ensureInitialized();
+    WidgetsFlutterBinding.ensureInitialized().addPostFrameCallback((timeStamp) {
+      //初始化位置消息插件
+      ChatKitLocation.instance.init(
+          aMapAndroidKey: IMDemoConfig.AMapAndroid,
+          aMapIOSKey: IMDemoConfig.AMapIOS,
+          aMapWebKey: IMDemoConfig.AMapWeb);
+    });
     await LogUtils.instance.init();
     _logStartupInfo('main entered, args=$args');
     SystemChrome.setSystemUIOverlayStyle(
