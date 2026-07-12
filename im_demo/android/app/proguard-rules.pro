@@ -21,7 +21,8 @@
 #-renamesourcefileattribute SourceFile
 -dontwarn com.netease.**
 -keep class com.netease.** {*;}
--keep class java.com.tencent.bugly.** {*;}
+-keep class com.tencent.bugly.** {*;}
+-dontwarn com.tencent.bugly.**
 -dontwarn org.apache.lucene.**
 -keep class org.apache.lucene.** {*;}
 -keep class net.sqlcipher.** {*;}
@@ -33,8 +34,12 @@
 -keep class io.flutter.view.**  { *; }
 -keep class io.flutter.**  { *; }
 -keep class io.flutter.plugins.**  { *; }
+
+-keep class com.qiyepinpaizixun.chat.FlutterIMApplication { *; }
+-keep class com.qiyepinpaizixun.chat.MainActivity { *; }
+
 #高德地图SDK配置
--keep   class com.amap.api.maps.**{*;}
+-keep   class com.amap.api.**{*;}
 -keep   class com.autonavi.**{*;}
 -keep   class com.amap.api.trace.**{*;}
 #高德定位位SDK配置
@@ -63,6 +68,7 @@
 ### APP 3rd party jars(xiaomi push)
 -dontwarn com.xiaomi.push.**
 -keep class com.xiaomi.** {*;}
+-keep class com.netease.nimlib.mixpush.mi.** {*;}
 
 ### APP 3rd party jars(huawei push)
 -ignorewarnings
@@ -77,8 +83,9 @@
 -keep class com.huawei.hms.**{*;}
 
 ### APP 3rd party jars(meizu push)
--dontwarn com.meizu.cloud.**
--keep class com.meizu.cloud.** {*;}
+-dontwarn com.meizu.**
+-keep class com.meizu.** {*;}
+-keep class com.netease.nimlib.mixpush.mz.** {*;}
 
 #vivo
 -dontwarn com.vivo.push.**
@@ -90,6 +97,16 @@
 #oppo
 -keep public class * extends android.app.Service
 -keep class com.heytap.msp.** { *;}
+-keep class com.heytap.** { *;}
+-keep class com.netease.nimlib.mixpush.oppo.** {*;}
+
+-keepattributes Signature
+-keepattributes *Annotation*
+-keep class com.google.gson.reflect.TypeToken { *; }
+-keep class * extends com.google.gson.reflect.TypeToken
+-keepclassmembers,allowobfuscation class * {
+  @com.google.gson.annotations.SerializedName <fields>;
+}
 
 ### org.json xml
 -dontwarn org.json.**
