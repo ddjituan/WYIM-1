@@ -998,6 +998,9 @@ class ChatKitMessagePopMenu {
   }
 
   bool _showVoiceToText(ChatMessage message) {
+    if (!Global.enableVoiceToText) {
+      return false;
+    }
     if (message.nimMessage.messageType != NIMMessageType.audio) {
       return false;
     }
