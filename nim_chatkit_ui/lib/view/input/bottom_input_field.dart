@@ -27,6 +27,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:netease_common/netease_common.dart';
 import 'package:netease_common_ui/ui/dialog.dart';
 import 'package:netease_common_ui/utils/color_utils.dart';
+import 'package:netease_plugin_core_kit/netease_plugin_core_kit.dart';
 import 'package:pasteboard/pasteboard.dart';
 import 'package:nim_chatkit/model/contact_info.dart';
 import 'package:nim_chatkit_ui/model/user_card_attachment.dart';
@@ -988,9 +989,90 @@ class BottomInputFieldState extends State<BottomInputField>
                 ],
               ),
             ),
+            const SizedBox(width: 24),
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () {
+                unawaited(_onMobileLocationActionTap());
+              },
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 48,
+                    height: 48,
+                    decoration: BoxDecoration(
+                      color: primary.withOpacity(0.12),
+                      shape: BoxShape.circle,
+                    ),
+                    alignment: Alignment.center,
+                    child: Icon(
+                      Icons.location_on_outlined,
+                      size: 24,
+                      color: primary,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    S.of(context).chatMessageMoreLocation,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      color: Color(0xff333333),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ],
         ),
       ),
+    );
+  }
+
+  ActionItem? _resolveMobileLocationAction() {
+    final actions = NimPluginCoreKit().itemPool.getMoreActions();
+    for (final action in actions) {
+      if (action.type == ActionConstants.location &&
+          action.enable?.call(widget.conversationType) != false) {
+        return ActionItem(
+          type: action.type,
+          icon: action.icon,
+          title: action.title,
+          onTap: action.onTap,
+          permissions: action.permissions,
+          deniedTip: action.deniedTip,
+        );
+      }
+    }
+    return null;
+  }
+
+  Future<void> _onMobileLocationActionTap() async {
+    _hideMobileAttachmentMenu();
+    if (_isTextOnlyRestricted()) {
+      _showTextOnlyToast();
+      return;
+    }
+    if (mute) {
+      ChatToast.toast(S.of(context).chatTeamAllMute);
+      return;
+    }
+    final action = _resolveMobileLocationAction();
+    if (action == null || action.onTap == null || !action.enable) {
+      ChatToast.toast(S.of(context).chatMessageNonsupport);
+      return;
+    }
+    final granted = await requestActionPermissions(context, action);
+    if (!granted || !mounted) {
+      return;
+    }
+    action.onTap!.call(
+      context,
+      widget.conversationId,
+      widget.conversationType,
+      messageSender: (NIMMessage message) {
+        _viewModel.sendMessage(message);
+      },
     );
   }
 
