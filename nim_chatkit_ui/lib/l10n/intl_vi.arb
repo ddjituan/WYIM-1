@@ -24,7 +24,7 @@
 	"chatTranslateSure": "Bản dịch",
 	"chatTranslating": "Đang trong quá trình dịch...",
 	"chatTranslateUse": "Sử dụng↓",
-	"chatTranslateLanguageTitle": "Dịch nội dung nhập sang",  "chatTranslateChangeLanguage": "Thay đổi ngôn ngữ dịch",	"chatMessageCancelTranslate": "Hủy dịch",	"chatMessageMoreLocation": "Vị trí",
+	"chatTranslateLanguageTitle": "Dịch nội dung nhập sang",  "chatTranslateChangeLanguage": "Thay đổi ngôn ngữ dịch",	"chatMessageCancelTranslate": "Hủy dịch",	"chatMessageVoiceToText": "Chuyển giọng nói thành văn bản",	"chatMessageCancelVoiceToText": "Hủy chuyển giọng nói thành văn bản",	"chatMessageMoreLocation": "Vị trí",
 	"chatMessageAMapNotFound": "Không phát hiện AMap",
 	"chatMessageTencentMapNotFound": "Không phát hiện Tencent Map",
 	"chatMessageAMap": "Bản đồ AMap",

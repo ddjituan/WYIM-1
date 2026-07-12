@@ -213,6 +213,18 @@ abstract class ChatKitClientLocalizations {
   /// **'Cancel Translation'**
   String get chatMessageCancelTranslate;
 
+  /// No description provided for @chatMessageVoiceToText.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice To Text'**
+  String get chatMessageVoiceToText;
+
+  /// No description provided for @chatMessageCancelVoiceToText.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel Voice To Text'**
+  String get chatMessageCancelVoiceToText;
+
   /// No description provided for @chatMessageMoreLocation.
   ///
   /// In en, this message translates to:

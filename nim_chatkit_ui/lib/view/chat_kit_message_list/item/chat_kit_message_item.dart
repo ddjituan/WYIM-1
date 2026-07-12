@@ -249,6 +249,9 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
 
   // Require most of the bubble to be visible before sending read receipts.
   static const double _minVisibleFractionForRead = 0.75;
+  static const String _audioToTextExtensionKey = 'nimAudioToText';
+  static const String _audioToTextTextKey = 'text';
+  static const String _audioToTextVisibleKey = 'visible';
 
   final subscriptions = <StreamSubscription>[];
 
@@ -2446,6 +2449,177 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
     );
   }
 
+  Map<String, dynamic>? _localExtensionMap() {
+    final localExtension = widget.chatMessage.nimMessage.localExtension;
+    if (localExtension?.isNotEmpty != true) {
+      return null;
+    }
+    try {
+      final decoded = jsonDecode(localExtension!);
+      if (decoded is! Map) {
+        return null;
+      }
+      final map = <String, dynamic>{};
+      decoded.forEach((key, value) {
+        map[key.toString()] = value;
+      });
+      return map;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> _hideAudioToTextBubble() async {
+    final cancelAction = widget.popMenuAction?.onMessageCancelVoiceToText;
+    if (cancelAction != null) {
+      cancelAction(widget.chatMessage);
+      return;
+    }
+
+    final extension = _localExtensionMap() ?? <String, dynamic>{};
+    final current = extension[_audioToTextExtensionKey];
+    if (current is! Map) {
+      return;
+    }
+    final audioToText = <String, dynamic>{};
+    current.forEach((key, value) {
+      audioToText[key.toString()] = value;
+    });
+    audioToText[_audioToTextVisibleKey] = false;
+    extension[_audioToTextExtensionKey] = audioToText;
+
+    final encoded = jsonEncode(extension);
+    final result =
+        await NimCore.instance.messageService.updateMessageLocalExtension(
+      message: widget.chatMessage.nimMessage,
+      localExtension: encoded,
+    );
+    if (!mounted || !result.isSuccess) {
+      return;
+    }
+    widget.chatMessage.nimMessage.localExtension = encoded;
+    setState(() {});
+  }
+
+  Future<void> _showAudioToTextContextMenu(
+      {required String text, Offset? globalPosition}) async {
+    if (!mounted) {
+      return;
+    }
+
+    final overlay = Overlay.of(context);
+    final renderBox = overlay.context.findRenderObject() as RenderBox?;
+    if (renderBox == null) {
+      return;
+    }
+
+    final anchor = globalPosition ??
+        (renderBox.localToGlobal(Offset.zero) +
+            Offset(renderBox.size.width / 2, renderBox.size.height / 2));
+
+    final selected = await showMenu<String>(
+      context: context,
+      position: RelativeRect.fromLTRB(
+        anchor.dx,
+        anchor.dy,
+        renderBox.size.width - anchor.dx,
+        renderBox.size.height - anchor.dy,
+      ),
+      items: [
+        PopupMenuItem<String>(
+          value: 'copy',
+          child: Text(S.of(context).chatMessageActionCopy),
+        ),
+        PopupMenuItem<String>(
+          value: 'cancelVoiceToText',
+          child: Text(S.of(context).chatMessageCancelVoiceToText),
+        ),
+      ],
+      elevation: 8,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+      ),
+    );
+
+    if (!mounted || selected == null) {
+      return;
+    }
+
+    if (selected == 'copy') {
+      await Clipboard.setData(ClipboardData(text: text));
+      ChatToast.show(S.of().chatMessageCopySuccess);
+      return;
+    }
+    if (selected == 'cancelVoiceToText') {
+      await _hideAudioToTextBubble();
+    }
+  }
+
+  Widget _buildAudioToTextBubble(double maxWidth) {
+    if (widget.chatMessage.nimMessage.messageType != NIMMessageType.audio) {
+      return const SizedBox.shrink();
+    }
+
+    final localExtension = _localExtensionMap();
+    final audioToText = localExtension?[_audioToTextExtensionKey];
+    if (audioToText is! Map) {
+      return const SizedBox.shrink();
+    }
+    final visible = audioToText[_audioToTextVisibleKey] == true;
+    final text = audioToText[_audioToTextTextKey]?.toString().trim() ?? '';
+    if (!visible || text.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    final bool isSelfMessage = isSelf();
+    final Color bubbleColor =
+        isSelfMessage ? '#D6E5F6'.toColor() : '#E8EAED'.toColor();
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onLongPressStart: (details) {
+          _showAudioToTextContextMenu(
+            text: text,
+            globalPosition: details.globalPosition,
+          );
+        },
+        onSecondaryTapDown: (details) {
+          _showAudioToTextContextMenu(
+            text: text,
+            globalPosition: details.globalPosition,
+          );
+        },
+        child: Container(
+          constraints: BoxConstraints(maxWidth: maxWidth),
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: bubbleColor,
+            borderRadius: BorderRadius.circular(12),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.05),
+                blurRadius: 4,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
+          child: Text(
+            text,
+            style: TextStyle(
+              fontSize: 14,
+              color: isSelfMessage
+                  ? const Color(0xFF1A1A1A)
+                  : const Color(0xFF333333),
+              height: 1.4,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   ({int? modifyTime, String? modifyAccountId}) _getEditedMetadata() {
     final message = widget.chatMessage.nimMessage;
     var modifyTime = message.modifyTime;
@@ -2970,6 +3144,8 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
                                             ),
                                           if (quickReactionSection != null)
                                             quickReactionSection,
+                                          _buildAudioToTextBubble(
+                                              messageMaxWidth),
                                           _buildTranslationBubble(
                                               chatViewModel, messageMaxWidth),
                                           if (widget.chatMessage

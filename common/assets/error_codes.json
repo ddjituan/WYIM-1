@@ -982,7 +982,7 @@
   {
     "code": "107333",
     "message_en": "voice to text function disabled",
-    "message_zh": "语音转文字功能尚未开启，请在控制台“IM 即时通讯 > 全局功能 > 语音识别”中启用后再试。",
+    "message_zh": "语音转文字失败，请稍候再试。",
     "section": "消息错误码",
     "message_vi": "Chức năng chuyển giọng nói thành văn bản chưa được bật, vui lòng kích hoạt trong \"IM nhắn tin tức thời > Chức năng toàn cục > Nhận dạng giọng nói\" của bảng điều khiển trước khi thử lại."
   },

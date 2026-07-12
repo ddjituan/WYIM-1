@@ -71,6 +71,13 @@ class ChatKitClientLocalizationsVi extends ChatKitClientLocalizations {
   String get chatMessageCancelTranslate => 'Hủy dịch';
 
   @override
+  String get chatMessageVoiceToText => 'Chuyển giọng nói thành văn bản';
+
+  @override
+  String get chatMessageCancelVoiceToText =>
+      'Hủy chuyển giọng nói thành văn bản';
+
+  @override
   String get chatMessageMoreLocation => 'Vị trí';
 
   @override

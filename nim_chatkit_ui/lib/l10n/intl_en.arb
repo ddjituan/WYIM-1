@@ -25,6 +25,8 @@
   "chatTranslateLanguageTitle": "Use↓",
   "chatTranslateChangeLanguage": "Change Translation Language",
   "chatMessageCancelTranslate": "Cancel Translation",
+  "chatMessageVoiceToText": "Voice To Text",
+  "chatMessageCancelVoiceToText": "Cancel Voice To Text",
   "chatMessageMoreLocation": "Location",
   "chatMessageAMapNotFound": "ALi Map not found",
   "chatMessageTencentMapNotFound": "Tencent Map not found",

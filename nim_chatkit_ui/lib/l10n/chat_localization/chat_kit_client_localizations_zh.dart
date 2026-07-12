@@ -69,6 +69,12 @@ class ChatKitClientLocalizationsZh extends ChatKitClientLocalizations {
   String get chatMessageCancelTranslate => '取消翻译';
 
   @override
+  String get chatMessageVoiceToText => '转文字';
+
+  @override
+  String get chatMessageCancelVoiceToText => '取消转文字';
+
+  @override
   String get chatMessageMoreLocation => '位置';
 
   @override

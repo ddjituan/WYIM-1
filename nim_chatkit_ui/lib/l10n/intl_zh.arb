@@ -25,6 +25,8 @@
   "chatTranslateLanguageTitle": "将输入内容翻译为",
   "chatTranslateChangeLanguage": "更改翻译语言",
   "chatMessageCancelTranslate": "取消翻译",
+  "chatMessageVoiceToText": "转文字",
+  "chatMessageCancelVoiceToText": "取消转文字",
   "chatMessageMoreLocation": "位置",
   "chatMessageAMapNotFound": "未检测到高德地图",
   "chatMessageTencentMapNotFound": "未检测到腾讯地图",
