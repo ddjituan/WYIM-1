@@ -3,6 +3,7 @@
 // found in the LICENSE file.
 
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:common/error_code.dart';
@@ -95,6 +96,10 @@ class ChatKitMessageList extends StatefulWidget {
 
 class ChatKitMessageListState extends State<ChatKitMessageList>
     with RouteAware {
+  static const String _audioToTextExtensionKey = 'nimAudioToText';
+  static const String _audioToTextTextKey = 'text';
+  static const String _audioToTextVisibleKey = 'visible';
+
   NIMMessage? findAnchor;
 
   //是否在当前页面
@@ -1535,6 +1540,154 @@ class ChatKitMessageListState extends State<ChatKitMessageList>
     return true;
   }
 
+  bool _onMessageVoiceToText(ChatMessage message) {
+    final customActions = widget.popMenuAction;
+    if (customActions?.onMessageVoiceToText != null &&
+        customActions!.onMessageVoiceToText!(message)) {
+      return true;
+    }
+    unawaited(_handleMessageVoiceToText(message));
+    return true;
+  }
+
+  bool _onMessageCancelVoiceToText(ChatMessage message) {
+    final customActions = widget.popMenuAction;
+    if (customActions?.onMessageCancelVoiceToText != null &&
+        customActions!.onMessageCancelVoiceToText!(message)) {
+      return true;
+    }
+    unawaited(_updateAudioToTextLocalExtension(message, visible: false));
+    return true;
+  }
+
+  Future<void> _handleMessageVoiceToText(ChatMessage message) async {
+    if (message.nimMessage.messageType != NIMMessageType.audio) {
+      return;
+    }
+    final cachedText = _getAudioToTextCache(message);
+    if (cachedText != null && cachedText.isNotEmpty) {
+      await _updateAudioToTextLocalExtension(message, visible: true);
+      return;
+    }
+
+    final attachment = message.nimMessage.attachment;
+    if (attachment is! NIMMessageAudioAttachment) {
+      return;
+    }
+
+    String? voicePath = attachment.path;
+    if (voicePath?.isNotEmpty == true && !File(voicePath!).existsSync()) {
+      voicePath = null;
+    }
+    final voiceUrl = attachment.url;
+    if (voicePath?.isNotEmpty != true && voiceUrl?.isNotEmpty != true) {
+      ChatToast.toast(S.of(context).translateFailed);
+      return;
+    }
+
+    final params = NIMVoiceToTextParams(
+      voicePath: voicePath,
+      voiceUrl: voiceUrl,
+      mimeType: attachment.ext,
+      duration: attachment.duration,
+      sceneName: attachment.sceneName,
+    );
+    final result = await NimCore.instance.messageService.voiceToText(
+      params: params,
+    );
+    if (!mounted) {
+      return;
+    }
+
+    final text = result.data?.trim();
+    if (result.isSuccess && text?.isNotEmpty == true) {
+      await _updateAudioToTextLocalExtension(
+        message,
+        text: text,
+        visible: true,
+      );
+      return;
+    }
+
+    final error = ErrorCode.message(
+      result.code,
+      locale: CommonUIDefaultLanguage.commonDefaultLanguage,
+    );
+    ChatToast.toast(error.isEmpty ? S.of(context).translateFailed : error);
+  }
+
+  Map<String, dynamic> _decodeLocalExtension(String? extension) {
+    if (extension?.isNotEmpty != true) {
+      return <String, dynamic>{};
+    }
+    try {
+      final decoded = jsonDecode(extension!);
+      if (decoded is! Map) {
+        return <String, dynamic>{};
+      }
+      final map = <String, dynamic>{};
+      decoded.forEach((key, value) {
+        map[key.toString()] = value;
+      });
+      return map;
+    } catch (_) {
+      return <String, dynamic>{};
+    }
+  }
+
+  String? _getAudioToTextCache(ChatMessage message) {
+    final extension = _decodeLocalExtension(message.nimMessage.localExtension);
+    final data = extension[_audioToTextExtensionKey];
+    if (data is! Map) {
+      return null;
+    }
+    final text = data[_audioToTextTextKey]?.toString();
+    if (text == null || text.trim().isEmpty) {
+      return null;
+    }
+    return text.trim();
+  }
+
+  Future<void> _updateAudioToTextLocalExtension(
+    ChatMessage message, {
+    String? text,
+    required bool visible,
+  }) async {
+    final extension = _decodeLocalExtension(message.nimMessage.localExtension);
+    final current = extension[_audioToTextExtensionKey];
+    final audioToText = <String, dynamic>{};
+    if (current is Map) {
+      current.forEach((key, value) {
+        audioToText[key.toString()] = value;
+      });
+    }
+    if (text != null && text.isNotEmpty) {
+      audioToText[_audioToTextTextKey] = text;
+    }
+    audioToText[_audioToTextVisibleKey] = visible;
+    extension[_audioToTextExtensionKey] = audioToText;
+
+    final encoded = jsonEncode(extension);
+    final result =
+        await NimCore.instance.messageService.updateMessageLocalExtension(
+      message: message.nimMessage,
+      localExtension: encoded,
+    );
+    if (!mounted) {
+      return;
+    }
+    if (!result.isSuccess) {
+      final error = ErrorCode.message(
+        result.code,
+        locale: CommonUIDefaultLanguage.commonDefaultLanguage,
+      );
+      ChatToast.toast(error);
+      return;
+    }
+    message.nimMessage.localExtension = encoded;
+    setState(() {});
+  }
+
   Future<String?> _pickTranslateLanguage(
       List<String> languages, String? selectedLanguage) async {
     return showModalBottomSheet<String>(
@@ -1672,6 +1825,8 @@ class ChatKitMessageListState extends State<ChatKitMessageList>
     actions.onMessageQuickReaction = _onMessageQuickReaction;
     actions.onMessageTranslate = _onMessageTranslate;
     actions.onMessageCancelTranslate = _onMessageCancelTranslate;
+    actions.onMessageVoiceToText = _onMessageVoiceToText;
+    actions.onMessageCancelVoiceToText = _onMessageCancelVoiceToText;
     return actions;
   }
 

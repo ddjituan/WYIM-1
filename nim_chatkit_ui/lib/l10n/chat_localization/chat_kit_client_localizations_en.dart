@@ -70,6 +70,12 @@ class ChatKitClientLocalizationsEn extends ChatKitClientLocalizations {
   String get chatMessageCancelTranslate => 'Cancel Translation';
 
   @override
+  String get chatMessageVoiceToText => 'Voice To Text';
+
+  @override
+  String get chatMessageCancelVoiceToText => 'Cancel Voice To Text';
+
+  @override
   String get chatMessageMoreLocation => 'Location';
 
   @override

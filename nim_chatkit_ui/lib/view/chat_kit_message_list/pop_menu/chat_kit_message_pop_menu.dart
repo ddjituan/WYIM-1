@@ -51,7 +51,11 @@ class ChatKitMessagePopMenu {
   static const String readStatusId = 'readStatus';
   static const String translateMessageId = 'translateMessage';
   static const String cancelTranslateMessageId = 'cancelTranslateMessage';
+  static const String voiceToTextMessageId = 'voiceToTextMessage';
+  static const String cancelVoiceToTextMessageId = 'cancelVoiceToTextMessage';
   static const String locateMessageId = 'locateMessage';
+  static const String _kAudioToTextExtensionKey = 'nimAudioToText';
+  static const String _kAudioToTextVisibleKey = 'visible';
 
   static String heroTagForMessage(ChatMessage message) {
     final nimMessage = message.nimMessage;
@@ -993,6 +997,43 @@ class ChatKitMessagePopMenu {
     return true;
   }
 
+  bool _showVoiceToText(ChatMessage message) {
+    if (message.nimMessage.messageType != NIMMessageType.audio) {
+      return false;
+    }
+    return _enableStatus(message);
+  }
+
+  Map<String, dynamic>? _localExtensionMap(ChatMessage message) {
+    final localExtension = message.nimMessage.localExtension;
+    if (localExtension?.isNotEmpty != true) {
+      return null;
+    }
+    try {
+      final decoded = jsonDecode(localExtension!);
+      if (decoded is! Map) {
+        return null;
+      }
+      final map = <String, dynamic>{};
+      decoded.forEach((key, value) {
+        map[key.toString()] = value;
+      });
+      return map;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  bool _isVoiceToTextVisible(ChatMessage message) {
+    final localExtension = _localExtensionMap(message);
+    final audioToText = localExtension?[_kAudioToTextExtensionKey];
+    if (audioToText is! Map) {
+      return false;
+    }
+    final visible = audioToText[_kAudioToTextVisibleKey];
+    return visible == true;
+  }
+
   bool _showLocate(ChatMessage message) {
     return popMenuAction?.onMessageLocate != null && _enableStatus(message);
   }
@@ -1265,6 +1306,16 @@ class ChatKitMessagePopMenu {
               : translateMessageId,
           "icon": "images/ic_translate.svg"
         },
+      if (_showVoiceToText(message))
+        {
+          "label": _isVoiceToTextVisible(message)
+              ? S.of(context).chatMessageCancelVoiceToText
+              : S.of(context).chatMessageVoiceToText,
+          "id": _isVoiceToTextVisible(message)
+              ? cancelVoiceToTextMessageId
+              : voiceToTextMessageId,
+          "icon": "images/ic_translate.svg"
+        },
       if (_showForward(config, message))
         {
           "label": S.of(context).chatMessageActionForward,
@@ -1485,6 +1536,16 @@ class ChatKitMessagePopMenu {
       case cancelTranslateMessageId:
         if (popMenuAction?.onMessageCancelTranslate != null) {
           popMenuAction?.onMessageCancelTranslate!(message);
+        }
+        break;
+      case voiceToTextMessageId:
+        if (popMenuAction?.onMessageVoiceToText != null) {
+          popMenuAction?.onMessageVoiceToText!(message);
+        }
+        break;
+      case cancelVoiceToTextMessageId:
+        if (popMenuAction?.onMessageCancelVoiceToText != null) {
+          popMenuAction?.onMessageCancelVoiceToText!(message);
         }
         break;
       case speakerMessageId:
