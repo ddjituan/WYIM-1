@@ -989,40 +989,40 @@ class BottomInputFieldState extends State<BottomInputField>
                 ],
               ),
             ),
-            const SizedBox(width: 24),
-            GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: () {
-                unawaited(_onMobileLocationActionTap());
-              },
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: 48,
-                    height: 48,
-                    decoration: BoxDecoration(
-                      color: primary.withOpacity(0.12),
-                      shape: BoxShape.circle,
-                    ),
-                    alignment: Alignment.center,
-                    child: Icon(
-                      Icons.location_on_outlined,
-                      size: 24,
-                      color: primary,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    S.of(context).chatMessageMoreLocation,
-                    style: const TextStyle(
-                      fontSize: 14,
-                      color: Color(0xff333333),
-                    ),
-                  ),
-                ],
-              ),
-            ),
+            // const SizedBox(width: 24),
+            // GestureDetector(
+            //   behavior: HitTestBehavior.opaque,
+            //   onTap: () {
+            //     unawaited(_onMobileLocationActionTap());
+            //   },
+            //   child: Column(
+            //     mainAxisSize: MainAxisSize.min,
+            //     children: [
+            //       Container(
+            //         width: 48,
+            //         height: 48,
+            //         decoration: BoxDecoration(
+            //           color: primary.withOpacity(0.12),
+            //           shape: BoxShape.circle,
+            //         ),
+            //         alignment: Alignment.center,
+            //         child: Icon(
+            //           Icons.location_on_outlined,
+            //           size: 24,
+            //           color: primary,
+            //         ),
+            //       ),
+            //       const SizedBox(height: 8),
+            //       Text(
+            //         S.of(context).chatMessageMoreLocation,
+            //         style: const TextStyle(
+            //           fontSize: 14,
+            //           color: Color(0xff333333),
+            //         ),
+            //       ),
+            //     ],
+            //   ),
+            // ),
           ],
         ),
       ),
