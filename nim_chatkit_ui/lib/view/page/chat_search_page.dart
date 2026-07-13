@@ -1593,10 +1593,10 @@ class _TeamMemberMessageSearchPageState
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      senderName,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                    MemberLevelName(
+                      name: senderName,
+                      level: _senderLevel(message),
+                      forceRedColor: _isPrivilegedMember(message),
                       style: const TextStyle(
                         fontSize: 14,
                         color: CommonColors.color_333333,
@@ -1642,6 +1642,32 @@ class _TeamMemberMessageSearchPageState
       return message.fromUser!.name!;
     }
     return senderId;
+  }
+
+  dynamic _senderLevel(ChatMessage message) {
+    final senderId = message.nimMessage.senderId;
+    if (senderId == null || senderId.isEmpty) {
+      return null;
+    }
+    final member = NIMChatCache.instance.getTeamMember(senderId, widget.teamId);
+    if (member?.userInfo?.mobile != null) {
+      return member!.userInfo!.mobile;
+    }
+    return message.fromUser?.mobile;
+  }
+
+  bool _isPrivilegedMember(ChatMessage message) {
+    if (message.nimMessage.conversationType != NIMConversationType.team) {
+      return false;
+    }
+    final senderId = message.nimMessage.senderId;
+    if (senderId == null || senderId.isEmpty) {
+      return false;
+    }
+    final member = NIMChatCache.instance.getTeamMember(senderId, widget.teamId);
+    final role = member?.teamInfo.memberRole;
+    return role == NIMTeamMemberRole.memberRoleOwner ||
+        role == NIMTeamMemberRole.memberRoleManager;
   }
 
   Widget _buildMessageList() {
