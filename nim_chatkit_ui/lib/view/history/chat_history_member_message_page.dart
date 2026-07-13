@@ -4,6 +4,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:common/widgets/member_level_name.dart';
 import 'package:netease_common_ui/base/base_state.dart';
 import 'package:netease_common_ui/ui/avatar.dart';
 import 'package:netease_common_ui/utils/color_utils.dart';
@@ -306,10 +307,8 @@ class ChatHistoryMemberMessagePageState
                         Row(
                           children: [
                             Expanded(
-                              child: Text(
-                                userInfo?.name ?? '',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
+                              child: MemberLevelName(
+                                name: userInfo?.name ?? '',
                                 style: const TextStyle(
                                   fontSize: 14,
                                   color: CommonColors.color_333333,
