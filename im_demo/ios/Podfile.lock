@@ -1,9 +1,4 @@
 PODS:
-  - AMap3DMap (11.2.000):
-    - AMapFoundation (>= 1.9.0)
-  - AMapFoundation (1.9.0)
-  - AMapLocation (2.12.0):
-    - AMapFoundation (>= 1.9.0)
   - app_badge_plus (1.2.7):
     - Flutter
   - audioplayers_darwin (0.0.1):
@@ -162,12 +157,6 @@ PODS:
   - webview_flutter_wkwebview (0.0.1):
     - Flutter
     - FlutterMacOS
-  - x_amap_flutter_location (0.0.1):
-    - AMapLocation
-    - Flutter
-  - x_amap_flutter_map (0.0.1):
-    - AMap3DMap
-    - Flutter
   - yunxin_alog (0.0.1):
     - Flutter
     - YXAlog
@@ -211,15 +200,10 @@ DEPENDENCIES:
   - volume_controller (from `.symlinks/plugins/volume_controller/ios`)
   - wakelock_plus (from `.symlinks/plugins/wakelock_plus/ios`)
   - webview_flutter_wkwebview (from `.symlinks/plugins/webview_flutter_wkwebview/darwin`)
-  - x_amap_flutter_location (from `.symlinks/plugins/x_amap_flutter_location/ios`)
-  - x_amap_flutter_map (from `.symlinks/plugins/x_amap_flutter_map/ios`)
   - yunxin_alog (from `.symlinks/plugins/yunxin_alog/ios`)
 
 SPEC REPOS:
   https://github.com/CocoaPods/Specs.git:
-    - AMap3DMap
-    - AMapFoundation
-    - AMapLocation
     - bugly_transport_pro
     - BuglyPro
     - DKImagePickerController
@@ -306,17 +290,10 @@ EXTERNAL SOURCES:
     :path: ".symlinks/plugins/wakelock_plus/ios"
   webview_flutter_wkwebview:
     :path: ".symlinks/plugins/webview_flutter_wkwebview/darwin"
-  x_amap_flutter_location:
-    :path: ".symlinks/plugins/x_amap_flutter_location/ios"
-  x_amap_flutter_map:
-    :path: ".symlinks/plugins/x_amap_flutter_map/ios"
   yunxin_alog:
     :path: ".symlinks/plugins/yunxin_alog/ios"
 
 SPEC CHECKSUMS:
-  AMap3DMap: 940c6f6ce6ff3089c5c2211b0dfb51ef43262fe8
-  AMapFoundation: 5f01fcabd1e591967e52178d2d96dac843396285
-  AMapLocation: 51549dc73f5bfa8806c33857ad2079fa6215bb49
   app_badge_plus: f2c3391ddd4a207254871e3d6fe41d879fea1d1a
   audioplayers_darwin: 835ced6edd4c9fc8ebb0a7cc9e294a91d99917d5
   bugly_pro_flutter: 5bc7c39f0bb725da19e73a15a22b62282e15b25e
@@ -365,8 +342,6 @@ SPEC CHECKSUMS:
   volume_controller: 3657a1f65bedb98fa41ff7dc5793537919f31b12
   wakelock_plus: e29112ab3ef0b318e58cfa5c32326458be66b556
   webview_flutter_wkwebview: 1821ceac936eba6f7984d89a9f3bcb4dea99ebb2
-  x_amap_flutter_location: 138de58f55c7e2f0d3a42151a195b487b24fb408
-  x_amap_flutter_map: e1ff34a59f535b07232fa1bcfcadad2d68306430
   yunxin_alog: 5714e2cff606dbf41702ebf20454c774a9f67266
   YXAlog: af6b7dc0a5d5ee5544f85aaa9825202a58cd3013
   YXArtemis_XCFramework: d9a8b9439d7a6c757ed00ada53a6d2dd9b13f9c7
