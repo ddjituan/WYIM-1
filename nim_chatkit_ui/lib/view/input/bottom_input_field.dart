@@ -1186,9 +1186,19 @@ class BottomInputFieldState extends State<BottomInputField>
         }
       } else {
         try {
-          final File fileToSend = await _prepareCompressedImageForSend(file);
-          final bytes = await fileToSend.readAsBytes();
-          final uiImage = await _decodeUiImage(bytes);
+          final bool needCompatibilityTranscode =
+              _shouldForceJpegForCompatibility(file.path);
+          final File fileToSend = needCompatibilityTranscode
+              ? await _prepareCompressedImageForSend(file)
+              : file;
+          int width = asset.width;
+          int height = asset.height;
+          if (needCompatibilityTranscode) {
+            final bytes = await fileToSend.readAsBytes();
+            final uiImage = await _decodeUiImage(bytes);
+            width = uiImage.width;
+            height = uiImage.height;
+          }
           String? imageType;
           final extIndex = fileToSend.path.lastIndexOf('.');
           if (extIndex >= 0 && extIndex < fileToSend.path.length - 1) {
@@ -1201,8 +1211,8 @@ class BottomInputFieldState extends State<BottomInputField>
           _viewModel.sendImageMessage(
             fileToSend.path,
             _fileNameFromPath(fileToSend.path),
-            uiImage.width,
-            uiImage.height,
+            width,
+            height,
             imageType: imageType,
           );
           if (allowance > 0) {
@@ -1307,7 +1317,11 @@ class BottomInputFieldState extends State<BottomInputField>
       if (!file.existsSync()) {
         return;
       }
-      final File fileToSend = await _prepareCompressedImageForSend(file);
+      final bool needCompatibilityTranscode =
+          _shouldForceJpegForCompatibility(file.path);
+      final File fileToSend = needCompatibilityTranscode
+          ? await _prepareCompressedImageForSend(file)
+          : file;
       final bytes = await fileToSend.readAsBytes();
       final uiImage = await _decodeUiImage(bytes);
       final fileName = _fileNameFromPath(fileToSend.path);
