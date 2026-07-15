@@ -1185,26 +1185,35 @@ class BottomInputFieldState extends State<BottomInputField>
           return;
         }
       } else {
-        final File fileToSend = await _prepareCompressedImageForSend(file);
-        String? imageType;
-        final extIndex = fileToSend.path.lastIndexOf('.');
-        if (extIndex >= 0 && extIndex < fileToSend.path.length - 1) {
-          imageType = fileToSend.path.substring(extIndex + 1);
-        }
-        final int? allowance = _prepareSpeakIntervalAllowance();
-        if (allowance == null) {
-          return;
-        }
-        _viewModel.sendImageMessage(
-          fileToSend.path,
-          asset.title,
-          asset.width,
-          asset.height,
-          imageType: imageType,
-        );
-        if (allowance > 0) {
-          _startSpeakIntervalCountdown(allowance);
-          return;
+        try {
+          final File fileToSend = await _prepareCompressedImageForSend(file);
+          final bytes = await fileToSend.readAsBytes();
+          final uiImage = await _decodeUiImage(bytes);
+          String? imageType;
+          final extIndex = fileToSend.path.lastIndexOf('.');
+          if (extIndex >= 0 && extIndex < fileToSend.path.length - 1) {
+            imageType = fileToSend.path.substring(extIndex + 1).toLowerCase();
+          }
+          final int? allowance = _prepareSpeakIntervalAllowance();
+          if (allowance == null) {
+            return;
+          }
+          _viewModel.sendImageMessage(
+            fileToSend.path,
+            _fileNameFromPath(fileToSend.path),
+            uiImage.width,
+            uiImage.height,
+            imageType: imageType,
+          );
+          if (allowance > 0) {
+            _startSpeakIntervalCountdown(allowance);
+            return;
+          }
+        } catch (_) {
+          if (mounted) {
+            ChatToast.toast(S.of(context).chatMessageNonsupport);
+          }
+          continue;
         }
       }
     }
@@ -1788,7 +1797,8 @@ class BottomInputFieldState extends State<BottomInputField>
 
   Future<bool> _sendClipboardImageFile(File file) async {
     try {
-      final bytes = await file.readAsBytes();
+      final fileToSend = await _prepareCompressedImageForSend(file);
+      final bytes = await fileToSend.readAsBytes();
       final uiImage = await _decodeUiImage(bytes);
       final confirmed = await _showDesktopPastePreviewDialog(
         bytes: bytes,
@@ -1798,14 +1808,14 @@ class BottomInputFieldState extends State<BottomInputField>
       if (!confirmed) {
         return false;
       }
-      final fileName = _fileNameFromPath(file.path);
-      final imageType = _imageExtensionFromPath(file.path);
+      final fileName = _fileNameFromPath(fileToSend.path);
+      final imageType = _imageExtensionFromPath(fileToSend.path);
       final int? allowance = _prepareSpeakIntervalAllowance();
       if (allowance == null) {
         return false;
       }
       _viewModel.sendImageMessage(
-        file.path,
+        fileToSend.path,
         fileName,
         uiImage.width,
         uiImage.height,
@@ -2462,10 +2472,25 @@ class BottomInputFieldState extends State<BottomInputField>
     return 'image_${DateTime.now().millisecondsSinceEpoch}.$ext';
   }
 
+  bool _shouldForceJpegForCompatibility(String path) {
+    final lower = path.toLowerCase();
+    const forceJpegSuffixes = [
+      '.webp',
+      '.heic',
+      '.heif',
+      '.avif',
+      '.tif',
+      '.tiff',
+    ];
+    return forceJpegSuffixes.any((suffix) => lower.endsWith(suffix));
+  }
+
   Future<File> _prepareCompressedImageForSend(File sourceFile) async {
     final originalBytes = await sourceFile.length();
     final sourceBytes = await sourceFile.readAsBytes();
     final originalImage = img.decodeImage(sourceBytes);
+    final forceCompatibilityTranscode =
+        _shouldForceJpegForCompatibility(sourceFile.path);
     final compressedPath = await _compressImageToJpeg(
       sourceFile.path,
       minWidth: originalImage?.width,
@@ -2481,6 +2506,12 @@ class BottomInputFieldState extends State<BottomInputField>
       print(
           '[ImageCompress] before=${_formatFileSize(originalBytes)}, after=${_formatFileSize(originalBytes)} use=source (compressed file missing)');
       return sourceFile;
+    }
+    if (forceCompatibilityTranscode) {
+      final compressedBytes = await compressedFile.length();
+      print(
+          '[ImageCompress] before=${_formatFileSize(originalBytes)}, after=${_formatFileSize(compressedBytes)} use=compressed (compat transcode)');
+      return compressedFile;
     }
     final compressedBytes = await compressedFile.length();
     if (compressedBytes < originalBytes) {
@@ -3009,7 +3040,7 @@ class BottomInputFieldState extends State<BottomInputField>
     try {
       return await task();
     } finally {
-      delayTimer?.cancel();
+      delayTimer.cancel();
       loadingEntry?.remove();
     }
   }
@@ -3249,18 +3280,20 @@ class BottomInputFieldState extends State<BottomInputField>
           continue;
         }
         try {
-          final bytes = await file.readAsBytes();
+          final fileToSend = await _prepareCompressedImageForSend(file);
+          final bytes = await fileToSend.readAsBytes();
           final uiImage = await _decodeUiImage(bytes);
-          final int extIndex = path.lastIndexOf('.');
-          final String? imageType =
-              extIndex > -1 ? path.substring(extIndex + 1).toLowerCase() : null;
-          final String fileName = path.split('/').last.split('\\').last;
+          final int extIndex = fileToSend.path.lastIndexOf('.');
+          final String? imageType = extIndex > -1
+              ? fileToSend.path.substring(extIndex + 1).toLowerCase()
+              : null;
+          final String fileName = _fileNameFromPath(fileToSend.path);
           final int? allowance = _prepareSpeakIntervalAllowance();
           if (allowance == null) {
             break;
           }
           _viewModel.sendImageMessage(
-            path,
+            fileToSend.path,
             fileName,
             uiImage.width,
             uiImage.height,
