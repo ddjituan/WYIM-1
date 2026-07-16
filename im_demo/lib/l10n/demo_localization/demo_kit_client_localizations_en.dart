@@ -13,10 +13,10 @@ class DemoKitClientLocalizationsEn extends DemoKitClientLocalizations {
   DemoKitClientLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appName => 'Central SM';
+  String get appName => 'Zentra One';
 
   @override
-  String get yunxinName => 'Central SM';
+  String get yunxinName => 'Zentra One';
 
   @override
   String get yunxinDesc => 'Stable instant messaging service';
@@ -1361,7 +1361,7 @@ class DemoKitClientLocalizationsEn extends DemoKitClientLocalizations {
   String get errorUnknown => 'Unknown error';
 
   @override
-  String get homeWindowsTitleFallback => 'Central SM';
+  String get homeWindowsTitleFallback => 'Zentra One';
 
   @override
   String get homeQuickAccountPanelLabel => 'Switch account';

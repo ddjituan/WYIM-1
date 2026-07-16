@@ -1,7 +1,7 @@
 {
   "@@locale": "zh",
-  "appName": "Central SM",
-  "yunxinName": "Central SM",
+  "appName": "Zentra One",
+  "yunxinName": "Zentra One",
   "yunxinDesc": "真正稳定的IM 云服务",
   "welcomeButton": "注册/登录",
   "message": "消息",
@@ -18,7 +18,7 @@
     }
   },
   "mineCollect": "收藏",
-  "mineAbout": "关于Central SM",
+  "mineAbout": "关于Zentra One",
   "mineSetting": "设置",
   "mineVersion": "版本号",
   "mineProduct": "产品介绍",
@@ -533,7 +533,7 @@
       }
     }
   },
-  "homeWindowsTitleFallback": "Central SM",
+  "homeWindowsTitleFallback": "Zentra One",
   "homeQuickAccountPanelLabel": "账号快捷管理",
   "quickAccountEmptyTitle": "暂未添加任何账号",
   "quickAccountEmptySubtitle": "登录后会自动记录，或点击右上角加号快速添加。",

@@ -255,7 +255,7 @@ void main(List<String> args) {
             await windowManager.center();
           }
           if (Platform.isWindows) {
-            await windowManager.setTitle('Central SM');
+            await windowManager.setTitle('Zentra One');
           }
           _logStartupInfo('Calling windowManager.show');
           await windowManager.show();
@@ -311,7 +311,7 @@ class _MainAppState extends State<MainApp> with TrayListener {
       await windowManager.show();
       await windowManager.focus();
       if (Platform.isWindows) {
-        await windowManager.setTitle('Central SM');
+        await windowManager.setTitle('Zentra One');
       }
     } catch (e, stack) {
       _logStartupError('_showAndFocusMainWindow failed', e, stack);
