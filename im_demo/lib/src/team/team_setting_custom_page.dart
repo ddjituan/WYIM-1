@@ -27,10 +27,10 @@ import 'package:nim_teamkit_ui/view/pages/team_kit_manage_v2_page.dart';
 import 'package:nim_teamkit_ui/view/pages/team_kit_member_list_page.dart';
 import 'package:nim_teamkit_ui/view/pages/team_kit_member_profile_page.dart';
 import 'package:nim_teamkit_ui/view/pages/team_kit_team_info_page.dart';
-import 'package:nim_teamkit_ui/utils/team_extension_utils.dart';
 import 'package:nim_teamkit_ui/view_model/team_setting_view_model.dart';
 import 'package:provider/provider.dart';
 import 'package:nim_teamkit_ui/helper/navigation_helper.dart';
+import 'package:nim_chatkit_ui/helper/chat_message_user_helper.dart';
 import 'package:common/utils/copy_menu_helper.dart';
 import 'team_announcement_page.dart';
 import 'team_local_history_page.dart';
@@ -536,15 +536,6 @@ class _TeamSettingCustomPageState extends State<TeamSettingCustomPage> {
     final memberList = members ?? <UserInfoWithTeam>[];
     final canInvite = _canInviteMembers(team);
     final restrictMemberInfo = viewModel.memberInfoRestricted;
-    final int virtualMemberCount = (readTeamExtensionInt(
-              team.serverExtension,
-              kTeamExtensionVirtualMemberCount,
-            ) ??
-            0)
-        .clamp(0, 99999)
-        .toInt();
-    final int displayMemberCount = team.memberCount + virtualMemberCount;
-    final int displayMemberLimit = team.memberLimit + virtualMemberCount;
     final privilegedMembers = memberList
       ..sort((a, b) {
         final roleA = a.teamInfo.memberRole;
@@ -635,6 +626,7 @@ class _TeamSettingCustomPageState extends State<TeamSettingCustomPage> {
           privilegedMembers,
           isGroupTeam: getIt<TeamProvider>().isGroupTeam(team),
           memberInfoRestricted: restrictMemberInfo,
+          currentRole: teamWithMember.teamMember?.memberRole,
         ),
       ],
     );
@@ -644,8 +636,8 @@ class _TeamSettingCustomPageState extends State<TeamSettingCustomPage> {
     List<UserInfoWithTeam> members, {
     required bool isGroupTeam,
     required bool memberInfoRestricted,
+    required NIMTeamMemberRole? currentRole,
   }) {
-    final appStrings = AppStrings.S.of(context);
     if (members.isEmpty) {
       return Container();
     }
@@ -659,6 +651,7 @@ class _TeamSettingCustomPageState extends State<TeamSettingCustomPage> {
                 members[i],
                 isGroupTeam: isGroupTeam,
                 memberInfoRestricted: memberInfoRestricted,
+                currentRole: currentRole,
                 showDivider: i != members.length - 1,
               ),
             ],
@@ -671,11 +664,12 @@ class _TeamSettingCustomPageState extends State<TeamSettingCustomPage> {
     UserInfoWithTeam member, {
     required bool isGroupTeam,
     required bool memberInfoRestricted,
+    required NIMTeamMemberRole? currentRole,
     bool showDivider = true,
   }) {
     final appStrings = AppStrings.S.of(context);
     final accountId = member.teamInfo.accountId;
-    final memberId = accountId ?? '';
+    final memberId = accountId;
     final displayName = member.getName();
     final role = member.teamInfo.memberRole;
     final roleLabel = role == NIMTeamMemberRole.memberRoleOwner
@@ -709,8 +703,13 @@ class _TeamSettingCustomPageState extends State<TeamSettingCustomPage> {
               );
             },
             onTap: () {
-              if (memberInfoRestricted &&
-                  accountId != getIt<IMLoginService>().userInfo?.accountId) {
+              final canOpenProfile = canOpenRestrictedTeamMemberProfileByRole(
+                restrictForNormalMembers: memberInfoRestricted,
+                currentRole: currentRole,
+                targetRole: role,
+                targetAccountId: accountId,
+              );
+              if (!canOpenProfile) {
                 return;
               }
               if (accountId == getIt<IMLoginService>().userInfo?.accountId) {
