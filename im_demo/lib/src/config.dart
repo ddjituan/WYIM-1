@@ -122,7 +122,8 @@ class NIMSDKOptionsConfig {
     final config = await ConfigRepo.getStatusBarNotificationConfig();
     if (config == null) {
       return NIMStatusBarNotificationConfig(
-        notificationEntranceClassName: 'com.qiyepinpaizixun.chat.MainActivity',
+        notificationEntranceClassName:
+            'com.gangweituiguangfuwu.chat.MainActivity',
         notificationExtraType: NIMNotificationExtraType.jsonArrStr,
         notificationFoldStyle: NIMNotificationFoldStyle.expand,
       );
@@ -130,13 +131,13 @@ class NIMSDKOptionsConfig {
       if (config.notificationFoldStyle != NIMNotificationFoldStyle.expand) {
         return NIMStatusBarNotificationConfig(
           notificationEntranceClassName:
-              'com.qiyepinpaizixun.chat.MainActivity',
+              'com.gangweituiguangfuwu.chat.MainActivity',
           notificationExtraType: NIMNotificationExtraType.jsonArrStr,
           notificationFoldStyle: NIMNotificationFoldStyle.expand,
         );
       }
       config.notificationEntranceClassName =
-          'com.qiyepinpaizixun.chat.MainActivity';
+          'com.gangweituiguangfuwu.chat.MainActivity';
       config.notificationExtraType = NIMNotificationExtraType.jsonArrStr;
       return config;
     }
@@ -151,7 +152,7 @@ class NIMSDKOptionsConfig {
         // xmCertificateName: 'xmCertificateName',
         // // huawei
         // hwAppId: '116583155',
-        // hwCertificateName: 'com.qiyepinpaizixun.chat.hw',
+        // hwCertificateName: 'com.gangweituiguangfuwu.chat.hw',
         // // meizu
         // mzAppId: 'mzAppId',
         // mzAppKey: 'mzAppKey',
