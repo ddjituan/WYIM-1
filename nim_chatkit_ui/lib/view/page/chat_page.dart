@@ -46,6 +46,7 @@ import 'package:scroll_to_index/scroll_to_index.dart';
 
 import '../../chat_kit_client.dart';
 import '../../helper/chat_message_helper.dart';
+import '../../helper/chat_message_user_helper.dart';
 import '../../helper/chat_navigation_cache.dart';
 import '../../helper/team_announce_popup_helper.dart';
 import '../../l10n/S.dart';
@@ -258,7 +259,15 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
           final currentAccount = getIt<IMLoginService>().userInfo?.accountId;
           final isSelfAccount =
               currentAccount != null && currentAccount == userId;
-          if (!isSelfAccount) {
+          final targetRole = teamResult.data?.firstOrNull?.memberRole;
+          final canOpenProfile = canOpenRestrictedTeamMemberProfileByRole(
+            restrictForNormalMembers: true,
+            currentRole: chatViewModel?.myTeamRole,
+            targetRole: targetRole,
+            targetAccountId: userId,
+            currentAccountId: currentAccount,
+          );
+          if (!isSelfAccount && !canOpenProfile) {
             return;
           }
         }

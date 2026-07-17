@@ -828,6 +828,7 @@ class ChatMessageHelper {
     ChatUIConfig? chatUIConfig,
     dynamic remoteExtension,
     bool isConversationSpan = false,
+    void Function(String account, String mentionText)? onTapAitLink,
   }) {
     List<InlineSpan> spans = [];
 
@@ -869,6 +870,7 @@ class ChatMessageHelper {
         chatUIConfig: chatUIConfig,
         remoteExtension: remoteExtension,
         isConversationSpan: isConversationSpan,
+        onTapAitLink: onTapAitLink,
       );
     }
 
@@ -895,6 +897,7 @@ class ChatMessageHelper {
             startIndex + lastEnd,
             chatUIConfig: chatUIConfig,
             remoteExtension: remoteExtension,
+            onTapAitLink: onTapAitLink,
           ),
         );
       }
@@ -1192,6 +1195,7 @@ class ChatMessageHelper {
     ChatUIConfig? chatUIConfig,
     Map<String, dynamic>? remoteExtension,
     bool isConversationSpan = false,
+    void Function(String account, String mentionText)? onTapAitLink,
   }) {
     //定义文本字体大小和颜色
     final textSize = (isSelf
@@ -1302,6 +1306,8 @@ class ChatMessageHelper {
                     aitItem.account,
                     mentionText,
                   );
+                } else if (onTapAitLink != null) {
+                  onTapAitLink(aitItem.account, mentionText);
                 } else if (aitItem.account != AitContactsModel.accountAll) {
                   if (IMKitClient.account() != aitItem.account) {
                     goToContactDetail(context, aitItem.account);

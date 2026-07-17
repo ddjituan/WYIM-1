@@ -22,6 +22,81 @@ class _TeamMemberFetchCacheEntry {
 
 final Map<String, _TeamMemberFetchCacheEntry> _teamMemberFetchCache = {};
 
+bool isPrivilegedTeamMemberRole(NIMTeamMemberRole? role) {
+  return role == NIMTeamMemberRole.memberRoleOwner ||
+      role == NIMTeamMemberRole.memberRoleManager;
+}
+
+bool canOpenRestrictedTeamMemberProfileByRole({
+  required bool restrictForNormalMembers,
+  required NIMTeamMemberRole? currentRole,
+  required NIMTeamMemberRole? targetRole,
+  required String? targetAccountId,
+  String? currentAccountId,
+}) {
+  if (!restrictForNormalMembers) {
+    return true;
+  }
+
+  final resolvedCurrentAccountId =
+      currentAccountId ?? getIt<IMLoginService>().userInfo?.accountId;
+  if (targetAccountId?.isNotEmpty == true &&
+      targetAccountId == resolvedCurrentAccountId) {
+    return true;
+  }
+
+  if (currentRole != NIMTeamMemberRole.memberRoleNormal) {
+    return true;
+  }
+
+  return isPrivilegedTeamMemberRole(targetRole);
+}
+
+Future<bool> canOpenTeamMemberProfile({
+  required String teamId,
+  required NIMTeamType teamType,
+  required String? targetAccountId,
+  required bool restrictForNormalMembers,
+  NIMTeamMemberRole? currentRole,
+  String? currentAccountId,
+}) async {
+  if (targetAccountId?.isNotEmpty != true) {
+    return false;
+  }
+
+  if (!restrictForNormalMembers) {
+    return true;
+  }
+
+  final resolvedCurrentAccountId =
+      currentAccountId ?? getIt<IMLoginService>().userInfo?.accountId;
+  if (targetAccountId == resolvedCurrentAccountId) {
+    return true;
+  }
+
+  if (currentRole != NIMTeamMemberRole.memberRoleNormal) {
+    return true;
+  }
+
+  final cached = NIMChatCache.instance.getTeamMember(targetAccountId!, teamId);
+  NIMTeamMemberRole? targetRole = cached?.teamInfo.memberRole;
+  if (targetRole == null) {
+    final result =
+        await getTeamMemberListByIdsDedup(teamId, teamType, [targetAccountId]);
+    if (result.isSuccess && result.data?.isNotEmpty == true) {
+      targetRole = result.data!.first.memberRole;
+    }
+  }
+
+  return canOpenRestrictedTeamMemberProfileByRole(
+    restrictForNormalMembers: restrictForNormalMembers,
+    currentRole: currentRole,
+    targetRole: targetRole,
+    targetAccountId: targetAccountId,
+    currentAccountId: resolvedCurrentAccountId,
+  );
+}
+
 Future<NIMResult<List<NIMTeamMember>>> getTeamMemberListByIdsDedup(
     String teamId, NIMTeamType teamType, List<String> accIds) {
   final now = DateTime.now().millisecondsSinceEpoch;
@@ -147,7 +222,8 @@ Future<String> getEditedMessageDisplayName(
     return '你';
   }
   try {
-    final contact = await getIt<ContactProvider>().getContact(accId, needFriend: false);
+    final contact =
+        await getIt<ContactProvider>().getContact(accId, needFriend: false);
     if (contact?.friend?.alias?.isNotEmpty == true) {
       return contact!.friend!.alias!;
     }
