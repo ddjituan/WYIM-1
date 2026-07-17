@@ -23,6 +23,7 @@ import 'package:nim_chatkit/services/team/team_provider.dart';
 import 'package:nim_core_v2/nim_core.dart';
 import 'package:im_demo/l10n/S.dart' as AppStrings;
 import 'package:nim_teamkit_ui/l10n/S.dart';
+import 'package:nim_teamkit_ui/utils/team_extension_utils.dart';
 import 'package:nim_teamkit_ui/view/pages/team_kit_manage_v2_page.dart';
 import 'package:nim_teamkit_ui/view/pages/team_kit_member_list_page.dart';
 import 'package:nim_teamkit_ui/view/pages/team_kit_member_profile_page.dart';
@@ -536,6 +537,15 @@ class _TeamSettingCustomPageState extends State<TeamSettingCustomPage> {
     final memberList = members ?? <UserInfoWithTeam>[];
     final canInvite = _canInviteMembers(team);
     final restrictMemberInfo = viewModel.memberInfoRestricted;
+    final int virtualMemberCount = (readTeamExtensionInt(
+              team.serverExtension,
+              kTeamExtensionVirtualMemberCount,
+            ) ??
+            0)
+        .clamp(0, 99999)
+        .toInt();
+    final int displayMemberCount = team.memberCount + virtualMemberCount;
+    final int displayMemberLimit = team.memberLimit + virtualMemberCount;
     final privilegedMembers = memberList
       ..sort((a, b) {
         final roleA = a.teamInfo.memberRole;
