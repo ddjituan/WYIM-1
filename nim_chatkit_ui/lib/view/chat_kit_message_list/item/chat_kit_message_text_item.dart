@@ -12,11 +12,15 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:intl/intl.dart' as intl;
 import 'package:lottie/lottie.dart';
+import 'package:nim_chatkit/im_kit_client.dart';
+import 'package:nim_chatkit/model/ait/ait_contacts_model.dart';
 import 'package:nim_chatkit/model/ait/ait_msg.dart';
+import 'package:nim_chatkit/chatkit_utils.dart';
 import 'package:nim_chatkit_ui/chat_kit_client.dart';
+import 'package:nim_chatkit_ui/helper/chat_message_user_helper.dart';
 import 'package:nim_chatkit_ui/helper/navigation_helper.dart';
-import 'package:nim_chatkit_ui/l10n/S.dart';
 import 'package:nim_chatkit_ui/view_model/chat_view_model.dart';
+import 'package:nim_chatkit/router/imkit_router_factory.dart';
 import 'package:nim_core_v2/nim_core.dart';
 import 'package:provider/provider.dart';
 
@@ -59,7 +63,6 @@ class ChatKitMessageTextState extends State<ChatKitMessageTextItem> {
       FocusNode(debugLabel: 'chat_text_desktop_focus');
   final GlobalKey _selectableTextKey = GlobalKey();
   late final VoidCallback _prefListener;
-  Offset? _lastSecondaryTapPosition;
 
   @override
   void initState() {
@@ -216,6 +219,7 @@ class ChatKitMessageTextState extends State<ChatKitMessageTextItem> {
         end: end,
         chatUIConfig: chatUIConfig,
         remoteExtension: remoteExtension,
+        onTapAitLink: _handleAitTap,
       );
     }
 
@@ -227,7 +231,49 @@ class ChatKitMessageTextState extends State<ChatKitMessageTextItem> {
       end: end,
       chatUIConfig: chatUIConfig,
       remoteExtension: remoteExtension,
+      onTapAitLink: _handleAitTap,
     );
+  }
+
+  Future<void> _handleAitTap(String account, String mentionText) async {
+    final customTap = widget.chatUIConfig?.onTapAitLink;
+    if (customTap != null) {
+      customTap.call(account, mentionText);
+      return;
+    }
+
+    if (account == AitContactsModel.accountAll) {
+      return;
+    }
+
+    if (IMKitClient.account() == account) {
+      gotoMineInfoPage(context);
+      return;
+    }
+
+    final conversationId = widget.message.conversationId;
+    final conversationType = widget.message.conversationType;
+    if (conversationId != null &&
+        (conversationType == NIMConversationType.team ||
+            conversationType == NIMConversationType.superTeam)) {
+      final viewModel = context.read<ChatViewModel>();
+      final teamId = ChatKitUtils.getConversationTargetId(conversationId);
+      final canOpenProfile = await canOpenTeamMemberProfile(
+        teamId: teamId,
+        teamType: conversationType == NIMConversationType.superTeam
+            ? NIMTeamType.typeSuper
+            : NIMTeamType.typeNormal,
+        targetAccountId: account,
+        restrictForNormalMembers: viewModel.memberInfoRestricted,
+        currentRole: viewModel.myTeamRole,
+        currentAccountId: IMKitClient.account(),
+      );
+      if (!mounted || !canOpenProfile) {
+        return;
+      }
+    }
+
+    goToContactDetail(context, account);
   }
 
   bool _shouldShowDesktopTimestamp() {
