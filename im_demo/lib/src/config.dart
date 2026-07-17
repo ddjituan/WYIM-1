@@ -82,7 +82,7 @@ class NIMSDKOptionsConfig {
         shouldSyncStickTopSessionInfos: true,
         enableTeamMessageReadReceipt: true,
         sdkRootDir: '${directory.path}/NIMFlutter',
-        apnsCername: 'goboxios',
+        apnsCername: 'zentraoneios',
         pkCername: '',
         shouldConsiderRevokedMessageUnreadCount: true,
         shouldSyncUnreadCount: true,
@@ -155,7 +155,7 @@ class NIMSDKOptionsConfig {
       // mzAppKey: 'mzAppKey',
       // mzCertificateName: 'mzCertificateName',
       // // fcm
-      fcmCertificateName: 'goboxfcm',
+      fcmCertificateName: 'zentraoneandroid',
       // // vivo
       // vivoCertificateName: 'vivoCertificateName',
       // // oppo
