@@ -27,7 +27,7 @@ dependencies:
   nim_chatkit:
     ">=10.8.0 <10.9.0"
 #    path: ../nim_chatkit
-  nim_core_v2: 10.9.8+2
+  nim_core_v2: 10.9.8+3
   
   nim_teamkit_ui:
     path: ../nim_teamkit_ui
