@@ -363,13 +363,13 @@ class ChatKitClientLocalizationsZh extends ChatKitClientLocalizations {
   }
 
   @override
-  String chatTeamNotifyMute(String user) {
-    return '$user被管理员禁言';
+  String chatTeamNotifyMute(String user, String admin) {
+    return '$user被$admin禁言';
   }
 
   @override
-  String chatTeamNotifyUnMute(String user) {
-    return '$user被管理员解除禁言';
+  String chatTeamNotifyUnMute(String user, String admin) {
+    return '$user被$admin解除禁言';
   }
 
   @override

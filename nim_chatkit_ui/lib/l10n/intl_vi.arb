@@ -283,18 +283,24 @@
 			}
 		}
 	},
-	"chatTeamNotifyMute": "{user} bị quản trị viên tắt tiếng",
+	"chatTeamNotifyMute": "{user} bị {admin} tắt tiếng",
 	"@chatTeamNotifyMute": {
 		"placeholders": {
 			"user": {
 				"type": "String"
+			},
+			"admin": {
+				"type": "String"
 			}
 		}
 	},
-	"chatTeamNotifyUnMute": "{user} được bỏ tắt tiếng",
+	"chatTeamNotifyUnMute": "{user} được {admin} bỏ tắt tiếng",
 	"@chatTeamNotifyUnMute": {
 		"placeholders": {
 			"user": {
+				"type": "String"
+			},
+			"admin": {
 				"type": "String"
 			}
 		}
