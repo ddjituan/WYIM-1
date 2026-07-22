@@ -7,12 +7,10 @@ class MemberLevel {
   static const int l0 = 10000000000;
   static const int l1 = 10000000001;
   static const int l2 = 10000000002;
-  static const int l3 = 10000000003;
 
   static const String l0Label = '普通星';
-  static const String l1Label = '中级星';
-  static const String l2Label = '高级星';
-  static const String l3Label = '核心星';
+  static const String l1Label = '高级星';
+  static const String l2Label = '核心星';
 
   static String label(int level) {
     switch (level) {
@@ -20,8 +18,6 @@ class MemberLevel {
         return l1Label;
       case l2:
         return l2Label;
-      case l3:
-        return l3Label;
       case l0:
       default:
         return l0Label;
@@ -44,7 +40,6 @@ class MemberLevel {
       case l0:
       case l1:
       case l2:
-      case l3:
         return level;
       default:
         return null;
@@ -109,13 +104,8 @@ class MemberLevelName extends StatelessWidget {
         ),
       );
     }
-    if (resolvedLevel == MemberLevel.l3) {
-      return _wrapSelection(_DesktopRainbowText(displayName, style: style));
-    }
     if (resolvedLevel == MemberLevel.l2) {
-      return _wrapSelection(
-        _DesktopStaticRainbowText(displayName, style: style),
-      );
+      return _wrapSelection(_DesktopRainbowText(displayName, style: style));
     }
     if (resolvedLevel == MemberLevel.l1) {
       return _wrapSelection(
