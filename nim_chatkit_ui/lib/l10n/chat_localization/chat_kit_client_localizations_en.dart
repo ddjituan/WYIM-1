@@ -367,13 +367,13 @@ class ChatKitClientLocalizationsEn extends ChatKitClientLocalizations {
   }
 
   @override
-  String chatTeamNotifyMute(String user) {
-    return '$user mute by manager';
+  String chatTeamNotifyMute(String user, String admin) {
+    return '$user muted by $admin';
   }
 
   @override
-  String chatTeamNotifyUnMute(String user) {
-    return '$user un mute by manager';
+  String chatTeamNotifyUnMute(String user, String admin) {
+    return '$user unmuted by $admin';
   }
 
   @override

@@ -137,7 +137,11 @@ class NotifyHelper {
             attachment,
           );
         case NIMMessageNotificationType.teamBannedTeamMember:
-          return buildMuteTeamNotification(teamId, attachment);
+          return buildMuteTeamNotification(
+            teamId,
+            message.senderId!,
+            attachment,
+          );
         default:
           return S.of().chatMessageUnknownNotification;
       }
@@ -401,15 +405,19 @@ class NotifyHelper {
 
   static Future<String> buildMuteTeamNotification(
     String tid,
+    String fromAccId,
     NIMMessageNotificationAttachment attachment,
   ) async {
+    final adminName = await getTeamMemberDisplayName(tid, fromAccId);
     if (attachment.chatBanned == true) {
       return S.of().chatTeamNotifyMute(
             await buildMemberListString(tid, attachment.targetIds!),
+            adminName,
           );
     } else {
       return S.of().chatTeamNotifyUnMute(
             await buildMemberListString(tid, attachment.targetIds!),
+            adminName,
           );
     }
   }

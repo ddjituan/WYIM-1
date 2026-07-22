@@ -286,18 +286,24 @@
       }
     }
   },
-  "chatTeamNotifyMute": "{user}被管理员禁言",
+  "chatTeamNotifyMute": "{user}被{admin}禁言",
   "@chatTeamNotifyMute": {
     "placeholders": {
       "user": {
         "type": "String"
+      },
+      "admin": {
+        "type": "String"
       }
     }
   },
-  "chatTeamNotifyUnMute": "{user}被管理员解除禁言",
+  "chatTeamNotifyUnMute": "{user}被{admin}解除禁言",
   "@chatTeamNotifyUnMute": {
     "placeholders": {
       "user": {
+        "type": "String"
+      },
+      "admin": {
         "type": "String"
       }
     }
