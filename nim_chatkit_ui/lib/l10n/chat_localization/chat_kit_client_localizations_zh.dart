@@ -318,8 +318,8 @@ class ChatKitClientLocalizationsZh extends ChatKitClientLocalizations {
   }
 
   @override
-  String chatAdvancedTeamNotifyRemove(String users) {
-    return '$users已被移出群';
+  String chatAdvancedTeamNotifyRemove(String users, String admin) {
+    return '$users已被$admin移出群';
   }
 
   @override

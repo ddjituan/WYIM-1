@@ -661,8 +661,8 @@ abstract class ChatKitClientLocalizations {
   /// No description provided for @chatAdvancedTeamNotifyRemove.
   ///
   /// In en, this message translates to:
-  /// **'{users} have been removed from team'**
-  String chatAdvancedTeamNotifyRemove(String users);
+  /// **'{users} have been removed from team by {admin}'**
+  String chatAdvancedTeamNotifyRemove(String users, String admin);
 
   /// No description provided for @chatDiscussTeamNotifyLeave.
   ///

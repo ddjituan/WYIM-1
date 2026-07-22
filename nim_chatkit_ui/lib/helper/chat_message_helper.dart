@@ -101,6 +101,7 @@ class NotifyHelper {
         case NIMMessageNotificationType.teamKick:
           return buildKickMemberNotification(
             teamId,
+            message.senderId!,
             attachment,
             team: teamInfo,
           );
@@ -285,6 +286,7 @@ class NotifyHelper {
 
   static Future<String> buildKickMemberNotification(
     String tid,
+    String fromAccId,
     NIMMessageNotificationAttachment attachment, {
     NIMTeam? team,
   }) async {
@@ -302,8 +304,9 @@ class NotifyHelper {
           .data;
     }
     var members = await buildMemberListString(tid, attachment.targetIds!);
+    final adminName = await getTeamMemberDisplayName(tid, fromAccId);
     if (team != null && !getIt<TeamProvider>().isGroupTeam(team)) {
-      return S.of().chatAdvancedTeamNotifyRemove(members);
+      return S.of().chatAdvancedTeamNotifyRemove(members, adminName);
     } else {
       return S.of().chatDiscussTeamNotifyRemove(members);
     }
