@@ -208,10 +208,13 @@
       }
     }
   },
-  "chatAdvancedTeamNotifyRemove": "{users} have been removed from team",
+  "chatAdvancedTeamNotifyRemove": "{users} have been removed from team by {admin}",
   "@chatAdvancedTeamNotifyRemove": {
     "placeholders": {
       "users": {
+        "type": "String"
+      },
+      "admin": {
         "type": "String"
       }
     }

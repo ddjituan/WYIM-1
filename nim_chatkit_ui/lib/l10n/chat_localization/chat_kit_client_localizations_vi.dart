@@ -324,8 +324,8 @@ class ChatKitClientLocalizationsVi extends ChatKitClientLocalizations {
   }
 
   @override
-  String chatAdvancedTeamNotifyRemove(String users) {
-    return '$users đã bị xóa khỏi nhóm';
+  String chatAdvancedTeamNotifyRemove(String users, String admin) {
+    return '$users đã bị $admin xóa khỏi nhóm';
   }
 
   @override

@@ -205,10 +205,13 @@
 			}
 		}
 	},
-	"chatAdvancedTeamNotifyRemove": "{users} đã bị xóa khỏi nhóm",
+	"chatAdvancedTeamNotifyRemove": "{users} đã bị {admin} xóa khỏi nhóm",
 	"@chatAdvancedTeamNotifyRemove": {
 		"placeholders": {
 			"users": {
+				"type": "String"
+			},
+			"admin": {
 				"type": "String"
 			}
 		}

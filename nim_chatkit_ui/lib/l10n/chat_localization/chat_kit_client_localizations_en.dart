@@ -322,8 +322,8 @@ class ChatKitClientLocalizationsEn extends ChatKitClientLocalizations {
   }
 
   @override
-  String chatAdvancedTeamNotifyRemove(String users) {
-    return '$users have been removed from team';
+  String chatAdvancedTeamNotifyRemove(String users, String admin) {
+    return '$users have been removed from team by $admin';
   }
 
   @override
