@@ -208,10 +208,13 @@
       }
     }
   },
-  "chatAdvancedTeamNotifyRemove": "{users}已被移出群",
+  "chatAdvancedTeamNotifyRemove": "{users}已被{admin}移出群",
   "@chatAdvancedTeamNotifyRemove": {
     "placeholders": {
       "users": {
+        "type": "String"
+      },
+      "admin": {
         "type": "String"
       }
     }
