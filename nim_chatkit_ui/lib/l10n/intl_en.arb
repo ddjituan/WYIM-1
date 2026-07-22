@@ -286,18 +286,24 @@
       }
     }
   },
-  "chatTeamNotifyMute": "{user} mute by manager",
+  "chatTeamNotifyMute": "{user} muted by {admin}",
   "@chatTeamNotifyMute": {
     "placeholders": {
       "user": {
         "type": "String"
+      },
+      "admin": {
+        "type": "String"
       }
     }
   },
-  "chatTeamNotifyUnMute": "{user} un mute by manager",
+  "chatTeamNotifyUnMute": "{user} unmuted by {admin}",
   "@chatTeamNotifyUnMute": {
     "placeholders": {
       "user": {
+        "type": "String"
+      },
+      "admin": {
         "type": "String"
       }
     }

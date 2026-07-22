@@ -369,13 +369,13 @@ class ChatKitClientLocalizationsVi extends ChatKitClientLocalizations {
   }
 
   @override
-  String chatTeamNotifyMute(String user) {
-    return '$user bị quản trị viên tắt tiếng';
+  String chatTeamNotifyMute(String user, String admin) {
+    return '$user bị $admin tắt tiếng';
   }
 
   @override
-  String chatTeamNotifyUnMute(String user) {
-    return '$user được bỏ tắt tiếng';
+  String chatTeamNotifyUnMute(String user, String admin) {
+    return '$user được $admin bỏ tắt tiếng';
   }
 
   @override
