@@ -1,7 +1,7 @@
 {
   "@@locale": "vi",
-  "appName": "光之岛",
-  "yunxinName": "光之岛",
+  "appName": "抖旺铺",
+  "yunxinName": "抖旺铺",
   "yunxinDesc": "Dịch vụ đám mây IM cực kỳ ổn định",
   "welcomeButton": "Đăng ký/Đăng nhập",
   "message": "Tin nhắn",
@@ -18,7 +18,7 @@
     }
   },
   "mineCollect": "Yêu thích",
-  "mineAbout": "Giới thiệu 光之岛",
+  "mineAbout": "Giới thiệu 抖旺铺",
   "mineSetting": "Cài đặt",
   "mineVersion": "Phiên bản",
   "mineProduct": "Giới thiệu sản phẩm",
@@ -533,7 +533,7 @@
       }
     }
   },
-  "homeWindowsTitleFallback": "光之岛",
+  "homeWindowsTitleFallback": "抖旺铺",
   "homeQuickAccountPanelLabel": "Chuyển đổi tài khoản",
   "quickAccountEmptyTitle": "Chưa thêm tài khoản nào",
   "quickAccountEmptySubtitle": "Tài khoản sẽ được lưu sau khi đăng nhập, hoặc nhấn dấu + góc trên phải để thêm nhanh.",
