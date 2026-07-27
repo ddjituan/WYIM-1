@@ -708,41 +708,41 @@ class _RegisterPageState extends State<RegisterPage> {
                           ],
                         ),
                         const SizedBox(height: 16),
-                        Row(
-                          children: [
-                            Checkbox(
-                              value: _agreed,
-                              onChanged: _toggleAgreement,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(4),
-                              ),
-                              activeColor: const Color(0xFF337EFF),
-                              materialTapTargetSize:
-                                  MaterialTapTargetSize.shrinkWrap,
-                              visualDensity: const VisualDensity(
-                                  horizontal: -4, vertical: -4),
-                            ),
-                            Expanded(
-                              child: Text.rich(
-                                TextSpan(
-                                  text: s.registerAgreementPrefix,
-                                  style: const TextStyle(
-                                    fontSize: 13,
-                                    color: Color(0xFF4F5460),
-                                  ),
-                                  children: [
-                                    TextSpan(
-                                      text: s.registerAgreementLink,
-                                      style: const TextStyle(
-                                        color: Color(0xFF337EFF),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
+                        // Row(
+                        //   children: [
+                        //     Checkbox(
+                        //       value: _agreed,
+                        //       onChanged: _toggleAgreement,
+                        //       shape: RoundedRectangleBorder(
+                        //         borderRadius: BorderRadius.circular(4),
+                        //       ),
+                        //       activeColor: const Color(0xFF337EFF),
+                        //       materialTapTargetSize:
+                        //           MaterialTapTargetSize.shrinkWrap,
+                        //       visualDensity: const VisualDensity(
+                        //           horizontal: -4, vertical: -4),
+                        //     ),
+                        //     Expanded(
+                        //       child: Text.rich(
+                        //         TextSpan(
+                        //           text: s.registerAgreementPrefix,
+                        //           style: const TextStyle(
+                        //             fontSize: 13,
+                        //             color: Color(0xFF4F5460),
+                        //           ),
+                        //           children: [
+                        //             TextSpan(
+                        //               text: s.registerAgreementLink,
+                        //               style: const TextStyle(
+                        //                 color: Color(0xFF337EFF),
+                        //               ),
+                        //             ),
+                        //           ],
+                        //         ),
+                        //       ),
+                        //     ),
+                        //   ],
+                        // ),
                         const SizedBox(height: 24),
                         SizedBox(
                           height: 48,
