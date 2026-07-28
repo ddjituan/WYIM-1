@@ -1479,6 +1479,30 @@ abstract class DemoKitClientLocalizations {
   /// **'This version is no longer supported. Please update.'**
   String get loginErrorVersionDeprecated;
 
+  /// No description provided for @loginErrorNonInternalDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Non-internal device'**
+  String get loginErrorNonInternalDevice;
+
+  /// No description provided for @loginCopyDeviceId.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy Device ID'**
+  String get loginCopyDeviceId;
+
+  /// No description provided for @loginCopyDeviceIdLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Copying device ID...'**
+  String get loginCopyDeviceIdLoading;
+
+  /// No description provided for @loginDeviceIdCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Device ID copied'**
+  String get loginDeviceIdCopied;
+
   /// No description provided for @loginErrorFallback.
   ///
   /// In en, this message translates to:

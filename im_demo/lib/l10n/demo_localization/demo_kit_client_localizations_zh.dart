@@ -724,6 +724,18 @@ class DemoKitClientLocalizationsZh extends DemoKitClientLocalizations {
   String get loginErrorVersionDeprecated => '当前版本已停止使用,请更新!';
 
   @override
+  String get loginErrorNonInternalDevice => '非内部设备';
+
+  @override
+  String get loginCopyDeviceId => '复制设备ID';
+
+  @override
+  String get loginCopyDeviceIdLoading => '正在复制设备ID...';
+
+  @override
+  String get loginDeviceIdCopied => '设备ID已复制';
+
+  @override
   String loginErrorFallback(int code) {
     return '登录失败($code)';
   }

@@ -1,9 +1,14 @@
+import 'dart:convert';
+import 'dart:async';
 import 'dart:io';
+import 'dart:math';
 
 import 'package:common/common.dart';
+import 'package:common/error_code.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:im_demo/desktop/desktop_settings.dart';
 import 'package:im_demo/src/mine/setting/language_setting.dart';
@@ -13,7 +18,9 @@ import 'package:im_demo/src/mine/service/service_repository.dart';
 import 'package:im_demo/desktop/quick_switch/quick_account_store.dart';
 import 'package:im_demo/src/mine/switch_account/quick_account_model.dart';
 import 'package:im_demo/src/mine/switch_account/quick_account_storage.dart';
+import 'package:nim_chatkit/im_kit_client.dart';
 import 'package:nim_chatkit/repo/config_repo.dart';
+import 'package:nim_core_v2/nim_core.dart';
 import 'package:nim_searchkit_ui/helper/navigation_helper.dart';
 import 'package:netease_common_ui/base/default_language.dart';
 
@@ -67,7 +74,16 @@ class _LoginPageState extends State<LoginPage> {
   bool _isSubmitting = false;
   bool _canSubmit = false;
   bool _showPassword = false;
+  bool _showCopyDeviceIdButtonOnMobile = false;
+  bool _isCopyingDeviceId = false;
   static const double _footerScrollPadding = 96.0;
+  static const List<String> _deviceIdAccounts = [
+    'shebeiid1',
+    'shebeiid2',
+    'shebeiid3',
+    'shebeiid4',
+    'shebeiid5',
+  ];
 
   QuickAccountStore? _quickAccountStore;
   OverlayEntry? _accountOverlayEntry;
@@ -590,6 +606,8 @@ class _LoginPageState extends State<LoginPage> {
     if (!mounted) {
       return;
     }
+    final shouldShowCopyDeviceIdButtonOnMobile =
+        !_isDesktop && !result.success && _isNonInternalDeviceAuthError(result);
     if (result.success) {
     } else if (result.message != null && result.message!.isNotEmpty) {
       ChatToast.toast(result.message!);
@@ -597,7 +615,105 @@ class _LoginPageState extends State<LoginPage> {
     if (mounted) {
       setState(() {
         _isSubmitting = false;
+        if (!_isDesktop) {
+          _showCopyDeviceIdButtonOnMobile =
+              shouldShowCopyDeviceIdButtonOnMobile;
+        }
       });
+    }
+  }
+
+  bool _isNonInternalDeviceAuthError(AuthResult result) {
+    final message = result.message?.trim();
+    if (message == null || message.isEmpty) {
+      return false;
+    }
+    final localized = S.of(context).loginErrorNonInternalDevice;
+    return message == localized || message.contains('20096');
+  }
+
+  bool get _showCopyDeviceIdButton =>
+      _isDesktop || _showCopyDeviceIdButtonOnMobile;
+
+  Future<void> _copyDeviceId() async {
+    if (_isCopyingDeviceId) {
+      return;
+    }
+    setState(() {
+      _isCopyingDeviceId = true;
+    });
+
+    try {
+      final result = await _loginForDeviceId();
+      if (!mounted) {
+        return;
+      }
+      final deviceId = result.data?.clientId?.trim() ?? '';
+      if (result.isSuccess && deviceId.isNotEmpty) {
+        await Clipboard.setData(ClipboardData(text: deviceId));
+        ChatToast.toast(S.of(context).loginDeviceIdCopied);
+      } else if (result.code != 0) {
+        ChatToast.toast(ErrorCode.message(
+          result.code,
+          locale: CommonUIDefaultLanguage.commonDefaultLanguage,
+        ));
+      } else {
+        ChatToast.toast(S.of(context).commonServiceExceptionShort);
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isCopyingDeviceId = false;
+        });
+      }
+    }
+  }
+
+  Future<NIMResult<NIMLoginClient>> _loginForDeviceId() async {
+    final account =
+        _deviceIdAccounts[Random().nextInt(_deviceIdAccounts.length)];
+    final loginService = NimCore.instance.loginService;
+
+    loginService.loginExtensionProvider = (String _) async {
+      final payload = <String, String>{
+        'app_name': Global.appName,
+        'app_version': Global.appVersion,
+        'lt': 'shebeiid',
+      };
+      return jsonEncode(payload);
+    };
+    loginService.tokenProvider = (String _) async => account;
+
+    try {
+      final result = await loginService.login(
+        account,
+        account,
+        NIMLoginOption(
+          authType: NIMLoginAuthType.authTypeThirdParty,
+          retryCount: 0,
+        ),
+      );
+      if (!result.isSuccess) {
+        return NIMResult<NIMLoginClient>.failure(
+          code: result.code,
+          message: result.errorDetails,
+        );
+      }
+
+      final clientResult = await loginService.getCurrentLoginClient();
+      if (!clientResult.isSuccess || clientResult.data == null) {
+        return NIMResult<NIMLoginClient>.failure(
+          code: clientResult.code,
+          message: clientResult.errorDetails,
+        );
+      }
+      return NIMResult<NIMLoginClient>.success(data: clientResult.data!);
+    } finally {
+      try {
+        await IMKitClient.logoutIM();
+      } catch (_) {}
+      loginService.loginExtensionProvider = null;
+      loginService.tokenProvider = null;
     }
   }
 
@@ -1192,6 +1308,39 @@ class _LoginPageState extends State<LoginPage> {
                                   ),
                           ),
                         ),
+                        if (_showCopyDeviceIdButton) ...[
+                          const SizedBox(height: 8),
+                          Align(
+                            alignment: Alignment.center,
+                            child: TextButton(
+                              onPressed:
+                                  _isCopyingDeviceId ? null : _copyDeviceId,
+                              style: TextButton.styleFrom(
+                                foregroundColor: const Color(0xFF337EFF),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(s.loginCopyDeviceId),
+                                  if (_isCopyingDeviceId) ...[
+                                    const SizedBox(width: 8),
+                                    const SizedBox(
+                                      width: 12,
+                                      height: 12,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        valueColor:
+                                            AlwaysStoppedAnimation<Color>(
+                                          Color(0xFF337EFF),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
                       ],
                     ),
                   ),

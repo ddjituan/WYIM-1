@@ -760,6 +760,18 @@ class DemoKitClientLocalizationsVi extends DemoKitClientLocalizations {
       'Phiên bản hiện tại đã ngừng hỗ trợ, vui lòng cập nhật!';
 
   @override
+  String get loginErrorNonInternalDevice => 'Thiết bị không nội bộ';
+
+  @override
+  String get loginCopyDeviceId => 'Sao chép ID thiết bị';
+
+  @override
+  String get loginCopyDeviceIdLoading => 'Đang sao chép ID thiết bị...';
+
+  @override
+  String get loginDeviceIdCopied => 'Đã sao chép ID thiết bị';
+
+  @override
   String loginErrorFallback(int code) {
     return 'Đăng nhập thất bại($code)';
   }

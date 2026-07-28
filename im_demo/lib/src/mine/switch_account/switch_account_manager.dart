@@ -200,13 +200,14 @@ class SwitchAccountManager {
             _forceNextLogin || Platform.isWindows || Platform.isMacOS;
         _forceNextLogin = false;
 
-        NimCore.instance.loginService.loginExtensionProvider = (String _) async {
-      final payload = <String, String>{
-        'app_name': Global.appName,
-        'app_version': Global.appVersion,
-      };
-      return jsonEncode(payload);
-    };
+        NimCore.instance.loginService.loginExtensionProvider =
+            (String _) async {
+          final payload = <String, String>{
+            'app_name': Global.appName,
+            'app_version': Global.appVersion,
+          };
+          return jsonEncode(payload);
+        };
 
         NimCore.instance.loginService.tokenProvider = (String _) async {
           return password;
@@ -341,8 +342,7 @@ class SwitchAccountManager {
           await getIt<IMLoginService>().syncUserInfo(account);
         }
         return result;
-      } finally {
-      }
+      } finally {}
     });
   }
 
@@ -377,6 +377,8 @@ class SwitchAccountManager {
         return s.loginErrorAccountClientForbidden;
       case 20095:
         return s.loginErrorVersionDeprecated;
+      case 20096:
+        return s.loginErrorNonInternalDevice;
       case 20099:
         return s.commonServiceExceptionShort;
       default:
