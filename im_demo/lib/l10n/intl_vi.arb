@@ -569,6 +569,10 @@
   "loginErrorInternalIpRequired": "Không phải IP nội bộ",
   "loginErrorAccountClientForbidden": "Loại tài khoản này không được đăng nhập loại ứng dụng này",
   "loginErrorVersionDeprecated": "Phiên bản hiện tại đã ngừng hỗ trợ, vui lòng cập nhật!",
+  "loginErrorNonInternalDevice": "Thiết bị không nội bộ",
+  "loginCopyDeviceId": "Sao chép ID thiết bị",
+  "loginCopyDeviceIdLoading": "Đang sao chép ID thiết bị...",
+  "loginDeviceIdCopied": "Đã sao chép ID thiết bị",
   "loginErrorFallback": "Đăng nhập thất bại({code})",
   "@loginErrorFallback": {
     "placeholders": {

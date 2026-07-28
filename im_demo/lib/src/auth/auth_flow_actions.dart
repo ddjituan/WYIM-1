@@ -90,6 +90,9 @@ Future<AuthResult> registerAccount(
     case 20095:
       msg = s.loginErrorVersionDeprecated;
       break;
+    case 20096:
+      msg = s.loginErrorNonInternalDevice;
+      break;
     case 20099:
       msg = s.commonServiceExceptionShort;
       break;

@@ -458,6 +458,8 @@ class _SplashState extends State<SplashPage> {
         return s.loginErrorAccountClientForbidden;
       case 20095:
         return s.loginErrorVersionDeprecated;
+      case 20096:
+        return s.loginErrorNonInternalDevice;
       case 20099:
         return s.commonServiceExceptionShort;
       default:

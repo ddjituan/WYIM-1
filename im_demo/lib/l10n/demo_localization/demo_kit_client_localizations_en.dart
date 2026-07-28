@@ -765,6 +765,18 @@ class DemoKitClientLocalizationsEn extends DemoKitClientLocalizations {
       'This version is no longer supported. Please update.';
 
   @override
+  String get loginErrorNonInternalDevice => 'Non-internal device';
+
+  @override
+  String get loginCopyDeviceId => 'Copy Device ID';
+
+  @override
+  String get loginCopyDeviceIdLoading => 'Copying device ID...';
+
+  @override
+  String get loginDeviceIdCopied => 'Device ID copied';
+
+  @override
   String loginErrorFallback(int code) {
     return 'Login failed ($code)';
   }
