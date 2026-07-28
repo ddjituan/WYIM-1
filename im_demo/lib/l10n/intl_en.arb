@@ -295,6 +295,10 @@
   "loginErrorInternalIpRequired": "Non-internal IP",
   "loginErrorAccountClientForbidden": "This account type is not allowed to log in with this client type",
   "loginErrorVersionDeprecated": "This version is no longer supported. Please update.",
+  "loginErrorNonInternalDevice": "Non-internal device",
+  "loginCopyDeviceId": "Copy Device ID",
+  "loginCopyDeviceIdLoading": "Copying device ID...",
+  "loginDeviceIdCopied": "Device ID copied",
   "loginErrorFallback": "Login failed ({code})",
   "@loginErrorFallback": {
     "placeholders": {

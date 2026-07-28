@@ -569,6 +569,10 @@
   "loginErrorInternalIpRequired": "非内部IP",
   "loginErrorAccountClientForbidden": "该账号类型禁止登录该客户端类型",
   "loginErrorVersionDeprecated": "当前版本已停止使用,请更新!",
+  "loginErrorNonInternalDevice": "非内部设备",
+  "loginCopyDeviceId": "复制设备ID",
+  "loginCopyDeviceIdLoading": "正在复制设备ID...",
+  "loginDeviceIdCopied": "设备ID已复制",
   "loginErrorFallback": "登录失败({code})",
   "@loginErrorFallback": {
     "placeholders": {
