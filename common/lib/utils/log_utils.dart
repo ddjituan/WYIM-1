@@ -105,6 +105,7 @@ class LogUtils {
   }
 
   Future<void> _writeToFile(DateTime time, String log) async {
+    return;
     if (_logDirectory == null) return;
 
     _writeLock = _writeLock.then((_) async {
