@@ -82,7 +82,7 @@ class NIMSDKOptionsConfig {
         shouldSyncStickTopSessionInfos: true,
         enableTeamMessageReadReceipt: true,
         sdkRootDir: '${directory.path}/NIMFlutter',
-        apnsCername: 'gwtgfwios',
+        apnsCername: 'zxgwtsios',
         pkCername: '',
         shouldConsiderRevokedMessageUnreadCount: true,
         shouldSyncUnreadCount: true,
@@ -123,7 +123,7 @@ class NIMSDKOptionsConfig {
     if (config == null) {
       return NIMStatusBarNotificationConfig(
         notificationEntranceClassName:
-            'com.gangweituiguangfuwu.chat.MainActivity',
+            'com.zaixiangangweituisong.chat.MainActivity',
         notificationExtraType: NIMNotificationExtraType.jsonArrStr,
         notificationFoldStyle: NIMNotificationFoldStyle.expand,
       );
@@ -131,13 +131,13 @@ class NIMSDKOptionsConfig {
       if (config.notificationFoldStyle != NIMNotificationFoldStyle.expand) {
         return NIMStatusBarNotificationConfig(
           notificationEntranceClassName:
-              'com.gangweituiguangfuwu.chat.MainActivity',
+              'com.zaixiangangweituisong.chat.MainActivity',
           notificationExtraType: NIMNotificationExtraType.jsonArrStr,
           notificationFoldStyle: NIMNotificationFoldStyle.expand,
         );
       }
       config.notificationEntranceClassName =
-          'com.gangweituiguangfuwu.chat.MainActivity';
+          'com.zaixiangangweituisong.chat.MainActivity';
       config.notificationExtraType = NIMNotificationExtraType.jsonArrStr;
       return config;
     }
@@ -152,7 +152,7 @@ class NIMSDKOptionsConfig {
         // xmCertificateName: 'xmCertificateName',
         // // huawei
         // hwAppId: '116583155',
-        // hwCertificateName: 'com.gangweituiguangfuwu.chat.hw',
+        // hwCertificateName: 'com.zaixiangangweituisong.chat.hw',
         // // meizu
         // mzAppId: 'mzAppId',
         // mzAppKey: 'mzAppKey',

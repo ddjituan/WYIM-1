@@ -1,7 +1,7 @@
 {
   "@@locale": "en",
-  "appName": "岗位推广服务",
-  "yunxinName": "岗位推广服务",
+  "appName": "在线岗位推送",
+  "yunxinName": "在线岗位推送",
   "yunxinDesc": "Stable instant messaging service",
   "welcomeButton": "register/login",
   "message": "message",
@@ -557,7 +557,7 @@
   ,"trayMenuShow": "Show App"
   ,"trayMenuExit": "Exit"
   ,"errorUnknown": "Unknown error"
-  ,"homeWindowsTitleFallback": "岗位推广服务"
+  ,"homeWindowsTitleFallback": "在线岗位推送"
   ,"homeQuickAccountPanelLabel": "Switch account"
   ,"quickAccountEmptyTitle": "No accounts added yet"
   ,"quickAccountEmptySubtitle": "Accounts will be saved after login, or click the + in the top right to add quickly."

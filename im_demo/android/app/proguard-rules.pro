@@ -35,8 +35,8 @@
 -keep class io.flutter.**  { *; }
 -keep class io.flutter.plugins.**  { *; }
 
--keep class com.gangweituiguangfuwu.chat.FlutterIMApplication { *; }
--keep class com.gangweituiguangfuwu.chat.MainActivity { *; }
+-keep class com.zaixiangangweituisong.chat.FlutterIMApplication { *; }
+-keep class com.zaixiangangweituisong.chat.MainActivity { *; }
 
 #高德地图SDK配置
 -keep   class com.amap.api.**{*;}

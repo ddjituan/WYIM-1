@@ -10,7 +10,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   // const wchar_t kMutexName[] = L"Local\\IMDemo_SingleInstance_Mutex";
   // HANDLE single_instance_mutex = ::CreateMutexW(nullptr, TRUE, kMutexName);
   // if (single_instance_mutex && ::GetLastError() == ERROR_ALREADY_EXISTS) {
-  //   HWND existing = ::FindWindowW(nullptr, L"岗位推广服务");
+  //   HWND existing = ::FindWindowW(nullptr, L"在线岗位推送");
   //   if (existing) {
   //     if (::IsIconic(existing)) {
   //       ::ShowWindow(existing, SW_RESTORE);
@@ -50,7 +50,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   FlutterWindow window(project);
   Win32Window::Point origin(10, 10);
   Win32Window::Size size(1280, 720);
-  if (!window.Create(L"岗位推广服务", origin, size)) {
+  if (!window.Create(L"在线岗位推送", origin, size)) {
     return EXIT_FAILURE;
   }
   window.SetQuitOnClose(true);
