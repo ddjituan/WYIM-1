@@ -1,3 +1,4 @@
+import 'package:common/common.dart';
 // Copyright (c) 2022 NetEase, Inc. All rights reserved.
 // Use of this source code is governed by a MIT license that can be
 // found in the LICENSE file.
@@ -80,7 +81,7 @@ class _SearchPageState extends State<SearchPage> {
                   color: CommonColors.color_a8adb6,
                 ),
                 suffixIcon: IconButton(
-                  icon: SvgPicture.asset(
+                  icon: CommonSvgPicture.asset(
                     'images/ic_clear.svg',
                     package: 'netease_common_ui',
                   ),

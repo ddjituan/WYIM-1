@@ -1,5 +1,6 @@
 import 'package:common/enterprise_account.dart';
 import 'package:flutter/material.dart';
+import 'package:common/common.dart';
 
 class LicensePreviewPage extends StatelessWidget {
   final EnterpriseAccount enterpriseAccount;
@@ -54,7 +55,7 @@ class LicensePreviewPage extends StatelessWidget {
       backgroundColor: Colors.white,
       body: Column(
         children: [
-          Image.asset(
+          CommonImage.asset(
             image,
             fit: BoxFit.contain,
           ),

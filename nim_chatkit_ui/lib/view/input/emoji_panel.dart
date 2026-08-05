@@ -1,3 +1,4 @@
+import 'package:common/common.dart';
 // Copyright (c) 2022 NetEase, Inc. All rights reserved.
 // Use of this source code is governed by a MIT license that can be
 // found in the LICENSE file.
@@ -115,7 +116,7 @@ class _EmojiPanelState extends State<EmojiPanel> {
           children: [
             _buildTabItem(
               index: 0,
-              icon: Image.asset(
+              icon: CommonImage.asset(
                 'emoji/default/emoji_00.png',
                 package: kPackage,
                 height: 30,
@@ -287,7 +288,7 @@ class EmojiPage extends StatelessWidget {
                 alignment: Alignment.center,
                 height: 55,
                 width: 55,
-                child: Image.asset(
+                child: CommonImage.asset(
                   source,
                   package: kPackage,
                   height: 55,

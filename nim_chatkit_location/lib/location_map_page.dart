@@ -1,3 +1,4 @@
+import 'package:common/common.dart';
 // Copyright (c) 2022 NetEase, Inc. All rights reserved.
 // Use of this source code is governed by a MIT license that can be
 // found in the LICENSE file.
@@ -192,7 +193,7 @@ class LocationMapPageState extends State<LocationMapPage> {
           onPressed: () {
             Navigator.pop(context);
           },
-          icon: SvgPicture.asset(
+          icon: CommonSvgPicture.asset(
             'images/ic_map_back.svg',
             package: ChatKitLocation.kPackage,
           ),
@@ -342,7 +343,7 @@ class LocationMapPageState extends State<LocationMapPage> {
                         right: 0,
                         child: IconButton(
                             onPressed: _showMapSelector,
-                            icon: SvgPicture.asset(
+                            icon: CommonSvgPicture.asset(
                               'images/ic_jump_to_map.svg',
                               package: ChatKitLocation.kPackage,
                             )),

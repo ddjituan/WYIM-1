@@ -1,3 +1,4 @@
+import 'package:common/common.dart';
 // Copyright (c) 2022 NetEase, Inc. All rights reserved.
 // Use of this source code is governed by a MIT license that can be
 // found in the LICENSE file.
@@ -168,7 +169,7 @@ class _VideoViewerState extends State<VideoViewer> with WidgetsBindingObserver {
               _playProgressAutoHide();
             },
             child: Center(
-              child: SvgPicture.asset(
+              child: CommonSvgPicture.asset(
                 'images/ic_video_player.svg',
                 package: kPackage,
                 height: 80,
@@ -196,7 +197,7 @@ class _VideoViewerState extends State<VideoViewer> with WidgetsBindingObserver {
                         _playProgressAutoHide();
                       }
                     },
-                    child: SvgPicture.asset(
+                    child: CommonSvgPicture.asset(
                       _isPlaying
                           ? 'images/ic_video_pause.svg'
                           : 'images/ic_video_resume.svg',

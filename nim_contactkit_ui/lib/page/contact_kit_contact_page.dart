@@ -1,3 +1,4 @@
+import 'package:common/common.dart';
 // Copyright (c) 2022 NetEase, Inc. All rights reserved.
 // Use of this source code is governed by a MIT license that can be
 // found in the LICENSE file.
@@ -55,7 +56,7 @@ class _ContactKitContactState extends State<ContactKitContactPage> {
       SearchTopListItem(),
       TopListItem(
           name: S.of(context).contactVerifyMessage,
-          icon: SvgPicture.asset(
+          icon: CommonSvgPicture.asset(
             'images/ic_verify.svg',
             package: kPackage,
             height: avatarSize,
@@ -74,7 +75,7 @@ class _ContactKitContactState extends State<ContactKitContactPage> {
           tips: _getTips(context)),
       TopListItem(
           name: S.of(context).contactBlackList,
-          icon: SvgPicture.asset(
+          icon: CommonSvgPicture.asset(
             'images/ic_black_list.svg',
             package: kPackage,
             height: avatarSize,
@@ -94,7 +95,7 @@ class _ContactKitContactState extends State<ContactKitContactPage> {
       items.add(
         TopListItem(
             name: S.of(context).contactTeam,
-            icon: SvgPicture.asset(
+            icon: CommonSvgPicture.asset(
               'images/ic_team.svg',
               package: kPackage,
               height: avatarSize,
@@ -115,7 +116,7 @@ class _ContactKitContactState extends State<ContactKitContactPage> {
     //   items.add(
     //     TopListItem(
     //         name: S.of(context).contactAIUserList,
-    //         icon: SvgPicture.asset(
+    //         icon: CommonSvgPicture.asset(
     //           'images/ic_ai_user_list.svg',
     //           package: kPackage,
     //           height: 36,

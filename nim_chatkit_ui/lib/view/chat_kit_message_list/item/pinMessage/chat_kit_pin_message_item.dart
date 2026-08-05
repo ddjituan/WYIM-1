@@ -1,3 +1,4 @@
+import 'package:common/common.dart';
 // Copyright (c) 2022 NetEase, Inc. All rights reserved.
 // Use of this source code is governed by a MIT license that can be
 // found in the LICENSE file.
@@ -310,7 +311,7 @@ class _ChatKitPinMessageItemState extends State<ChatKitPinMessageItem> {
   // 桌面/Web 端标记消息操作下拉菜单
   Widget _buildDesktopTrailing(BuildContext context, ChatMessage message) {
     return PopupMenuButton<int>(
-      icon: SvgPicture.asset(
+      icon: CommonSvgPicture.asset(
         'images/ic_setting.svg',
         width: 30,
         height: 30,
@@ -427,7 +428,7 @@ class _ChatKitPinMessageItemState extends State<ChatKitPinMessageItem> {
                       child: ChatKitUtils.isDesktopOrWeb
                           ? _buildDesktopTrailing(context, widget.chatMessage)
                           : InkWell(
-                              child: SvgPicture.asset(
+                              child: CommonSvgPicture.asset(
                                 'images/ic_setting.svg',
                                 width: 30,
                                 height: 30,

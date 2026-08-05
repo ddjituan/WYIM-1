@@ -1,3 +1,4 @@
+import 'package:common/common.dart';
 // Copyright (c) 2022 NetEase, Inc. All rights reserved.
 // Use of this source code is governed by a MIT license that can be
 // found in the LICENSE file.
@@ -48,7 +49,7 @@ class _MessageAckState extends State<ChatMessageAckPage> {
           const SizedBox(
             height: 68,
           ),
-          SvgPicture.asset(
+          CommonSvgPicture.asset(
             'images/ic_message_read.svg',
             package: kPackage,
           ),

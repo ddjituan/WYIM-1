@@ -1,3 +1,4 @@
+import 'package:common/common.dart';
 // Copyright (c) 2022 NetEase, Inc. All rights reserved.
 // Use of this source code is governed by a MIT license that can be
 // found in the LICENSE file.
@@ -567,7 +568,7 @@ class ChatKitMessagePopMenu {
           content = Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              SvgPicture.asset(
+              CommonSvgPicture.asset(
                 iconPath,
                 package: kPackage,
                 width: 18,
@@ -1387,7 +1388,7 @@ class ChatKitMessagePopMenu {
                     ),
                   ),
                   const SizedBox(width: 12),
-                  SvgPicture.asset(
+                  CommonSvgPicture.asset(
                     item["icon"]!,
                     package: kPackage,
                     width: 20,

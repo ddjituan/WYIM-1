@@ -193,7 +193,7 @@ class _ChatKitMessageVideoState extends State<ChatKitMessageVideoItem>
           _log(
               'buildLoading file downloaded:${widget.message.isFileDownload()}, progress:${snapshot.data}');
           if (widget.message.isFileDownload() || snapshot.data == 1) {
-            return SvgPicture.asset(
+            return CommonSvgPicture.asset(
               'images/ic_video_player.svg',
               package: kPackage,
               width: 60,
@@ -203,7 +203,7 @@ class _ChatKitMessageVideoState extends State<ChatKitMessageVideoItem>
           return Stack(
             alignment: Alignment.center,
             children: [
-              SvgPicture.asset(
+              CommonSvgPicture.asset(
                 'images/ic_video_pause_thumb.svg',
                 package: kPackage,
                 width: 13,

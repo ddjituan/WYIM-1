@@ -1,3 +1,4 @@
+import 'package:common/common.dart';
 // Copyright (c) 2022 NetEase, Inc. All rights reserved.
 // Use of this source code is governed by a MIT license that can be
 // found in the LICENSE file.
@@ -98,7 +99,7 @@ class ChatKitMessageAvChatState extends BaseState<ChatKitMessageAvChatItem> {
                     const SizedBox(
                       width: 4,
                     ),
-                    SvgPicture.asset(
+                    CommonSvgPicture.asset(
                       isVideo
                           ? "images/ic_video_call.svg"
                           : "images/ic_voice_call.svg",
@@ -111,7 +112,7 @@ class ChatKitMessageAvChatState extends BaseState<ChatKitMessageAvChatItem> {
               : Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    SvgPicture.asset(
+                    CommonSvgPicture.asset(
                       isVideo
                           ? "images/ic_video_call.svg"
                           : "images/ic_voice_call.svg",

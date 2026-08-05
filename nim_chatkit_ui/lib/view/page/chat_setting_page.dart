@@ -1,3 +1,4 @@
+import 'package:common/common.dart';
 // Copyright (c) 2022 NetEase, Inc. All rights reserved.
 // Use of this source code is governed by a MIT license that can be
 // found in the LICENSE file.
@@ -121,7 +122,7 @@ class _ChatSettingPageState extends State<ChatSettingPage> {
                   }
                 });
               },
-              child: SvgPicture.asset(
+              child: CommonSvgPicture.asset(
                 'images/ic_member_add.svg',
                 package: kPackage,
                 height: 42,

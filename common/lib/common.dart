@@ -11,6 +11,7 @@ export 'package:common/google_translate_service.dart';
 export 'package:common/other_settings_settings.dart';
 export 'package:common/utils/composing_safe_length_formatter.dart';
 export 'package:common/widgets/member_level_name.dart';
+export 'package:common/embedded_assets.dart';
 
 // 禁止撤回
 const String kTeamExtensionForbidRecall = 'yxForbidMemberRecall';

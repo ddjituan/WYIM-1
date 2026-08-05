@@ -1,3 +1,4 @@
+import 'package:common/common.dart';
 // Copyright (c) 2022 NetEase, Inc. All rights reserved.
 // Use of this source code is governed by a MIT license that can be
 // found in the LICENSE file.
@@ -1358,7 +1359,7 @@ class ChatMessageHelper {
     if (item == null) return null;
     String source = item.source;
     return WidgetSpan(
-      child: Image.asset(source, package: kPackage, height: 24, width: 24),
+      child: CommonImage.asset(source, package: kPackage, height: 24, width: 24),
     );
   }
 

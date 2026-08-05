@@ -296,7 +296,7 @@ class _ContactKitDetailPageState extends State<ContactKitDetailPage> {
 
   @override
   Widget build(BuildContext context) {
-    Widget arrow = SvgPicture.asset(
+    Widget arrow = CommonSvgPicture.asset(
       'images/ic_right_arrow.svg',
       package: kPackage,
       height: 16,

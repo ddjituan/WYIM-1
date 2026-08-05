@@ -1,3 +1,4 @@
+import 'package:common/common.dart';
 // Copyright (c) 2022 NetEase, Inc. All rights reserved.
 // Use of this source code is governed by a MIT license that can be
 // found in the LICENSE file.
@@ -237,7 +238,7 @@ class ContactListViewState extends State<ContactListView> {
                   style: TextStyle(fontSize: 10, color: Colors.white),
                 ),
               ),
-            SvgPicture.asset(
+            CommonSvgPicture.asset(
               'images/ic_right_arrow.svg',
               package: kPackage,
               height: 16,
@@ -325,7 +326,7 @@ class ContactListViewState extends State<ContactListView> {
                   SizedBox(
                     height: 170,
                   ),
-                  SvgPicture.asset(
+                  CommonSvgPicture.asset(
                     'images/ic_search_empty.svg',
                     package: kPackage,
                   ),

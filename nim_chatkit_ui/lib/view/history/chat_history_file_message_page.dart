@@ -1,3 +1,4 @@
+import 'package:common/common.dart';
 // Copyright (c) 2022 NetEase, Inc. All rights reserved.
 // Use of this source code is governed by a MIT license that can be
 // found in the LICENSE file.
@@ -164,7 +165,7 @@ class ChatHistoryFileMessagePageState
           Column(
             children: [
               const SizedBox(height: 68),
-              SvgPicture.asset('images/ic_list_empty.svg', package: kPackage),
+              CommonSvgPicture.asset('images/ic_list_empty.svg', package: kPackage),
               const SizedBox(height: 18),
               Text(
                 S.of(context).chatSearchFileMessageEmpty,

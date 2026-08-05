@@ -9,6 +9,7 @@ import 'package:nim_chatkit/repo/chat_message_repo.dart';
 import 'package:nim_chatkit/services/message/chat_message.dart';
 import 'package:nim_chatkit/services/message/nim_chat_cache.dart';
 import 'package:nim_core_v2/nim_core.dart';
+import 'package:common/common.dart';
 
 import '../../chat_kit_client.dart';
 import '../../helper/chat_navigation_helper.dart';
@@ -215,7 +216,7 @@ class _ChatHistoryDateMessagePageState
           Column(
             children: [
               const SizedBox(height: 68),
-              SvgPicture.asset('images/ic_list_empty.svg', package: kPackage),
+              CommonSvgPicture.asset('images/ic_list_empty.svg', package: kPackage),
               const SizedBox(height: 18),
               Text(
                 S.of(context).messageSearchEmpty,

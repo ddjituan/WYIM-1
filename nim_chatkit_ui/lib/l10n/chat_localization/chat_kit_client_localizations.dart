@@ -715,13 +715,13 @@ abstract class ChatKitClientLocalizations {
   /// No description provided for @chatTeamNotifyMute.
   ///
   /// In en, this message translates to:
-  /// **'{user} mute by manager {admin}'**
+  /// **'{user} muted by {admin}'**
   String chatTeamNotifyMute(String user, String admin);
 
   /// No description provided for @chatTeamNotifyUnMute.
   ///
   /// In en, this message translates to:
-  /// **'{user} un mute by manager {admin}'**
+  /// **'{user} unmuted by {admin}'**
   String chatTeamNotifyUnMute(String user, String admin);
 
   /// No description provided for @chatMessageUnknownNotification.

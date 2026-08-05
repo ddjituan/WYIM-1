@@ -1,3 +1,4 @@
+import 'package:common/common.dart';
 // Copyright (c) 2022 NetEase, Inc. All rights reserved.
 // Use of this source code is governed by a MIT license that can be
 // found in the LICENSE file.
@@ -79,7 +80,7 @@ class _ChatHistoryMessageVideoState extends State<ChatHistoryVideoMessageItem> {
         return Stack(
           alignment: Alignment.center,
           children: [
-            SvgPicture.asset(
+            CommonSvgPicture.asset(
               'images/ic_video_pause_thumb.svg',
               package: kPackage,
               width: 13,
@@ -186,7 +187,7 @@ class _ChatHistoryMessageVideoState extends State<ChatHistoryVideoMessageItem> {
           Positioned(
             child: Row(
               children: [
-                SvgPicture.asset(
+                CommonSvgPicture.asset(
                   'images/ic_history_video_message.svg',
                   package: kPackage,
                   width: 24,

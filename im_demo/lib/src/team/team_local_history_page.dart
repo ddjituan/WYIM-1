@@ -311,7 +311,7 @@ class _TeamMessageHistoryPageState extends State<TeamMessageHistoryPage> {
     return Column(
       children: [
         const SizedBox(height: 120),
-        SvgPicture.asset('images/ic_list_empty.svg', package: kPackage),
+        CommonSvgPicture.asset('images/ic_list_empty.svg', package: kPackage),
         const SizedBox(height: 18),
         Text(
           ChatKitStrings.S.of(context).messageSearchEmpty,

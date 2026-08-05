@@ -2093,12 +2093,12 @@ class HomePageState extends State<HomePage>
       NavigationBarData(
         widget: messageWidget,
         title: S.of(context).message,
-        selectedIcon: SvgPicture.asset(
+        selectedIcon: CommonSvgPicture.asset(
           'assets/icon_session_selected.svg',
           width: 28,
           height: 28,
         ),
-        unselectedIcon: SvgPicture.asset(
+        unselectedIcon: CommonSvgPicture.asset(
           'assets/icon_session_selected.svg',
           width: 28,
           height: 28,
@@ -2111,12 +2111,12 @@ class HomePageState extends State<HomePage>
       NavigationBarData(
         widget: const ContactPage(),
         title: S.of(context).contact,
-        selectedIcon: SvgPicture.asset(
+        selectedIcon: CommonSvgPicture.asset(
           'assets/icon_contact_selected.svg',
           width: 28,
           height: 28,
         ),
-        unselectedIcon: SvgPicture.asset(
+        unselectedIcon: CommonSvgPicture.asset(
           'assets/icon_contact_unselected.svg',
           width: 28,
           height: 28,
@@ -2146,12 +2146,12 @@ class HomePageState extends State<HomePage>
       NavigationBarData(
         widget: const MinePage(),
         title: S.of(context).mine,
-        selectedIcon: SvgPicture.asset(
+        selectedIcon: CommonSvgPicture.asset(
           'assets/icon_my_selected.svg',
           width: 28,
           height: 28,
         ),
-        unselectedIcon: SvgPicture.asset(
+        unselectedIcon: CommonSvgPicture.asset(
           'assets/icon_my_selected.svg',
           width: 28,
           height: 28,

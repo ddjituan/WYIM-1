@@ -437,7 +437,7 @@ class BottomInputFieldState extends State<BottomInputField>
   Widget _actionIcon(String iconPath, String type) {
     bool selected = _currentType == type && !mute;
     final double iconSize = _isDesktopPlatform ? 18 : 24;
-    return SvgPicture.asset(
+    return CommonSvgPicture.asset(
       iconPath,
       package: kPackage,
       width: iconSize,
@@ -721,7 +721,7 @@ class BottomInputFieldState extends State<BottomInputField>
     actions.add(ActionItem(
         type: 'desktop_image',
         title: S.of(context).bottomInputTooltipImage,
-        icon: SvgPicture.asset(
+        icon: CommonSvgPicture.asset(
           'images/send_image.svg',
           package: kPackage,
           width: 18,
@@ -738,7 +738,7 @@ class BottomInputFieldState extends State<BottomInputField>
     actions.add(ActionItem(
         type: 'desktop_video',
         title: S.of(context).bottomInputTooltipVideo,
-        icon: SvgPicture.asset(
+        icon: CommonSvgPicture.asset(
           'images/send_video.svg',
           package: kPackage,
           width: 18,
@@ -811,7 +811,7 @@ class BottomInputFieldState extends State<BottomInputField>
           width: _kDesktopToolbarButtonSize,
           height: _kDesktopToolbarButtonSize,
           alignment: Alignment.center,
-          child: SvgPicture.asset(
+          child: CommonSvgPicture.asset(
             iconAsset,
             package: kPackage,
             width: 18,
@@ -4786,7 +4786,7 @@ class BottomInputFieldState extends State<BottomInputField>
                                       _sendTextMessage();
                                     }
                                   },
-                                  icon: SvgPicture.asset(
+                                  icon: CommonSvgPicture.asset(
                                     'images/ic_chat_send.svg',
                                     package: kPackage,
                                     width: 30,
