@@ -1,3 +1,4 @@
+import 'package:common/common.dart';
 // Copyright (c) 2022 NetEase, Inc. All rights reserved.
 // Use of this source code is governed by a MIT license that can be
 // found in the LICENSE file.
@@ -221,7 +222,7 @@ class ChatKitMessageFileState extends State<ChatKitMessageFileItem> {
   List<Widget> _getProcessArray() {
     return processVisible
         ? [
-            SvgPicture.asset(
+            CommonSvgPicture.asset(
               _getIcon(),
               package: kPackage,
             ),
@@ -231,7 +232,7 @@ class ChatKitMessageFileState extends State<ChatKitMessageFileItem> {
               top: 11,
               width: 10,
               height: 10,
-              child: SvgPicture.asset(
+              child: CommonSvgPicture.asset(
                 "images/ic_video_pause.svg",
                 package: kPackage,
               ),
@@ -250,7 +251,7 @@ class ChatKitMessageFileState extends State<ChatKitMessageFileItem> {
             ),
           ]
         : [
-            SvgPicture.asset(
+            CommonSvgPicture.asset(
               _getIcon(),
               package: kPackage,
             )

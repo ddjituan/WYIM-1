@@ -120,7 +120,7 @@ class BottomOption extends StatelessWidget {
       onTap: enable ? onTap : null,
       child: Column(
         children: [
-          SvgPicture.asset(
+          CommonSvgPicture.asset(
             icon,
             package: kPackage,
             width: 48,
@@ -2115,7 +2115,7 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
             final bool isSystemAccount = isP2PConversation &&
                 chatViewModel.contactInfo?.user.gender == CustomUserType.system;
             final bool showEarIcon = !chatViewModel.voiceFromSpeaker;
-            final Widget earIconWidget = SvgPicture.asset(
+            final Widget earIconWidget = CommonSvgPicture.asset(
               "images/ic_ear.svg",
               package: kPackage,
               width: 18,
@@ -2228,7 +2228,7 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
                       Flexible(
                         child: titleNameWidget,
                       ),
-                      SvgPicture.asset(
+                      CommonSvgPicture.asset(
                         'images/admin.svg',
                         package: 'nim_chatkit_ui',
                         width: 20,

@@ -1,3 +1,4 @@
+import 'package:common/common.dart';
 // Copyright (c) 2022 NetEase, Inc. All rights reserved.
 // Use of this source code is governed by a MIT license that can be
 // found in the LICENSE file.
@@ -53,7 +54,7 @@ class ChatKitLocation {
     ///注册位置消息入口
     NimPluginCoreKit().itemPool.registerMoreAction(MessageInputAction(
         type: 'location',
-        icon: SvgPicture.asset(
+        icon: CommonSvgPicture.asset(
           'images/ic_location.svg',
           package: kPackage,
         ),

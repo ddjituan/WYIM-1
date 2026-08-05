@@ -156,7 +156,7 @@ class _TeamKitSensitiveWordsPageState extends State<TeamKitSensitiveWordsPage> {
                     onPressed: () {
                       _controller.clear();
                     },
-                    icon: SvgPicture.asset(
+                    icon: CommonSvgPicture.asset(
                       'images/ic_clear.svg',
                       package: 'netease_common_ui',
                     ),

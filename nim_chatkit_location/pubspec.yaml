@@ -8,13 +8,16 @@ environment:
   flutter: ">=1.17.0"
 
 # Remove this line if you wish to publish to pub.dev
-#publish_to: 'none'
+publish_to: 'none'
 
 dependencies:
   flutter:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
+
+  common:
+    path: ../common
 
   netease_common_ui:
     ">=10.6.0 <10.7.0"
@@ -27,7 +30,7 @@ dependencies:
     ">=10.8.0 <10.9.0"
 #    path: ../nim_chatkit
   nim_core_v2:
-    10.9.8+2
+    10.9.8+3
 #        path: ../../nim_core_v2/nim_core_v2
 
   netease_plugin_core_kit:
@@ -54,6 +57,7 @@ dependencies:
 
 dependency_overrides:
   intl: 0.19.0
+  uuid: ^4.4.0
 
 dev_dependencies:
   flutter_test:

@@ -1,3 +1,4 @@
+import 'package:common/common.dart';
 // Copyright (c) 2022 NetEase, Inc. All rights reserved.
 // Use of this source code is governed by a MIT license that can be
 // found in the LICENSE file.
@@ -452,7 +453,7 @@ class _AitMemberSelectorState extends State<_AitMemberSelector> {
                         switch (item.type) {
                           case _AitMemberItemType.all:
                             return ListTile(
-                              leading: SvgPicture.asset(
+                              leading: CommonSvgPicture.asset(
                                 'images/ic_team_all.svg',
                                 package: kPackage,
                                 height: 42,

@@ -201,7 +201,7 @@ class _ContactSelectorState extends State<ContactKitSelectorPage>
               SizedBox(
                 height: 170,
               ),
-              SvgPicture.asset(
+              CommonSvgPicture.asset(
                 'images/ic_search_empty.svg',
                 package: kPackage,
               ),

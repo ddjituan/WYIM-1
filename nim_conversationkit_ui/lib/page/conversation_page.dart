@@ -73,7 +73,7 @@ class _ConversationPageState extends BaseState<ConversationPage> {
                 //         onPressed: () {
                 //           goGlobalSearchPage(context);
                 //         },
-                //         icon: SvgPicture.asset(
+                //         icon: CommonSvgPicture.asset(
                 //           'images/ic_search.svg',
                 //           width: 26,
                 //           height: 26,

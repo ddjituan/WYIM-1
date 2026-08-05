@@ -272,7 +272,7 @@ class _TeamSettingPageState extends State<TeamSettingPage> {
                         }
                       });
                     },
-                    child: SvgPicture.asset(
+                    child: CommonSvgPicture.asset(
                       'images/ic_member_add.svg',
                       package: kPackage,
                       height: 32,

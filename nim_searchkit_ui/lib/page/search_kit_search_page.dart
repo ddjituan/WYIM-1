@@ -1008,7 +1008,7 @@ class _SearchKitGlobalState extends State<SearchKitGlobalSearchPage> {
                       const SizedBox(
                         height: 68,
                       ),
-                      SvgPicture.asset(
+                      CommonSvgPicture.asset(
                         'images/ic_search_empty.svg',
                         package: kPackage,
                       ),

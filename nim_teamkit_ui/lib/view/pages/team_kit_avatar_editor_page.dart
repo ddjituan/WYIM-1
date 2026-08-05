@@ -1,3 +1,4 @@
+import 'package:common/common.dart';
 // Copyright (c) 2022 NetEase, Inc. All rights reserved.
 // Use of this source code is governed by a MIT license that can be
 // found in the LICENSE file.
@@ -242,7 +243,7 @@ class TeamKitAvatarEditorState extends State<TeamKitAvatarEditorPage> {
                           ),
                         Align(
                           alignment: Alignment.bottomRight,
-                          child: SvgPicture.asset(
+                          child: CommonSvgPicture.asset(
                             'images/ic_camera.svg',
                             package: kPackage,
                           ),
@@ -273,7 +274,7 @@ class TeamKitAvatarEditorState extends State<TeamKitAvatarEditorPage> {
                             onTap: () {
                               _setDefaultIcon(0);
                             },
-                            child: Image.asset(
+                            child: CommonImage.asset(
                               'images/ic_team_0.png',
                               package: kPackage,
                               width: 48,
@@ -284,7 +285,7 @@ class TeamKitAvatarEditorState extends State<TeamKitAvatarEditorPage> {
                             onTap: () {
                               _setDefaultIcon(1);
                             },
-                            child: Image.asset(
+                            child: CommonImage.asset(
                               'images/ic_team_1.png',
                               package: kPackage,
                               width: 48,
@@ -295,7 +296,7 @@ class TeamKitAvatarEditorState extends State<TeamKitAvatarEditorPage> {
                             onTap: () {
                               _setDefaultIcon(2);
                             },
-                            child: Image.asset(
+                            child: CommonImage.asset(
                               'images/ic_team_2.png',
                               package: kPackage,
                               width: 48,
@@ -306,7 +307,7 @@ class TeamKitAvatarEditorState extends State<TeamKitAvatarEditorPage> {
                             onTap: () {
                               _setDefaultIcon(3);
                             },
-                            child: Image.asset(
+                            child: CommonImage.asset(
                               'images/ic_team_3.png',
                               package: kPackage,
                               width: 48,
@@ -317,7 +318,7 @@ class TeamKitAvatarEditorState extends State<TeamKitAvatarEditorPage> {
                             onTap: () {
                               _setDefaultIcon(4);
                             },
-                            child: Image.asset(
+                            child: CommonImage.asset(
                               'images/ic_team_4.png',
                               package: kPackage,
                               width: 48,

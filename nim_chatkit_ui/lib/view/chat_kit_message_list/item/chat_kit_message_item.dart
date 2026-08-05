@@ -586,7 +586,7 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
     final size = (fontSize * 1.2).clamp(14.0, 18.0).toDouble();
     return WidgetSpan(
       alignment: PlaceholderAlignment.middle,
-      child: Image.asset(
+      child: CommonImage.asset(
         emoji.source,
         package: kPackage,
         width: size,
@@ -897,7 +897,7 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
             widget.onTapFailedMessage!(message);
           }
         },
-        child: SvgPicture.asset('images/ic_failed.svg',
+        child: CommonSvgPicture.asset('images/ic_failed.svg',
             package: kPackage, width: 16, height: 16),
       );
     } else if (_showMsgAck(message)) {
@@ -944,9 +944,9 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
             progress: _getProcess(message),
             max: _getAllAck(message),
             startImage:
-                SvgPicture.asset('images/ic_unread.svg', package: kPackage),
+                CommonSvgPicture.asset('images/ic_unread.svg', package: kPackage),
             finishImage:
-                SvgPicture.asset('images/ic_read.svg', package: kPackage),
+                CommonSvgPicture.asset('images/ic_read.svg', package: kPackage),
           ),
         ),
       );
@@ -3120,13 +3120,13 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
                                                     child: _showStreamStop(
                                                             widget.chatMessage
                                                                 .nimMessage)
-                                                        ? SvgPicture.asset(
+                                                        ? CommonSvgPicture.asset(
                                                             'images/ic_ai_stream_stop.svg',
                                                             package: kPackage,
                                                             width: 24,
                                                             height: 24,
                                                           )
-                                                        : SvgPicture.asset(
+                                                        : CommonSvgPicture.asset(
                                                             'images/ic_ai_stream_regen.svg',
                                                             package: kPackage,
                                                             width: 24,
@@ -3173,7 +3173,7 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
                                                             : MainAxisAlignment
                                                                 .start,
                                                         children: [
-                                                          SvgPicture.asset(
+                                                          CommonSvgPicture.asset(
                                                               'images/ic_message_pin.svg',
                                                               package:
                                                                   kPackage),

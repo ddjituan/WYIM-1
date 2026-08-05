@@ -402,7 +402,7 @@ class _MobileAboutPageState extends State<MobileAboutPage> {
                     onTapDown: (_) => _startLogoPressTimer(),
                     onTapUp: (_) => _cancelLogoPressTimer(),
                     onTapCancel: _cancelLogoPressTimer,
-                    child: Image.asset(
+                    child: CommonImage.asset(
                       'assets/app_logo.png',
                       width: 72,
                       height: 72,

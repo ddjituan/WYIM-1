@@ -243,7 +243,7 @@ class _RecordPanelState extends State<RecordPanel> {
                       borderRadius: BorderRadius.circular(51.5),
                       gradient: const LinearGradient(
                           colors: [Color(0xff6aa1ff), Color(0xff3479ee)])),
-                  child: SvgPicture.asset(
+                  child: CommonSvgPicture.asset(
                     'images/ic_record.svg',
                     package: kPackage,
                     width: 36,

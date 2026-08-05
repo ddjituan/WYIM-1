@@ -114,7 +114,7 @@ class TeamKitManagerListPageState extends State<TeamKitManagerListPage> {
                           SizedBox(
                             height: 170,
                           ),
-                          SvgPicture.asset(
+                          CommonSvgPicture.asset(
                             'images/ic_member_empty.svg',
                             package: kPackage,
                           ),

@@ -1,3 +1,4 @@
+import 'package:common/common.dart';
 // Copyright (c) 2022 NetEase, Inc. All rights reserved.
 // Use of this source code is governed by a MIT license that can be
 // found in the LICENSE file.
@@ -282,7 +283,7 @@ class _SystemNotifyPageState
                 if (message.status ==
                     NIMFriendAddApplicationStatus
                         .nimFriendAddApplicationStatusAgreed)
-                  SvgPicture.asset(
+                  CommonSvgPicture.asset(
                     'images/ic_agree.svg',
                     package: kPackage,
                     height: 16,
@@ -291,7 +292,7 @@ class _SystemNotifyPageState
                 if (message.status ==
                     NIMFriendAddApplicationStatus
                         .nimFriendAddApplicationStatusRejected)
-                  SvgPicture.asset(
+                  CommonSvgPicture.asset(
                     'images/ic_reject.svg',
                     package: kPackage,
                     height: 16,
@@ -504,7 +505,7 @@ class _SystemNotifyPageState
               children: [
                 if (message.actionStatus ==
                     NIMTeamJoinActionStatus.joinActionStatusAgreed)
-                  SvgPicture.asset(
+                  CommonSvgPicture.asset(
                     'images/ic_agree.svg',
                     package: kPackage,
                     height: 16,
@@ -514,7 +515,7 @@ class _SystemNotifyPageState
                         NIMTeamJoinActionStatus.joinActionStatusRejected ||
                     message.actionStatus ==
                         NIMTeamJoinActionStatus.joinActionStatusExpired)
-                  SvgPicture.asset(
+                  CommonSvgPicture.asset(
                     'images/ic_reject.svg',
                     package: kPackage,
                     height: 16,
@@ -591,7 +592,7 @@ class _SystemNotifyPageState
                 SizedBox(
                   height: 170,
                 ),
-                SvgPicture.asset(
+                CommonSvgPicture.asset(
                   'images/ic_search_empty.svg',
                   package: kPackage,
                 ),
@@ -727,7 +728,7 @@ class _SystemNotifyPageState
                                     SizedBox(
                                       height: 170,
                                     ),
-                                    SvgPicture.asset(
+                                    CommonSvgPicture.asset(
                                       'images/ic_search_empty.svg',
                                       package: kPackage,
                                     ),
