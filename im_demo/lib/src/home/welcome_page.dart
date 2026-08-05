@@ -1,3 +1,4 @@
+import 'package:common/common.dart';
 // Copyright (c) 2022 NetEase, Inc. All rights reserved.
 // Use of this source code is governed by a MIT license that can be
 // found in the LICENSE file.
@@ -25,7 +26,7 @@ class WelcomePage extends StatelessWidget {
         child: SafeArea(
           child: Column(
             children: [
-              SvgPicture.asset(
+              CommonSvgPicture.asset(
                 'assets/ic_yunxin.svg',
                 width: 120,
                 height: 120,
@@ -68,7 +69,7 @@ class WelcomePage extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  SvgPicture.asset(
+                  CommonSvgPicture.asset(
                     'assets/ic_yunxin_bottom.svg',
                     width: 21,
                     height: 21,

@@ -1,3 +1,4 @@
+import 'package:common/common.dart';
 // Copyright (c) 2022 NetEase, Inc. All rights reserved.
 // Use of this source code is governed by a MIT license that can be
 // found in the LICENSE file.
@@ -127,7 +128,7 @@ class ConversationPopMenuButton extends StatelessWidget {
               (item) => PopupMenuItem<String>(
                 child: Row(
                   children: [
-                    SvgPicture.asset(
+                    CommonSvgPicture.asset(
                       item['image'],
                       package: kPackage,
                       width: 14,
@@ -148,7 +149,7 @@ class ConversationPopMenuButton extends StatelessWidget {
             )
             .toList();
       },
-      icon: SvgPicture.asset(
+      icon: CommonSvgPicture.asset(
         'images/ic_more.svg',
         width: 26,
         height: 26,

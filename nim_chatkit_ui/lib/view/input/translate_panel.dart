@@ -1,3 +1,4 @@
+import 'package:common/common.dart';
 // Copyright (c) 2022 NetEase, Inc. All rights reserved.
 // Use of this source code is governed by a MIT license that can be
 // found in the LICENSE file.
@@ -161,7 +162,7 @@ class _TranslatePanelState extends State<TranslatePanel> {
                                   fontWeight: FontWeight.w600),
                             ),
                             _selectedLanguage == language
-                                ? SvgPicture.asset(
+                                ? CommonSvgPicture.asset(
                                     'images/ic_chat_translate_language_cancel.svg',
                                     package: kPackage,
                                   )
@@ -248,7 +249,7 @@ class _TranslatePanelState extends State<TranslatePanel> {
                 height: 18,
                 width: 28,
                 alignment: Alignment.center,
-                child: SvgPicture.asset(
+                child: CommonSvgPicture.asset(
                   'images/ic_chat_translate_close.svg',
                   package: kPackage,
                 ),

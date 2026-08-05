@@ -16,7 +16,6 @@ import 'package:nim_chatkit/service_locator.dart';
 import 'package:nim_chatkit/services/login/im_login_service.dart';
 import 'package:flutter/material.dart';
 import 'package:im_demo/l10n/S.dart';
-import 'package:flutter_svg/svg.dart';
 import 'package:im_demo/src/mine/about.dart';
 import 'package:im_demo/src/mine/notification_and_sound_page.dart';
 import 'package:im_demo/src/mine/data_and_storage_page.dart';
@@ -93,7 +92,7 @@ class _MinePageState extends State<MinePage> {
   }
 
   Widget _buildContent(BuildContext context) {
-    Widget arrow = SvgPicture.asset(
+    Widget arrow = CommonSvgPicture.asset(
       'assets/ic_right_arrow.svg',
       height: 16,
       width: 16,
@@ -181,7 +180,7 @@ class _MinePageState extends State<MinePage> {
                                 const SizedBox(
                                   width: 6,
                                 ),
-                                Image.asset(
+                                CommonImage.asset(
                                   'assets/ic_copy.png',
                                   height: 16,
                                   width: 16,
@@ -209,7 +208,7 @@ class _MinePageState extends State<MinePage> {
                     ListTile(
                       contentPadding:
                           const EdgeInsets.symmetric(horizontal: 20),
-                      leading: SvgPicture.asset(
+                      leading: CommonSvgPicture.asset(
                         'assets/ic_collect.svg',
                         width: 24,
                       ),
@@ -236,7 +235,7 @@ class _MinePageState extends State<MinePage> {
             ...ListTile.divideTiles(context: context, tiles: [
               ListTile(
                 contentPadding: const EdgeInsets.symmetric(horizontal: 20),
-                leading: SvgPicture.asset(
+                leading: CommonSvgPicture.asset(
                   'assets/ic_alert_and_sound.svg',
                   width: 24,
                 ),
@@ -251,7 +250,7 @@ class _MinePageState extends State<MinePage> {
               ),
               // ListTile(
               //   contentPadding: const EdgeInsets.symmetric(horizontal: 20),
-              //   leading: SvgPicture.asset(
+              //   leading: CommonSvgPicture.asset(
               //     'assets/ic_privacy.svg',
               //     width: 24,
               //     colorFilter: ColorFilter.mode(
@@ -266,7 +265,7 @@ class _MinePageState extends State<MinePage> {
               // _divider(),
               ListTile(
                 contentPadding: const EdgeInsets.symmetric(horizontal: 20),
-                leading: SvgPicture.asset(
+                leading: CommonSvgPicture.asset(
                   'assets/ic_security.svg',
                   width: 24,
                   colorFilter: ColorFilter.mode(
@@ -287,7 +286,7 @@ class _MinePageState extends State<MinePage> {
               ),
               // ListTile(
               //   contentPadding: const EdgeInsets.symmetric(horizontal: 20),
-              //   leading: SvgPicture.asset(
+              //   leading: CommonSvgPicture.asset(
               //     'assets/ic_collect.svg',
               //     width: 24,
               //   ),
@@ -302,7 +301,7 @@ class _MinePageState extends State<MinePage> {
               // ),
               ListTile(
                 contentPadding: const EdgeInsets.symmetric(horizontal: 20),
-                leading: SvgPicture.asset(
+                leading: CommonSvgPicture.asset(
                   'assets/ic_data_and_storage.svg',
                   width: 24,
                   colorFilter: ColorFilter.mode(
@@ -322,7 +321,7 @@ class _MinePageState extends State<MinePage> {
               if (Platform.isMacOS || Platform.isWindows || Platform.isLinux)
                 ListTile(
                   contentPadding: const EdgeInsets.symmetric(horizontal: 20),
-                  leading: SvgPicture.asset(
+                  leading: CommonSvgPicture.asset(
                     'assets/ic_user_setting.svg',
                     width: 24,
                     colorFilter: ColorFilter.mode(
@@ -342,7 +341,7 @@ class _MinePageState extends State<MinePage> {
               _divider(),
               ListTile(
                 contentPadding: const EdgeInsets.symmetric(horizontal: 20),
-                leading: SvgPicture.asset(
+                leading: CommonSvgPicture.asset(
                   'assets/ic_language.svg',
                   width: 24,
                   colorFilter: ColorFilter.mode(
@@ -362,7 +361,7 @@ class _MinePageState extends State<MinePage> {
               _divider(),
               ListTile(
                 contentPadding: const EdgeInsets.symmetric(horizontal: 20),
-                leading: SvgPicture.asset('assets/ic_about.svg'),
+                leading: CommonSvgPicture.asset('assets/ic_about.svg'),
                 title: Text(S.of(context).mineAbout),
                 trailing: arrow,
                 onTap: () {
@@ -377,7 +376,7 @@ class _MinePageState extends State<MinePage> {
               // _divider(),
               // ListTile(
               //   contentPadding: const EdgeInsets.symmetric(horizontal: 20),
-              //   leading: SvgPicture.asset(
+              //   leading: CommonSvgPicture.asset(
               //     'assets/ic_user_setting.svg',
               //     width: 24,
               //   ),
@@ -423,7 +422,7 @@ class _MinePageState extends State<MinePage> {
               ),
               // ListTile(
               //   contentPadding: const EdgeInsets.symmetric(horizontal: 20),
-              //   leading: SvgPicture.asset('assets/ic_user_setting.svg'),
+              //   leading: CommonSvgPicture.asset('assets/ic_user_setting.svg'),
               //   title: Text(S.of(context).mineSetting),
               //   trailing: arrow,
               //   onTap: () {

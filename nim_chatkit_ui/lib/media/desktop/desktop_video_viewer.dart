@@ -1,3 +1,4 @@
+import 'package:common/common.dart';
 // Copyright (c) 2022 NetEase, Inc. All rights reserved.
 // Use of this source code is governed by a MIT license that can be
 // found in the LICENSE file.
@@ -242,7 +243,7 @@ class _DesktopVideoViewerState extends State<DesktopVideoViewer>
                 child: GestureDetector(
                   onTap: _togglePlay,
                   child: Center(
-                    child: SvgPicture.asset(
+                    child: CommonSvgPicture.asset(
                       'images/ic_video_player.svg',
                       package: kPackage,
                       height: 80,
@@ -280,7 +281,7 @@ class _DesktopVideoViewerState extends State<DesktopVideoViewer>
                       children: [
                         GestureDetector(
                           onTap: _togglePlay,
-                          child: SvgPicture.asset(
+                          child: CommonSvgPicture.asset(
                             _isPlaying
                                 ? 'images/ic_video_pause.svg'
                                 : 'images/ic_video_resume.svg',

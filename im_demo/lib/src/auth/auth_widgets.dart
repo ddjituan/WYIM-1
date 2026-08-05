@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'package:common/common.dart';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -16,7 +17,7 @@ class AuthLogo extends StatelessWidget {
               borderRadius: BorderRadius.circular(16),
             ),
             clipBehavior: Clip.hardEdge,
-            child: Image.asset(
+            child: CommonImage.asset(
               'assets/app_logo.png',
               width: 120,
               height: 120,

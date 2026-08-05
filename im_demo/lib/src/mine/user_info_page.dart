@@ -416,7 +416,7 @@ class _UserInfoPageState extends State<UserInfoPage> {
             onPressed: () {
               _controller.clear();
             },
-            icon: SvgPicture.asset(
+            icon: CommonSvgPicture.asset(
               'images/ic_clear.svg',
               package: 'nim_teamkit_ui',
             ),
@@ -622,7 +622,7 @@ class _PersonalInfoPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget arrow = SvgPicture.asset(
+    Widget arrow = CommonSvgPicture.asset(
       'assets/ic_right_arrow.svg',
       height: 16,
       width: 16,
@@ -690,7 +690,7 @@ class _PersonalInfoPage extends StatelessWidget {
                     ClipboardData(text: userInfo.accountId ?? ''));
                 ChatToast.toast(S.of(context).actionCopySuccess);
               },
-              child: Image.asset(
+              child: CommonImage.asset(
                 'assets/ic_copy.png',
                 height: 16,
                 width: 16,

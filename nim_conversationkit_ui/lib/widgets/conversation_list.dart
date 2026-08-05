@@ -183,7 +183,7 @@ class _ConversationListState extends BaseState<ConversationList> {
                 mainAxisAlignment: MainAxisAlignment.start,
                 children: [
                   SizedBox(height: 0), // 这个 SizedBox 用于保持布局
-                  SvgPicture.asset(
+                  CommonSvgPicture.asset(
                     'images/ic_search_empty.svg',
                     package: kPackage,
                   ),

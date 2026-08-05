@@ -167,7 +167,7 @@ class MediaBottomActionOverlay extends StatelessWidget {
                 Navigator.pop(context);
               },
               iconSize: 28,
-              icon: SvgPicture.asset(
+              icon: CommonSvgPicture.asset(
                 'images/ic_close_round.svg',
                 package: kPackage,
               ),
@@ -203,7 +203,7 @@ class MediaBottomActionOverlay extends StatelessWidget {
                   }
                 },
                 iconSize: 28,
-                icon: SvgPicture.asset(
+                icon: CommonSvgPicture.asset(
                   'images/ic_download.svg',
                   package: kPackage,
                 ),

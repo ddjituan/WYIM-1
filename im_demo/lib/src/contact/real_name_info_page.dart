@@ -1,6 +1,7 @@
 import 'package:common/enterprise_account.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:common/common.dart';
 
 class RealNameInfoPage extends StatelessWidget {
   final EnterpriseAccount enterpriseAccount;
@@ -59,7 +60,7 @@ class RealNameInfoPage extends StatelessWidget {
                 SizedBox(width: 60),
                 Row(
                   children: [
-                    SvgPicture.asset(
+                    CommonSvgPicture.asset(
                       'assets/ic_real_name.svg',
                       width: 18,
                       height: 18,

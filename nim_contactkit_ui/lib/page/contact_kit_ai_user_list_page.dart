@@ -1,3 +1,4 @@
+import 'package:common/common.dart';
 // Copyright (c) 2022 NetEase, Inc. All rights reserved.
 // Use of this source code is governed by a MIT license that can be
 // found in the LICENSE file.
@@ -109,7 +110,7 @@ class _AIUserListPageState extends State<ContactKitAIUserListPage> {
                     SizedBox(
                       height: 170,
                     ),
-                    SvgPicture.asset(
+                    CommonSvgPicture.asset(
                       'images/ic_search_empty.svg',
                       package: kPackage,
                     ),

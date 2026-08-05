@@ -1,3 +1,4 @@
+import 'package:common/common.dart';
 // Copyright (c) 2022 NetEase, Inc. All rights reserved.
 // Use of this source code is governed by a MIT license that can be
 // found in the LICENSE file.
@@ -157,7 +158,7 @@ class _ChatForwardPageState extends State<ChatForwardPage>
                               Icon(Icons.search, color: Colors.grey.shade500),
                           suffixIcon: searchKeyword?.isNotEmpty == true
                               ? IconButton(
-                                  icon: SvgPicture.asset(
+                                  icon: CommonSvgPicture.asset(
                                     'images/ic_clear.svg',
                                     package: kPackage,
                                     height: 16,
@@ -632,7 +633,7 @@ class _ChatForwardPageState extends State<ChatForwardPage>
             padding: const EdgeInsets.symmetric(horizontal: 20),
             child:
                 Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-              SvgPicture.asset(
+              CommonSvgPicture.asset(
                 searchKeyword?.isNotEmpty == true
                     ? 'images/ic_search_empty.svg'
                     : 'images/ic_list_empty.svg',
@@ -664,7 +665,7 @@ class _ChatForwardPageState extends State<ChatForwardPage>
       return Container(
           padding: const EdgeInsets.symmetric(horizontal: 20),
           child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-            SvgPicture.asset(
+            CommonSvgPicture.asset(
               searchKeyword?.isNotEmpty == true
                   ? 'images/ic_search_empty.svg'
                   : 'images/ic_list_empty.svg',
@@ -776,7 +777,7 @@ class _ChatForwardPageState extends State<ChatForwardPage>
       return Container(
           padding: const EdgeInsets.symmetric(horizontal: 20),
           child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-            SvgPicture.asset(
+            CommonSvgPicture.asset(
               searchKeyword?.isNotEmpty == true
                   ? 'images/ic_search_empty.svg'
                   : 'images/ic_list_empty.svg',

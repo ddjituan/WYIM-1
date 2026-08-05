@@ -1,8 +1,7 @@
+import 'package:common/common.dart';
 // Copyright (c) 2022 NetEase, Inc. All rights reserved.
 // Use of this source code is governed by a MIT license that can be
 // found in the LICENSE file.
-
-import 'dart:ui';
 
 import 'package:extended_text_field/extended_text_field.dart';
 import 'package:flutter/cupertino.dart';
@@ -29,7 +28,7 @@ class EmojiText extends SpecialText {
       }
 
       return EmojiSpan(
-          Image.asset(
+          CommonImage.asset(
             EmojiUtil.instance.emojiMap[key]!.source,
             package: kPackage,
             height: 16,

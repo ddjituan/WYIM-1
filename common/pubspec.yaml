@@ -16,6 +16,7 @@ dependencies:
   encrypt: ^5.0.3
   pointycastle: ^3.9.1
   cached_network_image: ^3.3.1
+  flutter_svg: ^2.0.7
   netease_common_ui:
         ">=10.0.0  <11.0.0"
   nim_conversationkit_ui:
@@ -27,7 +28,6 @@ dependencies:
   nim_core_v2: 10.9.8+3
   http: ^1.2.0
 dependency_overrides:
-  # nim_core_v2: 10.9.5+3
   intl: 0.19.0
   uuid: ^4.4.0
 

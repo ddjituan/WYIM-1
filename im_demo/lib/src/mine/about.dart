@@ -130,7 +130,7 @@ class _AboutPageState extends State<AboutPage> {
             child: Column(
               children: [
                 Center(
-                  child: Image.asset(
+                  child: CommonImage.asset(
                     'assets/app_logo.png',
                     width: 72,
                     height: 72,

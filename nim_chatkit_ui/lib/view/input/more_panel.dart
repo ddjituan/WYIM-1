@@ -166,7 +166,7 @@ class _MorePanelState extends BaseState<MorePanel> {
     final List<ActionItem> defaultActions = [
       ActionItem(
           type: ActionConstants.image,
-          icon: SvgPicture.asset(
+          icon: CommonSvgPicture.asset(
             'images/ic_image.svg',
             package: kPackage,
           ),
@@ -180,7 +180,7 @@ class _MorePanelState extends BaseState<MorePanel> {
           onTap: _onUserCardActionTap),
       ActionItem(
           type: ActionConstants.shoot,
-          icon: SvgPicture.asset(
+          icon: CommonSvgPicture.asset(
             'images/ic_shoot.svg',
             package: kPackage,
           ),
@@ -190,7 +190,7 @@ class _MorePanelState extends BaseState<MorePanel> {
           onTap: _onShootActionTap),
       // ActionItem(
       //     type: ActionConstants.file,
-      //     icon: SvgPicture.asset(
+      //     icon: CommonSvgPicture.asset(
       //       'images/ic_file.svg',
       //       package: kPackage,
       //     ),
@@ -202,7 +202,7 @@ class _MorePanelState extends BaseState<MorePanel> {
     if (AIUserManager.instance.getAITranslateUser() != null) {
       defaultActions.add(ActionItem(
           type: ActionConstants.translate,
-          icon: SvgPicture.asset(
+          icon: CommonSvgPicture.asset(
             'images/ic_translate.svg',
             package: kPackage,
           ),

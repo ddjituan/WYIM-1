@@ -75,7 +75,7 @@ class ChatSearchResult extends StatelessWidget {
               const SizedBox(
                 height: 68,
               ),
-              SvgPicture.asset(
+              CommonSvgPicture.asset(
                 'images/ic_list_empty.svg',
                 package: kPackage,
               ),
@@ -174,7 +174,7 @@ class _ChatSearchPageState extends State<ChatSearchPage> {
                   ),
                   suffixIcon: inputController.text.isNotEmpty
                       ? IconButton(
-                          icon: SvgPicture.asset(
+                          icon: CommonSvgPicture.asset(
                             'images/ic_clear.svg',
                             package: 'netease_common_ui',
                           ),
@@ -1140,7 +1140,7 @@ class _TeamMemberQuickSelectorPageState
         const SizedBox(
           height: 170,
         ),
-        SvgPicture.asset(
+        CommonSvgPicture.asset(
           'images/ic_member_empty.svg',
           package: kPackage,
         ),
@@ -1520,7 +1520,7 @@ class _TeamMemberMessageSearchPageState
     return Column(
       children: [
         const SizedBox(height: 120),
-        SvgPicture.asset('images/ic_list_empty.svg', package: kPackage),
+        CommonSvgPicture.asset('images/ic_list_empty.svg', package: kPackage),
         const SizedBox(height: 18),
         Text(
           S.of(context).messageSearchEmpty,
@@ -2021,7 +2021,7 @@ class _TeamCategoryMessageSearchPageState
     return Column(
       children: [
         const SizedBox(height: 120),
-        SvgPicture.asset('images/ic_list_empty.svg', package: kPackage),
+        CommonSvgPicture.asset('images/ic_list_empty.svg', package: kPackage),
         const SizedBox(height: 18),
         Text(
           S.of(context).messageSearchEmpty,

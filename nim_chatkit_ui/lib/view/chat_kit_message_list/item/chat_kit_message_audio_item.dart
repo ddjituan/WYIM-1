@@ -1,3 +1,4 @@
+import 'package:common/common.dart';
 // Copyright (c) 2022 NetEase, Inc. All rights reserved.
 // Use of this source code is governed by a MIT license that can be
 // found in the LICENSE file.
@@ -82,7 +83,7 @@ class ChatKitMessageAudioState extends State<ChatKitMessageAudioItem>
             '${_getAudioLen(message)}s',
             style: TextStyle(fontSize: 14, color: '#333333'.toColor()),
           ),
-          SvgPicture.asset(
+          CommonSvgPicture.asset(
             isPlaying ? toAniList[aniIndex] : toAniList[2],
             package: kPackage,
             width: 28,
@@ -94,7 +95,7 @@ class ChatKitMessageAudioState extends State<ChatKitMessageAudioItem>
       return Row(
         mainAxisAlignment: MainAxisAlignment.start,
         children: [
-          SvgPicture.asset(
+          CommonSvgPicture.asset(
             isPlaying ? fromAniList[aniIndex] : fromAniList[2],
             package: kPackage,
             width: 28,

@@ -1097,7 +1097,7 @@ class _LoginPageState extends State<LoginPage> {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            SvgPicture.asset(
+                            CommonSvgPicture.asset(
                               'assets/ic_language.svg',
                               width: 24,
                               colorFilter: const ColorFilter.mode(
@@ -1136,7 +1136,7 @@ class _LoginPageState extends State<LoginPage> {
                       ),
                       child: Row(
                         children: [
-                          SvgPicture.asset(
+                          CommonSvgPicture.asset(
                             'assets/ic_language.svg',
                             width: 24,
                             colorFilter: ColorFilter.mode(
@@ -1170,7 +1170,7 @@ class _LoginPageState extends State<LoginPage> {
                         ),
                         child: Row(
                           children: [
-                            SvgPicture.asset(
+                            CommonSvgPicture.asset(
                               'assets/ic_user_setting.svg',
                               width: 24,
                             ),

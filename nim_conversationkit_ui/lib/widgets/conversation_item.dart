@@ -540,7 +540,7 @@ class ConversationItem extends StatelessWidget {
                                         ],
                                         if (showSystemBadge) ...[
                                           const SizedBox(width: 4),
-                                          SvgPicture.asset(
+                                          CommonSvgPicture.asset(
                                             'images/admin.svg',
                                             package: 'nim_chatkit_ui',
                                             width: 20,
@@ -628,7 +628,7 @@ class ConversationItem extends StatelessWidget {
                               ),
                               child: Column(
                                 children: [
-                                  SvgPicture.asset(
+                                  CommonSvgPicture.asset(
                                     'images/ic_mute.svg',
                                     package: kPackage,
                                   ),
@@ -676,7 +676,7 @@ class ConversationItem extends StatelessWidget {
                 //         ? 30
                 //         : 10,
                 //     bottom: 11,
-                //     child: SvgPicture.asset(
+                //     child: CommonSvgPicture.asset(
                 //       'images/ic_mute.svg',
                 //       package: kPackage,
                 //     ),

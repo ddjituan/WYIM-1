@@ -212,7 +212,7 @@ class _SplashState extends State<SplashPage> {
   }
 
   Widget _buildLogoLoading() {
-    return Image.asset(
+    return CommonImage.asset(
       'assets/launch.png',
       height: MediaQuery.of(context).size.height,
       fit: BoxFit.fitHeight,

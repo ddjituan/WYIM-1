@@ -605,7 +605,7 @@ class _ContactDetailCustomPageState extends State<ContactDetailCustomPage> {
                           ),
                           if (isSystemAccount) ...[
                             const SizedBox(width: 6),
-                            SvgPicture.asset(
+                            CommonSvgPicture.asset(
                               'images/admin.svg',
                               package: 'nim_chatkit_ui',
                               width: 20,
@@ -809,7 +809,7 @@ class _ContactDetailCustomPageState extends State<ContactDetailCustomPage> {
             ),
             if (icon != null) ...[
               const SizedBox(width: 6),
-              SvgPicture.asset(
+              CommonSvgPicture.asset(
                 icon,
                 width: 18,
                 height: 18,
