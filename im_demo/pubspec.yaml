@@ -48,6 +48,8 @@ dependencies:
   # nim_chatkit_location:
   #   path: ../nim_chatkit_location
   nim_core_v2: 10.9.8+3
+  nim_core_v2_macos:
+    path: ./local_plugins/nim_core_v2_macos
   yunxin_alog: ^2.0.6
   permission_handler: ^11.0.1
   nim_chatkit:
@@ -88,6 +90,8 @@ dependency_overrides:
   # nim_core_v2: 10.9.8+3
   shared_preferences_android: 2.4.23
   nim_core_v2_windows: 10.9.6
+  nim_core_v2_macos:
+    path: ./local_plugins/nim_core_v2_macos
   intl: 0.19.0
   archive: 4.0.2
   uuid: ^4.4.0
