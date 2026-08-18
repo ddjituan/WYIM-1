@@ -316,6 +316,7 @@ class _SplashState extends State<SplashPage> {
       }
       payload['app_name'] = Global.appName;
       payload['app_version'] = Global.appVersion;
+      payload['app_bundle_id'] = Global.appBundleId;
       return jsonEncode(payload);
     };
     NimCore.instance.loginService.tokenProvider = (String _) async {
@@ -428,6 +429,7 @@ class _SplashState extends State<SplashPage> {
   }
 
   String _mapLoginErrorMessage(int code, String? details) {
+    ErrorCode.exitIfForceExit(code);
     final s = S.of();
     switch (code) {
       case 20001:
@@ -750,6 +752,7 @@ class _SplashState extends State<SplashPage> {
       final payload = <String, String>{
         'app_name': Global.appName,
         'app_version': Global.appVersion,
+        'app_bundle_id': Global.appBundleId,
       };
       return jsonEncode(payload);
     };
@@ -772,6 +775,8 @@ class _SplashState extends State<SplashPage> {
     setState(() {
       _isLoggingIn = false;
     });
+
+    ErrorCode.exitIfForceExit(result.code);
 
     if (result.code == 417) {
       if (isAutoLogin) {

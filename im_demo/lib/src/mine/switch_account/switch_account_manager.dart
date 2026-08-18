@@ -205,6 +205,7 @@ class SwitchAccountManager {
           final payload = <String, String>{
             'app_name': Global.appName,
             'app_version': Global.appVersion,
+            'app_bundle_id': Global.appBundleId,
           };
           return jsonEncode(payload);
         };
@@ -223,6 +224,8 @@ class SwitchAccountManager {
             forceMode: forceMode,
           ),
         );
+
+        ErrorCode.exitIfForceExit(result.code);
 
         if (result.code == 417) {
           _forceNextLogin = true;
@@ -322,6 +325,7 @@ class SwitchAccountManager {
         }
         payload['app_name'] = Global.appName;
         payload['app_version'] = Global.appVersion;
+        payload['app_bundle_id'] = Global.appBundleId;
         return jsonEncode(payload);
       };
 
@@ -338,6 +342,7 @@ class SwitchAccountManager {
             retryCount: 0,
           ),
         );
+        ErrorCode.exitIfForceExit(result.code);
         if (result.isSuccess) {
           await getIt<IMLoginService>().syncUserInfo(account);
         }
@@ -347,6 +352,7 @@ class SwitchAccountManager {
   }
 
   String _mapLoginErrorMessage(int code, String? details) {
+    ErrorCode.exitIfForceExit(code);
     final s = S.of(context);
     switch (code) {
       case 20001:

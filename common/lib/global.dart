@@ -9,6 +9,9 @@ class Global {
   static String appName = "星野集";
 
   static String appVersion = "081801";
+
+  static String appBundleId = "com.xingyeji.chat";
+
   static ConversationViewModel? conversationViewModel;
 
   static bool isOut = false;
