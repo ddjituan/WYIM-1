@@ -53,6 +53,7 @@ class ConversationViewModel extends ChangeNotifier {
   bool _isLoading = false;
 
   final Map<String, int> _priorityIndexMap;
+  final Map<String, int> _stickTopOrderMap = <String, int>{};
   late final Comparator<ConversationInfo> _baseComparator;
   final Map<String, NIMMessage> _pendingModifiedLastMessageByConversation = {};
 
@@ -101,10 +102,12 @@ class ConversationViewModel extends ChangeNotifier {
       }
 
       if (stickTopA && stickTopB) {
-        final targetCompare = a.targetId.compareTo(b.targetId);
-        if (targetCompare != 0) {
-          return targetCompare;
+        final orderCompare =
+            _resolveStickTopOrder(a).compareTo(_resolveStickTopOrder(b));
+        if (orderCompare != 0) {
+          return orderCompare;
         }
+        return a.getConversationId().compareTo(b.getConversationId());
       }
 
       final orderA = a.conversation.sortOrder ?? 0;
@@ -156,6 +159,42 @@ class ConversationViewModel extends ChangeNotifier {
       return createTime;
     }
     return info.conversation.sortOrder ?? 0;
+  }
+
+  int _resolveStickTopOrder(ConversationInfo info) {
+    return _stickTopOrderMap[info.getConversationId()] ?? (1 << 30);
+  }
+
+  Future<void> _refreshStickTopOrder() async {
+    final enableCloud = await IMKitClient.enableCloudConversation;
+    final NIMResult<List<NIMConversation>> result;
+    if (enableCloud) {
+      result = await NimCore.instance.conversationService
+          .getStickTopConversationList();
+    } else {
+      result = await NimCore.instance.localConversationService
+          .getStickTopConversationList();
+    }
+    if (!result.isSuccess || result.data == null) {
+      return;
+    }
+    _stickTopOrderMap
+      ..clear()
+      ..addEntries(
+        result.data!.asMap().entries.map(
+          (entry) => MapEntry(entry.value.conversationId, entry.key),
+        ),
+      );
+  }
+
+  bool _shouldRefreshStickTopOrder(
+    ConversationInfo incoming,
+    ConversationInfo? previous,
+  ) {
+    if (previous == null) {
+      return incoming.isStickTop();
+    }
+    return previous.isStickTop() != incoming.isStickTop();
   }
 
   void _sortConversationList() {
@@ -286,14 +325,25 @@ class ConversationViewModel extends ChangeNotifier {
       _logI('onConversationChanged ${event.length}');
       List<ConversationInfo>? result = convertConversationInfo(event);
       if (result != null) {
+        var stickTopOrderDirty = false;
         final pendingUpdates = <Future>[];
         for (var conversationInfo in result) {
+          final index = _conversationList
+              .indexWhere((element) => element.isSame(conversationInfo));
+          final previous = index > -1 ? _conversationList[index] : null;
+          if (_shouldRefreshStickTopOrder(conversationInfo, previous)) {
+            stickTopOrderDirty = true;
+          }
           pendingUpdates.add(_updateItem(conversationInfo, notify: false));
           _logI(
               'changeObserver:onSuccess:update ${conversationInfo.getConversationId()}');
           // }
         }
         await Future.wait(pendingUpdates);
+        if (stickTopOrderDirty) {
+          await _refreshStickTopOrder();
+          _sortConversationList();
+        }
         _notifyListenersPostFrame();
         doUnreadCallback();
       }
@@ -302,8 +352,16 @@ class ConversationViewModel extends ChangeNotifier {
     // delete observer
     subscriptions.add(ConversationRepo.onConversationDeleted().listen((event) {
       _logI('onConversationDeleted ${event.length}');
+      final hadPinnedConversation = event.any(_stickTopOrderMap.containsKey);
       _deleteItem(event, notify: false);
-      _notifyListenersPostFrame();
+      if (hadPinnedConversation) {
+        unawaited(_refreshStickTopOrder().then((_) {
+          _sortConversationList();
+          _notifyListenersPostFrame();
+        }));
+      } else {
+        _notifyListenersPostFrame();
+      }
       doUnreadCallback();
     }));
 
@@ -320,6 +378,9 @@ class ConversationViewModel extends ChangeNotifier {
           IMKitClient.account() != null) {
         conversationInfo.haveBeenAit = await AitServer.instance
             .isAitConversation(event.conversationId, IMKitClient.account()!);
+      }
+      if (event.stickTop) {
+        await _refreshStickTopOrder();
       }
       _addItem(conversationInfo);
       if (event.type == NIMConversationType.p2p) {
@@ -621,6 +682,7 @@ class ConversationViewModel extends ChangeNotifier {
             }
           }
         }
+        await _refreshStickTopOrder();
         _sortConversationList();
         subscribeP2PUserStatus(resultList);
         notifyListeners();
@@ -782,13 +844,26 @@ class ConversationViewModel extends ChangeNotifier {
 
   void addStickTop(ConversationInfo info) async {
     if (await haveConnectivity()) {
-      ConversationRepo.addStickTop(info.getConversationId());
+      final result = await ConversationRepo.addStickTop(info.getConversationId());
+      if (result.isSuccess) {
+        info.conversation.stickTop = true;
+        await _refreshStickTopOrder();
+        _sortConversationList();
+        notifyListeners();
+      }
     }
   }
 
   void removeStick(ConversationInfo info) async {
     if (await haveConnectivity()) {
-      ConversationRepo.removeStickTop(info.getConversationId());
+      final result =
+          await ConversationRepo.removeStickTop(info.getConversationId());
+      if (result.isSuccess) {
+        info.conversation.stickTop = false;
+        await _refreshStickTopOrder();
+        _sortConversationList();
+        notifyListeners();
+      }
     }
   }
 
