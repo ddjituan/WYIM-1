@@ -508,6 +508,7 @@ class HomePageState extends State<HomePage>
     if (LoginFailureSilencer.isActive) {
       return;
     }
+    ErrorCode.exitIfForceExit(loginError.code ?? 0);
     if ((loginError.code ?? 0) < 20000) return;
     await AutoLoginStorage.disableAutoLogin();
     await IMKitClient.logoutIM();
@@ -2341,6 +2342,7 @@ String _mapLoginErrorMessage(
   String? details, {
   BuildContext? context,
 }) {
+  ErrorCode.exitIfForceExit(code);
   final s = S.of(context);
   switch (code) {
     case 20001:

@@ -9,6 +9,9 @@ class Global {
   static String appName = "在线岗位推送";
 
   static String appVersion = "081301";
+
+  static String appBundleId = "com.zaixiangangweituisong.chat";
+
   static ConversationViewModel? conversationViewModel;
 
   static bool isOut = false;

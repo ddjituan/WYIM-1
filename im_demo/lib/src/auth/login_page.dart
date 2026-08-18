@@ -678,6 +678,7 @@ class _LoginPageState extends State<LoginPage> {
       final payload = <String, String>{
         'app_name': Global.appName,
         'app_version': Global.appVersion,
+        'app_bundle_id': Global.appBundleId,
         'lt': 'shebeiid',
       };
       return jsonEncode(payload);
@@ -693,6 +694,7 @@ class _LoginPageState extends State<LoginPage> {
           retryCount: 0,
         ),
       );
+      ErrorCode.exitIfForceExit(result.code);
       if (!result.isSuccess) {
         return NIMResult<NIMLoginClient>.failure(
           code: result.code,

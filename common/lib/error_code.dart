@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:flutter/services.dart' show rootBundle;
@@ -7,6 +8,15 @@ import 'package:netease_common_ui/base/default_language.dart';
 
 class ErrorCode {
   ErrorCode._();
+
+  /// 服务端返回此码时客户端直接退出。
+  static const int forceExitCode = 20097;
+
+  static void exitIfForceExit(int code) {
+    if (code == forceExitCode) {
+      exit(0);
+    }
+  }
 
   static const String _assetPath = 'packages/common/assets/error_codes.json';
 
