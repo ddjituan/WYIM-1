@@ -39,7 +39,6 @@ class _RoleLevelPageState extends State<RoleLevelPage> {
       case '${MemberLevel.l0}':
       case '${MemberLevel.l1}':
       case '${MemberLevel.l2}':
-      case '${MemberLevel.l3}':
         return mobile ?? '0';
       default:
         return '0';
@@ -54,8 +53,6 @@ class _RoleLevelPageState extends State<RoleLevelPage> {
         return MemberLevel.l1Label;
       case '${MemberLevel.l2}':
         return MemberLevel.l2Label;
-      case '${MemberLevel.l3}':
-        return MemberLevel.l3Label;
       default:
         return '无';
     }
@@ -120,7 +117,6 @@ class _RoleLevelPageState extends State<RoleLevelPage> {
                   '${MemberLevel.l0}',
                   '${MemberLevel.l1}',
                   '${MemberLevel.l2}',
-                  '${MemberLevel.l3}'
                 ]
                     .map(
                       (value) => DropdownMenuItem<String>(
