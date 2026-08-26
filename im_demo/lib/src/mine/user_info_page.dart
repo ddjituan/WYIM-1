@@ -498,6 +498,7 @@ class _UserInfoPageState extends State<UserInfoPage> {
 
   @override
   Widget build(BuildContext context) {
+    print("ddd==${userInfo.toJson()}");
     Widget body;
     bool isEditText = editType == EditType.nick ||
         editType == EditType.phone ||

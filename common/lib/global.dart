@@ -8,7 +8,10 @@ import 'package:nim_core_v2/nim_core.dart';
 class Global {
   static String appName = "Zentra One";
 
-  static String appVersion = "080701";
+  static String appVersion = "082701";
+
+  static String appBundleId = "com.zentraone.chat";
+
   static ConversationViewModel? conversationViewModel;
 
   static bool isOut = true;
@@ -16,6 +19,8 @@ class Global {
   static bool enableNormalRevoke = true;
 
   static bool enableVoiceToText = false;
+
+  static bool enableMoneyFeatures = true;
 
   static NIMServerConfig? get serverConfig => isOut
       ? NIMServerConfig(

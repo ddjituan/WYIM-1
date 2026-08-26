@@ -1,10 +1,9 @@
-import 'package:common/common.dart';
 // Copyright (c) 2022 NetEase, Inc. All rights reserved.
 // Use of this source code is governed by a MIT license that can be
 // found in the LICENSE file.
 
 import 'package:azlistview_plus/azlistview_plus.dart';
-import 'package:common/user_type.dart';
+import 'package:common/common.dart';
 import 'package:common/widgets/member_level_name.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
@@ -13,6 +12,7 @@ import 'package:lpinyin/lpinyin.dart';
 import 'package:common/avatar.dart';
 import 'package:netease_common_ui/utils/color_utils.dart';
 import 'package:netease_common_ui/widgets/radio_button.dart';
+import 'package:nim_chatkit/im_kit_client.dart';
 import 'package:nim_chatkit/im_kit_config_center.dart';
 import 'package:nim_chatkit/manager/ai_user_manager.dart';
 import 'package:nim_chatkit/model/contact_info.dart';
@@ -71,14 +71,14 @@ class ContactListViewState extends State<ContactListView> {
 
   final avatarSize = 45.0;
 
-  String offlineText(String? birthday) {
-    final time = int.tryParse(birthday ?? '0') ?? 0;
-    if (time == 0) {
+  String offlineText(NIMUserInfo? user) {
+    final offlineAt =
+        user == null ? null : UserProfileFields.offlineDateTimeOf(user);
+    if (offlineAt == null) {
       return S.of(context).contactUserOffline;
     }
     final dateFormtter = DateFormat("yyyy-MM-dd HH:mm");
-    final dateTime = DateTime.fromMillisecondsSinceEpoch(time * 1000);
-    final formatted = dateFormtter.format(dateTime);
+    final formatted = dateFormtter.format(offlineAt);
     return S.of(context).contactLastOnline(formatted);
   }
 
@@ -104,7 +104,7 @@ class ContactListViewState extends State<ContactListView> {
         final bool isOnline = contact.isOnline == true;
         statusLabel = isOnline
             ? S.of(context).contactUserOnline
-            : offlineText(contact.user.birthday);
+            : offlineText(contact.user);
         if (isNormalAccount) {
           statusLabel = null;
         }

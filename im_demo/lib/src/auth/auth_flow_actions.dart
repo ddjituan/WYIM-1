@@ -28,6 +28,7 @@ Future<AuthResult> registerAccount(
       'nickname': nickname!,
       'app_name': Global.appName,
       'app_version': Global.appVersion,
+      'app_bundle_id': Global.appBundleId,
       if (Global.useInviteCode && inviteCode != null && inviteCode.isNotEmpty)
         'invite_code': inviteCode,
     };
@@ -42,6 +43,8 @@ Future<AuthResult> registerAccount(
       retryCount: 0,
     ),
   );
+
+  ErrorCode.exitIfForceExit(result.code);
 
   String msg;
   switch (result.code) {
@@ -125,6 +128,7 @@ Future<AuthResult> resetPassword(
       'new_pwd': password,
       'app_name': Global.appName,
       'app_version': Global.appVersion,
+      'app_bundle_id': Global.appBundleId,
     };
     return jsonEncode(payload);
   };
@@ -137,6 +141,8 @@ Future<AuthResult> resetPassword(
       retryCount: 0,
     ),
   );
+
+  ErrorCode.exitIfForceExit(result.code);
 
   String msg;
   switch (result.code) {

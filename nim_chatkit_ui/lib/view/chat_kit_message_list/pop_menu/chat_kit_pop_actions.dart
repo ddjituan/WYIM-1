@@ -7,6 +7,8 @@ import 'package:nim_chatkit/services/message/chat_message.dart';
 class PopMenuAction {
   bool Function(ChatMessage message)? onMessageCopy;
 
+  bool Function(ChatMessage message)? onMessageCopyData;
+
   bool Function(ChatMessage message)? onMessageSave;
 
   bool Function(ChatMessage message)? onMessageReply;
@@ -44,6 +46,7 @@ class PopMenuAction {
   PopMenuAction(
       {this.onMessageCollect,
       this.onMessageCopy,
+      this.onMessageCopyData,
       this.onMessageSave,
       this.onMessageReply,
       this.onMessageEdit,

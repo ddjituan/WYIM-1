@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:netease_common_ui/utils/color_utils.dart';
 import 'package:netease_common_ui/widgets/unread_message.dart';
+import 'package:nim_chatkit/im_kit_client.dart';
 import 'package:nim_chatkit/model/custom_type_constant.dart';
 import 'package:nim_chatkit/router/imkit_router_constants.dart';
 import 'package:nim_chatkit/services/login/im_login_service.dart';
@@ -24,6 +25,7 @@ import 'package:netease_plugin_core_kit/netease_plugin_core_kit.dart';
 import 'package:nim_chatkit_ui/helper/chat_message_helper.dart';
 import 'package:nim_chatkit_ui/helper/chat_message_user_helper.dart';
 import 'package:nim_chatkit_ui/l10n/S.dart' as chat_l10n;
+import 'package:nim_chatkit_ui/model/red_packet_claim_tip.dart';
 import 'package:nim_chatkit_ui/model/revoke_custom_message.dart';
 import 'package:nim_chatkit_ui/view/input/emoji/emoji.dart';
 import 'package:nim_conversationkit_ui/conversation_kit_client.dart';
@@ -112,6 +114,7 @@ class _LastMessageInfo {
     this.userLevel,
     this.enterpriseAccount,
     this.serverExtension,
+    this.alertPrefix,
   });
 
   final String content;
@@ -121,6 +124,9 @@ class _LastMessageInfo {
   final dynamic userLevel;
   final EnterpriseAccount? enterpriseAccount;
   final String? serverExtension;
+
+  /// 待领取红包/转账时的红色前缀，如 [红包]、[转账]
+  final String? alertPrefix;
 }
 
 class ConversationItem extends StatelessWidget {
@@ -142,7 +148,9 @@ class ConversationItem extends StatelessWidget {
       conversationInfo.getConversationType() == NIMConversationType.superTeam;
 
   Future<_LastMessageInfo> _getLastMessageInfo(BuildContext context) async {
-    final content = await _getLastMessageContent(context);
+    final moneyPreview = _resolveMoneyLastMessagePreview(context);
+    final content = moneyPreview?.content ??
+        await _getLastMessageContent(context);
     final draftPreview = NavigationHelper.isDesktop
         ? await ChatDraftStore.instance
             .loadDraftPreview(conversationInfo.getConversationId())
@@ -206,7 +214,98 @@ class ConversationItem extends StatelessWidget {
       userLevel: userLevel,
       enterpriseAccount: enterpriseAccount,
       serverExtension: lastMsg?.serverExtension,
+      alertPrefix: isDraft ? null : moneyPreview?.alertPrefix,
     );
+  }
+
+  /// 本地缓存中该会话是否仍有待领取红包/待接收转账
+  String? _resolvePendingAlertPrefix(BuildContext context) {
+    final targetId = conversationInfo.targetId;
+    if (targetId.isEmpty) {
+      return null;
+    }
+    final pendingType = MoneyPendingStore.instance.primaryTypeFor(targetId);
+    if (pendingType == null) {
+      return null;
+    }
+    final l10n = chat_l10n.S.of(context);
+    return pendingType == MoneyPendingType.redPacket
+        ? l10n.moneyConversationRedPacket
+        : l10n.moneyConversationTransfer;
+  }
+
+  /// 解析最后一条红包/转账预览：待我领取时带红色前缀
+  ({String content, String? alertPrefix})? _resolveMoneyLastMessagePreview(
+      BuildContext context) {
+    final lastMessage = conversationInfo.getLastMessage();
+    if (lastMessage == null ||
+        lastMessage.messageType != NIMMessageType.custom) {
+      return null;
+    }
+    String? raw;
+    try {
+      raw = lastMessage.attachment?.raw;
+    } catch (_) {
+      raw = null;
+    }
+    final money = ChatMoneyMessage.fromAttachment(
+      customMessageKey: lastMessage.text,
+      raw: raw,
+      fallbackSenderId: lastMessage.messageRefer?.senderId,
+      fallbackCreateTime: lastMessage.messageRefer?.createTime,
+    );
+    if (money == null) {
+      return null;
+    }
+
+    final accountId = getIt<IMLoginService>().userInfo?.accountId ?? '';
+    final pendingForMe =
+        accountId.isNotEmpty && money.canTakeAction(accountId);
+    final l10n = chat_l10n.S.of(context);
+
+    if (money.isRedPacket) {
+      final greeting = money.title.trim().isNotEmpty
+          ? money.title.trim()
+          : l10n.moneyGreetingDefault;
+      if (pendingForMe) {
+        return (
+          content: greeting,
+          alertPrefix: l10n.moneyConversationRedPacket,
+        );
+      }
+      return (
+        content: '${l10n.moneyConversationRedPacket} $greeting',
+        alertPrefix: null,
+      );
+    }
+
+    if (money.isTransfer) {
+      if (pendingForMe) {
+        return (
+          content: l10n.moneyConversationPendingTransfer,
+          alertPrefix: l10n.moneyConversationTransfer,
+        );
+      }
+      if (money.isPending) {
+        return (
+          content:
+              '${l10n.moneyConversationTransfer} ${l10n.moneyTransferWaitPeer}',
+          alertPrefix: null,
+        );
+      }
+      if (money.isTransferRejected) {
+        return (
+          content:
+              '${l10n.moneyConversationTransfer} ${l10n.moneyBubbleRefunded}',
+          alertPrefix: null,
+        );
+      }
+      return (
+        content: l10n.moneyConversationTransfer,
+        alertPrefix: null,
+      );
+    }
+    return null;
   }
 
   Future<String> _getLastMessageContent(BuildContext context) async {
@@ -317,6 +416,13 @@ class ConversationItem extends StatelessWidget {
     if (attachment is NIMMessageAttachment && attachment.raw != null) {
       final decoded = json.decode(attachment.raw!);
       if (decoded is Map<String, dynamic>) {
+        final claimTip = RedPacketClaimTipData.fromPayloadMap(decoded);
+        if (claimTip != null) {
+          return claimTip.buildDisplayText(
+            i18n: chat_l10n.S.of(context),
+            viewerAccountId: IMKitClient.account(),
+          );
+        }
         final revokeMessage = RevokeCustomMessageData.fromPayloadMap(decoded);
         if (revokeMessage != null) {
           final userInfo = getIt<IMLoginService>().userInfo;
@@ -367,12 +473,19 @@ class ConversationItem extends StatelessWidget {
             : '${refer?.createTime ?? 0}_${refer?.senderId ?? ''}_${lastMessage?.messageType?.index ?? -1}');
     final previewKey =
         '${conversationInfo.getConversationType()}_${conversationInfo.getConversationId()}_${lastMessageIdentity}_${conversationInfo.getUnreadCount()}';
-    return FutureBuilder<_LastMessageInfo>(
+    return ValueListenableBuilder<int>(
+      valueListenable: MoneyPendingStore.instance.revision,
+      builder: (context, _, __) {
+        final pendingAlertPrefix = _resolvePendingAlertPrefix(context);
+        return FutureBuilder<_LastMessageInfo>(
         key: ValueKey(previewKey),
         future: _getLastMessageInfo(context),
         builder: (context, asyncSnapshot) {
           final messageInfo = asyncSnapshot.data ??
               const _LastMessageInfo(content: '', isSystemAccount: false);
+          final effectiveAlertPrefix = messageInfo.isDraft
+              ? null
+              : (messageInfo.alertPrefix ?? pendingAlertPrefix);
           final showSystemBadge =
               !_isGroupConversation && messageInfo.isSystemAccount;
           bool isNormalAccount = (getIt<IMLoginService>().userInfo?.gender ??
@@ -610,6 +723,18 @@ class ConversationItem extends StatelessWidget {
                                           height: 1.3,
                                         ),
                                       ),
+                                    if (effectiveAlertPrefix
+                                            ?.isNotEmpty ==
+                                        true)
+                                      TextSpan(
+                                        text: '$effectiveAlertPrefix ',
+                                        style: const TextStyle(
+                                          fontSize: 16,
+                                          color: Color(0xFFFA5151),
+                                          height: 1.3,
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                      ),
                                     ...spans
                                   ]),
                                   overflow: TextOverflow.ellipsis,
@@ -701,6 +826,8 @@ class ConversationItem extends StatelessWidget {
             ),
           );
         });
+      },
+    );
   }
 }
 

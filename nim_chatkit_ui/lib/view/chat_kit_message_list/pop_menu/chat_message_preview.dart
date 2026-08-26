@@ -14,6 +14,7 @@ import 'package:nim_chatkit_ui/chat_kit_client.dart';
 import 'package:nim_chatkit_ui/helper/chat_message_helper.dart' as ui_helper;
 import 'package:nim_chatkit_ui/helper/merge_message_helper.dart';
 import 'package:nim_chatkit_ui/l10n/S.dart';
+import 'package:nim_chatkit_ui/model/red_packet_claim_tip.dart';
 import 'package:nim_chatkit_ui/model/revoke_custom_message.dart';
 import 'package:nim_chatkit_ui/view/chat_kit_message_list/item/chat_kit_message_audio_item.dart';
 import 'package:nim_chatkit_ui/view/chat_kit_message_list/item/chat_kit_message_avChat_item.dart';
@@ -37,6 +38,7 @@ import 'package:common/common.dart';
 import 'package:nim_chatkit_ui/model/sticker_attachment.dart';
 import 'package:nim_chatkit_ui/model/user_card_attachment.dart';
 import 'package:nim_chatkit_ui/view/chat_kit_message_list/item/chat_kit_message_sticker_item.dart';
+import 'package:nim_chatkit_ui/view/chat_kit_message_list/item/chat_kit_message_money_item.dart';
 import 'package:nim_chatkit_ui/view/chat_kit_message_list/item/chat_kit_message_user_card_item.dart';
 
 /// 复用消息气泡 UI，保证长按弹出的 Hero 动画前后形态一致。
@@ -64,6 +66,22 @@ class ChatMessageHeroPreview extends StatelessWidget {
       return false;
     }
     return message.nimMessage.isSelf == true;
+  }
+
+  ChatMoneyMessage? _parseMoneyMessage(NIMMessage message) {
+    dynamic attachment = message.attachment;
+    String? raw;
+    try {
+      raw = attachment?.raw;
+    } catch (_) {
+      raw = null;
+    }
+    return ChatMoneyMessage.fromAttachment(
+      customMessageKey: message.text,
+      raw: raw,
+      fallbackSenderId: message.senderId,
+      fallbackCreateTime: message.createTime,
+    );
   }
 
   @override
@@ -149,6 +167,23 @@ class ChatMessageHeroPreview extends StatelessWidget {
           return messageBuilder!.locationMessageBuilder!(message.nimMessage);
         }
         if (message.nimMessage.messageType == NIMMessageType.custom) {
+          final claimTip =
+              RedPacketClaimTipData.fromMessage(message.nimMessage);
+          if (claimTip != null) {
+            return ChatKitMessageTipsItem(message: message.nimMessage);
+          }
+          final revokeMessage =
+              RevokeCustomMessageData.fromMessage(message.nimMessage);
+          if (revokeMessage != null) {
+            return ChatKitMessageTipsItem(message: message.nimMessage);
+          }
+          final money = _parseMoneyMessage(message.nimMessage);
+          if (money != null) {
+            return ChatKitMessageMoneyItem(
+              money: money,
+              isSelf: _isSelf,
+            );
+          }
           if (message.nimMessage.text == kCustomMessageStickerKey) {
             final sticker = StickerAttachment.fromMessage(message.nimMessage);
             if (sticker != null) {
@@ -191,11 +226,6 @@ class ChatMessageHeroPreview extends StatelessWidget {
               title: multiLineTitle,
               body: multiLineBody,
             );
-          }
-          final revokeMessage =
-              RevokeCustomMessageData.fromMessage(message.nimMessage);
-          if (revokeMessage != null) {
-            return ChatKitMessageTipsItem(message: message.nimMessage);
           }
         }
         final pluginBuilder = NimPluginCoreKit()
@@ -383,6 +413,10 @@ class ChatMessageHeroPreview extends StatelessWidget {
           showMsgCommonBg: false, showMsgLoadingState: true);
     }
     if (nimMessage.messageType == NIMMessageType.custom) {
+      final money = _parseMoneyMessage(nimMessage);
+      if (money != null) {
+        return MessageItemConfig(showMsgCommonBg: false);
+      }
       if (nimMessage.text == kCustomMessageStickerKey) {
         return MessageItemConfig(showMsgCommonBg: false);
       }

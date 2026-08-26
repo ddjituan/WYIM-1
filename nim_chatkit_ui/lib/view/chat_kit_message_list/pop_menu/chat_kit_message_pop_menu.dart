@@ -38,6 +38,7 @@ import 'chat_message_preview.dart';
 class ChatKitMessagePopMenu {
   static const String _kExtensionForbidRecallKey = 'yxForbidMemberRecall';
   static const String copyMessageId = 'copyMessage';
+  static const String copyMessageDataId = 'copyMessageData';
   static const String saveMessageId = 'saveMessage';
   static const String replyMessageId = 'replyMessage';
   static const String editMessageId = 'editMessage';
@@ -461,8 +462,9 @@ class ChatKitMessagePopMenu {
     if (config?.popMenuConfig?.enableQuickReaction == false) {
       return false;
     }
-    if (_isTargetedMessage(message.nimMessage) ||
-        _hasSensitiveAlert(message.nimMessage)) {
+    if (_isTargetedMessage(message.nimMessage)
+        // || _hasSensitiveAlert(message.nimMessage)
+        ) {
       return false;
     }
     final emojis = chatUIConfig?.quickReactionEmojis ?? _kDefaultQuickReactions;
@@ -966,6 +968,13 @@ class ChatKitMessagePopMenu {
     return message.nimMessage.messageType == NIMMessageType.image;
   }
 
+  bool _showCopyData(ChatUIConfig? config, ChatMessage message) {
+    if (config?.popMenuConfig?.enableCopy == false) {
+      return false;
+    }
+    return _supportsImageCopy(message);
+  }
+
   bool _showSave(ChatUIConfig? config, ChatMessage message) {
     if (config?.popMenuConfig?.enableSave == false) {
       return false;
@@ -1086,9 +1095,9 @@ class ChatKitMessagePopMenu {
     if (!_isTextEditable(message) || !_enableStatus(message)) {
       return false;
     }
-    if (_hasSensitiveAlert(message.nimMessage)) {
-      return false;
-    }
+    // if (_hasSensitiveAlert(message.nimMessage)) {
+    //   return false;
+    // }
     return _canEditMessage(message);
   }
 
@@ -1282,6 +1291,12 @@ class ChatKitMessagePopMenu {
           "id": copyMessageId,
           "icon": "images/ic_chat_copy.svg"
         },
+      if (_showCopyData(config, message))
+        {
+          "label": S.of(context).chatMessageActionCopyData,
+          "id": copyMessageDataId,
+          "icon": "images/ic_chat_copy.svg"
+        },
       if (_showSave(config, message))
         {
           "label": S.of(context).chatMessageActionSave,
@@ -1470,6 +1485,11 @@ class ChatKitMessagePopMenu {
       case copyMessageId:
         if (popMenuAction?.onMessageCopy != null) {
           popMenuAction?.onMessageCopy!(message);
+        }
+        break;
+      case copyMessageDataId:
+        if (popMenuAction?.onMessageCopyData != null) {
+          popMenuAction?.onMessageCopyData!(message);
         }
         break;
       case saveMessageId:

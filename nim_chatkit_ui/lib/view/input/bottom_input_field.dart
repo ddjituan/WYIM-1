@@ -67,6 +67,8 @@ import '../../chat_kit_client.dart';
 import '../../l10n/S.dart';
 import '../../view_model/chat_view_model.dart';
 import 'actions.dart';
+import 'package:nim_chatkit_ui/view/money/money_chat_actions.dart';
+import 'package:nim_chatkit_ui/view/money/money_chat_flow.dart';
 import 'more_panel.dart';
 import 'record_panel.dart';
 import 'quick_reply/quick_reply_store.dart';
@@ -752,6 +754,23 @@ class BottomInputFieldState extends State<BottomInputField>
         title: S.of(context).bottomInputTooltipNamecard,
         icon: const Icon(Icons.person, size: 18, color: Color(0xFF232832)),
         onTap: _onUserCardActionTap));
+    if (Global.enableMoneyFeatures &&
+        widget.chatUIConfig?.enableMoneyChatActions == true) {
+      actions.addAll(
+        MoneyChatActions.buildMoreActions(
+          context: context,
+          redPacketTitle: S.of(context).bottomInputTooltipRedPacket,
+          transferTitle: S.of(context).bottomInputTooltipTransfer,
+          onSendRedPacket: MoneyChatFlow.onSendRedPacket,
+          onSendTransfer: MoneyChatFlow.onSendTransfer,
+          desktopToolbar: true,
+        ),
+      );
+    }
+    final extraActions = widget.chatUIConfig?.moreActions;
+    if (extraActions != null && extraActions.isNotEmpty) {
+      actions.addAll(extraActions);
+    }
     final bool historyEnabled =
         widget.chatUIConfig?.onDesktopHistoryTap != null;
     actions.add(ActionItem(
@@ -901,8 +920,94 @@ class BottomInputFieldState extends State<BottomInputField>
     }
   }
 
+  Widget _buildMobileAttachmentMenuItem({
+    required VoidCallback onTap,
+    required Widget icon,
+    required String label,
+    required Color primary,
+  }) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 48,
+            height: 48,
+            decoration: BoxDecoration(
+              color: primary.withOpacity(0.12),
+              shape: BoxShape.circle,
+            ),
+            alignment: Alignment.center,
+            child: icon,
+          ),
+          const SizedBox(height: 8),
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 14,
+              color: Color(0xff333333),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildMobileAttachmentMenu(VoidCallback onAlbumTap) {
     final Color primary = Theme.of(context).primaryColor;
+    final enableMoney = Global.enableMoneyFeatures &&
+        (widget.chatUIConfig?.enableMoneyChatActions ??
+            ChatKitClient.instance.chatUIConfig.enableMoneyChatActions);
+
+    final items = <Widget>[
+      _buildMobileAttachmentMenuItem(
+        onTap: onAlbumTap,
+        icon: Icon(Icons.photo_library_outlined, size: 24, color: primary),
+        label: S.of(context).bottomInputAttachmentAlbum,
+        primary: primary,
+      ),
+      _buildMobileAttachmentMenuItem(
+        onTap: () {
+          _hideMobileAttachmentMenu();
+          _onUserCardActionTap(
+              context, widget.conversationId, widget.conversationType);
+        },
+        icon: Icon(Icons.person, size: 24, color: primary),
+        label: S.of(context).bottomInputTooltipNamecard,
+        primary: primary,
+      ),
+    ];
+
+    if (enableMoney) {
+      final moneyActions = MoneyChatActions.buildMoreActions(
+        context: context,
+        redPacketTitle: S.of(context).bottomInputTooltipRedPacket,
+        transferTitle: S.of(context).bottomInputTooltipTransfer,
+        onSendRedPacket: MoneyChatFlow.onSendRedPacket,
+        onSendTransfer: MoneyChatFlow.onSendTransfer,
+      );
+      for (final action in moneyActions) {
+        items.add(
+          _buildMobileAttachmentMenuItem(
+            onTap: () {
+              _hideMobileAttachmentMenu();
+              final onTap = action.onTap;
+              if (onTap != null) {
+                unawaited(
+                  onTap(context, widget.conversationId, widget.conversationType),
+                );
+              }
+            },
+            icon: SizedBox(width: 24, height: 24, child: action.icon),
+            label: action.title ?? '',
+            primary: primary,
+          ),
+        );
+      }
+    }
+
     return Material(
       color: Colors.transparent,
       child: Container(
@@ -922,73 +1027,10 @@ class BottomInputFieldState extends State<BottomInputField>
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: onAlbumTap,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: 48,
-                    height: 48,
-                    decoration: BoxDecoration(
-                      color: primary.withOpacity(0.12),
-                      shape: BoxShape.circle,
-                    ),
-                    alignment: Alignment.center,
-                    child: Icon(
-                      Icons.photo_library_outlined,
-                      size: 24,
-                      color: primary,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    S.of(context).bottomInputAttachmentAlbum,
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: Color(0xff333333),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 24),
-            GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: () {
-                _hideMobileAttachmentMenu();
-                _onUserCardActionTap(
-                    context, widget.conversationId, widget.conversationType);
-              },
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: 48,
-                    height: 48,
-                    decoration: BoxDecoration(
-                      color: primary.withOpacity(0.12),
-                      shape: BoxShape.circle,
-                    ),
-                    alignment: Alignment.center,
-                    child: Icon(
-                      Icons.person,
-                      size: 24,
-                      color: primary,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    S.of(context).bottomInputTooltipNamecard,
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: Color(0xff333333),
-                    ),
-                  ),
-                ],
-              ),
-            ),
+            for (var i = 0; i < items.length; i++) ...[
+              if (i > 0) const SizedBox(width: 24),
+              items[i],
+            ],
             // const SizedBox(width: 24),
             // GestureDetector(
             //   behavior: HitTestBehavior.opaque,

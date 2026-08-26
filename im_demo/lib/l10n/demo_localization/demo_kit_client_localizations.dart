@@ -171,6 +171,54 @@ abstract class DemoKitClientLocalizations {
   /// **'Collect'**
   String get mineCollect;
 
+  /// No description provided for @mineWallet.
+  ///
+  /// In en, this message translates to:
+  /// **'Wallet'**
+  String get mineWallet;
+
+  /// No description provided for @walletMyBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'My balance'**
+  String get walletMyBalance;
+
+  /// No description provided for @walletBalanceDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance details'**
+  String get walletBalanceDetails;
+
+  /// No description provided for @walletTopUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Top up'**
+  String get walletTopUp;
+
+  /// No description provided for @walletWithdraw.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw'**
+  String get walletWithdraw;
+
+  /// No description provided for @walletContactCustomerService.
+  ///
+  /// In en, this message translates to:
+  /// **'Please contact customer service'**
+  String get walletContactCustomerService;
+
+  /// No description provided for @walletDetailsPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Temporarily unavailable'**
+  String get walletDetailsPaused;
+
+  /// No description provided for @walletServiceProvider.
+  ///
+  /// In en, this message translates to:
+  /// **'This service is provided by Tenpay'**
+  String get walletServiceProvider;
+
   /// No description provided for @mineAbout.
   ///
   /// In en, this message translates to:

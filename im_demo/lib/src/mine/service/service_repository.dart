@@ -203,7 +203,7 @@ class ServiceDataBundle {
 class ServiceRepository {
   static const String _fileExtension = '.json';
   static const String _builtInRemark = 'Zentra One';
-  static const String _builtInAppKey = 'f4acf0707e9c02c80e68bfb2ae4123c6';
+  static const String _builtInAppKey = 'fb6f906c19d8dead2be4159071d7f4e7';
   static const String _serviceListFile = 'service.json';
   static bool enableBuiltInService = true;
 

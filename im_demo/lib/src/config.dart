@@ -14,7 +14,7 @@ import 'package:netease_common_ui/base/default_language.dart';
 
 class IMDemoConfig {
   //云信IM appKey
-  static const AppKey = 'f4acf0707e9c02c80e68bfb2ae4123c6'; // 1
+  static const AppKey = 'fb6f906c19d8dead2be4159071d7f4e7'; // 1
 
   //高德Android Key
   static const AMapAndroid = 'your amap android key';

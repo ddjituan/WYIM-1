@@ -197,10 +197,10 @@
   },
   {
     "code": "101301",
-    "message_en": "IM disabled",
-    "message_zh": "IM 服务尚未开通，请按照“开始使用 IM 产品”指引在网易云信控制台完成开通后再试。",
+    "message_en": "Application service is not started.",
+    "message_zh": "应用服务未开启",
     "section": "应用错误码",
-    "message_vi": "Dịch vụ IM chưa được kích hoạt, vui lòng làm theo hướng dẫn \"Bắt đầu sử dụng sản phẩm IM\" trong bảng điều khiển NETEASE YunXin để hoàn tất kích hoạt trước khi thử lại."
+    "message_vi": "Dịch vụ ứng dụng chưa được khởi động."
   },
   {
     "code": "101302",

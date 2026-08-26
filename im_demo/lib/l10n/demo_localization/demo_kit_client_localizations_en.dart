@@ -48,6 +48,30 @@ class DemoKitClientLocalizationsEn extends DemoKitClientLocalizations {
   String get mineCollect => 'Collect';
 
   @override
+  String get mineWallet => 'Wallet';
+
+  @override
+  String get walletMyBalance => 'My balance';
+
+  @override
+  String get walletBalanceDetails => 'Balance details';
+
+  @override
+  String get walletTopUp => 'Top up';
+
+  @override
+  String get walletWithdraw => 'Withdraw';
+
+  @override
+  String get walletContactCustomerService => 'Please contact customer service';
+
+  @override
+  String get walletDetailsPaused => 'Temporarily unavailable';
+
+  @override
+  String get walletServiceProvider => 'This service is provided by Tenpay';
+
+  @override
   String get mineAbout => 'About';
 
   @override

@@ -48,6 +48,31 @@ class DemoKitClientLocalizationsVi extends DemoKitClientLocalizations {
   String get mineCollect => 'Yêu thích';
 
   @override
+  String get mineWallet => 'Ví';
+
+  @override
+  String get walletMyBalance => 'Số dư của tôi';
+
+  @override
+  String get walletBalanceDetails => 'Chi tiết số dư';
+
+  @override
+  String get walletTopUp => 'Nạp tiền';
+
+  @override
+  String get walletWithdraw => 'Rút tiền';
+
+  @override
+  String get walletContactCustomerService =>
+      'Vui lòng liên hệ bộ phận chăm sóc khách hàng';
+
+  @override
+  String get walletDetailsPaused => 'Tạm ngừng mở';
+
+  @override
+  String get walletServiceProvider => 'Dịch vụ này được cung cấp bởi Tenpay';
+
+  @override
   String get mineAbout => 'Giới thiệu Zentra One';
 
   @override

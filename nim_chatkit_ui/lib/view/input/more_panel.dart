@@ -41,6 +41,8 @@ import '../../helper/permission_dialog_helper.dart';
 import '../../l10n/S.dart';
 import '../../view_model/chat_view_model.dart';
 import 'actions.dart';
+import 'package:nim_chatkit_ui/view/money/money_chat_actions.dart';
+import 'package:nim_chatkit_ui/view/money/money_chat_flow.dart';
 
 class MorePanel extends StatefulWidget {
   const MorePanel(
@@ -121,13 +123,23 @@ class _MorePanelState extends BaseState<MorePanel> {
   }
 
   List<ActionItem> getActions(NIMConversationType conversationType) {
-    if (widget.moreActions != null) {
-      return [
-        if (widget.keepDefault) ..._defaultMoreActions(conversationType),
-        ...widget.moreActions!,
-      ];
+    final actions = <ActionItem>[
+      if (widget.keepDefault) ..._defaultMoreActions(conversationType),
+    ];
+    if (Global.enableMoneyFeatures &&
+        ChatKitClient.instance.chatUIConfig.enableMoneyChatActions) {
+      actions.addAll(
+        MoneyChatActions.buildMoreActions(
+          context: context,
+          onSendRedPacket: MoneyChatFlow.onSendRedPacket,
+          onSendTransfer: MoneyChatFlow.onSendTransfer,
+        ),
+      );
     }
-    return _defaultMoreActions(conversationType);
+    if (widget.moreActions != null) {
+      actions.addAll(widget.moreActions!);
+    }
+    return actions;
   }
 
   _onUserCardActionTap(

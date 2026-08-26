@@ -339,6 +339,10 @@ class _DesktopPictureViewerState extends State<DesktopPictureViewer> {
           child: Text(S.of(context).chatMessageActionCopy),
         ),
         PopupMenuItem<String>(
+          value: 'copyData',
+          child: Text(S.of(context).chatMessageActionCopyData),
+        ),
+        PopupMenuItem<String>(
           value: 'save',
           child: Text(S.of(context).chatMessageActionSave),
         ),
@@ -347,6 +351,11 @@ class _DesktopPictureViewerState extends State<DesktopPictureViewer> {
       if (value == 'copy') {
         unawaited(
           MediaAttachmentActions.copyImageToClipboard(chatMessage.nimMessage),
+        );
+      } else if (value == 'copyData') {
+        unawaited(
+          MediaAttachmentActions.copyMessageDataToClipboard(
+              chatMessage.nimMessage),
         );
       } else if (value == 'save') {
         unawaited(
@@ -505,6 +514,11 @@ class _DesktopPictureViewerState extends State<DesktopPictureViewer> {
     return PopMenuAction(
       onMessageCopy: (chatMessage) {
         unawaited(MediaAttachmentActions.copyImageToClipboard(
+            chatMessage.nimMessage));
+        return true;
+      },
+      onMessageCopyData: (chatMessage) {
+        unawaited(MediaAttachmentActions.copyMessageDataToClipboard(
             chatMessage.nimMessage));
         return true;
       },

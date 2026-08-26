@@ -1,0 +1,759 @@
+import 'package:common/common.dart';
+import 'package:flutter/material.dart';
+import 'package:nim_chatkit/im_kit_client.dart';
+import 'package:nim_chatkit_ui/chat_kit_client.dart';
+import 'package:nim_chatkit_ui/helper/chat_message_user_helper.dart';
+import 'package:nim_chatkit_ui/helper/navigation_helper.dart';
+import 'package:nim_chatkit_ui/l10n/S.dart';
+import 'package:nim_chatkit_ui/view/money/wechat_money_theme.dart';
+import 'package:nim_chatkit_ui/view/money/wechat_red_packet_detail_page.dart';
+import 'package:nim_chatkit_ui/view/money/wechat_red_packet_open_page.dart';
+import 'package:nim_chatkit_ui/view/money/wechat_transfer_receive_page.dart';
+
+class ChatKitMessageMoneyItem extends StatefulWidget {
+  const ChatKitMessageMoneyItem({
+    Key? key,
+    required this.money,
+    required this.isSelf,
+    this.senderDisplayName,
+    this.onRedPacketGrab,
+    this.onActionTap,
+    this.onRejectTap,
+    this.onRemindTap,
+  }) : super(key: key);
+
+  final ChatMoneyMessage money;
+  final bool isSelf;
+  final String? senderDisplayName;
+  final Future<String?> Function()? onRedPacketGrab;
+  final Future<bool?> Function()? onActionTap;
+  final Future<bool?> Function()? onRejectTap;
+  final Future<void> Function()? onRemindTap;
+
+  @override
+  State<ChatKitMessageMoneyItem> createState() => _ChatKitMessageMoneyItemState();
+}
+
+class _ChatKitMessageMoneyItemState extends State<ChatKitMessageMoneyItem> {
+  String? _targetDisplayName;
+
+  ChatMoneyMessage get money => widget.money;
+  bool get isSelf => widget.isSelf;
+  String? get senderDisplayName => widget.senderDisplayName;
+  Future<String?> Function()? get onRedPacketGrab => widget.onRedPacketGrab;
+  Future<bool?> Function()? get onActionTap => widget.onActionTap;
+  Future<bool?> Function()? get onRejectTap => widget.onRejectTap;
+  Future<void> Function()? get onRemindTap => widget.onRemindTap;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadTargetDisplayName();
+  }
+
+  @override
+  void didUpdateWidget(covariant ChatKitMessageMoneyItem oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.money.receiverId != widget.money.receiverId ||
+        oldWidget.money.redPacketExclusiveReceiverId !=
+            widget.money.redPacketExclusiveReceiverId) {
+      _loadTargetDisplayName();
+    }
+  }
+
+  String? get _targetAccountId {
+    if (money.isTransfer && _isGroupTransfer) {
+      return money.receiverId;
+    }
+    if (money.isRedPacket && money.isExclusiveRedPacket) {
+      return money.redPacketExclusiveReceiverId;
+    }
+    return null;
+  }
+
+  Future<void> _loadTargetDisplayName() async {
+    final accountId = _targetAccountId;
+    if (accountId == null || accountId.isEmpty) {
+      return;
+    }
+    var name = await accountId.getUserName();
+    if (name.isEmpty) {
+      name = accountId;
+    }
+    if (!mounted) {
+      return;
+    }
+    setState(() => _targetDisplayName = name);
+  }
+
+  String get _resolvedTargetName {
+    if (_targetDisplayName?.isNotEmpty == true) {
+      return _targetDisplayName!;
+    }
+    return _targetAccountId ?? '';
+  }
+
+  String get _senderLabel {
+    if (senderDisplayName != null && senderDisplayName!.isNotEmpty) {
+      return senderDisplayName!;
+    }
+    return money.senderId;
+  }
+
+  bool _hasSelfClaimed(String accountId) {
+    final state = money.effectiveRedPacketState;
+    return state?.receivers.any((e) => e.username == accountId) ?? false;
+  }
+
+  bool _isExclusiveClaimed() {
+    if (_isRedPacketEmpty()) {
+      return true;
+    }
+    if (!money.isPending) {
+      return true;
+    }
+    final target = money.redPacketExclusiveReceiverId;
+    if (target != null && target.isNotEmpty) {
+      return _hasSelfClaimed(target);
+    }
+    return false;
+  }
+
+  bool get _isTransferParty {
+    final accountId = IMKitClient.account() ?? '';
+    if (accountId.isEmpty) {
+      return false;
+    }
+    if (isSelf || money.senderId == accountId) {
+      return true;
+    }
+    final target = money.receiverId;
+    return target != null && target.isNotEmpty && target == accountId;
+  }
+
+  bool get _isGroupTransfer {
+    if (!money.isTransfer) {
+      return false;
+    }
+    final teamId = money.transferTeamId;
+    if (teamId != null && teamId.isNotEmpty) {
+      return true;
+    }
+    return money.transferSubType == MoneyApiService.transferTypeGroup;
+  }
+
+  bool _isNotTargetParticipant(String accountId) {
+    if (accountId.isEmpty || isSelf) {
+      return false;
+    }
+    if (money.isTransfer && _isGroupTransfer) {
+      final target = money.receiverId;
+      return target != null && target.isNotEmpty && target != accountId;
+    }
+    if (money.isRedPacket && money.isExclusiveRedPacket) {
+      final target = money.redPacketExclusiveReceiverId;
+      return target != null && target.isNotEmpty && target != accountId;
+    }
+    return false;
+  }
+
+  bool _isRedPacketExpired() {
+    final state = money.effectiveRedPacketState;
+    if (state == null || state.expiredTs <= 0) {
+      return false;
+    }
+    return ChatMoneyMessage.isEpochExpired(state.expiredTs);
+  }
+
+  bool _isRedPacketEmpty() {
+    final state = money.effectiveRedPacketState;
+    if (state == null) {
+      return false;
+    }
+    final remain = double.tryParse(state.remainAmount) ?? 0;
+    return state.remainNum <= 0 || remain <= 0;
+  }
+
+  bool get _canOpenRedPacket {
+    if (!money.isRedPacket || isSelf) {
+      return false;
+    }
+    final accountId = IMKitClient.account() ?? '';
+    if (accountId.isEmpty) {
+      return false;
+    }
+    return money.canTakeAction(accountId) && onRedPacketGrab != null;
+  }
+
+  bool get _showRedPacketDimmed {
+    if (!money.isRedPacket) {
+      return false;
+    }
+    if (isSelf) {
+      return !money.isPending;
+    }
+    final accountId = IMKitClient.account() ?? '';
+    if (_isNotTargetParticipant(accountId)) {
+      return _isRedPacketExpired() || _isExclusiveClaimed();
+    }
+    return _hasSelfClaimed(accountId) ||
+        _isRedPacketExpired() ||
+        _isRedPacketEmpty() ||
+        !money.isPending;
+  }
+
+  bool get _showTransferDimmed {
+    if (!money.isTransfer) {
+      return false;
+    }
+    final accountId = IMKitClient.account() ?? '';
+    if (_isNotTargetParticipant(accountId)) {
+      return true;
+    }
+    return !money.isPending;
+  }
+
+  Future<void> _handleTap(BuildContext context) async {
+    if (money.isRedPacket) {
+      await _handleRedPacketTap(context);
+      return;
+    }
+    if (money.isTransfer) {
+      await _handleTransferTap(context);
+    }
+  }
+
+  Future<void> _handleRedPacketTap(BuildContext context) async {
+    final accountId = IMKitClient.account() ?? '';
+    if (_isNotTargetParticipant(accountId) ||
+        isSelf ||
+        _hasSelfClaimed(accountId) ||
+        !money.isPending) {
+      await NavigationHelper.pushPage<void>(
+        context,
+        (_) => WeChatRedPacketDetailPage(
+          money: money,
+          senderDisplayName: _senderLabel,
+        ),
+      );
+      return;
+    }
+
+    if (_canOpenRedPacket) {
+      await WeChatRedPacketOpenPage.show(
+        context,
+        money: money,
+        senderDisplayName: _senderLabel,
+        onOpen: onRedPacketGrab,
+      );
+      return;
+    }
+
+    if (_isRedPacketExpired()) {
+      ChatToast.toast(S.of().moneyToastExpired);
+      return;
+    }
+    if (_isRedPacketEmpty()) {
+      ChatToast.toast(S.of().moneyToastEmpty);
+      return;
+    }
+
+    await NavigationHelper.pushPage<void>(
+      context,
+      (_) => WeChatRedPacketDetailPage(
+        money: money,
+        senderDisplayName: _senderLabel,
+      ),
+    );
+  }
+
+  Future<void> _handleTransferTap(BuildContext context) async {
+    final accountId = IMKitClient.account() ?? '';
+    final observer = _isNotTargetParticipant(accountId);
+    final canReject =
+        !observer && money.canRejectTransfer(accountId) && onRejectTap != null;
+
+    await NavigationHelper.pushPage<bool>(
+      context,
+      (_) => WeChatTransferReceivePage(
+        money: money,
+        senderDisplayName: _senderLabel,
+        peerDisplayName: isSelf || observer ? money.receiverId : _senderLabel,
+        isSelf: isSelf,
+        observer: observer,
+        onConfirm:
+            observer ? () async => false : (onActionTap ?? () async => false),
+        onReject: canReject ? onRejectTap : null,
+        onRemind: !observer && isSelf && money.isPending ? onRemindTap : null,
+      ),
+    );
+  }
+
+  String _bubbleTitle() {
+    if (money.isRedPacket) {
+      final greeting = money.title.trim();
+      return greeting.isNotEmpty ? greeting : S.of().moneyGreetingDefault;
+    }
+    return S.of().moneyBubbleTransfer;
+  }
+
+  String? _bubbleSubtitle() {
+    if (money.isTransfer) {
+      if (money.amount.isEmpty) {
+        return null;
+      }
+      return '¥${money.amount}';
+    }
+    return null;
+  }
+
+  String _redPacketGreetingText() {
+    if (money.isExclusiveRedPacket) {
+      final name = _resolvedTargetName;
+      if (name.isNotEmpty) {
+        return S.of().moneyBubbleExclusiveFor(name);
+      }
+    }
+    final greeting = money.title.trim();
+    return greeting.isNotEmpty ? greeting : S.of().moneyGreetingDefault;
+  }
+
+  String? _redPacketStatusText() {
+    if (money.isExclusiveRedPacket) {
+      if (_isRedPacketExpired()) {
+        return S.of().moneyBubbleExpired;
+      }
+      if (_isExclusiveClaimed()) {
+        return S.of().moneyBubbleClaimed;
+      }
+      final greeting = money.title.trim();
+      return greeting.isNotEmpty ? greeting : S.of().moneyGreetingDefault;
+    }
+    final accountId = IMKitClient.account() ?? '';
+    if (_isNotTargetParticipant(accountId)) {
+      return S.of().moneyBubbleNoNeedClaim;
+    }
+    if (!_showRedPacketDimmed) {
+      return null;
+    }
+    if (_isRedPacketExpired()) {
+      return S.of().moneyBubbleExpired;
+    }
+    if (_isRedPacketEmpty() && !isSelf) {
+      return S.of().moneyBubbleAllClaimed;
+    }
+    return S.of().moneyBubbleClaimed;
+  }
+
+  String _transferAmountText() {
+    if (_isGroupTransfer) {
+      final name = _resolvedTargetName.isNotEmpty
+          ? _resolvedTargetName
+          : (money.receiverId ?? '');
+      if (_isTransferParty && money.amount.isNotEmpty) {
+        return S.of().moneyBubbleGroupTransferToAmount(name, money.amount);
+      }
+      return S.of().moneyBubbleGroupTransferTo(name);
+    }
+    if (money.amount.isEmpty) {
+      return S.of().moneyBubbleTransfer;
+    }
+    return '¥${money.amount}';
+  }
+
+  String _transferStatusText() {
+    final accountId = IMKitClient.account() ?? '';
+    final state = money.transferState;
+    final isRejected = state == ChatMoneyMessage.transferStateRejected ||
+        state == ChatMoneyMessage.transferStateRefunded;
+    final isDone = _showTransferDimmed || !money.isPending;
+
+    if (_isGroupTransfer && !_isTransferParty) {
+      if (isRejected) {
+        return S.of().moneyBubbleRefunded;
+      }
+      if (isDone) {
+        return S.of().moneyBubblePeerReceived;
+      }
+      return S.of().moneyBubbleNoNeedReceive;
+    }
+    if (_isNotTargetParticipant(accountId)) {
+      return S.of().moneyBubbleNoNeedReceive;
+    }
+    if (_showTransferDimmed) {
+      if (isRejected) {
+        return S.of().moneyBubbleRefunded;
+      }
+      return isSelf
+          ? S.of().moneyBubblePeerReceived
+          : S.of().moneyBubbleReceived;
+    }
+    return isSelf ? S.of().moneyBubbleWaitPeer : S.of().moneyBubbleWaitYou;
+  }
+
+  String _bubbleFooterStatus() {
+    if (money.isRedPacket) {
+      if (_showRedPacketDimmed) {
+        if (_isRedPacketExpired()) {
+          return S.of().moneyBubbleExpired;
+        }
+        if (_isRedPacketEmpty() && !isSelf) {
+          return S.of().moneyBubbleAllClaimed;
+        }
+        return S.of().moneyBubbleClaimed;
+      }
+      return '';
+    }
+    if (money.isTransfer) {
+      return '';
+    }
+    return '';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final dimmed = _showRedPacketDimmed || _showTransferDimmed;
+
+    String bgPath;
+    String iconPath;
+    if (money.isRedPacket) {
+      bgPath = isSelf
+          ? 'images/redpacket/im_redpacket_right_bg.webp'
+          : 'images/redpacket/im_redpacket_left_bg.webp';
+      iconPath = 'images/redpacket/icon_small_redpacket.webp';
+    } else {
+      bgPath = dimmed
+          ? (isSelf
+              ? 'images/redpacket/im_chat_transfer_right_bg_disable.webp'
+              : 'images/redpacket/im_chat_transfer_left_bg_disable.webp')
+          : (isSelf
+              ? 'images/redpacket/im_chat_transfer_right_bg.webp'
+              : 'images/redpacket/im_chat_transfer_left_bg.webp');
+      iconPath = dimmed
+          ? 'images/redpacket/im_transfer_success.webp'
+          : 'images/redpacket/im_transfer.webp';
+    }
+
+    final title = _bubbleTitle();
+    final subtitle = _bubbleSubtitle();
+    final footerStatus = _bubbleFooterStatus();
+    final brand = money.isRedPacket
+        ? S.of().moneyBrandRedPacket
+        : S.of().moneyBrandTransfer;
+
+    final titleColor =
+        money.isRedPacket ? const Color(0xFFFFF0C8) : Colors.white;
+    final subtitleColor = money.isRedPacket
+        ? const Color(0xFFFFF4D9)
+        : Colors.white.withValues(alpha: 0.95);
+
+    final content = money.isTransfer
+        ? _buildTransferBubbleContent(
+            iconPath: iconPath,
+            amountText: _transferAmountText(),
+            statusText: _transferStatusText(),
+            brand: brand,
+          )
+        : money.isRedPacket
+            ? _buildRedPacketBubbleContent(
+                iconPath: iconPath,
+                greetingText: _redPacketGreetingText(),
+                statusText: _redPacketStatusText(),
+                brand: brand,
+                dimmed: dimmed,
+              )
+            : _buildBubbleContent(
+            iconPath: iconPath,
+            title: title,
+            subtitle: subtitle,
+            titleColor: titleColor,
+            subtitleColor: subtitleColor,
+            brand: brand,
+            footerStatus: footerStatus,
+          );
+
+    Widget bubble = ClipRRect(
+      borderRadius: BorderRadius.circular(8),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          minHeight:
+              money.isTransfer ? WeChatMoneyTheme.transferBubbleMinHeight : 0,
+        ),
+        child: SizedBox(
+          width: WeChatMoneyTheme.bubbleWidth,
+          child: Stack(
+            fit: StackFit.passthrough,
+            children: [
+              Positioned.fill(
+                child: Image.asset(
+                  bgPath,
+                  package: kPackage,
+                  fit: BoxFit.fill,
+                  errorBuilder: (_, __, ___) => Container(
+                    color: money.isRedPacket
+                        ? WeChatMoneyTheme.redPacketDeep
+                        : WeChatMoneyTheme.transferPrimary,
+                  ),
+                ),
+              ),
+              Padding(
+                padding: EdgeInsets.fromLTRB(
+                  money.isRedPacket && !isSelf ? 16 : 12,
+                  10,
+                  12,
+                  money.isTransfer ? 10 : 8,
+                ),
+                child: content,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    if (dimmed && money.isRedPacket) {
+      bubble = Opacity(
+        opacity: WeChatMoneyTheme.dimRedPacketOpacity,
+        child: bubble,
+      );
+    }
+
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () => _handleTap(context),
+      child: bubble,
+    );
+  }
+
+  Widget _buildBubbleContent({
+    required String iconPath,
+    required String title,
+    required String? subtitle,
+    required Color titleColor,
+    required Color subtitleColor,
+    required String brand,
+    required String footerStatus,
+  }) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Image.asset(
+              iconPath,
+              package: kPackage,
+              width: 36,
+              height: 36,
+              fit: BoxFit.contain,
+              errorBuilder: (_, __, ___) => Icon(
+                money.isRedPacket ? Icons.redeem : Icons.payments_outlined,
+                size: 28,
+                color: titleColor,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w500,
+                      color: titleColor,
+                      height: 1.25,
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  if (subtitle != null) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      subtitle,
+                      style: TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w600,
+                        color: subtitleColor,
+                        height: 1.1,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            Text(
+              brand,
+              style: TextStyle(
+                fontSize: 11,
+                color: Colors.white.withValues(alpha: 0.88),
+              ),
+            ),
+            const Spacer(),
+            if (footerStatus.isNotEmpty)
+              Text(
+                footerStatus,
+                style: TextStyle(
+                  fontSize: 11,
+                  color: Colors.white.withValues(alpha: 0.78),
+                ),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _buildRedPacketBubbleContent({
+    required String iconPath,
+    required String greetingText,
+    required String? statusText,
+    required String brand,
+    required bool dimmed,
+  }) {
+    const titleColor = Color(0xFFFFF0C8);
+    final subtitleColor = titleColor.withValues(alpha: dimmed ? 0.75 : 0.92);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Image.asset(
+              iconPath,
+              package: kPackage,
+              width: 36,
+              height: 36,
+              fit: BoxFit.contain,
+              errorBuilder: (_, __, ___) => const Icon(
+                Icons.redeem,
+                size: 28,
+                color: titleColor,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    greetingText,
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w500,
+                      color: titleColor.withValues(alpha: dimmed ? 0.82 : 1),
+                      height: 1.25,
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  if (statusText != null) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      statusText,
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w400,
+                        color: subtitleColor,
+                        height: 1.2,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Text(
+          brand,
+          style: TextStyle(
+            fontSize: 11,
+            color: Colors.white.withValues(alpha: 0.88),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildTransferBubbleContent({
+    required String iconPath,
+    required String amountText,
+    required String statusText,
+    required String brand,
+  }) {
+    const textColor = Colors.white;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Image.asset(
+              iconPath,
+              package: kPackage,
+              width: 36,
+              height: 36,
+              fit: BoxFit.contain,
+              errorBuilder: (_, __, ___) => const Icon(
+                Icons.payments_outlined,
+                size: 28,
+                color: textColor,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    amountText,
+                    style: const TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w600,
+                      color: textColor,
+                      height: 1.15,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    statusText,
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w400,
+                      color: textColor.withValues(alpha: 0.95),
+                      height: 1.2,
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Text(
+          brand,
+          style: TextStyle(
+            fontSize: 11,
+            color: Colors.white.withValues(alpha: 0.88),
+          ),
+        ),
+      ],
+    );
+  }
+}

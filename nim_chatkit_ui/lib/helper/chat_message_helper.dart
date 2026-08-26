@@ -7,6 +7,7 @@ import 'dart:convert';
 import 'dart:math';
 
 import 'package:common/encrypt.dart';
+import 'package:common/chat_money_message.dart';
 import 'package:common/user_type.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -52,6 +53,8 @@ import '../view/chat_kit_message_list/item/chat_kit_message_multi_line_text_item
 import '../view/chat_kit_message_list/item/chat_kit_message_nonsupport_item.dart';
 import '../view/chat_kit_message_list/item/chat_kit_message_notify_item.dart';
 import '../view/chat_kit_message_list/item/chat_kit_message_text_item.dart';
+import '../model/red_packet_claim_tip.dart';
+import '../model/revoke_custom_message.dart';
 import '../view/chat_kit_message_list/item/chat_kit_message_tips_item.dart';
 import '../view/chat_kit_message_list/item/chat_kit_message_video_item.dart';
 import '../view/chat_kit_message_list/widgets/chat_forward_dialog.dart';
@@ -584,6 +587,57 @@ class ChatMessageHelper {
         }
         break;
       case NIMMessageType.custom:
+        String? customRaw;
+        try {
+          customRaw = message.attachment?.raw;
+        } catch (_) {
+          customRaw = null;
+        }
+        if (customRaw != null && customRaw.isNotEmpty) {
+          try {
+            final decoded = jsonDecode(customRaw);
+            if (decoded is Map) {
+              final payload = Map<String, dynamic>.from(decoded);
+              final claimTip = RedPacketClaimTipData.fromPayloadMap(payload);
+              if (claimTip != null) {
+                brief = claimTip.buildDisplayText(
+                  i18n: S.of(),
+                  viewerAccountId: IMKitClient.account(),
+                );
+                break;
+              }
+            }
+          } catch (_) {}
+        }
+        final money = ChatMoneyMessage.fromAttachment(
+          customMessageKey: message.text,
+          raw: customRaw,
+          fallbackSenderId: message.senderId,
+          fallbackCreateTime: message.createTime,
+        );
+        if (money != null) {
+          if (money.isRedPacket) {
+            final greeting = money.title.trim().isNotEmpty
+                ? money.title.trim()
+                : S.of().moneyGreetingDefault;
+            brief = S.of().moneyBriefRedPacket(greeting);
+          } else if (money.isTransfer) {
+            if (money.isTransferRejected) {
+              brief =
+                  '${S.of().moneyConversationTransfer} ${S.of().moneyBubbleRefunded}';
+            } else if (!money.isPending) {
+              brief = S.of().moneyBriefTransferDone;
+            } else {
+              final title = money.title.trim().isNotEmpty
+                  ? money.title.trim()
+                  : S.of().moneyBubbleTransfer;
+              brief = S.of().moneyBriefTransfer(title);
+            }
+          } else {
+            brief = money.brief;
+          }
+          break;
+        }
         var mergedMessage = MergeMessageHelper.parseMergeMessage(message);
         if (mergedMessage != null) {
           brief = S.of().chatMessageBriefChatHistory;
@@ -1731,6 +1785,16 @@ Widget buildHistoryMessage(
         break;
       }
       if (message.messageType == NIMMessageType.custom) {
+        final claimTip = RedPacketClaimTipData.fromMessage(message);
+        if (claimTip != null) {
+          content = ChatKitMessageTipsItem(message: message);
+          break;
+        }
+        final revokeMessage = RevokeCustomMessageData.fromMessage(message);
+        if (revokeMessage != null) {
+          content = ChatKitMessageTipsItem(message: message);
+          break;
+        }
         var mergedMessage = MergeMessageHelper.parseMergeMessage(message);
         var multiLineMap = MessageHelper.parseMultiLineMessage(message);
         var multiLineTitle = multiLineMap?[ChatMessage.keyMultiLineTitle];

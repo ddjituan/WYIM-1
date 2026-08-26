@@ -38,6 +38,7 @@
   "chatMessageVideoSaveFail": "视频保存失败",
   "chatMessageImageSaveFail": "图片保存失败",
   "chatMessageActionCopy": "复制",
+  "chatMessageActionCopyData": "复制数据",
   "chatMessageActionSave": "保存",
   "chatMessageActionReply": "回复",
   "chatMessageActionEdit": "编辑",
@@ -942,6 +943,8 @@
 		}
 	}
   ,"bottomInputTooltipMessageTime":"消息时间"
+  ,"bottomInputTooltipRedPacket":"红包"
+  ,"bottomInputTooltipTransfer":"转账"
   ,"bottomInputToggleAccountType":"账号类型"
   ,"bottomInputToggleDeviceInfo":"设备信息"
   ,"chatDeviceInfoCopied":"设备信息已复制"
@@ -950,4 +953,132 @@
   ,"chatUserLevelNormal":"普通星"
   ,"chatUserLevelAdvanced":"高级星"
   ,"chatUserLevelCore":"核心星"
+  ,"moneyActionSendRedPacket":"红包"
+  ,"moneyActionTransfer":"转账"
+  ,"moneySendRedPacketTitle":"发红包"
+  ,"moneySendTransferTitle":"转账"
+  ,"moneyGreetingDefault":"恭喜发财，大吉大利"
+  ,"moneyModeLuck":"拼手气红包"
+  ,"moneyModeNormal":"普通红包"
+  ,"moneyModeExclusive":"专属红包"
+  ,"moneyExclusiveTo":"发给谁"
+  ,"moneyRedPacketCount":"红包个数"
+  ,"moneySingleAmount":"单个金额"
+  ,"moneyTotalAmount":"总金额"
+  ,"moneyAmount":"金额"
+  ,"moneyGreeting":"祝福语"
+  ,"moneyFillCount":"填写红包个数"
+  ,"moneyCountUnit":"个"
+  ,"moneyGroupMemberCount":"本群共{count}人"
+  ,"@moneyGroupMemberCount":{"placeholders":{"count":{"type":"int"}}}
+  ,"moneyRedPacketClaimVisibleHint":"红包被领取后，领取金额对群成员可见"
+  ,"moneyLoadingMembers":"加载中..."
+  ,"moneySelectMember":"请选择"
+  ,"moneySelectExclusive":"请选择发给谁"
+  ,"moneyEnterAmount":"请输入红包金额"
+  ,"moneyEnterCount":"请输入红包个数"
+  ,"moneyNoMembers":"暂无可选群成员"
+  ,"moneyRedPacketNormalHint":"共 {count} 个红包，合计 ¥{amount}"
+  ,"@moneyRedPacketNormalHint":{"placeholders":{"count":{"type":"int"},"amount":{"type":"String"}}}
+  ,"moneyRedPacketLuckHint":"拼手气红包，总金额将随机分配"
+  ,"moneyRedPacketExclusiveHint":"仅指定成员可领取"
+  ,"moneyRedPacketSubmit":"塞钱进红包"
+  ,"moneyRedPacketPayHint":"可直接使用余额发红包"
+  ,"moneyRedPacketRefundHint":"未领取的红包，将于24小时后发起退款"
+  ,"moneyTransferTo":"转账给 {name}"
+  ,"@moneyTransferTo":{"placeholders":{"name":{"type":"String"}}}
+  ,"moneyTransferAddRemark":"添加转账说明"
+  ,"moneyRemarkHint":"收付款双方可见，最多 60 个字。"
+  ,"moneyTransferRemarkTitle":"转账说明"
+  ,"moneyTransferAmountLabel":"转账金额"
+  ,"moneyTransferIdLabel":"ID: {id}"
+  ,"@moneyTransferIdLabel":{"placeholders":{"id":{"type":"String"}}}
+  ,"moneyTransferPayTo":"向{name}转账"
+  ,"@moneyTransferPayTo":{"placeholders":{"name":{"type":"String"}}}
+  ,"moneyPay":"支付"
+  ,"moneyPaymentSuccess":"支付成功"
+  ,"moneyTransferWaitNameConfirm":"待{name}确认收款"
+  ,"@moneyTransferWaitNameConfirm":{"placeholders":{"name":{"type":"String"}}}
+  ,"moneyEnterTransferAmount":"请输入转账金额"
+  ,"moneyPaying":"正在支付..."
+  ,"moneyBrandRedPacket":"红包"
+  ,"moneyBrandTransfer":"转账"
+  ,"moneyBubbleTransfer":"转账"
+  ,"moneyBubbleExpired":"已过期"
+  ,"moneyBubbleAllClaimed":"已被领完"
+  ,"moneyBubbleClaimed":"已领取"
+  ,"moneyBubbleRefunded":"已退还"
+  ,"moneyBubbleReceived":"已收款"
+  ,"moneyBubblePeerReceived":"已被接收"
+  ,"moneyBubbleWaitPeer":"你发起了一笔转账"
+  ,"moneyBubbleWaitYou":"请确认收款"
+  ,"moneyBubbleNoNeedReceive":"你无需收款"
+  ,"moneyBubbleNoNeedClaim":"你无需领取"
+  ,"moneyTipsYouClaimed":"🧧 你领取了{name}的红包"
+  ,"@moneyTipsYouClaimed":{"placeholders":{"name":{"type":"String"}}}
+  ,"moneyTipsClaimedYours":"🧧 {name}领取了你的红包"
+  ,"@moneyTipsClaimedYours":{"placeholders":{"name":{"type":"String"}}}
+  ,"moneyBubbleExclusiveFor":"给{name}的红包"
+  ,"@moneyBubbleExclusiveFor":{"placeholders":{"name":{"type":"String"}}}
+  ,"moneyBubbleGroupTransferTo":"向{name}转账"
+  ,"@moneyBubbleGroupTransferTo":{"placeholders":{"name":{"type":"String"}}}
+  ,"moneyBubbleGroupTransferToAmount":"向{name}转账¥{amount}"
+  ,"@moneyBubbleGroupTransferToAmount":{"placeholders":{"name":{"type":"String"},"amount":{"type":"String"}}}
+  ,"moneyToastExpired":"该红包已过期"
+  ,"moneyToastEmpty":"手慢了，红包派完了"
+  ,"moneyRedPacketDetailTitle":"红包详情"
+  ,"moneyRedPacketFrom":"{name}发出的红包"
+  ,"@moneyRedPacketFrom":{"placeholders":{"name":{"type":"String"}}}
+  ,"moneySavedToBalance":"已存入零钱，可用于发红包 >"
+  ,"moneyClaimProgress":"已领取{claimed}/{total}个，共{claimedAmount}/{totalAmount}元"
+  ,"@moneyClaimProgress":{"placeholders":{"claimed":{"type":"int"},"total":{"type":"int"},"claimedAmount":{"type":"String"},"totalAmount":{"type":"String"}}}
+  ,"moneyNoClaimYet":"还没有人领取"
+  ,"moneyBestLuck":"手气最佳"
+  ,"moneyOpenDetail":"查看领取详情 >"
+  ,"moneyClaimedLabel":"已领取"
+  ,"moneyTransferRejectTitle":"退还转账"
+  ,"moneyTransferRejectConfirm":"确认退还这笔转账？"
+  ,"moneyTransferSelfInit":"你发起了一笔转账"
+  ,"moneyTransferReceived":"你已收款，资金已存入余额"
+  ,"moneyTransferRejected":"你已退还，资金将退回对方"
+  ,"moneyTransferWaitPeer":"待对方收款"
+  ,"moneyTransferWaitYou":"待你收款"
+  ,"moneyTransferPeerReceived":"对方已收款"
+  ,"moneyTransferPeerRefunded":"对方已退还"
+  ,"moneyTransferNameReceived":"{name}已收款"
+  ,"@moneyTransferNameReceived":{"placeholders":{"name":{"type":"String"}}}
+  ,"moneyConfirmReceive":"确认收款"
+  ,"moneyReceive":"收款"
+  ,"moneyRefund":"退还"
+  ,"moneyDone":"完成"
+  ,"moneyTransferExpireHint":"1天内未确认，将退还给对方"
+  ,"moneyTransferExpireHintSender":"1天内对方未收款，将退还给你。"
+  ,"moneyTransferExpireHintReceiver":"1天内未确认，将退还给对方。"
+  ,"moneyRemindPeerReceive":"提醒对方收款"
+  ,"moneyRemindDialogTitle":"提醒对方收款"
+  ,"moneyTransferRemindMessage":"你有一笔待接收的转账"
+  ,"moneyRemindDialogDesc":"你将在聊天里发送一条消息，对方将收到一次收款提醒（不可撤回）。"
+  ,"moneyRemindSend":"发送提醒"
+  ,"moneyTransferTime":"转账时间"
+  ,"moneyReceiveTime":"收款时间"
+  ,"moneyBillDetail":"账单详情"
+  ,"moneyBalanceLabel":"余额"
+  ,"moneyOnlyExclusive":"仅{name}可领取"
+  ,"@moneyOnlyExclusive":{"placeholders":{"name":{"type":"String"}}}
+  ,"moneyExclusivePacket":"专属红包"
+  ,"moneyBriefRedPacket":"[红包] {greeting}"
+  ,"@moneyBriefRedPacket":{"placeholders":{"greeting":{"type":"String"}}}
+  ,"moneyBriefTransfer":"[转账] {title}"
+  ,"@moneyBriefTransfer":{"placeholders":{"title":{"type":"String"}}}
+  ,"moneyBriefTransferDone":"[转账] 已处理"
+  ,"moneyConversationRedPacket":"[红包]"
+  ,"moneyConversationTransfer":"[转账]"
+  ,"moneyConversationPendingTransfer":"待接收转账"
+  ,"moneyRedPacketOf":"{name}的红包"
+  ,"@moneyRedPacketOf":{"placeholders":{"name":{"type":"String"}}}
+  ,"moneyClaimFinished":"{count}个红包共{amount}元"
+  ,"@moneyClaimFinished":{"placeholders":{"count":{"type":"int"},"amount":{"type":"String"}}}
+  ,"moneyCurrencyYuan":"元"
+  ,"moneyAmountWithUnit":"{amount}元"
+  ,"@moneyAmountWithUnit":{"placeholders":{"amount":{"type":"String"}}}
 }

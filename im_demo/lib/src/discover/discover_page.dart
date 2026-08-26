@@ -416,9 +416,8 @@ class DiscoverPageState extends State<DiscoverPage> with RouteAware {
     if (_useProxy && _proxyTestMode && (_isAndroid || _isIOS)) {
       _retryWithProxy();
     }
-    _restoreFuture = _useProxy && _proxyTestMode
-        ? _applyTestUrl()
-        : _restoreCachedUrl();
+    _restoreFuture =
+        _useProxy && _proxyTestMode ? _applyTestUrl() : _restoreCachedUrl();
     Future.microtask(() {
       final route = ModalRoute.of(context);
       if (route != null) {
@@ -444,44 +443,27 @@ class DiscoverPageState extends State<DiscoverPage> with RouteAware {
     if (!_useProxy || (!Platform.isAndroid && !Platform.isIOS)) {
       return;
     }
-    _onUserProfileChangedSubscription = NimCore
-        .instance
-        .userService
-        .onUserProfileChanged
-        .listen((event) {
-          final accountId = getIt<IMLoginService>().userInfo?.accountId;
+    _onUserProfileChangedSubscription =
+        NimCore.instance.userService.onUserProfileChanged.listen((event) {
+      final accountId = getIt<IMLoginService>().userInfo?.accountId;
 
-          if (accountId == null) {
-            return;
+      if (accountId == null) {
+        return;
+      }
+      for (final user in event) {
+        if (user.accountId == accountId) {
+          final credentials = UserProfileFields.proxyCredentialsOf(user);
+          if (credentials != null) {
+            DiscoverProxyBridge.enable(
+              host: credentials.host,
+              port: credentials.port,
+              username: credentials.username,
+              password: credentials.password,
+            );
           }
-          for (final user in event) {
-            if (user.accountId == accountId) {
-              print("ddd==UserProfile changed ${user.serverExtension}");
-              final pStr = user.serverExtension;
-              if (pStr != null) {
-                final parts = pStr.split('|');
-                if (parts.length == 3) {
-                  final hostPort = parts[0].split(':');
-                  if (hostPort.length == 2) {
-                    final host = hostPort[0];
-                    final port = int.tryParse(hostPort[1]);
-                    if (port != null) {
-                      print(
-                        "ddd==Enabling proxy with host=$host port=$port username=${parts[1]}",
-                      );
-                      DiscoverProxyBridge.enable(
-                        host: host,
-                        port: port,
-                        username: parts[1],
-                        password: parts[2],
-                      );
-                    }
-                  }
-                }
-              }
-            }
-          }
-        });
+        }
+      }
+    });
   }
 
   Future<void> _restoreCachedUrl() async {
@@ -714,11 +696,9 @@ class DiscoverPageState extends State<DiscoverPage> with RouteAware {
     final params = NIMUserUpdateParam(
       serverExtension: json.encode(mapExtension),
     );
-    print("ddd==updateSelfUserProfile params: ${params.serverExtension}");
     final res = await NimCore.instance.userService.updateSelfUserProfile(
       params,
     );
-    print("ddd==updateSelfUserProfile result: $res");
 
     // final config = DiscoverProxyBridge.defaultConfig;
     // await DiscoverProxyBridge.enable(

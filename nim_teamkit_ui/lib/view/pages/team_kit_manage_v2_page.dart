@@ -24,7 +24,7 @@ import 'package:nim_teamkit_ui/helper/navigation_helper.dart';
 
 import 'team_kit_manager_list_page.dart';
 import 'team_kit_member_list_page.dart';
-import 'team_kit_sensitive_words_page.dart';
+// import 'team_kit_sensitive_words_page.dart';
 
 class TeamKitManageV2Page extends StatefulWidget {
   const TeamKitManageV2Page({Key? key, required this.team}) : super(key: key);
@@ -68,7 +68,7 @@ class _TeamKitManageV2PageState extends State<TeamKitManageV2Page> {
   late NIMTeamAgreeMode _agreeMode;
   late NIMTeamInviteMode _inviteMode;
   late NIMTeamUpdateInfoMode _updateInfoMode;
-  late String _sensitiveWords;
+  // late String _sensitiveWords;
   String _aitPrivilege = aitPrivilegeAll;
   StreamSubscription<NIMTeam>? _teamInfoSubscription;
   bool _updatingJoinMode = false;
@@ -102,7 +102,7 @@ class _TeamKitManageV2PageState extends State<TeamKitManageV2Page> {
     _agreeMode = _team.agreeMode;
     _inviteMode = _team.inviteMode;
     _updateInfoMode = _team.updateInfoMode;
-    _sensitiveWords = _team.intro ?? '';
+    // _sensitiveWords = _team.intro ?? '';
     _applyServerExtension(_team.serverExtension);
     _muteAll = _isTeamMuted(_team);
     _teamInfoSubscription =
@@ -114,7 +114,7 @@ class _TeamKitManageV2PageState extends State<TeamKitManageV2Page> {
           _agreeMode = teamInfo.agreeMode;
           _inviteMode = teamInfo.inviteMode;
           _updateInfoMode = teamInfo.updateInfoMode;
-          _sensitiveWords = teamInfo.intro ?? _sensitiveWords;
+          // _sensitiveWords = teamInfo.intro ?? _sensitiveWords;
           _applyServerExtension(teamInfo.serverExtension);
           _muteAll = _isTeamMuted(teamInfo);
         });
@@ -141,7 +141,7 @@ class _TeamKitManageV2PageState extends State<TeamKitManageV2Page> {
         _agreeMode = latest.agreeMode;
         _inviteMode = latest.inviteMode;
         _updateInfoMode = latest.updateInfoMode;
-        _sensitiveWords = latest.intro ?? _sensitiveWords;
+        // _sensitiveWords = latest.intro ?? _sensitiveWords;
         _applyServerExtension(latest.serverExtension);
         _muteAll = _isTeamMuted(latest);
       });
@@ -1399,35 +1399,35 @@ class _TeamKitManageV2PageState extends State<TeamKitManageV2Page> {
                   );
                 },
               ),
-              _buildDivider(),
-              _buildNavTile(
-                title: strings.teamManageSensitiveWords,
-                value: '',
-                onTap: () {
-                  NavigationHelper.pushPage<Map<String, dynamic>?>(
-                    context,
-                    (_) => TeamKitSensitiveWordsPage(
-                      team: _team,
-                    ),
-                  ).then((value) {
-                    if (value != null) {
-                      setState(() {
-                        final NIMTeam? refreshed = value['team'] as NIMTeam?;
-                        final String? intro = value['intro'] as String?;
-                        if (refreshed != null) {
-                          _team = refreshed;
-                          _applyServerExtension(refreshed.serverExtension);
-                        }
-                        if (intro != null) {
-                          _sensitiveWords = intro;
-                        } else if (refreshed != null) {
-                          _sensitiveWords = refreshed.intro ?? '';
-                        }
-                      });
-                    }
-                  });
-                },
-              ),
+              // _buildDivider(),
+              // _buildNavTile(
+              //   title: strings.teamManageSensitiveWords,
+              //   value: '',
+              //   onTap: () {
+              //     NavigationHelper.pushPage<Map<String, dynamic>?>(
+              //       context,
+              //       (_) => TeamKitSensitiveWordsPage(
+              //         team: _team,
+              //       ),
+              //     ).then((value) {
+              //       if (value != null) {
+              //         setState(() {
+              //           final NIMTeam? refreshed = value['team'] as NIMTeam?;
+              //           final String? intro = value['intro'] as String?;
+              //           if (refreshed != null) {
+              //             _team = refreshed;
+              //             _applyServerExtension(refreshed.serverExtension);
+              //           }
+              //           if (intro != null) {
+              //             _sensitiveWords = intro;
+              //           } else if (refreshed != null) {
+              //             _sensitiveWords = refreshed.intro ?? '';
+              //           }
+              //         });
+              //       }
+              //     });
+              //   },
+              // ),
               _buildDivider(),
               _buildNavTile(
                 title: strings.teamManageJoinVerify,
