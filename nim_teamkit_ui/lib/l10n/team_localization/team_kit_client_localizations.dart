@@ -657,18 +657,6 @@ abstract class TeamKitClientLocalizations {
   /// **'Virtual member count'**
   String get teamManageVirtualMemberCount;
 
-  /// No description provided for @teamManageMemberLimit.
-  ///
-  /// In en, this message translates to:
-  /// **'Team member limit'**
-  String get teamManageMemberLimit;
-
-  /// No description provided for @teamManageMemberLimitRangeInvalid.
-  ///
-  /// In en, this message translates to:
-  /// **'Team member limit must be between 3000 and 5000'**
-  String get teamManageMemberLimitRangeInvalid;
-
   /// No description provided for @teamManageSpeakIntervalOff.
   ///
   /// In en, this message translates to:

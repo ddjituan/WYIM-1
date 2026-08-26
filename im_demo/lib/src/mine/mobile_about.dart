@@ -7,8 +7,6 @@ import 'dart:io';
 
 import 'package:archive/archive.dart';
 import 'package:common/common.dart';
-import 'package:common/utils/log_utils.dart';
-import 'package:common/utils/toast.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -20,6 +18,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 import '../../l10n/S.dart';
+import 'money_feature_debug_page.dart';
 
 class MobileAboutPage extends StatefulWidget {
   const MobileAboutPage({Key? key}) : super(key: key);
@@ -492,6 +491,37 @@ class _MobileAboutPageState extends State<MobileAboutPage> {
               ),
             ),
           ),
+          if (Global.enableMoneyFeatures)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              child: SizedBox(
+                height: 48,
+                width: double.infinity,
+                child: OutlinedButton(
+                  onPressed: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => const MoneyFeatureDebugPage(),
+                      ),
+                    );
+                  },
+                  style: OutlinedButton.styleFrom(
+                    side: const BorderSide(color: Color(0xFF337EFF)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                  child: const Text(
+                    '打开 Debug 页面',
+                    style: TextStyle(
+                      color: Color(0xFF337EFF),
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ),
+            ),
           const Spacer(),
           Padding(
             padding: const EdgeInsets.only(bottom: 24),

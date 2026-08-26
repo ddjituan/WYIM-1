@@ -291,6 +291,12 @@ abstract class ChatKitClientLocalizations {
   /// **'copy'**
   String get chatMessageActionCopy;
 
+  /// No description provided for @chatMessageActionCopyData.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy data'**
+  String get chatMessageActionCopyData;
+
   /// No description provided for @chatMessageActionSave.
   ///
   /// In en, this message translates to:
@@ -2326,6 +2332,18 @@ abstract class ChatKitClientLocalizations {
   /// **'Message time'**
   String get bottomInputTooltipMessageTime;
 
+  /// No description provided for @bottomInputTooltipRedPacket.
+  ///
+  /// In en, this message translates to:
+  /// **'Red Packet'**
+  String get bottomInputTooltipRedPacket;
+
+  /// No description provided for @bottomInputTooltipTransfer.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer'**
+  String get bottomInputTooltipTransfer;
+
   /// No description provided for @bottomInputToggleAccountType.
   ///
   /// In en, this message translates to:
@@ -2373,6 +2391,655 @@ abstract class ChatKitClientLocalizations {
   /// In en, this message translates to:
   /// **'Core star'**
   String get chatUserLevelCore;
+
+  /// No description provided for @moneyActionSendRedPacket.
+  ///
+  /// In en, this message translates to:
+  /// **'Red Packet'**
+  String get moneyActionSendRedPacket;
+
+  /// No description provided for @moneyActionTransfer.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer'**
+  String get moneyActionTransfer;
+
+  /// No description provided for @moneySendRedPacketTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send Red Packet'**
+  String get moneySendRedPacketTitle;
+
+  /// No description provided for @moneySendTransferTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer'**
+  String get moneySendTransferTitle;
+
+  /// No description provided for @moneyGreetingDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Best wishes'**
+  String get moneyGreetingDefault;
+
+  /// No description provided for @moneyModeLuck.
+  ///
+  /// In en, this message translates to:
+  /// **'Lucky Draw'**
+  String get moneyModeLuck;
+
+  /// No description provided for @moneyModeNormal.
+  ///
+  /// In en, this message translates to:
+  /// **'Identical Amount'**
+  String get moneyModeNormal;
+
+  /// No description provided for @moneyModeExclusive.
+  ///
+  /// In en, this message translates to:
+  /// **'Exclusive'**
+  String get moneyModeExclusive;
+
+  /// No description provided for @moneyExclusiveTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Send to'**
+  String get moneyExclusiveTo;
+
+  /// No description provided for @moneyRedPacketCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity'**
+  String get moneyRedPacketCount;
+
+  /// No description provided for @moneySingleAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount each'**
+  String get moneySingleAmount;
+
+  /// No description provided for @moneyTotalAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Total amount'**
+  String get moneyTotalAmount;
+
+  /// No description provided for @moneyAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get moneyAmount;
+
+  /// No description provided for @moneyGreeting.
+  ///
+  /// In en, this message translates to:
+  /// **'Greeting'**
+  String get moneyGreeting;
+
+  /// No description provided for @moneyFillCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter quantity'**
+  String get moneyFillCount;
+
+  /// No description provided for @moneyCountUnit.
+  ///
+  /// In en, this message translates to:
+  /// **''**
+  String get moneyCountUnit;
+
+  /// No description provided for @moneyGroupMemberCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} members in this group'**
+  String moneyGroupMemberCount(int count);
+
+  /// No description provided for @moneyRedPacketClaimVisibleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Claimed amounts are visible to group members'**
+  String get moneyRedPacketClaimVisibleHint;
+
+  /// No description provided for @moneyRedPacketPayHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Can send red packets directly with balance'**
+  String get moneyRedPacketPayHint;
+
+  /// No description provided for @moneyLoadingMembers.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading...'**
+  String get moneyLoadingMembers;
+
+  /// No description provided for @moneySelectMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Select'**
+  String get moneySelectMember;
+
+  /// No description provided for @moneySelectExclusive.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select recipient'**
+  String get moneySelectExclusive;
+
+  /// No description provided for @moneyEnterAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter amount'**
+  String get moneyEnterAmount;
+
+  /// No description provided for @moneyEnterCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter quantity'**
+  String get moneyEnterCount;
+
+  /// No description provided for @moneyNoMembers.
+  ///
+  /// In en, this message translates to:
+  /// **'No members available'**
+  String get moneyNoMembers;
+
+  /// No description provided for @moneyRedPacketNormalHint.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} packets, total ¥{amount}'**
+  String moneyRedPacketNormalHint(int count, String amount);
+
+  /// No description provided for @moneyRedPacketLuckHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Total amount will be split randomly'**
+  String get moneyRedPacketLuckHint;
+
+  /// No description provided for @moneyRedPacketExclusiveHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only selected member can claim'**
+  String get moneyRedPacketExclusiveHint;
+
+  /// No description provided for @moneyRedPacketSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Send Packet'**
+  String get moneyRedPacketSubmit;
+
+  /// No description provided for @moneyRedPacketRefundHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Unclaimed packets refund in 24 hours'**
+  String get moneyRedPacketRefundHint;
+
+  /// No description provided for @moneyTransferTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer to {name}'**
+  String moneyTransferTo(String name);
+
+  /// No description provided for @moneyTransferAddRemark.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a note'**
+  String get moneyTransferAddRemark;
+
+  /// No description provided for @moneyRemarkHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Visible to both parties, up to 60 characters.'**
+  String get moneyRemarkHint;
+
+  /// No description provided for @moneyTransferRemarkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer note'**
+  String get moneyTransferRemarkTitle;
+
+  /// No description provided for @moneyTransferAmountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get moneyTransferAmountLabel;
+
+  /// No description provided for @moneyTransferIdLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'ID: {id}'**
+  String moneyTransferIdLabel(String id);
+
+  /// No description provided for @moneyTransferPayTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer to {name}'**
+  String moneyTransferPayTo(String name);
+
+  /// No description provided for @moneyPay.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay'**
+  String get moneyPay;
+
+  /// No description provided for @moneyPaymentSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment successful'**
+  String get moneyPaymentSuccess;
+
+  /// No description provided for @moneyTransferWaitNameConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for {name} to confirm'**
+  String moneyTransferWaitNameConfirm(String name);
+
+  /// No description provided for @moneyEnterTransferAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter transfer amount'**
+  String get moneyEnterTransferAmount;
+
+  /// No description provided for @moneyPaying.
+  ///
+  /// In en, this message translates to:
+  /// **'Processing payment...'**
+  String get moneyPaying;
+
+  /// No description provided for @moneyBrandRedPacket.
+  ///
+  /// In en, this message translates to:
+  /// **'Red Packet'**
+  String get moneyBrandRedPacket;
+
+  /// No description provided for @moneyBrandTransfer.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer'**
+  String get moneyBrandTransfer;
+
+  /// No description provided for @moneyBubbleTransfer.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer'**
+  String get moneyBubbleTransfer;
+
+  /// No description provided for @moneyBubbleExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get moneyBubbleExpired;
+
+  /// No description provided for @moneyBubbleAllClaimed.
+  ///
+  /// In en, this message translates to:
+  /// **'All claimed'**
+  String get moneyBubbleAllClaimed;
+
+  /// No description provided for @moneyBubbleClaimed.
+  ///
+  /// In en, this message translates to:
+  /// **'Claimed'**
+  String get moneyBubbleClaimed;
+
+  /// No description provided for @moneyBubbleRefunded.
+  ///
+  /// In en, this message translates to:
+  /// **'Refunded'**
+  String get moneyBubbleRefunded;
+
+  /// No description provided for @moneyBubbleReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Received'**
+  String get moneyBubbleReceived;
+
+  /// No description provided for @moneyBubblePeerReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepted'**
+  String get moneyBubblePeerReceived;
+
+  /// No description provided for @moneyBubbleWaitPeer.
+  ///
+  /// In en, this message translates to:
+  /// **'You initiated a transfer'**
+  String get moneyBubbleWaitPeer;
+
+  /// No description provided for @moneyBubbleWaitYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm to receive'**
+  String get moneyBubbleWaitYou;
+
+  /// No description provided for @moneyBubbleNoNeedReceive.
+  ///
+  /// In en, this message translates to:
+  /// **'No need to receive'**
+  String get moneyBubbleNoNeedReceive;
+
+  /// No description provided for @moneyBubbleNoNeedClaim.
+  ///
+  /// In en, this message translates to:
+  /// **'No need to claim'**
+  String get moneyBubbleNoNeedClaim;
+
+  /// No description provided for @moneyTipsYouClaimed.
+  ///
+  /// In en, this message translates to:
+  /// **'🧧 You claimed {name}\'s red packet'**
+  String moneyTipsYouClaimed(String name);
+
+  /// No description provided for @moneyTipsClaimedYours.
+  ///
+  /// In en, this message translates to:
+  /// **'🧧 {name} claimed your red packet'**
+  String moneyTipsClaimedYours(String name);
+
+  /// No description provided for @moneyBubbleExclusiveFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Red packet for {name}'**
+  String moneyBubbleExclusiveFor(String name);
+
+  /// No description provided for @moneyBubbleGroupTransferTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer to {name}'**
+  String moneyBubbleGroupTransferTo(String name);
+
+  /// No description provided for @moneyBubbleGroupTransferToAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer to {name} ¥{amount}'**
+  String moneyBubbleGroupTransferToAmount(String name, String amount);
+
+  /// No description provided for @moneyToastExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'This red packet has expired'**
+  String get moneyToastExpired;
+
+  /// No description provided for @moneyToastEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Too slow, all claimed'**
+  String get moneyToastEmpty;
+
+  /// No description provided for @moneyRedPacketDetailTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Red Packet Details'**
+  String get moneyRedPacketDetailTitle;
+
+  /// No description provided for @moneyRedPacketFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Red packet from {name}'**
+  String moneyRedPacketFrom(String name);
+
+  /// No description provided for @moneySavedToBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Deposited to balance, tap to send red packets >'**
+  String get moneySavedToBalance;
+
+  /// No description provided for @moneyClaimProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Claimed {claimed}/{total}, ¥{claimedAmount}/{totalAmount}'**
+  String moneyClaimProgress(
+      int claimed, int total, String claimedAmount, String totalAmount);
+
+  /// No description provided for @moneyNoClaimYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No one has claimed yet'**
+  String get moneyNoClaimYet;
+
+  /// No description provided for @moneyBestLuck.
+  ///
+  /// In en, this message translates to:
+  /// **'Best luck'**
+  String get moneyBestLuck;
+
+  /// No description provided for @moneyOpenDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'View details >'**
+  String get moneyOpenDetail;
+
+  /// No description provided for @moneyClaimedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Claimed'**
+  String get moneyClaimedLabel;
+
+  /// No description provided for @moneyTransferRejectTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund transfer'**
+  String get moneyTransferRejectTitle;
+
+  /// No description provided for @moneyTransferRejectConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund this transfer?'**
+  String get moneyTransferRejectConfirm;
+
+  /// No description provided for @moneyTransferSelfInit.
+  ///
+  /// In en, this message translates to:
+  /// **'You initiated a transfer'**
+  String get moneyTransferSelfInit;
+
+  /// No description provided for @moneyTransferReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Received. Funds credited to your balance'**
+  String get moneyTransferReceived;
+
+  /// No description provided for @moneyTransferRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Refunded to sender'**
+  String get moneyTransferRejected;
+
+  /// No description provided for @moneyTransferWaitPeer.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for recipient'**
+  String get moneyTransferWaitPeer;
+
+  /// No description provided for @moneyTransferWaitYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for you to receive'**
+  String get moneyTransferWaitYou;
+
+  /// No description provided for @moneyTransferPeerReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Received by recipient'**
+  String get moneyTransferPeerReceived;
+
+  /// No description provided for @moneyTransferPeerRefunded.
+  ///
+  /// In en, this message translates to:
+  /// **'Refunded by recipient'**
+  String get moneyTransferPeerRefunded;
+
+  /// No description provided for @moneyTransferNameReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} has received'**
+  String moneyTransferNameReceived(String name);
+
+  /// No description provided for @moneyConfirmReceive.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get moneyConfirmReceive;
+
+  /// No description provided for @moneyReceive.
+  ///
+  /// In en, this message translates to:
+  /// **'Receive'**
+  String get moneyReceive;
+
+  /// No description provided for @moneyRefund.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund'**
+  String get moneyRefund;
+
+  /// No description provided for @moneyDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get moneyDone;
+
+  /// No description provided for @moneyTransferExpireHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Refunded if not confirmed within 1 day'**
+  String get moneyTransferExpireHint;
+
+  /// No description provided for @moneyTransferExpireHintSender.
+  ///
+  /// In en, this message translates to:
+  /// **'If not received within 1 day, it will be returned to you. '**
+  String get moneyTransferExpireHintSender;
+
+  /// No description provided for @moneyTransferExpireHintReceiver.
+  ///
+  /// In en, this message translates to:
+  /// **'If not confirmed within 1 day, it will be returned. '**
+  String get moneyTransferExpireHintReceiver;
+
+  /// No description provided for @moneyRemindPeerReceive.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind to receive'**
+  String get moneyRemindPeerReceive;
+
+  /// No description provided for @moneyRemindDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind to receive'**
+  String get moneyRemindDialogTitle;
+
+  /// No description provided for @moneyTransferRemindMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You have a pending transfer'**
+  String get moneyTransferRemindMessage;
+
+  /// No description provided for @moneyRemindDialogDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'A chat message will be sent. The recipient will get a payment reminder (cannot be recalled).'**
+  String get moneyRemindDialogDesc;
+
+  /// No description provided for @moneyRemindSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send reminder'**
+  String get moneyRemindSend;
+
+  /// No description provided for @moneyTransferTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer time'**
+  String get moneyTransferTime;
+
+  /// No description provided for @moneyReceiveTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Received time'**
+  String get moneyReceiveTime;
+
+  /// No description provided for @moneyBillDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Bill details'**
+  String get moneyBillDetail;
+
+  /// No description provided for @moneyBalanceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance'**
+  String get moneyBalanceLabel;
+
+  /// No description provided for @moneyOnlyExclusive.
+  ///
+  /// In en, this message translates to:
+  /// **'Only {name} can claim'**
+  String moneyOnlyExclusive(String name);
+
+  /// No description provided for @moneyExclusivePacket.
+  ///
+  /// In en, this message translates to:
+  /// **'Exclusive packet'**
+  String get moneyExclusivePacket;
+
+  /// No description provided for @moneyBriefRedPacket.
+  ///
+  /// In en, this message translates to:
+  /// **'[Red Packet] {greeting}'**
+  String moneyBriefRedPacket(String greeting);
+
+  /// No description provided for @moneyBriefTransfer.
+  ///
+  /// In en, this message translates to:
+  /// **'[Transfer] {title}'**
+  String moneyBriefTransfer(String title);
+
+  /// No description provided for @moneyBriefTransferDone.
+  ///
+  /// In en, this message translates to:
+  /// **'[Transfer] Completed'**
+  String get moneyBriefTransferDone;
+
+  /// No description provided for @moneyConversationRedPacket.
+  ///
+  /// In en, this message translates to:
+  /// **'[Red Packet]'**
+  String get moneyConversationRedPacket;
+
+  /// No description provided for @moneyConversationTransfer.
+  ///
+  /// In en, this message translates to:
+  /// **'[Transfer]'**
+  String get moneyConversationTransfer;
+
+  /// No description provided for @moneyConversationPendingTransfer.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending transfer'**
+  String get moneyConversationPendingTransfer;
+
+  /// No description provided for @moneyRedPacketOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}\'s red packet'**
+  String moneyRedPacketOf(String name);
+
+  /// No description provided for @moneyClaimFinished.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} packets, ¥{amount} total'**
+  String moneyClaimFinished(int count, String amount);
+
+  /// No description provided for @moneyCurrencyYuan.
+  ///
+  /// In en, this message translates to:
+  /// **'CNY'**
+  String get moneyCurrencyYuan;
+
+  /// No description provided for @moneyAmountWithUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} CNY'**
+  String moneyAmountWithUnit(String amount);
 }
 
 class _ChatKitClientLocalizationsDelegate

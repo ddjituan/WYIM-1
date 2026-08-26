@@ -4,13 +4,17 @@ import 'package:flutter/material.dart';
 import 'package:netease_common_ui/utils/color_utils.dart';
 
 class MemberLevel {
-  static const int l0 = 10000000000;
-  static const int l1 = 10000000001;
-  static const int l2 = 10000000002;
+  static const int levelPrefix = 1000000000;
 
-  static const String l0Label = '实习学员';
-  static const String l1Label = '正式学员';
-  static const String l2Label = '工作人员';
+  static const int l0 = levelPrefix;
+  static const int l1 = levelPrefix + 1;
+  static const int l2 = levelPrefix + 2;
+  static const int l3 = levelPrefix + 3;
+
+  static const String l0Label = '普通星';
+  static const String l1Label = '中级星';
+  static const String l2Label = '高级星';
+  static const String l3Label = '核心星';
 
   static String label(int level) {
     switch (level) {
@@ -18,6 +22,8 @@ class MemberLevel {
         return l1Label;
       case l2:
         return l2Label;
+      case l3:
+        return l3Label;
       case l0:
       default:
         return l0Label;
@@ -40,6 +46,7 @@ class MemberLevel {
       case l0:
       case l1:
       case l2:
+      case l3:
         return level;
       default:
         return null;
@@ -104,12 +111,14 @@ class MemberLevelName extends StatelessWidget {
         ),
       );
     }
-    if (resolvedLevel == MemberLevel.l2) {
+    if (resolvedLevel == MemberLevel.l3) {
       return _wrapSelection(_DesktopRainbowText(displayName, style: style));
     }
-    // if (resolvedLevel == MemberLevel.l1) {
-    //   return _DesktopStaticRainbowText(displayName, style: style);
-    // }
+    if (resolvedLevel == MemberLevel.l2) {
+      return _wrapSelection(
+        _DesktopStaticRainbowText(displayName, style: style),
+      );
+    }
     if (resolvedLevel == MemberLevel.l1) {
       return _wrapSelection(
         Text(
@@ -187,6 +196,39 @@ class _DesktopRainbowTextState extends State<_DesktopRainbowText>
           ),
         );
       },
+    );
+  }
+}
+
+class _DesktopStaticRainbowText extends StatelessWidget {
+  const _DesktopStaticRainbowText(this.text, {required this.style});
+
+  final String text;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) {
+    return ShaderMask(
+      blendMode: BlendMode.srcIn,
+      shaderCallback: (bounds) {
+        final width = bounds.width <= 0 ? 1.0 : bounds.width;
+        return const LinearGradient(
+          colors: [
+            Color(0xFFFF6A00),
+            Color(0xFFFFD500),
+            Color(0xFF32D74B),
+            Color(0xFF0A84FF),
+            Color(0xFFBF5AF2),
+          ],
+          stops: [0.0, 0.25, 0.5, 0.75, 1.0],
+        ).createShader(Rect.fromLTWH(0, 0, width, bounds.height));
+      },
+      child: Text(
+        text,
+        overflow: TextOverflow.ellipsis,
+        maxLines: 1,
+        style: style,
+      ),
     );
   }
 }

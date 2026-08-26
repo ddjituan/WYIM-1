@@ -26,8 +26,8 @@ import 'package:netease_common_ui/ui/dialog.dart';
 import 'package:nim_chatkit/im_kit_client.dart';
 import 'package:im_demo/src/mine/security/security_settings_page.dart';
 import 'package:im_demo/src/mine/user_info_page.dart';
+import 'package:im_demo/src/mine/wallet_page.dart';
 import 'package:nim_chatkit_ui/helper/navigation_helper.dart';
-import 'package:nim_chatkit/router/imkit_router_constants.dart';
 
 class MinePage extends StatefulWidget {
   const MinePage({Key? key}) : super(key: key);
@@ -153,7 +153,7 @@ class _MinePageState extends State<MinePage> {
                             level: _loginService.userInfo?.mobile ??
                                 _userInfo?.mobile,
                             style: const TextStyle(
-                                fontSize: 22,
+                                fontSize: 18,
                                 color: CommonColors.color_333333,
                                 fontWeight: FontWeight.bold),
                           ),
@@ -199,39 +199,36 @@ class _MinePageState extends State<MinePage> {
                 ),
               ),
             ),
-            _divider(),
-            CardBackground(
-              child: Column(
-                children: ListTile.divideTiles(
-                  context: context,
-                  tiles: [
-                    ListTile(
-                      contentPadding:
-                          const EdgeInsets.symmetric(horizontal: 20),
-                      leading: CommonSvgPicture.asset(
-                        'assets/ic_collect.svg',
-                        width: 24,
-                      ),
-                      title: Text(
-                        S.of(context).mineCollect,
-                        style: const TextStyle(
-                          fontSize: 16,
-                          color: CommonColors.color_333333,
-                        ),
-                      ),
-                      trailing: arrow,
-                      onTap: () {
-                        NavigationHelper.pushNamed(
-                          context,
-                          RouterConstants.PATH_CHAT_COLLECTION_LIST_PAGE,
-                        );
-                      },
-                    ),
-                  ],
-                ).toList(),
+            if (Global.enableMoneyFeatures) ...[
+              _divider(),
+              ListTile(
+                contentPadding: const EdgeInsets.symmetric(horizontal: 20),
+                leading: SizedBox(
+                  width: 24,
+                  height: 24,
+                  child: Icon(
+                    Icons.account_balance_wallet_outlined,
+                    size: 24,
+                    color: Colors.orange.shade700,
+                  ),
+                ),
+                title: Text(
+                  S.of(context).mineWallet,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    color: CommonColors.color_333333,
+                  ),
+                ),
+                trailing: arrow,
+                onTap: () {
+                  NavigationHelper.pushPage(
+                    context,
+                    (context) => const WalletPage(),
+                  );
+                },
               ),
-            ),
-            _divider(),
+              _divider(),
+            ],
             ...ListTile.divideTiles(context: context, tiles: [
               ListTile(
                 contentPadding: const EdgeInsets.symmetric(horizontal: 20),

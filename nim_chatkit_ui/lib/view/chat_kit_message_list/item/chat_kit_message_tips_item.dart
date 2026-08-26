@@ -16,6 +16,7 @@ import 'package:nim_chatkit/services/login/im_login_service.dart';
 import 'package:nim_core_v2/nim_core.dart';
 
 import '../../../l10n/S.dart';
+import '../../../model/red_packet_claim_tip.dart';
 import '../../../model/revoke_custom_message.dart';
 
 class ChatKitMessageTipsItem extends StatefulWidget {
@@ -30,6 +31,13 @@ class ChatKitMessageTipsItem extends StatefulWidget {
 
 class ChatKitMessageTipsState extends State<ChatKitMessageTipsItem> {
   String _getTips(NIMMessage message) {
+    final claimTip = RedPacketClaimTipData.fromMessage(message);
+    if (claimTip != null) {
+      return claimTip.buildDisplayText(
+        i18n: S.of(context),
+        viewerAccountId: IMKitClient.account(),
+      );
+    }
     final revokeMessage = RevokeCustomMessageData.fromMessage(message);
     if (revokeMessage != null) {
       final userInfo = getIt<IMLoginService>().userInfo;

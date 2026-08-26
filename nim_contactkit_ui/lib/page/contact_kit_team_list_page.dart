@@ -75,18 +75,26 @@ class _TeamListPageState extends State<ContactKitTeamListPage> {
             ),
             Expanded(
               child: Container(
-                  alignment: Alignment.centerLeft,
-                  padding: EdgeInsets.only(left: 12),
-                  child: Text(
-                    team.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
+                alignment: Alignment.centerLeft,
+                padding: const EdgeInsets.only(left: 12),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      team.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
                         fontSize: widget.listConfig?.nameTextSize ?? 16,
                         color: widget.listConfig?.nameTextColor ??
-                            CommonColors.color_333333),
-                  )),
-            )
+                            CommonColors.color_333333,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           ],
         ),
       ),

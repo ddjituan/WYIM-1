@@ -99,8 +99,6 @@
   "teamManageMuteAll": "Enable mute all",
   "teamManageSpeakInterval": "Message interval limit (s)",
   "teamManageVirtualMemberCount": "Virtual member count",
-  "teamManageMemberLimit": "Team member limit",
-  "teamManageMemberLimitRangeInvalid": "Team member limit must be between 3000 and 5000",
   "teamManageSpeakIntervalOff": "Off",
   "teamManageSpeakIntervalValue": "{seconds}s",
   "@teamManageSpeakIntervalValue": {

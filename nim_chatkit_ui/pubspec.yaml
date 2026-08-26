@@ -27,7 +27,7 @@ dependencies:
   nim_chatkit:
     ">=10.8.0 <10.9.0"
 #    path: ../nim_chatkit
-  nim_core_v2: 10.9.8+3
+  nim_core_v2: ^10.9.90
   
   nim_teamkit_ui:
     path: ../nim_teamkit_ui
@@ -117,12 +117,13 @@ flutter:
   generate: true
   # To add assets to your package, add an assets section, like this:
   assets:
-   - images/
-   - images/Buuny/
-   - images/Duck/
-   - images/Hot Cherry/
-   - emoji/default/
-   - lottie/
+    - images/
+    - images/redpacket/
+    - images/Buuny/
+    - images/Duck/
+    - images/Hot Cherry/
+    - emoji/default/
+    - lottie/
   #
   # For details regarding assets in packages, see
   # https://flutter.dev/assets-and-images/#from-packages

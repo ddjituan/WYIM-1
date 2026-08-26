@@ -548,6 +548,20 @@ class ChatKitMessageListState extends State<ChatKitMessageList>
     return false;
   }
 
+  bool _onMessageCopyData(ChatMessage message) {
+    var customActions = widget.popMenuAction;
+    if (customActions?.onMessageCopyData != null &&
+        customActions!.onMessageCopyData!(message)) {
+      return true;
+    }
+    if (!_supportsImageCopy(message)) {
+      return false;
+    }
+    unawaited(MediaAttachmentActions.copyMessageDataToClipboard(
+        message.nimMessage));
+    return true;
+  }
+
   bool _onMessageSave(ChatMessage message) {
     var customActions = widget.popMenuAction;
     if (customActions?.onMessageSave != null &&
@@ -1811,6 +1825,7 @@ class ChatKitMessageListState extends State<ChatKitMessageList>
   PopMenuAction getDefaultPopMenuActions(PopMenuAction? customActions) {
     PopMenuAction actions = PopMenuAction();
     actions.onMessageCopy = _onMessageCopy;
+    actions.onMessageCopyData = _onMessageCopyData;
     actions.onMessageSave = _onMessageSave;
     actions.onMessageReply = _onMessageReply;
     actions.onMessageEdit = _onMessageEdit;

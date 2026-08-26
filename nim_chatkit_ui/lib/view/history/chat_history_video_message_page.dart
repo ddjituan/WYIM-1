@@ -53,7 +53,6 @@ class ChatHistoryVideoMessagePageState
     extends BaseState<ChatHistoryVideoMessagePage> {
   final ScrollController _scrollController = ScrollController();
   final List<NIMMessage> _historyMessages = [];
-  final Set<String> _downloadingMessageKeys = <String>{};
   String _pageToken = '';
   bool _isLoading = false;
   bool _hasMore = true;
@@ -244,21 +243,13 @@ class ChatHistoryVideoMessagePageState
   }
 
   Widget _buildVideoItem(NIMMessage message) {
-    Future<void> openPreview() async {
-      final messageKey =
-          message.messageClientId ?? message.messageServerId ?? '';
-      if (messageKey.isNotEmpty &&
-          _downloadingMessageKeys.contains(messageKey)) {
-        return;
-      }
-
-      final localPath = await _ensureLocalVideoPath(message);
-      if (!mounted || localPath == null || localPath.isEmpty) {
-        return;
-      }
-
+    void openPreview() {
       if (ChatKitUtils.isDesktopOrWeb) {
-        final hasLocal = File(localPath).existsSync();
+        final attachment = message.attachment as NIMMessageVideoAttachment;
+        final localPath = attachment.path;
+        final hasLocal = localPath != null &&
+            localPath.isNotEmpty &&
+            File(localPath).existsSync();
         if (hasLocal) {
           final chatViewModel = _tryReadChatViewModel();
           Navigator.of(context).push(
@@ -336,36 +327,12 @@ class ChatHistoryVideoMessagePageState
       ],
     );
 
-    final messageKey = message.messageClientId ?? message.messageServerId ?? '';
-    final isDownloading =
-        messageKey.isNotEmpty && _downloadingMessageKeys.contains(messageKey);
-    final content = Stack(
-      alignment: Alignment.center,
-      children: [
-        thumb,
-        if (isDownloading)
-          Container(
-            width: 28,
-            height: 28,
-            decoration: BoxDecoration(
-              color: Colors.black.withOpacity(0.45),
-              shape: BoxShape.circle,
-            ),
-            padding: const EdgeInsets.all(6),
-            child: const CircularProgressIndicator(
-              strokeWidth: 2,
-              valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-            ),
-          ),
-      ],
-    );
-
     if (ChatKitUtils.isDesktopOrWeb) {
       return GestureDetector(
-        onTap: isDownloading ? null : openPreview,
+        onTap: openPreview,
         onSecondaryTapDown: (d) =>
             _showLocateMenu(context, d.globalPosition, message),
-        child: content,
+        child: thumb,
       );
     }
 
@@ -373,54 +340,9 @@ class ChatHistoryVideoMessagePageState
       onLongPress: () {
         _showOptionDialog(context, message);
       },
-      onTap: isDownloading ? null : openPreview,
-      child: content,
+      onTap: openPreview,
+      child: thumb,
     );
-  }
-
-  Future<String?> _ensureLocalVideoPath(NIMMessage message) async {
-    final attachment = message.attachment;
-    if (attachment is! NIMMessageVideoAttachment) {
-      return null;
-    }
-
-    final currentPath = attachment.path;
-    if (currentPath?.isNotEmpty == true && File(currentPath!).existsSync()) {
-      return currentPath;
-    }
-
-    final messageKey = message.messageClientId ?? message.messageServerId ?? '';
-    if (messageKey.isNotEmpty) {
-      setState(() {
-        _downloadingMessageKeys.add(messageKey);
-      });
-    }
-
-    try {
-      final params = NIMDownloadMessageAttachmentParams(
-        attachment: attachment,
-        type: NIMDownloadAttachmentType.nimDownloadAttachmentTypeSource,
-        thumbSize: NIMSize(width: attachment.width, height: attachment.height),
-        messageClientId: message.messageClientId,
-      );
-      final result =
-          await NimCore.instance.storageService.downloadAttachment(params);
-      final downloadedPath = result.data;
-      if (downloadedPath?.isNotEmpty == true &&
-          File(downloadedPath!).existsSync()) {
-        attachment.path = downloadedPath;
-        return downloadedPath;
-      }
-      return null;
-    } catch (_) {
-      return null;
-    } finally {
-      if (messageKey.isNotEmpty && mounted) {
-        setState(() {
-          _downloadingMessageKeys.remove(messageKey);
-        });
-      }
-    }
   }
 
   void _showOptionDialog(BuildContext context, NIMMessage message) {

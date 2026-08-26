@@ -302,13 +302,6 @@ class TeamKitClientLocalizationsEn extends TeamKitClientLocalizations {
   String get teamManageVirtualMemberCount => 'Virtual member count';
 
   @override
-  String get teamManageMemberLimit => 'Team member limit';
-
-  @override
-  String get teamManageMemberLimitRangeInvalid =>
-      'Team member limit must be between 3000 and 5000';
-
-  @override
   String get teamManageSpeakIntervalOff => 'Off';
 
   @override

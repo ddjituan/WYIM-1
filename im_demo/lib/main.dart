@@ -7,6 +7,7 @@ import 'dart:io';
 
 import 'package:flutter/cupertino.dart';
 import 'package:bot_toast/bot_toast.dart';
+import 'package:bugly_pro_flutter/bugly.dart';
 import 'package:common/common.dart';
 import 'package:common/error_code.dart';
 import 'package:desktop_multi_window/desktop_multi_window.dart';
@@ -237,7 +238,7 @@ void main(List<String> args) {
             620,
           ));
           final savedRect = desktopState?.windowRect;
-          if (savedRect != null && !_isLikelyInvalidDesktopRect(savedRect)) {
+          if (savedRect != null) {
             final restoredRect = Rect.fromLTWH(
               savedRect.left,
               savedRect.top,
@@ -254,7 +255,7 @@ void main(List<String> args) {
             await windowManager.center();
           }
           if (Platform.isWindows) {
-            await windowManager.setTitle('在线岗位推送');
+            await windowManager.setTitle('Zentra One');
           }
           _logStartupInfo('Calling windowManager.show');
           await windowManager.show();
@@ -310,7 +311,7 @@ class _MainAppState extends State<MainApp> with TrayListener {
       await windowManager.show();
       await windowManager.focus();
       if (Platform.isWindows) {
-        await windowManager.setTitle('在线岗位推送');
+        await windowManager.setTitle('Zentra One');
       }
     } catch (e, stack) {
       _logStartupError('_showAndFocusMainWindow failed', e, stack);

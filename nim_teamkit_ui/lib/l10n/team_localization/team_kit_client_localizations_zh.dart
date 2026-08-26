@@ -291,12 +291,6 @@ class TeamKitClientLocalizationsZh extends TeamKitClientLocalizations {
   String get teamManageVirtualMemberCount => '虚拟人数';
 
   @override
-  String get teamManageMemberLimit => '群人数上限';
-
-  @override
-  String get teamManageMemberLimitRangeInvalid => '群人数上限需在3000-5000之间';
-
-  @override
   String get teamManageSpeakIntervalOff => '关闭';
 
   @override

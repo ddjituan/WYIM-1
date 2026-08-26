@@ -46,6 +46,7 @@ import 'package:nim_chatkit_ui/helper/team_member_helper.dart';
 import 'package:nim_chatkit_ui/helper/desktop_sender_label_preferences.dart';
 import 'package:nim_chatkit_ui/helper/navigation_helper.dart';
 import 'package:nim_chatkit_ui/l10n/S.dart';
+import 'package:nim_chatkit_ui/model/red_packet_claim_tip.dart';
 import 'package:nim_chatkit_ui/model/revoke_custom_message.dart';
 import 'package:nim_chatkit_ui/view/chat_kit_message_list/item/chat_kit_message_audio_item.dart';
 import 'package:nim_chatkit_ui/view/chat_kit_message_list/item/chat_kit_message_file_item.dart';
@@ -71,6 +72,7 @@ import 'chat_kit_message_avChat_item.dart';
 import 'chat_kit_message_multi_line_text_item.dart';
 import 'chat_kit_message_text_item.dart';
 import 'chat_kit_message_sticker_item.dart';
+import 'chat_kit_message_money_item.dart';
 import 'package:nim_chatkit_ui/model/sticker_attachment.dart';
 import 'package:nim_chatkit_ui/model/user_card_attachment.dart';
 import 'package:nim_chatkit_ui/view/chat_kit_message_list/item/chat_kit_message_user_card_item.dart';
@@ -268,7 +270,30 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
       return MessageItemConfig(
           showMsgCommonBg: false, showMsgLoadingState: true);
     }
+    if (message.messageType == NIMMessageType.custom) {
+      final money = _parseMoneyMessage(message);
+      if (money != null) {
+        return MessageItemConfig(showMsgCommonBg: false);
+      }
+    }
     return MessageItemConfig();
+  }
+
+  ChatMoneyMessage? _parseMoneyMessage(NIMMessage message) {
+    final attachment = message.attachment;
+    String? raw;
+    try {
+      raw = attachment?.raw;
+      print("ddd==$raw");
+    } catch (_) {
+      raw = null;
+    }
+    return ChatMoneyMessage.fromAttachment(
+      customMessageKey: message.text,
+      raw: raw,
+      fallbackSenderId: message.senderId,
+      fallbackCreateTime: message.createTime,
+    );
   }
 
   bool isSelf() {
@@ -662,6 +687,40 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
               .call(message.nimMessage);
         }
         if (message.nimMessage.messageType == NIMMessageType.custom) {
+          final claimTip =
+              RedPacketClaimTipData.fromMessage(message.nimMessage);
+          if (claimTip != null) {
+            return ChatKitMessageTipsItem(message: message.nimMessage);
+          }
+          final revokeMessage =
+              RevokeCustomMessageData.fromMessage(message.nimMessage);
+          if (revokeMessage != null) {
+            return ChatKitMessageTipsItem(message: message.nimMessage);
+          }
+          final money = _parseMoneyMessage(message.nimMessage);
+          if (money != null) {
+            return ChatKitMessageMoneyItem(
+              money: money,
+              isSelf: isSelf(),
+              senderDisplayName: _userAvatarInfo.name.isNotEmpty
+                  ? _userAvatarInfo.name
+                  : message.nimMessage.senderId,
+              onRedPacketGrab: () =>
+                  _handleRedPacketGrab(message.nimMessage, money),
+              onActionTap: () =>
+                  _handleMoneyMessageTap(message.nimMessage, money),
+              onRejectTap: money.canRejectTransfer(IMKitClient.account() ?? '')
+                  ? () => _handleMoneyMessageReject(message.nimMessage, money)
+                  : null,
+              onRemindTap: money.isTransfer && money.isPending && isSelf()
+                  ? () async {
+                      context.read<ChatViewModel>().sendTextMessage(
+                            S.of().moneyTransferRemindMessage,
+                          );
+                    }
+                  : null,
+            );
+          }
           final userCard = UserCardAttachment.fromMessage(message.nimMessage);
           if (userCard != null) {
             return ChatKitMessageUserCardItem(
@@ -695,11 +754,6 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
               body: multiLineBody,
             );
           }
-          final revokeMessage =
-              RevokeCustomMessageData.fromMessage(message.nimMessage);
-          if (revokeMessage != null) {
-            return ChatKitMessageTipsItem(message: message.nimMessage);
-          }
         }
 
         ///插件消息
@@ -719,6 +773,172 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
         }
         return ChatKitMessageNonsupportItem();
     }
+  }
+
+  String? _resolveTradeNo(NIMMessage nimMessage, ChatMoneyMessage money) {
+    final tradeNo = money.tradeNo ?? MoneyApiService.resolveTradeNo(nimMessage);
+    if (tradeNo == null || tradeNo.isEmpty) {
+      return null;
+    }
+    return tradeNo;
+  }
+
+  Future<String?> _handleRedPacketGrab(
+      NIMMessage nimMessage, ChatMoneyMessage money) async {
+    final currentAccount = IMKitClient.account();
+    if (currentAccount == null || currentAccount.isEmpty) {
+      return null;
+    }
+    if (!money.canTakeAction(currentAccount)) {
+      if (money.isTransfer) {
+        final expiredTs = money.transferExpiredTs;
+        if (expiredTs != null &&
+            expiredTs > 0 &&
+            ChatMoneyMessage.isEpochExpired(expiredTs)) {
+          ChatToast.toast(
+            MoneyApiService.transferActionMessageForCode(20004,
+                isReject: false),
+          );
+        }
+      }
+      return null;
+    }
+
+    final tradeNo = _resolveTradeNo(nimMessage, money);
+    if (tradeNo == null) {
+      ChatToast.toast('消息无效，请稍后重试');
+      return null;
+    }
+
+    final code = await MoneyApiService.grabRedPacket(tradeNo);
+    if (!mounted) {
+      return null;
+    }
+    if (code != MoneyApiService.success) {
+      ChatToast.toast(
+        MoneyApiService.grabRedPacketMessageForCode(code),
+      );
+      return null;
+    }
+    unawaited(MoneyPendingStore.instance.clearByTradeNo(tradeNo));
+    if (mounted) {
+      final senderName = _userAvatarInfo.name.isNotEmpty
+          ? _userAvatarInfo.name
+          : (nimMessage.senderId ?? money.senderId);
+      unawaited(
+        context.read<ChatViewModel>().sendRedPacketClaimTip(
+              packetSenderId: money.senderId,
+              packetSenderName: senderName,
+            ),
+      );
+    }
+    return _resolveRedPacketClaimAmount(money, currentAccount) ?? '';
+  }
+
+  String? _resolveRedPacketClaimAmount(
+    ChatMoneyMessage money,
+    String accountId,
+  ) {
+    final cachedReceivers = money.effectiveRedPacketState?.receivers ?? [];
+    for (final receiver in cachedReceivers.reversed) {
+      if (receiver.username == accountId && receiver.bonus.isNotEmpty) {
+        return receiver.bonus;
+      }
+    }
+
+    try {
+      final followup = money.buildFollowup(operatorId: accountId);
+      final receivers = followup.effectiveRedPacketState?.receivers ?? [];
+      for (final receiver in receivers.reversed) {
+        if (receiver.username == accountId && receiver.bonus.isNotEmpty) {
+          return receiver.bonus;
+        }
+      }
+      if (followup.amount.isNotEmpty) {
+        return followup.amount;
+      }
+    } catch (_) {
+      // ignore local estimate failure
+    }
+    return null;
+  }
+
+  Future<bool?> _handleMoneyMessageTap(
+      NIMMessage nimMessage, ChatMoneyMessage money) async {
+    final currentAccount = IMKitClient.account();
+    if (currentAccount == null || currentAccount.isEmpty) {
+      return null;
+    }
+    if (!money.canTakeAction(currentAccount)) {
+      if (money.isTransfer) {
+        final expiredTs = money.transferExpiredTs;
+        if (expiredTs != null &&
+            expiredTs > 0 &&
+            ChatMoneyMessage.isEpochExpired(expiredTs)) {
+          ChatToast.toast(
+            MoneyApiService.transferActionMessageForCode(20004,
+                isReject: false),
+          );
+        }
+      }
+      return null;
+    }
+
+    final tradeNo = _resolveTradeNo(nimMessage, money);
+    if (tradeNo == null) {
+      ChatToast.toast('消息无效，请稍后重试');
+      return null;
+    }
+
+    if (money.isRedPacket) {
+      final amount = await _handleRedPacketGrab(nimMessage, money);
+      return amount != null && amount.isNotEmpty;
+    }
+
+    final code = await MoneyApiService.receiveTransfer(tradeNo);
+    if (!mounted) {
+      return null;
+    }
+    if (code == MoneyApiService.success) {
+      unawaited(MoneyPendingStore.instance.clearByTradeNo(tradeNo));
+      ChatToast.toast('收款成功');
+      return true;
+    }
+    ChatToast.toast(
+      MoneyApiService.transferActionMessageForCode(code, isReject: false),
+    );
+    return false;
+  }
+
+  Future<bool?> _handleMoneyMessageReject(
+      NIMMessage nimMessage, ChatMoneyMessage money) async {
+    final currentAccount = IMKitClient.account();
+    if (currentAccount == null || currentAccount.isEmpty) {
+      return null;
+    }
+    if (!money.canRejectTransfer(currentAccount)) {
+      return null;
+    }
+
+    final tradeNo = _resolveTradeNo(nimMessage, money);
+    if (tradeNo == null) {
+      ChatToast.toast('消息无效，请稍后重试');
+      return null;
+    }
+
+    final code = await MoneyApiService.rejectTransfer(tradeNo);
+    if (!mounted) {
+      return null;
+    }
+    if (code == MoneyApiService.success) {
+      unawaited(MoneyPendingStore.instance.clearByTradeNo(tradeNo));
+      ChatToast.toast('已退还');
+      return true;
+    }
+    ChatToast.toast(
+      MoneyApiService.transferActionMessageForCode(code, isReject: true),
+    );
+    return false;
   }
 
   ///过滤消息
@@ -784,7 +1004,13 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
 
   bool _shouldUseMessageHero(ChatMessage message) {
     final type = message.nimMessage.messageType;
-    return type != NIMMessageType.image && type != NIMMessageType.video;
+    if (type == NIMMessageType.image || type == NIMMessageType.video) {
+      return false;
+    }
+    if (_parseMoneyMessage(message.nimMessage) != null) {
+      return false;
+    }
+    return true;
   }
 
   Widget _buildMessageBubble(bool isMultiSelected, {double? maxWidth}) {
@@ -943,8 +1169,8 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
             size: 16,
             progress: _getProcess(message),
             max: _getAllAck(message),
-            startImage:
-                CommonSvgPicture.asset('images/ic_unread.svg', package: kPackage),
+            startImage: CommonSvgPicture.asset('images/ic_unread.svg',
+                package: kPackage),
             finishImage:
                 CommonSvgPicture.asset('images/ic_read.svg', package: kPackage),
           ),
@@ -1174,27 +1400,7 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
   }
 
   int? _parseUserLevelFromMobile(dynamic mobile) {
-    if (mobile == null) {
-      return null;
-    }
-    if (mobile is String && mobile.trim().isEmpty) {
-      return null;
-    }
-    int? level;
-    if (mobile is int) {
-      level = mobile;
-    } else if (mobile is num) {
-      level = mobile.toInt();
-    } else if (mobile is String) {
-      level = int.tryParse(mobile.trim());
-    }
-    if (level == null ||
-        (level != 10000000000 &&
-            level != 10000000001 &&
-            level != 10000000002)) {
-      return null;
-    }
-    return level;
+    return MemberLevel.parse(mobile);
   }
 
   String? _accountTypeLabelByGender(int? gender,
@@ -1717,6 +1923,7 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
     }
     return message.nimMessage.messageType == NIMMessageType.notification ||
         message.nimMessage.messageType == NIMMessageType.tip ||
+        RedPacketClaimTipData.fromMessage(message.nimMessage) != null ||
         RevokeCustomMessageData.fromMessage(message.nimMessage) != null;
   }
 
@@ -1733,6 +1940,9 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
   }
 
   BoxDecoration _getMessageDecoration() {
+    if (_parseMoneyMessage(widget.chatMessage.nimMessage) != null) {
+      return const BoxDecoration(color: Colors.transparent);
+    }
     if (isSelf() && widget.chatUIConfig?.selfMessageBg != null) {
       return widget.chatUIConfig!.selfMessageBg!;
     } else if (!isSelf() && widget.chatUIConfig?.receiveMessageBg != null) {
@@ -2644,6 +2854,9 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
   }
 
   bool _shouldShowEditedHint() {
+    if (_parseMoneyMessage(widget.chatMessage.nimMessage) != null) {
+      return false;
+    }
     final message = widget.chatMessage.nimMessage;
     final editedMeta = _getEditedMetadata();
     if (editedMeta.modifyTime == null || editedMeta.modifyTime! <= 0) {
@@ -3120,7 +3333,8 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
                                                     child: _showStreamStop(
                                                             widget.chatMessage
                                                                 .nimMessage)
-                                                        ? CommonSvgPicture.asset(
+                                                        ? CommonSvgPicture
+                                                            .asset(
                                                             'images/ic_ai_stream_stop.svg',
                                                             package: kPackage,
                                                             width: 24,
@@ -3242,6 +3456,71 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
 
   @override
   bool get wantKeepAlive => _childKeepAlive;
+}
+
+class _DesktopRainbowText extends StatefulWidget {
+  const _DesktopRainbowText(this.text, {required this.style});
+
+  final String text;
+  final TextStyle style;
+
+  @override
+  State<_DesktopRainbowText> createState() => _DesktopRainbowTextState();
+}
+
+class _DesktopRainbowTextState extends State<_DesktopRainbowText>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 3),
+    )..repeat(reverse: true);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, child) {
+        final t = _controller.value;
+        return ShaderMask(
+          shaderCallback: (Rect bounds) {
+            return LinearGradient(
+              begin: Alignment(-1.0 + 2.0 * t, 0.0),
+              end: Alignment(1.0 + 2.0 * t, 0.0),
+              colors: const <Color>[
+                Colors.red,
+                Colors.orange,
+                Colors.yellow,
+                Colors.green,
+                Colors.blue,
+                Colors.indigo,
+                Colors.purple,
+              ],
+              tileMode: TileMode.mirror,
+            ).createShader(Offset.zero & bounds.size);
+          },
+          blendMode: BlendMode.srcIn,
+          child: Text(
+            widget.text,
+            overflow: TextOverflow.ellipsis,
+            maxLines: 1,
+            style: widget.style.copyWith(color: Colors.white),
+          ),
+        );
+      },
+    );
+  }
 }
 
 class MessageItemConfig {

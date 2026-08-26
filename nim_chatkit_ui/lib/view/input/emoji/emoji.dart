@@ -412,14 +412,6 @@ List<Map<String, Object>> emojiData = [
     "tagVi": "[Ngôi sao]"
   },
   {
-    "name": "emoji/default/emoji_52.png",
-    "unicode": 9995,
-    "id": "emoticon_emoji_52",
-    "tag": "[红包]",
-    "tagEn": "[RedPacket]",
-    "tagVi": "[Bao lì xì]"
-  },
-  {
     "name": "emoji/default/emoji_53.png",
     "unicode": 9996,
     "id": "emoticon_emoji_53",

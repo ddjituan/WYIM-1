@@ -48,6 +48,30 @@ class DemoKitClientLocalizationsZh extends DemoKitClientLocalizations {
   String get mineCollect => '收藏';
 
   @override
+  String get mineWallet => '钱包';
+
+  @override
+  String get walletMyBalance => '我的余额';
+
+  @override
+  String get walletBalanceDetails => '余额明细';
+
+  @override
+  String get walletTopUp => '充值';
+
+  @override
+  String get walletWithdraw => '提现';
+
+  @override
+  String get walletContactCustomerService => '请联系客服处理';
+
+  @override
+  String get walletDetailsPaused => '暂停开放';
+
+  @override
+  String get walletServiceProvider => '本服务由财付通提供';
+
+  @override
   String get mineAbout => '关于在线岗位推送';
 
   @override

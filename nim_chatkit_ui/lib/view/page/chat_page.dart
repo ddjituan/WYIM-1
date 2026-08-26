@@ -7,7 +7,6 @@ import 'dart:convert';
 
 import 'package:common/common.dart';
 import 'package:common/enterprise_account.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
 import 'package:go_router/go_router.dart';
@@ -361,22 +360,23 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
       return null;
     }
 
-    final sensitiveWords = _parseSensitiveWords(team.intro);
-    final role = viewModel.myTeamRole;
-    final bool isPrivileged = role == NIMTeamMemberRole.memberRoleOwner ||
-        role == NIMTeamMemberRole.memberRoleManager;
-
-    if (sensitiveWords.isNotEmpty && !isPrivileged) {
-      final userNick = getIt<IMLoginService>().userInfo?.name;
-      final teamNick = viewModel.myTeamNick;
-      if (_containsForbiddenWord(userNick, sensitiveWords) ||
-          _containsForbiddenWord(teamNick, sensitiveWords)) {
-        return S.of(context).chatMuteNicknameForbiddenUser;
-      }
-      if (_containsForbiddenWord(team.name, sensitiveWords)) {
-        return S.of(context).chatMuteNicknameForbiddenTeam;
-      }
-    }
+    // 敏感词检测已关闭
+    // final sensitiveWords = _parseSensitiveWords(team.intro);
+    // final role = viewModel.myTeamRole;
+    // final bool isPrivileged = role == NIMTeamMemberRole.memberRoleOwner ||
+    //     role == NIMTeamMemberRole.memberRoleManager;
+    //
+    // if (sensitiveWords.isNotEmpty && !isPrivileged) {
+    //   final userNick = getIt<IMLoginService>().userInfo?.name;
+    //   final teamNick = viewModel.myTeamNick;
+    //   if (_containsForbiddenWord(userNick, sensitiveWords) ||
+    //       _containsForbiddenWord(teamNick, sensitiveWords)) {
+    //     return S.of(context).chatMuteNicknameForbiddenUser;
+    //   }
+    //   if (_containsForbiddenWord(team.name, sensitiveWords)) {
+    //     return S.of(context).chatMuteNicknameForbiddenTeam;
+    //   }
+    // }
 
     final mode = team.chatBannedMode;
     final bool groupMuted = viewModel.mute &&
@@ -667,29 +667,7 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
     final user = viewModel.contactInfo?.user;
     if (user == null) return null;
 
-    final birthday = int.tryParse(user.birthday ?? '0') ?? 0;
-    if (birthday == 0) return null;
-
-    String? location;
-    try {
-      final rawSign = user.sign;
-      if (rawSign != null && rawSign.isNotEmpty) {
-        final decodedBytes = base64.decode(rawSign);
-        final decodedJson = utf8.decode(decodedBytes);
-        final Map<String, dynamic> signMap = jsonDecode(decodedJson);
-        final ip = signMap['ip'];
-        final loc = signMap['loc'];
-        if (ip is String && ip.isNotEmpty) {
-          location = ip;
-        }
-        if (loc is String && loc.isNotEmpty) {
-          location = location == null ? loc : "$location-$loc";
-        }
-      }
-    } catch (_) {
-      location = null;
-    }
-
+    final location = UserProfileFields.loginLocationOf(user);
     if (location == null) return null;
 
     return Container(
@@ -1780,7 +1758,7 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
     );
   }
 
-  Widget? _buildPinnedMessageBanner(ChatViewModel viewModel) {
+  Widget? _buildPinnedMessageBanner() {
     final message = _currentPinnedMessage;
     final brief = message == null
         ? (_currentPinnedPreviewText ?? "")
@@ -1802,10 +1780,6 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
         ),
       );
     }
-
-    final bool isNormalMember =
-        (viewModel.myTeamRole ?? NIMTeamMemberRole.memberRoleNormal) ==
-            NIMTeamMemberRole.memberRoleNormal;
 
     return Material(
       color: Colors.white,
@@ -1860,7 +1834,7 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
                 ),
               ),
               IconButton(
-                onPressed: isNormalMember ? null : _openPinnedListPage,
+                onPressed: _openPinnedListPage,
                 padding: EdgeInsets.zero,
                 constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
                 icon: const Icon(Icons.format_list_bulleted_outlined,
@@ -2061,14 +2035,15 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
     );
   }
 
-  String offlineText(String? birthday) {
-    final time = int.tryParse(birthday ?? '0') ?? 0;
-    if (time == 0) {
+  String offlineText(NIMUserInfo? user) {
+    final offlineAt = user == null
+        ? null
+        : UserProfileFields.offlineDateTimeOf(user);
+    if (offlineAt == null) {
       return S.of(context).chatUserOffline;
     }
     final dateFormtter = DateFormat("yyyy-MM-dd HH:mm");
-    final dateTime = DateTime.fromMillisecondsSinceEpoch(time * 1000);
-    final formatted = dateFormtter.format(dateTime);
+    final formatted = dateFormtter.format(offlineAt);
     return S.of(context).chatUserLastOnline(formatted);
   }
 
@@ -2092,8 +2067,7 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
             _maybeLocateNavigationAnchor(chatViewModel);
             final Widget? loginInfoBanner =
                 _buildLoginInfoBanner(chatViewModel);
-            final Widget? pinnedBanner =
-                _buildPinnedMessageBanner(chatViewModel);
+            final Widget? pinnedBanner = _buildPinnedMessageBanner();
             String title;
             String inputHint = chatViewModel.chatTitle;
             if (chatViewModel.isTyping) {
@@ -2144,7 +2118,7 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
               });
               statusLabel = (isOnline
                       ? S.of(context).chatUserOnline
-                      : offlineText(chatViewModel.contactInfo?.user.birthday))
+                      : offlineText(chatViewModel.contactInfo?.user))
                   .replaceAll('[', '')
                   .replaceAll(']', '');
               bool isNormalAccount =
@@ -2248,16 +2222,16 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
               titleLabel,
             ];
 
-            if (teamMemberCountLabel?.isNotEmpty == true) {
-              titleColumnChildren.add(const SizedBox(height: 4));
-              titleColumnChildren.add(_buildDesktopSelectableText(
-                teamMemberCountLabel!,
-                (Theme.of(context).textTheme.bodySmall ??
-                        const TextStyle(fontSize: 12))
-                    .copyWith(color: CommonColors.color_999999),
-                maxLines: 1,
-              ));
-            }
+            // if (teamMemberCountLabel?.isNotEmpty == true) {
+            //   titleColumnChildren.add(const SizedBox(height: 4));
+            //   titleColumnChildren.add(_buildDesktopSelectableText(
+            //     teamMemberCountLabel!,
+            //     (Theme.of(context).textTheme.bodySmall ??
+            //             const TextStyle(fontSize: 12))
+            //         .copyWith(color: CommonColors.color_999999),
+            //     maxLines: 1,
+            //   ));
+            // }
 
             if (statusLabel != null) {
               titleColumnChildren.add(const SizedBox(height: 4));
@@ -2323,35 +2297,13 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
                       ),
                     )
                   else
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (kDebugMode &&
-                            (widget.conversationType ==
-                                    NIMConversationType.team ||
-                                widget.conversationType ==
-                                    NIMConversationType.superTeam))
-                          IconButton(
-                            tooltip: '临时模拟收100条(带间隔)',
-                            onPressed: () async {
-                              final ok = await context
-                                  .read<ChatViewModel>()
-                                  .debugInjectIncomingTeamMessage();
-                              if (!ok && mounted) {
-                                ChatToast.toast('临时模拟100条消息插入失败');
-                              }
-                            },
-                            icon: const Icon(Icons.bug_report_outlined),
-                          ),
-                        Padding(
-                          padding: const EdgeInsets.only(right: 8),
-                          child: GestureDetector(
-                            behavior: HitTestBehavior.opaque,
-                            onTap: () => _handleActionAvatarTap(context),
-                            child: _buildActionAvatar(chatViewModel),
-                          ),
-                        ),
-                      ],
+                    Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () => _handleActionAvatarTap(context),
+                        child: _buildActionAvatar(chatViewModel),
+                      ),
                     ),
                 ],
               ),

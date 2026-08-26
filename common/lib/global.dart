@@ -18,6 +18,8 @@ class Global {
   static bool enableNormalRevoke = false;
   static bool enableVoiceToText = true;
 
+  static bool enableMoneyFeatures = true;
+
   static NIMServerConfig? get serverConfig => isOut
       ? NIMServerConfig(
           defaultLink: "link-sg.netease.im:7000",
