@@ -66,7 +66,7 @@ import 'package:im_demo/desktop/desktop_window_state_store.dart';
 import 'package:im_demo/desktop/native_toast.dart';
 import 'package:im_demo/desktop/windows_toolbar.dart';
 
-const channelName = "com.qiyepinpaizixun.chat/channel";
+const channelName = "com.zhiyexintuijian.chat/channel";
 const pushMethodName = "pushMessage";
 
 class _UserListFetchCacheEntry {
@@ -1050,7 +1050,7 @@ class HomePageState extends State<HomePage>
     final oppoParam = {"sessionId": sessionId, "sessionType": sessionType};
     final oppoField = {
       "click_action_type": 4,
-      "click_action_activity": 'com.qiyepinpaizixun.chat.MainActivity',
+      "click_action_activity": 'com.zhiyexintuijian.chat.MainActivity',
       "action_parameters": oppoParam,
       if (!alertEnabled) "notify_type": 0,
       if (!soundEnabled) "sound": 'silent',
@@ -1067,7 +1067,7 @@ class HomePageState extends State<HomePage>
 
     final huaweiClickAction = {
       'type': 1,
-      'action': 'com.qiyepinpaizixun.chat.push',
+      'action': 'com.zhiyexintuijian.chat.push',
     };
 
     final huaweiConfig = {

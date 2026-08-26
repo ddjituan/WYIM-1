@@ -14,7 +14,7 @@ import 'package:netease_common_ui/base/default_language.dart';
 
 class IMDemoConfig {
   //云信IM appKey
-  static const AppKey = '154340cb99497b2cb5dbd28f18b07e6d'; // 1
+  static const AppKey = 'a0b7110c1e731f1fd0904e4fac4d0301'; // 1
 
   //高德Android Key
   static const AMapAndroid = 'your amap android key';
@@ -82,7 +82,7 @@ class NIMSDKOptionsConfig {
         shouldSyncStickTopSessionInfos: true,
         enableTeamMessageReadReceipt: true,
         sdkRootDir: '${directory.path}/NIMFlutter',
-        apnsCername: 'zxgwtsios',
+        apnsCername: 'zyxtjios',
         pkCername: '',
         shouldConsiderRevokedMessageUnreadCount: true,
         shouldSyncUnreadCount: true,
@@ -122,8 +122,7 @@ class NIMSDKOptionsConfig {
     final config = await ConfigRepo.getStatusBarNotificationConfig();
     if (config == null) {
       return NIMStatusBarNotificationConfig(
-        notificationEntranceClassName:
-            'com.zaixiangangweituisong.chat.MainActivity',
+        notificationEntranceClassName: 'com.zhiyexintuijian.chat.MainActivity',
         notificationExtraType: NIMNotificationExtraType.jsonArrStr,
         notificationFoldStyle: NIMNotificationFoldStyle.expand,
       );
@@ -131,13 +130,13 @@ class NIMSDKOptionsConfig {
       if (config.notificationFoldStyle != NIMNotificationFoldStyle.expand) {
         return NIMStatusBarNotificationConfig(
           notificationEntranceClassName:
-              'com.zaixiangangweituisong.chat.MainActivity',
+              'com.zhiyexintuijian.chat.MainActivity',
           notificationExtraType: NIMNotificationExtraType.jsonArrStr,
           notificationFoldStyle: NIMNotificationFoldStyle.expand,
         );
       }
       config.notificationEntranceClassName =
-          'com.zaixiangangweituisong.chat.MainActivity';
+          'com.zhiyexintuijian.chat.MainActivity';
       config.notificationExtraType = NIMNotificationExtraType.jsonArrStr;
       return config;
     }
@@ -152,7 +151,7 @@ class NIMSDKOptionsConfig {
         // xmCertificateName: 'xmCertificateName',
         // // huawei
         // hwAppId: '116583155',
-        // hwCertificateName: 'com.zaixiangangweituisong.chat.hw',
+        // hwCertificateName: 'com.zhiyexintuijian.chat.hw',
         // // meizu
         // mzAppId: 'mzAppId',
         // mzAppKey: 'mzAppKey',

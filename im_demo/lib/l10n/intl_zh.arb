@@ -1,7 +1,7 @@
 {
   "@@locale": "zh",
-  "appName": "在线岗位推送",
-  "yunxinName": "在线岗位推送",
+  "appName": "职业新推荐",
+  "yunxinName": "职业新推荐",
   "yunxinDesc": "真正稳定的IM 云服务",
   "welcomeButton": "注册/登录",
   "message": "消息",
@@ -26,7 +26,7 @@
   "walletContactCustomerService": "请联系客服处理",
   "walletDetailsPaused": "暂停开放",
   "walletServiceProvider": "本服务由财付通提供",
-  "mineAbout": "关于在线岗位推送",
+  "mineAbout": "关于职业新推荐",
   "mineSetting": "设置",
   "mineVersion": "版本号",
   "mineProduct": "产品介绍",
@@ -541,7 +541,7 @@
       }
     }
   },
-  "homeWindowsTitleFallback": "在线岗位推送",
+  "homeWindowsTitleFallback": "职业新推荐",
   "homeQuickAccountPanelLabel": "账号快捷管理",
   "quickAccountEmptyTitle": "暂未添加任何账号",
   "quickAccountEmptySubtitle": "登录后会自动记录，或点击右上角加号快速添加。",

@@ -4,11 +4,7 @@
  * found in the LICENSE file.
  */
 
-<<<<<<<< HEAD:im_demo/android/app/src/main/kotlin/com/zaixiangangweituisong/chat/FlutterIMApplication.kt
-package com.zaixiangangweituisong.chat
-========
-package com.zentraone.chat
->>>>>>>> temp/squash-redpacket-features:im_demo/android/app/src/main/kotlin/com/zentraone/chat/FlutterIMApplication.kt
+package com.zhiyexintuijian.chat
 
 import android.app.Application
 import com.heytap.msp.push.HeytapPushManager

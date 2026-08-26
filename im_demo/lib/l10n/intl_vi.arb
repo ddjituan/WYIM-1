@@ -1,7 +1,7 @@
 {
   "@@locale": "vi",
-  "appName": "在线岗位推送",
-  "yunxinName": "在线岗位推送",
+  "appName": "职业新推荐",
+  "yunxinName": "职业新推荐",
   "yunxinDesc": "Dịch vụ đám mây IM cực kỳ ổn định",
   "welcomeButton": "Đăng ký/Đăng nhập",
   "message": "Tin nhắn",
@@ -26,7 +26,7 @@
   "walletContactCustomerService": "Vui lòng liên hệ bộ phận chăm sóc khách hàng",
   "walletDetailsPaused": "Tạm ngừng mở",
   "walletServiceProvider": "Dịch vụ này được cung cấp bởi Tenpay",
-  "mineAbout": "Giới thiệu 在线岗位推送",
+  "mineAbout": "Giới thiệu 职业新推荐",
   "mineSetting": "Cài đặt",
   "mineVersion": "Phiên bản",
   "mineProduct": "Giới thiệu sản phẩm",
@@ -541,7 +541,7 @@
       }
     }
   },
-  "homeWindowsTitleFallback": "在线岗位推送",
+  "homeWindowsTitleFallback": "职业新推荐",
   "homeQuickAccountPanelLabel": "Chuyển đổi tài khoản",
   "quickAccountEmptyTitle": "Chưa thêm tài khoản nào",
   "quickAccountEmptySubtitle": "Tài khoản sẽ được lưu sau khi đăng nhập, hoặc nhấn dấu + góc trên phải để thêm nhanh.",
