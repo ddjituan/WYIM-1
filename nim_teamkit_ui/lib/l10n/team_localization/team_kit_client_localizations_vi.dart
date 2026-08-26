@@ -301,6 +301,13 @@ class TeamKitClientLocalizationsVi extends TeamKitClientLocalizations {
   String get teamManageVirtualMemberCount => 'Số lượng thành viên ảo';
 
   @override
+  String get teamManageMemberLimit => 'Giới hạn số thành viên nhóm';
+
+  @override
+  String get teamManageMemberLimitRangeInvalid =>
+      'Giới hạn thành viên phải từ 3000 đến 5000';
+
+  @override
   String get teamManageSpeakIntervalOff => 'Tắt';
 
   @override
