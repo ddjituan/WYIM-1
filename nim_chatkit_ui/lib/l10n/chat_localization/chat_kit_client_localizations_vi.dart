@@ -1658,6 +1658,12 @@ class ChatKitClientLocalizationsVi extends ChatKitClientLocalizations {
   String get moneyBalanceLabel => 'Số dư';
 
   @override
+  String get moneyPaymentMethod => 'Phương thức thanh toán';
+
+  @override
+  String get moneyPaymentMethodChange => 'Đổi';
+
+  @override
   String moneyOnlyExclusive(String name) {
     return 'Chỉ $name mới nhận được';
   }

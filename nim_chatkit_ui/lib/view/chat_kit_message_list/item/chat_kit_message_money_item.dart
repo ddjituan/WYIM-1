@@ -31,7 +31,8 @@ class ChatKitMessageMoneyItem extends StatefulWidget {
   final Future<void> Function()? onRemindTap;
 
   @override
-  State<ChatKitMessageMoneyItem> createState() => _ChatKitMessageMoneyItemState();
+  State<ChatKitMessageMoneyItem> createState() =>
+      _ChatKitMessageMoneyItemState();
 }
 
 class _ChatKitMessageMoneyItemState extends State<ChatKitMessageMoneyItem> {
@@ -413,7 +414,6 @@ class _ChatKitMessageMoneyItemState extends State<ChatKitMessageMoneyItem> {
   @override
   Widget build(BuildContext context) {
     final dimmed = _showRedPacketDimmed || _showTransferDimmed;
-
     String bgPath;
     String iconPath;
     if (money.isRedPacket) {
@@ -463,14 +463,14 @@ class _ChatKitMessageMoneyItemState extends State<ChatKitMessageMoneyItem> {
                 dimmed: dimmed,
               )
             : _buildBubbleContent(
-            iconPath: iconPath,
-            title: title,
-            subtitle: subtitle,
-            titleColor: titleColor,
-            subtitleColor: subtitleColor,
-            brand: brand,
-            footerStatus: footerStatus,
-          );
+                iconPath: iconPath,
+                title: title,
+                subtitle: subtitle,
+                titleColor: titleColor,
+                subtitleColor: subtitleColor,
+                brand: brand,
+                footerStatus: footerStatus,
+              );
 
     Widget bubble = ClipRRect(
       borderRadius: BorderRadius.circular(8),

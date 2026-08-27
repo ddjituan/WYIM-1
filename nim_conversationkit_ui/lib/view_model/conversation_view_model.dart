@@ -102,6 +102,7 @@ class ConversationViewModel extends ChangeNotifier {
       }
 
       if (stickTopA && stickTopB) {
+        // SDK getStickTopConversationList 返回倒序列表，index 越小表示越后置顶。
         final orderCompare =
             _resolveStickTopOrder(a).compareTo(_resolveStickTopOrder(b));
         if (orderCompare != 0) {
@@ -202,6 +203,38 @@ class ConversationViewModel extends ChangeNotifier {
       return;
     }
     _conversationList.sort(_priorityAwareCompare);
+  }
+
+  ConversationInfo _prepareConversationUpdate(
+    ConversationInfo incoming,
+    ConversationInfo? previous,
+  ) {
+    if (previous == null) {
+      return incoming;
+    }
+    if (incoming.getConversationType() == NIMConversationType.team) {
+      bool haveBeenAit = previous.haveBeenAit;
+      if ((incoming.conversation.unreadCount ?? 0) <= 0) {
+        AitServer.instance.clearAitMessage(incoming.getConversationId());
+        haveBeenAit = false;
+      }
+      if (haveBeenAit) {
+        incoming.haveBeenAit = true;
+      }
+    }
+    if (incoming.getConversationType() == NIMConversationType.p2p) {
+      incoming.isOnline = previous.isOnline;
+    }
+    return incoming;
+  }
+
+  bool _shouldKeepPinnedPosition(
+    ConversationInfo incoming,
+    ConversationInfo? previous,
+  ) {
+    return previous != null &&
+        previous.isStickTop() &&
+        incoming.isStickTop();
   }
 
   _logI(String content) {
@@ -326,7 +359,8 @@ class ConversationViewModel extends ChangeNotifier {
       List<ConversationInfo>? result = convertConversationInfo(event);
       if (result != null) {
         var stickTopOrderDirty = false;
-        final pendingUpdates = <Future>[];
+        var needsResort = false;
+        final pendingUpdates = <Future<bool>>[];
         for (var conversationInfo in result) {
           final index = _conversationList
               .indexWhere((element) => element.isSame(conversationInfo));
@@ -334,14 +368,22 @@ class ConversationViewModel extends ChangeNotifier {
           if (_shouldRefreshStickTopOrder(conversationInfo, previous)) {
             stickTopOrderDirty = true;
           }
-          pendingUpdates.add(_updateItem(conversationInfo, notify: false));
+          pendingUpdates.add(_updateItem(
+            conversationInfo,
+            notify: false,
+            autoSort: false,
+          ));
           _logI(
               'changeObserver:onSuccess:update ${conversationInfo.getConversationId()}');
           // }
         }
-        await Future.wait(pendingUpdates);
+        final updateResults = await Future.wait(pendingUpdates);
+        needsResort = updateResults.any((changed) => changed);
         if (stickTopOrderDirty) {
           await _refreshStickTopOrder();
+          needsResort = true;
+        }
+        if (needsResort) {
           _sortConversationList();
         }
         _notifyListenersPostFrame();
@@ -531,59 +573,59 @@ class ConversationViewModel extends ChangeNotifier {
     return true;
   }
 
-  _addItem(ConversationInfo conversationInfo, {bool notify = true}) async {
+  Future<bool> _addItem(ConversationInfo conversationInfo,
+      {bool notify = true, bool autoSort = true}) async {
     int index = _conversationList
         .indexWhere((element) => element.isSame(conversationInfo));
     if (index > -1) {
-      if (conversationInfo.getConversationType() == NIMConversationType.team) {
-        bool haveBeenAit = _conversationList[index].haveBeenAit;
-        if ((conversationInfo.conversation.unreadCount ?? 0) <= 0) {
-          AitServer.instance
-              .clearAitMessage(conversationInfo.getConversationId());
-          haveBeenAit = false;
+      final previous = _conversationList[index];
+      final prepared =
+          _prepareConversationUpdate(conversationInfo, previous);
+      if (_shouldKeepPinnedPosition(prepared, previous)) {
+        _conversationList[index] = prepared;
+        if (notify) {
+          notifyListeners();
         }
-        if (haveBeenAit) {
-          conversationInfo.haveBeenAit = true;
-        }
+        return false;
       }
       _conversationList.removeAt(index);
-      int insertIndex = _searchComparatorIndex(conversationInfo);
+      int insertIndex = _searchComparatorIndex(prepared);
       _logI(
-          'additem insertIndex:$insertIndex unread:${conversationInfo.conversation.unreadCount} haveBeenAit:${conversationInfo.haveBeenAit}');
-      _conversationList.insert(insertIndex, conversationInfo);
+          'additem insertIndex:$insertIndex unread:${prepared.conversation.unreadCount} haveBeenAit:${prepared.haveBeenAit}');
+      _conversationList.insert(insertIndex, prepared);
     } else {
       int insertIndex = _searchComparatorIndex(conversationInfo);
       _conversationList.insert(insertIndex, conversationInfo);
     }
-    _sortConversationList();
+    if (autoSort) {
+      _sortConversationList();
+    }
     if (notify) {
       notifyListeners();
     }
+    return true;
   }
 
-  _updateItem(ConversationInfo conversationInfo, {bool notify = true}) async {
+  Future<bool> _updateItem(ConversationInfo conversationInfo,
+      {bool notify = true, bool autoSort = true}) async {
     int index = _conversationList
         .indexWhere((element) => element.isSame(conversationInfo));
     if (index > -1) {
-      if (conversationInfo.getConversationType() == NIMConversationType.team) {
-        bool haveBeenAit = _conversationList[index].haveBeenAit;
-        if ((conversationInfo.conversation.unreadCount ?? 0) <= 0) {
-          AitServer.instance
-              .clearAitMessage(conversationInfo.getConversationId());
-          haveBeenAit = false;
+      final previous = _conversationList[index];
+      final prepared =
+          _prepareConversationUpdate(conversationInfo, previous);
+      if (_shouldKeepPinnedPosition(prepared, previous)) {
+        _conversationList[index] = prepared;
+        if (notify) {
+          notifyListeners();
         }
-        if (haveBeenAit) {
-          conversationInfo.haveBeenAit = true;
-        }
-      }
-      if (conversationInfo.getConversationType() == NIMConversationType.p2p) {
-        conversationInfo.isOnline = _conversationList[index].isOnline;
+        return false;
       }
       _conversationList.removeAt(index);
-      int insertIndex = _searchComparatorIndex(conversationInfo);
+      int insertIndex = _searchComparatorIndex(prepared);
       _logI(
-          'insertIndex:$insertIndex unread:${conversationInfo.conversation.unreadCount} haveBeenAit:${conversationInfo.haveBeenAit}');
-      _conversationList.insert(insertIndex, conversationInfo);
+          'insertIndex:$insertIndex unread:${prepared.conversation.unreadCount} haveBeenAit:${prepared.haveBeenAit}');
+      _conversationList.insert(insertIndex, prepared);
     } else {
       bool isValid = true;
       if (Platform.isIOS) {
@@ -599,10 +641,13 @@ class ConversationViewModel extends ChangeNotifier {
         }
       }
     }
-    _sortConversationList();
+    if (autoSort) {
+      _sortConversationList();
+    }
     if (notify) {
       notifyListeners();
     }
+    return true;
   }
 
   _deleteItem(List<String> idList, {bool notify = true}) {
@@ -739,6 +784,7 @@ class ConversationViewModel extends ChangeNotifier {
         }
         _conversationList.addAll(resultList);
         Global.conversationList = _conversationList;
+        await _refreshStickTopOrder();
         _sortConversationList();
         subscribeP2PUserStatus(resultList);
         notifyListeners();

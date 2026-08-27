@@ -1618,6 +1618,12 @@ class ChatKitClientLocalizationsZh extends ChatKitClientLocalizations {
   String get moneyBalanceLabel => '余额';
 
   @override
+  String get moneyPaymentMethod => '付款方式';
+
+  @override
+  String get moneyPaymentMethodChange => '更改';
+
+  @override
   String moneyOnlyExclusive(String name) {
     return '仅$name可领取';
   }

@@ -1656,6 +1656,12 @@ class ChatKitClientLocalizationsEn extends ChatKitClientLocalizations {
   String get moneyBalanceLabel => 'Balance';
 
   @override
+  String get moneyPaymentMethod => 'Payment method';
+
+  @override
+  String get moneyPaymentMethodChange => 'Change';
+
+  @override
   String moneyOnlyExclusive(String name) {
     return 'Only $name can claim';
   }

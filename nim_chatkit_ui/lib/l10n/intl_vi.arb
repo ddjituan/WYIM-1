@@ -1058,6 +1058,8 @@
   ,"moneyReceiveTime":"Thời gian nhận"
   ,"moneyBillDetail":"Chi tiết hóa đơn"
   ,"moneyBalanceLabel":"Số dư"
+  ,"moneyPaymentMethod":"Phương thức thanh toán"
+  ,"moneyPaymentMethodChange":"Đổi"
   ,"moneyOnlyExclusive":"Chỉ {name} mới nhận được"
   ,"@moneyOnlyExclusive":{"placeholders":{"name":{"type":"String"}}}
   ,"moneyExclusivePacket":"Lì xì riêng"

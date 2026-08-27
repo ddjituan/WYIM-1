@@ -202,6 +202,8 @@ class _TransferSendPageState extends State<TransferSendPage> {
                     ),
                   ),
                 ],
+                const SizedBox(height: 24),
+                const MoneyPayMethodSection(),
                 const SizedBox(height: 28),
                 SizedBox(
                   width: double.infinity,

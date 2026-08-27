@@ -1063,6 +1063,8 @@
   ,"moneyReceiveTime":"Received time"
   ,"moneyBillDetail":"Bill details"
   ,"moneyBalanceLabel":"Balance"
+  ,"moneyPaymentMethod":"Payment method"
+  ,"moneyPaymentMethodChange":"Change"
   ,"moneyOnlyExclusive":"Only {name} can claim"
   ,"@moneyOnlyExclusive":{"placeholders":{"name":{"type":"String"}}}
   ,"moneyExclusivePacket":"Exclusive packet"

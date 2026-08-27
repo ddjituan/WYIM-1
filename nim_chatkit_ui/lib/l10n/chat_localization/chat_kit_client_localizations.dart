@@ -2969,6 +2969,18 @@ abstract class ChatKitClientLocalizations {
   /// **'Balance'**
   String get moneyBalanceLabel;
 
+  /// No description provided for @moneyPaymentMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment method'**
+  String get moneyPaymentMethod;
+
+  /// No description provided for @moneyPaymentMethodChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get moneyPaymentMethodChange;
+
   /// No description provided for @moneyOnlyExclusive.
   ///
   /// In en, this message translates to:
