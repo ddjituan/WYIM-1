@@ -1753,6 +1753,11 @@ class ChatKitClientLocalizationsZh extends ChatKitClientLocalizations {
   String get moneyTransferWaitPeer => '待对方收款';
 
   @override
+  String moneyTransferGroupObserverInit(String sender, String receiver) {
+    return '$sender向$receiver发起的转账';
+  }
+
+  @override
   String get moneyTransferWaitYou => '待你收款';
 
   @override

@@ -1111,6 +1111,8 @@
   ,"moneyTransferReceived":"你已收款，资金已存入零钱"
   ,"moneyTransferRejected":"你已退还，资金将退回对方"
   ,"moneyTransferWaitPeer":"待对方收款"
+  ,"moneyTransferGroupObserverInit":"{sender}向{receiver}发起的转账"
+  ,"@moneyTransferGroupObserverInit":{"placeholders":{"sender":{"type":"String"},"receiver":{"type":"String"}}}
   ,"moneyTransferWaitYou":"待你收款"
   ,"moneyTransferPeerReceived":"对方已收款"
   ,"moneyTransferPeerRefunded":"对方已退还"

@@ -484,9 +484,15 @@ class ChatMoneyMessage {
     }
     final transferDoc = extra?['transfer_doc'];
     if (transferDoc is Map) {
-      return ChatMoneyMessage.normalizeEpochMsOrNull(
+      final fromDoc = ChatMoneyMessage.normalizeEpochMsOrNull(
         _toInt(transferDoc['finished_ts']),
       );
+      if (fromDoc != null && fromDoc > 0) {
+        return fromDoc;
+      }
+    }
+    if (isTransferRefunded || isTransferRejected || isRejectEvent) {
+      return transferExpiredTs;
     }
     return null;
   }
@@ -961,7 +967,10 @@ class ChatMoneyMessage {
       _toInt(json['received_at']),
     );
     final resolvedFinishedTs = finishedTs ??
-        (state == transferStateReceived ? legacyReceivedAt : null);
+        (state == transferStateReceived ? legacyReceivedAt : null) ??
+        ((state == transferStateRefunded || state == transferStateRejected)
+            ? expiredTs
+            : null);
     final tradeNo = json['trade_no']?.toString();
 
     final extra = <String, dynamic>{

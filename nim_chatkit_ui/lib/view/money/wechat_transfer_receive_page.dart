@@ -116,14 +116,21 @@ class _WeChatTransferReceivePageState extends State<WeChatTransferReceivePage> {
         return S.of().moneyTransferPeerRefunded;
       }
       if (_expired) {
-        final name =
-            _peerLabel.isNotEmpty ? _peerLabel : (widget.money.receiverId ?? '');
+        final name = _peerLabel.isNotEmpty
+            ? _peerLabel
+            : (widget.money.receiverId ?? '');
         return S.of().moneyTransferExpiredRefunded(name);
       }
       if (_received) {
         return S.of().moneyTransferNameReceived(_peerLabel);
       }
-      return S.of().moneyTransferWaitPeer;
+      final sender = widget.senderDisplayName.trim().isNotEmpty
+          ? widget.senderDisplayName.trim()
+          : widget.money.senderId;
+      final receiver = _peerLabel.trim().isNotEmpty
+          ? _peerLabel.trim()
+          : (widget.money.receiverId ?? '');
+      return S.of().moneyTransferGroupObserverInit(sender, receiver);
     }
     if (_refunded) {
       return widget.isSelf
@@ -132,8 +139,9 @@ class _WeChatTransferReceivePageState extends State<WeChatTransferReceivePage> {
     }
     if (_expired) {
       if (widget.isSelf) {
-        final name =
-            _peerLabel.isNotEmpty ? _peerLabel : (widget.money.receiverId ?? '');
+        final name = _peerLabel.isNotEmpty
+            ? _peerLabel
+            : (widget.money.receiverId ?? '');
         return S.of().moneyTransferExpiredRefunded(name);
       }
       return S.of().moneyTransferSelfExpiredRefunded;
@@ -250,7 +258,19 @@ class _WeChatTransferReceivePageState extends State<WeChatTransferReceivePage> {
     return widget.money.transferReceivedAt ?? widget.money.transferFinishedAt;
   }
 
-  int? get _refundTimeMs => widget.money.transferFinishedAt;
+  int? get _refundTimeMs {
+    final finished = widget.money.transferFinishedAt;
+    if (finished != null && finished > 0) {
+      return finished;
+    }
+    if (_refunded || _expired || widget.money.isTransferRefunded) {
+      final expiredTs = widget.money.transferExpiredTs;
+      if (expiredTs != null && expiredTs > 0) {
+        return expiredTs;
+      }
+    }
+    return null;
+  }
 
   Widget _buildStatusIcon() {
     if (_received) {
@@ -348,21 +368,21 @@ class _WeChatTransferReceivePageState extends State<WeChatTransferReceivePage> {
               height: 1.4,
             ),
           ),
-          GestureDetector(
-            onTap: widget.onRemind == null || _submitting
-                ? null
-                : _showRemindDialog,
-            child: Text(
-              S.of().moneyRemindPeerReceive,
-              style: TextStyle(
-                fontSize: 13,
-                color: widget.onRemind == null
-                    ? WeChatMoneyTheme.textSecondary
-                    : _linkBlue,
-                height: 1.4,
-              ),
-            ),
-          ),
+          // GestureDetector(
+          //   onTap: widget.onRemind == null || _submitting
+          //       ? null
+          //       : _showRemindDialog,
+          //   child: Text(
+          //     S.of().moneyRemindPeerReceive,
+          //     style: TextStyle(
+          //       fontSize: 13,
+          //       color: widget.onRemind == null
+          //           ? WeChatMoneyTheme.textSecondary
+          //           : _linkBlue,
+          //       height: 1.4,
+          //     ),
+          //   ),
+          // ),
         ],
       );
     }
@@ -454,8 +474,8 @@ class _WeChatTransferReceivePageState extends State<WeChatTransferReceivePage> {
                   if (_received && !widget.isSelf && !widget.observer) ...[
                     const SizedBox(height: 8),
                     GestureDetector(
-                      onTap: () => ChatKitClient.instance.chatUIConfig
-                          .onOpenWalletTap
+                      onTap: () => ChatKitClient
+                          .instance.chatUIConfig.onOpenWalletTap
                           ?.call(context),
                       behavior: HitTestBehavior.opaque,
                       child: RichText(
@@ -481,8 +501,8 @@ class _WeChatTransferReceivePageState extends State<WeChatTransferReceivePage> {
                   if (_expired && widget.isSelf && !widget.observer) ...[
                     const SizedBox(height: 8),
                     GestureDetector(
-                      onTap: () => ChatKitClient.instance.chatUIConfig
-                          .onOpenWalletTap
+                      onTap: () => ChatKitClient
+                          .instance.chatUIConfig.onOpenWalletTap
                           ?.call(context),
                       behavior: HitTestBehavior.opaque,
                       child: Text(
@@ -559,19 +579,7 @@ class _WeChatTransferReceivePageState extends State<WeChatTransferReceivePage> {
                 child: pendingHint,
               ),
             ],
-          ] else if (!widget.observer)
-            TextButton(
-              onPressed: () {
-                // ChatToast.toast(S.of().moneyBillDetail);
-              },
-              child: Text(
-                S.of().moneyBillDetail,
-                style: const TextStyle(
-                  fontSize: 15,
-                  color: _linkBlue,
-                ),
-              ),
-            ),
+          ],
           SizedBox(height: bottom + 20),
         ],
       ),

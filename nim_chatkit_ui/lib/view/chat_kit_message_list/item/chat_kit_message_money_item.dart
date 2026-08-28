@@ -38,6 +38,7 @@ class ChatKitMessageMoneyItem extends StatefulWidget {
 
 class _ChatKitMessageMoneyItemState extends State<ChatKitMessageMoneyItem> {
   String? _targetDisplayName;
+  String? _transferSenderName;
 
   ChatMoneyMessage get money => widget.money;
   bool get isSelf => widget.isSelf;
@@ -51,6 +52,7 @@ class _ChatKitMessageMoneyItemState extends State<ChatKitMessageMoneyItem> {
   void initState() {
     super.initState();
     _loadTargetDisplayName();
+    _loadTransferSenderName();
   }
 
   @override
@@ -60,6 +62,9 @@ class _ChatKitMessageMoneyItemState extends State<ChatKitMessageMoneyItem> {
         oldWidget.money.redPacketExclusiveReceiverId !=
             widget.money.redPacketExclusiveReceiverId) {
       _loadTargetDisplayName();
+    }
+    if (oldWidget.money.senderId != widget.money.senderId) {
+      _loadTransferSenderName();
     }
   }
 
@@ -86,6 +91,36 @@ class _ChatKitMessageMoneyItemState extends State<ChatKitMessageMoneyItem> {
       return;
     }
     setState(() => _targetDisplayName = name);
+  }
+
+  Future<void> _loadTransferSenderName() async {
+    if (!money.isTransfer) {
+      return;
+    }
+    final accountId = money.senderId;
+    if (accountId.isEmpty) {
+      return;
+    }
+    var name = await accountId.getUserName();
+    if (name.isEmpty) {
+      name = accountId;
+    }
+    if (!mounted) {
+      return;
+    }
+    setState(() => _transferSenderName = name);
+  }
+
+  String get _transferSenderLabel {
+    if (_transferSenderName?.isNotEmpty == true) {
+      return _transferSenderName!;
+    }
+    return money.senderId;
+  }
+
+  bool get _isTransferSender {
+    final accountId = IMKitClient.account() ?? '';
+    return accountId.isNotEmpty && money.senderId == accountId;
   }
 
   String get _resolvedTargetName {
@@ -176,6 +211,21 @@ class _ChatKitMessageMoneyItemState extends State<ChatKitMessageMoneyItem> {
     return state.remainNum <= 0 || remain <= 0;
   }
 
+  String _redPacketDimmedStatusText(String accountId) {
+    if (_hasSelfClaimed(accountId)) {
+      return S.of().moneyBubbleClaimed;
+    }
+    if (_isRedPacketEmpty() || !money.isPending) {
+      return isSelf
+          ? S.of().moneyBubbleClaimed
+          : S.of().moneyBubbleAllClaimed;
+    }
+    if (_isRedPacketExpired()) {
+      return S.of().moneyBubbleExpired;
+    }
+    return S.of().moneyBubbleClaimed;
+  }
+
   bool get _canOpenRedPacket {
     if (!money.isRedPacket || isSelf) {
       return false;
@@ -223,7 +273,7 @@ class _ChatKitMessageMoneyItemState extends State<ChatKitMessageMoneyItem> {
     final isObserver = (_isGroupTransfer && !_isTransferParty) ||
         _isNotTargetParticipant(accountId);
     return money.resolveTransferBubbleStatus(
-      isTransferSender: isSelf,
+      isTransferSender: _isTransferSender,
       isObserver: isObserver,
     );
   }
@@ -330,6 +380,7 @@ class _ChatKitMessageMoneyItemState extends State<ChatKitMessageMoneyItem> {
   Future<void> _handleTransferTap(BuildContext context) async {
     final accountId = IMKitClient.account() ?? '';
     final observer = _isNotTargetParticipant(accountId);
+    final isTransferSender = _isTransferSender;
     final canReject =
         !observer && money.canRejectTransfer(accountId) && onRejectTap != null;
 
@@ -337,14 +388,18 @@ class _ChatKitMessageMoneyItemState extends State<ChatKitMessageMoneyItem> {
       context,
       (_) => WeChatTransferReceivePage(
         money: money,
-        senderDisplayName: _senderLabel,
-        peerDisplayName: isSelf || observer ? money.receiverId : _senderLabel,
-        isSelf: isSelf,
+        senderDisplayName: _transferSenderLabel,
+        peerDisplayName: isTransferSender || observer
+            ? money.receiverId
+            : _transferSenderLabel,
+        isSelf: isTransferSender,
         observer: observer,
         onConfirm:
             observer ? () async => false : (onActionTap ?? () async => false),
         onReject: canReject ? onRejectTap : null,
-        onRemind: !observer && isSelf && money.isPending ? onRemindTap : null,
+        onRemind: !observer && isTransferSender && money.isPending
+            ? onRemindTap
+            : null,
       ),
     );
   }
@@ -384,11 +439,11 @@ class _ChatKitMessageMoneyItemState extends State<ChatKitMessageMoneyItem> {
       if (_hasSelfClaimed(accountId)) {
         return S.of().moneyBubbleClaimed;
       }
-      if (_isRedPacketExpired()) {
-        return S.of().moneyBubbleExpired;
-      }
       if (_isExclusiveClaimed()) {
         return S.of().moneyBubbleClaimed;
+      }
+      if (_isRedPacketExpired()) {
+        return S.of().moneyBubbleExpired;
       }
       final greeting = money.title.trim();
       return greeting.isNotEmpty ? greeting : S.of().moneyGreetingDefault;
@@ -399,16 +454,7 @@ class _ChatKitMessageMoneyItemState extends State<ChatKitMessageMoneyItem> {
     if (!_showRedPacketDimmed) {
       return null;
     }
-    if (_hasSelfClaimed(accountId)) {
-      return S.of().moneyBubbleClaimed;
-    }
-    if (_isRedPacketExpired()) {
-      return S.of().moneyBubbleExpired;
-    }
-    if (_isRedPacketEmpty() && !isSelf) {
-      return S.of().moneyBubbleAllClaimed;
-    }
-    return S.of().moneyBubbleClaimed;
+    return _redPacketDimmedStatusText(accountId);
   }
 
   String _transferAmountText() {
@@ -435,16 +481,7 @@ class _ChatKitMessageMoneyItemState extends State<ChatKitMessageMoneyItem> {
     if (money.isRedPacket) {
       if (_showRedPacketDimmed) {
         final accountId = IMKitClient.account() ?? '';
-        if (_hasSelfClaimed(accountId)) {
-          return S.of().moneyBubbleClaimed;
-        }
-        if (_isRedPacketExpired()) {
-          return S.of().moneyBubbleExpired;
-        }
-        if (_isRedPacketEmpty() && !isSelf) {
-          return S.of().moneyBubbleAllClaimed;
-        }
-        return S.of().moneyBubbleClaimed;
+        return _redPacketDimmedStatusText(accountId);
       }
       return '';
     }

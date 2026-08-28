@@ -1111,6 +1111,8 @@
   ,"moneyTransferReceived":"Received. Funds credited to your balance"
   ,"moneyTransferRejected":"Refunded to sender"
   ,"moneyTransferWaitPeer":"Waiting for recipient"
+  ,"moneyTransferGroupObserverInit":"Transfer from {sender} to {receiver}"
+  ,"@moneyTransferGroupObserverInit":{"placeholders":{"sender":{"type":"String"},"receiver":{"type":"String"}}}
   ,"moneyTransferWaitYou":"Waiting for you to receive"
   ,"moneyTransferPeerReceived":"Received by recipient"
   ,"moneyTransferPeerRefunded":"Refunded by recipient"

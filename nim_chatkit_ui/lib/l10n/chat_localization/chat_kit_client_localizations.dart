@@ -3203,6 +3203,12 @@ abstract class ChatKitClientLocalizations {
   /// **'Waiting for recipient'**
   String get moneyTransferWaitPeer;
 
+  /// No description provided for @moneyTransferGroupObserverInit.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer from {sender} to {receiver}'**
+  String moneyTransferGroupObserverInit(String sender, String receiver);
+
   /// No description provided for @moneyTransferWaitYou.
   ///
   /// In en, this message translates to:

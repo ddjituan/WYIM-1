@@ -1791,6 +1791,11 @@ class ChatKitClientLocalizationsEn extends ChatKitClientLocalizations {
   String get moneyTransferWaitPeer => 'Waiting for recipient';
 
   @override
+  String moneyTransferGroupObserverInit(String sender, String receiver) {
+    return 'Transfer from $sender to $receiver';
+  }
+
+  @override
   String get moneyTransferWaitYou => 'Waiting for you to receive';
 
   @override

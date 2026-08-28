@@ -1106,6 +1106,8 @@
   ,"moneyTransferReceived":"Bạn đã nhận, tiền đã gửi vào số dư"
   ,"moneyTransferRejected":"Đã hoàn, tiền sẽ trả lại đối phương"
   ,"moneyTransferWaitPeer":"Chờ đối phương nhận"
+  ,"moneyTransferGroupObserverInit":"{sender} chuyển tiền cho {receiver}"
+  ,"@moneyTransferGroupObserverInit":{"placeholders":{"sender":{"type":"String"},"receiver":{"type":"String"}}}
   ,"moneyTransferWaitYou":"Chờ bạn nhận"
   ,"moneyTransferPeerReceived":"Đối phương đã nhận"
   ,"moneyTransferPeerRefunded":"Đối phương đã hoàn"

@@ -4,6 +4,7 @@ import 'package:nim_chatkit_ui/l10n/S.dart';
 import 'package:nim_chatkit_ui/l10n/chat_localization/chat_kit_client_localizations.dart';
 import 'package:nim_chatkit_ui/view/lucky_bag/lucky_bag_button_styles.dart';
 import 'package:nim_chatkit_ui/view/lucky_bag/lucky_bag_countdown_text.dart';
+import 'package:nim_chatkit_ui/view/lucky_bag/lucky_bag_dialog_layout.dart';
 
 Future<void> showLuckyBagJoinSheet(
   BuildContext context, {
@@ -14,9 +15,12 @@ Future<void> showLuckyBagJoinSheet(
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
-    builder: (ctx) => LuckyBagJoinSheet(
-      info: info,
-      onJoin: onJoin,
+    builder: (ctx) => LuckyBagDialogLayout.bottomSheetWrapper(
+      ctx,
+      LuckyBagJoinSheet(
+        info: info,
+        onJoin: onJoin,
+      ),
     ),
   );
 }

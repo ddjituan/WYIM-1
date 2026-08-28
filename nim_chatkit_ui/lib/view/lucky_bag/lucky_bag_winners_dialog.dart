@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:nim_chatkit_ui/chat_kit_client.dart';
 import 'package:nim_chatkit_ui/l10n/S.dart';
 import 'package:nim_chatkit_ui/l10n/chat_localization/chat_kit_client_localizations.dart';
+import 'package:nim_chatkit_ui/view/lucky_bag/lucky_bag_dialog_layout.dart';
 import 'package:nim_chatkit_ui/view/lucky_bag/lucky_bag_member_utils.dart';
 
 Future<void> showLuckyBagWinnersDialog(
@@ -63,10 +64,15 @@ class _LuckyBagWinnersDialogState extends State<LuckyBagWinnersDialog> {
   Widget build(BuildContext context) {
     final l10n = S.of(context) as ChatKitClientLocalizations;
     return Dialog(
-      insetPadding: const EdgeInsets.symmetric(horizontal: 36),
+      insetPadding: LuckyBagDialogLayout.dialogInsetPadding(
+        context,
+        mobile: const EdgeInsets.symmetric(horizontal: 36),
+      ),
       backgroundColor: Colors.transparent,
       elevation: 0,
-      child: Column(
+      child: LuckyBagDialogLayout.constrain(
+        context,
+        Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
@@ -171,6 +177,7 @@ class _LuckyBagWinnersDialogState extends State<LuckyBagWinnersDialog> {
           const SizedBox(height: 20),
           _LuckyBagDialogCloseButton(onTap: () => Navigator.of(context).pop()),
         ],
+      ),
       ),
     );
   }

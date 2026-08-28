@@ -5,6 +5,7 @@ import 'package:nim_chatkit_ui/l10n/S.dart';
 import 'package:nim_chatkit_ui/l10n/chat_localization/chat_kit_client_localizations.dart';
 import 'package:nim_chatkit_ui/view/lucky_bag/lucky_bag_button_styles.dart';
 import 'package:nim_chatkit_ui/view/lucky_bag/lucky_bag_countdown_text.dart';
+import 'package:nim_chatkit_ui/view/lucky_bag/lucky_bag_dialog_layout.dart';
 
 Future<void> showLuckyBagDetailDialog(
   BuildContext context, {
@@ -33,10 +34,12 @@ class LuckyBagDetailDialog extends StatelessWidget {
         info.prizeName.isEmpty ? l10n.luckyBagAction : info.prizeName;
 
     return Dialog(
-      insetPadding: const EdgeInsets.symmetric(horizontal: 40),
+      insetPadding: LuckyBagDialogLayout.dialogInsetPadding(context),
       backgroundColor: Colors.transparent,
       elevation: 0,
-      child: Column(
+      child: LuckyBagDialogLayout.constrain(
+        context,
+        Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
@@ -126,6 +129,7 @@ class LuckyBagDetailDialog extends StatelessWidget {
             ),
           ),
         ],
+      ),
       ),
     );
   }

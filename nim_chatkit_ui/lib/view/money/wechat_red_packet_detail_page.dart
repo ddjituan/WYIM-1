@@ -44,28 +44,10 @@ class WeChatRedPacketDetailPage extends StatelessWidget {
   }
 
   String? _resolveDisplayAmount({
-    required ChatRedPacketState? state,
     required ChatRedPacketReceiver? selfReceive,
-    required bool isClaimed,
     required bool isSender,
-    required List<ChatRedPacketReceiver> receivers,
+    required ChatRedPacketState? state,
   }) {
-    if (money.isSingleRecipientRedPacket) {
-      if (selfReceive != null && selfReceive.bonus.isNotEmpty) {
-        return selfReceive.bonus;
-      }
-      if (isClaimed) {
-        if (receivers.isNotEmpty) {
-          return receivers.first.bonus;
-        }
-        return money.amount;
-      }
-      if (isSender && money.amount.isNotEmpty) {
-        return money.amount;
-      }
-      return null;
-    }
-
     if (isSender) {
       final totalAmount = state?.amount.trim() ?? '';
       if (totalAmount.isNotEmpty) {
@@ -73,7 +55,6 @@ class WeChatRedPacketDetailPage extends StatelessWidget {
       }
       return money.amount.isNotEmpty ? money.amount : null;
     }
-
     if (selfReceive != null && selfReceive.bonus.isNotEmpty) {
       return selfReceive.bonus;
     }
@@ -117,21 +98,19 @@ class WeChatRedPacketDetailPage extends StatelessWidget {
     final selfReceive =
         receivers.where((e) => e.username == accountId).toList().lastOrNull;
     final isSender = accountId.isNotEmpty && money.senderId == accountId;
-    final isClaimed =
-        receivers.isNotEmpty || remainNum <= 0 || !money.isPending;
+    final isGroupRedPacket = state?.teamId?.isNotEmpty ?? false;
     final displayAmount = _resolveDisplayAmount(
-      state: state,
       selfReceive: selfReceive,
-      isClaimed: isClaimed,
       isSender: isSender,
-      receivers: receivers,
+      state: state,
     );
-    final showAmountSection = displayAmount != null && displayAmount.isNotEmpty;
-    final showBalanceLink = showAmountSection &&
-        !isSender &&
+    final showAmountSection =
+        displayAmount != null && displayAmount.isNotEmpty;
+    final showBalanceLink = !isSender &&
+        showAmountSection &&
         selfReceive != null &&
         selfReceive.bonus.isNotEmpty;
-    final showClaimList = !money.isSingleRecipientRedPacket;
+    final showClaimList = isGroupRedPacket || !money.isSingleRecipientRedPacket;
     final bestLuck = _bestLuck(receivers);
     final bottom = MediaQuery.viewPaddingOf(context).bottom;
 

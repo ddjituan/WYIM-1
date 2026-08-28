@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:nim_chatkit_ui/chat_kit_client.dart';
 import 'package:nim_chatkit_ui/helper/chat_message_user_helper.dart';
 import 'package:nim_chatkit_ui/view/lucky_bag/lucky_bag_button_styles.dart';
+import 'package:nim_chatkit_ui/view/lucky_bag/lucky_bag_dialog_layout.dart';
 import 'package:nim_chatkit_ui/l10n/S.dart';
 
 /// 开奖结果弹窗（intro 更新时弹出），展示中奖昵称。
@@ -55,9 +56,14 @@ class _LuckyBagResultDialogState extends State<_LuckyBagResultDialog> {
   Widget build(BuildContext context) {
     final winners = widget.result.winners;
     return Dialog(
-      insetPadding: const EdgeInsets.symmetric(horizontal: 36),
+      insetPadding: LuckyBagDialogLayout.dialogInsetPadding(
+        context,
+        mobile: const EdgeInsets.symmetric(horizontal: 36),
+      ),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      child: Container(
+      child: LuckyBagDialogLayout.constrain(
+        context,
+        Container(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(16),
           image: const DecorationImage(
@@ -154,6 +160,7 @@ class _LuckyBagResultDialogState extends State<_LuckyBagResultDialog> {
             ],
           ),
         ),
+      ),
       ),
     );
   }
