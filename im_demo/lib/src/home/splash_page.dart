@@ -192,7 +192,6 @@ class _SplashState extends State<SplashPage> {
       String str = widget.deviceToken!
           .map((byte) => byte.toRadixString(16).padLeft(2, '0'))
           .join();
-      print('ddd==$str');
     }
   }
 

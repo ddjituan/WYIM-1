@@ -1511,6 +1511,25 @@ class ChatKitClientLocalizationsVi extends ChatKitClientLocalizations {
   }
 
   @override
+  String luckyBagBagCountLabel(int count) {
+    return '$count túi may mắn';
+  }
+
+  @override
+  String luckyBagSendMessageJoinCode(String code) {
+    return 'Gửi tin nhắn: $code';
+  }
+
+  @override
+  String get luckyBagConditionMet => 'Đã đạt';
+
+  @override
+  String get luckyBagConditionNotMet => 'Chưa đạt';
+
+  @override
+  String get luckyBagConditionUnlimited => 'Không giới hạn';
+
+  @override
   String get luckyBagJoinFailed => 'Tham gia thất bại';
 
   @override

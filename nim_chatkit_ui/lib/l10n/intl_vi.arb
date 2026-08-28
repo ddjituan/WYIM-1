@@ -1009,6 +1009,13 @@
   ,"@luckyBagCountdown":{"placeholders":{"mm":{"type":"String"},"ss":{"type":"String"}}}
   ,"luckyBagWinnerCountLabel":"{count} suất trúng"
   ,"@luckyBagWinnerCountLabel":{"placeholders":{"count":{"type":"int"}}}
+  ,"luckyBagBagCountLabel":"{count} túi may mắn"
+  ,"@luckyBagBagCountLabel":{"placeholders":{"count":{"type":"int"}}}
+  ,"luckyBagSendMessageJoinCode":"Gửi tin nhắn: {code}"
+  ,"@luckyBagSendMessageJoinCode":{"placeholders":{"code":{"type":"String"}}}
+  ,"luckyBagConditionMet":"Đã đạt"
+  ,"luckyBagConditionNotMet":"Chưa đạt"
+  ,"luckyBagConditionUnlimited":"Không giới hạn"
   ,"luckyBagJoinFailed":"Tham gia thất bại"
   ,"luckyBagJoinCode":"Mã tham gia"
   ,"luckyBagJoinCodeHint":"Nhập mã tham gia"

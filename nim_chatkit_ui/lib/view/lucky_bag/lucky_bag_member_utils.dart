@@ -1,4 +1,7 @@
 import 'package:common/avatar.dart';
+import 'package:common/widgets/member_level_name.dart';
+import 'package:nim_chatkit/im_kit_client.dart';
+import 'package:nim_chatkit/services/message/nim_chat_cache.dart';
 import 'package:nim_chatkit_ui/helper/chat_message_user_helper.dart';
 import 'package:nim_core_v2/nim_core.dart';
 
@@ -18,6 +21,62 @@ class LuckyBagWinnerRow {
 
 abstract final class LuckyBagMemberUtils {
   LuckyBagMemberUtils._();
+
+  static String formatLimitLevelsDisplay(
+    List<int> levels, {
+    required String noneLabel,
+  }) {
+    if (levels.isEmpty) {
+      return noneLabel;
+    }
+    return levels.map(MemberLevel.label).join(' / ');
+  }
+
+  static bool meetsLimitLevels(int? userLevel, List<int> limitLevels) {
+    if (limitLevels.isEmpty) {
+      return true;
+    }
+    if (userLevel == null) {
+      return false;
+    }
+    return limitLevels.contains(userLevel);
+  }
+
+  static Future<int?> loadUserMemberLevel(
+    String teamId,
+    String accountId, {
+    NIMTeamType teamType = NIMTeamType.typeNormal,
+  }) async {
+    if (teamId.isEmpty || accountId.isEmpty) {
+      return null;
+    }
+    var member = NIMChatCache.instance.getTeamMember(accountId, teamId);
+    if (member == null) {
+      await getTeamMemberListByIdsDedup(teamId, teamType, [accountId]);
+      member = NIMChatCache.instance.getTeamMember(accountId, teamId);
+    }
+    return MemberLevel.parse(member?.userInfo?.mobile);
+  }
+
+  static Future<bool> resolveConditionMet({
+    required String teamId,
+    required List<int> limitLevels,
+    NIMTeamType teamType = NIMTeamType.typeNormal,
+  }) async {
+    if (limitLevels.isEmpty) {
+      return true;
+    }
+    final accountId = IMKitClient.account();
+    if (accountId == null || accountId.isEmpty) {
+      return false;
+    }
+    final userLevel = await loadUserMemberLevel(
+      teamId,
+      accountId,
+      teamType: teamType,
+    );
+    return meetsLimitLevels(userLevel, limitLevels);
+  }
 
   /// 昵称脱敏：保留首字，其余替换为等长 *。
   static String desensitize(String name) {

@@ -2704,6 +2704,36 @@ abstract class ChatKitClientLocalizations {
   /// **'{count} winner slots'**
   String luckyBagWinnerCountLabel(int count);
 
+  /// No description provided for @luckyBagBagCountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} lucky bags'**
+  String luckyBagBagCountLabel(int count);
+
+  /// No description provided for @luckyBagSendMessageJoinCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Send message: {code}'**
+  String luckyBagSendMessageJoinCode(String code);
+
+  /// No description provided for @luckyBagConditionMet.
+  ///
+  /// In en, this message translates to:
+  /// **'Met'**
+  String get luckyBagConditionMet;
+
+  /// No description provided for @luckyBagConditionNotMet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not met'**
+  String get luckyBagConditionNotMet;
+
+  /// No description provided for @luckyBagConditionUnlimited.
+  ///
+  /// In en, this message translates to:
+  /// **'No limit'**
+  String get luckyBagConditionUnlimited;
+
   /// No description provided for @luckyBagJoinFailed.
   ///
   /// In en, this message translates to:

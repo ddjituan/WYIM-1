@@ -284,7 +284,6 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
     String? raw;
     try {
       raw = attachment?.raw;
-      print("ddd==$raw");
     } catch (_) {
       raw = null;
     }

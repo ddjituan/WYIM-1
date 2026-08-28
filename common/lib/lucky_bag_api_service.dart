@@ -41,7 +41,6 @@ class LuckyBagApiService {
     if (fixedWinners != null && fixedWinners.isNotEmpty) {
       payload['fixed_winners'] = fixedWinners;
     }
-    print("ddd==${jsonEncode(payload)}");
     return _invoke(payload);
   }
 

@@ -1508,6 +1508,25 @@ class ChatKitClientLocalizationsEn extends ChatKitClientLocalizations {
   }
 
   @override
+  String luckyBagBagCountLabel(int count) {
+    return '$count lucky bags';
+  }
+
+  @override
+  String luckyBagSendMessageJoinCode(String code) {
+    return 'Send message: $code';
+  }
+
+  @override
+  String get luckyBagConditionMet => 'Met';
+
+  @override
+  String get luckyBagConditionNotMet => 'Not met';
+
+  @override
+  String get luckyBagConditionUnlimited => 'No limit';
+
+  @override
   String get luckyBagJoinFailed => 'Failed to join';
 
   @override

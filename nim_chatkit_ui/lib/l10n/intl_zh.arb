@@ -1014,6 +1014,13 @@
   ,"@luckyBagCountdown":{"placeholders":{"mm":{"type":"String"},"ss":{"type":"String"}}}
   ,"luckyBagWinnerCountLabel":"中奖名额 {count}"
   ,"@luckyBagWinnerCountLabel":{"placeholders":{"count":{"type":"int"}}}
+  ,"luckyBagBagCountLabel":"{count}个福袋"
+  ,"@luckyBagBagCountLabel":{"placeholders":{"count":{"type":"int"}}}
+  ,"luckyBagSendMessageJoinCode":"发送消息: {code}"
+  ,"@luckyBagSendMessageJoinCode":{"placeholders":{"code":{"type":"String"}}}
+  ,"luckyBagConditionMet":"已达成"
+  ,"luckyBagConditionNotMet":"未达成"
+  ,"luckyBagConditionUnlimited":"无限制"
   ,"luckyBagJoinFailed":"参与失败"
   ,"luckyBagJoinCode":"参与口令"
   ,"luckyBagJoinCodeHint":"请输入参与口令"

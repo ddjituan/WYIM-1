@@ -1014,6 +1014,13 @@
   ,"@luckyBagCountdown":{"placeholders":{"mm":{"type":"String"},"ss":{"type":"String"}}}
   ,"luckyBagWinnerCountLabel":"{count} winner slots"
   ,"@luckyBagWinnerCountLabel":{"placeholders":{"count":{"type":"int"}}}
+  ,"luckyBagBagCountLabel":"{count} lucky bags"
+  ,"@luckyBagBagCountLabel":{"placeholders":{"count":{"type":"int"}}}
+  ,"luckyBagSendMessageJoinCode":"Send message: {code}"
+  ,"@luckyBagSendMessageJoinCode":{"placeholders":{"code":{"type":"String"}}}
+  ,"luckyBagConditionMet":"Met"
+  ,"luckyBagConditionNotMet":"Not met"
+  ,"luckyBagConditionUnlimited":"No limit"
   ,"luckyBagJoinFailed":"Failed to join"
   ,"luckyBagJoinCode":"Join code"
   ,"luckyBagJoinCodeHint":"Enter join code"

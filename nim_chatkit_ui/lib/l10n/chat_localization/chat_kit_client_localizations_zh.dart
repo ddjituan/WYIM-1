@@ -1475,6 +1475,25 @@ class ChatKitClientLocalizationsZh extends ChatKitClientLocalizations {
   }
 
   @override
+  String luckyBagBagCountLabel(int count) {
+    return '$count个福袋';
+  }
+
+  @override
+  String luckyBagSendMessageJoinCode(String code) {
+    return '发送消息: $code';
+  }
+
+  @override
+  String get luckyBagConditionMet => '已达成';
+
+  @override
+  String get luckyBagConditionNotMet => '未达成';
+
+  @override
+  String get luckyBagConditionUnlimited => '无限制';
+
+  @override
   String get luckyBagJoinFailed => '参与失败';
 
   @override

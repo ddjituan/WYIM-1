@@ -861,8 +861,7 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
   }
 
   void _startLuckyBagWatcher() {
-    final teamId =
-        ChatKitUtils.getConversationTargetId(widget.conversationId);
+    final teamId = ChatKitUtils.getConversationTargetId(widget.conversationId);
     if (teamId.isEmpty) {
       return;
     }
@@ -970,18 +969,23 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
     ChatViewModel chatViewModel,
     LuckyBagInfo info,
   ) async {
-    Navigator.of(pageContext).pop();
-    await _markLuckyBagJoined(info.id);
     final joinCode = info.joinCode.trim();
-    if (joinCode.isNotEmpty) {
-      chatViewModel.sendTextMessage(joinCode);
-      return;
-    }
     final code = await LuckyBagApiService.joinLuckyBag(info.id);
     if (!mounted) {
       return;
     }
-    ChatToast.toast(LuckyBagApiService.joinMessageForCode(code));
+    if (code != LuckyBagApiService.success) {
+      ChatToast.toast(LuckyBagApiService.joinMessageForCode(code));
+      return;
+    }
+    await _markLuckyBagJoined(info.id);
+    if (!mounted) {
+      return;
+    }
+    Navigator.of(pageContext).pop();
+    if (joinCode.isNotEmpty) {
+      chatViewModel.sendTextMessage(joinCode);
+    }
   }
 
   void _openLuckyBagDetail(BuildContext pageContext) {
@@ -999,9 +1003,11 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
       showLuckyBagJoinSheet(
         pageContext,
         info: info,
-        onJoin: () => unawaited(
-          _participateLuckyBag(pageContext, chatViewModel, info),
-        ),
+        teamId: widget.conversationId,
+        teamType: widget.conversationType == NIMConversationType.superTeam
+            ? NIMTeamType.typeSuper
+            : NIMTeamType.typeNormal,
+        onJoin: () => _participateLuckyBag(pageContext, chatViewModel, info),
       ),
     );
   }
@@ -2280,9 +2286,8 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
   }
 
   String offlineText(NIMUserInfo? user) {
-    final offlineAt = user == null
-        ? null
-        : UserProfileFields.offlineDateTimeOf(user);
+    final offlineAt =
+        user == null ? null : UserProfileFields.offlineDateTimeOf(user);
     if (offlineAt == null) {
       return S.of(context).chatUserOffline;
     }
@@ -2312,7 +2317,8 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
             final Widget? loginInfoBanner =
                 _buildLoginInfoBanner(chatViewModel);
             final Widget? pinnedBanner = _buildPinnedMessageBanner();
-            final Widget? luckyBagCornerEntry = _buildLuckyBagCornerEntry(context);
+            final Widget? luckyBagCornerEntry =
+                _buildLuckyBagCornerEntry(context);
             String title;
             String inputHint = chatViewModel.chatTitle;
             if (chatViewModel.isTyping) {
