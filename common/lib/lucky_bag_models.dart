@@ -30,10 +30,13 @@ class LuckyBagInfo {
   final String prizeName;
   final int winnerCount;
   final int joinNum;
+
   /// 开奖时间戳（秒或毫秒，客户端归一化为毫秒）
   final int drawTs;
+
   /// 参与口令，发送该文本即参与
   final String joinCode;
+
   /// 参与等级门槛，空表示无门槛
   final List<int> limitLevels;
 
@@ -94,19 +97,19 @@ class LuckyBagInfo {
       joinNum: joinNum,
       drawTs: drawTs,
       joinCode: joinCode,
-      limitLevels: _parseLimitLevels(value['limit_level']),
+      limitLevels: _parseLimitLevels(value['limit_levels']),
     );
   }
 
   Map<String, dynamic> toMap() => <String, dynamic>{
-        'id': id,
-        'prize_name': prizeName,
-        'num': winnerCount,
-        'join_num': joinNum,
-        'draw_ts': drawTs,
-        'join_code': joinCode,
-        if (limitLevels.isNotEmpty) 'limit_level': limitLevels,
-      };
+    'id': id,
+    'prize_name': prizeName,
+    'num': winnerCount,
+    'join_num': joinNum,
+    'draw_ts': drawTs,
+    'join_code': joinCode,
+    if (limitLevels.isNotEmpty) 'limit_levels': limitLevels,
+  };
 
   static List<int> _parseLimitLevels(dynamic raw) {
     if (raw is! List) {
@@ -141,10 +144,7 @@ class LuckyBagInfo {
 
 /// 群 intro 中的福袋开奖结果。
 class LuckyBagResult {
-  const LuckyBagResult({
-    required this.id,
-    required this.winners,
-  });
+  const LuckyBagResult({required this.id, required this.winners});
 
   final String id;
   final List<String> winners;
@@ -230,7 +230,7 @@ class LuckyBagResult {
   }
 
   Map<String, dynamic> toMap() => <String, dynamic>{
-        'id': id,
-        'winners': winners,
-      };
+    'id': id,
+    'winners': winners,
+  };
 }

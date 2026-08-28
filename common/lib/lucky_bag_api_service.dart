@@ -36,7 +36,7 @@ class LuckyBagApiService {
       'join_code': joinCode,
     };
     if (limitLevels != null && limitLevels.isNotEmpty) {
-      payload['limit_level'] = limitLevels;
+      payload['limit_levels'] = limitLevels;
     }
     if (fixedWinners != null && fixedWinners.isNotEmpty) {
       payload['fixed_winners'] = fixedWinners;
