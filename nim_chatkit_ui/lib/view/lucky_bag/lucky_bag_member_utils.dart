@@ -11,12 +11,14 @@ class LuckyBagWinnerRow {
   const LuckyBagWinnerRow({
     required this.accountId,
     required this.displayName,
+    this.memberLevel,
     this.avatar,
     this.avatarName,
   });
 
   final String accountId;
   final String displayName;
+  final int? memberLevel;
   final String? avatar;
   final String? avatarName;
 }
@@ -76,18 +78,6 @@ abstract final class LuckyBagMemberUtils {
     return meetsLimitLevels(level, limitLevels);
   }
 
-  /// 昵称脱敏：保留首字，其余替换为等长 *。
-  static String desensitize(String name) {
-    final trimmed = name.trim();
-    if (trimmed.isEmpty) {
-      return trimmed;
-    }
-    if (trimmed.length == 1) {
-      return '$trimmed*';
-    }
-    return trimmed[0] + '*' * (trimmed.length - 1);
-  }
-
   static Future<List<LuckyBagWinnerRow>> loadWinnerRows({
     required String teamId,
     required List<String> winnerIds,
@@ -118,11 +108,14 @@ abstract final class LuckyBagMemberUtils {
         showAlias: true,
       );
       final resolvedName = displayName.isNotEmpty ? displayName : accountId;
+      final member = NIMChatCache.instance.getTeamMember(accountId, teamId);
+      final memberLevel = MemberLevel.parse(member?.userInfo?.mobile);
       final avatar = await accountId.getAvatar();
       rows.add(
         LuckyBagWinnerRow(
           accountId: accountId,
-          displayName: desensitize(resolvedName),
+          displayName: resolvedName,
+          memberLevel: memberLevel,
           avatar: avatar,
           avatarName: resolvedName,
         ),

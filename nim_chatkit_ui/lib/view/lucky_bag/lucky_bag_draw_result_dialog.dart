@@ -73,6 +73,7 @@ class LuckyBagDrawResultDialog extends StatelessWidget {
           hostContext,
           teamId: teamId,
           winnerIds: List<String>.from(result.winners),
+          bagId: result.id,
         ),
       );
     });
@@ -126,6 +127,8 @@ class LuckyBagDrawResultDialog extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 16),
+                LuckyBagNumberLabel(bagId: result.id),
+                const SizedBox(height: 12),
                 Image.asset(
                   won
                       ? 'images/luckybag/lucky_bag_joined.png'

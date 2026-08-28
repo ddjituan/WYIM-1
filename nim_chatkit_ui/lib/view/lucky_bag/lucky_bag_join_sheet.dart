@@ -155,7 +155,8 @@ class _LuckyBagJoinSheetState extends State<LuckyBagJoinSheet> {
               ),
               const SizedBox(height: 16),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(12),
@@ -213,6 +214,8 @@ class _LuckyBagJoinSheetState extends State<LuckyBagJoinSheet> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    LuckyBagNumberLabel(bagId: info.id),
+                    const SizedBox(height: 10),
                     Text(
                       l10n.luckyBagJoinCondition,
                       style: const TextStyle(

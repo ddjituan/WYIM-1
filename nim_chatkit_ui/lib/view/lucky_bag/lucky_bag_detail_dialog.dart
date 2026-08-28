@@ -74,6 +74,8 @@ class LuckyBagDetailDialog extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 16),
+                LuckyBagNumberLabel(bagId: info.id),
+                const SizedBox(height: 12),
                 Image.asset(
                   'images/luckybag/lucky_bag_joined.png',
                   package: kPackage,

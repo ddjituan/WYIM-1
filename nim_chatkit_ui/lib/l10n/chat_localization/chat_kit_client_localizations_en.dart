@@ -1377,6 +1377,11 @@ class ChatKitClientLocalizationsEn extends ChatKitClientLocalizations {
   String get luckyBagJoinMethod => 'Join method';
 
   @override
+  String luckyBagNumberLabel(String id) {
+    return 'Lucky bag No.: $id';
+  }
+
+  @override
   String get luckyBagCountdownLabel => 'Countdown';
 
   @override
@@ -1484,7 +1489,7 @@ class ChatKitClientLocalizationsEn extends ChatKitClientLocalizations {
       '100k+ joined, view lucky members >';
 
   @override
-  String get luckyBagWinnersListTitle => 'Lucky members';
+  String get luckyBagWinnersListTitle => 'Winners list';
 
   @override
   String luckyBagWinnersCount(int count) {
@@ -1661,13 +1666,8 @@ class ChatKitClientLocalizationsEn extends ChatKitClientLocalizations {
 
   @override
   String moneyRedPacketExpiredSummary(
-    int claimed,
-    int total,
-    String claimedAmount,
-    String totalAmount,
-  ) {
-    return 'This red packet has expired, claimed $claimed/$total, '
-        '¥$claimedAmount/$totalAmount total';
+      int claimed, int total, String claimedAmount, String totalAmount) {
+    return 'This red packet has expired, claimed $claimed/$total, ¥$claimedAmount/$totalAmount total';
   }
 
   @override
@@ -2031,18 +2031,12 @@ class ChatKitClientLocalizationsEn extends ChatKitClientLocalizations {
 
   @override
   String moneyClaimFinishedWithDuration(
-    int count,
-    String amount,
-    String duration,
-  ) {
+      int count, String amount, String duration) {
     return '$count packets, ¥$amount total, gone in $duration';
   }
 
   @override
-  String moneyClaimFinishedWithDurationCountOnly(
-    int count,
-    String duration,
-  ) {
+  String moneyClaimFinishedWithDurationCountOnly(int count, String duration) {
     return '$count packets, gone in $duration';
   }
 

@@ -1,4 +1,5 @@
 import 'package:common/avatar.dart';
+import 'package:common/widgets/member_level_name.dart';
 import 'package:flutter/material.dart';
 import 'package:nim_chatkit_ui/chat_kit_client.dart';
 import 'package:nim_chatkit_ui/l10n/S.dart';
@@ -10,6 +11,7 @@ Future<void> showLuckyBagWinnersDialog(
   BuildContext context, {
   required String teamId,
   required List<String> winnerIds,
+  String bagId = '',
 }) {
   return LuckyBagDialogLayout.showScopedDialog<void>(
     context: context,
@@ -18,6 +20,7 @@ Future<void> showLuckyBagWinnersDialog(
     builder: (ctx) => LuckyBagWinnersDialog(
       teamId: teamId,
       winnerIds: winnerIds,
+      bagId: bagId,
     ),
   );
 }
@@ -27,10 +30,12 @@ class LuckyBagWinnersDialog extends StatefulWidget {
     super.key,
     required this.teamId,
     required this.winnerIds,
+    this.bagId = '',
   });
 
   final String teamId;
   final List<String> winnerIds;
+  final String bagId;
 
   @override
   State<LuckyBagWinnersDialog> createState() => _LuckyBagWinnersDialogState();
@@ -111,6 +116,7 @@ class _LuckyBagWinnersDialogState extends State<LuckyBagWinnersDialog> {
                     color: Color(0xFF999999),
                   ),
                 ),
+                LuckyBagNumberLabel(bagId: widget.bagId),
                 const SizedBox(height: 12),
                 if (_loading)
                   const Padding(
@@ -149,13 +155,13 @@ class _LuckyBagWinnersDialogState extends State<LuckyBagWinnersDialog> {
                             ),
                             const SizedBox(width: 12),
                             Expanded(
-                              child: Text(
-                                row.displayName,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
+                              child: MemberLevelName(
+                                name: row.displayName,
+                                level: row.memberLevel,
                                 style: const TextStyle(
                                   fontSize: 15,
                                   color: Color(0xFF666666),
+                                  fontWeight: FontWeight.w500,
                                 ),
                               ),
                             ),

@@ -968,6 +968,8 @@
   ,"luckyBagNumRangeHint":"人数范围 1-20"
   ,"luckyBagJoinCondition":"参与条件"
   ,"luckyBagJoinMethod":"参与方式"
+  ,"luckyBagNumberLabel":"福袋编号: {id}"
+  ,"@luckyBagNumberLabel":{"placeholders":{"id":{"type":"String"}}}
   ,"luckyBagCountdownLabel":"倒计时"
   ,"luckyBagDetailCountdown":"倒计时 {mm}:{ss}"
   ,"@luckyBagDetailCountdown":{"placeholders":{"mm":{"type":"String"},"ss":{"type":"String"}}}
@@ -1005,7 +1007,7 @@
   ,"luckyBagJoinedStatsLink":"{count}人已参与，查看中奖成员 >"
   ,"@luckyBagJoinedStatsLink":{"placeholders":{"count":{"type":"int"}}}
   ,"luckyBagJoinedStatsLargeLink":"10万+人已参与，查看中奖成员 >"
-  ,"luckyBagWinnersListTitle":"中奖成员名单"
+  ,"luckyBagWinnersListTitle":"中奖名单"
   ,"luckyBagWinnersCount":"共{count}人"
   ,"@luckyBagWinnersCount":{"placeholders":{"count":{"type":"int"}}}
   ,"luckyBagWinnerObtained":"获得"

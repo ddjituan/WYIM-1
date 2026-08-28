@@ -1380,6 +1380,11 @@ class ChatKitClientLocalizationsVi extends ChatKitClientLocalizations {
   String get luckyBagJoinMethod => 'Cách tham gia';
 
   @override
+  String luckyBagNumberLabel(String id) {
+    return 'Mã túi may mắn: $id';
+  }
+
+  @override
   String get luckyBagCountdownLabel => 'Đếm ngược';
 
   @override
@@ -1487,7 +1492,7 @@ class ChatKitClientLocalizationsVi extends ChatKitClientLocalizations {
       '100k+ người tham gia, xem thành viên may mắn >';
 
   @override
-  String get luckyBagWinnersListTitle => 'Danh sách thành viên may mắn';
+  String get luckyBagWinnersListTitle => 'Danh sách trúng thưởng';
 
   @override
   String luckyBagWinnersCount(int count) {
@@ -1664,13 +1669,8 @@ class ChatKitClientLocalizationsVi extends ChatKitClientLocalizations {
 
   @override
   String moneyRedPacketExpiredSummary(
-    int claimed,
-    int total,
-    String claimedAmount,
-    String totalAmount,
-  ) {
-    return 'Lì xì đã hết hạn, đã nhận $claimed/$total, '
-        'tổng $claimedAmount/$totalAmount CNY';
+      int claimed, int total, String claimedAmount, String totalAmount) {
+    return 'Lì xì đã hết hạn, đã nhận $claimed/$total, tổng $claimedAmount/$totalAmount CNY';
   }
 
   @override
@@ -2032,18 +2032,12 @@ class ChatKitClientLocalizationsVi extends ChatKitClientLocalizations {
 
   @override
   String moneyClaimFinishedWithDuration(
-    int count,
-    String amount,
-    String duration,
-  ) {
+      int count, String amount, String duration) {
     return '$count phần, tổng $amount CNY, hết trong $duration';
   }
 
   @override
-  String moneyClaimFinishedWithDurationCountOnly(
-    int count,
-    String duration,
-  ) {
+  String moneyClaimFinishedWithDurationCountOnly(int count, String duration) {
     return '$count phần, hết trong $duration';
   }
 

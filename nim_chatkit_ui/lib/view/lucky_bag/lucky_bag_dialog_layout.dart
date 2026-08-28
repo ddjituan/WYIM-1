@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:nim_chatkit_ui/helper/navigation_helper.dart';
+import 'package:nim_chatkit_ui/l10n/S.dart';
+import 'package:nim_chatkit_ui/l10n/chat_localization/chat_kit_client_localizations.dart';
 
 /// 福袋弹窗布局：桌面宽屏时在右侧聊天区域（窗口宽度 50%）居中展示。
 abstract final class LuckyBagDialogLayout {
@@ -98,6 +100,34 @@ abstract final class LuckyBagDialogLayout {
       barrierDismissible: barrierDismissible,
       barrierColor: barrierColor,
       builder: (ctx) => bottomSheetWrapper(ctx, builder(ctx)),
+    );
+  }
+}
+
+class LuckyBagNumberLabel extends StatelessWidget {
+  const LuckyBagNumberLabel({
+    super.key,
+    required this.bagId,
+    this.textAlign = TextAlign.center,
+  });
+
+  final String bagId;
+  final TextAlign textAlign;
+
+  @override
+  Widget build(BuildContext context) {
+    final trimmed = bagId.trim();
+    if (trimmed.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    final l10n = S.of(context) as ChatKitClientLocalizations;
+    return Text(
+      l10n.luckyBagNumberLabel(trimmed),
+      textAlign: textAlign,
+      style: const TextStyle(
+        fontSize: 13,
+        color: Color(0xFF999999),
+      ),
     );
   }
 }

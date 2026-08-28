@@ -968,6 +968,8 @@
   ,"luckyBagNumRangeHint":"Range 1-20"
   ,"luckyBagJoinCondition":"Join condition"
   ,"luckyBagJoinMethod":"Join method"
+  ,"luckyBagNumberLabel":"Lucky bag No.: {id}"
+  ,"@luckyBagNumberLabel":{"placeholders":{"id":{"type":"String"}}}
   ,"luckyBagCountdownLabel":"Countdown"
   ,"luckyBagDetailCountdown":"Countdown {mm}:{ss}"
   ,"@luckyBagDetailCountdown":{"placeholders":{"mm":{"type":"String"},"ss":{"type":"String"}}}
@@ -1005,7 +1007,7 @@
   ,"luckyBagJoinedStatsLink":"{count} joined, view lucky members >"
   ,"@luckyBagJoinedStatsLink":{"placeholders":{"count":{"type":"int"}}}
   ,"luckyBagJoinedStatsLargeLink":"100k+ joined, view lucky members >"
-  ,"luckyBagWinnersListTitle":"Lucky members"
+  ,"luckyBagWinnersListTitle":"Winners list"
   ,"luckyBagWinnersCount":"{count} total"
   ,"@luckyBagWinnersCount":{"placeholders":{"count":{"type":"int"}}}
   ,"luckyBagWinnerObtained":"Won"

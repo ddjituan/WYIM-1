@@ -2482,6 +2482,12 @@ abstract class ChatKitClientLocalizations {
   /// **'Join method'**
   String get luckyBagJoinMethod;
 
+  /// No description provided for @luckyBagNumberLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Lucky bag No.: {id}'**
+  String luckyBagNumberLabel(String id);
+
   /// No description provided for @luckyBagCountdownLabel.
   ///
   /// In en, this message translates to:
@@ -2497,7 +2503,7 @@ abstract class ChatKitClientLocalizations {
   /// No description provided for @luckyBagDetailStats.
   ///
   /// In en, this message translates to:
-  /// **'{bagCount} bags | {joinCount} joined'**
+  /// **'{bagCount} bags | {joinCount} joined (updates every 5s)'**
   String luckyBagDetailStats(int bagCount, int joinCount);
 
   /// No description provided for @luckyBagJoinCodeDisplay.
@@ -2623,7 +2629,7 @@ abstract class ChatKitClientLocalizations {
   /// No description provided for @luckyBagWinTitle.
   ///
   /// In en, this message translates to:
-  /// **'You won the lucky bag'**
+  /// **'Congratulations!'**
   String get luckyBagWinTitle;
 
   /// No description provided for @luckyBagWinSubtitle.
@@ -2671,7 +2677,7 @@ abstract class ChatKitClientLocalizations {
   /// No description provided for @luckyBagWinnersListTitle.
   ///
   /// In en, this message translates to:
-  /// **'Lucky members'**
+  /// **'Winners list'**
   String get luckyBagWinnersListTitle;
 
   /// No description provided for @luckyBagWinnersCount.
@@ -2944,10 +2950,22 @@ abstract class ChatKitClientLocalizations {
   /// **'Send Packet'**
   String get moneyRedPacketSubmit;
 
+  /// No description provided for @moneyRedPacketSingleAmountMax.
+  ///
+  /// In en, this message translates to:
+  /// **'Single red packet amount cannot exceed 200 CNY'**
   String get moneyRedPacketSingleAmountMax;
 
+  /// No description provided for @moneyRedPacketCountExceedsGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Red packet count cannot exceed group members'**
   String get moneyRedPacketCountExceedsGroup;
 
+  /// No description provided for @moneyRedPacketCountExceedsMax.
+  ///
+  /// In en, this message translates to:
+  /// **'Red packet count cannot exceed 200'**
   String get moneyRedPacketCountExceedsMax;
 
   /// No description provided for @moneyRedPacketRefundHint.
@@ -2965,14 +2983,14 @@ abstract class ChatKitClientLocalizations {
   /// No description provided for @moneyRedPacketExpiredSummary.
   ///
   /// In en, this message translates to:
-  /// **'This red packet has expired. Claimed {claimed}/{total}, ¥{claimedAmount}/{totalAmount} total'**
+  /// **'This red packet has expired, claimed {claimed}/{total}, ¥{claimedAmount}/{totalAmount} total'**
   String moneyRedPacketExpiredSummary(
-    int claimed,
-    int total,
-    String claimedAmount,
-    String totalAmount,
-  );
+      int claimed, int total, String claimedAmount, String totalAmount);
 
+  /// No description provided for @moneyRedPacketExpiredSummaryCountOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'This red packet has expired, claimed {claimed}/{total}'**
   String moneyRedPacketExpiredSummaryCountOnly(int claimed, int total);
 
   /// No description provided for @moneyTransferTo.
@@ -3104,7 +3122,7 @@ abstract class ChatKitClientLocalizations {
   /// No description provided for @moneyBubblePeerReceived.
   ///
   /// In en, this message translates to:
-  /// **'Accepted'**
+  /// **'Been received'**
   String get moneyBubblePeerReceived;
 
   /// No description provided for @moneyBubbleWaitPeer.
@@ -3161,8 +3179,16 @@ abstract class ChatKitClientLocalizations {
   /// **'Transfer to {name} ¥{amount}'**
   String moneyBubbleGroupTransferToAmount(String name, String amount);
 
+  /// No description provided for @moneyBubbleGroupTransferFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer from {name}'**
   String moneyBubbleGroupTransferFrom(String name);
 
+  /// No description provided for @moneyBubbleGroupTransferFromAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'¥{amount} from {name}'**
   String moneyBubbleGroupTransferFromAmount(String name, String amount);
 
   /// No description provided for @moneyToastExpired.
@@ -3202,6 +3228,10 @@ abstract class ChatKitClientLocalizations {
   String moneyClaimProgress(
       int claimed, int total, String claimedAmount, String totalAmount);
 
+  /// No description provided for @moneyClaimProgressCountOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Claimed {claimed}/{total}'**
   String moneyClaimProgressCountOnly(int claimed, int total);
 
   /// No description provided for @moneyNoClaimYet.
@@ -3222,10 +3252,22 @@ abstract class ChatKitClientLocalizations {
   /// **'View details >'**
   String get moneyOpenDetail;
 
+  /// No description provided for @moneyViewClaimDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'View claim details'**
   String get moneyViewClaimDetail;
 
+  /// No description provided for @moneyRedPacketExpiredOnDate.
+  ///
+  /// In en, this message translates to:
+  /// **'This red packet expired on {date}'**
   String moneyRedPacketExpiredOnDate(String date);
 
+  /// No description provided for @moneyRedPacketExpiredOver24Hours.
+  ///
+  /// In en, this message translates to:
+  /// **'This red packet has exceeded 24 hours.'**
   String get moneyRedPacketExpiredOver24Hours;
 
   /// No description provided for @moneyClaimedLabel.
@@ -3384,14 +3426,34 @@ abstract class ChatKitClientLocalizations {
   /// **'Transfer time'**
   String get moneyTransferTime;
 
+  /// No description provided for @moneyTransferStatusLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer status'**
   String get moneyTransferStatusLabel;
 
+  /// No description provided for @moneyTransferStatusWaitPeer.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for recipient'**
   String get moneyTransferStatusWaitPeer;
 
+  /// No description provided for @moneyTransferStatusPeerReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Recipient has received'**
   String get moneyTransferStatusPeerReceived;
 
+  /// No description provided for @moneyTransferStatusPeerExpiredRefunded.
+  ///
+  /// In en, this message translates to:
+  /// **'Recipient expired without receiving, refunded'**
   String get moneyTransferStatusPeerExpiredRefunded;
 
+  /// No description provided for @moneyTransferStatusPeerRefunded.
+  ///
+  /// In en, this message translates to:
+  /// **'Recipient has refunded'**
   String get moneyTransferStatusPeerRefunded;
 
   /// No description provided for @moneyReceiveTime.
@@ -3514,21 +3576,35 @@ abstract class ChatKitClientLocalizations {
   /// **'{count} packets, ¥{amount} total'**
   String moneyClaimFinished(int count, String amount);
 
+  /// No description provided for @moneyClaimFinishedCountOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} packets'**
   String moneyClaimFinishedCountOnly(int count);
 
+  /// No description provided for @moneyClaimFinishedWithDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} packets, ¥{amount} total, gone in {duration}'**
   String moneyClaimFinishedWithDuration(
-    int count,
-    String amount,
-    String duration,
-  );
+      int count, String amount, String duration);
 
-  String moneyClaimFinishedWithDurationCountOnly(
-    int count,
-    String duration,
-  );
+  /// No description provided for @moneyClaimFinishedWithDurationCountOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} packets, gone in {duration}'**
+  String moneyClaimFinishedWithDurationCountOnly(int count, String duration);
 
+  /// No description provided for @moneyGrabDurationSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds}s'**
   String moneyGrabDurationSeconds(int seconds);
 
+  /// No description provided for @moneyGrabDurationMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
   String moneyGrabDurationMinutes(int minutes);
 
   /// No description provided for @moneyCurrencyYuan.

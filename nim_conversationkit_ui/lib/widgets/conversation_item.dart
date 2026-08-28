@@ -2,6 +2,7 @@
 // Use of this source code is governed by a MIT license that can be
 // found in the LICENSE file.
 
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:common/common.dart';
@@ -116,6 +117,7 @@ class _LastMessageInfo {
     this.enterpriseAccount,
     this.serverExtension,
     this.alertPrefix,
+    this.suppressStoreAlert = false,
   });
 
   final String content;
@@ -128,6 +130,9 @@ class _LastMessageInfo {
 
   /// 待领取红包/转账时的红色前缀，如 [红包]、[转账]
   final String? alertPrefix;
+
+  /// 预览消息已是不可领取的红包/转账时，忽略本地 pending 缓存的前缀。
+  final bool suppressStoreAlert;
 }
 
 class ConversationItem extends StatelessWidget {
@@ -229,35 +234,32 @@ class ConversationItem extends StatelessWidget {
       enterpriseAccount: enterpriseAccount,
       serverExtension: lastMsg?.serverExtension,
       alertPrefix: isDraft ? null : moneyPreview?.alertPrefix,
+      suppressStoreAlert:
+          isDraft ? false : (moneyPreview?.suppressStoreAlert ?? false),
     );
   }
 
-  /// 本地缓存中该会话是否仍有待领取红包/待接收转账
-  String? _resolvePendingAlertPrefix(BuildContext context) {
-    final targetId = conversationInfo.targetId;
-    if (targetId.isEmpty) {
-      return null;
+  void _clearStaleMoneyPending(ChatMoneyMessage money, bool pendingForMe) {
+    if (pendingForMe) {
+      return;
     }
-    final pendingType = MoneyPendingStore.instance.primaryTypeFor(targetId);
-    if (pendingType == null) {
-      return null;
+    final tradeNo = money.tradeNo;
+    if (tradeNo == null || tradeNo.isEmpty) {
+      return;
     }
-    final l10n = chat_l10n.S.of(context);
-    return pendingType == MoneyPendingType.redPacket
-        ? l10n.moneyConversationRedPacket
-        : l10n.moneyConversationTransfer;
+    unawaited(MoneyPendingStore.instance.clearByTradeNo(tradeNo));
   }
 
   /// 解析最后一条红包/转账预览：待我领取时带红色前缀
-  ({String content, String? alertPrefix})? _resolveMoneyLastMessagePreview(
-      BuildContext context) {
+  ({String content, String? alertPrefix, bool suppressStoreAlert})?
+      _resolveMoneyLastMessagePreview(BuildContext context) {
     return _resolveMoneyLastMessagePreviewFromMessage(
       context,
       conversationInfo.getLastMessage(),
     );
   }
 
-  ({String content, String? alertPrefix})?
+  ({String content, String? alertPrefix, bool suppressStoreAlert})?
       _resolveMoneyLastMessagePreviewFromMessage(
     BuildContext context,
     dynamic message,
@@ -296,15 +298,18 @@ class ConversationItem extends StatelessWidget {
       final greeting = money.title.trim().isNotEmpty
           ? money.title.trim()
           : l10n.moneyGreetingDefault;
+      _clearStaleMoneyPending(money, pendingForMe);
       if (pendingForMe) {
         return (
           content: greeting,
           alertPrefix: l10n.moneyConversationRedPacket,
+          suppressStoreAlert: false,
         );
       }
       return (
-        content: '${l10n.moneyConversationRedPacket} $greeting',
+        content: greeting,
         alertPrefix: null,
+        suppressStoreAlert: true,
       );
     }
 
@@ -325,18 +330,38 @@ class ConversationItem extends StatelessWidget {
         l10n,
         isReceiveEvent: money.isReceiveEvent,
       );
-      if (status == ChatTransferBubbleStatus.pendingReceiver) {
+      final pendingForMe = status == ChatTransferBubbleStatus.pendingReceiver;
+      _clearStaleMoneyPending(money, pendingForMe);
+      if (pendingForMe) {
         return (
           content: text,
           alertPrefix: l10n.moneyConversationTransfer,
+          suppressStoreAlert: false,
         );
       }
       return (
-        content: '${l10n.moneyConversationTransfer} $text',
+        content: text,
         alertPrefix: null,
+        suppressStoreAlert: true,
       );
     }
     return null;
+  }
+
+  /// 本地缓存中该会话是否仍有待领取红包/待接收转账
+  String? _resolvePendingAlertPrefix(BuildContext context) {
+    final targetId = conversationInfo.targetId;
+    if (targetId.isEmpty) {
+      return null;
+    }
+    final pendingType = MoneyPendingStore.instance.primaryTypeFor(targetId);
+    if (pendingType == null) {
+      return null;
+    }
+    final l10n = chat_l10n.S.of(context);
+    return pendingType == MoneyPendingType.redPacket
+        ? l10n.moneyConversationRedPacket
+        : l10n.moneyConversationTransfer;
   }
 
   Future<String> _getLastMessageContent(BuildContext context) async {
@@ -513,7 +538,10 @@ class ConversationItem extends StatelessWidget {
               const _LastMessageInfo(content: '', isSystemAccount: false);
           final effectiveAlertPrefix = messageInfo.isDraft
               ? null
-              : (messageInfo.alertPrefix ?? pendingAlertPrefix);
+              : (messageInfo.alertPrefix ??
+                  (messageInfo.suppressStoreAlert
+                      ? null
+                      : pendingAlertPrefix));
           final showSystemBadge =
               !_isGroupConversation && messageInfo.isSystemAccount;
           bool isNormalAccount = (getIt<IMLoginService>().userInfo?.gender ??

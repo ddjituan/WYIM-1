@@ -1346,6 +1346,11 @@ class ChatKitClientLocalizationsZh extends ChatKitClientLocalizations {
   String get luckyBagJoinMethod => '参与方式';
 
   @override
+  String luckyBagNumberLabel(String id) {
+    return '福袋编号: $id';
+  }
+
+  @override
   String get luckyBagCountdownLabel => '倒计时';
 
   @override
@@ -1451,7 +1456,7 @@ class ChatKitClientLocalizationsZh extends ChatKitClientLocalizations {
   String get luckyBagJoinedStatsLargeLink => '10万+人已参与，查看中奖成员 >';
 
   @override
-  String get luckyBagWinnersListTitle => '中奖成员名单';
+  String get luckyBagWinnersListTitle => '中奖名单';
 
   @override
   String luckyBagWinnersCount(int count) {
@@ -1621,11 +1626,7 @@ class ChatKitClientLocalizationsZh extends ChatKitClientLocalizations {
 
   @override
   String moneyRedPacketExpiredSummary(
-    int claimed,
-    int total,
-    String claimedAmount,
-    String totalAmount,
-  ) {
+      int claimed, int total, String claimedAmount, String totalAmount) {
     return '该红包已过期，已领取$claimed/$total个，共$claimedAmount/$totalAmount元';
   }
 
@@ -1981,19 +1982,13 @@ class ChatKitClientLocalizationsZh extends ChatKitClientLocalizations {
 
   @override
   String moneyClaimFinishedWithDuration(
-    int count,
-    String amount,
-    String duration,
-  ) {
-    return '$count个红包共$amount元，${duration}被抢光';
+      int count, String amount, String duration) {
+    return '$count个红包共$amount元，$duration被抢光';
   }
 
   @override
-  String moneyClaimFinishedWithDurationCountOnly(
-    int count,
-    String duration,
-  ) {
-    return '$count个红包，${duration}被抢光';
+  String moneyClaimFinishedWithDurationCountOnly(int count, String duration) {
+    return '$count个红包，$duration被抢光';
   }
 
   @override
