@@ -80,7 +80,7 @@ class LuckyBagApiService {
 
   static String joinMessageForCode(int code, {String? locale}) {
     if (code == success) {
-      return '已参与福袋';
+      return '已成功参与福袋';
     }
     switch (code) {
       case 20001:

@@ -986,7 +986,7 @@
   ,"luckyBagSelectOption":"请选择"
   ,"luckyBagOwnerOnly":"仅群主可发送福袋"
   ,"luckyBagJoinAction":"参与福袋"
-  ,"luckyBagGoJoin":"去参与"
+  ,"luckyBagGoJoin":"参与福袋"
   ,"luckyBagAttendCount":"{count}人已参加"
   ,"@luckyBagAttendCount":{"placeholders":{"count":{"type":"int"}}}
   ,"luckyBagResultTitle":"福袋开奖结果"

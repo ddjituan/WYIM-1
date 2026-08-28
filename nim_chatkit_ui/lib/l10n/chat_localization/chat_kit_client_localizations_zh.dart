@@ -1397,7 +1397,7 @@ class ChatKitClientLocalizationsZh extends ChatKitClientLocalizations {
   String get luckyBagJoinAction => '参与福袋';
 
   @override
-  String get luckyBagGoJoin => '去参与';
+  String get luckyBagGoJoin => '参与福袋';
 
   @override
   String luckyBagAttendCount(int count) {

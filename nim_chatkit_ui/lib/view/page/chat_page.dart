@@ -974,8 +974,8 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
     if (!mounted) {
       return;
     }
+    ChatToast.toast(LuckyBagApiService.joinMessageForCode(code));
     if (code != LuckyBagApiService.success) {
-      ChatToast.toast(LuckyBagApiService.joinMessageForCode(code));
       return;
     }
     await _markLuckyBagJoined(info.id);
