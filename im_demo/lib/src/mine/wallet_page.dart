@@ -155,13 +155,9 @@ class _WalletPageState extends State<WalletPage> {
           : Column(
               children: [
                 Expanded(
-                  child: RefreshIndicator(
-                    onRefresh: _refreshUserInfo,
-                    color: WeChatMoneyTheme.transferGreen,
-                    child: ListView(
-                      physics: const AlwaysScrollableScrollPhysics(),
-                      padding: const EdgeInsets.symmetric(horizontal: 32),
-                      children: [
+                  child: ListView(
+                    padding: const EdgeInsets.symmetric(horizontal: 32),
+                    children: [
                         const SizedBox(height: 36),
                         Center(
                           child: Container(
@@ -192,19 +188,38 @@ class _WalletPageState extends State<WalletPage> {
                           ),
                         ),
                         const SizedBox(height: 12),
-                        Text(
-                          '¥ ${_formatBalance(balance)}',
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            fontSize: 44,
-                            fontWeight: FontWeight.w600,
-                            color: _textPrimary,
-                            height: 1.1,
+                        Center(
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            children: [
+                              Text(
+                                '¥ ${_formatBalance(balance)}',
+                                style: const TextStyle(
+                                  fontSize: 44,
+                                  fontWeight: FontWeight.w600,
+                                  color: _textPrimary,
+                                  height: 1.1,
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                              GestureDetector(
+                                behavior: HitTestBehavior.opaque,
+                                onTap: _refreshUserInfo,
+                                child: const Padding(
+                                  padding: EdgeInsets.all(6),
+                                  child: Icon(
+                                    Icons.refresh,
+                                    size: 22,
+                                    color: _textSecondary,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ],
                     ),
-                  ),
                 ),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 32),

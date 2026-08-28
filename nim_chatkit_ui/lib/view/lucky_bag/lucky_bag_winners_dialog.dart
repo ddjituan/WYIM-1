@@ -11,7 +11,7 @@ Future<void> showLuckyBagWinnersDialog(
   required String teamId,
   required List<String> winnerIds,
 }) {
-  return showDialog<void>(
+  return LuckyBagDialogLayout.showScopedDialog<void>(
     context: context,
     barrierDismissible: true,
     barrierColor: Colors.black.withValues(alpha: 0.55),

@@ -1054,7 +1054,15 @@
   ,"moneyRedPacketLuckHint":"Tổng số tiền sẽ được chia ngẫu nhiên"
   ,"moneyRedPacketExclusiveHint":"Chỉ thành viên được chọn mới nhận được"
   ,"moneyRedPacketSubmit":"Gửi lì xì"
+  ,"moneyRedPacketSingleAmountMax":"Số tiền mỗi lì xì không được vượt quá 200 CNY"
+  ,"moneyRedPacketCountExceedsGroup":"Số lượng lì xì không được vượt quá số thành viên nhóm"
+  ,"moneyRedPacketCountExceedsMax":"Số lượng lì xì không được vượt quá 200"
   ,"moneyRedPacketRefundHint":"Lì xì chưa nhận sẽ hoàn trong 24 giờ"
+  ,"moneyRedPacketExpiredRefundHint":"Lì xì chưa nhận sẽ được hoàn sau khi hết hạn"
+  ,"moneyRedPacketExpiredSummary":"Lì xì đã hết hạn, đã nhận {claimed}/{total}, tổng {claimedAmount}/{totalAmount} CNY"
+  ,"@moneyRedPacketExpiredSummary":{"placeholders":{"claimed":{"type":"int"},"total":{"type":"int"},"claimedAmount":{"type":"String"},"totalAmount":{"type":"String"}}}
+  ,"moneyRedPacketExpiredSummaryCountOnly":"Lì xì đã hết hạn, đã nhận {claimed}/{total}"
+  ,"@moneyRedPacketExpiredSummaryCountOnly":{"placeholders":{"claimed":{"type":"int"},"total":{"type":"int"}}}
   ,"moneyTransferTo":"Chuyển cho {name}"
   ,"@moneyTransferTo":{"placeholders":{"name":{"type":"String"}}}
   ,"moneyTransferAddRemark":"Thêm ghi chú"
@@ -1095,6 +1103,10 @@
   ,"@moneyBubbleGroupTransferTo":{"placeholders":{"name":{"type":"String"}}}
   ,"moneyBubbleGroupTransferToAmount":"Chuyển tiền cho {name} ¥{amount}"
   ,"@moneyBubbleGroupTransferToAmount":{"placeholders":{"name":{"type":"String"},"amount":{"type":"String"}}}
+  ,"moneyBubbleGroupTransferFrom":"Chuyển tiền từ {name}"
+  ,"@moneyBubbleGroupTransferFrom":{"placeholders":{"name":{"type":"String"}}}
+  ,"moneyBubbleGroupTransferFromAmount":"¥{amount} từ {name}"
+  ,"@moneyBubbleGroupTransferFromAmount":{"placeholders":{"name":{"type":"String"},"amount":{"type":"String"}}}
   ,"moneyToastExpired":"Lì xì đã hết hạn"
   ,"moneyToastEmpty":"Quá chậm, đã hết lì xì"
   ,"moneyRedPacketDetailTitle":"Chi tiết lì xì"
@@ -1103,9 +1115,15 @@
   ,"moneySavedToBalance":"Đã gửi vào số dư, có thể dùng gửi lì xì >"
   ,"moneyClaimProgress":"Đã nhận {claimed}/{total}, ¥{claimedAmount}/{totalAmount}"
   ,"@moneyClaimProgress":{"placeholders":{"claimed":{"type":"int"},"total":{"type":"int"},"claimedAmount":{"type":"String"},"totalAmount":{"type":"String"}}}
+  ,"moneyClaimProgressCountOnly":"Đã nhận {claimed}/{total}"
+  ,"@moneyClaimProgressCountOnly":{"placeholders":{"claimed":{"type":"int"},"total":{"type":"int"}}}
   ,"moneyNoClaimYet":"Chưa có ai nhận"
   ,"moneyBestLuck":"May mắn nhất"
   ,"moneyOpenDetail":"Xem chi tiết >"
+  ,"moneyViewClaimDetail":"Xem chi tiết nhận"
+  ,"moneyRedPacketExpiredOnDate":"Lì xì này đã hết hạn vào {date}"
+  ,"@moneyRedPacketExpiredOnDate":{"placeholders":{"date":{"type":"String"}}}
+  ,"moneyRedPacketExpiredOver24Hours":"Lì xì này đã quá 24 giờ."
   ,"moneyClaimedLabel":"Đã nhận"
   ,"moneyTransferRejectTitle":"Hoàn chuyển tiền"
   ,"moneyTransferRejectConfirm":"Xác nhận hoàn khoản chuyển này?"
@@ -1120,6 +1138,8 @@
   ,"moneyTransferPeerRefunded":"Đối phương đã hoàn"
   ,"moneyTransferNameReceived":"{name} đã nhận"
   ,"@moneyTransferNameReceived":{"placeholders":{"name":{"type":"String"}}}
+  ,"moneyTransferNameRefunded":"{name} đã hoàn"
+  ,"@moneyTransferNameRefunded":{"placeholders":{"name":{"type":"String"}}}
   ,"moneyConfirmReceive":"Xác nhận nhận"
   ,"moneyReceive":"Nhận tiền"
   ,"moneyRefund":"Hoàn lại"
@@ -1133,6 +1153,11 @@
   ,"moneyRemindDialogDesc":"Bạn sẽ gửi một tin nhắn trong chat, đối phương sẽ nhận được nhắc nhận tiền (không thể thu hồi)."
   ,"moneyRemindSend":"Gửi nhắc nhở"
   ,"moneyTransferTime":"Thời gian chuyển"
+  ,"moneyTransferStatusLabel":"Trạng thái chuyển tiền"
+  ,"moneyTransferStatusWaitPeer":"Chờ người nhận"
+  ,"moneyTransferStatusPeerReceived":"Người nhận đã nhận tiền"
+  ,"moneyTransferStatusPeerExpiredRefunded":"Người nhận quá hạn chưa nhận, đã hoàn"
+  ,"moneyTransferStatusPeerRefunded":"Người nhận đã hoàn"
   ,"moneyReceiveTime":"Thời gian nhận"
   ,"moneyRefundTime":"Thời gian hoàn"
   ,"moneyTransferExpiredRefunded":"{name} quá hạn chưa nhận, đã hoàn"
@@ -1159,6 +1184,16 @@
   ,"@moneyRedPacketOf":{"placeholders":{"name":{"type":"String"}}}
   ,"moneyClaimFinished":"{count} phần, tổng {amount} CNY"
   ,"@moneyClaimFinished":{"placeholders":{"count":{"type":"int"},"amount":{"type":"String"}}}
+  ,"moneyClaimFinishedCountOnly":"{count} phần"
+  ,"@moneyClaimFinishedCountOnly":{"placeholders":{"count":{"type":"int"}}}
+  ,"moneyClaimFinishedWithDuration":"{count} phần, tổng {amount} CNY, hết trong {duration}"
+  ,"@moneyClaimFinishedWithDuration":{"placeholders":{"count":{"type":"int"},"amount":{"type":"String"},"duration":{"type":"String"}}}
+  ,"moneyClaimFinishedWithDurationCountOnly":"{count} phần, hết trong {duration}"
+  ,"@moneyClaimFinishedWithDurationCountOnly":{"placeholders":{"count":{"type":"int"},"duration":{"type":"String"}}}
+  ,"moneyGrabDurationSeconds":"{seconds} giây"
+  ,"@moneyGrabDurationSeconds":{"placeholders":{"seconds":{"type":"int"}}}
+  ,"moneyGrabDurationMinutes":"{minutes} phút"
+  ,"@moneyGrabDurationMinutes":{"placeholders":{"minutes":{"type":"int"}}}
   ,"moneyCurrencyYuan":"CNY"
   ,"moneyAmountWithUnit":"{amount} CNY"
   ,"@moneyAmountWithUnit":{"placeholders":{"amount":{"type":"String"}}}

@@ -149,23 +149,35 @@ class ConversationItem extends StatelessWidget {
       conversationInfo.getConversationType() == NIMConversationType.superTeam;
 
   Future<_LastMessageInfo> _getLastMessageInfo(BuildContext context) async {
-    final moneyPreview = _resolveMoneyLastMessagePreview(context);
+    final lastMsg = conversationInfo.getLastMessage();
+    final previewMessage =
+        await ChatMessageHelper.resolveConversationPreviewMessage(
+      conversationId: conversationInfo.getConversationId(),
+      lastMessage: lastMsg,
+    );
+    final moneyPreview = previewMessage != null
+        ? _resolveMoneyLastMessagePreviewFromMessage(context, previewMessage)
+        : _resolveMoneyLastMessagePreview(context);
     final content = moneyPreview?.content ??
-        await _getLastMessageContent(context);
+        (previewMessage != null
+            ? ChatMessageHelper.getMessageBrief(previewMessage)
+            : await _getLastMessageContent(context));
     final draftPreview = NavigationHelper.isDesktop
         ? await ChatDraftStore.instance
             .loadDraftPreview(conversationInfo.getConversationId())
         : null;
     final bool isDraft = draftPreview?.isNotEmpty == true;
     final resolvedContent = isDraft ? draftPreview! : content;
-    final lastMsg = conversationInfo.getLastMessage();
     String? senderName;
     if (_isGroupConversation) {
       bool isHideSenderName = false;
       RevokeCustomMessageData? revokeMessage;
       try {
+        final raw = previewMessage?.attachment?.raw ??
+            lastMsg?.attachment?.raw ??
+            '{}';
         revokeMessage = RevokeCustomMessageData.fromPayloadMap(
-            jsonDecode(lastMsg?.attachment?.raw ?? '{}'));
+            jsonDecode(raw));
       } catch (e) {}
       if (revokeMessage != null) {
         final userInfo = getIt<IMLoginService>().userInfo;
@@ -179,7 +191,8 @@ class ConversationItem extends StatelessWidget {
         }
       }
       if (!isHideSenderName) {
-        final senderId = lastMsg?.messageRefer?.senderId;
+        final senderId =
+            previewMessage?.senderId ?? lastMsg?.messageRefer?.senderId;
         if (senderId?.isNotEmpty == true) {
           try {
             senderName = await NotifyHelper.getTeamMemberDisplayName(
@@ -238,22 +251,37 @@ class ConversationItem extends StatelessWidget {
   /// 解析最后一条红包/转账预览：待我领取时带红色前缀
   ({String content, String? alertPrefix})? _resolveMoneyLastMessagePreview(
       BuildContext context) {
-    final lastMessage = conversationInfo.getLastMessage();
-    if (lastMessage == null ||
-        lastMessage.messageType != NIMMessageType.custom) {
+    return _resolveMoneyLastMessagePreviewFromMessage(
+      context,
+      conversationInfo.getLastMessage(),
+    );
+  }
+
+  ({String content, String? alertPrefix})?
+      _resolveMoneyLastMessagePreviewFromMessage(
+    BuildContext context,
+    dynamic message,
+  ) {
+    if (message == null || message.messageType != NIMMessageType.custom) {
       return null;
     }
     String? raw;
     try {
-      raw = lastMessage.attachment?.raw;
+      raw = message.attachment?.raw;
     } catch (_) {
       raw = null;
     }
+    final fallbackSenderId = message is NIMMessage
+        ? message.senderId
+        : message.messageRefer?.senderId;
+    final fallbackCreateTime = message is NIMMessage
+        ? message.createTime
+        : message.messageRefer?.createTime;
     final money = ChatMoneyMessage.fromAttachment(
-      customMessageKey: lastMessage.text,
+      customMessageKey: message.text,
       raw: raw,
-      fallbackSenderId: lastMessage.messageRefer?.senderId,
-      fallbackCreateTime: lastMessage.messageRefer?.createTime,
+      fallbackSenderId: fallbackSenderId,
+      fallbackCreateTime: fallbackCreateTime,
     );
     if (money == null) {
       return null;
@@ -292,7 +320,11 @@ class ConversationItem extends StatelessWidget {
         isTransferSender: isSender,
         isObserver: isObserver,
       );
-      final text = transferBubbleStatusText(status, l10n);
+      final text = transferBubbleStatusText(
+        status,
+        l10n,
+        isReceiveEvent: money.isReceiveEvent,
+      );
       if (status == ChatTransferBubbleStatus.pendingReceiver) {
         return (
           content: text,
@@ -417,13 +449,6 @@ class ConversationItem extends StatelessWidget {
       if (decoded is Map<String, dynamic>) {
         final claimTip = RedPacketClaimTipData.fromPayloadMap(decoded);
         if (claimTip != null) {
-          final text = claimTip.buildDisplayText(
-            i18n: chat_l10n.S.of(context),
-            viewerAccountId: IMKitClient.account(),
-          );
-          if (text.isNotEmpty) {
-            return text;
-          }
           return null;
         }
         final revokeMessage = RevokeCustomMessageData.fromPayloadMap(decoded);

@@ -3,15 +3,18 @@ import 'package:nim_chatkit_ui/l10n/chat_localization/chat_kit_client_localizati
 
 String transferBubbleStatusText(
   ChatTransferBubbleStatus status,
-  ChatKitClientLocalizations l10n,
-) {
+  ChatKitClientLocalizations l10n, {
+  bool isReceiveEvent = false,
+}) {
   switch (status) {
     case ChatTransferBubbleStatus.pendingSender:
       return l10n.moneyBubbleWaitPeer;
     case ChatTransferBubbleStatus.pendingReceiver:
       return l10n.moneyBubbleWaitYou;
     case ChatTransferBubbleStatus.received:
-      return l10n.moneyBubbleReceived;
+      return isReceiveEvent
+          ? l10n.moneyBubbleReceived
+          : l10n.moneyBubblePeerReceived;
     case ChatTransferBubbleStatus.expired:
       return l10n.moneyBubbleExpired;
     case ChatTransferBubbleStatus.refundedOriginal:
@@ -37,7 +40,11 @@ String transferConversationPreviewText(
     isTransferSender: isSender,
     isObserver: isObserver,
   );
-  final text = transferBubbleStatusText(status, l10n);
+  final text = transferBubbleStatusText(
+    status,
+    l10n,
+    isReceiveEvent: money.isReceiveEvent,
+  );
   if (status == ChatTransferBubbleStatus.pendingReceiver) {
     return text;
   }

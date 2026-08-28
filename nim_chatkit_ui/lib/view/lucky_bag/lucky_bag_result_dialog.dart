@@ -11,7 +11,7 @@ Future<void> showLuckyBagResultDialog(
   BuildContext context, {
   required LuckyBagResult result,
 }) {
-  return showDialog<void>(
+  return LuckyBagDialogLayout.showScopedDialog<void>(
     context: context,
     barrierDismissible: true,
     builder: (ctx) => _LuckyBagResultDialog(result: result),

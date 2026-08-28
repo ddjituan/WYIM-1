@@ -15,18 +15,13 @@ Future<void> showLuckyBagJoinSheet(
   NIMTeamType teamType = NIMTeamType.typeNormal,
   required Future<void> Function() onJoin,
 }) {
-  return showModalBottomSheet<void>(
+  return LuckyBagDialogLayout.showScopedBottomSheet<void>(
     context: context,
-    isScrollControlled: true,
-    backgroundColor: Colors.transparent,
-    builder: (ctx) => LuckyBagDialogLayout.bottomSheetWrapper(
-      ctx,
-      LuckyBagJoinSheet(
-        info: info,
-        teamId: teamId,
-        teamType: teamType,
-        onJoin: onJoin,
-      ),
+    builder: (ctx) => LuckyBagJoinSheet(
+      info: info,
+      teamId: teamId,
+      teamType: teamType,
+      onJoin: onJoin,
     ),
   );
 }

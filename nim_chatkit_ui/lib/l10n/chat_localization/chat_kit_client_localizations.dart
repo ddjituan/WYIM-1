@@ -2944,11 +2944,36 @@ abstract class ChatKitClientLocalizations {
   /// **'Send Packet'**
   String get moneyRedPacketSubmit;
 
+  String get moneyRedPacketSingleAmountMax;
+
+  String get moneyRedPacketCountExceedsGroup;
+
+  String get moneyRedPacketCountExceedsMax;
+
   /// No description provided for @moneyRedPacketRefundHint.
   ///
   /// In en, this message translates to:
   /// **'Unclaimed packets refund in 24 hours'**
   String get moneyRedPacketRefundHint;
+
+  /// No description provided for @moneyRedPacketExpiredRefundHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Unclaimed packets will be refunded after expiration'**
+  String get moneyRedPacketExpiredRefundHint;
+
+  /// No description provided for @moneyRedPacketExpiredSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'This red packet has expired. Claimed {claimed}/{total}, ¥{claimedAmount}/{totalAmount} total'**
+  String moneyRedPacketExpiredSummary(
+    int claimed,
+    int total,
+    String claimedAmount,
+    String totalAmount,
+  );
+
+  String moneyRedPacketExpiredSummaryCountOnly(int claimed, int total);
 
   /// No description provided for @moneyTransferTo.
   ///
@@ -3136,6 +3161,10 @@ abstract class ChatKitClientLocalizations {
   /// **'Transfer to {name} ¥{amount}'**
   String moneyBubbleGroupTransferToAmount(String name, String amount);
 
+  String moneyBubbleGroupTransferFrom(String name);
+
+  String moneyBubbleGroupTransferFromAmount(String name, String amount);
+
   /// No description provided for @moneyToastExpired.
   ///
   /// In en, this message translates to:
@@ -3173,6 +3202,8 @@ abstract class ChatKitClientLocalizations {
   String moneyClaimProgress(
       int claimed, int total, String claimedAmount, String totalAmount);
 
+  String moneyClaimProgressCountOnly(int claimed, int total);
+
   /// No description provided for @moneyNoClaimYet.
   ///
   /// In en, this message translates to:
@@ -3190,6 +3221,12 @@ abstract class ChatKitClientLocalizations {
   /// In en, this message translates to:
   /// **'View details >'**
   String get moneyOpenDetail;
+
+  String get moneyViewClaimDetail;
+
+  String moneyRedPacketExpiredOnDate(String date);
+
+  String get moneyRedPacketExpiredOver24Hours;
 
   /// No description provided for @moneyClaimedLabel.
   ///
@@ -3262,6 +3299,12 @@ abstract class ChatKitClientLocalizations {
   /// In en, this message translates to:
   /// **'{name} has received'**
   String moneyTransferNameReceived(String name);
+
+  /// No description provided for @moneyTransferNameRefunded.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} has refunded'**
+  String moneyTransferNameRefunded(String name);
 
   /// No description provided for @moneyConfirmReceive.
   ///
@@ -3340,6 +3383,16 @@ abstract class ChatKitClientLocalizations {
   /// In en, this message translates to:
   /// **'Transfer time'**
   String get moneyTransferTime;
+
+  String get moneyTransferStatusLabel;
+
+  String get moneyTransferStatusWaitPeer;
+
+  String get moneyTransferStatusPeerReceived;
+
+  String get moneyTransferStatusPeerExpiredRefunded;
+
+  String get moneyTransferStatusPeerRefunded;
 
   /// No description provided for @moneyReceiveTime.
   ///
@@ -3460,6 +3513,23 @@ abstract class ChatKitClientLocalizations {
   /// In en, this message translates to:
   /// **'{count} packets, ¥{amount} total'**
   String moneyClaimFinished(int count, String amount);
+
+  String moneyClaimFinishedCountOnly(int count);
+
+  String moneyClaimFinishedWithDuration(
+    int count,
+    String amount,
+    String duration,
+  );
+
+  String moneyClaimFinishedWithDurationCountOnly(
+    int count,
+    String duration,
+  );
+
+  String moneyGrabDurationSeconds(int seconds);
+
+  String moneyGrabDurationMinutes(int minutes);
 
   /// No description provided for @moneyCurrencyYuan.
   ///

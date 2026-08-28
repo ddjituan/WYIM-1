@@ -1605,7 +1605,34 @@ class ChatKitClientLocalizationsZh extends ChatKitClientLocalizations {
   String get moneyRedPacketSubmit => '塞钱进红包';
 
   @override
+  String get moneyRedPacketSingleAmountMax => '单个红包金额不可超过200元';
+
+  @override
+  String get moneyRedPacketCountExceedsGroup => '红包个数不可超过当前群聊人数';
+
+  @override
+  String get moneyRedPacketCountExceedsMax => '红包个数不可超过200个';
+
+  @override
   String get moneyRedPacketRefundHint => '未领取的红包，将于24小时后发起退款';
+
+  @override
+  String get moneyRedPacketExpiredRefundHint => '未领取的红包过期后会发起退款';
+
+  @override
+  String moneyRedPacketExpiredSummary(
+    int claimed,
+    int total,
+    String claimedAmount,
+    String totalAmount,
+  ) {
+    return '该红包已过期，已领取$claimed/$total个，共$claimedAmount/$totalAmount元';
+  }
+
+  @override
+  String moneyRedPacketExpiredSummaryCountOnly(int claimed, int total) {
+    return '该红包已过期，已领取$claimed/$total个';
+  }
 
   @override
   String moneyTransferTo(String name) {
@@ -1719,6 +1746,16 @@ class ChatKitClientLocalizationsZh extends ChatKitClientLocalizations {
   }
 
   @override
+  String moneyBubbleGroupTransferFrom(String name) {
+    return '来自$name的转账';
+  }
+
+  @override
+  String moneyBubbleGroupTransferFromAmount(String name, String amount) {
+    return '来自$name的¥$amount';
+  }
+
+  @override
   String get moneyToastExpired => '该红包已过期';
 
   @override
@@ -1742,13 +1779,29 @@ class ChatKitClientLocalizationsZh extends ChatKitClientLocalizations {
   }
 
   @override
+  String moneyClaimProgressCountOnly(int claimed, int total) {
+    return '已领取$claimed/$total个';
+  }
+
+  @override
   String get moneyNoClaimYet => '还没有人领取';
 
   @override
-  String get moneyBestLuck => '手气最佳';
+  String get moneyBestLuck => '👑手气最佳';
 
   @override
   String get moneyOpenDetail => '查看领取详情 >';
+
+  @override
+  String get moneyViewClaimDetail => '查看领取详情';
+
+  @override
+  String moneyRedPacketExpiredOnDate(String date) {
+    return '该红包已于$date过期';
+  }
+
+  @override
+  String get moneyRedPacketExpiredOver24Hours => '该红包已超过24小时，无法领取。';
 
   @override
   String get moneyClaimedLabel => '已领取';
@@ -1791,6 +1844,11 @@ class ChatKitClientLocalizationsZh extends ChatKitClientLocalizations {
   }
 
   @override
+  String moneyTransferNameRefunded(String name) {
+    return '$name已退还';
+  }
+
+  @override
   String get moneyConfirmReceive => '确认收款';
 
   @override
@@ -1828,6 +1886,21 @@ class ChatKitClientLocalizationsZh extends ChatKitClientLocalizations {
 
   @override
   String get moneyTransferTime => '转账时间';
+
+  @override
+  String get moneyTransferStatusLabel => '转账状态';
+
+  @override
+  String get moneyTransferStatusWaitPeer => '待对方收款';
+
+  @override
+  String get moneyTransferStatusPeerReceived => '收款方已收款';
+
+  @override
+  String get moneyTransferStatusPeerExpiredRefunded => '收款方过期未收款，已退还';
+
+  @override
+  String get moneyTransferStatusPeerRefunded => '收款方已退还';
 
   @override
   String get moneyReceiveTime => '收款时间';
@@ -1899,6 +1972,38 @@ class ChatKitClientLocalizationsZh extends ChatKitClientLocalizations {
   @override
   String moneyClaimFinished(int count, String amount) {
     return '$count个红包共$amount元';
+  }
+
+  @override
+  String moneyClaimFinishedCountOnly(int count) {
+    return '$count个红包';
+  }
+
+  @override
+  String moneyClaimFinishedWithDuration(
+    int count,
+    String amount,
+    String duration,
+  ) {
+    return '$count个红包共$amount元，${duration}被抢光';
+  }
+
+  @override
+  String moneyClaimFinishedWithDurationCountOnly(
+    int count,
+    String duration,
+  ) {
+    return '$count个红包，${duration}被抢光';
+  }
+
+  @override
+  String moneyGrabDurationSeconds(int seconds) {
+    return '$seconds秒';
+  }
+
+  @override
+  String moneyGrabDurationMinutes(int minutes) {
+    return '$minutes分钟';
   }
 
   @override

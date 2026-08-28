@@ -570,13 +570,13 @@ class ChatMoneyMessage {
   }
 
   bool canTakeAction(String accountId) {
-    if (senderId == accountId) {
-      return false;
-    }
     if (isRedPacket) {
       return _canGrabRedPacket(accountId);
     }
     if (isTransfer) {
+      if (senderId == accountId) {
+        return false;
+      }
       return _canReceiveTransfer(accountId);
     }
     return false;
@@ -610,6 +610,12 @@ class ChatMoneyMessage {
       return false;
     }
     final subType = state.resolvedSubType;
+    if (senderId == accountId) {
+      if (subType == MoneyApiService.redPacketTypePersonal ||
+          subType == MoneyApiService.redPacketTypeGroupExclusive) {
+        return false;
+      }
+    }
     if (subType == MoneyApiService.redPacketTypePersonal ||
         subType == MoneyApiService.redPacketTypeGroupExclusive) {
       final target = state.resolvedExclusiveReceiverId;

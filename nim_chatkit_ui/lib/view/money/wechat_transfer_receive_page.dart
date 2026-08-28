@@ -110,6 +110,33 @@ class _WeChatTransferReceivePageState extends State<WeChatTransferReceivePage> {
     setState(() => _peerName = name);
   }
 
+  bool get _isGroupTransfer {
+    final teamId = widget.money.transferTeamId;
+    if (teamId != null && teamId.isNotEmpty) {
+      return true;
+    }
+    return widget.money.transferSubType == MoneyApiService.transferTypeGroup;
+  }
+
+  bool get _showGroupTransferStatusRow =>
+      _isGroupTransfer && widget.observer;
+
+  String? get _groupTransferStatusDetailText {
+    if (!_showGroupTransferStatusRow) {
+      return null;
+    }
+    if (_refunded) {
+      return S.of().moneyTransferStatusPeerRefunded;
+    }
+    if (_expired) {
+      return S.of().moneyTransferStatusPeerExpiredRefunded;
+    }
+    if (_received) {
+      return S.of().moneyTransferStatusPeerReceived;
+    }
+    return S.of().moneyTransferStatusWaitPeer;
+  }
+
   String get _statusText {
     if (widget.observer) {
       if (_refunded) {
@@ -134,7 +161,7 @@ class _WeChatTransferReceivePageState extends State<WeChatTransferReceivePage> {
     }
     if (_refunded) {
       return widget.isSelf
-          ? S.of().moneyTransferPeerRefunded
+          ? S.of().moneyTransferNameRefunded(_peerLabel)
           : S.of().moneyTransferRejected;
     }
     if (_expired) {
@@ -498,7 +525,9 @@ class _WeChatTransferReceivePageState extends State<WeChatTransferReceivePage> {
                       ),
                     ),
                   ],
-                  if (_expired && widget.isSelf && !widget.observer) ...[
+                  if ((_expired || _refunded) &&
+                      widget.isSelf &&
+                      !widget.observer) ...[
                     const SizedBox(height: 8),
                     GestureDetector(
                       onTap: () => ChatKitClient
@@ -521,6 +550,11 @@ class _WeChatTransferReceivePageState extends State<WeChatTransferReceivePage> {
                   const SizedBox(height: 28),
                   const Divider(height: 1, color: WeChatMoneyTheme.divider),
                   const SizedBox(height: 8),
+                  if (_groupTransferStatusDetailText != null)
+                    _buildDetailRow(
+                      S.of().moneyTransferStatusLabel,
+                      _groupTransferStatusDetailText!,
+                    ),
                   _buildDetailRow(S.of().moneyTransferTime, transferTime),
                   if (receiveTime.isNotEmpty)
                     _buildDetailRow(S.of().moneyReceiveTime, receiveTime),

@@ -657,6 +657,61 @@ class ChatMessageHelper {
     return brief;
   }
 
+  static bool isRedPacketClaimTip(NIMMessage message) {
+    return RedPacketClaimTipData.fromMessage(message) != null;
+  }
+
+  static bool isRedPacketClaimTipLastMessage(NIMLastMessage? message) {
+    if (message == null || message.messageType != NIMMessageType.custom) {
+      return false;
+    }
+    final raw = message.attachment?.raw;
+    if (raw == null || raw.isEmpty) {
+      return false;
+    }
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is Map) {
+        return RedPacketClaimTipData.fromPayloadMap(
+              Map<String, dynamic>.from(decoded),
+            ) !=
+            null;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  /// 会话列表预览：跳过红包领取 tips，回退到上一条可展示消息。
+  static Future<NIMMessage?> resolveConversationPreviewMessage({
+    required String conversationId,
+    required NIMLastMessage? lastMessage,
+  }) async {
+    if (!isRedPacketClaimTipLastMessage(lastMessage)) {
+      return null;
+    }
+    final option = NIMMessageListOption(
+      conversationId: conversationId,
+      limit: 30,
+      direction: NIMQueryDirection.desc,
+      onlyQueryLocal: true,
+    );
+    final result = await ChatMessageRepo.getMessageList(
+      option,
+      enablePin: false,
+      addUserInfo: false,
+    );
+    if (!result.isSuccess || result.data == null) {
+      return null;
+    }
+    for (final chatMessage in result.data!) {
+      final message = chatMessage.nimMessage;
+      if (!isRedPacketClaimTip(message)) {
+        return message;
+      }
+    }
+    return null;
+  }
+
   ///显示转发选择框
   static void showForwardMessageDialog(
     BuildContext context,

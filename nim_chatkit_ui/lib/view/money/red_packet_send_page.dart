@@ -59,6 +59,12 @@ class RedPacketSendPage extends StatefulWidget {
 }
 
 class _RedPacketSendPageState extends State<RedPacketSendPage> {
+  static const double _maxSingleAmount = 200;
+  static const int _maxPacketCount = 200;
+  static const Color _errorBannerBg = Color(0xFFFEE9D1);
+  static const Color _errorBannerText = Color(0xFFE6613F);
+  static const Color _errorFieldText = Color(0xFFFA5151);
+
   final TextEditingController _amountController = TextEditingController();
   final TextEditingController _greetingController = TextEditingController();
   final TextEditingController _countController =
@@ -147,8 +153,48 @@ class _RedPacketSendPageState extends State<RedPacketSendPage> {
     return count < 0 ? 0 : count;
   }
 
+  bool get _hasAmountInput => _amountController.text.trim().isNotEmpty;
+
+  bool get _amountExceedsLimit =>
+      _hasAmountInput && _amountValue > _maxSingleAmount;
+
+  bool get _showGroupCountField =>
+      _isGroup && _mode != GroupRedPacketMode.exclusive;
+
+  bool get _countExceedsGroupLimit {
+    if (!_showGroupCountField || _packetCount <= 0) {
+      return false;
+    }
+    final memberCount = _groupMemberCount;
+    if (memberCount == null || memberCount <= 0) {
+      return false;
+    }
+    return _packetCount > memberCount;
+  }
+
+  bool get _countExceedsMaxLimit =>
+      _showGroupCountField &&
+      _packetCount > 0 &&
+      _packetCount > _maxPacketCount;
+
+  bool get _hasValidationError =>
+      _amountExceedsLimit || _countExceedsGroupLimit || _countExceedsMaxLimit;
+
+  String? get _validationBannerMessage {
+    if (_amountExceedsLimit) {
+      return S.of().moneyRedPacketSingleAmountMax;
+    }
+    if (_countExceedsGroupLimit) {
+      return S.of().moneyRedPacketCountExceedsGroup;
+    }
+    if (_countExceedsMaxLimit) {
+      return S.of().moneyRedPacketCountExceedsMax;
+    }
+    return null;
+  }
+
   bool get _canSubmit {
-    if (_paying) {
+    if (_paying || _hasValidationError) {
       return false;
     }
     if (_displayTotalAmount <= 0) {
@@ -316,6 +362,9 @@ class _RedPacketSendPageState extends State<RedPacketSendPage> {
   }
 
   Future<void> _showPaySheet() async {
+    if (_hasValidationError) {
+      return;
+    }
     final draft = _buildDraft();
     if (draft == null) {
       final amount = _displayTotalAmount;
@@ -561,7 +610,29 @@ class _RedPacketSendPageState extends State<RedPacketSendPage> {
     );
   }
 
-  Widget _amountField() {
+  Widget _validationBanner() {
+    final message = _validationBannerMessage;
+    if (message == null) {
+      return const SizedBox.shrink();
+    }
+    return Container(
+      width: double.infinity,
+      color: _errorBannerBg,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      alignment: Alignment.center,
+      child: Text(
+        message,
+        textAlign: TextAlign.center,
+        style: const TextStyle(
+          fontSize: 14,
+          color: _errorBannerText,
+          height: 1.3,
+        ),
+      ),
+    );
+  }
+
+  Widget _amountField({Color? textColor}) {
     return Expanded(
       child: TextField(
         controller: _amountController,
@@ -571,19 +642,19 @@ class _RedPacketSendPageState extends State<RedPacketSendPage> {
         inputFormatters: [
           FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}')),
         ],
-        decoration: const InputDecoration(
+        decoration: InputDecoration(
           border: InputBorder.none,
           isDense: true,
-          contentPadding: EdgeInsets.symmetric(vertical: 16),
+          contentPadding: const EdgeInsets.symmetric(vertical: 16),
           hintText: '¥0.00',
           hintStyle: TextStyle(
-            color: WeChatMoneyTheme.textHint,
+            color: textColor ?? WeChatMoneyTheme.textHint,
             fontSize: 16,
           ),
         ),
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 16,
-          color: WeChatMoneyTheme.textPrimary,
+          color: textColor ?? WeChatMoneyTheme.textPrimary,
         ),
       ),
     );
@@ -687,13 +758,18 @@ class _RedPacketSendPageState extends State<RedPacketSendPage> {
               children: [
                 Text(
                   S.of().moneyAmount,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 16,
-                    color: WeChatMoneyTheme.textPrimary,
+                    color: _amountExceedsLimit
+                        ? _errorFieldText
+                        : WeChatMoneyTheme.textPrimary,
                   ),
                 ),
                 const SizedBox(width: 12),
-                _amountField(),
+                _amountField(
+                  textColor:
+                      _amountExceedsLimit ? _errorFieldText : null,
+                ),
               ],
             ),
           ),
@@ -707,6 +783,8 @@ class _RedPacketSendPageState extends State<RedPacketSendPage> {
         ? S.of().moneySingleAmount
         : S.of().moneyTotalAmount;
     final countUnit = S.of().moneyCountUnit;
+    final countHasError = _countExceedsGroupLimit || _countExceedsMaxLimit;
+    final countFieldColor = countHasError ? _errorFieldText : WeChatMoneyTheme.textPrimary;
 
     return [
       _card(
@@ -718,9 +796,9 @@ class _RedPacketSendPageState extends State<RedPacketSendPage> {
               const SizedBox(width: 8),
               Text(
                 S.of().moneyRedPacketCount,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 16,
-                  color: WeChatMoneyTheme.textPrimary,
+                  color: countFieldColor,
                 ),
               ),
               Expanded(
@@ -735,14 +813,16 @@ class _RedPacketSendPageState extends State<RedPacketSendPage> {
                     isDense: true,
                     contentPadding: const EdgeInsets.symmetric(vertical: 16),
                     hintText: S.of().moneyFillCount,
-                    hintStyle: const TextStyle(
-                      color: WeChatMoneyTheme.textHint,
+                    hintStyle: TextStyle(
+                      color: countHasError
+                          ? _errorFieldText.withValues(alpha: 0.6)
+                          : WeChatMoneyTheme.textHint,
                       fontSize: 16,
                     ),
                   ),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 16,
-                    color: WeChatMoneyTheme.textPrimary,
+                    color: countFieldColor,
                   ),
                 ),
               ),
@@ -750,9 +830,9 @@ class _RedPacketSendPageState extends State<RedPacketSendPage> {
                 const SizedBox(width: 4),
                 Text(
                   countUnit,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 16,
-                    color: WeChatMoneyTheme.textPrimary,
+                    color: countFieldColor,
                   ),
                 ),
               ],
@@ -788,13 +868,18 @@ class _RedPacketSendPageState extends State<RedPacketSendPage> {
               ],
               Text(
                 amountLabel,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 16,
-                  color: WeChatMoneyTheme.textPrimary,
+                  color: _amountExceedsLimit
+                      ? _errorFieldText
+                      : WeChatMoneyTheme.textPrimary,
                 ),
               ),
               const SizedBox(width: 12),
-              _amountField(),
+              _amountField(
+                textColor:
+                    _amountExceedsLimit ? _errorFieldText : null,
+              ),
             ],
           ),
         ),
@@ -813,13 +898,17 @@ class _RedPacketSendPageState extends State<RedPacketSendPage> {
             children: [
               Text(
                 S.of().moneyAmount,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 16,
-                  color: WeChatMoneyTheme.textPrimary,
+                  color: _amountExceedsLimit
+                      ? _errorFieldText
+                      : WeChatMoneyTheme.textPrimary,
                 ),
               ),
               const SizedBox(width: 12),
-              _amountField(),
+              _amountField(
+                textColor: _amountExceedsLimit ? _errorFieldText : null,
+              ),
             ],
           ),
         ),
@@ -862,6 +951,7 @@ class _RedPacketSendPageState extends State<RedPacketSendPage> {
       body: SafeArea(
         child: Column(
           children: [
+            _validationBanner(),
             if (_isGroup)
               Align(
                 alignment: Alignment.centerLeft,

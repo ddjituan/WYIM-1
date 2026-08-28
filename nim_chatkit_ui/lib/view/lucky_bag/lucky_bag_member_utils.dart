@@ -1,6 +1,8 @@
 import 'package:common/avatar.dart';
 import 'package:common/widgets/member_level_name.dart';
 import 'package:nim_chatkit/im_kit_client.dart';
+import 'package:nim_chatkit/service_locator.dart';
+import 'package:nim_chatkit/services/login/im_login_service.dart';
 import 'package:nim_chatkit/services/message/nim_chat_cache.dart';
 import 'package:nim_chatkit_ui/helper/chat_message_user_helper.dart';
 import 'package:nim_core_v2/nim_core.dart';
@@ -70,12 +72,8 @@ abstract final class LuckyBagMemberUtils {
     if (accountId == null || accountId.isEmpty) {
       return false;
     }
-    final userLevel = await loadUserMemberLevel(
-      teamId,
-      accountId,
-      teamType: teamType,
-    );
-    return meetsLimitLevels(userLevel, limitLevels);
+    final level = int.tryParse(getIt<IMLoginService>().userInfo?.mobile ?? '');
+    return meetsLimitLevels(level, limitLevels);
   }
 
   /// 昵称脱敏：保留首字，其余替换为等长 *。
@@ -119,8 +117,7 @@ abstract final class LuckyBagMemberUtils {
         accountId,
         showAlias: true,
       );
-      final resolvedName =
-          displayName.isNotEmpty ? displayName : accountId;
+      final resolvedName = displayName.isNotEmpty ? displayName : accountId;
       final avatar = await accountId.getAvatar();
       rows.add(
         LuckyBagWinnerRow(

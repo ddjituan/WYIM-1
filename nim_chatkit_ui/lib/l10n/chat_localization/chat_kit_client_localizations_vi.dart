@@ -1644,7 +1644,39 @@ class ChatKitClientLocalizationsVi extends ChatKitClientLocalizations {
   String get moneyRedPacketSubmit => 'Gửi lì xì';
 
   @override
+  String get moneyRedPacketSingleAmountMax =>
+      'Số tiền mỗi lì xì không được vượt quá 200 CNY';
+
+  @override
+  String get moneyRedPacketCountExceedsGroup =>
+      'Số lượng lì xì không được vượt quá số thành viên nhóm';
+
+  @override
+  String get moneyRedPacketCountExceedsMax =>
+      'Số lượng lì xì không được vượt quá 200';
+
+  @override
   String get moneyRedPacketRefundHint => 'Lì xì chưa nhận sẽ hoàn trong 24 giờ';
+
+  @override
+  String get moneyRedPacketExpiredRefundHint =>
+      'Lì xì chưa nhận sẽ được hoàn sau khi hết hạn';
+
+  @override
+  String moneyRedPacketExpiredSummary(
+    int claimed,
+    int total,
+    String claimedAmount,
+    String totalAmount,
+  ) {
+    return 'Lì xì đã hết hạn, đã nhận $claimed/$total, '
+        'tổng $claimedAmount/$totalAmount CNY';
+  }
+
+  @override
+  String moneyRedPacketExpiredSummaryCountOnly(int claimed, int total) {
+    return 'Lì xì đã hết hạn, đã nhận $claimed/$total';
+  }
 
   @override
   String moneyTransferTo(String name) {
@@ -1758,6 +1790,16 @@ class ChatKitClientLocalizationsVi extends ChatKitClientLocalizations {
   }
 
   @override
+  String moneyBubbleGroupTransferFrom(String name) {
+    return 'Chuyển tiền từ $name';
+  }
+
+  @override
+  String moneyBubbleGroupTransferFromAmount(String name, String amount) {
+    return '¥$amount từ $name';
+  }
+
+  @override
   String get moneyToastExpired => 'Lì xì đã hết hạn';
 
   @override
@@ -1781,6 +1823,11 @@ class ChatKitClientLocalizationsVi extends ChatKitClientLocalizations {
   }
 
   @override
+  String moneyClaimProgressCountOnly(int claimed, int total) {
+    return 'Đã nhận $claimed/$total';
+  }
+
+  @override
   String get moneyNoClaimYet => 'Chưa có ai nhận';
 
   @override
@@ -1788,6 +1835,17 @@ class ChatKitClientLocalizationsVi extends ChatKitClientLocalizations {
 
   @override
   String get moneyOpenDetail => 'Xem chi tiết >';
+
+  @override
+  String get moneyViewClaimDetail => 'Xem chi tiết nhận';
+
+  @override
+  String moneyRedPacketExpiredOnDate(String date) {
+    return 'Lì xì này đã hết hạn vào $date';
+  }
+
+  @override
+  String get moneyRedPacketExpiredOver24Hours => 'Lì xì này đã quá 24 giờ.';
 
   @override
   String get moneyClaimedLabel => 'Đã nhận';
@@ -1827,6 +1885,11 @@ class ChatKitClientLocalizationsVi extends ChatKitClientLocalizations {
   @override
   String moneyTransferNameReceived(String name) {
     return '$name đã nhận';
+  }
+
+  @override
+  String moneyTransferNameRefunded(String name) {
+    return '$name đã hoàn';
   }
 
   @override
@@ -1872,6 +1935,22 @@ class ChatKitClientLocalizationsVi extends ChatKitClientLocalizations {
 
   @override
   String get moneyTransferTime => 'Thời gian chuyển';
+
+  @override
+  String get moneyTransferStatusLabel => 'Trạng thái chuyển tiền';
+
+  @override
+  String get moneyTransferStatusWaitPeer => 'Chờ người nhận';
+
+  @override
+  String get moneyTransferStatusPeerReceived => 'Người nhận đã nhận tiền';
+
+  @override
+  String get moneyTransferStatusPeerExpiredRefunded =>
+      'Người nhận quá hạn chưa nhận, đã hoàn';
+
+  @override
+  String get moneyTransferStatusPeerRefunded => 'Người nhận đã hoàn';
 
   @override
   String get moneyReceiveTime => 'Thời gian nhận';
@@ -1944,6 +2023,38 @@ class ChatKitClientLocalizationsVi extends ChatKitClientLocalizations {
   @override
   String moneyClaimFinished(int count, String amount) {
     return '$count phần, tổng $amount CNY';
+  }
+
+  @override
+  String moneyClaimFinishedCountOnly(int count) {
+    return '$count phần';
+  }
+
+  @override
+  String moneyClaimFinishedWithDuration(
+    int count,
+    String amount,
+    String duration,
+  ) {
+    return '$count phần, tổng $amount CNY, hết trong $duration';
+  }
+
+  @override
+  String moneyClaimFinishedWithDurationCountOnly(
+    int count,
+    String duration,
+  ) {
+    return '$count phần, hết trong $duration';
+  }
+
+  @override
+  String moneyGrabDurationSeconds(int seconds) {
+    return '$seconds giây';
+  }
+
+  @override
+  String moneyGrabDurationMinutes(int minutes) {
+    return '$minutes phút';
   }
 
   @override

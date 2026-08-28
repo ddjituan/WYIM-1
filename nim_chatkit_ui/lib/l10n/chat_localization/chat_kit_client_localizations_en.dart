@@ -1641,7 +1641,39 @@ class ChatKitClientLocalizationsEn extends ChatKitClientLocalizations {
   String get moneyRedPacketSubmit => 'Send Packet';
 
   @override
+  String get moneyRedPacketSingleAmountMax =>
+      'Single red packet amount cannot exceed 200 CNY';
+
+  @override
+  String get moneyRedPacketCountExceedsGroup =>
+      'Red packet count cannot exceed group members';
+
+  @override
+  String get moneyRedPacketCountExceedsMax =>
+      'Red packet count cannot exceed 200';
+
+  @override
   String get moneyRedPacketRefundHint => 'Unclaimed packets refund in 24 hours';
+
+  @override
+  String get moneyRedPacketExpiredRefundHint =>
+      'Unclaimed packets will be refunded after expiration';
+
+  @override
+  String moneyRedPacketExpiredSummary(
+    int claimed,
+    int total,
+    String claimedAmount,
+    String totalAmount,
+  ) {
+    return 'This red packet has expired, claimed $claimed/$total, '
+        '¥$claimedAmount/$totalAmount total';
+  }
+
+  @override
+  String moneyRedPacketExpiredSummaryCountOnly(int claimed, int total) {
+    return 'This red packet has expired, claimed $claimed/$total';
+  }
 
   @override
   String moneyTransferTo(String name) {
@@ -1715,7 +1747,7 @@ class ChatKitClientLocalizationsEn extends ChatKitClientLocalizations {
   String get moneyBubbleReceived => 'Received';
 
   @override
-  String get moneyBubblePeerReceived => 'Accepted';
+  String get moneyBubblePeerReceived => 'Been received';
 
   @override
   String get moneyBubbleWaitPeer => 'You initiated a transfer';
@@ -1755,6 +1787,16 @@ class ChatKitClientLocalizationsEn extends ChatKitClientLocalizations {
   }
 
   @override
+  String moneyBubbleGroupTransferFrom(String name) {
+    return 'Transfer from $name';
+  }
+
+  @override
+  String moneyBubbleGroupTransferFromAmount(String name, String amount) {
+    return '¥$amount from $name';
+  }
+
+  @override
   String get moneyToastExpired => 'This red packet has expired';
 
   @override
@@ -1779,6 +1821,11 @@ class ChatKitClientLocalizationsEn extends ChatKitClientLocalizations {
   }
 
   @override
+  String moneyClaimProgressCountOnly(int claimed, int total) {
+    return 'Claimed $claimed/$total';
+  }
+
+  @override
   String get moneyNoClaimYet => 'No one has claimed yet';
 
   @override
@@ -1786,6 +1833,18 @@ class ChatKitClientLocalizationsEn extends ChatKitClientLocalizations {
 
   @override
   String get moneyOpenDetail => 'View details >';
+
+  @override
+  String get moneyViewClaimDetail => 'View claim details';
+
+  @override
+  String moneyRedPacketExpiredOnDate(String date) {
+    return 'This red packet expired on $date';
+  }
+
+  @override
+  String get moneyRedPacketExpiredOver24Hours =>
+      'This red packet has exceeded 24 hours.';
 
   @override
   String get moneyClaimedLabel => 'Claimed';
@@ -1826,6 +1885,11 @@ class ChatKitClientLocalizationsEn extends ChatKitClientLocalizations {
   @override
   String moneyTransferNameReceived(String name) {
     return '$name has received';
+  }
+
+  @override
+  String moneyTransferNameRefunded(String name) {
+    return '$name has refunded';
   }
 
   @override
@@ -1870,6 +1934,22 @@ class ChatKitClientLocalizationsEn extends ChatKitClientLocalizations {
 
   @override
   String get moneyTransferTime => 'Transfer time';
+
+  @override
+  String get moneyTransferStatusLabel => 'Transfer status';
+
+  @override
+  String get moneyTransferStatusWaitPeer => 'Waiting for recipient';
+
+  @override
+  String get moneyTransferStatusPeerReceived => 'Recipient has received';
+
+  @override
+  String get moneyTransferStatusPeerExpiredRefunded =>
+      'Recipient expired without receiving, refunded';
+
+  @override
+  String get moneyTransferStatusPeerRefunded => 'Recipient has refunded';
 
   @override
   String get moneyReceiveTime => 'Received time';
@@ -1942,6 +2022,38 @@ class ChatKitClientLocalizationsEn extends ChatKitClientLocalizations {
   @override
   String moneyClaimFinished(int count, String amount) {
     return '$count packets, ¥$amount total';
+  }
+
+  @override
+  String moneyClaimFinishedCountOnly(int count) {
+    return '$count packets';
+  }
+
+  @override
+  String moneyClaimFinishedWithDuration(
+    int count,
+    String amount,
+    String duration,
+  ) {
+    return '$count packets, ¥$amount total, gone in $duration';
+  }
+
+  @override
+  String moneyClaimFinishedWithDurationCountOnly(
+    int count,
+    String duration,
+  ) {
+    return '$count packets, gone in $duration';
+  }
+
+  @override
+  String moneyGrabDurationSeconds(int seconds) {
+    return '${seconds}s';
+  }
+
+  @override
+  String moneyGrabDurationMinutes(int minutes) {
+    return '$minutes min';
   }
 
   @override

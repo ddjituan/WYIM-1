@@ -782,6 +782,39 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
     return tradeNo;
   }
 
+  bool _toastRedPacketGrabBlocked(
+    ChatMoneyMessage money,
+    String accountId,
+  ) {
+    if (!money.isRedPacket) {
+      return false;
+    }
+    final state = money.effectiveRedPacketState;
+    if (state != null &&
+        state.expiredTs > 0 &&
+        ChatMoneyMessage.isEpochExpired(state.expiredTs)) {
+      ChatToast.toast(S.of().moneyToastExpired);
+      return true;
+    }
+    if (state != null &&
+        state.receivers.any((receiver) => receiver.username == accountId)) {
+      ChatToast.toast(S.of().moneyBubbleClaimed);
+      return true;
+    }
+    if (state != null) {
+      final remain = double.tryParse(state.remainAmount) ?? 0;
+      if (state.remainNum <= 0 || remain <= 0) {
+        ChatToast.toast(S.of().moneyToastEmpty);
+        return true;
+      }
+    }
+    if (!money.isPending) {
+      ChatToast.toast(S.of().moneyToastEmpty);
+      return true;
+    }
+    return false;
+  }
+
   Future<String?> _handleRedPacketGrab(
       NIMMessage nimMessage, ChatMoneyMessage money) async {
     final currentAccount = IMKitClient.account();
@@ -799,6 +832,8 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
                 isReject: false),
           );
         }
+      } else if (!_toastRedPacketGrabBlocked(money, currentAccount)) {
+        ChatToast.toast(S.of().moneyToastExpired);
       }
       return null;
     }
@@ -809,29 +844,57 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
       return null;
     }
 
-    final code = await MoneyApiService.grabRedPacket(tradeNo);
+    int code;
+    try {
+      code = await MoneyApiService.grabRedPacket(tradeNo);
+    } catch (error, stackTrace) {
+      if (mounted) {
+        ChatToast.toast('抢红包失败，请稍后重试');
+      }
+      return null;
+    }
     if (!mounted) {
       return null;
     }
     if (code != MoneyApiService.success) {
-      ChatToast.toast(
-        MoneyApiService.grabRedPacketMessageForCode(code),
-      );
+      final message = MoneyApiService.grabRedPacketMessageForCode(code);
+      ChatToast.toast(message);
       return null;
     }
     unawaited(MoneyPendingStore.instance.clearByTradeNo(tradeNo));
-    if (mounted) {
-      final senderName = _userAvatarInfo.name.isNotEmpty
-          ? _userAvatarInfo.name
-          : (nimMessage.senderId ?? money.senderId);
-      unawaited(
-        context.read<ChatViewModel>().sendRedPacketClaimTip(
-              packetSenderId: money.senderId,
-              packetSenderName: senderName,
-            ),
-      );
+    try {
+      final followup = money.buildFollowup(operatorId: currentAccount);
+      if (mounted) {
+        final senderName = _userAvatarInfo.name.isNotEmpty
+            ? _userAvatarInfo.name
+            : (nimMessage.senderId ?? money.senderId);
+        unawaited(
+          context.read<ChatViewModel>().sendRedPacketClaimTip(
+                packetSenderId: money.senderId,
+                packetSenderName: senderName,
+              ),
+        );
+      }
+      final amount = followup.amount.isNotEmpty
+          ? followup.amount
+          : (_resolveRedPacketClaimAmount(money, currentAccount) ?? '');
+      return amount;
+    } catch (error, stackTrace) {
+      if (mounted) {
+        final senderName = _userAvatarInfo.name.isNotEmpty
+            ? _userAvatarInfo.name
+            : (nimMessage.senderId ?? money.senderId);
+        unawaited(
+          context.read<ChatViewModel>().sendRedPacketClaimTip(
+                packetSenderId: money.senderId,
+                packetSenderName: senderName,
+              ),
+        );
+      }
+      final fallbackAmount =
+          _resolveRedPacketClaimAmount(money, currentAccount) ?? '';
+      return fallbackAmount;
     }
-    return _resolveRedPacketClaimAmount(money, currentAccount) ?? '';
   }
 
   String? _resolveRedPacketClaimAmount(

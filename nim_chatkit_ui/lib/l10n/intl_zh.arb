@@ -1058,8 +1058,16 @@
   ,"moneyRedPacketLuckHint":"拼手气红包，总金额将随机分配"
   ,"moneyRedPacketExclusiveHint":"仅指定成员可领取"
   ,"moneyRedPacketSubmit":"塞钱进红包"
+  ,"moneyRedPacketSingleAmountMax":"单个红包金额不可超过200元"
+  ,"moneyRedPacketCountExceedsGroup":"红包个数不可超过当前群聊人数"
+  ,"moneyRedPacketCountExceedsMax":"红包个数不可超过200个"
   ,"moneyRedPacketPayHint":"可直接使用零钱发红包"
   ,"moneyRedPacketRefundHint":"未领取的红包，将于24小时后发起退款"
+  ,"moneyRedPacketExpiredRefundHint":"未领取的红包过期后会发起退款"
+  ,"moneyRedPacketExpiredSummary":"该红包已过期，已领取{claimed}/{total}个，共{claimedAmount}/{totalAmount}元"
+  ,"@moneyRedPacketExpiredSummary":{"placeholders":{"claimed":{"type":"int"},"total":{"type":"int"},"claimedAmount":{"type":"String"},"totalAmount":{"type":"String"}}}
+  ,"moneyRedPacketExpiredSummaryCountOnly":"该红包已过期，已领取{claimed}/{total}个"
+  ,"@moneyRedPacketExpiredSummaryCountOnly":{"placeholders":{"claimed":{"type":"int"},"total":{"type":"int"}}}
   ,"moneyTransferTo":"转账给 {name}"
   ,"@moneyTransferTo":{"placeholders":{"name":{"type":"String"}}}
   ,"moneyTransferAddRemark":"添加转账说明"
@@ -1100,6 +1108,10 @@
   ,"@moneyBubbleGroupTransferTo":{"placeholders":{"name":{"type":"String"}}}
   ,"moneyBubbleGroupTransferToAmount":"向{name}转账¥{amount}"
   ,"@moneyBubbleGroupTransferToAmount":{"placeholders":{"name":{"type":"String"},"amount":{"type":"String"}}}
+  ,"moneyBubbleGroupTransferFrom":"来自{name}的转账"
+  ,"@moneyBubbleGroupTransferFrom":{"placeholders":{"name":{"type":"String"}}}
+  ,"moneyBubbleGroupTransferFromAmount":"来自{name}的¥{amount}"
+  ,"@moneyBubbleGroupTransferFromAmount":{"placeholders":{"name":{"type":"String"},"amount":{"type":"String"}}}
   ,"moneyToastExpired":"该红包已过期"
   ,"moneyToastEmpty":"手慢了，红包派完了"
   ,"moneyRedPacketDetailTitle":"红包详情"
@@ -1108,9 +1120,15 @@
   ,"moneySavedToBalance":"已存入零钱，可用于发红包 >"
   ,"moneyClaimProgress":"已领取{claimed}/{total}个，共{claimedAmount}/{totalAmount}元"
   ,"@moneyClaimProgress":{"placeholders":{"claimed":{"type":"int"},"total":{"type":"int"},"claimedAmount":{"type":"String"},"totalAmount":{"type":"String"}}}
+  ,"moneyClaimProgressCountOnly":"已领取{claimed}/{total}个"
+  ,"@moneyClaimProgressCountOnly":{"placeholders":{"claimed":{"type":"int"},"total":{"type":"int"}}}
   ,"moneyNoClaimYet":"还没有人领取"
-  ,"moneyBestLuck":"手气最佳"
+  ,"moneyBestLuck":"👑手气最佳"
   ,"moneyOpenDetail":"查看领取详情 >"
+  ,"moneyViewClaimDetail":"查看领取详情"
+  ,"moneyRedPacketExpiredOnDate":"该红包已于{date}过期"
+  ,"@moneyRedPacketExpiredOnDate":{"placeholders":{"date":{"type":"String"}}}
+  ,"moneyRedPacketExpiredOver24Hours":"该红包已超过24小时，无法领取。"
   ,"moneyClaimedLabel":"已领取"
   ,"moneyTransferRejectTitle":"退还转账"
   ,"moneyTransferRejectConfirm":"确认退还这笔转账？"
@@ -1125,6 +1143,8 @@
   ,"moneyTransferPeerRefunded":"对方已退还"
   ,"moneyTransferNameReceived":"{name}已收款"
   ,"@moneyTransferNameReceived":{"placeholders":{"name":{"type":"String"}}}
+  ,"moneyTransferNameRefunded":"{name}已退还"
+  ,"@moneyTransferNameRefunded":{"placeholders":{"name":{"type":"String"}}}
   ,"moneyConfirmReceive":"确认收款"
   ,"moneyReceive":"收款"
   ,"moneyRefund":"退还"
@@ -1138,6 +1158,11 @@
   ,"moneyRemindDialogDesc":"你将在聊天里发送一条消息，对方将收到一次收款提醒（不可撤回）。"
   ,"moneyRemindSend":"发送提醒"
   ,"moneyTransferTime":"转账时间"
+  ,"moneyTransferStatusLabel":"转账状态"
+  ,"moneyTransferStatusWaitPeer":"待对方收款"
+  ,"moneyTransferStatusPeerReceived":"收款方已收款"
+  ,"moneyTransferStatusPeerExpiredRefunded":"收款方过期未收款，已退还"
+  ,"moneyTransferStatusPeerRefunded":"收款方已退还"
   ,"moneyReceiveTime":"收款时间"
   ,"moneyRefundTime":"退款时间"
   ,"moneyTransferExpiredRefunded":"{name}过期未收款，已退还"
@@ -1164,6 +1189,16 @@
   ,"@moneyRedPacketOf":{"placeholders":{"name":{"type":"String"}}}
   ,"moneyClaimFinished":"{count}个红包共{amount}元"
   ,"@moneyClaimFinished":{"placeholders":{"count":{"type":"int"},"amount":{"type":"String"}}}
+  ,"moneyClaimFinishedCountOnly":"{count}个红包"
+  ,"@moneyClaimFinishedCountOnly":{"placeholders":{"count":{"type":"int"}}}
+  ,"moneyClaimFinishedWithDuration":"{count}个红包共{amount}元，{duration}被抢光"
+  ,"@moneyClaimFinishedWithDuration":{"placeholders":{"count":{"type":"int"},"amount":{"type":"String"},"duration":{"type":"String"}}}
+  ,"moneyClaimFinishedWithDurationCountOnly":"{count}个红包，{duration}被抢光"
+  ,"@moneyClaimFinishedWithDurationCountOnly":{"placeholders":{"count":{"type":"int"},"duration":{"type":"String"}}}
+  ,"moneyGrabDurationSeconds":"{seconds}秒"
+  ,"@moneyGrabDurationSeconds":{"placeholders":{"seconds":{"type":"int"}}}
+  ,"moneyGrabDurationMinutes":"{minutes}分钟"
+  ,"@moneyGrabDurationMinutes":{"placeholders":{"minutes":{"type":"int"}}}
   ,"moneyCurrencyYuan":"元"
   ,"moneyAmountWithUnit":"{amount}元"
   ,"@moneyAmountWithUnit":{"placeholders":{"amount":{"type":"String"}}}

@@ -46,19 +46,72 @@ class WeChatRedPacketDetailPage extends StatelessWidget {
   String? _resolveDisplayAmount({
     required ChatRedPacketReceiver? selfReceive,
     required bool isSender,
-    required ChatRedPacketState? state,
+    String? claimedAmount,
   }) {
     if (isSender) {
-      final totalAmount = state?.amount.trim() ?? '';
-      if (totalAmount.isNotEmpty) {
-        return totalAmount;
+      if (selfReceive != null && selfReceive.bonus.isNotEmpty) {
+        return selfReceive.bonus;
       }
-      return money.amount.isNotEmpty ? money.amount : null;
+      if (!money.isSingleRecipientRedPacket &&
+          claimedAmount != null &&
+          claimedAmount.trim().isNotEmpty) {
+        return claimedAmount.trim();
+      }
+      return null;
     }
     if (selfReceive != null && selfReceive.bonus.isNotEmpty) {
       return selfReceive.bonus;
     }
+    if (claimedAmount != null && claimedAmount.trim().isNotEmpty) {
+      return claimedAmount.trim();
+    }
     return null;
+  }
+
+  bool _isFullyClaimed({
+    required int claimedCount,
+    required int totalCount,
+    required int remainNum,
+  }) {
+    return remainNum <= 0 || claimedCount >= totalCount;
+  }
+
+  bool _isGroupLuckOrNormal(ChatRedPacketState? state) {
+    final subType = state?.resolvedSubType;
+    return subType == MoneyApiService.redPacketTypeGroupLucky ||
+        subType == MoneyApiService.redPacketTypeGroupNormal;
+  }
+
+  int? _grabDurationSeconds({
+    required List<ChatRedPacketReceiver> receivers,
+    required int sendTs,
+  }) {
+    if (receivers.isEmpty) {
+      return null;
+    }
+    final normalizedSend = ChatMoneyMessage.normalizeEpochMs(sendTs);
+    if (normalizedSend <= 0) {
+      return null;
+    }
+    var lastTs = 0;
+    for (final receiver in receivers) {
+      final ts = ChatMoneyMessage.normalizeEpochMs(receiver.ts);
+      if (ts > lastTs) {
+        lastTs = ts;
+      }
+    }
+    if (lastTs <= normalizedSend) {
+      return null;
+    }
+    return ((lastTs - normalizedSend) / 1000).ceil();
+  }
+
+  String _grabDurationLabel(int seconds) {
+    if (seconds <= 60) {
+      return S.of().moneyGrabDurationSeconds(seconds);
+    }
+    final minutes = (seconds / 60).ceil();
+    return S.of().moneyGrabDurationMinutes(minutes);
   }
 
   String _summaryText({
@@ -66,17 +119,100 @@ class WeChatRedPacketDetailPage extends StatelessWidget {
     required int totalCount,
     required int remainNum,
     required String totalAmount,
-    required double claimedTotal,
+    required String claimedAmountText,
+    required bool isExpired,
+    required bool isSender,
+    required bool isFullyClaimed,
+    required bool isGroupLuckOrNormal,
+    required List<ChatRedPacketReceiver> receivers,
+    required int sendTs,
   }) {
-    if (remainNum <= 0 || claimedCount >= totalCount) {
-      return S.of().moneyClaimFinished(totalCount, totalAmount);
-    }
-    return S.of().moneyClaimProgress(
-          claimedCount,
-          totalCount,
-          claimedTotal.toStringAsFixed(2),
-          totalAmount,
+    if (isFullyClaimed) {
+      if (isGroupLuckOrNormal) {
+        final seconds = _grabDurationSeconds(
+          receivers: receivers,
+          sendTs: sendTs,
         );
+        if (seconds != null && seconds > 0) {
+          final duration = _grabDurationLabel(seconds);
+          if (isSender) {
+            return S.of().moneyClaimFinishedWithDuration(
+                  totalCount,
+                  totalAmount,
+                  duration,
+                );
+          }
+          return S.of().moneyClaimFinishedWithDurationCountOnly(
+                totalCount,
+                duration,
+              );
+        }
+      }
+      if (isSender) {
+        return S.of().moneyClaimFinished(totalCount, totalAmount);
+      }
+      return S.of().moneyClaimFinishedCountOnly(totalCount);
+    }
+    if (isExpired) {
+      if (isSender) {
+        return S.of().moneyRedPacketExpiredSummary(
+              claimedCount,
+              totalCount,
+              claimedAmountText,
+              totalAmount,
+            );
+      }
+      return S.of().moneyRedPacketExpiredSummaryCountOnly(
+            claimedCount,
+            totalCount,
+          );
+    }
+    if (isSender) {
+      return S.of().moneyClaimProgress(
+            claimedCount,
+            totalCount,
+            claimedAmountText,
+            totalAmount,
+          );
+    }
+    return S.of().moneyClaimProgressCountOnly(claimedCount, totalCount);
+  }
+
+  String? _refundHintText({
+    required bool isFullyClaimed,
+    required bool isExpired,
+  }) {
+    if (isFullyClaimed) {
+      return null;
+    }
+    if (isExpired) {
+      return S.of().moneyRedPacketExpiredRefundHint;
+    }
+    return S.of().moneyRedPacketRefundHint;
+  }
+
+  Widget _buildRefundHintFooter(String? text, double bottom) {
+    if (text == null) {
+      return SizedBox(height: bottom + 12);
+    }
+    return Padding(
+      padding: EdgeInsets.fromLTRB(16, 8, 16, bottom + 12),
+      child: Text(
+        text,
+        textAlign: TextAlign.center,
+        style: const TextStyle(
+          fontSize: 13,
+          color: WeChatMoneyTheme.textHint,
+        ),
+      ),
+    );
+  }
+
+  bool _isRedPacketExpired(ChatRedPacketState? state) {
+    if (state == null || state.expiredTs <= 0) {
+      return false;
+    }
+    return ChatMoneyMessage.isEpochExpired(state.expiredTs);
   }
 
   @override
@@ -99,19 +235,33 @@ class WeChatRedPacketDetailPage extends StatelessWidget {
         receivers.where((e) => e.username == accountId).toList().lastOrNull;
     final isSender = accountId.isNotEmpty && money.senderId == accountId;
     final isGroupRedPacket = state?.teamId?.isNotEmpty ?? false;
+    final isExpired = _isRedPacketExpired(state);
+    final isFullyClaimed = _isFullyClaimed(
+      claimedCount: claimedCount,
+      totalCount: totalCount,
+      remainNum: remainNum,
+    );
+    final isGroupLuckOrNormal = _isGroupLuckOrNormal(state);
+    final claimedAmountText = claimedTotal.toStringAsFixed(2);
     final displayAmount = _resolveDisplayAmount(
       selfReceive: selfReceive,
       isSender: isSender,
-      state: state,
+      claimedAmount: claimedAmount,
     );
     final showAmountSection =
         displayAmount != null && displayAmount.isNotEmpty;
     final showBalanceLink = !isSender &&
         showAmountSection &&
-        selfReceive != null &&
-        selfReceive.bonus.isNotEmpty;
-    final showClaimList = isGroupRedPacket || !money.isSingleRecipientRedPacket;
-    final bestLuck = _bestLuck(receivers);
+        displayAmount.isNotEmpty;
+    final showClaimList =
+        isGroupRedPacket || !money.isSingleRecipientRedPacket || isSender;
+    final refundHintText = _refundHintText(
+      isFullyClaimed: isFullyClaimed,
+      isExpired: isExpired,
+    );
+    final bestLuck = (isFullyClaimed || isExpired)
+        ? _bestLuck(receivers)
+        : null;
     final bottom = MediaQuery.viewPaddingOf(context).bottom;
 
     return Scaffold(
@@ -256,7 +406,13 @@ class WeChatRedPacketDetailPage extends StatelessWidget {
                   totalCount: totalCount,
                   remainNum: remainNum,
                   totalAmount: money.amount,
-                  claimedTotal: claimedTotal,
+                  claimedAmountText: claimedAmountText,
+                  isExpired: isExpired,
+                  isSender: isSender,
+                  isFullyClaimed: isFullyClaimed,
+                  isGroupLuckOrNormal: isGroupLuckOrNormal,
+                  receivers: receivers,
+                  sendTs: money.createdAt,
                 ),
                 style: const TextStyle(
                   fontSize: 13,
@@ -293,9 +449,11 @@ class WeChatRedPacketDetailPage extends StatelessWidget {
                       },
                     ),
             ),
-          ] else
+            _buildRefundHintFooter(refundHintText, bottom),
+          ] else ...[
             const Spacer(),
-          SizedBox(height: bottom + 12),
+            _buildRefundHintFooter(refundHintText, bottom),
+          ],
         ],
       ),
     );

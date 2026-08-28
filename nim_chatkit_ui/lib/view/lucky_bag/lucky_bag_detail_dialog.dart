@@ -11,7 +11,7 @@ Future<void> showLuckyBagDetailDialog(
   BuildContext context, {
   required LuckyBagInfo info,
 }) {
-  return showDialog<void>(
+  return LuckyBagDialogLayout.showScopedDialog<void>(
     context: context,
     barrierDismissible: true,
     barrierColor: Colors.black.withValues(alpha: 0.55),

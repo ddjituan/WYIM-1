@@ -29,7 +29,7 @@ Future<void> showLuckyBagDrawResultDialog(
   if (!joined || !context.mounted) {
     return;
   }
-  return showDialog<void>(
+  return LuckyBagDialogLayout.showScopedDialog<void>(
     context: context,
     barrierDismissible: true,
     barrierColor: Colors.black.withValues(alpha: 0.55),
