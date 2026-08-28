@@ -1,5 +1,19 @@
 import 'dart:convert';
 
+String _readMapString(Map value, List<String> keys) {
+  for (final key in keys) {
+    final raw = value[key];
+    if (raw == null) {
+      continue;
+    }
+    final text = raw.toString().trim();
+    if (text.isNotEmpty) {
+      return text;
+    }
+  }
+  return '';
+}
+
 /// 群 customerExtension 中的进行中福袋信息。
 class LuckyBagInfo {
   const LuckyBagInfo({
@@ -66,7 +80,7 @@ class LuckyBagInfo {
     final winnerCount = _toInt(value['num']) ?? 0;
     final joinNum = _toInt(value['join_num']) ?? 0;
     final drawTs = _toInt(value['draw_ts']) ?? 0;
-    final joinCode = _readString(value, const [
+    final joinCode = _readMapString(value, const [
       'join_code',
       'joinCode',
       'code',
@@ -121,19 +135,8 @@ class LuckyBagInfo {
     return null;
   }
 
-  static String _readString(Map value, List<String> keys) {
-    for (final key in keys) {
-      final raw = value[key];
-      if (raw == null) {
-        continue;
-      }
-      final text = raw.toString().trim();
-      if (text.isNotEmpty) {
-        return text;
-      }
-    }
-    return '';
-  }
+  static String _readString(Map value, List<String> keys) =>
+      _readMapString(value, keys);
 }
 
 /// 群 intro 中的福袋开奖结果。
@@ -164,17 +167,66 @@ class LuckyBagResult {
     if (id.isEmpty) {
       return null;
     }
-    final winnersRaw = value['winners'];
+    final winners = _parseWinnerIds(value['winners'], excludeId: id);
+    return LuckyBagResult(id: id, winners: winners);
+  }
+
+  static List<String> _parseWinnerIds(dynamic winnersRaw, {String? excludeId}) {
     final winners = <String>[];
+    final seen = <String>{};
+    void addWinner(String raw) {
+      final accountId = raw.trim();
+      if (accountId.isEmpty ||
+          accountId == excludeId ||
+          seen.contains(accountId)) {
+        return;
+      }
+      seen.add(accountId);
+      winners.add(accountId);
+    }
+
     if (winnersRaw is List) {
       for (final item in winnersRaw) {
-        final id = item?.toString() ?? '';
-        if (id.isNotEmpty) {
-          winners.add(id);
+        if (item is Map) {
+          addWinner(
+            _readMapString(item, const [
+              'account_id',
+              'accountId',
+              'accid',
+              'user_id',
+              'userId',
+              'id',
+              'username',
+            ]),
+          );
+          continue;
+        }
+        addWinner(item?.toString() ?? '');
+      }
+    } else if (winnersRaw is Map) {
+      for (final item in winnersRaw.values) {
+        if (item is Map) {
+          addWinner(
+            _readMapString(item, const [
+              'account_id',
+              'accountId',
+              'accid',
+              'user_id',
+              'userId',
+              'id',
+              'username',
+            ]),
+          );
+        } else {
+          addWinner(item?.toString() ?? '');
         }
       }
+    } else if (winnersRaw is String) {
+      for (final part in winnersRaw.split(RegExp(r'[,，\s]+'))) {
+        addWinner(part);
+      }
     }
-    return LuckyBagResult(id: id, winners: winners);
+    return List.unmodifiable(winners);
   }
 
   Map<String, dynamic> toMap() => <String, dynamic>{

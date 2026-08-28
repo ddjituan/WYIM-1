@@ -2488,6 +2488,24 @@ abstract class ChatKitClientLocalizations {
   /// **'Countdown'**
   String get luckyBagCountdownLabel;
 
+  /// No description provided for @luckyBagDetailCountdown.
+  ///
+  /// In en, this message translates to:
+  /// **'Countdown {mm}:{ss}'**
+  String luckyBagDetailCountdown(String mm, String ss);
+
+  /// No description provided for @luckyBagDetailStats.
+  ///
+  /// In en, this message translates to:
+  /// **'{bagCount} bags | {joinCount} joined'**
+  String luckyBagDetailStats(int bagCount, int joinCount);
+
+  /// No description provided for @luckyBagJoinCodeDisplay.
+  ///
+  /// In en, this message translates to:
+  /// **'Join code {code}'**
+  String luckyBagJoinCodeDisplay(String code);
+
   /// No description provided for @luckyBagDurationMinutes.
   ///
   /// In en, this message translates to:
@@ -2554,6 +2572,18 @@ abstract class ChatKitClientLocalizations {
   /// **'Join'**
   String get luckyBagJoinAction;
 
+  /// No description provided for @luckyBagGoJoin.
+  ///
+  /// In en, this message translates to:
+  /// **'Join now'**
+  String get luckyBagGoJoin;
+
+  /// No description provided for @luckyBagAttendCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} joined'**
+  String luckyBagAttendCount(int count);
+
   /// No description provided for @luckyBagResultTitle.
   ///
   /// In en, this message translates to:
@@ -2589,6 +2619,72 @@ abstract class ChatKitClientLocalizations {
   /// In en, this message translates to:
   /// **'Joined'**
   String get luckyBagJoined;
+
+  /// No description provided for @luckyBagWinTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You won the lucky bag'**
+  String get luckyBagWinTitle;
+
+  /// No description provided for @luckyBagWinSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your prize will be delivered soon'**
+  String get luckyBagWinSubtitle;
+
+  /// No description provided for @luckyBagViewWinnersList.
+  ///
+  /// In en, this message translates to:
+  /// **'View winners >'**
+  String get luckyBagViewWinnersList;
+
+  /// No description provided for @luckyBagContactClaimPrize.
+  ///
+  /// In en, this message translates to:
+  /// **'Please contact support to claim your prize!'**
+  String get luckyBagContactClaimPrize;
+
+  /// No description provided for @luckyBagLoseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No lucky bag this time'**
+  String get luckyBagLoseTitle;
+
+  /// No description provided for @luckyBagLoseSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Better luck next time~'**
+  String get luckyBagLoseSubtitle;
+
+  /// No description provided for @luckyBagJoinedStatsLink.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} joined, view lucky members >'**
+  String luckyBagJoinedStatsLink(int count);
+
+  /// No description provided for @luckyBagJoinedStatsLargeLink.
+  ///
+  /// In en, this message translates to:
+  /// **'100k+ joined, view lucky members >'**
+  String get luckyBagJoinedStatsLargeLink;
+
+  /// No description provided for @luckyBagWinnersListTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Lucky members'**
+  String get luckyBagWinnersListTitle;
+
+  /// No description provided for @luckyBagWinnersCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} total'**
+  String luckyBagWinnersCount(int count);
+
+  /// No description provided for @luckyBagWinnerObtained.
+  ///
+  /// In en, this message translates to:
+  /// **'Won'**
+  String get luckyBagWinnerObtained;
 
   /// No description provided for @luckyBagDrawing.
   ///

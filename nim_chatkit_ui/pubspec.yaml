@@ -123,6 +123,9 @@ flutter:
     - images/luckybag/ic_lucky_bag.png
     - images/luckybag/lottery_big_card.png
     - images/luckybag/user_bg.png
+    - images/luckybag/lucky_bag_joined.png
+    - images/luckybag/lucky_bag_lose.png
+    - images/luckybag/lucky_bag_winners_bg.png
     - images/Buuny/
     - images/Duck/
     - images/Hot Cherry/

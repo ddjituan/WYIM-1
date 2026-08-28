@@ -1349,6 +1349,21 @@ class ChatKitClientLocalizationsZh extends ChatKitClientLocalizations {
   String get luckyBagCountdownLabel => '倒计时';
 
   @override
+  String luckyBagDetailCountdown(String mm, String ss) {
+    return '倒计时 $mm:$ss';
+  }
+
+  @override
+  String luckyBagDetailStats(int bagCount, int joinCount) {
+    return '$bagCount个福袋 | $joinCount人已参与(数据5秒更新一次)';
+  }
+
+  @override
+  String luckyBagJoinCodeDisplay(String code) {
+    return '参与口令 $code';
+  }
+
+  @override
   String get luckyBagDurationMinutes => '开奖时长';
 
   @override
@@ -1382,6 +1397,14 @@ class ChatKitClientLocalizationsZh extends ChatKitClientLocalizations {
   String get luckyBagJoinAction => '参与福袋';
 
   @override
+  String get luckyBagGoJoin => '去参与';
+
+  @override
+  String luckyBagAttendCount(int count) {
+    return '$count人已参加';
+  }
+
+  @override
   String get luckyBagResultTitle => '福袋开奖结果';
 
   @override
@@ -1400,6 +1423,43 @@ class ChatKitClientLocalizationsZh extends ChatKitClientLocalizations {
 
   @override
   String get luckyBagJoined => '已参与';
+
+  @override
+  String get luckyBagWinTitle => '恭喜你！';
+
+  @override
+  String get luckyBagWinSubtitle => '请留意后续奖品发放';
+
+  @override
+  String get luckyBagViewWinnersList => '查看中奖名单 >';
+
+  @override
+  String get luckyBagContactClaimPrize => '请联系客服领奖！';
+
+  @override
+  String get luckyBagLoseTitle => '没抽中福袋';
+
+  @override
+  String get luckyBagLoseSubtitle => '送你一个好运气～';
+
+  @override
+  String luckyBagJoinedStatsLink(int count) {
+    return '$count人已参与，查看中奖成员 >';
+  }
+
+  @override
+  String get luckyBagJoinedStatsLargeLink => '10万+人已参与，查看中奖成员 >';
+
+  @override
+  String get luckyBagWinnersListTitle => '中奖成员名单';
+
+  @override
+  String luckyBagWinnersCount(int count) {
+    return '共$count人';
+  }
+
+  @override
+  String get luckyBagWinnerObtained => '获得';
 
   @override
   String get luckyBagDrawing => '开奖中';

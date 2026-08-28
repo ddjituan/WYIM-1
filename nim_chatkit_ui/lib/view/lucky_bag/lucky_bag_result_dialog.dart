@@ -2,6 +2,7 @@ import 'package:common/lucky_bag_models.dart';
 import 'package:flutter/material.dart';
 import 'package:nim_chatkit_ui/chat_kit_client.dart';
 import 'package:nim_chatkit_ui/helper/chat_message_user_helper.dart';
+import 'package:nim_chatkit_ui/view/lucky_bag/lucky_bag_button_styles.dart';
 import 'package:nim_chatkit_ui/l10n/S.dart';
 
 /// 开奖结果弹窗（intro 更新时弹出），展示中奖昵称。
@@ -146,14 +147,7 @@ class _LuckyBagResultDialogState extends State<_LuckyBagResultDialog> {
                 height: 44,
                 child: ElevatedButton(
                   onPressed: () => Navigator.of(context).pop(),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFFF6B9D),
-                    foregroundColor: Colors.white,
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(22),
-                    ),
-                  ),
+                  style: LuckyBagButtonStyles.elevated(),
                   child: Text(S.of(context).luckyBagKnow),
                 ),
               ),

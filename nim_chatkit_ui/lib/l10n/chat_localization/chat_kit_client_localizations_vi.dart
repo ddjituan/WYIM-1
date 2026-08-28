@@ -1383,6 +1383,21 @@ class ChatKitClientLocalizationsVi extends ChatKitClientLocalizations {
   String get luckyBagCountdownLabel => 'Đếm ngược';
 
   @override
+  String luckyBagDetailCountdown(String mm, String ss) {
+    return 'Đếm ngược $mm:$ss';
+  }
+
+  @override
+  String luckyBagDetailStats(int bagCount, int joinCount) {
+    return '$bagCount túi | $joinCount người tham gia (cập nhật 5 giây/lần)';
+  }
+
+  @override
+  String luckyBagJoinCodeDisplay(String code) {
+    return 'Mã tham gia $code';
+  }
+
+  @override
   String get luckyBagDurationMinutes => 'Thời gian mở thưởng';
 
   @override
@@ -1416,6 +1431,14 @@ class ChatKitClientLocalizationsVi extends ChatKitClientLocalizations {
   String get luckyBagJoinAction => 'Tham gia';
 
   @override
+  String get luckyBagGoJoin => 'Tham gia ngay';
+
+  @override
+  String luckyBagAttendCount(int count) {
+    return '$count người đã tham gia';
+  }
+
+  @override
   String get luckyBagResultTitle => 'Kết quả túi may mắn';
 
   @override
@@ -1434,6 +1457,45 @@ class ChatKitClientLocalizationsVi extends ChatKitClientLocalizations {
 
   @override
   String get luckyBagJoined => 'Đã tham gia';
+
+  @override
+  String get luckyBagWinTitle => 'Chúc mừng!';
+
+  @override
+  String get luckyBagWinSubtitle => 'Phần thưởng sẽ được gửi sớm';
+
+  @override
+  String get luckyBagViewWinnersList => 'Xem danh sách trúng thưởng >';
+
+  @override
+  String get luckyBagContactClaimPrize =>
+      'Vui lòng liên hệ CSKH để nhận thưởng!';
+
+  @override
+  String get luckyBagLoseTitle => 'Chưa trúng túi may mắn';
+
+  @override
+  String get luckyBagLoseSubtitle => 'Chúc bạn may mắn lần sau~';
+
+  @override
+  String luckyBagJoinedStatsLink(int count) {
+    return '$count người tham gia, xem thành viên may mắn >';
+  }
+
+  @override
+  String get luckyBagJoinedStatsLargeLink =>
+      '100k+ người tham gia, xem thành viên may mắn >';
+
+  @override
+  String get luckyBagWinnersListTitle => 'Danh sách thành viên may mắn';
+
+  @override
+  String luckyBagWinnersCount(int count) {
+    return 'Tổng $count người';
+  }
+
+  @override
+  String get luckyBagWinnerObtained => 'Trúng';
 
   @override
   String get luckyBagDrawing => 'Đang mở thưởng';

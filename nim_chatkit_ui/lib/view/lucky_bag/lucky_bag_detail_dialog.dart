@@ -3,21 +3,18 @@ import 'package:flutter/material.dart';
 import 'package:nim_chatkit_ui/chat_kit_client.dart';
 import 'package:nim_chatkit_ui/l10n/S.dart';
 import 'package:nim_chatkit_ui/l10n/chat_localization/chat_kit_client_localizations.dart';
+import 'package:nim_chatkit_ui/view/lucky_bag/lucky_bag_button_styles.dart';
 import 'package:nim_chatkit_ui/view/lucky_bag/lucky_bag_countdown_text.dart';
-import 'package:nim_chatkit_ui/view/money/wechat_money_theme.dart';
 
 Future<void> showLuckyBagDetailDialog(
   BuildContext context, {
   required LuckyBagInfo info,
-  required VoidCallback onParticipate,
 }) {
   return showDialog<void>(
     context: context,
     barrierDismissible: true,
-    builder: (ctx) => LuckyBagDetailDialog(
-      info: info,
-      onParticipate: onParticipate,
-    ),
+    barrierColor: Colors.black.withValues(alpha: 0.55),
+    builder: (ctx) => LuckyBagDetailDialog(info: info),
   );
 }
 
@@ -25,21 +22,9 @@ class LuckyBagDetailDialog extends StatelessWidget {
   const LuckyBagDetailDialog({
     super.key,
     required this.info,
-    required this.onParticipate,
   });
 
   final LuckyBagInfo info;
-  final VoidCallback onParticipate;
-
-  static const Color _buttonColor = Color(0xFFFA5151);
-
-  String _joinMethodText(ChatKitClientLocalizations l10n) {
-    final code = info.joinCode.trim();
-    if (code.isEmpty) {
-      return l10n.luckyBagMethodComment;
-    }
-    return code;
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -48,124 +33,100 @@ class LuckyBagDetailDialog extends StatelessWidget {
         info.prizeName.isEmpty ? l10n.luckyBagAction : info.prizeName;
 
     return Dialog(
-      insetPadding: const EdgeInsets.symmetric(horizontal: 36),
+      insetPadding: const EdgeInsets.symmetric(horizontal: 40),
       backgroundColor: Colors.transparent,
-      child: Container(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(16),
-          image: const DecorationImage(
-            image: AssetImage(
-              'images/luckybag/user_bg.png',
-              package: kPackage,
+      elevation: 0,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(20),
             ),
-            fit: BoxFit.cover,
-          ),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(vertical: 10),
-                decoration: BoxDecoration(
-                  color: WeChatMoneyTheme.redPacketDeep,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: LuckyBagCountdownText(
-                  drawTs: info.drawTs,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  prizeName,
                   textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF222222),
+                    height: 1.3,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  l10n.luckyBagDetailStats(info.winnerCount, info.joinNum),
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: Color(0xFF999999),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Image.asset(
+                  'images/luckybag/lucky_bag_joined.png',
+                  package: kPackage,
+                  width: 160,
+                  height: 160,
+                  fit: BoxFit.contain,
+                ),
+                const SizedBox(height: 12),
+                LuckyBagCountdownText(
+                  drawTs: info.drawTs,
+                  detailStyle: true,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 16,
                     fontWeight: FontWeight.w600,
-                    color: Colors.white,
+                    color: Color(0xFFFF6B9D),
                   ),
                 ),
-              ),
-              const SizedBox(height: 16),
-              _DetailRow(
-                label: l10n.luckyBagPrizeLabel,
-                value: prizeName,
-              ),
-              const SizedBox(height: 10),
-              _DetailRow(
-                label: l10n.luckyBagWinnerSlotsLabel,
-                value: '${info.winnerCount}',
-              ),
-              const SizedBox(height: 10),
-              _DetailRow(
-                label: l10n.luckyBagJoinMethod,
-                value: _joinMethodText(l10n),
-              ),
-              const SizedBox(height: 20),
-              SizedBox(
-                height: 48,
-                child: ElevatedButton(
-                  onPressed: onParticipate,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: _buttonColor,
-                    disabledBackgroundColor:
-                        _buttonColor.withValues(alpha: 0.45),
-                    foregroundColor: Colors.white,
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                  ),
-                  child: Text(
-                    l10n.luckyBagJoinAction,
-                    style: const TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w500,
+                const SizedBox(height: 20),
+                SizedBox(
+                  width: double.infinity,
+                  height: 44,
+                  child: ElevatedButton(
+                    onPressed: null,
+                    style: LuckyBagButtonStyles.elevated(),
+                    child: Text(
+                      l10n.luckyBagJoined,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
+          const SizedBox(height: 20),
+          GestureDetector(
+            onTap: () => Navigator.of(context).pop(),
+            child: Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Colors.black.withValues(alpha: 0.45),
+              ),
+              child: const Icon(
+                Icons.close,
+                color: Colors.white,
+                size: 20,
+              ),
+            ),
+          ),
+        ],
       ),
-    );
-  }
-}
-
-class _DetailRow extends StatelessWidget {
-  const _DetailRow({
-    required this.label,
-    required this.value,
-  });
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SizedBox(
-          width: 72,
-          child: Text(
-            label,
-            style: const TextStyle(
-              fontSize: 14,
-              color: Color(0xFF888888),
-            ),
-          ),
-        ),
-        Expanded(
-          child: Text(
-            value,
-            style: const TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.w600,
-              color: Color(0xFF333333),
-            ),
-          ),
-        ),
-      ],
     );
   }
 }

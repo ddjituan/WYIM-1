@@ -13,12 +13,16 @@ class LuckyBagCountdownText extends StatefulWidget {
     this.style,
     this.textAlign,
     this.onExpired,
+    this.detailStyle = false,
+    this.sheetTimerStyle = false,
   });
 
   final int drawTs;
   final TextStyle? style;
   final TextAlign? textAlign;
   final VoidCallback? onExpired;
+  final bool detailStyle;
+  final bool sheetTimerStyle;
 
   @override
   State<LuckyBagCountdownText> createState() => _LuckyBagCountdownTextState();
@@ -71,23 +75,68 @@ class _LuckyBagCountdownTextState extends State<LuckyBagCountdownText> {
     }
   }
 
-  static String formatRemain(Duration remain, ChatKitClientLocalizations l10n) {
+  static String formatRemain(
+    Duration remain,
+    ChatKitClientLocalizations l10n, {
+    bool detailStyle = false,
+    bool sheetTimerStyle = false,
+  }) {
     final total = remain.inSeconds;
     if (total <= 0) {
       return l10n.luckyBagDrawing;
     }
     final m = total ~/ 60;
     final s = total % 60;
-    return l10n.luckyBagCountdown(
-      m.toString().padLeft(2, '0'),
-      s.toString().padLeft(2, '0'),
-    );
+    final mm = m.toString().padLeft(2, '0');
+    final ss = s.toString().padLeft(2, '0');
+    if (sheetTimerStyle) {
+      return '$mm:$ss';
+    }
+    if (detailStyle) {
+      return l10n.luckyBagDetailCountdown(mm, ss);
+    }
+    return l10n.luckyBagCountdown(mm, ss);
   }
 
   @override
   Widget build(BuildContext context) {
+    if (widget.sheetTimerStyle) {
+      final l10n = S.of(context) as ChatKitClientLocalizations;
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            formatRemain(
+              _remain,
+              l10n,
+              sheetTimerStyle: true,
+            ),
+            style: widget.style ??
+                const TextStyle(
+                  fontSize: 28,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFFFF6B9D),
+                  height: 1.1,
+                ),
+            textAlign: widget.textAlign,
+          ),
+          const SizedBox(height: 4),
+          Text(
+            l10n.luckyBagCountdownLabel,
+            style: const TextStyle(
+              fontSize: 12,
+              color: Color(0xFFFF6B9D),
+            ),
+          ),
+        ],
+      );
+    }
     return Text(
-      formatRemain(_remain, S.of(context) as ChatKitClientLocalizations),
+      formatRemain(
+        _remain,
+        S.of(context) as ChatKitClientLocalizations,
+        detailStyle: widget.detailStyle,
+      ),
       style: widget.style,
       textAlign: widget.textAlign,
       maxLines: 1,

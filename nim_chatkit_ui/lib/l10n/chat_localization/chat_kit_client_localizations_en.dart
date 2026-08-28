@@ -1380,6 +1380,21 @@ class ChatKitClientLocalizationsEn extends ChatKitClientLocalizations {
   String get luckyBagCountdownLabel => 'Countdown';
 
   @override
+  String luckyBagDetailCountdown(String mm, String ss) {
+    return 'Countdown $mm:$ss';
+  }
+
+  @override
+  String luckyBagDetailStats(int bagCount, int joinCount) {
+    return '$bagCount bags | $joinCount joined (updates every 5s)';
+  }
+
+  @override
+  String luckyBagJoinCodeDisplay(String code) {
+    return 'Join code $code';
+  }
+
+  @override
   String get luckyBagDurationMinutes => 'Duration';
 
   @override
@@ -1413,6 +1428,14 @@ class ChatKitClientLocalizationsEn extends ChatKitClientLocalizations {
   String get luckyBagJoinAction => 'Join';
 
   @override
+  String get luckyBagGoJoin => 'Join now';
+
+  @override
+  String luckyBagAttendCount(int count) {
+    return '$count joined';
+  }
+
+  @override
   String get luckyBagResultTitle => 'Lucky Bag Result';
 
   @override
@@ -1431,6 +1454,45 @@ class ChatKitClientLocalizationsEn extends ChatKitClientLocalizations {
 
   @override
   String get luckyBagJoined => 'Joined';
+
+  @override
+  String get luckyBagWinTitle => 'Congratulations!';
+
+  @override
+  String get luckyBagWinSubtitle => 'Your prize will be delivered soon';
+
+  @override
+  String get luckyBagViewWinnersList => 'View winners >';
+
+  @override
+  String get luckyBagContactClaimPrize =>
+      'Please contact support to claim your prize!';
+
+  @override
+  String get luckyBagLoseTitle => 'No lucky bag this time';
+
+  @override
+  String get luckyBagLoseSubtitle => 'Better luck next time~';
+
+  @override
+  String luckyBagJoinedStatsLink(int count) {
+    return '$count joined, view lucky members >';
+  }
+
+  @override
+  String get luckyBagJoinedStatsLargeLink =>
+      '100k+ joined, view lucky members >';
+
+  @override
+  String get luckyBagWinnersListTitle => 'Lucky members';
+
+  @override
+  String luckyBagWinnersCount(int count) {
+    return '$count total';
+  }
+
+  @override
+  String get luckyBagWinnerObtained => 'Won';
 
   @override
   String get luckyBagDrawing => 'Drawing';

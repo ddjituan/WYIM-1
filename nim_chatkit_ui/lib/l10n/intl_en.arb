@@ -969,6 +969,12 @@
   ,"luckyBagJoinCondition":"Join condition"
   ,"luckyBagJoinMethod":"Join method"
   ,"luckyBagCountdownLabel":"Countdown"
+  ,"luckyBagDetailCountdown":"Countdown {mm}:{ss}"
+  ,"@luckyBagDetailCountdown":{"placeholders":{"mm":{"type":"String"},"ss":{"type":"String"}}}
+  ,"luckyBagDetailStats":"{bagCount} bags | {joinCount} joined (updates every 5s)"
+  ,"@luckyBagDetailStats":{"placeholders":{"bagCount":{"type":"int"},"joinCount":{"type":"int"}}}
+  ,"luckyBagJoinCodeDisplay":"Join code {code}"
+  ,"@luckyBagJoinCodeDisplay":{"placeholders":{"code":{"type":"String"}}}
   ,"luckyBagDurationMinutes":"Duration"
   ,"luckyBagDurationRangeHint":"Range 1-99 minutes"
   ,"luckyBagMinuteUnit":"min"
@@ -980,6 +986,9 @@
   ,"luckyBagSelectOption":"Select"
   ,"luckyBagOwnerOnly":"Only the group owner can send a lucky bag"
   ,"luckyBagJoinAction":"Join"
+  ,"luckyBagGoJoin":"Join now"
+  ,"luckyBagAttendCount":"{count} joined"
+  ,"@luckyBagAttendCount":{"placeholders":{"count":{"type":"int"}}}
   ,"luckyBagResultTitle":"Lucky Bag Result"
   ,"luckyBagResultWinners":"Winners"
   ,"luckyBagResultEmpty":"No winners this time"
@@ -987,6 +996,19 @@
   ,"@luckyBagJoinedCount":{"placeholders":{"count":{"type":"int"}}}
   ,"luckyBagKnow":"OK"
   ,"luckyBagJoined":"Joined"
+  ,"luckyBagWinTitle":"Congratulations!"
+  ,"luckyBagWinSubtitle":"Your prize will be delivered soon"
+  ,"luckyBagViewWinnersList":"View winners >"
+  ,"luckyBagContactClaimPrize":"Please contact support to claim your prize!"
+  ,"luckyBagLoseTitle":"No lucky bag this time"
+  ,"luckyBagLoseSubtitle":"Better luck next time~"
+  ,"luckyBagJoinedStatsLink":"{count} joined, view lucky members >"
+  ,"@luckyBagJoinedStatsLink":{"placeholders":{"count":{"type":"int"}}}
+  ,"luckyBagJoinedStatsLargeLink":"100k+ joined, view lucky members >"
+  ,"luckyBagWinnersListTitle":"Lucky members"
+  ,"luckyBagWinnersCount":"{count} total"
+  ,"@luckyBagWinnersCount":{"placeholders":{"count":{"type":"int"}}}
+  ,"luckyBagWinnerObtained":"Won"
   ,"luckyBagDrawing":"Drawing"
   ,"luckyBagCountdown":"Draw in {mm}:{ss}"
   ,"@luckyBagCountdown":{"placeholders":{"mm":{"type":"String"},"ss":{"type":"String"}}}

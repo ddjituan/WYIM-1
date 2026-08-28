@@ -969,6 +969,12 @@
   ,"luckyBagJoinCondition":"参与条件"
   ,"luckyBagJoinMethod":"参与方式"
   ,"luckyBagCountdownLabel":"倒计时"
+  ,"luckyBagDetailCountdown":"倒计时 {mm}:{ss}"
+  ,"@luckyBagDetailCountdown":{"placeholders":{"mm":{"type":"String"},"ss":{"type":"String"}}}
+  ,"luckyBagDetailStats":"{bagCount}个福袋 | {joinCount}人已参与(数据5秒更新一次)"
+  ,"@luckyBagDetailStats":{"placeholders":{"bagCount":{"type":"int"},"joinCount":{"type":"int"}}}
+  ,"luckyBagJoinCodeDisplay":"参与口令 {code}"
+  ,"@luckyBagJoinCodeDisplay":{"placeholders":{"code":{"type":"String"}}}
   ,"luckyBagDurationMinutes":"开奖时长"
   ,"luckyBagDurationRangeHint":"时长范围 1-99 分钟"
   ,"luckyBagMinuteUnit":"分钟"
@@ -980,6 +986,9 @@
   ,"luckyBagSelectOption":"请选择"
   ,"luckyBagOwnerOnly":"仅群主可发送福袋"
   ,"luckyBagJoinAction":"参与福袋"
+  ,"luckyBagGoJoin":"去参与"
+  ,"luckyBagAttendCount":"{count}人已参加"
+  ,"@luckyBagAttendCount":{"placeholders":{"count":{"type":"int"}}}
   ,"luckyBagResultTitle":"福袋开奖结果"
   ,"luckyBagResultWinners":"中奖用户"
   ,"luckyBagResultEmpty":"本次无人中奖"
@@ -987,6 +996,19 @@
   ,"@luckyBagJoinedCount":{"placeholders":{"count":{"type":"int"}}}
   ,"luckyBagKnow":"知道了"
   ,"luckyBagJoined":"已参与"
+  ,"luckyBagWinTitle":"恭喜你！"
+  ,"luckyBagWinSubtitle":"请留意后续奖品发放"
+  ,"luckyBagViewWinnersList":"查看中奖名单 >"
+  ,"luckyBagContactClaimPrize":"请联系客服领奖！"
+  ,"luckyBagLoseTitle":"没抽中福袋"
+  ,"luckyBagLoseSubtitle":"送你一个好运气～"
+  ,"luckyBagJoinedStatsLink":"{count}人已参与，查看中奖成员 >"
+  ,"@luckyBagJoinedStatsLink":{"placeholders":{"count":{"type":"int"}}}
+  ,"luckyBagJoinedStatsLargeLink":"10万+人已参与，查看中奖成员 >"
+  ,"luckyBagWinnersListTitle":"中奖成员名单"
+  ,"luckyBagWinnersCount":"共{count}人"
+  ,"@luckyBagWinnersCount":{"placeholders":{"count":{"type":"int"}}}
+  ,"luckyBagWinnerObtained":"获得"
   ,"luckyBagDrawing":"开奖中"
   ,"luckyBagCountdown":"{mm}:{ss}后开奖"
   ,"@luckyBagCountdown":{"placeholders":{"mm":{"type":"String"},"ss":{"type":"String"}}}

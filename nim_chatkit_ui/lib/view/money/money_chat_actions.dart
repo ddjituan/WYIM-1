@@ -56,21 +56,21 @@ class MoneyChatActions {
         onTap: onSendTransfer,
       ),
     ];
-    // if (showLuckyBag && onSendLuckyBag != null) {
-    //   actions.add(
-    //     ActionItem(
-    //       type: 'luckybag_send',
-    //       icon: CommonSvgPicture.asset(
-    //         'assets/ic_lottery.svg',
-    //         width: iconSize,
-    //         height: iconSize,
-    //         color: iconColor,
-    //       ),
-    //       title: luckyBagTitle ?? l10n.luckyBagAction,
-    //       onTap: onSendLuckyBag,
-    //     ),
-    //   );
-    // }
+    if (showLuckyBag && onSendLuckyBag != null) {
+      actions.add(
+        ActionItem(
+          type: 'luckybag_send',
+          icon: CommonSvgPicture.asset(
+            'assets/ic_lottery.svg',
+            width: iconSize,
+            height: iconSize,
+            color: iconColor,
+          ),
+          title: luckyBagTitle ?? l10n.luckyBagAction,
+          onTap: onSendLuckyBag,
+        ),
+      );
+    }
     return actions;
   }
 }
