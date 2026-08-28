@@ -7,7 +7,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:common/chat_money_message.dart';
 
-enum MoneyPendingType { redPacket, transfer }
+enum MoneyPendingType {
+  redPacket,
+  transfer,
+}
 
 class MoneyPendingItem {
   const MoneyPendingItem({
@@ -98,9 +101,8 @@ class MoneyPendingStore {
       _loaded = false;
     }
     await _ensureLoaded();
-    _subscription ??= NimCore.instance.messageService.onReceiveMessages.listen((
-      messages,
-    ) {
+    _subscription ??=
+        NimCore.instance.messageService.onReceiveMessages.listen((messages) {
       unawaited(handleIncomingMessages(messages));
     });
   }
@@ -229,12 +231,12 @@ class MoneyPendingStore {
 
   String? _resolveTargetId(NIMMessage message, ChatMoneyMessage money) {
     final type = message.conversationType;
-    final isTeam =
-        type == NIMConversationType.team ||
+    final isTeam = type == NIMConversationType.team ||
         type == NIMConversationType.superTeam;
     if (isTeam) {
-      final teamId =
-          money.effectiveRedPacketState?.teamId ?? money.transferTeamId ?? '';
+      final teamId = money.effectiveRedPacketState?.teamId ??
+          money.transferTeamId ??
+          '';
       if (teamId.isNotEmpty) {
         return teamId;
       }
@@ -304,7 +306,9 @@ class MoneyPendingStore {
 
   /// 同步读取前确保已加载（UI 可用）
   Future<void> ensureReady({String? accountId}) async {
-    if (accountId != null && accountId.isNotEmpty && accountId != _accountId) {
+    if (accountId != null &&
+        accountId.isNotEmpty &&
+        accountId != _accountId) {
       _accountId = accountId;
       _loaded = false;
       _byTradeNo.clear();
