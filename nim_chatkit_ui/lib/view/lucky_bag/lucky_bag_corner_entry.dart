@@ -12,6 +12,15 @@ class LuckyBagCornerEntry extends StatelessWidget {
     this.onExpired,
   });
 
+  static const double countdownFontSize = 10;
+  static const double countdownHeight = 11;
+  static const double countdownGap = 2;
+  static const double imageSize = 32;
+
+  /// 倒计时区域高度，用于引导动画与图标纵向对齐。
+  static const double countdownBlockHeight =
+      countdownHeight + countdownGap;
+
   final LuckyBagInfo info;
   final VoidCallback onTap;
   final VoidCallback? onExpired;
@@ -28,18 +37,18 @@ class LuckyBagCornerEntry extends StatelessWidget {
             drawTs: info.drawTs,
             onExpired: onExpired,
             style: const TextStyle(
-              fontSize: 10,
+              fontSize: countdownFontSize,
               height: 1.1,
               color: Color(0xFFFF6B9D),
               fontWeight: FontWeight.w600,
             ),
           ),
-          const SizedBox(height: 2),
+          const SizedBox(height: countdownGap),
           Image.asset(
-            'images/luckybag/ic_lucky_bag.png',
+            'images/luckybag/ic_lucky_bag_small.png',
             package: kPackage,
-            width: 32,
-            height: 32,
+            width: imageSize,
+            height: imageSize,
           ),
         ],
       ),

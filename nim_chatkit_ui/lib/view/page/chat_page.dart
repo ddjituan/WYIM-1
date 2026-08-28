@@ -53,6 +53,7 @@ import '../../media/audio_player.dart';
 import '../input/bottom_input_field.dart';
 import '../input/emoji_panel.dart';
 import '../lucky_bag/lucky_bag_corner_entry.dart';
+import '../lucky_bag/lucky_bag_corner_intro.dart';
 import '../lucky_bag/lucky_bag_detail_dialog.dart';
 import '../lucky_bag/lucky_bag_draw_result_dialog.dart';
 import '../lucky_bag/lucky_bag_join_sheet.dart';
@@ -179,6 +180,8 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
   String _lastLuckyBagPrizeName = '';
   final Set<String> _joinedLuckyBagIds = <String>{};
   final Set<String> _shownLuckyBagResultIds = <String>{};
+  final Set<String> _luckyBagIntroPlayedIds = <String>{};
+  bool _luckyBagCornerVisible = false;
 
   ChatUIConfig? chatUIConfig;
 
@@ -888,7 +891,10 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
               _luckyBagInfo?.winnerCount == next?.winnerCount) {
             return;
           }
-          setState(() => _luckyBagInfo = next);
+          setState(() {
+            _luckyBagInfo = next;
+            _syncLuckyBagCornerVisibility(next);
+          });
           if (next != null) {
             _lastLuckyBagJoinNum = next.joinNum;
             _lastLuckyBagPrizeName = next.prizeName;
@@ -941,6 +947,7 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
             if (_luckyBagInfo?.id == result.id) {
               _luckyBagInfo = null;
             }
+            _syncLuckyBagCornerVisibility(_luckyBagInfo);
           });
           final won = result.winners.contains(accountId);
           unawaited(
@@ -961,7 +968,45 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
     final initial = _luckyBagWatcher?.currentInfo;
     if (initial != null && initial.isOpen) {
       _luckyBagInfo = initial;
+      _syncLuckyBagCornerVisibility(initial);
     }
+  }
+
+  void _syncLuckyBagCornerVisibility(LuckyBagInfo? info) {
+    if (info == null || !info.isOpen) {
+      _luckyBagCornerVisible = false;
+      return;
+    }
+    _luckyBagCornerVisible = _luckyBagIntroPlayedIds.contains(info.id);
+  }
+
+  void _onLuckyBagIntroComplete() {
+    if (!mounted) {
+      return;
+    }
+    final info = _luckyBagInfo;
+    if (info == null || !info.isOpen) {
+      return;
+    }
+    setState(() {
+      _luckyBagIntroPlayedIds.add(info.id);
+      _luckyBagCornerVisible = true;
+    });
+  }
+
+  Widget? _buildLuckyBagIntro() {
+    final info = _luckyBagInfo;
+    if (info == null || !info.isOpen || _luckyBagCornerVisible) {
+      return null;
+    }
+    if (widget.conversationType != NIMConversationType.team &&
+        widget.conversationType != NIMConversationType.superTeam) {
+      return null;
+    }
+    return LuckyBagCornerIntro(
+      key: ValueKey(info.id),
+      onComplete: _onLuckyBagIntroComplete,
+    );
   }
 
   Future<void> _participateLuckyBag(
@@ -1014,7 +1059,7 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
 
   Widget? _buildLuckyBagCornerEntry(BuildContext pageContext) {
     final info = _luckyBagInfo;
-    if (info == null || !info.isOpen) {
+    if (info == null || !info.isOpen || !_luckyBagCornerVisible) {
       return null;
     }
     if (widget.conversationType != NIMConversationType.team &&
@@ -1028,7 +1073,10 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
         if (!mounted) {
           return;
         }
-        setState(() => _luckyBagInfo = null);
+        setState(() {
+          _luckyBagInfo = null;
+          _luckyBagCornerVisible = false;
+        });
       },
     );
   }
@@ -2319,6 +2367,7 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
             final Widget? pinnedBanner = _buildPinnedMessageBanner();
             final Widget? luckyBagCornerEntry =
                 _buildLuckyBagCornerEntry(context);
+            final Widget? luckyBagIntro = _buildLuckyBagIntro();
             String title;
             String inputHint = chatViewModel.chatTitle;
             if (chatViewModel.isTyping) {
@@ -2790,6 +2839,12 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
                         _buildMutePlaceholder(inputBlockNotice),
                     ],
                   ),
+                  if (luckyBagIntro != null && !chatViewModel.isMultiSelected)
+                    Positioned(
+                      top: 8 + LuckyBagCornerEntry.countdownBlockHeight,
+                      right: 12,
+                      child: luckyBagIntro,
+                    ),
                   if (luckyBagCornerEntry != null &&
                       !chatViewModel.isMultiSelected)
                     Positioned(

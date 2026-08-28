@@ -121,6 +121,7 @@ flutter:
     - images/redpacket/
     - images/luckybag/
     - images/luckybag/ic_lucky_bag.png
+    - images/luckybag/ic_lucky_bag_small.png
     - images/luckybag/lottery_big_card.png
     - images/luckybag/user_bg.png
     - images/luckybag/lucky_bag_joined.png
