@@ -1307,6 +1307,140 @@ class ChatKitClientLocalizationsZh extends ChatKitClientLocalizations {
   String get moneyActionTransfer => '转账';
 
   @override
+  String get moneyTeamOwnerOnly => '仅群主可发送红包和转账';
+
+  @override
+  String get luckyBagAction => '福袋';
+
+  @override
+  String get luckyBagSendTitle => '发送福袋';
+
+  @override
+  String get luckyBagSendAction => '发送福袋';
+
+  @override
+  String get luckyBagPrizeName => '福袋奖品名称';
+
+  @override
+  String get luckyBagPrizeNameHint => '请输入奖品名称';
+
+  @override
+  String get luckyBagPrizeLabel => '奖品';
+
+  @override
+  String get luckyBagWinnerSlotsLabel => '中奖名额';
+
+  @override
+  String get luckyBagEnterPrizeName => '请输入奖品名称';
+
+  @override
+  String get luckyBagWinnerCount => '中奖人数';
+
+  @override
+  String get luckyBagNumRangeHint => '人数范围 1-20';
+
+  @override
+  String get luckyBagJoinCondition => '参与条件';
+
+  @override
+  String get luckyBagJoinMethod => '参与方式';
+
+  @override
+  String get luckyBagCountdownLabel => '倒计时';
+
+  @override
+  String get luckyBagDurationMinutes => '开奖时长';
+
+  @override
+  String get luckyBagDurationRangeHint => '时长范围 1-99 分钟';
+
+  @override
+  String get luckyBagMinuteUnit => '分钟';
+
+  @override
+  String get luckyBagConditionNone => '无门槛';
+
+  @override
+  String get luckyBagConditionFollow => '关注群主';
+
+  @override
+  String get luckyBagConditionComment => '发送评论';
+
+  @override
+  String get luckyBagMethodTap => '点击参与';
+
+  @override
+  String get luckyBagMethodComment => '评论口令';
+
+  @override
+  String get luckyBagSelectOption => '请选择';
+
+  @override
+  String get luckyBagOwnerOnly => '仅群主可发送福袋';
+
+  @override
+  String get luckyBagJoinAction => '参与福袋';
+
+  @override
+  String get luckyBagResultTitle => '福袋开奖结果';
+
+  @override
+  String get luckyBagResultWinners => '中奖用户';
+
+  @override
+  String get luckyBagResultEmpty => '本次无人中奖';
+
+  @override
+  String luckyBagJoinedCount(int count) {
+    return '已有$count人参与';
+  }
+
+  @override
+  String get luckyBagKnow => '知道了';
+
+  @override
+  String get luckyBagJoined => '已参与';
+
+  @override
+  String get luckyBagDrawing => '开奖中';
+
+  @override
+  String luckyBagCountdown(String mm, String ss) {
+    return '$mm:$ss后开奖';
+  }
+
+  @override
+  String luckyBagWinnerCountLabel(int count) {
+    return '中奖名额 $count';
+  }
+
+  @override
+  String get luckyBagJoinFailed => '参与失败';
+
+  @override
+  String get luckyBagJoinCode => '参与口令';
+
+  @override
+  String get luckyBagJoinCodeHint => '请输入参与口令';
+
+  @override
+  String get luckyBagEnterJoinCode => '请输入参与口令';
+
+  @override
+  String get luckyBagFixedWinners => '内定中奖人';
+
+  @override
+  String luckyBagFixedWinnersHint(int count) {
+    return '最多$count人';
+  }
+
+  @override
+  String get luckyBagFixedWinnersSelect => '选择群成员';
+
+  @override
+  String get luckyBagFixedWinnersOverLimit => '内定人数不能超过中奖人数';
+
+  @override
   String get moneySendRedPacketTitle => '发红包';
 
   @override
@@ -1357,7 +1491,7 @@ class ChatKitClientLocalizationsZh extends ChatKitClientLocalizations {
   String get moneyRedPacketClaimVisibleHint => '红包被领取后，领取金额对群成员可见';
 
   @override
-  String get moneyRedPacketPayHint => '可直接使用余额发红包';
+  String get moneyRedPacketPayHint => '可直接使用零钱发红包';
 
   @override
   String get moneyLoadingMembers => '加载中...';
@@ -1460,6 +1594,9 @@ class ChatKitClientLocalizationsZh extends ChatKitClientLocalizations {
   String get moneyBubbleRefunded => '已退还';
 
   @override
+  String get moneyBubbleWasRefunded => '已被退还';
+
+  @override
   String get moneyBubbleReceived => '已收款';
 
   @override
@@ -1469,7 +1606,7 @@ class ChatKitClientLocalizationsZh extends ChatKitClientLocalizations {
   String get moneyBubbleWaitPeer => '你发起了一笔转账';
 
   @override
-  String get moneyBubbleWaitYou => '请确认收款';
+  String get moneyBubbleWaitYou => '请收款';
 
   @override
   String get moneyBubbleNoNeedReceive => '你无需收款';
@@ -1547,7 +1684,7 @@ class ChatKitClientLocalizationsZh extends ChatKitClientLocalizations {
   String get moneyTransferSelfInit => '你发起了一笔转账';
 
   @override
-  String get moneyTransferReceived => '你已收款，资金已存入余额';
+  String get moneyTransferReceived => '你已收款，资金已存入零钱';
 
   @override
   String get moneyTransferRejected => '你已退还，资金将退回对方';
@@ -1612,10 +1749,27 @@ class ChatKitClientLocalizationsZh extends ChatKitClientLocalizations {
   String get moneyReceiveTime => '收款时间';
 
   @override
+  String get moneyRefundTime => '退款时间';
+
+  @override
+  String moneyTransferExpiredRefunded(String name) {
+    return '$name过期未收款，已退还';
+  }
+
+  @override
+  String get moneyTransferSelfExpiredRefunded => '你过期未收款，已退还';
+
+  @override
+  String get moneyRefundedToBalance => '已退款到零钱';
+
+  @override
   String get moneyBillDetail => '账单详情';
 
   @override
-  String get moneyBalanceLabel => '余额';
+  String get moneyBalanceLabel => '零钱';
+
+  @override
+  String get moneyTransferSavedToBalanceBefore => '资金已存入';
 
   @override
   String get moneyPaymentMethod => '付款方式';
@@ -1651,7 +1805,7 @@ class ChatKitClientLocalizationsZh extends ChatKitClientLocalizations {
   String get moneyConversationTransfer => '[转账]';
 
   @override
-  String get moneyConversationPendingTransfer => '待接收转账';
+  String get moneyConversationPendingTransfer => '请收款';
 
   @override
   String moneyRedPacketOf(String name) {

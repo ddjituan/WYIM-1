@@ -1340,6 +1340,142 @@ class ChatKitClientLocalizationsVi extends ChatKitClientLocalizations {
   String get moneyActionTransfer => 'Chuyển tiền';
 
   @override
+  String get moneyTeamOwnerOnly =>
+      'Chỉ chủ nhóm mới được gửi lì xì và chuyển tiền';
+
+  @override
+  String get luckyBagAction => 'Túi may mắn';
+
+  @override
+  String get luckyBagSendTitle => 'Gửi túi may mắn';
+
+  @override
+  String get luckyBagSendAction => 'Gửi';
+
+  @override
+  String get luckyBagPrizeName => 'Tên phần thưởng';
+
+  @override
+  String get luckyBagPrizeNameHint => 'Nhập tên phần thưởng';
+
+  @override
+  String get luckyBagPrizeLabel => 'Phần thưởng';
+
+  @override
+  String get luckyBagWinnerSlotsLabel => 'Suất trúng';
+
+  @override
+  String get luckyBagEnterPrizeName => 'Vui lòng nhập tên phần thưởng';
+
+  @override
+  String get luckyBagWinnerCount => 'Số người trúng';
+
+  @override
+  String get luckyBagNumRangeHint => 'Phạm vi 1-20';
+
+  @override
+  String get luckyBagJoinCondition => 'Điều kiện tham gia';
+
+  @override
+  String get luckyBagJoinMethod => 'Cách tham gia';
+
+  @override
+  String get luckyBagCountdownLabel => 'Đếm ngược';
+
+  @override
+  String get luckyBagDurationMinutes => 'Thời gian mở thưởng';
+
+  @override
+  String get luckyBagDurationRangeHint => 'Phạm vi 1-99 phút';
+
+  @override
+  String get luckyBagMinuteUnit => 'phút';
+
+  @override
+  String get luckyBagConditionNone => 'Không yêu cầu';
+
+  @override
+  String get luckyBagConditionFollow => 'Theo dõi chủ nhóm';
+
+  @override
+  String get luckyBagConditionComment => 'Gửi bình luận';
+
+  @override
+  String get luckyBagMethodTap => 'Nhấn để tham gia';
+
+  @override
+  String get luckyBagMethodComment => 'Bình luận từ khóa';
+
+  @override
+  String get luckyBagSelectOption => 'Chọn';
+
+  @override
+  String get luckyBagOwnerOnly => 'Chỉ chủ nhóm mới được gửi';
+
+  @override
+  String get luckyBagJoinAction => 'Tham gia';
+
+  @override
+  String get luckyBagResultTitle => 'Kết quả túi may mắn';
+
+  @override
+  String get luckyBagResultWinners => 'Người trúng thưởng';
+
+  @override
+  String get luckyBagResultEmpty => 'Không có người trúng';
+
+  @override
+  String luckyBagJoinedCount(int count) {
+    return 'Đã có $count người tham gia';
+  }
+
+  @override
+  String get luckyBagKnow => 'Đã hiểu';
+
+  @override
+  String get luckyBagJoined => 'Đã tham gia';
+
+  @override
+  String get luckyBagDrawing => 'Đang mở thưởng';
+
+  @override
+  String luckyBagCountdown(String mm, String ss) {
+    return 'Mở thưởng sau $mm:$ss';
+  }
+
+  @override
+  String luckyBagWinnerCountLabel(int count) {
+    return '$count suất trúng';
+  }
+
+  @override
+  String get luckyBagJoinFailed => 'Tham gia thất bại';
+
+  @override
+  String get luckyBagJoinCode => 'Mã tham gia';
+
+  @override
+  String get luckyBagJoinCodeHint => 'Nhập mã tham gia';
+
+  @override
+  String get luckyBagEnterJoinCode => 'Vui lòng nhập mã tham gia';
+
+  @override
+  String get luckyBagFixedWinners => 'Người thắng chỉ định';
+
+  @override
+  String luckyBagFixedWinnersHint(int count) {
+    return 'Tối đa $count, không bắt buộc chọn đủ';
+  }
+
+  @override
+  String get luckyBagFixedWinnersSelect => 'Chọn thành viên';
+
+  @override
+  String get luckyBagFixedWinnersOverLimit =>
+      'Số người chỉ định không được vượt quá số người trúng';
+
+  @override
   String get moneySendRedPacketTitle => 'Gửi lì xì';
 
   @override
@@ -1495,6 +1631,9 @@ class ChatKitClientLocalizationsVi extends ChatKitClientLocalizations {
   String get moneyBubbleRefunded => 'Đã hoàn';
 
   @override
+  String get moneyBubbleWasRefunded => 'Đã được hoàn';
+
+  @override
   String get moneyBubbleReceived => 'Đã nhận tiền';
 
   @override
@@ -1504,7 +1643,7 @@ class ChatKitClientLocalizationsVi extends ChatKitClientLocalizations {
   String get moneyBubbleWaitPeer => 'Bạn đã khởi tạo chuyển tiền';
 
   @override
-  String get moneyBubbleWaitYou => 'Xác nhận nhận tiền';
+  String get moneyBubbleWaitYou => 'Vui lòng nhận tiền';
 
   @override
   String get moneyBubbleNoNeedReceive => 'Bạn không cần nhận tiền';
@@ -1652,10 +1791,28 @@ class ChatKitClientLocalizationsVi extends ChatKitClientLocalizations {
   String get moneyReceiveTime => 'Thời gian nhận';
 
   @override
+  String get moneyRefundTime => 'Thời gian hoàn';
+
+  @override
+  String moneyTransferExpiredRefunded(String name) {
+    return '$name quá hạn chưa nhận, đã hoàn';
+  }
+
+  @override
+  String get moneyTransferSelfExpiredRefunded =>
+      'Bạn quá hạn chưa nhận, đã hoàn';
+
+  @override
+  String get moneyRefundedToBalance => 'Đã hoàn vào số dư';
+
+  @override
   String get moneyBillDetail => 'Chi tiết hóa đơn';
 
   @override
   String get moneyBalanceLabel => 'Số dư';
+
+  @override
+  String get moneyTransferSavedToBalanceBefore => 'Đã gửi vào ';
 
   @override
   String get moneyPaymentMethod => 'Phương thức thanh toán';
@@ -1691,7 +1848,7 @@ class ChatKitClientLocalizationsVi extends ChatKitClientLocalizations {
   String get moneyConversationTransfer => '[Chuyển tiền]';
 
   @override
-  String get moneyConversationPendingTransfer => 'Chuyển tiền chờ nhận';
+  String get moneyConversationPendingTransfer => 'Vui lòng nhận tiền';
 
   @override
   String moneyRedPacketOf(String name) {

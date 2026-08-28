@@ -4,7 +4,7 @@ import 'package:nim_core_v2/nim_core.dart';
 
 /// 用户资料自定义字段映射：
 /// - [NIMUserInfo.email]：企业号
-/// - [NIMUserInfo.birthday]：余额
+/// - [NIMUserInfo.birthday]：零钱
 /// - [NIMUserInfo.mobile]：账号等级，格式为 `1000000000` + 等级
 /// - [NIMUserInfo.gender]：账号类型（0=系统号 1=内部号 2=普通号）
 /// - [NIMUserInfo.sign]：已释放，不再使用
@@ -71,9 +71,7 @@ class UserProfileFields {
     try {
       final decoded = jsonDecode(trimmed);
       if (decoded is Map) {
-        return UserProfileExtension.fromJson(
-          decoded.cast<String, dynamic>(),
-        );
+        return UserProfileExtension.fromJson(decoded.cast<String, dynamic>());
       }
     } catch (_) {
       // ignore malformed extension

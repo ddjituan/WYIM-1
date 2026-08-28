@@ -37,6 +37,17 @@ class ChatRedPacketReceiver {
   }
 }
 
+/// 转账气泡/会话列表展示状态
+enum ChatTransferBubbleStatus {
+  pendingSender,
+  pendingReceiver,
+  received,
+  expired,
+  refundedOriginal,
+  refundedNew,
+  observerNoNeed,
+}
+
 class ChatRedPacketState {
   const ChatRedPacketState({
     required this.username,
@@ -352,8 +363,84 @@ class ChatMoneyMessage {
   bool get isRejectEvent => event == 'reject';
 
   bool get isTransferRejected {
-    final state = transferState;
-    return state == transferStateRejected || state == transferStateRefunded;
+    return transferState == transferStateRejected;
+  }
+
+  bool get isTransferRefunded {
+    return transferState == transferStateRefunded;
+  }
+
+  bool get isTransferRejectedOrRefunded {
+    return isTransferRejected || isTransferRefunded;
+  }
+
+  bool get isTransferReceived {
+    if (!isTransfer) {
+      return false;
+    }
+    if (isReceiveEvent) {
+      return true;
+    }
+    if (transferState == transferStateReceived) {
+      return true;
+    }
+    return !isPending &&
+        !isTransferRejectedOrRefunded &&
+        !isRejectEvent;
+  }
+
+  bool get isTransferExpired {
+    if (!isTransfer) {
+      return false;
+    }
+    if (isTransferRefunded) {
+      return true;
+    }
+    if (isTransferRejected || isRejectEvent || isTransferReceived || isReceiveEvent) {
+      return false;
+    }
+    final expiredTs = transferExpiredTs;
+    if (expiredTs == null || expiredTs <= 0) {
+      return false;
+    }
+    return ChatMoneyMessage.isEpochExpired(expiredTs);
+  }
+
+  ChatTransferBubbleStatus resolveTransferBubbleStatus({
+    required bool isTransferSender,
+    required bool isObserver,
+  }) {
+    if (isObserver) {
+      if (isRejectEvent) {
+        return ChatTransferBubbleStatus.refundedNew;
+      }
+      if (isTransferRefunded || isTransferExpired) {
+        return ChatTransferBubbleStatus.expired;
+      }
+      if (isTransferRejected) {
+        return ChatTransferBubbleStatus.refundedOriginal;
+      }
+      if (isTransferReceived || isReceiveEvent) {
+        return ChatTransferBubbleStatus.received;
+      }
+      return ChatTransferBubbleStatus.observerNoNeed;
+    }
+
+    if (isRejectEvent) {
+      return ChatTransferBubbleStatus.refundedNew;
+    }
+    if (isTransferRefunded || isTransferExpired) {
+      return ChatTransferBubbleStatus.expired;
+    }
+    if (isTransferRejected) {
+      return ChatTransferBubbleStatus.refundedOriginal;
+    }
+    if (isTransferReceived || isReceiveEvent) {
+      return ChatTransferBubbleStatus.received;
+    }
+    return isTransferSender
+        ? ChatTransferBubbleStatus.pendingSender
+        : ChatTransferBubbleStatus.pendingReceiver;
   }
 
   String? get transferState => extra?['transfer_state']?.toString();
@@ -388,7 +475,29 @@ class ChatMoneyMessage {
     _toInt(extra?['transfer_expired_ts']),
   );
 
+  int? get transferFinishedAt {
+    final fromExtra = ChatMoneyMessage.normalizeEpochMsOrNull(
+      _toInt(extra?['transfer_finished_at']),
+    );
+    if (fromExtra != null && fromExtra > 0) {
+      return fromExtra;
+    }
+    final transferDoc = extra?['transfer_doc'];
+    if (transferDoc is Map) {
+      return ChatMoneyMessage.normalizeEpochMsOrNull(
+        _toInt(transferDoc['finished_ts']),
+      );
+    }
+    return null;
+  }
+
   int? get transferReceivedAt {
+    if (isReceiveEvent || transferState == transferStateReceived) {
+      final finished = transferFinishedAt;
+      if (finished != null && finished > 0) {
+        return finished;
+      }
+    }
     final fromExtra = ChatMoneyMessage.normalizeEpochMsOrNull(
       _toInt(extra?['transfer_received_at']),
     );
@@ -397,6 +506,14 @@ class ChatMoneyMessage {
     }
     final transferDoc = extra?['transfer_doc'];
     if (transferDoc is Map) {
+      final finished = ChatMoneyMessage.normalizeEpochMsOrNull(
+        _toInt(transferDoc['finished_ts']),
+      );
+      if (finished != null &&
+          finished > 0 &&
+          transferDoc['state']?.toString() == transferStateReceived) {
+        return finished;
+      }
       return ChatMoneyMessage.normalizeEpochMsOrNull(
         _toInt(transferDoc['received_at'] ??
             transferDoc['received_ts'] ??
@@ -426,6 +543,16 @@ class ChatMoneyMessage {
   bool get isExclusiveRedPacket {
     return effectiveRedPacketState?.resolvedSubType ==
         MoneyApiService.redPacketTypeGroupExclusive;
+  }
+
+  /// 个人红包 / 群专属红包：仅单人可领，详情页不展示领取列表。
+  bool get isSingleRecipientRedPacket {
+    if (!isRedPacket) {
+      return false;
+    }
+    final subType = effectiveRedPacketState?.resolvedSubType;
+    return subType == MoneyApiService.redPacketTypePersonal ||
+        subType == MoneyApiService.redPacketTypeGroupExclusive;
   }
 
   String get redPacketMode {
@@ -515,8 +642,14 @@ class ChatMoneyMessage {
       return '[红包] $greeting';
     }
     if (isTransfer) {
-      if (isTransferRejected) {
+      if (isReceiveEvent || transferState == transferStateReceived) {
+        return '[转账] 已收款';
+      }
+      if (isRejectEvent || isTransferRejected) {
         return '[转账] 已退还';
+      }
+      if (isTransferRefunded || isTransferExpired) {
+        return '[转账] 已过期';
       }
       if (!isPending) {
         return '[转账] 已处理';
@@ -716,7 +849,9 @@ class ChatMoneyMessage {
       final json = Map<String, dynamic>.from(decoded);
 
       final type = json[_keyType]?.toString();
-      if (type == 'transfer' || type == 'transfer_rejected') {
+      if (type == 'transfer' ||
+          type == 'transfer_received' ||
+          type == 'transfer_rejected') {
         return _fromTransferDoc(
           json,
           fallbackCreateTime: fallbackCreateTime,
@@ -803,7 +938,13 @@ class ChatMoneyMessage {
     final amount = json['amount']?.toString() ?? '0.00';
     final remark = json['remark']?.toString() ?? '';
     var state = json['state']?.toString() ?? transferStateCreated;
-    final isRejectedDoc = messageType == 'transfer_rejected';
+    final docType = messageType ?? json['type']?.toString() ?? 'transfer';
+    final isRejectedDoc = docType == 'transfer_rejected';
+    final isReceivedDoc = docType == 'transfer_received';
+    if (isReceivedDoc &&
+        (state.isEmpty || state == transferStateCreated)) {
+      state = transferStateReceived;
+    }
     if (isRejectedDoc &&
         (state.isEmpty || state == transferStateCreated)) {
       state = transferStateRejected;
@@ -813,9 +954,14 @@ class ChatMoneyMessage {
     final expiredTs = ChatMoneyMessage.normalizeEpochMsOrNull(
       _toInt(json['expired_ts']),
     );
-    final receivedAt = ChatMoneyMessage.normalizeEpochMsOrNull(
+    final finishedTs = ChatMoneyMessage.normalizeEpochMsOrNull(
+      _toInt(json['finished_ts']),
+    );
+    final legacyReceivedAt = ChatMoneyMessage.normalizeEpochMsOrNull(
       _toInt(json['received_at']),
     );
+    final resolvedFinishedTs = finishedTs ??
+        (state == transferStateReceived ? legacyReceivedAt : null);
     final tradeNo = json['trade_no']?.toString();
 
     final extra = <String, dynamic>{
@@ -824,14 +970,27 @@ class ChatMoneyMessage {
       'transfer_sub_type': json['sub_type']?.toString(),
       'transfer_team_id': json['team_id']?.toString(),
       if (expiredTs != null) 'transfer_expired_ts': expiredTs,
-      if (receivedAt != null) 'transfer_received_at': receivedAt,
+      if (resolvedFinishedTs != null)
+        'transfer_finished_at': resolvedFinishedTs,
+      if (state == transferStateReceived &&
+          (resolvedFinishedTs ?? legacyReceivedAt) != null)
+        'transfer_received_at': resolvedFinishedTs ?? legacyReceivedAt,
       if (tradeNo != null && tradeNo.isNotEmpty) 'trade_no': tradeNo,
     };
+
+    final String event;
+    if (isRejectedDoc) {
+      event = 'reject';
+    } else if (isReceivedDoc) {
+      event = 'receive';
+    } else {
+      event = 'send';
+    }
 
     return ChatMoneyMessage(
       version: 1,
       biz: 'transfer',
-      event: isRejectedDoc ? 'reject' : 'send',
+      event: event,
       businessId: 'tf_${senderId}_$createdAt',
       senderId: senderId,
       receiverId: receiverId,

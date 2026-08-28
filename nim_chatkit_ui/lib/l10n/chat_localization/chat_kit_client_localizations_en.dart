@@ -1337,6 +1337,142 @@ class ChatKitClientLocalizationsEn extends ChatKitClientLocalizations {
   String get moneyActionTransfer => 'Transfer';
 
   @override
+  String get moneyTeamOwnerOnly =>
+      'Only the group owner can send red packets and transfers';
+
+  @override
+  String get luckyBagAction => 'Lucky Bag';
+
+  @override
+  String get luckyBagSendTitle => 'Send Lucky Bag';
+
+  @override
+  String get luckyBagSendAction => 'Send';
+
+  @override
+  String get luckyBagPrizeName => 'Prize name';
+
+  @override
+  String get luckyBagPrizeNameHint => 'Enter prize name';
+
+  @override
+  String get luckyBagPrizeLabel => 'Prize';
+
+  @override
+  String get luckyBagWinnerSlotsLabel => 'Winner slots';
+
+  @override
+  String get luckyBagEnterPrizeName => 'Please enter prize name';
+
+  @override
+  String get luckyBagWinnerCount => 'Winners';
+
+  @override
+  String get luckyBagNumRangeHint => 'Range 1-20';
+
+  @override
+  String get luckyBagJoinCondition => 'Join condition';
+
+  @override
+  String get luckyBagJoinMethod => 'Join method';
+
+  @override
+  String get luckyBagCountdownLabel => 'Countdown';
+
+  @override
+  String get luckyBagDurationMinutes => 'Duration';
+
+  @override
+  String get luckyBagDurationRangeHint => 'Range 1-99 minutes';
+
+  @override
+  String get luckyBagMinuteUnit => 'min';
+
+  @override
+  String get luckyBagConditionNone => 'No requirement';
+
+  @override
+  String get luckyBagConditionFollow => 'Follow owner';
+
+  @override
+  String get luckyBagConditionComment => 'Post a comment';
+
+  @override
+  String get luckyBagMethodTap => 'Tap to join';
+
+  @override
+  String get luckyBagMethodComment => 'Comment keyword';
+
+  @override
+  String get luckyBagSelectOption => 'Select';
+
+  @override
+  String get luckyBagOwnerOnly => 'Only the group owner can send a lucky bag';
+
+  @override
+  String get luckyBagJoinAction => 'Join';
+
+  @override
+  String get luckyBagResultTitle => 'Lucky Bag Result';
+
+  @override
+  String get luckyBagResultWinners => 'Winners';
+
+  @override
+  String get luckyBagResultEmpty => 'No winners this time';
+
+  @override
+  String luckyBagJoinedCount(int count) {
+    return '$count joined';
+  }
+
+  @override
+  String get luckyBagKnow => 'OK';
+
+  @override
+  String get luckyBagJoined => 'Joined';
+
+  @override
+  String get luckyBagDrawing => 'Drawing';
+
+  @override
+  String luckyBagCountdown(String mm, String ss) {
+    return 'Draw in $mm:$ss';
+  }
+
+  @override
+  String luckyBagWinnerCountLabel(int count) {
+    return '$count winner slots';
+  }
+
+  @override
+  String get luckyBagJoinFailed => 'Failed to join';
+
+  @override
+  String get luckyBagJoinCode => 'Join code';
+
+  @override
+  String get luckyBagJoinCodeHint => 'Enter join code';
+
+  @override
+  String get luckyBagEnterJoinCode => 'Please enter join code';
+
+  @override
+  String get luckyBagFixedWinners => 'Fixed winners';
+
+  @override
+  String luckyBagFixedWinnersHint(int count) {
+    return 'Up to $count, optional';
+  }
+
+  @override
+  String get luckyBagFixedWinnersSelect => 'Select members';
+
+  @override
+  String get luckyBagFixedWinnersOverLimit =>
+      'Fixed winners cannot exceed winner count';
+
+  @override
   String get moneySendRedPacketTitle => 'Send Red Packet';
 
   @override
@@ -1492,6 +1628,9 @@ class ChatKitClientLocalizationsEn extends ChatKitClientLocalizations {
   String get moneyBubbleRefunded => 'Refunded';
 
   @override
+  String get moneyBubbleWasRefunded => 'Was refunded';
+
+  @override
   String get moneyBubbleReceived => 'Received';
 
   @override
@@ -1501,7 +1640,7 @@ class ChatKitClientLocalizationsEn extends ChatKitClientLocalizations {
   String get moneyBubbleWaitPeer => 'You initiated a transfer';
 
   @override
-  String get moneyBubbleWaitYou => 'Confirm to receive';
+  String get moneyBubbleWaitYou => 'Please receive';
 
   @override
   String get moneyBubbleNoNeedReceive => 'No need to receive';
@@ -1650,10 +1789,28 @@ class ChatKitClientLocalizationsEn extends ChatKitClientLocalizations {
   String get moneyReceiveTime => 'Received time';
 
   @override
+  String get moneyRefundTime => 'Refund time';
+
+  @override
+  String moneyTransferExpiredRefunded(String name) {
+    return '$name did not receive in time, refunded';
+  }
+
+  @override
+  String get moneyTransferSelfExpiredRefunded =>
+      'You did not receive in time, refunded';
+
+  @override
+  String get moneyRefundedToBalance => 'Refunded to balance';
+
+  @override
   String get moneyBillDetail => 'Bill details';
 
   @override
   String get moneyBalanceLabel => 'Balance';
+
+  @override
+  String get moneyTransferSavedToBalanceBefore => 'Funds deposited to ';
 
   @override
   String get moneyPaymentMethod => 'Payment method';
@@ -1689,7 +1846,7 @@ class ChatKitClientLocalizationsEn extends ChatKitClientLocalizations {
   String get moneyConversationTransfer => '[Transfer]';
 
   @override
-  String get moneyConversationPendingTransfer => 'Pending transfer';
+  String get moneyConversationPendingTransfer => 'Please receive';
 
   @override
   String moneyRedPacketOf(String name) {

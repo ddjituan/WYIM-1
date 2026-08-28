@@ -8,6 +8,7 @@ import 'package:nim_chatkit_ui/l10n/S.dart';
 import 'package:nim_chatkit_ui/view/money/wechat_money_theme.dart';
 import 'package:nim_chatkit_ui/view/money/wechat_red_packet_detail_page.dart';
 import 'package:nim_chatkit_ui/view/money/wechat_red_packet_open_page.dart';
+import 'package:nim_chatkit_ui/view/money/transfer_bubble_status_text.dart';
 import 'package:nim_chatkit_ui/view/money/wechat_transfer_receive_page.dart';
 
 class ChatKitMessageMoneyItem extends StatefulWidget {
@@ -211,7 +212,65 @@ class _ChatKitMessageMoneyItemState extends State<ChatKitMessageMoneyItem> {
     if (_isNotTargetParticipant(accountId)) {
       return true;
     }
+    if (money.isTransferExpired) {
+      return true;
+    }
     return !money.isPending;
+  }
+
+  ChatTransferBubbleStatus _transferBubbleStatus() {
+    final accountId = IMKitClient.account() ?? '';
+    final isObserver = (_isGroupTransfer && !_isTransferParty) ||
+        _isNotTargetParticipant(accountId);
+    return money.resolveTransferBubbleStatus(
+      isTransferSender: isSelf,
+      isObserver: isObserver,
+    );
+  }
+
+  Widget _buildTransferBubbleIcon(ChatTransferBubbleStatus status) {
+    switch (status) {
+      case ChatTransferBubbleStatus.pendingSender:
+      case ChatTransferBubbleStatus.pendingReceiver:
+      case ChatTransferBubbleStatus.observerNoNeed:
+        return Image.asset(
+          'images/redpacket/im_transfer.webp',
+          package: kPackage,
+          width: 36,
+          height: 36,
+          fit: BoxFit.contain,
+          errorBuilder: (_, __, ___) => const Icon(
+            Icons.payments_outlined,
+            size: 28,
+            color: Colors.white,
+          ),
+        );
+      case ChatTransferBubbleStatus.received:
+        return Image.asset(
+          'images/redpacket/im_transfer_success.webp',
+          package: kPackage,
+          width: 36,
+          height: 36,
+          fit: BoxFit.contain,
+          errorBuilder: (_, __, ___) => const Icon(
+            Icons.check_circle_outline,
+            size: 28,
+            color: Colors.white,
+          ),
+        );
+      case ChatTransferBubbleStatus.refundedOriginal:
+        return const _TransferStateCircleIcon(
+          type: _TransferStateCircleIconType.refunded,
+        );
+      case ChatTransferBubbleStatus.refundedNew:
+        return const _TransferStateCircleIcon(
+          type: _TransferStateCircleIconType.refunded,
+        );
+      case ChatTransferBubbleStatus.expired:
+        return const _TransferStateCircleIcon(
+          type: _TransferStateCircleIconType.expired,
+        );
+    }
   }
 
   Future<void> _handleTap(BuildContext context) async {
@@ -320,7 +379,11 @@ class _ChatKitMessageMoneyItemState extends State<ChatKitMessageMoneyItem> {
   }
 
   String? _redPacketStatusText() {
+    final accountId = IMKitClient.account() ?? '';
     if (money.isExclusiveRedPacket) {
+      if (_hasSelfClaimed(accountId)) {
+        return S.of().moneyBubbleClaimed;
+      }
       if (_isRedPacketExpired()) {
         return S.of().moneyBubbleExpired;
       }
@@ -330,12 +393,14 @@ class _ChatKitMessageMoneyItemState extends State<ChatKitMessageMoneyItem> {
       final greeting = money.title.trim();
       return greeting.isNotEmpty ? greeting : S.of().moneyGreetingDefault;
     }
-    final accountId = IMKitClient.account() ?? '';
     if (_isNotTargetParticipant(accountId)) {
       return S.of().moneyBubbleNoNeedClaim;
     }
     if (!_showRedPacketDimmed) {
       return null;
+    }
+    if (_hasSelfClaimed(accountId)) {
+      return S.of().moneyBubbleClaimed;
     }
     if (_isRedPacketExpired()) {
       return S.of().moneyBubbleExpired;
@@ -363,38 +428,16 @@ class _ChatKitMessageMoneyItemState extends State<ChatKitMessageMoneyItem> {
   }
 
   String _transferStatusText() {
-    final accountId = IMKitClient.account() ?? '';
-    final state = money.transferState;
-    final isRejected = state == ChatMoneyMessage.transferStateRejected ||
-        state == ChatMoneyMessage.transferStateRefunded;
-    final isDone = _showTransferDimmed || !money.isPending;
-
-    if (_isGroupTransfer && !_isTransferParty) {
-      if (isRejected) {
-        return S.of().moneyBubbleRefunded;
-      }
-      if (isDone) {
-        return S.of().moneyBubblePeerReceived;
-      }
-      return S.of().moneyBubbleNoNeedReceive;
-    }
-    if (_isNotTargetParticipant(accountId)) {
-      return S.of().moneyBubbleNoNeedReceive;
-    }
-    if (_showTransferDimmed) {
-      if (isRejected) {
-        return S.of().moneyBubbleRefunded;
-      }
-      return isSelf
-          ? S.of().moneyBubblePeerReceived
-          : S.of().moneyBubbleReceived;
-    }
-    return isSelf ? S.of().moneyBubbleWaitPeer : S.of().moneyBubbleWaitYou;
+    return transferBubbleStatusText(_transferBubbleStatus(), S.of());
   }
 
   String _bubbleFooterStatus() {
     if (money.isRedPacket) {
       if (_showRedPacketDimmed) {
+        final accountId = IMKitClient.account() ?? '';
+        if (_hasSelfClaimed(accountId)) {
+          return S.of().moneyBubbleClaimed;
+        }
         if (_isRedPacketExpired()) {
           return S.of().moneyBubbleExpired;
         }
@@ -415,12 +458,11 @@ class _ChatKitMessageMoneyItemState extends State<ChatKitMessageMoneyItem> {
   Widget build(BuildContext context) {
     final dimmed = _showRedPacketDimmed || _showTransferDimmed;
     String bgPath;
-    String iconPath;
+    Widget? transferIcon;
     if (money.isRedPacket) {
       bgPath = isSelf
           ? 'images/redpacket/im_redpacket_right_bg.webp'
           : 'images/redpacket/im_redpacket_left_bg.webp';
-      iconPath = 'images/redpacket/icon_small_redpacket.webp';
     } else {
       bgPath = dimmed
           ? (isSelf
@@ -429,10 +471,12 @@ class _ChatKitMessageMoneyItemState extends State<ChatKitMessageMoneyItem> {
           : (isSelf
               ? 'images/redpacket/im_chat_transfer_right_bg.webp'
               : 'images/redpacket/im_chat_transfer_left_bg.webp');
-      iconPath = dimmed
-          ? 'images/redpacket/im_transfer_success.webp'
-          : 'images/redpacket/im_transfer.webp';
+      transferIcon = _buildTransferBubbleIcon(_transferBubbleStatus());
     }
+
+    final iconPath = money.isRedPacket
+        ? 'images/redpacket/icon_small_redpacket.webp'
+        : 'images/redpacket/im_transfer.webp';
 
     final title = _bubbleTitle();
     final subtitle = _bubbleSubtitle();
@@ -449,10 +493,14 @@ class _ChatKitMessageMoneyItemState extends State<ChatKitMessageMoneyItem> {
 
     final content = money.isTransfer
         ? _buildTransferBubbleContent(
-            iconPath: iconPath,
+            icon: transferIcon!,
             amountText: _transferAmountText(),
             statusText: _transferStatusText(),
             brand: brand,
+            contentOpacity: _transferBubbleStatus() ==
+                    ChatTransferBubbleStatus.refundedOriginal
+                ? 0.55
+                : 1,
           )
         : money.isRedPacket
             ? _buildRedPacketBubbleContent(
@@ -687,31 +735,21 @@ class _ChatKitMessageMoneyItemState extends State<ChatKitMessageMoneyItem> {
   }
 
   Widget _buildTransferBubbleContent({
-    required String iconPath,
+    required Widget icon,
     required String amountText,
     required String statusText,
     required String brand,
+    double contentOpacity = 1,
   }) {
     const textColor = Colors.white;
-    return Column(
+    final content = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            Image.asset(
-              iconPath,
-              package: kPackage,
-              width: 36,
-              height: 36,
-              fit: BoxFit.contain,
-              errorBuilder: (_, __, ___) => const Icon(
-                Icons.payments_outlined,
-                size: 28,
-                color: textColor,
-              ),
-            ),
+            icon,
             const SizedBox(width: 8),
             Expanded(
               child: Column(
@@ -755,5 +793,62 @@ class _ChatKitMessageMoneyItemState extends State<ChatKitMessageMoneyItem> {
         ),
       ],
     );
+    if (contentOpacity >= 1) {
+      return content;
+    }
+    return Opacity(opacity: contentOpacity, child: content);
+  }
+}
+
+enum _TransferStateCircleIconType { refunded, expired }
+
+class _TransferStateCircleIcon extends StatelessWidget {
+  const _TransferStateCircleIcon({
+    required this.type,
+    this.opacity = 1,
+  });
+
+  final _TransferStateCircleIconType type;
+  final double opacity;
+
+  @override
+  Widget build(BuildContext context) {
+    final icon = SizedBox(
+      width: 36,
+      height: 36,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          Container(
+            width: 31,
+            height: 31,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(color: Colors.white, width: 1.4),
+            ),
+          ),
+          if (type == _TransferStateCircleIconType.refunded)
+            const Icon(
+              Icons.reply,
+              color: Colors.white,
+              size: 18,
+            )
+          else
+            const Text(
+              '!',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 19,
+                fontWeight: FontWeight.w600,
+                height: 1,
+              ),
+            ),
+        ],
+      ),
+    );
+    if (opacity >= 1) {
+      return icon;
+    }
+    return Opacity(opacity: opacity, child: icon);
   }
 }

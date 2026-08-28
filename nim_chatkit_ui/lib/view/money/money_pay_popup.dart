@@ -45,7 +45,7 @@ class MoneyPayPopup {
   }
 }
 
-/// 支付弹窗「付款方式」区块：当前仅余额，选中态带勾选。
+/// 支付弹窗「付款方式」区块：当前仅零钱，选中态带勾选。
 class MoneyPayMethodSection extends StatelessWidget {
   const MoneyPayMethodSection({super.key});
 
@@ -66,19 +66,6 @@ class MoneyPayMethodSection extends StatelessWidget {
                 fontSize: 14,
                 color: WeChatMoneyTheme.textSecondary,
               ),
-            ),
-            const Spacer(),
-            Text(
-              l10n.moneyPaymentMethodChange,
-              style: const TextStyle(
-                fontSize: 14,
-                color: WeChatMoneyTheme.textHint,
-              ),
-            ),
-            const Icon(
-              Icons.keyboard_arrow_down,
-              size: 18,
-              color: WeChatMoneyTheme.textHint,
             ),
           ],
         ),

@@ -1,5 +1,6 @@
 import 'package:common/common.dart';
 import 'package:flutter/material.dart';
+import 'package:nim_chatkit_ui/chat_kit_client.dart';
 import 'package:nim_chatkit_ui/helper/chat_message_user_helper.dart';
 import 'package:nim_chatkit_ui/l10n/S.dart';
 import 'package:nim_chatkit_ui/view/money/wechat_money_theme.dart';
@@ -22,6 +23,7 @@ class WeChatTransferReceivePage extends StatefulWidget {
   final String senderDisplayName;
   final String? peerDisplayName;
   final bool isSelf;
+
   /// 群聊旁观者（非转账双方）：可看详情，无收款/退回操作
   final bool observer;
   final Future<bool?> Function() onConfirm;
@@ -44,26 +46,31 @@ class _WeChatTransferReceivePageState extends State<WeChatTransferReceivePage> {
   int? _localReceiveTimeMs;
 
   bool get _done =>
-      _localReceived || _localRefunded || !widget.money.isPending;
+      _localReceived ||
+      _localRefunded ||
+      !widget.money.isPending ||
+      widget.money.isTransferExpired ||
+      widget.money.isTransferRefunded;
 
   bool get _received {
     if (_localReceived) {
       return true;
     }
-    final state = widget.money.transferState;
-    return state == ChatMoneyMessage.transferStateReceived ||
-        (!widget.money.isPending &&
-            state != ChatMoneyMessage.transferStateRejected &&
-            state != ChatMoneyMessage.transferStateRefunded);
+    return widget.money.isReceiveEvent || widget.money.isTransferReceived;
   }
 
   bool get _refunded {
     if (_localRefunded) {
       return true;
     }
-    final state = widget.money.transferState;
-    return state == ChatMoneyMessage.transferStateRejected ||
-        state == ChatMoneyMessage.transferStateRefunded;
+    return widget.money.isRejectEvent || widget.money.isTransferRejected;
+  }
+
+  bool get _expired {
+    if (_received || _refunded) {
+      return false;
+    }
+    return widget.money.isTransferRefunded || widget.money.isTransferExpired;
   }
 
   String get _peerLabel {
@@ -108,6 +115,11 @@ class _WeChatTransferReceivePageState extends State<WeChatTransferReceivePage> {
       if (_refunded) {
         return S.of().moneyTransferPeerRefunded;
       }
+      if (_expired) {
+        final name =
+            _peerLabel.isNotEmpty ? _peerLabel : (widget.money.receiverId ?? '');
+        return S.of().moneyTransferExpiredRefunded(name);
+      }
       if (_received) {
         return S.of().moneyTransferNameReceived(_peerLabel);
       }
@@ -117,6 +129,14 @@ class _WeChatTransferReceivePageState extends State<WeChatTransferReceivePage> {
       return widget.isSelf
           ? S.of().moneyTransferPeerRefunded
           : S.of().moneyTransferRejected;
+    }
+    if (_expired) {
+      if (widget.isSelf) {
+        final name =
+            _peerLabel.isNotEmpty ? _peerLabel : (widget.money.receiverId ?? '');
+        return S.of().moneyTransferExpiredRefunded(name);
+      }
+      return S.of().moneyTransferSelfExpiredRefunded;
     }
     if (_received) {
       if (widget.isSelf) {
@@ -227,8 +247,10 @@ class _WeChatTransferReceivePageState extends State<WeChatTransferReceivePage> {
     if (_localReceiveTimeMs != null) {
       return _localReceiveTimeMs;
     }
-    return widget.money.transferReceivedAt;
+    return widget.money.transferReceivedAt ?? widget.money.transferFinishedAt;
   }
+
+  int? get _refundTimeMs => widget.money.transferFinishedAt;
 
   Widget _buildStatusIcon() {
     if (_received) {
@@ -251,6 +273,17 @@ class _WeChatTransferReceivePageState extends State<WeChatTransferReceivePage> {
           shape: BoxShape.circle,
         ),
         child: const Icon(Icons.undo, color: Colors.white, size: 28),
+      );
+    }
+    if (_expired) {
+      return Container(
+        width: 56,
+        height: 56,
+        decoration: const BoxDecoration(
+          color: WeChatMoneyTheme.redPacketDeep,
+          shape: BoxShape.circle,
+        ),
+        child: const Icon(Icons.priority_high, color: Colors.white, size: 32),
       );
     }
     return Container(
@@ -367,8 +400,9 @@ class _WeChatTransferReceivePageState extends State<WeChatTransferReceivePage> {
     final showReceiveButton = !_done && !widget.isSelf && !widget.observer;
     final pendingHint = _buildPendingHint();
     final transferTime = _formatDateTime(_transferTimeMs);
-    final receiveTime =
-        (_received || _refunded) ? _formatDateTime(_receiveTimeMs) : '';
+    final receiveTime = _received ? _formatDateTime(_receiveTimeMs) : '';
+    final refundTime =
+        (_refunded || _expired) ? _formatDateTime(_refundTimeMs) : '';
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -419,11 +453,44 @@ class _WeChatTransferReceivePageState extends State<WeChatTransferReceivePage> {
                   ),
                   if (_received && !widget.isSelf && !widget.observer) ...[
                     const SizedBox(height: 8),
-                    Text(
-                      S.of().moneyBalanceLabel,
-                      style: const TextStyle(
-                        fontSize: 13,
-                        color: WeChatMoneyTheme.textSecondary,
+                    GestureDetector(
+                      onTap: () => ChatKitClient.instance.chatUIConfig
+                          .onOpenWalletTap
+                          ?.call(context),
+                      behavior: HitTestBehavior.opaque,
+                      child: RichText(
+                        textAlign: TextAlign.center,
+                        text: TextSpan(
+                          style: const TextStyle(
+                            fontSize: 13,
+                            color: WeChatMoneyTheme.textSecondary,
+                          ),
+                          children: [
+                            TextSpan(
+                              text: S.of().moneyTransferSavedToBalanceBefore,
+                            ),
+                            TextSpan(
+                              text: S.of().moneyBalanceLabel,
+                              style: const TextStyle(color: _linkBlue),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                  if (_expired && widget.isSelf && !widget.observer) ...[
+                    const SizedBox(height: 8),
+                    GestureDetector(
+                      onTap: () => ChatKitClient.instance.chatUIConfig
+                          .onOpenWalletTap
+                          ?.call(context),
+                      behavior: HitTestBehavior.opaque,
+                      child: Text(
+                        S.of().moneyRefundedToBalance,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          color: _linkBlue,
+                        ),
                       ),
                     ),
                   ],
@@ -437,6 +504,8 @@ class _WeChatTransferReceivePageState extends State<WeChatTransferReceivePage> {
                   _buildDetailRow(S.of().moneyTransferTime, transferTime),
                   if (receiveTime.isNotEmpty)
                     _buildDetailRow(S.of().moneyReceiveTime, receiveTime),
+                  if (refundTime.isNotEmpty)
+                    _buildDetailRow(S.of().moneyRefundTime, refundTime),
                   if (widget.money.note.trim().isNotEmpty)
                     _buildDetailRow(
                       S.of().moneyTransferRemarkTitle,
@@ -493,7 +562,7 @@ class _WeChatTransferReceivePageState extends State<WeChatTransferReceivePage> {
           ] else if (!widget.observer)
             TextButton(
               onPressed: () {
-                ChatToast.toast(S.of().moneyBillDetail);
+                // ChatToast.toast(S.of().moneyBillDetail);
               },
               child: Text(
                 S.of().moneyBillDetail,

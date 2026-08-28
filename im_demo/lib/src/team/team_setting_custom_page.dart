@@ -1029,6 +1029,8 @@ class _TeamSettingCustomPageState extends State<TeamSettingCustomPage> {
         builder: (context, vm, _) {
           final appStrings = AppStrings.S.of(context);
           final teamWithMember = vm.teamWithMember;
+
+          print("ddd==intro: ${vm.teamWithMember?.team.toJson()}");
           final members = vm.userInfoData;
           final canEdit =
               teamWithMember != null && _canEditTeamInfo(teamWithMember);

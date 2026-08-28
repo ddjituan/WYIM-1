@@ -24,6 +24,7 @@ import 'package:im_demo/src/home/notification_vibrator.dart';
 import 'package:im_demo/src/discover/discover_page.dart';
 import 'package:im_demo/src/home/splash_page.dart';
 import 'package:im_demo/src/mine/mine_page.dart';
+import 'package:im_demo/src/mine/wallet_page.dart';
 import 'package:im_demo/src/mine/security/change_password_verify_select.dart';
 import 'package:im_demo/src/mine/security/security_change_password_page.dart';
 import 'package:im_demo/src/notifications/local_notification_service.dart';
@@ -412,6 +413,13 @@ class HomePageState extends State<HomePage>
           (_) => P2PMessageHistoryPage(accId: targetId),
         );
       }
+    };
+
+    ChatKitClient.instance.chatUIConfig.onOpenWalletTap = (context) {
+      NavigationHelper.pushPage(
+        context,
+        (_) => const WalletPage(),
+      );
     };
 
     //设置自定义消息在会话列表的展示

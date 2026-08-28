@@ -14,6 +14,8 @@ export 'package:common/utils/composing_safe_length_formatter.dart';
 export 'package:common/chat_money_message.dart';
 export 'package:common/money_api_service.dart';
 export 'package:common/money_pending_store.dart';
+export 'package:common/lucky_bag_models.dart';
+export 'package:common/lucky_bag_api_service.dart';
 export 'package:common/widgets/member_level_name.dart';
 export 'package:common/embedded_assets.dart';
 

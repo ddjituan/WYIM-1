@@ -29,6 +29,7 @@ import 'package:nim_chatkit_ui/model/red_packet_claim_tip.dart';
 import 'package:nim_chatkit_ui/model/revoke_custom_message.dart';
 import 'package:nim_chatkit_ui/view/input/emoji/emoji.dart';
 import 'package:nim_conversationkit_ui/conversation_kit_client.dart';
+import 'package:nim_chatkit_ui/view/money/transfer_bubble_status_text.dart';
 import 'package:nim_conversationkit_ui/l10n/S.dart';
 import 'package:nim_core_v2/nim_core.dart';
 import 'package:nim_chatkit/message/message_helper.dart';
@@ -280,28 +281,26 @@ class ConversationItem extends StatelessWidget {
     }
 
     if (money.isTransfer) {
-      if (pendingForMe) {
+      final isSender =
+          accountId.isNotEmpty && money.senderId == accountId;
+      final isReceiver =
+          accountId.isNotEmpty && money.receiverId == accountId;
+      final isGroupTransfer = money.transferTeamId?.isNotEmpty == true ||
+          money.transferSubType == MoneyApiService.transferTypeGroup;
+      final isObserver = isGroupTransfer && !isSender && !isReceiver;
+      final status = money.resolveTransferBubbleStatus(
+        isTransferSender: isSender,
+        isObserver: isObserver,
+      );
+      final text = transferBubbleStatusText(status, l10n);
+      if (status == ChatTransferBubbleStatus.pendingReceiver) {
         return (
-          content: l10n.moneyConversationPendingTransfer,
+          content: text,
           alertPrefix: l10n.moneyConversationTransfer,
         );
       }
-      if (money.isPending) {
-        return (
-          content:
-              '${l10n.moneyConversationTransfer} ${l10n.moneyTransferWaitPeer}',
-          alertPrefix: null,
-        );
-      }
-      if (money.isTransferRejected) {
-        return (
-          content:
-              '${l10n.moneyConversationTransfer} ${l10n.moneyBubbleRefunded}',
-          alertPrefix: null,
-        );
-      }
       return (
-        content: l10n.moneyConversationTransfer,
+        content: '${l10n.moneyConversationTransfer} $text',
         alertPrefix: null,
       );
     }
@@ -418,10 +417,14 @@ class ConversationItem extends StatelessWidget {
       if (decoded is Map<String, dynamic>) {
         final claimTip = RedPacketClaimTipData.fromPayloadMap(decoded);
         if (claimTip != null) {
-          return claimTip.buildDisplayText(
+          final text = claimTip.buildDisplayText(
             i18n: chat_l10n.S.of(context),
             viewerAccountId: IMKitClient.account(),
           );
+          if (text.isNotEmpty) {
+            return text;
+          }
+          return null;
         }
         final revokeMessage = RevokeCustomMessageData.fromPayloadMap(decoded);
         if (revokeMessage != null) {

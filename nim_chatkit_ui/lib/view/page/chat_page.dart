@@ -52,6 +52,10 @@ import '../../l10n/S.dart';
 import '../../media/audio_player.dart';
 import '../input/bottom_input_field.dart';
 import '../input/emoji_panel.dart';
+import '../lucky_bag/lucky_bag_corner_entry.dart';
+import '../lucky_bag/lucky_bag_detail_dialog.dart';
+import '../lucky_bag/lucky_bag_result_dialog.dart';
+import '../lucky_bag/lucky_bag_team_watcher.dart';
 import '../input/quick_reply/desktop_quick_reply_editor.dart';
 import '../input/quick_reply/desktop_quick_reply_management.dart';
 import '../input/quick_reply/desktop_quick_reply_panel.dart';
@@ -167,6 +171,10 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
   int _remainTime = 5;
 
   StreamSubscription? _teamDismissSub;
+
+  LuckyBagTeamWatcher? _luckyBagWatcher;
+  String? _shownLuckyBagResultId;
+  LuckyBagInfo? _luckyBagInfo;
 
   ChatUIConfig? chatUIConfig;
 
@@ -786,6 +794,118 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
         .data!;
   }
 
+  void _startLuckyBagWatcher() {
+    final teamId =
+        ChatKitUtils.getConversationTargetId(widget.conversationId);
+    if (teamId.isEmpty) {
+      return;
+    }
+    _luckyBagWatcher?.stop();
+    _luckyBagWatcher = LuckyBagTeamWatcher(
+      teamId: teamId,
+      onInfoChanged: (info) {
+        if (!mounted) {
+          return;
+        }
+        final next = (info == null || !info.isOpen) ? null : info;
+        // initState 同步回调时不要 setState，延后到下一帧
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) {
+            return;
+          }
+          if (_luckyBagInfo?.id == next?.id &&
+              _luckyBagInfo?.joinNum == next?.joinNum &&
+              _luckyBagInfo?.drawTs == next?.drawTs &&
+              _luckyBagInfo?.joinCode == next?.joinCode &&
+              _luckyBagInfo?.prizeName == next?.prizeName &&
+              _luckyBagInfo?.winnerCount == next?.winnerCount) {
+            return;
+          }
+          setState(() => _luckyBagInfo = next);
+        });
+      },
+      onResult: (result) {
+        if (!mounted) {
+          return;
+        }
+        if (_shownLuckyBagResultId == result.id) {
+          return;
+        }
+        _shownLuckyBagResultId = result.id;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) {
+            return;
+          }
+          setState(() {
+            if (_luckyBagInfo?.id == result.id) {
+              _luckyBagInfo = null;
+            }
+          });
+          unawaited(showLuckyBagResultDialog(context, result: result));
+        });
+      },
+    )..start(initialTeam: NIMChatCache.instance.teamInfo);
+
+    final initial = _luckyBagWatcher?.currentInfo;
+    if (initial != null && initial.isOpen) {
+      _luckyBagInfo = initial;
+    }
+  }
+
+  Future<void> _participateLuckyBag(
+    BuildContext pageContext,
+    ChatViewModel chatViewModel,
+    LuckyBagInfo info,
+  ) async {
+    Navigator.of(pageContext).pop();
+    final joinCode = info.joinCode.trim();
+    if (joinCode.isNotEmpty) {
+      chatViewModel.sendTextMessage(joinCode);
+      return;
+    }
+    final code = await LuckyBagApiService.joinLuckyBag(info.id);
+    if (!mounted) {
+      return;
+    }
+    ChatToast.toast(LuckyBagApiService.joinMessageForCode(code));
+  }
+
+  void _openLuckyBagDetail(BuildContext pageContext) {
+    final info = _luckyBagInfo;
+    if (info == null || !info.isOpen) {
+      return;
+    }
+    final chatViewModel = pageContext.read<ChatViewModel>();
+    unawaited(showLuckyBagDetailDialog(
+      pageContext,
+      info: info,
+      onParticipate: () => unawaited(
+        _participateLuckyBag(pageContext, chatViewModel, info),
+      ),
+    ));
+  }
+
+  Widget? _buildLuckyBagCornerEntry(BuildContext pageContext) {
+    final info = _luckyBagInfo;
+    if (info == null || !info.isOpen) {
+      return null;
+    }
+    if (widget.conversationType != NIMConversationType.team &&
+        widget.conversationType != NIMConversationType.superTeam) {
+      return null;
+    }
+    return LuckyBagCornerEntry(
+      info: info,
+      onTap: () => _openLuckyBagDetail(pageContext),
+      onExpired: () {
+        if (!mounted) {
+          return;
+        }
+        setState(() => _luckyBagInfo = null);
+      },
+    );
+  }
+
   ///清除正在聊天的账号
   void _clearChattingAccount() async {
     ChatMessageRepo.clearChattingAccountWithId(
@@ -823,6 +943,7 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
           }
         }
       });
+      _startLuckyBagWatcher();
     }
     _setChattingAccount();
     Future.delayed(Duration.zero, () {
@@ -953,6 +1074,8 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
     _typingTimer?.cancel();
     ChatAudioPlayer.instance.release();
     _teamDismissSub?.cancel();
+    _luckyBagWatcher?.stop();
+    _luckyBagWatcher = null;
     _statusFocusNode.dispose();
     _clearChattingAccount();
     autoController.removeListener(_handleScrollChange);
@@ -2068,6 +2191,7 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
             final Widget? loginInfoBanner =
                 _buildLoginInfoBanner(chatViewModel);
             final Widget? pinnedBanner = _buildPinnedMessageBanner();
+            final Widget? luckyBagCornerEntry = _buildLuckyBagCornerEntry(context);
             String title;
             String inputHint = chatViewModel.chatTitle;
             if (chatViewModel.isTyping) {
@@ -2539,6 +2663,13 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
                         _buildMutePlaceholder(inputBlockNotice),
                     ],
                   ),
+                  if (luckyBagCornerEntry != null &&
+                      !chatViewModel.isMultiSelected)
+                    Positioned(
+                      top: 8,
+                      right: 12,
+                      child: luckyBagCornerEntry,
+                    ),
                   if (_showAnnouncePopup)
                     Positioned(
                       left: 16,

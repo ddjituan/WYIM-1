@@ -329,13 +329,6 @@
     "message_vi": "Không thể truy cập dịch vụ nghiệp vụ, vui lòng kiểm tra trạng thái dịch vụ hoặc thử lại sau."
   },
   {
-    "code": "101301",
-    "message_en": "IM disabled",
-    "message_zh": "IM 服务尚未开通，请按照“开始使用 IM 产品”指引在网易云信控制台完成开通后再试。",
-    "section": "登录错误码",
-    "message_vi": "Dịch vụ IM chưa được kích hoạt, vui lòng làm theo hướng dẫn \"Bắt đầu sử dụng sản phẩm IM\" trong bảng điều khiển NETEASE YunXin để hoàn tất kích hoạt trước khi thử lại."
-  },
-  {
     "code": "101302",
     "message_en": "service address invalid",
     "message_zh": "服务地址配置有误，请确认后重试。",

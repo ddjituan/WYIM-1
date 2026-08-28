@@ -127,12 +127,19 @@ class _MorePanelState extends BaseState<MorePanel> {
       if (widget.keepDefault) ..._defaultMoreActions(conversationType),
     ];
     if (Global.enableMoneyFeatures &&
-        ChatKitClient.instance.chatUIConfig.enableMoneyChatActions) {
+        ChatKitClient.instance.chatUIConfig.enableMoneyChatActions &&
+        MoneyChatFlow.canShowMoneyChatActions(
+          conversationType,
+          widget.conversationId,
+        )) {
+      final isTeam = MoneyChatFlow.isTeamConversation(conversationType);
       actions.addAll(
         MoneyChatActions.buildMoreActions(
           context: context,
           onSendRedPacket: MoneyChatFlow.onSendRedPacket,
           onSendTransfer: MoneyChatFlow.onSendTransfer,
+          onSendLuckyBag: MoneyChatFlow.onSendLuckyBag,
+          showLuckyBag: isTeam,
         ),
       );
     }

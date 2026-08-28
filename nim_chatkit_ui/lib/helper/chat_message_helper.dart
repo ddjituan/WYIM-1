@@ -40,6 +40,7 @@ import 'package:nim_chatkit/services/team/team_provider.dart';
 import 'package:nim_chatkit/utils/toast_utils.dart';
 import 'package:nim_chatkit_ui/chat_kit_client.dart';
 import 'package:nim_chatkit_ui/l10n/S.dart';
+import 'package:nim_chatkit_ui/view/money/transfer_bubble_status_text.dart';
 import 'package:nim_chatkit_ui/view/input/emoji/emoji_text.dart';
 import 'package:nim_core_v2/nim_core.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -600,10 +601,13 @@ class ChatMessageHelper {
               final payload = Map<String, dynamic>.from(decoded);
               final claimTip = RedPacketClaimTipData.fromPayloadMap(payload);
               if (claimTip != null) {
-                brief = claimTip.buildDisplayText(
+                final text = claimTip.buildDisplayText(
                   i18n: S.of(),
                   viewerAccountId: IMKitClient.account(),
                 );
+                if (text.isNotEmpty) {
+                  brief = text;
+                }
                 break;
               }
             }
@@ -622,17 +626,12 @@ class ChatMessageHelper {
                 : S.of().moneyGreetingDefault;
             brief = S.of().moneyBriefRedPacket(greeting);
           } else if (money.isTransfer) {
-            if (money.isTransferRejected) {
-              brief =
-                  '${S.of().moneyConversationTransfer} ${S.of().moneyBubbleRefunded}';
-            } else if (!money.isPending) {
-              brief = S.of().moneyBriefTransferDone;
-            } else {
-              final title = money.title.trim().isNotEmpty
-                  ? money.title.trim()
-                  : S.of().moneyBubbleTransfer;
-              brief = S.of().moneyBriefTransfer(title);
-            }
+            final accountId = IMKitClient.account() ?? '';
+            brief = transferConversationPreviewText(
+              money,
+              S.of(),
+              accountId,
+            );
           } else {
             brief = money.brief;
           }

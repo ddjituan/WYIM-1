@@ -180,7 +180,6 @@ class BottomInputFieldState extends State<BottomInputField>
 
   final ImagePicker _cameraPicker = ImagePicker();
 
-  final LayerLink _mobileAttachmentLink = LayerLink();
   OverlayEntry? _mobileAttachmentOverlay;
   bool _mobileAttachmentVisible = false;
   final LayerLink _desktopMentionLink = LayerLink();
@@ -755,14 +754,22 @@ class BottomInputFieldState extends State<BottomInputField>
         icon: const Icon(Icons.person, size: 18, color: Color(0xFF232832)),
         onTap: _onUserCardActionTap));
     if (Global.enableMoneyFeatures &&
-        widget.chatUIConfig?.enableMoneyChatActions == true) {
+        widget.chatUIConfig?.enableMoneyChatActions == true &&
+        MoneyChatFlow.canShowMoneyChatActions(
+          widget.conversationType,
+          widget.conversationId,
+        )) {
+      final isTeam = MoneyChatFlow.isTeamConversation(widget.conversationType);
       actions.addAll(
         MoneyChatActions.buildMoreActions(
           context: context,
           redPacketTitle: S.of(context).bottomInputTooltipRedPacket,
           transferTitle: S.of(context).bottomInputTooltipTransfer,
+          luckyBagTitle: S.of(context).luckyBagAction,
           onSendRedPacket: MoneyChatFlow.onSendRedPacket,
           onSendTransfer: MoneyChatFlow.onSendTransfer,
+          onSendLuckyBag: MoneyChatFlow.onSendLuckyBag,
+          showLuckyBag: isTeam,
           desktopToolbar: true,
         ),
       );
@@ -876,6 +883,9 @@ class BottomInputFieldState extends State<BottomInputField>
     final overlayState = Overlay.of(context);
     _mobileAttachmentOverlay?.remove();
     _mobileAttachmentOverlay = OverlayEntry(builder: (context) {
+      final bottomInset = MediaQuery.viewPaddingOf(context).bottom;
+      // 输入栏高度 + 上下内边距，使弹出层在输入框上方居中
+      const inputBarBottomOffset = 52.0;
       return Stack(
         children: [
           Positioned.fill(
@@ -885,11 +895,14 @@ class BottomInputFieldState extends State<BottomInputField>
               child: const SizedBox(),
             ),
           ),
-          CompositedTransformFollower(
-            link: _mobileAttachmentLink,
-            showWhenUnlinked: false,
-            offset: Offset(_kMobileActionButtonSize, -132),
-            child: _buildMobileAttachmentMenu(onAlbumTap),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: bottomInset + inputBarBottomOffset,
+            child: Align(
+              alignment: Alignment.bottomCenter,
+              child: _buildMobileAttachmentMenu(onAlbumTap),
+            ),
           ),
         ],
       );
@@ -931,6 +944,7 @@ class BottomInputFieldState extends State<BottomInputField>
       onTap: onTap,
       child: Column(
         mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Container(
             width: 48,
@@ -945,6 +959,9 @@ class BottomInputFieldState extends State<BottomInputField>
           const SizedBox(height: 8),
           Text(
             label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
             style: const TextStyle(
               fontSize: 14,
               color: Color(0xff333333),
@@ -980,13 +997,21 @@ class BottomInputFieldState extends State<BottomInputField>
       ),
     ];
 
-    if (enableMoney) {
+    if (enableMoney &&
+        MoneyChatFlow.canShowMoneyChatActions(
+          widget.conversationType,
+          widget.conversationId,
+        )) {
+      final isTeam = MoneyChatFlow.isTeamConversation(widget.conversationType);
       final moneyActions = MoneyChatActions.buildMoreActions(
         context: context,
         redPacketTitle: S.of(context).bottomInputTooltipRedPacket,
         transferTitle: S.of(context).bottomInputTooltipTransfer,
+        luckyBagTitle: S.of(context).luckyBagAction,
         onSendRedPacket: MoneyChatFlow.onSendRedPacket,
         onSendTransfer: MoneyChatFlow.onSendTransfer,
+        onSendLuckyBag: MoneyChatFlow.onSendLuckyBag,
+        showLuckyBag: isTeam,
       );
       for (final action in moneyActions) {
         items.add(
@@ -1008,10 +1033,21 @@ class BottomInputFieldState extends State<BottomInputField>
       }
     }
 
+    // 最多展示 4 个入口宽，超出左右滑动（相册/名片/红包/转账/福袋）
+    const double itemWidth = 56;
+    const double itemGap = 24;
+    const double horizontalPadding = 18;
+    const int maxVisibleItems = 4;
+    final maxBubbleWidth = horizontalPadding * 2 +
+        itemWidth * maxVisibleItems +
+        itemGap * (maxVisibleItems - 1);
+
     return Material(
       color: Colors.transparent,
       child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 18),
+        constraints: BoxConstraints(maxWidth: maxBubbleWidth),
+        padding: const EdgeInsets.symmetric(
+            vertical: 16, horizontal: horizontalPadding),
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(20),
@@ -1024,48 +1060,21 @@ class BottomInputFieldState extends State<BottomInputField>
             ),
           ],
         ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (var i = 0; i < items.length; i++) ...[
-              if (i > 0) const SizedBox(width: 24),
-              items[i],
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          physics: const BouncingScrollPhysics(),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (var i = 0; i < items.length; i++) ...[
+                if (i > 0) const SizedBox(width: itemGap),
+                SizedBox(
+                  width: itemWidth,
+                  child: items[i],
+                ),
+              ],
             ],
-            // const SizedBox(width: 24),
-            // GestureDetector(
-            //   behavior: HitTestBehavior.opaque,
-            //   onTap: () {
-            //     unawaited(_onMobileLocationActionTap());
-            //   },
-            //   child: Column(
-            //     mainAxisSize: MainAxisSize.min,
-            //     children: [
-            //       Container(
-            //         width: 48,
-            //         height: 48,
-            //         decoration: BoxDecoration(
-            //           color: primary.withOpacity(0.12),
-            //           shape: BoxShape.circle,
-            //         ),
-            //         alignment: Alignment.center,
-            //         child: Icon(
-            //           Icons.location_on_outlined,
-            //           size: 24,
-            //           color: primary,
-            //         ),
-            //       ),
-            //       const SizedBox(height: 8),
-            //       Text(
-            //         S.of(context).chatMessageMoreLocation,
-            //         style: const TextStyle(
-            //           fontSize: 14,
-            //           color: Color(0xff333333),
-            //         ),
-            //       ),
-            //     ],
-            //   ),
-            // ),
-          ],
+          ),
         ),
       ),
     );
@@ -1519,10 +1528,6 @@ class BottomInputFieldState extends State<BottomInputField>
         icon: Icons.add_circle_outline_rounded,
         onTap: enabled ? _toggleMobileAttachmentMenu : null,
         color: _mobileAttachmentVisible ? Theme.of(context).primaryColor : null,
-      );
-      plusButton = CompositedTransformTarget(
-        link: _mobileAttachmentLink,
-        child: plusButton,
       );
       children.add(plusButton);
       children.add(const SizedBox(width: 6));

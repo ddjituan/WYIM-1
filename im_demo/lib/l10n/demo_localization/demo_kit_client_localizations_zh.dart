@@ -51,10 +51,10 @@ class DemoKitClientLocalizationsZh extends DemoKitClientLocalizations {
   String get mineWallet => '钱包';
 
   @override
-  String get walletMyBalance => '我的余额';
+  String get walletMyBalance => '我的零钱';
 
   @override
-  String get walletBalanceDetails => '余额明细';
+  String get walletBalanceDetails => '零钱明细';
 
   @override
   String get walletTopUp => '充值';

@@ -1,6 +1,7 @@
 import 'package:common/common.dart';
 import 'package:flutter/material.dart';
 import 'package:nim_chatkit/im_kit_client.dart';
+import 'package:nim_chatkit_ui/chat_kit_client.dart';
 import 'package:nim_chatkit_ui/helper/chat_message_user_helper.dart';
 import 'package:nim_chatkit_ui/l10n/S.dart';
 import 'package:nim_chatkit_ui/view/money/wechat_money_theme.dart';
@@ -42,6 +43,43 @@ class WeChatRedPacketDetailPage extends StatelessWidget {
     return best;
   }
 
+  String? _resolveDisplayAmount({
+    required ChatRedPacketState? state,
+    required ChatRedPacketReceiver? selfReceive,
+    required bool isClaimed,
+    required bool isSender,
+    required List<ChatRedPacketReceiver> receivers,
+  }) {
+    if (money.isSingleRecipientRedPacket) {
+      if (selfReceive != null && selfReceive.bonus.isNotEmpty) {
+        return selfReceive.bonus;
+      }
+      if (isClaimed) {
+        if (receivers.isNotEmpty) {
+          return receivers.first.bonus;
+        }
+        return money.amount;
+      }
+      if (isSender && money.amount.isNotEmpty) {
+        return money.amount;
+      }
+      return null;
+    }
+
+    if (isSender) {
+      final totalAmount = state?.amount.trim() ?? '';
+      if (totalAmount.isNotEmpty) {
+        return totalAmount;
+      }
+      return money.amount.isNotEmpty ? money.amount : null;
+    }
+
+    if (selfReceive != null && selfReceive.bonus.isNotEmpty) {
+      return selfReceive.bonus;
+    }
+    return null;
+  }
+
   String _summaryText({
     required int claimedCount,
     required int totalCount,
@@ -78,7 +116,22 @@ class WeChatRedPacketDetailPage extends StatelessWidget {
     );
     final selfReceive =
         receivers.where((e) => e.username == accountId).toList().lastOrNull;
-    final showAmount = claimedAmount ?? selfReceive?.bonus;
+    final isSender = accountId.isNotEmpty && money.senderId == accountId;
+    final isClaimed =
+        receivers.isNotEmpty || remainNum <= 0 || !money.isPending;
+    final displayAmount = _resolveDisplayAmount(
+      state: state,
+      selfReceive: selfReceive,
+      isClaimed: isClaimed,
+      isSender: isSender,
+      receivers: receivers,
+    );
+    final showAmountSection = displayAmount != null && displayAmount.isNotEmpty;
+    final showBalanceLink = showAmountSection &&
+        !isSender &&
+        selfReceive != null &&
+        selfReceive.bonus.isNotEmpty;
+    final showClaimList = !money.isSingleRecipientRedPacket;
     final bestLuck = _bestLuck(receivers);
     final bottom = MediaQuery.viewPaddingOf(context).bottom;
 
@@ -172,14 +225,14 @@ class WeChatRedPacketDetailPage extends StatelessWidget {
               ),
             ),
           ),
-          if (showAmount != null) ...[
+          if (showAmountSection) ...[
             const SizedBox(height: 24),
             RichText(
               text: TextSpan(
                 style: const TextStyle(color: Color(0xFFC89B5C)),
                 children: [
                   TextSpan(
-                    text: showAmount,
+                    text: displayAmount,
                     style: const TextStyle(
                       fontSize: 52,
                       fontWeight: FontWeight.w500,
@@ -196,63 +249,73 @@ class WeChatRedPacketDetailPage extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(height: 10),
-            Text(
-              S.of().moneySavedToBalance,
-              style: const TextStyle(
-                fontSize: 13,
-                color: Color(0xFF576B95),
-              ),
-            ),
-          ],
-          const SizedBox(height: 20),
-          Container(
-            width: double.infinity,
-            color: const Color(0xFFF7F7F7),
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-            child: Text(
-              _summaryText(
-                claimedCount: claimedCount,
-                totalCount: totalCount,
-                remainNum: remainNum,
-                totalAmount: money.amount,
-                claimedTotal: claimedTotal,
-              ),
-              style: const TextStyle(
-                fontSize: 13,
-                color: WeChatMoneyTheme.textSecondary,
-              ),
-            ),
-          ),
-          Expanded(
-            child: receivers.isEmpty
-                ? Center(
-                    child: Text(
-                      S.of().moneyNoClaimYet,
-                      style: const TextStyle(
-                        fontSize: 14,
-                        color: WeChatMoneyTheme.textHint,
-                      ),
-                    ),
-                  )
-                : ListView.separated(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    itemCount: receivers.length,
-                    separatorBuilder: (_, __) => const Divider(
-                      height: 1,
-                      color: WeChatMoneyTheme.divider,
-                    ),
-                    itemBuilder: (_, index) {
-                      final receiver = receivers[index];
-                      final isBest = bestLuck?.username == receiver.username;
-                      return _RedPacketReceiverTile(
-                        receiver: receiver,
-                        teamId: state?.teamId,
-                        isBest: isBest,
-                      );
-                    },
+            if (showBalanceLink) ...[
+              const SizedBox(height: 10),
+              GestureDetector(
+                onTap: () => ChatKitClient.instance.chatUIConfig.onOpenWalletTap
+                    ?.call(context),
+                behavior: HitTestBehavior.opaque,
+                child: Text(
+                  S.of().moneySavedToBalance,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: Color(0xFF576B95),
                   ),
-          ),
+                ),
+              ),
+            ],
+          ],
+          if (showClaimList) ...[
+            const SizedBox(height: 20),
+            Container(
+              width: double.infinity,
+              color: const Color(0xFFF7F7F7),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+              child: Text(
+                _summaryText(
+                  claimedCount: claimedCount,
+                  totalCount: totalCount,
+                  remainNum: remainNum,
+                  totalAmount: money.amount,
+                  claimedTotal: claimedTotal,
+                ),
+                style: const TextStyle(
+                  fontSize: 13,
+                  color: WeChatMoneyTheme.textSecondary,
+                ),
+              ),
+            ),
+            Expanded(
+              child: receivers.isEmpty
+                  ? Center(
+                      child: Text(
+                        S.of().moneyNoClaimYet,
+                        style: const TextStyle(
+                          fontSize: 14,
+                          color: WeChatMoneyTheme.textHint,
+                        ),
+                      ),
+                    )
+                  : ListView.separated(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      itemCount: receivers.length,
+                      separatorBuilder: (_, __) => const Divider(
+                        height: 1,
+                        color: WeChatMoneyTheme.divider,
+                      ),
+                      itemBuilder: (_, index) {
+                        final receiver = receivers[index];
+                        final isBest = bestLuck?.username == receiver.username;
+                        return _RedPacketReceiverTile(
+                          receiver: receiver,
+                          teamId: state?.teamId,
+                          isBest: isBest,
+                        );
+                      },
+                    ),
+            ),
+          ] else
+            const Spacer(),
           SizedBox(height: bottom + 12),
         ],
       ),

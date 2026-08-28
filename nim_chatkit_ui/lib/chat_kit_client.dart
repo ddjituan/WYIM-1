@@ -85,6 +85,9 @@ class ChatUIConfig {
   void Function(BuildContext context, String conversationId,
       NIMConversationType conversationType)? onDesktopHistoryTap;
 
+  ///红包详情页「已存入零钱」点击回调
+  void Function(BuildContext context)? onOpenWalletTap;
+
   ///长按弹框配置
   PopMenuConfig? popMenuConfig;
 
@@ -175,6 +178,7 @@ class ChatUIConfig {
       this.inputActions,
       this.getMessageBrief,
       this.onDesktopHistoryTap,
+      this.onOpenWalletTap,
       this.showTimeInterval = 5 * 60 * 1000,
       this.isShowAvatar,
       this.onTeamDismissOrLeave,

@@ -2172,20 +2172,9 @@ class ChatViewModel extends ChangeNotifier {
     );
     message.pushConfig = NIMMessagePushConfig(pushEnabled: false);
 
-    NIMMessageTargetConfig? targetConfig;
-    if (conversationType == NIMConversationType.team ||
-        conversationType == NIMConversationType.superTeam) {
-      targetConfig = NIMMessageTargetConfig(
-        receiverIds: <String>[claimerId, packetSenderId],
-        inclusive: true,
-        newMemberVisible: false,
-      );
-    }
-
     sendMessage(
       message,
       pushConfig: NIMMessagePushConfig(pushEnabled: false),
-      targetConfig: targetConfig,
     );
   }
 

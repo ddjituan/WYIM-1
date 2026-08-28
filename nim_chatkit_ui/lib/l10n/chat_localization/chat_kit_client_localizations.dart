@@ -2404,6 +2404,258 @@ abstract class ChatKitClientLocalizations {
   /// **'Transfer'**
   String get moneyActionTransfer;
 
+  /// No description provided for @moneyTeamOwnerOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the group owner can send red packets and transfers'**
+  String get moneyTeamOwnerOnly;
+
+  /// No description provided for @luckyBagAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Lucky Bag'**
+  String get luckyBagAction;
+
+  /// No description provided for @luckyBagSendTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send Lucky Bag'**
+  String get luckyBagSendTitle;
+
+  /// No description provided for @luckyBagSendAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get luckyBagSendAction;
+
+  /// No description provided for @luckyBagPrizeName.
+  ///
+  /// In en, this message translates to:
+  /// **'Prize name'**
+  String get luckyBagPrizeName;
+
+  /// No description provided for @luckyBagPrizeNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter prize name'**
+  String get luckyBagPrizeNameHint;
+
+  /// No description provided for @luckyBagPrizeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Prize'**
+  String get luckyBagPrizeLabel;
+
+  /// No description provided for @luckyBagWinnerSlotsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Winner slots'**
+  String get luckyBagWinnerSlotsLabel;
+
+  /// No description provided for @luckyBagEnterPrizeName.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter prize name'**
+  String get luckyBagEnterPrizeName;
+
+  /// No description provided for @luckyBagWinnerCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Winners'**
+  String get luckyBagWinnerCount;
+
+  /// No description provided for @luckyBagNumRangeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Range 1-20'**
+  String get luckyBagNumRangeHint;
+
+  /// No description provided for @luckyBagJoinCondition.
+  ///
+  /// In en, this message translates to:
+  /// **'Join condition'**
+  String get luckyBagJoinCondition;
+
+  /// No description provided for @luckyBagJoinMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'Join method'**
+  String get luckyBagJoinMethod;
+
+  /// No description provided for @luckyBagCountdownLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Countdown'**
+  String get luckyBagCountdownLabel;
+
+  /// No description provided for @luckyBagDurationMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration'**
+  String get luckyBagDurationMinutes;
+
+  /// No description provided for @luckyBagDurationRangeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Range 1-99 minutes'**
+  String get luckyBagDurationRangeHint;
+
+  /// No description provided for @luckyBagMinuteUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'min'**
+  String get luckyBagMinuteUnit;
+
+  /// No description provided for @luckyBagConditionNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No requirement'**
+  String get luckyBagConditionNone;
+
+  /// No description provided for @luckyBagConditionFollow.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow owner'**
+  String get luckyBagConditionFollow;
+
+  /// No description provided for @luckyBagConditionComment.
+  ///
+  /// In en, this message translates to:
+  /// **'Post a comment'**
+  String get luckyBagConditionComment;
+
+  /// No description provided for @luckyBagMethodTap.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to join'**
+  String get luckyBagMethodTap;
+
+  /// No description provided for @luckyBagMethodComment.
+  ///
+  /// In en, this message translates to:
+  /// **'Comment keyword'**
+  String get luckyBagMethodComment;
+
+  /// No description provided for @luckyBagSelectOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Select'**
+  String get luckyBagSelectOption;
+
+  /// No description provided for @luckyBagOwnerOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the group owner can send a lucky bag'**
+  String get luckyBagOwnerOnly;
+
+  /// No description provided for @luckyBagJoinAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Join'**
+  String get luckyBagJoinAction;
+
+  /// No description provided for @luckyBagResultTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Lucky Bag Result'**
+  String get luckyBagResultTitle;
+
+  /// No description provided for @luckyBagResultWinners.
+  ///
+  /// In en, this message translates to:
+  /// **'Winners'**
+  String get luckyBagResultWinners;
+
+  /// No description provided for @luckyBagResultEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No winners this time'**
+  String get luckyBagResultEmpty;
+
+  /// No description provided for @luckyBagJoinedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} joined'**
+  String luckyBagJoinedCount(int count);
+
+  /// No description provided for @luckyBagKnow.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get luckyBagKnow;
+
+  /// No description provided for @luckyBagJoined.
+  ///
+  /// In en, this message translates to:
+  /// **'Joined'**
+  String get luckyBagJoined;
+
+  /// No description provided for @luckyBagDrawing.
+  ///
+  /// In en, this message translates to:
+  /// **'Drawing'**
+  String get luckyBagDrawing;
+
+  /// No description provided for @luckyBagCountdown.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw in {mm}:{ss}'**
+  String luckyBagCountdown(String mm, String ss);
+
+  /// No description provided for @luckyBagWinnerCountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} winner slots'**
+  String luckyBagWinnerCountLabel(int count);
+
+  /// No description provided for @luckyBagJoinFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to join'**
+  String get luckyBagJoinFailed;
+
+  /// No description provided for @luckyBagJoinCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Join code'**
+  String get luckyBagJoinCode;
+
+  /// No description provided for @luckyBagJoinCodeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter join code'**
+  String get luckyBagJoinCodeHint;
+
+  /// No description provided for @luckyBagEnterJoinCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter join code'**
+  String get luckyBagEnterJoinCode;
+
+  /// No description provided for @luckyBagFixedWinners.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed winners'**
+  String get luckyBagFixedWinners;
+
+  /// No description provided for @luckyBagFixedWinnersHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {count}, optional'**
+  String luckyBagFixedWinnersHint(int count);
+
+  /// No description provided for @luckyBagFixedWinnersSelect.
+  ///
+  /// In en, this message translates to:
+  /// **'Select members'**
+  String get luckyBagFixedWinnersSelect;
+
+  /// No description provided for @luckyBagFixedWinnersOverLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed winners cannot exceed winner count'**
+  String get luckyBagFixedWinnersOverLimit;
+
   /// No description provided for @moneySendRedPacketTitle.
   ///
   /// In en, this message translates to:
@@ -2686,6 +2938,12 @@ abstract class ChatKitClientLocalizations {
   /// **'Refunded'**
   String get moneyBubbleRefunded;
 
+  /// No description provided for @moneyBubbleWasRefunded.
+  ///
+  /// In en, this message translates to:
+  /// **'Was refunded'**
+  String get moneyBubbleWasRefunded;
+
   /// No description provided for @moneyBubbleReceived.
   ///
   /// In en, this message translates to:
@@ -2707,7 +2965,7 @@ abstract class ChatKitClientLocalizations {
   /// No description provided for @moneyBubbleWaitYou.
   ///
   /// In en, this message translates to:
-  /// **'Confirm to receive'**
+  /// **'Please receive'**
   String get moneyBubbleWaitYou;
 
   /// No description provided for @moneyBubbleNoNeedReceive.
@@ -2957,6 +3215,30 @@ abstract class ChatKitClientLocalizations {
   /// **'Received time'**
   String get moneyReceiveTime;
 
+  /// No description provided for @moneyRefundTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund time'**
+  String get moneyRefundTime;
+
+  /// No description provided for @moneyTransferExpiredRefunded.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} did not receive in time, refunded'**
+  String moneyTransferExpiredRefunded(String name);
+
+  /// No description provided for @moneyTransferSelfExpiredRefunded.
+  ///
+  /// In en, this message translates to:
+  /// **'You did not receive in time, refunded'**
+  String get moneyTransferSelfExpiredRefunded;
+
+  /// No description provided for @moneyRefundedToBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Refunded to balance'**
+  String get moneyRefundedToBalance;
+
   /// No description provided for @moneyBillDetail.
   ///
   /// In en, this message translates to:
@@ -2968,6 +3250,12 @@ abstract class ChatKitClientLocalizations {
   /// In en, this message translates to:
   /// **'Balance'**
   String get moneyBalanceLabel;
+
+  /// No description provided for @moneyTransferSavedToBalanceBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Funds deposited to '**
+  String get moneyTransferSavedToBalanceBefore;
 
   /// No description provided for @moneyPaymentMethod.
   ///
@@ -3026,7 +3314,7 @@ abstract class ChatKitClientLocalizations {
   /// No description provided for @moneyConversationPendingTransfer.
   ///
   /// In en, this message translates to:
-  /// **'Pending transfer'**
+  /// **'Please receive'**
   String get moneyConversationPendingTransfer;
 
   /// No description provided for @moneyRedPacketOf.

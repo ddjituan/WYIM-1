@@ -17,6 +17,8 @@ import 'package:nim_chatkit/repo/team_repo.dart';
 import 'package:nim_chatkit/service_locator.dart';
 import 'package:nim_chatkit/services/message/nim_chat_cache.dart';
 import 'package:nim_chatkit/services/team/team_provider.dart';
+import 'package:nim_chatkit_ui/l10n/S.dart' as chat_l10n;
+import 'package:nim_chatkit_ui/view/lucky_bag/lucky_bag_send_page.dart';
 import 'package:nim_core_v2/nim_core.dart';
 import 'package:nim_teamkit_ui/l10n/S.dart';
 import 'package:nim_teamkit_ui/utils/team_extension_utils.dart';
@@ -597,6 +599,11 @@ class _TeamKitManageV2PageState extends State<TeamKitManageV2Page> {
     final role = NIMChatCache.instance.myTeamRole();
     return role == NIMTeamMemberRole.memberRoleOwner ||
         role == NIMTeamMemberRole.memberRoleManager;
+  }
+
+  bool get _isTeamOwner {
+    return NIMChatCache.instance.myTeamRole() ==
+        NIMTeamMemberRole.memberRoleOwner;
   }
 
   bool _isTeamMuted(NIMTeam team) {
@@ -1472,18 +1479,34 @@ class _TeamKitManageV2PageState extends State<TeamKitManageV2Page> {
         child: ListView(
           padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 12),
           children: [
+            // if (_isTeamOwner) ...[
+            //   _buildCard([
+            //     _buildNavTile(
+            //       title: chat_l10n.S.of(context).luckyBagSendTitle,
+            //       onTap: () {
+            //         NavigationHelper.pushPage(
+            //           context,
+            //           (_) => LuckyBagSendPage(teamId: _team.teamId),
+            //         );
+            //       },
+            //     ),
+            //   ]),
+            //   const SizedBox(height: 12),
+            // ],
             _buildCard([
-              _buildNavTile(
-                title: strings.teamManageSetManager,
-                onTap: () {
-                  NavigationHelper.pushPage(
-                    context,
-                    (_) => TeamKitManagerListPage(
-                      tId: _team.teamId,
-                    ),
-                  );
-                },
-              ),
+              if (_isTeamOwner)
+                _buildNavTile(
+                  title: strings.teamManageSetManager,
+                  onTap: () {
+                    NavigationHelper.pushPage(
+                      context,
+                      (_) => TeamKitManagerListPage(
+                        tId: _team.teamId,
+                      ),
+                    );
+                  },
+                ),
+              if (_isTeamOwner) _buildDivider(),
               // _buildDivider(),
               // _buildNavTile(
               //   title: strings.teamManageSensitiveWords,
