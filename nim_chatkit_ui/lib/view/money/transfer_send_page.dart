@@ -1,6 +1,7 @@
 import 'package:common/common.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:nim_chatkit_ui/helper/chat_message_helper.dart';
 import 'package:nim_chatkit_ui/helper/chat_message_user_helper.dart';
 import 'package:nim_chatkit_ui/helper/navigation_helper.dart';
 import 'package:nim_chatkit_ui/l10n/S.dart';
@@ -86,7 +87,10 @@ class _TransferSendPageState extends State<TransferSendPage> {
     }
     final name = _receiverName?.isNotEmpty == true
         ? _receiverName!
-        : await accountId.getUserName();
+        : await ChatMessageHelper.resolveMemberDisplayName(
+            accountId: accountId,
+            teamId: _isGroup ? widget.conversationId : null,
+          );
     final avatar = await accountId.getAvatar();
     if (!mounted) {
       return;

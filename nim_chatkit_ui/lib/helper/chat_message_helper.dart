@@ -601,12 +601,12 @@ class ChatMessageHelper {
               final payload = Map<String, dynamic>.from(decoded);
               final claimTip = RedPacketClaimTipData.fromPayloadMap(payload);
               if (claimTip != null) {
-                final text = claimTip.buildDisplayText(
+                final text = claimTip.buildConversationPreviewBody(
                   i18n: S.of(),
                   viewerAccountId: IMKitClient.account(),
                 );
                 if (text.isNotEmpty) {
-                  brief = text;
+                  brief = '${S.of().moneyConversationRedPacket} $text';
                 }
                 break;
               }
@@ -681,13 +681,45 @@ class ChatMessageHelper {
     return false;
   }
 
-  /// 会话列表预览：跳过红包领取 tips，回退到上一条可展示消息。
+  static Future<String> resolveMemberDisplayName({
+    required String accountId,
+    String? teamId,
+  }) async {
+    if (accountId.isEmpty) {
+      return '';
+    }
+    if (teamId != null && teamId.isNotEmpty) {
+      final teamName = await getUserNickInTeam(teamId, accountId);
+      if (teamName.isNotEmpty) {
+        return teamName;
+      }
+    }
+    final name = await accountId.getUserName();
+    return name.isNotEmpty ? name : accountId;
+  }
+
+  /// 会话列表预览：仅当最后一条是「当前用户不可见」的红包领取 tips 时，
+  /// 回退到上一条可展示消息；可见的领取 tips 保留为最后一条。
   static Future<NIMMessage?> resolveConversationPreviewMessage({
     required String conversationId,
     required NIMLastMessage? lastMessage,
   }) async {
     if (!isRedPacketClaimTipLastMessage(lastMessage)) {
       return null;
+    }
+    final raw = lastMessage?.attachment?.raw;
+    if (raw != null && raw.isNotEmpty) {
+      try {
+        final decoded = jsonDecode(raw);
+        if (decoded is Map) {
+          final tip = RedPacketClaimTipData.fromPayloadMap(
+            Map<String, dynamic>.from(decoded),
+          );
+          if (tip != null && tip.isVisibleTo(IMKitClient.account())) {
+            return null;
+          }
+        }
+      } catch (_) {}
     }
     final option = NIMMessageListOption(
       conversationId: conversationId,
@@ -706,6 +738,10 @@ class ChatMessageHelper {
     for (final chatMessage in result.data!) {
       final message = chatMessage.nimMessage;
       if (!isRedPacketClaimTip(message)) {
+        return message;
+      }
+      final tip = RedPacketClaimTipData.fromMessage(message);
+      if (tip != null && tip.isVisibleTo(IMKitClient.account())) {
         return message;
       }
     }

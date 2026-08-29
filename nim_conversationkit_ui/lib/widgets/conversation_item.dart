@@ -26,6 +26,7 @@ import 'package:netease_plugin_core_kit/netease_plugin_core_kit.dart';
 import 'package:nim_chatkit_ui/helper/chat_message_helper.dart';
 import 'package:nim_chatkit_ui/helper/chat_message_user_helper.dart';
 import 'package:nim_chatkit_ui/l10n/S.dart' as chat_l10n;
+import 'package:nim_chatkit_ui/l10n/chat_localization/chat_kit_client_localizations.dart';
 import 'package:nim_chatkit_ui/model/red_packet_claim_tip.dart';
 import 'package:nim_chatkit_ui/model/revoke_custom_message.dart';
 import 'package:nim_chatkit_ui/view/input/emoji/emoji.dart';
@@ -161,9 +162,17 @@ class ConversationItem extends StatelessWidget {
       lastMessage: lastMsg,
     );
     final moneyPreview = previewMessage != null
-        ? _resolveMoneyLastMessagePreviewFromMessage(context, previewMessage)
-        : _resolveMoneyLastMessagePreview(context);
+        ? await _resolveMoneyLastMessagePreviewFromMessage(
+            context, previewMessage)
+        : await _resolveMoneyLastMessagePreview(context);
+    final claimTipPreview = moneyPreview == null
+        ? await _resolveClaimTipLastMessagePreview(
+            context,
+            previewMessage ?? lastMsg,
+          )
+        : null;
     final content = moneyPreview?.content ??
+        claimTipPreview ??
         (previewMessage != null
             ? ChatMessageHelper.getMessageBrief(previewMessage)
             : await _getLastMessageContent(context));
@@ -174,7 +183,8 @@ class ConversationItem extends StatelessWidget {
     final bool isDraft = draftPreview?.isNotEmpty == true;
     final resolvedContent = isDraft ? draftPreview! : content;
     String? senderName;
-    if (_isGroupConversation) {
+    final isClaimTipPreview = claimTipPreview != null;
+    if (_isGroupConversation && !isClaimTipPreview) {
       bool isHideSenderName = false;
       RevokeCustomMessageData? revokeMessage;
       try {
@@ -251,7 +261,7 @@ class ConversationItem extends StatelessWidget {
   }
 
   /// 解析最后一条红包/转账预览：待我领取时带红色前缀
-  ({String content, String? alertPrefix, bool suppressStoreAlert})?
+  Future<({String content, String? alertPrefix, bool suppressStoreAlert})?>
       _resolveMoneyLastMessagePreview(BuildContext context) {
     return _resolveMoneyLastMessagePreviewFromMessage(
       context,
@@ -259,11 +269,11 @@ class ConversationItem extends StatelessWidget {
     );
   }
 
-  ({String content, String? alertPrefix, bool suppressStoreAlert})?
+  Future<({String content, String? alertPrefix, bool suppressStoreAlert})?>
       _resolveMoneyLastMessagePreviewFromMessage(
     BuildContext context,
     dynamic message,
-  ) {
+  ) async {
     if (message == null || message.messageType != NIMMessageType.custom) {
       return null;
     }
@@ -292,7 +302,7 @@ class ConversationItem extends StatelessWidget {
     final accountId = getIt<IMLoginService>().userInfo?.accountId ?? '';
     final pendingForMe =
         accountId.isNotEmpty && money.canTakeAction(accountId);
-    final l10n = chat_l10n.S.of(context);
+    final l10n = chat_l10n.S.of(context) as ChatKitClientLocalizations;
 
     if (money.isRedPacket) {
       final greeting = money.title.trim().isNotEmpty
@@ -307,8 +317,8 @@ class ConversationItem extends StatelessWidget {
         );
       }
       return (
-        content: greeting,
-        alertPrefix: null,
+        content: '${l10n.moneyConversationRedPacket} $greeting',
+        alertPrefix: null as String?,
         suppressStoreAlert: true,
       );
     }
@@ -330,9 +340,9 @@ class ConversationItem extends StatelessWidget {
         l10n,
         isReceiveEvent: money.isReceiveEvent,
       );
-      final pendingForMe = status == ChatTransferBubbleStatus.pendingReceiver;
-      _clearStaleMoneyPending(money, pendingForMe);
-      if (pendingForMe) {
+      final canReceive = status == ChatTransferBubbleStatus.pendingReceiver;
+      _clearStaleMoneyPending(money, canReceive);
+      if (canReceive) {
         return (
           content: text,
           alertPrefix: l10n.moneyConversationTransfer,
@@ -340,12 +350,79 @@ class ConversationItem extends StatelessWidget {
         );
       }
       return (
-        content: text,
-        alertPrefix: null,
+        content: '${l10n.moneyConversationTransfer} $text',
+        alertPrefix: null as String?,
         suppressStoreAlert: true,
       );
     }
     return null;
+  }
+
+  Future<String?> _resolveClaimTipLastMessagePreview(
+    BuildContext context,
+    dynamic message,
+  ) async {
+    if (message == null || message.messageType != NIMMessageType.custom) {
+      return null;
+    }
+    String? raw;
+    try {
+      raw = message is NIMMessage
+          ? message.attachment?.raw
+          : message.attachment?.raw;
+    } catch (_) {
+      raw = null;
+    }
+    if (raw == null || raw.isEmpty) {
+      return null;
+    }
+    Map<String, dynamic>? payload;
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is Map) {
+        payload = Map<String, dynamic>.from(decoded);
+      }
+    } catch (_) {
+      return null;
+    }
+    if (payload == null) {
+      return null;
+    }
+    final claimTip = RedPacketClaimTipData.fromPayloadMap(payload);
+    if (claimTip == null) {
+      return null;
+    }
+    final viewerId = IMKitClient.account();
+    if (!claimTip.isVisibleTo(viewerId)) {
+      return null;
+    }
+    final l10n = chat_l10n.S.of(context) as ChatKitClientLocalizations;
+    final teamId =
+        _isGroupConversation ? conversationInfo.targetId : null;
+    String? claimerDisplayName;
+    String? packetSenderDisplayName;
+    if (viewerId == claimTip.claimerId) {
+      packetSenderDisplayName =
+          await ChatMessageHelper.resolveMemberDisplayName(
+        accountId: claimTip.packetSenderId,
+        teamId: teamId,
+      );
+    } else {
+      claimerDisplayName = await ChatMessageHelper.resolveMemberDisplayName(
+        accountId: claimTip.claimerId,
+        teamId: teamId,
+      );
+    }
+    final body = claimTip.buildConversationPreviewBody(
+      i18n: l10n,
+      viewerAccountId: viewerId,
+      claimerDisplayName: claimerDisplayName,
+      packetSenderDisplayName: packetSenderDisplayName,
+    );
+    if (body.isEmpty) {
+      return null;
+    }
+    return '${l10n.moneyConversationRedPacket} $body';
   }
 
   /// 本地缓存中该会话是否仍有待领取红包/待接收转账
@@ -474,7 +551,18 @@ class ConversationItem extends StatelessWidget {
       if (decoded is Map<String, dynamic>) {
         final claimTip = RedPacketClaimTipData.fromPayloadMap(decoded);
         if (claimTip != null) {
-          return null;
+          final viewerId = IMKitClient.account();
+          if (!claimTip.isVisibleTo(viewerId)) {
+            return null;
+          }
+          final body = claimTip.buildConversationPreviewBody(
+            i18n: chat_l10n.S.of(context),
+            viewerAccountId: viewerId,
+          );
+          if (body.isEmpty) {
+            return null;
+          }
+          return '${chat_l10n.S.of(context).moneyConversationRedPacket} $body';
         }
         final revokeMessage = RevokeCustomMessageData.fromPayloadMap(decoded);
         if (revokeMessage != null) {

@@ -2,6 +2,7 @@ import 'package:common/common.dart';
 import 'package:flutter/material.dart';
 import 'package:nim_chatkit/im_kit_client.dart';
 import 'package:nim_chatkit_ui/chat_kit_client.dart';
+import 'package:nim_chatkit_ui/helper/chat_message_helper.dart';
 import 'package:nim_chatkit_ui/helper/chat_message_user_helper.dart';
 import 'package:nim_chatkit_ui/helper/navigation_helper.dart';
 import 'package:nim_chatkit_ui/l10n/S.dart';
@@ -69,7 +70,7 @@ class _ChatKitMessageMoneyItemState extends State<ChatKitMessageMoneyItem> {
   }
 
   String? get _targetAccountId {
-    if (money.isTransfer && _isGroupTransfer) {
+    if (money.isTransfer) {
       return money.receiverId;
     }
     if (money.isRedPacket && money.isExclusiveRedPacket) {
@@ -78,15 +79,35 @@ class _ChatKitMessageMoneyItemState extends State<ChatKitMessageMoneyItem> {
     return null;
   }
 
+  String? get _moneyTeamId {
+    if (money.isTransfer) {
+      final teamId = money.transferTeamId;
+      if (teamId != null && teamId.isNotEmpty) {
+        return teamId;
+      }
+    }
+    if (money.isRedPacket) {
+      final teamId = money.effectiveRedPacketState?.teamId;
+      if (teamId != null && teamId.isNotEmpty) {
+        return teamId;
+      }
+    }
+    return null;
+  }
+
+  Future<String> _resolveMemberName(String accountId) async {
+    return ChatMessageHelper.resolveMemberDisplayName(
+      accountId: accountId,
+      teamId: _moneyTeamId,
+    );
+  }
+
   Future<void> _loadTargetDisplayName() async {
     final accountId = _targetAccountId;
     if (accountId == null || accountId.isEmpty) {
       return;
     }
-    var name = await accountId.getUserName();
-    if (name.isEmpty) {
-      name = accountId;
-    }
+    final name = await _resolveMemberName(accountId);
     if (!mounted) {
       return;
     }
@@ -101,10 +122,7 @@ class _ChatKitMessageMoneyItemState extends State<ChatKitMessageMoneyItem> {
     if (accountId.isEmpty) {
       return;
     }
-    var name = await accountId.getUserName();
-    if (name.isEmpty) {
-      name = accountId;
-    }
+    final name = await _resolveMemberName(accountId);
     if (!mounted) {
       return;
     }
@@ -560,7 +578,9 @@ class _ChatKitMessageMoneyItemState extends State<ChatKitMessageMoneyItem> {
         money: money,
         senderDisplayName: _transferSenderLabel,
         peerDisplayName: isTransferSender || observer
-            ? money.receiverId
+            ? (_resolvedTargetName.isNotEmpty
+                ? _resolvedTargetName
+                : money.receiverId)
             : _transferSenderLabel,
         isSelf: isTransferSender,
         observer: observer,

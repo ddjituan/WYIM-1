@@ -1,7 +1,7 @@
 import 'package:common/common.dart';
 import 'package:flutter/material.dart';
 import 'package:nim_chatkit/im_kit_client.dart';
-import 'package:nim_chatkit_ui/helper/chat_message_user_helper.dart';
+import 'package:nim_chatkit_ui/helper/chat_message_helper.dart';
 import 'package:nim_chatkit_ui/helper/navigation_helper.dart';
 import 'package:nim_teamkit_ui/view/pages/team_kit_member_list_page.dart';
 
@@ -68,10 +68,11 @@ class MoneyTeamMemberPicker {
       if (accountId.isEmpty) {
         continue;
       }
-      var displayName = await accountId.getUserName();
-      if (displayName.isEmpty) {
-        displayName = accountId;
-      }
+      final displayName =
+          await ChatMessageHelper.resolveMemberDisplayName(
+        accountId: accountId,
+        teamId: teamId,
+      );
       results.add((accountId: accountId, displayName: displayName));
     }
     return results.isEmpty ? null : results;

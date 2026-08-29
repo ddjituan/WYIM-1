@@ -105,16 +105,43 @@ class RedPacketClaimTipData {
   String buildDisplayText({
     required ChatKitClientLocalizations i18n,
     String? viewerAccountId,
+    String? claimerDisplayName,
+    String? packetSenderDisplayName,
   }) {
     if (!isVisibleTo(viewerAccountId)) {
       return '';
     }
     if (viewerAccountId == claimerId) {
-      final name = _displayName(packetSenderName, packetSenderId);
+      final name = _displayName(
+        packetSenderDisplayName ?? packetSenderName,
+        packetSenderId,
+      );
       return i18n.moneyTipsYouClaimed(name);
     }
-    final name = _displayName(claimerName, claimerId);
+    final name = _displayName(
+      claimerDisplayName ?? claimerName,
+      claimerId,
+    );
     return i18n.moneyTipsClaimedYours(name);
+  }
+
+  /// 会话列表预览用：去掉 tips 前缀 emoji，便于外层拼灰色 `[红包]`。
+  String buildConversationPreviewBody({
+    required ChatKitClientLocalizations i18n,
+    String? viewerAccountId,
+    String? claimerDisplayName,
+    String? packetSenderDisplayName,
+  }) {
+    final text = buildDisplayText(
+      i18n: i18n,
+      viewerAccountId: viewerAccountId,
+      claimerDisplayName: claimerDisplayName,
+      packetSenderDisplayName: packetSenderDisplayName,
+    );
+    if (text.isEmpty) {
+      return '';
+    }
+    return text.replaceFirst(RegExp(r'^🧧\s*'), '');
   }
 
   String _displayName(String? nickname, String fallbackId) {

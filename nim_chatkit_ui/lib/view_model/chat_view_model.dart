@@ -2144,7 +2144,13 @@ class ChatViewModel extends ChangeNotifier {
       return;
     }
 
-    var claimerName = await claimerId.getUserName();
+    var claimerName = await ChatMessageHelper.resolveMemberDisplayName(
+      accountId: claimerId,
+      teamId: conversationType == NIMConversationType.team ||
+              conversationType == NIMConversationType.superTeam
+          ? await sessionId
+          : null,
+    );
     if (claimerName.isEmpty) {
       claimerName = claimerId;
     }

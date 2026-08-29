@@ -1,7 +1,7 @@
 import 'package:common/lucky_bag_models.dart';
 import 'package:flutter/material.dart';
 import 'package:nim_chatkit_ui/chat_kit_client.dart';
-import 'package:nim_chatkit_ui/helper/chat_message_user_helper.dart';
+import 'package:nim_chatkit_ui/helper/chat_message_helper.dart';
 import 'package:nim_chatkit_ui/view/lucky_bag/lucky_bag_button_styles.dart';
 import 'package:nim_chatkit_ui/view/lucky_bag/lucky_bag_dialog_layout.dart';
 import 'package:nim_chatkit_ui/l10n/S.dart';
@@ -10,18 +10,26 @@ import 'package:nim_chatkit_ui/l10n/S.dart';
 Future<void> showLuckyBagResultDialog(
   BuildContext context, {
   required LuckyBagResult result,
+  String teamId = '',
 }) {
   return LuckyBagDialogLayout.showScopedDialog<void>(
     context: context,
     barrierDismissible: true,
-    builder: (ctx) => _LuckyBagResultDialog(result: result),
+    builder: (ctx) => _LuckyBagResultDialog(
+      result: result,
+      teamId: teamId,
+    ),
   );
 }
 
 class _LuckyBagResultDialog extends StatefulWidget {
-  const _LuckyBagResultDialog({required this.result});
+  const _LuckyBagResultDialog({
+    required this.result,
+    this.teamId = '',
+  });
 
   final LuckyBagResult result;
+  final String teamId;
 
   @override
   State<_LuckyBagResultDialog> createState() => _LuckyBagResultDialogState();
@@ -43,7 +51,10 @@ class _LuckyBagResultDialogState extends State<_LuckyBagResultDialog> {
     }
     final map = <String, String>{};
     for (final id in winners) {
-      final name = await id.getUserName();
+      final name = await ChatMessageHelper.resolveMemberDisplayName(
+        accountId: id,
+        teamId: widget.teamId,
+      );
       map[id] = name.isNotEmpty ? name : id;
     }
     if (!mounted) {

@@ -1,6 +1,7 @@
 import 'package:common/common.dart';
 import 'package:flutter/material.dart';
 import 'package:nim_chatkit_ui/chat_kit_client.dart';
+import 'package:nim_chatkit_ui/helper/chat_message_helper.dart';
 import 'package:nim_chatkit_ui/helper/chat_message_user_helper.dart';
 import 'package:nim_chatkit_ui/l10n/S.dart';
 import 'package:nim_chatkit_ui/view/money/wechat_money_theme.dart';
@@ -94,16 +95,23 @@ class _WeChatTransferReceivePageState extends State<WeChatTransferReceivePage> {
   }
 
   Future<void> _resolvePeerName() async {
-    if (_peerName?.isNotEmpty == true) {
-      return;
-    }
     final accountId = widget.isSelf || widget.observer
         ? (widget.money.receiverId ?? '')
         : widget.money.senderId;
     if (accountId.isEmpty) {
       return;
     }
-    final name = await accountId.getUserName();
+    // 已是真实昵称（非账号）时不重复解析
+    if (_peerName != null &&
+        _peerName!.isNotEmpty &&
+        _peerName != accountId) {
+      return;
+    }
+    final teamId = _isGroupTransfer ? widget.money.transferTeamId : null;
+    final name = await ChatMessageHelper.resolveMemberDisplayName(
+      accountId: accountId,
+      teamId: teamId,
+    );
     if (!mounted || name.isEmpty) {
       return;
     }
