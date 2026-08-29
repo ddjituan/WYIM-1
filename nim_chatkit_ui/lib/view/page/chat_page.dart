@@ -2056,7 +2056,7 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
     );
   }
 
-  Widget? _buildPinnedMessageBanner() {
+  Widget? _buildPinnedMessageBanner(ChatViewModel viewModel) {
     final message = _currentPinnedMessage;
     final brief = message == null
         ? (_currentPinnedPreviewText ?? "")
@@ -2078,6 +2078,10 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
         ),
       );
     }
+
+    final bool isNormalMember =
+        (viewModel.myTeamRole ?? NIMTeamMemberRole.memberRoleNormal) ==
+            NIMTeamMemberRole.memberRoleNormal;
 
     return Material(
       color: Colors.white,
@@ -2132,7 +2136,7 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
                 ),
               ),
               IconButton(
-                onPressed: _openPinnedListPage,
+                onPressed: isNormalMember ? null : _openPinnedListPage,
                 padding: EdgeInsets.zero,
                 constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
                 icon: const Icon(Icons.format_list_bulleted_outlined,
@@ -2364,7 +2368,8 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
             _maybeLocateNavigationAnchor(chatViewModel);
             final Widget? loginInfoBanner =
                 _buildLoginInfoBanner(chatViewModel);
-            final Widget? pinnedBanner = _buildPinnedMessageBanner();
+            final Widget? pinnedBanner =
+                _buildPinnedMessageBanner(chatViewModel);
             final Widget? luckyBagCornerEntry =
                 _buildLuckyBagCornerEntry(context);
             final Widget? luckyBagIntro = _buildLuckyBagIntro();

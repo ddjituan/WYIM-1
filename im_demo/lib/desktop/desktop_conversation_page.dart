@@ -58,6 +58,20 @@ class DesktopConversationPageState extends State<DesktopConversationPage> {
   bool _showScrollToTop = false;
   static const double _scrollToTopThreshold = 200.0;
 
+  bool clearSelectedConversation() {
+    if (!mounted) {
+      return false;
+    }
+    if (_selectedConversation == null && _selectedAnchor == null) {
+      return false;
+    }
+    setState(() {
+      _selectedConversation = null;
+      _selectedAnchor = null;
+    });
+    return true;
+  }
+
   @override
   void initState() {
     super.initState();

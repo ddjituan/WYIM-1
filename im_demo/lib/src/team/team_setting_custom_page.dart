@@ -23,6 +23,7 @@ import 'package:nim_chatkit/services/team/team_provider.dart';
 import 'package:nim_core_v2/nim_core.dart';
 import 'package:im_demo/l10n/S.dart' as AppStrings;
 import 'package:nim_teamkit_ui/l10n/S.dart';
+import 'package:nim_teamkit_ui/utils/team_extension_utils.dart';
 import 'package:nim_teamkit_ui/view/pages/team_kit_manage_v2_page.dart';
 import 'package:nim_teamkit_ui/view/pages/team_kit_member_list_page.dart';
 import 'package:nim_teamkit_ui/view/pages/team_kit_member_profile_page.dart';
@@ -536,6 +537,15 @@ class _TeamSettingCustomPageState extends State<TeamSettingCustomPage> {
     final memberList = members ?? <UserInfoWithTeam>[];
     final canInvite = _canInviteMembers(team);
     final restrictMemberInfo = viewModel.memberInfoRestricted;
+    final int virtualMemberCount = (readTeamExtensionInt(
+              team.serverExtension,
+              kTeamExtensionVirtualMemberCount,
+            ) ??
+            0)
+        .clamp(0, 99999)
+        .toInt();
+    final int displayMemberCount = team.memberCount + virtualMemberCount;
+    final int displayMemberLimit = team.memberLimit + virtualMemberCount;
     final privilegedMembers = memberList
       ..sort((a, b) {
         final roleA = a.teamInfo.memberRole;
@@ -569,7 +579,10 @@ class _TeamSettingCustomPageState extends State<TeamSettingCustomPage> {
             child: Row(
               children: [
                 Text(
-                  appStrings.teamSettingsNormalMembersTitle,
+                  appStrings.teamSettingMembersTitle(
+                    displayMemberCount,
+                    displayMemberLimit,
+                  ),
                   style: const TextStyle(
                     fontSize: 16,
                     color: CommonColors.color_333333,
@@ -893,44 +906,49 @@ class _TeamSettingCustomPageState extends State<TeamSettingCustomPage> {
     }
 
     rows.add(_buildDividerLine());
-    rows.add(
-      buildActionRow(
-        title: isGroupTeam
-            ? S.of(context).teamGroupQuit
-            : isOwner
-                ? S.of(context).teamAdvancedDismiss
-                : S.of(context).teamAdvancedQuit,
-        onTap: () {
-          final title = isGroupTeam
+    final isNormal =
+        (getIt<IMLoginService>().userInfo?.gender ?? CustomUserType.normal) ==
+            CustomUserType.normal;
+    if (!isNormal) {
+      rows.add(
+        buildActionRow(
+          title: isGroupTeam
               ? S.of(context).teamGroupQuit
               : isOwner
                   ? S.of(context).teamAdvancedDismiss
-                  : S.of(context).teamAdvancedQuit;
-          final content = isGroupTeam
-              ? S.of(context).teamQuitGroupTeamQuery
-              : isOwner
-                  ? S.of(context).teamDismissAdvancedTeamQuery
-                  : S.of(context).teamQuitAdvancedTeamQuery;
+                  : S.of(context).teamAdvancedQuit,
+          onTap: () {
+            final title = isGroupTeam
+                ? S.of(context).teamGroupQuit
+                : isOwner
+                    ? S.of(context).teamAdvancedDismiss
+                    : S.of(context).teamAdvancedQuit;
+            final content = isGroupTeam
+                ? S.of(context).teamQuitGroupTeamQuery
+                : isOwner
+                    ? S.of(context).teamDismissAdvancedTeamQuery
+                    : S.of(context).teamQuitAdvancedTeamQuery;
 
-          showCommonDialog(
-            context: context,
-            title: title,
-            content: content,
-            positiveContent: S.of(context).teamConfirm,
-            navigateContent: S.of(context).teamCancel,
-          ).then((value) {
-            if (value == true) {
-              if (isGroupTeam || !isOwner) {
-                _quitTeam();
-              } else {
-                _dismissTeam();
+            showCommonDialog(
+              context: context,
+              title: title,
+              content: content,
+              positiveContent: S.of(context).teamConfirm,
+              navigateContent: S.of(context).teamCancel,
+            ).then((value) {
+              if (value == true) {
+                if (isGroupTeam || !isOwner) {
+                  _quitTeam();
+                } else {
+                  _dismissTeam();
+                }
               }
-            }
-          });
-        },
-        textColor: const Color(0xFFE6605C),
-      ),
-    );
+            });
+          },
+          textColor: const Color(0xFFE6605C),
+        ),
+      );
+    }
 
     return Column(children: rows);
   }
@@ -1029,8 +1047,6 @@ class _TeamSettingCustomPageState extends State<TeamSettingCustomPage> {
         builder: (context, vm, _) {
           final appStrings = AppStrings.S.of(context);
           final teamWithMember = vm.teamWithMember;
-
-          print("ddd==intro: ${vm.teamWithMember?.team.toJson()}");
           final members = vm.userInfoData;
           final canEdit =
               teamWithMember != null && _canEditTeamInfo(teamWithMember);

@@ -91,6 +91,7 @@ class HomePageState extends State<HomePage>
     implements DesktopChatNavigator {
   static const int _discoverTabIndex = 2;
   static const int _mineTabIndex = 3;
+  static const Duration _windowsEscPopDebounce = Duration(milliseconds: 350);
 
   GlobalKey<DesktopConversationPageState> _desktopConversationKey =
       GlobalKey<DesktopConversationPageState>();
@@ -177,6 +178,7 @@ class HomePageState extends State<HomePage>
 
   bool _isAppForeground = true;
   DateTime? _lastMessageFeedbackAt;
+  DateTime? _lastWindowsEscPopAt;
   static const Duration _messageFeedbackInterval = Duration(seconds: 1);
 
   bool _canTriggerMessageFeedback() {
@@ -1250,7 +1252,7 @@ class HomePageState extends State<HomePage>
     BuildContext context,
     List<NavigationBarData> tabs,
   ) {
-    return Scaffold(
+    final scaffold = Scaffold(
       resizeToAvoidBottomInset: false,
       backgroundColor: const Color(0xffeff1f4),
       body: Container(
@@ -1298,6 +1300,46 @@ class HomePageState extends State<HomePage>
         ),
       ),
     );
+
+    if (!Platform.isWindows) {
+      return scaffold;
+    }
+
+    return Focus(
+      autofocus: true,
+      onKeyEvent: (node, event) {
+        if (event is! KeyDownEvent ||
+            event.logicalKey != LogicalKeyboardKey.escape) {
+          return KeyEventResult.ignored;
+        }
+        unawaited(_handleWindowsEscPressed());
+        return KeyEventResult.handled;
+      },
+      child: scaffold,
+    );
+  }
+
+  Future<void> _handleWindowsEscPressed() async {
+    if (!mounted || !Platform.isWindows) {
+      return;
+    }
+
+    final navigator = Navigator.of(context);
+    if (navigator.canPop()) {
+      final now = DateTime.now();
+      final lastPopAt = _lastWindowsEscPopAt;
+      if (lastPopAt != null &&
+          now.difference(lastPopAt) < _windowsEscPopDebounce) {
+        return;
+      }
+      _lastWindowsEscPopAt = now;
+      await navigator.maybePop();
+      return;
+    }
+
+    if (currentIndex == 0) {
+      _desktopConversationKey.currentState?.clearSelectedConversation();
+    }
   }
 
   Widget _buildDesktopNavigation(
