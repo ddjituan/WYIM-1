@@ -111,6 +111,10 @@ class RedPacketClaimTipData {
     if (!isVisibleTo(viewerAccountId)) {
       return '';
     }
+    // 自己领取自己发的红包
+    if (claimerId == packetSenderId) {
+      return i18n.moneyTipsYouClaimedOwn;
+    }
     if (viewerAccountId == claimerId) {
       final name = _displayName(
         packetSenderDisplayName ?? packetSenderName,

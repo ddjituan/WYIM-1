@@ -1767,6 +1767,9 @@ class ChatKitClientLocalizationsEn extends ChatKitClientLocalizations {
   }
 
   @override
+  String get moneyTipsYouClaimedOwn => '🧧 You claimed your own red packet';
+
+  @override
   String moneyTipsClaimedYours(String name) {
     return '🧧 $name claimed your red packet';
   }

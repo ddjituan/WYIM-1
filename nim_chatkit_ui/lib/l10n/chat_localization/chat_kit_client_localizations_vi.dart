@@ -1770,6 +1770,9 @@ class ChatKitClientLocalizationsVi extends ChatKitClientLocalizations {
   }
 
   @override
+  String get moneyTipsYouClaimedOwn => '🧧 Bạn đã nhận lì xì của chính mình';
+
+  @override
   String moneyTipsClaimedYours(String name) {
     return '🧧 $name đã nhận lì xì của bạn';
   }

@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:netease_common_ui/utils/color_utils.dart';
 
 class MemberLevel {
-  static const int levelPrefix = 1000000000;
+  static const int levelPrefix = 10000000000;
 
   static const int l0 = levelPrefix;
   static const int l1 = levelPrefix + 1;

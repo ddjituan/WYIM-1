@@ -31,6 +31,7 @@ import 'package:provider/provider.dart';
 import '../../../chat_kit_client.dart';
 import '../../../helper/chat_message_helper.dart';
 import '../../../helper/navigation_helper.dart';
+import '../../../model/red_packet_claim_tip.dart';
 import '../../../view_model/chat_view_model.dart';
 import 'chat_kit_super_tooltip.dart';
 import 'chat_message_preview.dart';
@@ -459,6 +460,9 @@ class ChatKitMessagePopMenu {
   }
 
   bool _showQuickReaction(ChatUIConfig? config, ChatMessage message) {
+    if (_isMoneyRelatedMessage(message)) {
+      return false;
+    }
     if (config?.popMenuConfig?.enableQuickReaction == false) {
       return false;
     }
@@ -927,6 +931,9 @@ class ChatKitMessagePopMenu {
   }
 
   bool _shouldShowReadStatus(ChatUIConfig? config, ChatMessage message) {
+    if (_isMoneyRelatedMessage(message)) {
+      return false;
+    }
     if (config?.popMenuConfig?.enableReadStatus == false) {
       return false;
     }
@@ -940,6 +947,29 @@ class ChatKitMessagePopMenu {
     return type == NIMConversationType.p2p ||
         type == NIMConversationType.team ||
         type == NIMConversationType.superTeam;
+  }
+
+  bool _isMoneyRelatedMessage(ChatMessage message) {
+    final nimMessage = message.nimMessage;
+    if (nimMessage.messageType != NIMMessageType.custom) {
+      return false;
+    }
+    if (RedPacketClaimTipData.fromMessage(nimMessage) != null) {
+      return true;
+    }
+    String? raw;
+    try {
+      raw = nimMessage.attachment?.raw;
+    } catch (_) {
+      raw = null;
+    }
+    return ChatMoneyMessage.fromAttachment(
+          customMessageKey: nimMessage.text,
+          raw: raw,
+          fallbackSenderId: nimMessage.senderId,
+          fallbackCreateTime: nimMessage.createTime,
+        ) !=
+        null;
   }
 
   bool _messageHavePined(ChatMessage message) {
@@ -1276,9 +1306,25 @@ class ChatKitMessagePopMenu {
 
   List<Widget> _buildLongPressTipItem(
       BuildContext context, ChatUIConfig? config, ChatMessage message) {
-    // final bool isTextMessage =
-    //     message.nimMessage.messageType == NIMMessageType.text;
-    final firstRowList = [
+    // 红包 / 转账相关消息：菜单仅保留「回复」「删除」
+    final List<Map<String, String>> firstRowList;
+    if (_isMoneyRelatedMessage(message)) {
+      firstRowList = [
+        if (_showReply(config, message))
+          {
+            "label": S.of(context).chatMessageActionReply,
+            "id": replyMessageId,
+            "icon": "images/ic_chat_reply.svg"
+          },
+        if (config?.popMenuConfig?.enableDelete != false)
+          {
+            "label": S.of(context).chatMessageActionDelete,
+            "id": deleteMessageId,
+            "icon": "images/ic_chat_delete.svg"
+          },
+      ];
+    } else {
+      firstRowList = [
       // if (isTextMessage)
       //   {
       //     "label": MaterialLocalizations.of(context).selectAllButtonLabel,
@@ -1380,7 +1426,8 @@ class ChatKitMessagePopMenu {
           "id": revokeMessageId,
           "icon": "images/ic_chat_revoke.svg"
         }
-    ];
+      ];
+    }
     return firstRowList
         .map(
           (item) => itemInkWell(

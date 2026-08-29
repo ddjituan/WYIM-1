@@ -1102,6 +1102,7 @@
   ,"moneyBubbleNoNeedClaim":"No need to claim"
   ,"moneyTipsYouClaimed":"🧧 You claimed {name}'s red packet"
   ,"@moneyTipsYouClaimed":{"placeholders":{"name":{"type":"String"}}}
+  ,"moneyTipsYouClaimedOwn":"🧧 You claimed your own red packet"
   ,"moneyTipsClaimedYours":"🧧 {name} claimed your red packet"
   ,"@moneyTipsClaimedYours":{"placeholders":{"name":{"type":"String"}}}
   ,"moneyBubbleExclusiveFor":"Red packet for {name}"

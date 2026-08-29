@@ -1097,6 +1097,7 @@
   ,"moneyBubbleNoNeedClaim":"Bạn không cần nhận lì xì"
   ,"moneyTipsYouClaimed":"🧧 Bạn đã nhận lì xì của {name}"
   ,"@moneyTipsYouClaimed":{"placeholders":{"name":{"type":"String"}}}
+  ,"moneyTipsYouClaimedOwn":"🧧 Bạn đã nhận lì xì của chính mình"
   ,"moneyTipsClaimedYours":"🧧 {name} đã nhận lì xì của bạn"
   ,"@moneyTipsClaimedYours":{"placeholders":{"name":{"type":"String"}}}
   ,"moneyBubbleExclusiveFor":"Lì xì cho {name}"

@@ -3155,6 +3155,12 @@ abstract class ChatKitClientLocalizations {
   /// **'🧧 You claimed {name}\'s red packet'**
   String moneyTipsYouClaimed(String name);
 
+  /// No description provided for @moneyTipsYouClaimedOwn.
+  ///
+  /// In en, this message translates to:
+  /// **'🧧 You claimed your own red packet'**
+  String get moneyTipsYouClaimedOwn;
+
   /// No description provided for @moneyTipsClaimedYours.
   ///
   /// In en, this message translates to:

@@ -2139,8 +2139,7 @@ class ChatViewModel extends ChangeNotifier {
     final claimerId = IMKitClient.account();
     if (claimerId == null ||
         claimerId.isEmpty ||
-        packetSenderId.isEmpty ||
-        claimerId == packetSenderId) {
+        packetSenderId.isEmpty) {
       return;
     }
 

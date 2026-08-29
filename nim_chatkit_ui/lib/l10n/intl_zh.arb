@@ -1102,6 +1102,7 @@
   ,"moneyBubbleNoNeedClaim":"你无需领取"
   ,"moneyTipsYouClaimed":"🧧 你领取了{name}的红包"
   ,"@moneyTipsYouClaimed":{"placeholders":{"name":{"type":"String"}}}
+  ,"moneyTipsYouClaimedOwn":"🧧 你领取了自己的红包"
   ,"moneyTipsClaimedYours":"🧧 {name}领取了你的红包"
   ,"@moneyTipsClaimedYours":{"placeholders":{"name":{"type":"String"}}}
   ,"moneyBubbleExclusiveFor":"给{name}的红包"

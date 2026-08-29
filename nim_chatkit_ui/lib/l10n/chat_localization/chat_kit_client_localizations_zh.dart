@@ -1727,6 +1727,9 @@ class ChatKitClientLocalizationsZh extends ChatKitClientLocalizations {
   }
 
   @override
+  String get moneyTipsYouClaimedOwn => '🧧 你领取了自己的红包';
+
+  @override
   String moneyTipsClaimedYours(String name) {
     return '🧧 $name领取了你的红包';
   }
