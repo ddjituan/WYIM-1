@@ -655,6 +655,17 @@ class ChatMoneyMessage {
     return effectiveRedPacketState?.resolvedExclusiveReceiverId;
   }
 
+  /// 从消息 attachment 的 receivers 读取当前用户领取金额。
+  String? claimedBonusForUser(String accountId) {
+    final receivers = redPacketState?.receivers ?? const [];
+    for (final receiver in receivers.reversed) {
+      if (receiver.username == accountId && receiver.bonus.isNotEmpty) {
+        return receiver.bonus;
+      }
+    }
+    return null;
+  }
+
   bool canTakeAction(String accountId) {
     if (isRedPacket) {
       return _canGrabRedPacket(accountId);

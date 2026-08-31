@@ -368,26 +368,7 @@ class _MoneyFeatureDebugPageState extends State<MoneyFeatureDebugPage> {
   }
 
   String? _resolveRedPacketClaimAmount(ChatMoneyMessage money) {
-    final receivers = money.effectiveRedPacketState?.receivers ?? [];
-    for (final receiver in receivers.reversed) {
-      if (receiver.username == _selfAccount && receiver.bonus.isNotEmpty) {
-        return receiver.bonus;
-      }
-    }
-
-    try {
-      final followup = money.buildFollowup(operatorId: _selfAccount);
-      final updatedReceivers =
-          followup.effectiveRedPacketState?.receivers ?? [];
-      for (final receiver in updatedReceivers.reversed) {
-        if (receiver.username == _selfAccount && receiver.bonus.isNotEmpty) {
-          return receiver.bonus;
-        }
-      }
-    } catch (_) {
-      // ignore
-    }
-    return null;
+    return money.claimedBonusForUser(_selfAccount);
   }
 
   Future<String?> _consumeRedPacketLocally(

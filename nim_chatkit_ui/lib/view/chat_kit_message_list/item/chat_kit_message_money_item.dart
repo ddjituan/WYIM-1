@@ -426,26 +426,7 @@ class _ChatKitMessageMoneyItemState extends State<ChatKitMessageMoneyItem> {
   }
 
   String? _resolveSelfClaimedAmount(String accountId) {
-    final state = money.effectiveRedPacketState;
-    for (final receiver in (state?.receivers ?? const []).reversed) {
-      if (receiver.username == accountId && receiver.bonus.isNotEmpty) {
-        return receiver.bonus;
-      }
-    }
-    try {
-      final followup = money.buildFollowup(operatorId: accountId);
-      for (final receiver
-          in (followup.effectiveRedPacketState?.receivers ?? const [])
-              .reversed) {
-        if (receiver.username == accountId && receiver.bonus.isNotEmpty) {
-          return receiver.bonus;
-        }
-      }
-      if (followup.amount.isNotEmpty) {
-        return followup.amount;
-      }
-    } catch (_) {}
-    return null;
+    return money.claimedBonusForUser(accountId);
   }
 
   Future<void> _openRedPacketDetail(

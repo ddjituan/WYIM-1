@@ -860,67 +860,69 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
       return null;
     }
     unawaited(MoneyPendingStore.instance.clearByTradeNo(tradeNo));
-    try {
-      final followup = money.buildFollowup(operatorId: currentAccount);
-      if (mounted) {
-        final senderName = _userAvatarInfo.name.isNotEmpty
-            ? _userAvatarInfo.name
-            : (nimMessage.senderId ?? money.senderId);
-        unawaited(
-          context.read<ChatViewModel>().sendRedPacketClaimTip(
-                packetSenderId: money.senderId,
-                packetSenderName: senderName,
-              ),
-        );
-      }
-      final amount = followup.amount.isNotEmpty
-          ? followup.amount
-          : (_resolveRedPacketClaimAmount(money, currentAccount) ?? '');
-      return amount;
-    } catch (error, stackTrace) {
-      if (mounted) {
-        final senderName = _userAvatarInfo.name.isNotEmpty
-            ? _userAvatarInfo.name
-            : (nimMessage.senderId ?? money.senderId);
-        unawaited(
-          context.read<ChatViewModel>().sendRedPacketClaimTip(
-                packetSenderId: money.senderId,
-                packetSenderName: senderName,
-              ),
-        );
-      }
-      final fallbackAmount =
-          _resolveRedPacketClaimAmount(money, currentAccount) ?? '';
-      return fallbackAmount;
+    if (mounted) {
+      final senderName = _userAvatarInfo.name.isNotEmpty
+          ? _userAvatarInfo.name
+          : (nimMessage.senderId ?? money.senderId);
+      unawaited(
+        context.read<ChatViewModel>().sendRedPacketClaimTip(
+              packetSenderId: money.senderId,
+              packetSenderName: senderName,
+            ),
+      );
     }
+    return _fetchRedPacketClaimAmountFromMessage(nimMessage, currentAccount);
+  }
+
+  Future<String?> _fetchRedPacketClaimAmountFromMessage(
+    NIMMessage nimMessage,
+    String accountId,
+  ) async {
+    final clientId = nimMessage.messageClientId;
+    if (clientId == null || clientId.isEmpty) {
+      return _resolveRedPacketClaimAmount(nimMessage, accountId);
+    }
+
+    const delays = <Duration>[
+      Duration.zero,
+      Duration(milliseconds: 300),
+      Duration(milliseconds: 700),
+      Duration(milliseconds: 1500),
+    ];
+
+    var latestMessage = nimMessage;
+    for (final delay in delays) {
+      if (delay > Duration.zero) {
+        await Future<void>.delayed(delay);
+      }
+      if (!mounted) {
+        return null;
+      }
+
+      final amount = _resolveRedPacketClaimAmount(latestMessage, accountId);
+      if (amount != null) {
+        return amount;
+      }
+
+      final result = await NimCore.instance.messageService.getMessageListByIds(
+        messageClientIds: [clientId],
+      );
+      if (!result.isSuccess ||
+          result.data == null ||
+          result.data!.isEmpty) {
+        continue;
+      }
+      latestMessage = result.data!.first;
+    }
+    return _resolveRedPacketClaimAmount(latestMessage, accountId);
   }
 
   String? _resolveRedPacketClaimAmount(
-    ChatMoneyMessage money,
+    NIMMessage nimMessage,
     String accountId,
   ) {
-    final cachedReceivers = money.effectiveRedPacketState?.receivers ?? [];
-    for (final receiver in cachedReceivers.reversed) {
-      if (receiver.username == accountId && receiver.bonus.isNotEmpty) {
-        return receiver.bonus;
-      }
-    }
-
-    try {
-      final followup = money.buildFollowup(operatorId: accountId);
-      final receivers = followup.effectiveRedPacketState?.receivers ?? [];
-      for (final receiver in receivers.reversed) {
-        if (receiver.username == accountId && receiver.bonus.isNotEmpty) {
-          return receiver.bonus;
-        }
-      }
-      if (followup.amount.isNotEmpty) {
-        return followup.amount;
-      }
-    } catch (_) {
-      // ignore local estimate failure
-    }
-    return null;
+    final money = _parseMoneyMessage(nimMessage);
+    return money?.claimedBonusForUser(accountId);
   }
 
   Future<bool?> _handleMoneyMessageTap(
