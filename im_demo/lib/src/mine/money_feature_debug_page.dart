@@ -169,7 +169,7 @@ class _MoneyFeatureDebugPageState extends State<MoneyFeatureDebugPage> {
       remainAmount: effectiveAmount,
       num: effectiveCount,
       remainNum: effectiveCount,
-      expiredTs: now + const Duration(hours: 24).inMilliseconds,
+      state: ChatRedPacketState.stateCreated,
       subType: subType,
       teamId: teamId,
       toUsername: toUsername,
@@ -443,14 +443,13 @@ class _MoneyFeatureDebugPageState extends State<MoneyFeatureDebugPage> {
       _log('API 响应: responseCode=$code');
       if (code != MoneyApiService.success) {
         ChatToast.toast(
-          MoneyApiService.transferActionMessageForCode(
-            code,
-            isReject: false,
-          ),
+          MoneyApiService.receiveTransferMessageForCode(code),
         );
         return false;
       }
-      ChatToast.toast('收款成功');
+      ChatToast.toast(
+        MoneyApiService.receiveTransferMessageForCode(code),
+      );
       return true;
     }
 
@@ -474,7 +473,7 @@ class _MoneyFeatureDebugPageState extends State<MoneyFeatureDebugPage> {
       _log('API 响应: responseCode=$code');
       if (code != MoneyApiService.success) {
         ChatToast.toast(
-          MoneyApiService.transferActionMessageForCode(code, isReject: true),
+          MoneyApiService.rejectTransferMessageForCode(code),
         );
         return false;
       }

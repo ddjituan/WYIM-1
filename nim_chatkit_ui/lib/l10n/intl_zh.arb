@@ -1012,6 +1012,8 @@
   ,"@luckyBagWinnersCount":{"placeholders":{"count":{"type":"int"}}}
   ,"luckyBagWinnerObtained":"获得"
   ,"luckyBagDrawing":"开奖中"
+  ,"luckyBagInProgress":"进行中"
+  ,"luckyBagDrawn":"已开奖"
   ,"luckyBagCountdown":"{mm}:{ss}后开奖"
   ,"@luckyBagCountdown":{"placeholders":{"mm":{"type":"String"},"ss":{"type":"String"}}}
   ,"luckyBagWinnerCountLabel":"中奖名额 {count}"

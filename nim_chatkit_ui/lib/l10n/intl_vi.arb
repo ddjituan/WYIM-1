@@ -1007,6 +1007,8 @@
   ,"@luckyBagWinnersCount":{"placeholders":{"count":{"type":"int"}}}
   ,"luckyBagWinnerObtained":"Trúng"
   ,"luckyBagDrawing":"Đang mở thưởng"
+  ,"luckyBagInProgress":"Đang diễn ra"
+  ,"luckyBagDrawn":"Đã mở thưởng"
   ,"luckyBagCountdown":"Mở thưởng sau {mm}:{ss}"
   ,"@luckyBagCountdown":{"placeholders":{"mm":{"type":"String"},"ss":{"type":"String"}}}
   ,"luckyBagWinnerCountLabel":"{count} suất trúng"

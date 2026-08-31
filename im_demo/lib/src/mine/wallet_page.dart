@@ -30,6 +30,7 @@ class _WalletPageState extends State<WalletPage> {
 
   NIMUserInfo? _userInfo;
   bool _loading = true;
+  bool _refreshingBalance = false;
 
   @override
   void initState() {
@@ -69,6 +70,37 @@ class _WalletPageState extends State<WalletPage> {
       _userInfo = value;
       _loading = false;
     });
+  }
+
+  Future<void> _refreshBalance() async {
+    if (_refreshingBalance) {
+      return;
+    }
+    setState(() => _refreshingBalance = true);
+    try {
+      final code = await MoneyApiService.refreshBalance();
+      if (!mounted) {
+        return;
+      }
+      if (code != MoneyApiService.success) {
+        ChatToast.toast(MoneyApiService.refreshBalanceMessageForCode(code));
+        return;
+      }
+      final value = await _loginService.getUserInfo();
+      if (!mounted) {
+        return;
+      }
+      setState(() => _userInfo = value);
+      ChatToast.toast(MoneyApiService.refreshBalanceMessageForCode(code));
+    } catch (_) {
+      if (mounted) {
+        ChatToast.toast('刷新失败，请稍后重试');
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _refreshingBalance = false);
+      }
+    }
   }
 
   String _formatBalance(String? raw) {
@@ -205,14 +237,24 @@ class _WalletPageState extends State<WalletPage> {
                               const SizedBox(width: 10),
                               GestureDetector(
                                 behavior: HitTestBehavior.opaque,
-                                onTap: _refreshUserInfo,
-                                child: const Padding(
-                                  padding: EdgeInsets.all(6),
-                                  child: Icon(
-                                    Icons.refresh,
-                                    size: 22,
-                                    color: _textSecondary,
-                                  ),
+                                onTap:
+                                    _refreshingBalance ? null : _refreshBalance,
+                                child: Padding(
+                                  padding: const EdgeInsets.all(6),
+                                  child: _refreshingBalance
+                                      ? const SizedBox(
+                                          width: 22,
+                                          height: 22,
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                            color: _textSecondary,
+                                          ),
+                                        )
+                                      : const Icon(
+                                          Icons.refresh,
+                                          size: 22,
+                                          color: _textSecondary,
+                                        ),
                                 ),
                               ),
                             ],

@@ -4,8 +4,9 @@ import 'package:common/common.dart';
 import 'package:flutter/material.dart';
 import 'package:nim_chatkit_ui/chat_kit_client.dart';
 import 'package:nim_chatkit_ui/l10n/S.dart';
+import 'package:nim_chatkit_ui/view/lucky_bag/lucky_bag_countdown_text.dart';
 
-/// 群聊顶部进行中福袋条：奖品 / 倒计时 / 参与人数 / 参与按钮
+/// 群聊顶部福袋条：奖品 / 状态 / 参与人数 / 参与按钮
 class LuckyBagBanner extends StatefulWidget {
   const LuckyBagBanner({
     super.key,
@@ -13,14 +14,12 @@ class LuckyBagBanner extends StatefulWidget {
     required this.joined,
     required this.joining,
     required this.onJoin,
-    this.onDismiss,
   });
 
   final LuckyBagInfo info;
   final bool joined;
   final bool joining;
   final VoidCallback onJoin;
-  final VoidCallback? onDismiss;
 
   @override
   State<LuckyBagBanner> createState() => _LuckyBagBannerState();
@@ -28,27 +27,15 @@ class LuckyBagBanner extends StatefulWidget {
 
 class _LuckyBagBannerState extends State<LuckyBagBanner> {
   Timer? _timer;
-  Duration _remain = Duration.zero;
 
   @override
   void initState() {
     super.initState();
-    _refreshRemain();
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (!mounted) {
-        return;
+      if (mounted) {
+        setState(() {});
       }
-      _refreshRemain();
     });
-  }
-
-  @override
-  void didUpdateWidget(covariant LuckyBagBanner oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.info.drawTs != widget.info.drawTs ||
-        oldWidget.info.id != widget.info.id) {
-      _refreshRemain();
-    }
   }
 
   @override
@@ -57,37 +44,12 @@ class _LuckyBagBannerState extends State<LuckyBagBanner> {
     super.dispose();
   }
 
-  void _refreshRemain() {
-    final endMs = LuckyBagInfo.normalizeEpochMs(widget.info.drawTs);
-    final now = DateTime.now().millisecondsSinceEpoch;
-    final next = endMs > now
-        ? Duration(milliseconds: endMs - now)
-        : Duration.zero;
-    if (next != _remain) {
-      setState(() => _remain = next);
-    }
-    if (next == Duration.zero && widget.info.drawTs > 0) {
-      widget.onDismiss?.call();
-    }
-  }
-
-  String _formatRemain(Duration d) {
-    final total = d.inSeconds;
-    if (total <= 0) {
-      return S.of().luckyBagDrawing;
-    }
-    final m = total ~/ 60;
-    final s = total % 60;
-    return S.of().luckyBagCountdown(
-          m.toString().padLeft(2, '0'),
-          s.toString().padLeft(2, '0'),
-        );
-  }
-
   @override
   Widget build(BuildContext context) {
     final info = widget.info;
-    final canJoin = !widget.joined && !widget.joining && info.isOpen;
+    final l10n = S.of(context) as ChatKitClientLocalizations;
+    final canJoin = !widget.joined && !widget.joining && info.canJoin;
+    final statusText = LuckyBagCountdownText.statusText(info, l10n);
 
     return Material(
       color: Colors.transparent,
@@ -112,11 +74,28 @@ class _LuckyBagBannerState extends State<LuckyBagBanner> {
         ),
         child: Row(
           children: [
-            Image.asset(
-              'images/luckybag/ic_lucky_bag.png',
-              package: kPackage,
+            SizedBox(
               width: 44,
               height: 44,
+              child: Stack(
+                alignment: Alignment.bottomCenter,
+                children: [
+                  Image.asset(
+                    'images/luckybag/ic_lucky_bag.png',
+                    package: kPackage,
+                    width: 44,
+                    height: 44,
+                  ),
+                  if (info.shouldShowCountdown)
+                    Positioned(
+                      bottom: 0,
+                      child: LuckyBagCountdownText(
+                        info: info,
+                        overlayStyle: true,
+                      ),
+                    ),
+                ],
+              ),
             ),
             const SizedBox(width: 10),
             Expanded(
@@ -137,7 +116,7 @@ class _LuckyBagBannerState extends State<LuckyBagBanner> {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    '${S.of().luckyBagJoinedCount(info.joinNum)} · ${_formatRemain(_remain)}',
+                    '${S.of().luckyBagJoinedCount(info.joinNum)} · $statusText',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(

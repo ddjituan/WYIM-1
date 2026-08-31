@@ -789,13 +789,11 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
     if (!money.isRedPacket) {
       return false;
     }
-    final state = money.effectiveRedPacketState;
-    if (state != null &&
-        state.expiredTs > 0 &&
-        ChatMoneyMessage.isEpochExpired(state.expiredTs)) {
+    if (money.isRedPacketExpired) {
       ChatToast.toast(S.of().moneyToastExpired);
       return true;
     }
+    final state = money.effectiveRedPacketState;
     if (state != null &&
         state.receivers.any((receiver) => receiver.username == accountId)) {
       ChatToast.toast(S.of().moneyBubbleClaimed);
@@ -823,17 +821,13 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
     }
     if (!money.canTakeAction(currentAccount)) {
       if (money.isTransfer) {
-        final expiredTs = money.transferExpiredTs;
-        if (expiredTs != null &&
-            expiredTs > 0 &&
-            ChatMoneyMessage.isEpochExpired(expiredTs)) {
+        if (money.isTransferExpired) {
           ChatToast.toast(
-            MoneyApiService.transferActionMessageForCode(20004,
-                isReject: false),
+            MoneyApiService.receiveTransferMessageForCode(20004),
           );
         }
-      } else if (!_toastRedPacketGrabBlocked(money, currentAccount)) {
-        ChatToast.toast(S.of().moneyToastExpired);
+      } else {
+        _toastRedPacketGrabBlocked(money, currentAccount);
       }
       return null;
     }
@@ -857,6 +851,10 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
       return null;
     }
     if (code != MoneyApiService.success) {
+      if (code == 20003) {
+        money.markExpiredByAction();
+        unawaited(MoneyPendingStore.instance.clearByTradeNo(tradeNo));
+      }
       final message = MoneyApiService.grabRedPacketMessageForCode(code);
       ChatToast.toast(message);
       return null;
@@ -932,16 +930,10 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
       return null;
     }
     if (!money.canTakeAction(currentAccount)) {
-      if (money.isTransfer) {
-        final expiredTs = money.transferExpiredTs;
-        if (expiredTs != null &&
-            expiredTs > 0 &&
-            ChatMoneyMessage.isEpochExpired(expiredTs)) {
-          ChatToast.toast(
-            MoneyApiService.transferActionMessageForCode(20004,
-                isReject: false),
-          );
-        }
+      if (money.isTransfer && money.isTransferExpired) {
+        ChatToast.toast(
+          MoneyApiService.receiveTransferMessageForCode(20004),
+        );
       }
       return null;
     }
@@ -963,11 +955,17 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
     }
     if (code == MoneyApiService.success) {
       unawaited(MoneyPendingStore.instance.clearByTradeNo(tradeNo));
-      ChatToast.toast('收款成功');
+      ChatToast.toast(
+        MoneyApiService.receiveTransferMessageForCode(code),
+      );
       return true;
     }
+    if (code == 20004) {
+      money.markExpiredByAction();
+      unawaited(MoneyPendingStore.instance.clearByTradeNo(tradeNo));
+    }
     ChatToast.toast(
-      MoneyApiService.transferActionMessageForCode(code, isReject: false),
+      MoneyApiService.receiveTransferMessageForCode(code),
     );
     return false;
   }
@@ -994,11 +992,17 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
     }
     if (code == MoneyApiService.success) {
       unawaited(MoneyPendingStore.instance.clearByTradeNo(tradeNo));
-      ChatToast.toast('已退还');
+      ChatToast.toast(
+        MoneyApiService.rejectTransferMessageForCode(code),
+      );
       return true;
     }
+    if (code == 20004) {
+      money.markExpiredByAction();
+      unawaited(MoneyPendingStore.instance.clearByTradeNo(tradeNo));
+    }
     ChatToast.toast(
-      MoneyApiService.transferActionMessageForCode(code, isReject: true),
+      MoneyApiService.rejectTransferMessageForCode(code),
     );
     return false;
   }

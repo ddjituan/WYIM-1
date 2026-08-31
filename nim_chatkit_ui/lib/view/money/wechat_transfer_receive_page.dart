@@ -90,8 +90,22 @@ class _WeChatTransferReceivePageState extends State<WeChatTransferReceivePage> {
   @override
   void initState() {
     super.initState();
+    MoneyActionExpiredStore.instance.revision.addListener(_onExpiredRevision);
     _peerName = widget.peerDisplayName;
     _resolvePeerName();
+  }
+
+  @override
+  void dispose() {
+    MoneyActionExpiredStore.instance.revision.removeListener(_onExpiredRevision);
+    super.dispose();
+  }
+
+  void _onExpiredRevision() {
+    if (!mounted) {
+      return;
+    }
+    setState(() {});
   }
 
   Future<void> _resolvePeerName() async {
@@ -207,6 +221,10 @@ class _WeChatTransferReceivePageState extends State<WeChatTransferReceivePage> {
         _localReceived = true;
         _localReceiveTimeMs = DateTime.now().millisecondsSinceEpoch;
       });
+      return;
+    }
+    if (widget.money.isTransferExpired) {
+      setState(() {});
     }
   }
 

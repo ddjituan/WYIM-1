@@ -1506,6 +1506,12 @@ class ChatKitClientLocalizationsVi extends ChatKitClientLocalizations {
   String get luckyBagDrawing => 'Đang mở thưởng';
 
   @override
+  String get luckyBagInProgress => 'Đang diễn ra';
+
+  @override
+  String get luckyBagDrawn => 'Đã mở thưởng';
+
+  @override
   String luckyBagCountdown(String mm, String ss) {
     return 'Mở thưởng sau $mm:$ss';
   }

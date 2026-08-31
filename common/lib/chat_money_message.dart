@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:math' as math;
 
+import 'package:common/money_action_expired_store.dart';
 import 'package:common/money_api_service.dart';
 
 const String kCustomMessageRedPacketKey = 'redpacket_v1';
@@ -49,13 +50,16 @@ enum ChatTransferBubbleStatus {
 }
 
 class ChatRedPacketState {
+  static const String stateCreated = 'created';
+  static const String stateClaimed = 'claimed';
+  static const String stateRefunded = 'refunded';
+
   const ChatRedPacketState({
     required this.username,
     required this.amount,
     required this.remainAmount,
     required this.num,
     required this.remainNum,
-    required this.expiredTs,
     this.subType,
     this.teamId,
     this.toUsername,
@@ -72,7 +76,6 @@ class ChatRedPacketState {
   final String remainAmount;
   final int num;
   final int remainNum;
-  final int expiredTs;
   final String? subType;
   final String? teamId;
   final String? toUsername;
@@ -120,12 +123,39 @@ class ChatRedPacketState {
   }
 
   bool get isFinished {
+    if (isClaimed || isRefunded) {
+      return true;
+    }
     if (remainNum <= 0) {
       return true;
     }
     final remainCents = ChatMoneyMessage._amountToCents(remainAmount);
     return remainCents <= 0;
   }
+
+  String get normalizedState {
+    final raw = state?.trim().toLowerCase();
+    if (raw == stateClaimed || raw == stateRefunded) {
+      return raw!;
+    }
+    if (raw == stateCreated) {
+      return stateCreated;
+    }
+    // 兼容旧数据：expired -> refunded
+    if (raw == 'expired') {
+      return stateRefunded;
+    }
+    if (isFinished) {
+      return stateClaimed;
+    }
+    return stateCreated;
+  }
+
+  bool get isCreated => normalizedState == stateCreated;
+
+  bool get isClaimed => normalizedState == stateClaimed;
+
+  bool get isRefunded => normalizedState == stateRefunded;
 
   Map<String, dynamic> toMap() {
     final map = <String, dynamic>{
@@ -135,7 +165,7 @@ class ChatRedPacketState {
       'remain_amount': remainAmount,
       'num': num,
       'remain_num': remainNum,
-      'expired_ts': expiredTs,
+      'state': normalizedState,
       'receivers': receivers.map((e) => e.toMap()).toList(),
     };
     final resolved = resolvedSubType;
@@ -154,9 +184,6 @@ class ChatRedPacketState {
     if (remark.isNotEmpty) {
       map['remark'] = remark;
     }
-    if (state != null && state!.isNotEmpty) {
-      map['state'] = state;
-    }
     return map;
   }
 
@@ -166,7 +193,6 @@ class ChatRedPacketState {
     String? remainAmount,
     int? num,
     int? remainNum,
-    int? expiredTs,
     String? subType,
     String? teamId,
     String? toUsername,
@@ -183,7 +209,6 @@ class ChatRedPacketState {
       remainAmount: remainAmount ?? this.remainAmount,
       num: num ?? this.num,
       remainNum: remainNum ?? this.remainNum,
-      expiredTs: expiredTs ?? this.expiredTs,
       subType: subType ?? this.subType,
       teamId: teamId ?? this.teamId,
       toUsername: toUsername ?? this.toUsername,
@@ -231,9 +256,6 @@ class ChatRedPacketState {
       remainAmount: value['remain_amount']?.toString() ?? '0.00',
       num: ChatMoneyMessage._toInt(value['num']) ?? 1,
       remainNum: ChatMoneyMessage._toInt(value['remain_num']) ?? 1,
-      expiredTs: ChatMoneyMessage.normalizeEpochMs(
-        ChatMoneyMessage._toInt(value['expired_ts']) ?? 0,
-      ),
       subType: subType,
       teamId: teamId,
       toUsername: toUsername,
@@ -298,6 +320,11 @@ class ChatMoneyMessage {
   static const String transferStateReceived = 'received';
   static const String transferStateRejected = 'rejected';
   static const String transferStateRefunded = 'refunded';
+  static const String transferStateExpired = 'expired';
+
+  static const String redPacketStateCreated = ChatRedPacketState.stateCreated;
+  static const String redPacketStateClaimed = ChatRedPacketState.stateClaimed;
+  static const String redPacketStateRefunded = ChatRedPacketState.stateRefunded;
 
   static const String _keyType = 'type';
   static const String _keyData = 'data';
@@ -393,17 +420,76 @@ class ChatMoneyMessage {
     if (!isTransfer) {
       return false;
     }
-    if (isTransferRefunded) {
+    if (isTransferRejected ||
+        isRejectEvent ||
+        isTransferReceived ||
+        isReceiveEvent) {
+      return false;
+    }
+    // 后端将转账置为退款/过期，或收款接口返回过期码后的本地标记
+    final state = transferState;
+    if (state == transferStateRefunded || state == transferStateExpired) {
       return true;
     }
-    if (isTransferRejected || isRejectEvent || isTransferReceived || isReceiveEvent) {
+    return MoneyActionExpiredStore.instance.isTransferExpired(tradeNo);
+  }
+
+  /// 红包是否已过期：后端 state=refunded，或抢包接口返回过期码后的本地标记。
+  bool get isRedPacketExpired {
+    if (!isRedPacket) {
       return false;
     }
-    final expiredTs = transferExpiredTs;
-    if (expiredTs == null || expiredTs <= 0) {
+    final state = effectiveRedPacketState;
+    if (state?.isRefunded == true) {
+      return true;
+    }
+    final key = tradeNo;
+    if (key != null &&
+        key.isNotEmpty &&
+        MoneyActionExpiredStore.instance.isRedPacketExpired(key)) {
+      return true;
+    }
+    return MoneyActionExpiredStore.instance.isRedPacketExpired(businessId);
+  }
+
+  /// 红包是否已抢完：后端 state=claimed，或剩余数量为 0。
+  bool get isRedPacketFullyClaimed {
+    if (!isRedPacket) {
       return false;
     }
-    return ChatMoneyMessage.isEpochExpired(expiredTs);
+    final state = effectiveRedPacketState;
+    if (state == null) {
+      return !isPending;
+    }
+    if (state.isClaimed) {
+      return true;
+    }
+    if (state.isRefunded) {
+      return false;
+    }
+    final remainCents = _amountToCents(state.remainAmount);
+    return state.remainNum <= 0 || remainCents <= 0;
+  }
+
+  void markExpiredByAction() {
+    if (isRedPacket) {
+      final key = tradeNo;
+      if (key != null && key.isNotEmpty) {
+        MoneyActionExpiredStore.instance.markRedPacket(key);
+      }
+      MoneyActionExpiredStore.instance.markRedPacket(businessId);
+      final state = effectiveRedPacketState;
+      if (state != null) {
+        _RedPacketRuntimeStateCache.save(
+          this,
+          state.copyWith(state: redPacketStateRefunded),
+        );
+      }
+      return;
+    }
+    if (isTransfer) {
+      MoneyActionExpiredStore.instance.markTransfer(tradeNo);
+    }
   }
 
   ChatTransferBubbleStatus resolveTransferBubbleStatus({
@@ -598,12 +684,7 @@ class ChatMoneyMessage {
     if (state == null) {
       return false;
     }
-    if (state.expiredTs > 0 &&
-        ChatMoneyMessage.isEpochExpired(state.expiredTs)) {
-      return false;
-    }
-    final remainCents = _amountToCents(state.remainAmount);
-    if (state.remainNum <= 0 || remainCents <= 0) {
+    if (!state.isCreated || isRedPacketExpired || isRedPacketFullyClaimed) {
       return false;
     }
     if (state.receivers.any((e) => e.username == accountId)) {
@@ -632,9 +713,7 @@ class ChatMoneyMessage {
     if (state != null && state != transferStateCreated && state.isNotEmpty) {
       return false;
     }
-    if (transferExpiredTs != null &&
-        transferExpiredTs! > 0 &&
-        ChatMoneyMessage.isEpochExpired(transferExpiredTs!)) {
+    if (isTransferExpired) {
       return false;
     }
     final target = receiverId;
@@ -715,9 +794,11 @@ class ChatMoneyMessage {
     if (state == null) {
       throw StateError('invalid red packet state');
     }
-    if (state.expiredTs > 0 &&
-        ChatMoneyMessage.isEpochExpired(state.expiredTs)) {
+    if (isRedPacketExpired) {
       throw StateError('red packet expired');
+    }
+    if (state.isClaimed) {
+      throw StateError('red packet empty');
     }
     if (state.receivers.any((e) => e.username == operatorId)) {
       throw StateError('already claimed');
@@ -748,6 +829,9 @@ class ChatMoneyMessage {
       remainAmount: _centsToAmount(nextRemainCents),
       remainNum: nextRemainNum,
       receivers: updatedReceivers,
+      state: nextRemainNum <= 0
+          ? redPacketStateClaimed
+          : redPacketStateCreated,
     );
 
     _RedPacketRuntimeStateCache.save(this, updatedState);
@@ -1098,7 +1182,7 @@ class ChatMoneyMessage {
       remainAmount: amount,
       num: math.max(1, count),
       remainNum: math.max(1, count),
-      expiredTs: createdAt + const Duration(hours: 24).inMilliseconds,
+      state: redPacketStateCreated,
       mode: mode,
       exclusiveReceiverId: exclusiveReceiver,
       receivers: const <ChatRedPacketReceiver>[],

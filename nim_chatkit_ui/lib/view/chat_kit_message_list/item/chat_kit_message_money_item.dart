@@ -52,8 +52,22 @@ class _ChatKitMessageMoneyItemState extends State<ChatKitMessageMoneyItem> {
   @override
   void initState() {
     super.initState();
+    MoneyActionExpiredStore.instance.revision.addListener(_onExpiredRevision);
     _loadTargetDisplayName();
     _loadTransferSenderName();
+  }
+
+  @override
+  void dispose() {
+    MoneyActionExpiredStore.instance.revision.removeListener(_onExpiredRevision);
+    super.dispose();
+  }
+
+  void _onExpiredRevision() {
+    if (!mounted) {
+      return;
+    }
+    setState(() {});
   }
 
   @override
@@ -235,22 +249,9 @@ class _ChatKitMessageMoneyItemState extends State<ChatKitMessageMoneyItem> {
     return false;
   }
 
-  bool _isRedPacketExpired() {
-    final state = money.effectiveRedPacketState;
-    if (state == null || state.expiredTs <= 0) {
-      return false;
-    }
-    return ChatMoneyMessage.isEpochExpired(state.expiredTs);
-  }
+  bool _isRedPacketExpired() => money.isRedPacketExpired;
 
-  bool _isRedPacketEmpty() {
-    final state = money.effectiveRedPacketState;
-    if (state == null) {
-      return false;
-    }
-    final remain = double.tryParse(state.remainAmount) ?? 0;
-    return state.remainNum <= 0 || remain <= 0;
-  }
+  bool _isRedPacketEmpty() => money.isRedPacketFullyClaimed;
 
   bool get _isSenderMultiPacket =>
       isSelf && !money.isSingleRecipientRedPacket;
@@ -281,9 +282,7 @@ class _ChatKitMessageMoneyItemState extends State<ChatKitMessageMoneyItem> {
     return null;
   }
 
-  bool _isRedPacketClaimed() {
-    return _isRedPacketEmpty() || !money.isPending;
-  }
+  bool _isRedPacketClaimed() => money.isRedPacketFullyClaimed;
 
   String _redPacketDimmedStatusText(String accountId) {
     if (_isSenderMultiPacket) {

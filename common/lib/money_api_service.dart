@@ -5,6 +5,8 @@ import 'package:nim_core_v2/nim_core.dart';
 import 'package:common/error_code.dart';
 
 /// 红包/转账业务 API，通过更新用户资料扩展字段调用服务端。
+///
+/// 各 action 的业务错误码语义独立，勿跨接口复用文案。
 class MoneyApiService {
   MoneyApiService._();
 
@@ -60,6 +62,18 @@ class MoneyApiService {
     });
   }
 
+  /// 刷新零钱余额
+  static Future<int> refreshBalance() {
+    return _invoke(<String, dynamic>{'action': 'refresh_balance'});
+  }
+
+  static String refreshBalanceMessageForCode(int code, {String? locale}) {
+    if (code == success) {
+      return '余额已刷新';
+    }
+    return _fallbackMessage(code, locale: locale);
+  }
+
   /// 从自定义消息 attachment.raw 中读取 trade_no。
   static String? resolveTradeNo(NIMMessage message) {
     return resolveTradeNoFromRaw(_readAttachmentRaw(message));
@@ -92,28 +106,7 @@ class MoneyApiService {
     }
   }
 
-  static String messageForCode(int code, {String? locale, String? fallback}) {
-    const Map<int, String> overrides = <int, String>{
-      // send_red_packet
-      20001: '红包类型非法',
-      20002: '群号非法或不存在',
-      20003: '接收人非法或不存在',
-      20004: '红包金额格式非法',
-      20005: '红包数量格式非法',
-      20006: '红包数量超限',
-      20007: '祝福语字符数超限',
-      20008: '余额不足',
-      20009: '非法操作',
-      // grab_red_packet
-      // 20001: '红包不存在',
-      // 20002: '红包已抢完',
-      // 20003: '红包已过期',
-    };
-
-    if (overrides.containsKey(code)) {
-      return overrides[code]!;
-    }
-
+  static String _fallbackMessage(int code, {String? locale, String? fallback}) {
     try {
       return ErrorCode.message(code, locale: locale, fallback: fallback);
     } catch (_) {
@@ -121,6 +114,35 @@ class MoneyApiService {
     }
   }
 
+  /// 发红包错误码
+  static String sendRedPacketMessageForCode(int code, {String? locale}) {
+    switch (code) {
+      case success:
+        return '红包已发送';
+      case 20001:
+        return '红包类型非法';
+      case 20002:
+        return '群号非法或不存在';
+      case 20003:
+        return '接收人非法或不存在';
+      case 20004:
+        return '红包金额格式非法';
+      case 20005:
+        return '红包数量格式非法';
+      case 20006:
+        return '红包数量超限';
+      case 20007:
+        return '祝福语字符数超限';
+      case 20008:
+        return '余额不足';
+      case 20009:
+        return '非法操作';
+      default:
+        return _fallbackMessage(code, locale: locale);
+    }
+  }
+
+  /// 抢红包错误码
   static String grabRedPacketMessageForCode(int code, {String? locale}) {
     switch (code) {
       case success:
@@ -131,42 +153,20 @@ class MoneyApiService {
         return '红包已抢完';
       case 20003:
         return '红包已过期';
-      case 20009:
-        return '非法操作';
-      default:
-        return messageForCode(code, locale: locale);
-    }
-  }
-
-  static String transferActionMessageForCode(
-    int code, {
-    required bool isReject,
-    String? locale,
-  }) {
-    if (code == success) {
-      return isReject ? '已退还' : '收款成功';
-    }
-    switch (code) {
-      case 20001:
-        return '转账不存在';
-      case 20002:
-        return '已接收';
-      case 20003:
-        return '已退还';
       case 20004:
-        return '已过期';
+        return '红包已领取';
       case 20009:
         return '非法操作';
       default:
-        return messageForCode(code, locale: locale);
+        return _fallbackMessage(code, locale: locale);
     }
   }
 
+  /// 发起转账错误码
   static String sendTransferMessageForCode(int code, {String? locale}) {
-    if (code == success) {
-      return '转账已发送';
-    }
     switch (code) {
+      case success:
+        return '转账已发送';
       case 20001:
         return '转账类型非法';
       case 20002:
@@ -182,14 +182,47 @@ class MoneyApiService {
       case 20009:
         return '非法操作';
       default:
-        return messageForCode(code, locale: locale);
+        return _fallbackMessage(code, locale: locale);
     }
   }
 
-  static String sendRedPacketMessageForCode(int code, {String? locale}) {
-    if (code == success) {
-      return '红包已发送';
+  /// 接收转账错误码
+  static String receiveTransferMessageForCode(int code, {String? locale}) {
+    switch (code) {
+      case success:
+        return '收款成功';
+      case 20001:
+        return '转账不存在';
+      case 20002:
+        return '已接收';
+      case 20003:
+        return '已退还';
+      case 20004:
+        return '已过期';
+      case 20009:
+        return '非法操作';
+      default:
+        return _fallbackMessage(code, locale: locale);
     }
-    return messageForCode(code, locale: locale);
+  }
+
+  /// 退还转账错误码
+  static String rejectTransferMessageForCode(int code, {String? locale}) {
+    switch (code) {
+      case success:
+        return '已退还';
+      case 20001:
+        return '转账不存在';
+      case 20002:
+        return '已接收';
+      case 20003:
+        return '已退还';
+      case 20004:
+        return '已过期';
+      case 20009:
+        return '非法操作';
+      default:
+        return _fallbackMessage(code, locale: locale);
+    }
   }
 }

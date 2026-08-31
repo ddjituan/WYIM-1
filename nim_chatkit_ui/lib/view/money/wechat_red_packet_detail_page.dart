@@ -208,13 +208,6 @@ class WeChatRedPacketDetailPage extends StatelessWidget {
     );
   }
 
-  bool _isRedPacketExpired(ChatRedPacketState? state) {
-    if (state == null || state.expiredTs <= 0) {
-      return false;
-    }
-    return ChatMoneyMessage.isEpochExpired(state.expiredTs);
-  }
-
   @override
   Widget build(BuildContext context) {
     final accountId = IMKitClient.account() ?? '';
@@ -235,7 +228,7 @@ class WeChatRedPacketDetailPage extends StatelessWidget {
         receivers.where((e) => e.username == accountId).toList().lastOrNull;
     final isSender = accountId.isNotEmpty && money.senderId == accountId;
     final isGroupRedPacket = state?.teamId?.isNotEmpty ?? false;
-    final isExpired = _isRedPacketExpired(state);
+    final isExpired = money.isRedPacketExpired;
     final isFullyClaimed = _isFullyClaimed(
       claimedCount: claimedCount,
       totalCount: totalCount,

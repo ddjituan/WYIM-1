@@ -877,15 +877,17 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
         if (!mounted) {
           return;
         }
-        final next = (info == null || !info.isOpen) ? null : info;
+        final next = (info == null || !info.shouldDisplay) ? null : info;
         // initState 同步回调时不要 setState，延后到下一帧
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (!mounted) {
             return;
           }
-          if (_luckyBagInfo?.id == next?.id &&
+          if (_luckyBagInfo?.tradeNo == next?.tradeNo &&
               _luckyBagInfo?.joinNum == next?.joinNum &&
-              _luckyBagInfo?.drawTs == next?.drawTs &&
+              _luckyBagInfo?.startTs == next?.startTs &&
+              _luckyBagInfo?.endTs == next?.endTs &&
+              _luckyBagInfo?.state == next?.state &&
               _luckyBagInfo?.joinCode == next?.joinCode &&
               _luckyBagInfo?.prizeName == next?.prizeName &&
               _luckyBagInfo?.winnerCount == next?.winnerCount) {
@@ -937,14 +939,14 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
           if (!mounted) {
             return;
           }
-          final joinNum = _luckyBagInfo?.id == result.id
+          final joinNum = _luckyBagInfo?.tradeNo == result.tradeNo
               ? _luckyBagInfo!.joinNum
               : _lastLuckyBagJoinNum;
-          final prizeName = _luckyBagInfo?.id == result.id
+          final prizeName = _luckyBagInfo?.tradeNo == result.tradeNo
               ? _luckyBagInfo!.prizeName
               : _lastLuckyBagPrizeName;
           setState(() {
-            if (_luckyBagInfo?.id == result.id) {
+            if (_luckyBagInfo?.tradeNo == result.tradeNo) {
               _luckyBagInfo = null;
             }
             _syncLuckyBagCornerVisibility(_luckyBagInfo);
@@ -966,18 +968,18 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
     )..start(initialTeam: NIMChatCache.instance.teamInfo);
 
     final initial = _luckyBagWatcher?.currentInfo;
-    if (initial != null && initial.isOpen) {
+    if (initial != null && initial.shouldDisplay) {
       _luckyBagInfo = initial;
       _syncLuckyBagCornerVisibility(initial);
     }
   }
 
   void _syncLuckyBagCornerVisibility(LuckyBagInfo? info) {
-    if (info == null || !info.isOpen) {
+    if (info == null || !info.shouldDisplay) {
       _luckyBagCornerVisible = false;
       return;
     }
-    _luckyBagCornerVisible = _luckyBagIntroPlayedIds.contains(info.id);
+    _luckyBagCornerVisible = _luckyBagIntroPlayedIds.contains(info.tradeNo);
   }
 
   void _onLuckyBagIntroComplete() {
@@ -985,18 +987,18 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
       return;
     }
     final info = _luckyBagInfo;
-    if (info == null || !info.isOpen) {
+    if (info == null || !info.shouldDisplay) {
       return;
     }
     setState(() {
-      _luckyBagIntroPlayedIds.add(info.id);
+      _luckyBagIntroPlayedIds.add(info.tradeNo);
       _luckyBagCornerVisible = true;
     });
   }
 
   Widget? _buildLuckyBagIntro() {
     final info = _luckyBagInfo;
-    if (info == null || !info.isOpen || _luckyBagCornerVisible) {
+    if (info == null || !info.shouldDisplay || _luckyBagCornerVisible) {
       return null;
     }
     if (widget.conversationType != NIMConversationType.team &&
@@ -1004,7 +1006,7 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
       return null;
     }
     return LuckyBagCornerIntro(
-      key: ValueKey(info.id),
+      key: ValueKey(info.tradeNo),
       onComplete: _onLuckyBagIntroComplete,
     );
   }
@@ -1015,7 +1017,7 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
     LuckyBagInfo info,
   ) async {
     final joinCode = info.joinCode.trim();
-    final code = await LuckyBagApiService.joinLuckyBag(info.id);
+    final code = await LuckyBagApiService.joinLuckyBag(info.tradeNo);
     if (!mounted) {
       return;
     }
@@ -1023,7 +1025,7 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
     if (code != LuckyBagApiService.success) {
       return;
     }
-    await _markLuckyBagJoined(info.id);
+    await _markLuckyBagJoined(info.tradeNo);
     if (!mounted) {
       return;
     }
@@ -1035,11 +1037,11 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
 
   void _openLuckyBagDetail(BuildContext pageContext) {
     final info = _luckyBagInfo;
-    if (info == null || !info.isOpen) {
+    if (info == null || !info.shouldDisplay) {
       return;
     }
-    final joined = _joinedLuckyBagIds.contains(info.id);
-    if (joined) {
+    final joined = _joinedLuckyBagIds.contains(info.tradeNo);
+    if (joined || info.isDrawn || !info.canJoin) {
       unawaited(showLuckyBagDetailDialog(pageContext, info: info));
       return;
     }
@@ -1059,7 +1061,7 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
 
   Widget? _buildLuckyBagCornerEntry(BuildContext pageContext) {
     final info = _luckyBagInfo;
-    if (info == null || !info.isOpen || !_luckyBagCornerVisible) {
+    if (info == null || !info.shouldDisplay || !_luckyBagCornerVisible) {
       return null;
     }
     if (widget.conversationType != NIMConversationType.team &&
@@ -1069,15 +1071,6 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
     return LuckyBagCornerEntry(
       info: info,
       onTap: () => _openLuckyBagDetail(pageContext),
-      onExpired: () {
-        if (!mounted) {
-          return;
-        }
-        setState(() {
-          _luckyBagInfo = null;
-          _luckyBagCornerVisible = false;
-        });
-      },
     );
   }
 

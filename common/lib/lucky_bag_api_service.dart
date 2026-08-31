@@ -45,10 +45,10 @@ class LuckyBagApiService {
   }
 
   /// 参与福袋
-  static Future<int> joinLuckyBag(String luckyBagId) {
+  static Future<int> joinLuckyBag(String tradeNo) {
     return _invoke(<String, dynamic>{
       'action': 'join_lucky_bag',
-      'lucky_bag_id': luckyBagId,
+      'trade_no': tradeNo,
     });
   }
 

@@ -111,16 +111,17 @@ abstract final class LuckyBagDialogLayout {
 class LuckyBagNumberLabel extends StatelessWidget {
   const LuckyBagNumberLabel({
     super.key,
-    required this.bagId,
+    String? tradeNo,
+    String? bagId,
     this.textAlign = TextAlign.center,
-  });
+  }) : tradeNo = tradeNo ?? bagId ?? '';
 
-  final String bagId;
+  final String tradeNo;
   final TextAlign textAlign;
 
   @override
   Widget build(BuildContext context) {
-    final trimmed = bagId.trim();
+    final trimmed = tradeNo.trim();
     if (trimmed.isEmpty) {
       return const SizedBox.shrink();
     }

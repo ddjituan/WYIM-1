@@ -1503,6 +1503,12 @@ class ChatKitClientLocalizationsEn extends ChatKitClientLocalizations {
   String get luckyBagDrawing => 'Drawing';
 
   @override
+  String get luckyBagInProgress => 'In progress';
+
+  @override
+  String get luckyBagDrawn => 'Drawn';
+
+  @override
   String luckyBagCountdown(String mm, String ss) {
     return 'Draw in $mm:$ss';
   }

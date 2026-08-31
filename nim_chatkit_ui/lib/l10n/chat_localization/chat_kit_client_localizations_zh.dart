@@ -1470,6 +1470,12 @@ class ChatKitClientLocalizationsZh extends ChatKitClientLocalizations {
   String get luckyBagDrawing => '开奖中';
 
   @override
+  String get luckyBagInProgress => '进行中';
+
+  @override
+  String get luckyBagDrawn => '已开奖';
+
+  @override
   String luckyBagCountdown(String mm, String ss) {
     return '$mm:$ss后开奖';
   }

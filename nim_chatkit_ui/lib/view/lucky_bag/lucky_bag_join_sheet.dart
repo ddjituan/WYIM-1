@@ -164,7 +164,7 @@ class _LuckyBagJoinSheetState extends State<LuckyBagJoinSheet> {
                 child: Row(
                   children: [
                     LuckyBagCountdownText(
-                      drawTs: info.drawTs,
+                      info: info,
                       sheetTimerStyle: true,
                     ),
                     Container(
@@ -214,7 +214,7 @@ class _LuckyBagJoinSheetState extends State<LuckyBagJoinSheet> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    LuckyBagNumberLabel(bagId: info.id),
+                    LuckyBagNumberLabel(tradeNo: info.tradeNo),
                     const SizedBox(height: 10),
                     Text(
                       l10n.luckyBagJoinCondition,

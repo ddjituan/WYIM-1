@@ -74,7 +74,7 @@ class LuckyBagDetailDialog extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 16),
-                LuckyBagNumberLabel(bagId: info.id),
+                LuckyBagNumberLabel(tradeNo: info.tradeNo),
                 const SizedBox(height: 12),
                 Image.asset(
                   'images/luckybag/lucky_bag_joined.png',
@@ -85,7 +85,7 @@ class LuckyBagDetailDialog extends StatelessWidget {
                 ),
                 const SizedBox(height: 12),
                 LuckyBagCountdownText(
-                  drawTs: info.drawTs,
+                  info: info,
                   detailStyle: true,
                   textAlign: TextAlign.center,
                   style: const TextStyle(

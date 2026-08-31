@@ -93,13 +93,7 @@ class _WeChatRedPacketOpenPageState extends State<WeChatRedPacketOpenPage>
     'images/redpacket/bus_redpackets_open_btn_3.png',
   ];
 
-  bool _isRedPacketExpired() {
-    final state = widget.money.effectiveRedPacketState;
-    if (state == null || state.expiredTs <= 0) {
-      return false;
-    }
-    return ChatMoneyMessage.isEpochExpired(state.expiredTs);
-  }
+  bool _isRedPacketExpired() => widget.money.isRedPacketExpired;
 
   bool _isGroupRedPacket() {
     return widget.money.effectiveRedPacketState?.teamId?.isNotEmpty ?? false;
@@ -151,19 +145,6 @@ class _WeChatRedPacketOpenPageState extends State<WeChatRedPacketOpenPage>
       return _openingFrames[_frameIndex % _openingFrames.length];
     }
     return 'images/redpacket/bus_redpackets_open_btn_1.png';
-  }
-
-  String get _expiredDateLabel {
-    final state = widget.money.effectiveRedPacketState;
-    final expiredTs = state?.expiredTs ?? 0;
-    if (expiredTs <= 0) {
-      return '';
-    }
-    final normalized = ChatMoneyMessage.normalizeEpochMs(expiredTs);
-    final dt = DateTime.fromMillisecondsSinceEpoch(normalized);
-    final month = dt.month.toString().padLeft(2, '0');
-    final day = dt.day.toString().padLeft(2, '0');
-    return '$month-$day';
   }
 
   @override
@@ -232,6 +213,14 @@ class _WeChatRedPacketOpenPageState extends State<WeChatRedPacketOpenPage>
           _opened = true;
           _claimedAmount =
               claimedAmount.trim().isEmpty ? null : claimedAmount.trim();
+        });
+        return;
+      }
+
+      if (widget.money.isRedPacketExpired) {
+        setState(() {
+          _opening = false;
+          _overrideMode = _resolveExpiredCoverMode();
         });
         return;
       }
@@ -413,11 +402,7 @@ class _WeChatRedPacketOpenPageState extends State<WeChatRedPacketOpenPage>
       case RedPacketCoverMode.claimedPreview:
         return _buildAmountText(amount: _resolvedClaimedAmount);
       case RedPacketCoverMode.expiredOnDate:
-        final date = _expiredDateLabel;
-        final text = date.isEmpty
-            ? S.of().moneyToastExpired
-            : S.of().moneyRedPacketExpiredOnDate(date);
-        return _buildCenterMessageText(text);
+        return _buildCenterMessageText(S.of().moneyToastExpired);
       case RedPacketCoverMode.expiredOver24Hours:
         return _buildCenterMessageText(S.of().moneyRedPacketExpiredOver24Hours);
       case RedPacketCoverMode.exclusiveRestricted:

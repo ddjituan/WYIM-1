@@ -1012,6 +1012,8 @@
   ,"@luckyBagWinnersCount":{"placeholders":{"count":{"type":"int"}}}
   ,"luckyBagWinnerObtained":"Won"
   ,"luckyBagDrawing":"Drawing"
+  ,"luckyBagInProgress":"In progress"
+  ,"luckyBagDrawn":"Drawn"
   ,"luckyBagCountdown":"Draw in {mm}:{ss}"
   ,"@luckyBagCountdown":{"placeholders":{"mm":{"type":"String"},"ss":{"type":"String"}}}
   ,"luckyBagWinnerCountLabel":"{count} winner slots"

@@ -2698,6 +2698,12 @@ abstract class ChatKitClientLocalizations {
   /// **'Drawing'**
   String get luckyBagDrawing;
 
+  /// No description provided for @luckyBagInProgress.
+  String get luckyBagInProgress;
+
+  /// No description provided for @luckyBagDrawn.
+  String get luckyBagDrawn;
+
   /// No description provided for @luckyBagCountdown.
   ///
   /// In en, this message translates to:

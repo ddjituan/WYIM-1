@@ -204,7 +204,8 @@ class _LuckyBagSendPageState extends State<LuckyBagSendPage> {
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    onTap: () => Navigator.of(ctx).pop(normalizeSelection(temp)),
+                    onTap: () =>
+                        Navigator.of(ctx).pop(normalizeSelection(temp)),
                   ),
                   ListTile(
                     title: Text(
@@ -296,11 +297,11 @@ class _LuckyBagSendPageState extends State<LuckyBagSendPage> {
       num: num,
       durationMinutes: duration,
       joinCode: joinCode,
-      limitLevels: _selectedLimitLevels.isEmpty
+      limitLevels:
+          _selectedLimitLevels.isEmpty ? null : _selectedLimitLevels.toList(),
+      fixedWinners: _fixedWinners.isEmpty
           ? null
-          : _selectedLimitLevels.toList(),
-      fixedWinners:
-          _fixedWinners.isEmpty ? null : _fixedWinners.map((e) => e.accountId).toList(),
+          : _fixedWinners.map((e) => e.accountId).toList(),
     );
     if (!mounted) {
       return;
@@ -422,7 +423,9 @@ class _LuckyBagSendPageState extends State<LuckyBagSendPage> {
                   label: l10n.luckyBagPrizeName,
                   child: TextField(
                     controller: _prizeController,
-                    maxLength: 20,
+                    maxLength: 50,
+                    maxLengthEnforcement: MaxLengthEnforcement.none,
+                    inputFormatters: const [ComposingSafeLengthFormatter(50)],
                     onChanged: (_) => setState(() {}),
                     decoration: InputDecoration(
                       border: InputBorder.none,
@@ -472,7 +475,9 @@ class _LuckyBagSendPageState extends State<LuckyBagSendPage> {
                   label: l10n.luckyBagJoinCode,
                   child: TextField(
                     controller: _joinCodeController,
-                    maxLength: 30,
+                    maxLength: 50,
+                    maxLengthEnforcement: MaxLengthEnforcement.none,
+                    inputFormatters: const [ComposingSafeLengthFormatter(50)],
                     onChanged: (_) => setState(() {}),
                     decoration: InputDecoration(
                       border: InputBorder.none,

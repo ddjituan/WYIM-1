@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:common/chat_money_message.dart';
 import 'package:nim_core_v2/nim_core.dart';
 
 class RedPacketReceiver {
@@ -63,7 +64,7 @@ class RedPacketAttachment {
   static const String _keyRemainAmount = 'remain_amount';
   static const String _keyNum = 'num';
   static const String _keyRemainNum = 'remain_num';
-  static const String _keyExpiredTs = 'expired_ts';
+  static const String _keyState = 'state';
   static const String _keyReceivers = 'receivers';
 
   final String username;
@@ -71,7 +72,7 @@ class RedPacketAttachment {
   final String remainAmount;
   final int totalNum;
   final int remainNum;
-  final int expiredTs;
+  final String state;
   final List<RedPacketReceiver> receivers;
 
   const RedPacketAttachment({
@@ -80,7 +81,7 @@ class RedPacketAttachment {
     required this.remainAmount,
     required this.totalNum,
     required this.remainNum,
-    required this.expiredTs,
+    required this.state,
     this.receivers = const <RedPacketReceiver>[],
   });
 
@@ -92,7 +93,7 @@ class RedPacketAttachment {
       _keyRemainAmount: remainAmount,
       _keyNum: totalNum,
       _keyRemainNum: remainNum,
-      _keyExpiredTs: expiredTs,
+      _keyState: state,
       _keyReceivers: receivers.map((e) => e.toMap()).toList(),
     };
   }
@@ -107,7 +108,7 @@ class RedPacketAttachment {
     required String remainAmount,
     required int totalNum,
     required int remainNum,
-    required int expiredTs,
+    String state = ChatRedPacketState.stateCreated,
     List<RedPacketReceiver> receivers = const <RedPacketReceiver>[],
   }) {
     return RedPacketAttachment(
@@ -116,7 +117,7 @@ class RedPacketAttachment {
       remainAmount: remainAmount,
       totalNum: totalNum,
       remainNum: remainNum,
-      expiredTs: expiredTs,
+      state: state,
       receivers: receivers,
     ).toMap();
   }
@@ -166,13 +167,22 @@ class RedPacketAttachment {
       }
     }
 
+    final remainNum = _toInt(data[_keyRemainNum]) ?? 0;
+    final stateRaw = data[_keyState]?.toString().trim().toLowerCase();
+    final state = stateRaw == ChatRedPacketState.stateClaimed ||
+            stateRaw == ChatRedPacketState.stateRefunded
+        ? stateRaw!
+        : (remainNum <= 0
+            ? ChatRedPacketState.stateClaimed
+            : ChatRedPacketState.stateCreated);
+
     return RedPacketAttachment(
       username: username,
       amount: data[_keyAmount]?.toString() ?? '0',
       remainAmount: data[_keyRemainAmount]?.toString() ?? '0',
       totalNum: _toInt(data[_keyNum]) ?? 0,
-      remainNum: _toInt(data[_keyRemainNum]) ?? 0,
-      expiredTs: _toInt(data[_keyExpiredTs]) ?? 0,
+      remainNum: remainNum,
+      state: state,
       receivers: receivers,
     );
   }

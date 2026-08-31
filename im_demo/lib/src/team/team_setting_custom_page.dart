@@ -1052,6 +1052,8 @@ class _TeamSettingCustomPageState extends State<TeamSettingCustomPage> {
               teamWithMember != null && _canEditTeamInfo(teamWithMember);
           final managerMembers = vm.managersList;
 
+          print("ddd==${teamWithMember?.team.toJson()}");
+
           return TransparentScaffold(
             title: '',
             actions: canEdit

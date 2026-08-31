@@ -14,25 +14,48 @@ String _readMapString(Map value, List<String> keys) {
   return '';
 }
 
-/// 群 customerExtension 中的进行中福袋信息。
+/// 福袋展示阶段
+enum LuckyBagDisplayPhase {
+  /// 进行中
+  inProgress,
+
+  /// 开奖中（已过结束时间，尚未收到 drawn 状态）
+  drawing,
+
+  /// 已开奖
+  drawn,
+}
+
+/// 群 customerExtension 中的福袋信息。
 class LuckyBagInfo {
+  static const String stateCreated = 'created';
+  static const String stateDrawn = 'drawn';
+
   const LuckyBagInfo({
-    required this.id,
+    required this.tradeNo,
     required this.prizeName,
     required this.winnerCount,
     required this.joinNum,
-    required this.drawTs,
+    required this.startTs,
+    required this.endTs,
+    this.state = stateCreated,
     this.joinCode = '',
     this.limitLevels = const <int>[],
   });
 
-  final String id;
+  final String tradeNo;
   final String prizeName;
   final int winnerCount;
   final int joinNum;
 
-  /// 开奖时间戳（秒或毫秒，客户端归一化为毫秒）
-  final int drawTs;
+  /// 开始时间戳（秒或毫秒，客户端归一化为毫秒）
+  final int startTs;
+
+  /// 结束时间戳（秒或毫秒，客户端归一化为毫秒）
+  final int endTs;
+
+  /// created=进行中，drawn=已开奖
+  final String state;
 
   /// 参与口令，发送该文本即参与
   final String joinCode;
@@ -40,21 +63,84 @@ class LuckyBagInfo {
   /// 参与等级门槛，空表示无门槛
   final List<int> limitLevels;
 
-  bool get isOpen {
-    if (id.isEmpty) {
+  /// 兼容旧字段
+  String get id => tradeNo;
+
+  int get startTsMs => normalizeEpochMs(startTs);
+
+  int get endTsMs => normalizeEpochMs(endTs);
+
+  String get normalizedState {
+    final raw = state.trim().toLowerCase();
+    if (raw == stateDrawn) {
+      return stateDrawn;
+    }
+    return stateCreated;
+  }
+
+  bool get isCreated => normalizedState == stateCreated;
+
+  bool get isDrawn => normalizedState == stateDrawn;
+
+  /// 右上角入口：仅进行中（created）显示，已开奖（drawn）不显示
+  bool get shouldDisplay => tradeNo.isNotEmpty && isCreated;
+
+  /// 是否仍可参与
+  bool get canJoin {
+    if (!isCreated) {
       return false;
     }
-    if (drawTs <= 0) {
+    final endMs = endTsMs;
+    if (endMs <= 0) {
       return true;
     }
-    return DateTime.now().millisecondsSinceEpoch < normalizeEpochMs(drawTs);
+    return DateTime.now().millisecondsSinceEpoch < endMs;
+  }
+
+  /// 客户端时间可信：当前时间处于开始与结束之间
+  bool get isInTrustedTimeWindow {
+    final now = DateTime.now().millisecondsSinceEpoch;
+    final startMs = startTsMs;
+    final endMs = endTsMs;
+    if (startMs <= 0 || endMs <= 0 || endMs <= startMs) {
+      return false;
+    }
+    return now >= startMs && now <= endMs;
+  }
+
+  LuckyBagDisplayPhase get displayPhase {
+    if (isDrawn) {
+      return LuckyBagDisplayPhase.drawn;
+    }
+    final now = DateTime.now().millisecondsSinceEpoch;
+    if (endTsMs > 0 && now >= endTsMs) {
+      return LuckyBagDisplayPhase.drawing;
+    }
+    return LuckyBagDisplayPhase.inProgress;
+  }
+
+  /// 仅在可信时间窗口内、且尚未到结束时间时展示倒计时
+  bool get shouldShowCountdown {
+    if (isDrawn || !isInTrustedTimeWindow) {
+      return false;
+    }
+    final now = DateTime.now().millisecondsSinceEpoch;
+    return endTsMs > now;
+  }
+
+  Duration get countdownRemain {
+    final now = DateTime.now().millisecondsSinceEpoch;
+    final endMs = endTsMs;
+    if (endMs <= now) {
+      return Duration.zero;
+    }
+    return Duration(milliseconds: endMs - now);
   }
 
   static int normalizeEpochMs(int epoch) {
     if (epoch <= 0) {
       return 0;
     }
-    // 秒级时间戳
     if (epoch < 100000000000) {
       return epoch * 1000;
     }
@@ -75,14 +161,16 @@ class LuckyBagInfo {
   }
 
   static LuckyBagInfo? fromMap(Map value) {
-    final id = value['id']?.toString() ?? '';
-    if (id.isEmpty) {
+    final tradeNo = _readMapString(value, const ['trade_no', 'id']);
+    if (tradeNo.isEmpty) {
       return null;
     }
     final prizeName = value['prize_name']?.toString() ?? '';
     final winnerCount = _toInt(value['num']) ?? 0;
     final joinNum = _toInt(value['join_num']) ?? 0;
-    final drawTs = _toInt(value['draw_ts']) ?? 0;
+    final startTs = _toInt(value['start_ts']) ?? 0;
+    final endTs = _toInt(value['end_ts']) ?? 0;
+    final stateRaw = value['state']?.toString().trim().toLowerCase();
     final joinCode = _readMapString(value, const [
       'join_code',
       'joinCode',
@@ -91,25 +179,29 @@ class LuckyBagInfo {
       'join_keyword',
     ]);
     return LuckyBagInfo(
-      id: id,
+      tradeNo: tradeNo,
       prizeName: prizeName,
       winnerCount: winnerCount,
       joinNum: joinNum,
-      drawTs: drawTs,
+      startTs: startTs,
+      endTs: endTs,
+      state: stateRaw == stateDrawn ? stateDrawn : stateCreated,
       joinCode: joinCode,
       limitLevels: _parseLimitLevels(value['limit_levels']),
     );
   }
 
   Map<String, dynamic> toMap() => <String, dynamic>{
-    'id': id,
-    'prize_name': prizeName,
-    'num': winnerCount,
-    'join_num': joinNum,
-    'draw_ts': drawTs,
-    'join_code': joinCode,
-    if (limitLevels.isNotEmpty) 'limit_levels': limitLevels,
-  };
+        'trade_no': tradeNo,
+        'prize_name': prizeName,
+        'num': winnerCount,
+        'join_num': joinNum,
+        'start_ts': startTs,
+        'end_ts': endTs,
+        'state': normalizedState,
+        'join_code': joinCode,
+        if (limitLevels.isNotEmpty) 'limit_levels': limitLevels,
+      };
 
   static List<int> _parseLimitLevels(dynamic raw) {
     if (raw is! List) {
@@ -137,17 +229,16 @@ class LuckyBagInfo {
     }
     return null;
   }
-
-  static String _readString(Map value, List<String> keys) =>
-      _readMapString(value, keys);
 }
 
 /// 群 intro 中的福袋开奖结果。
 class LuckyBagResult {
-  const LuckyBagResult({required this.id, required this.winners});
+  const LuckyBagResult({required this.tradeNo, required this.winners});
 
-  final String id;
+  final String tradeNo;
   final List<String> winners;
+
+  String get id => tradeNo;
 
   static LuckyBagResult? fromJsonString(String? raw) {
     if (raw == null || raw.trim().isEmpty) {
@@ -163,12 +254,12 @@ class LuckyBagResult {
   }
 
   static LuckyBagResult? fromMap(Map value) {
-    final id = value['id']?.toString() ?? '';
-    if (id.isEmpty) {
+    final tradeNo = _readMapString(value, const ['trade_no', 'id']);
+    if (tradeNo.isEmpty) {
       return null;
     }
-    final winners = _parseWinnerIds(value['winners'], excludeId: id);
-    return LuckyBagResult(id: id, winners: winners);
+    final winners = _parseWinnerIds(value['winners'], excludeId: tradeNo);
+    return LuckyBagResult(tradeNo: tradeNo, winners: winners);
   }
 
   static List<String> _parseWinnerIds(dynamic winnersRaw, {String? excludeId}) {
@@ -230,7 +321,7 @@ class LuckyBagResult {
   }
 
   Map<String, dynamic> toMap() => <String, dynamic>{
-    'id': id,
-    'winners': winners,
-  };
+        'trade_no': tradeNo,
+        'winners': winners,
+      };
 }
