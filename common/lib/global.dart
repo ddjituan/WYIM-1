@@ -8,7 +8,7 @@ import 'package:nim_core_v2/nim_core.dart';
 class Global {
   static String appName = "职业新推荐";
 
-  static String appVersion = "090101";
+  static String appVersion = "090102";
 
   static String appBundleId = "com.zhiyexintuijian.chat";
 
