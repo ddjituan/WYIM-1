@@ -193,9 +193,6 @@ class _RedPacketSendPageState extends State<RedPacketSendPage> {
 
   String? get _validationBannerMessage {
     if (_amountExceedsLimit) {
-      if (_isGroup && _mode == GroupRedPacketMode.luck) {
-        return S.of().moneyRedPacketTotalAmountMax(_maxAllowedAmount.toInt());
-      }
       return S.of().moneyRedPacketSingleAmountMax;
     }
     if (_countExceedsGroupLimit) {
