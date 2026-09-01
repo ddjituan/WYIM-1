@@ -1659,6 +1659,11 @@ class ChatKitClientLocalizationsVi extends ChatKitClientLocalizations {
       'Số tiền mỗi lì xì không được vượt quá 200 CNY';
 
   @override
+  String moneyRedPacketTotalAmountMax(int maxAmount) {
+    return 'Tổng số tiền lì xì không được vượt quá $maxAmount CNY';
+  }
+
+  @override
   String get moneyRedPacketCountExceedsGroup =>
       'Số lượng lì xì không được vượt quá số thành viên nhóm';
 

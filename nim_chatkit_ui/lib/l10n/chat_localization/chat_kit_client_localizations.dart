@@ -2962,6 +2962,12 @@ abstract class ChatKitClientLocalizations {
   /// **'Single red packet amount cannot exceed 200 CNY'**
   String get moneyRedPacketSingleAmountMax;
 
+  /// No description provided for @moneyRedPacketTotalAmountMax.
+  ///
+  /// In en, this message translates to:
+  /// **'Total red packet amount cannot exceed {maxAmount} CNY'**
+  String moneyRedPacketTotalAmountMax(int maxAmount);
+
   /// No description provided for @moneyRedPacketCountExceedsGroup.
   ///
   /// In en, this message translates to:

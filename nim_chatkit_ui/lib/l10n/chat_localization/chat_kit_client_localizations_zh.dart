@@ -1619,6 +1619,11 @@ class ChatKitClientLocalizationsZh extends ChatKitClientLocalizations {
   String get moneyRedPacketSingleAmountMax => '单个红包金额不可超过200元';
 
   @override
+  String moneyRedPacketTotalAmountMax(int maxAmount) {
+    return '红包总金额不可超过${maxAmount}元';
+  }
+
+  @override
   String get moneyRedPacketCountExceedsGroup => '红包个数不可超过当前群聊人数';
 
   @override

@@ -243,9 +243,8 @@ class WeChatRedPacketDetailPage extends StatelessWidget {
     );
     final showAmountSection =
         displayAmount != null && displayAmount.isNotEmpty;
-    final showBalanceLink = !isSender &&
-        showAmountSection &&
-        displayAmount.isNotEmpty;
+    final showBalanceLink =
+        showAmountSection && displayAmount.isNotEmpty;
     final showClaimList =
         isGroupRedPacket || !money.isSingleRecipientRedPacket || isSender;
     final refundHintText = _refundHintText(

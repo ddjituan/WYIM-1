@@ -1656,6 +1656,11 @@ class ChatKitClientLocalizationsEn extends ChatKitClientLocalizations {
       'Single red packet amount cannot exceed 200 CNY';
 
   @override
+  String moneyRedPacketTotalAmountMax(int maxAmount) {
+    return 'Total red packet amount cannot exceed $maxAmount CNY';
+  }
+
+  @override
   String get moneyRedPacketCountExceedsGroup =>
       'Red packet count cannot exceed group members';
 

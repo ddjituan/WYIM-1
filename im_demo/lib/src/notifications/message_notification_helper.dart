@@ -1,16 +1,21 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:common/encrypt.dart';
 import 'package:common/common.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:im_demo/l10n/S.dart';
+import 'package:nim_chatkit/im_kit_client.dart';
 import 'package:nim_chatkit/model/contact_info.dart';
 import 'package:nim_chatkit/service_locator.dart';
 import 'package:nim_chatkit/services/contact/contact_provider.dart';
 import 'package:nim_chatkit_ui/helper/chat_message_user_helper.dart';
+import 'package:nim_chatkit_ui/l10n/S.dart' as ChatKitL10n;
+import 'package:nim_chatkit_ui/model/red_packet_claim_tip.dart';
 import 'package:nim_chatkit_ui/model/sticker_attachment.dart';
 import 'package:nim_chatkit_ui/model/user_card_attachment.dart';
 import 'package:nim_chatkit_ui/view/input/emoji/emoji.dart';
+import 'package:nim_chatkit_ui/view/money/transfer_bubble_status_text.dart';
 import 'package:nim_core_v2/nim_core.dart';
 import 'package:netease_common_ui/base/default_language.dart';
 
@@ -90,10 +95,13 @@ class MessageNotificationHelper {
       final isStickerMessage = StickerAttachment.fromMessage(message) != null;
       if (isStickerMessage) {
         displayText = S.of().notificationMessageTypeSticker;
-      }
-      final isUserCardMessage = UserCardAttachment.fromMessage(message) != null;
-      if (isUserCardMessage) {
-        displayText = S.of().notificationMessageTypeUserCard;
+      } else {
+        final isUserCardMessage = UserCardAttachment.fromMessage(message) != null;
+        if (isUserCardMessage) {
+          displayText = S.of().notificationMessageTypeUserCard;
+        } else {
+          displayText = _buildMoneyNotifyText(message);
+        }
       }
     }
 
@@ -106,6 +114,50 @@ class MessageNotificationHelper {
       return '$nick: $displayText';
     }
     return displayText;
+  }
+
+  static String? _buildMoneyNotifyText(NIMMessage message) {
+    String? raw;
+    try {
+      raw = message.attachment?.raw;
+    } catch (_) {
+      raw = null;
+    }
+
+    if (raw != null && raw.isNotEmpty) {
+      try {
+        final decoded = jsonDecode(raw);
+        if (decoded is Map) {
+          final payload = Map<String, dynamic>.from(decoded);
+          if (RedPacketClaimTipData.fromPayloadMap(payload) != null) {
+            return null;
+          }
+        }
+      } catch (_) {}
+    }
+
+    final money = ChatMoneyMessage.fromAttachment(
+      customMessageKey: message.text,
+      raw: raw,
+      fallbackSenderId: message.senderId,
+      fallbackCreateTime: message.createTime,
+    );
+    if (money == null) {
+      return null;
+    }
+
+    final l10n = ChatKitL10n.S.of();
+    if (money.isRedPacket) {
+      final greeting = money.title.trim().isNotEmpty
+          ? money.title.trim()
+          : l10n.moneyGreetingDefault;
+      return l10n.moneyBriefRedPacket(greeting);
+    }
+    if (money.isTransfer) {
+      final accountId = IMKitClient.account() ?? '';
+      return transferConversationPreviewText(money, l10n, accountId);
+    }
+    return money.brief;
   }
 
   static Future<UserInfoProviderAvatarInfo?> buildAvatarForMessageNotifier(

@@ -155,8 +155,19 @@ class _RedPacketSendPageState extends State<RedPacketSendPage> {
 
   bool get _hasAmountInput => _amountController.text.trim().isNotEmpty;
 
+  double get _maxAllowedAmount {
+    if (!_isGroup || _mode == GroupRedPacketMode.exclusive) {
+      return _maxSingleAmount;
+    }
+    if (_mode == GroupRedPacketMode.normal) {
+      return _maxSingleAmount;
+    }
+    final count = _packetCount > 0 ? _packetCount : 1;
+    return count * _maxSingleAmount;
+  }
+
   bool get _amountExceedsLimit =>
-      _hasAmountInput && _amountValue > _maxSingleAmount;
+      _hasAmountInput && _amountValue > _maxAllowedAmount;
 
   bool get _showGroupCountField =>
       _isGroup && _mode != GroupRedPacketMode.exclusive;
@@ -182,6 +193,9 @@ class _RedPacketSendPageState extends State<RedPacketSendPage> {
 
   String? get _validationBannerMessage {
     if (_amountExceedsLimit) {
+      if (_isGroup && _mode == GroupRedPacketMode.luck) {
+        return S.of().moneyRedPacketTotalAmountMax(_maxAllowedAmount.toInt());
+      }
       return S.of().moneyRedPacketSingleAmountMax;
     }
     if (_countExceedsGroupLimit) {
