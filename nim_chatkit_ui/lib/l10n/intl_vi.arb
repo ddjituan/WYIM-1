@@ -36,6 +36,8 @@
 	"chatMessageImageSaveFail": "Lưu ảnh thất bại",
 	"chatMessageActionCopy": "Sao chép",
 	"chatMessageActionCopyData": "Sao chép dữ liệu",
+	"chatMessageActionCopyMoneyAnalysis": "Sao chép dữ liệu phân tích",
+	"chatMessageCopyMoneyAnalysisSuccess": "Đã sao chép dữ liệu",
 	"chatMessageActionSave": "Lưu",
 	"chatMessageActionReply": "Trả lời",
 	"chatMessageActionEdit": "Chỉnh sửa",

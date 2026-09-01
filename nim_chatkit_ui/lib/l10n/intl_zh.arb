@@ -39,6 +39,8 @@
   "chatMessageImageSaveFail": "图片保存失败",
   "chatMessageActionCopy": "复制",
   "chatMessageActionCopyData": "复制数据",
+  "chatMessageActionCopyMoneyAnalysis": "复制分析数据",
+  "chatMessageCopyMoneyAnalysisSuccess": "数据已复制",
   "chatMessageActionSave": "保存",
   "chatMessageActionReply": "回复",
   "chatMessageActionEdit": "编辑",

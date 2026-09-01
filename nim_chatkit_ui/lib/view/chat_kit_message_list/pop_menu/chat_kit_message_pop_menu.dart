@@ -40,6 +40,7 @@ class ChatKitMessagePopMenu {
   static const String _kExtensionForbidRecallKey = 'yxForbidMemberRecall';
   static const String copyMessageId = 'copyMessage';
   static const String copyMessageDataId = 'copyMessageData';
+  static const String copyMoneyAnalysisDataId = 'copyMoneyAnalysisData';
   static const String saveMessageId = 'saveMessage';
   static const String replyMessageId = 'replyMessage';
   static const String editMessageId = 'editMessage';
@@ -1005,6 +1006,13 @@ class ChatKitMessagePopMenu {
     return _supportsImageCopy(message);
   }
 
+  bool _showCopyMoneyAnalysis(ChatMessage message) {
+    if (!NavigationHelper.isDesktop) {
+      return false;
+    }
+    return _isMoneyRelatedMessage(message);
+  }
+
   bool _showSave(ChatUIConfig? config, ChatMessage message) {
     if (config?.popMenuConfig?.enableSave == false) {
       return false;
@@ -1316,6 +1324,12 @@ class ChatKitMessagePopMenu {
             "id": replyMessageId,
             "icon": "images/ic_chat_reply.svg"
           },
+        if (_showCopyMoneyAnalysis(message))
+          {
+            "label": S.of(context).chatMessageActionCopyMoneyAnalysis,
+            "id": copyMoneyAnalysisDataId,
+            "icon": "images/ic_chat_copy.svg"
+          },
         if (config?.popMenuConfig?.enableDelete != false)
           {
             "label": S.of(context).chatMessageActionDelete,
@@ -1537,6 +1551,11 @@ class ChatKitMessagePopMenu {
       case copyMessageDataId:
         if (popMenuAction?.onMessageCopyData != null) {
           popMenuAction?.onMessageCopyData!(message);
+        }
+        break;
+      case copyMoneyAnalysisDataId:
+        if (popMenuAction?.onMessageCopyMoneyAnalysis != null) {
+          popMenuAction?.onMessageCopyMoneyAnalysis!(message);
         }
         break;
       case saveMessageId:
