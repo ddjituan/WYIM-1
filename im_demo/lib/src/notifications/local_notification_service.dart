@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:common/common.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -106,6 +107,9 @@ class LocalNotificationService {
     if (!_isSupportedPlatform) {
       return;
     }
+    if (SystemAccounts.shouldSuppressUserNotification(message)) {
+      return;
+    }
     await init();
     if (!_permissionsGranted) {
       return;
@@ -190,6 +194,9 @@ class LocalNotificationService {
 
   Future<bool> _shouldSkip(
       NIMMessage message, MessageNotificationData data) async {
+    if (SystemAccounts.shouldSuppressUserNotification(message)) {
+      return true;
+    }
     final account = IMKitClient.account();
     if (account != null && account == data.senderId) {
       return true;

@@ -71,6 +71,9 @@ class MessageNotificationHelper {
     if (message == null) {
       return null;
     }
+    if (SystemAccounts.shouldSuppressUserNotification(message)) {
+      return null;
+    }
 
     String? displayText;
     if (message.messageType == NIMMessageType.text) {
@@ -114,6 +117,16 @@ class MessageNotificationHelper {
       return '$nick: $displayText';
     }
     return displayText;
+  }
+
+  /// Android 通知栏 ticker；返回 null 时不展示该条提醒。
+  static Future<String?> buildNotifyTicker(
+      String? nick, NIMMessage? message) async {
+    if (message != null &&
+        SystemAccounts.shouldSuppressUserNotification(message)) {
+      return null;
+    }
+    return buildNotifyContent(nick, message);
   }
 
   static String? _buildMoneyNotifyText(NIMMessage message) {
@@ -165,6 +178,9 @@ class MessageNotificationHelper {
     if (sessionId?.isNotEmpty != true) {
       return fallbackAvatarInfo;
     }
+    if (SystemAccounts.isRegisterAccount(sessionId)) {
+      return null;
+    }
     final normalizedSessionId = sessionId!;
     final url = await _resolveAvatarUrl(sessionType, normalizedSessionId);
     if (url?.isNotEmpty == true) {
@@ -178,6 +194,10 @@ class MessageNotificationHelper {
 
   static Future<String?> buildDisplayNameForMessageNotifier(
       String? account, String? sessionId, NIMSessionType? sessionType) async {
+    if (SystemAccounts.isRegisterAccount(account) ||
+        SystemAccounts.isRegisterAccount(sessionId)) {
+      return null;
+    }
     if (account?.isNotEmpty == true) {
       switch (sessionType) {
         case NIMSessionType.team:
@@ -203,6 +223,9 @@ class MessageNotificationHelper {
     if (message == null) {
       return null;
     }
+    if (SystemAccounts.shouldSuppressUserNotification(message)) {
+      return null;
+    }
     final conversationType = message.conversationType;
     final targetId = await resolveConversationTargetId(message.conversationId);
     if (targetId == null) {
@@ -222,6 +245,9 @@ class MessageNotificationHelper {
 
   static Future<MessageNotificationData?> buildLocalNotificationData(
       NIMMessage message) async {
+    if (SystemAccounts.shouldSuppressUserNotification(message)) {
+      return null;
+    }
     final conversationType = message.conversationType;
     final senderId = message.senderId;
     if (conversationType == null || senderId == null) {

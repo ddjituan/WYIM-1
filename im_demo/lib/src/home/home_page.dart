@@ -1924,6 +1924,9 @@ class HomePageState extends State<HomePage>
     bool Function(bool isGroupConversation) allowSession,
   ) {
     for (final message in messages) {
+      if (SystemAccounts.shouldSuppressUserNotification(message)) {
+        continue;
+      }
       if (_isSelfMessage(message)) {
         continue;
       }
@@ -1945,6 +1948,9 @@ class HomePageState extends State<HomePage>
     NIMMessage message,
     NotificationAndSoundConfig config,
   ) {
+    if (SystemAccounts.shouldSuppressUserNotification(message)) {
+      return false;
+    }
     if (!config.foregroundNotification) {
       return false;
     }

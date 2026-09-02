@@ -14,6 +14,11 @@ abstract final class SystemAccounts {
   }
 
   static bool shouldHideMessage(NIMMessage message) {
+    return shouldSuppressUserNotification(message);
+  }
+
+  /// 不向用户展示（通知、会话列表、聊天页等），但消息仍需入库供业务读取。
+  static bool shouldSuppressUserNotification(NIMMessage message) {
     return isRegisterAccount(message.senderId);
   }
 }
