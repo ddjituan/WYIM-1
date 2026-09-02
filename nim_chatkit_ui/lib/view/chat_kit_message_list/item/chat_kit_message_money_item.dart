@@ -40,6 +40,9 @@ class ChatKitMessageMoneyItem extends StatefulWidget {
 class _ChatKitMessageMoneyItemState extends State<ChatKitMessageMoneyItem> {
   String? _targetDisplayName;
   String? _transferSenderName;
+  bool? _selfClaimed;
+  String? _selfClaimedAmount;
+  bool? _exclusiveTargetClaimed;
 
   ChatMoneyMessage get money => widget.money;
   bool get isSelf => widget.isSelf;
@@ -55,6 +58,7 @@ class _ChatKitMessageMoneyItemState extends State<ChatKitMessageMoneyItem> {
     MoneyActionExpiredStore.instance.revision.addListener(_onExpiredRevision);
     _loadTargetDisplayName();
     _loadTransferSenderName();
+    _loadSelfClaimStatus();
   }
 
   @override
@@ -81,6 +85,38 @@ class _ChatKitMessageMoneyItemState extends State<ChatKitMessageMoneyItem> {
     if (oldWidget.money.senderId != widget.money.senderId) {
       _loadTransferSenderName();
     }
+    if (oldWidget.money.businessId != widget.money.businessId ||
+        oldWidget.money.extra != widget.money.extra) {
+      _loadSelfClaimStatus();
+    }
+  }
+
+  Future<void> _loadSelfClaimStatus() async {
+    if (!money.isRedPacket) {
+      return;
+    }
+    final accountId = IMKitClient.account() ?? '';
+    if (accountId.isEmpty) {
+      return;
+    }
+    final claimed = await money.hasUserClaimedRedPacket(accountId);
+    final amount = await money.resolveClaimedBonusForUser(accountId);
+    bool? exclusiveTargetClaimed;
+    if (money.isExclusiveRedPacket) {
+      final target = money.redPacketExclusiveReceiverId;
+      if (target != null && target.isNotEmpty) {
+        exclusiveTargetClaimed =
+            await money.effectiveRedPacketState?.hasClaimedUser(target);
+      }
+    }
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _selfClaimed = claimed;
+      _selfClaimedAmount = amount;
+      _exclusiveTargetClaimed = exclusiveTargetClaimed;
+    });
   }
 
   String? get _targetAccountId {
@@ -170,11 +206,28 @@ class _ChatKitMessageMoneyItemState extends State<ChatKitMessageMoneyItem> {
   }
 
   bool _hasSelfClaimed(String accountId) {
+    if (_selfClaimed != null) {
+      return _selfClaimed!;
+    }
     final state = money.effectiveRedPacketState;
-    return state?.receivers.any((e) => e.username == accountId) ?? false;
+    return state?.hasClaimedUserInline(accountId) ?? false;
+  }
+
+  bool _hasTargetClaimed(String accountId) {
+    if (accountId.isEmpty) {
+      return false;
+    }
+    if (accountId == (IMKitClient.account() ?? '')) {
+      return _hasSelfClaimed(accountId);
+    }
+    final state = money.effectiveRedPacketState;
+    return state?.hasClaimedUserInline(accountId) ?? false;
   }
 
   bool _isExclusiveClaimed() {
+    if (_exclusiveTargetClaimed == true) {
+      return true;
+    }
     if (_isRedPacketEmpty()) {
       return true;
     }
@@ -183,7 +236,7 @@ class _ChatKitMessageMoneyItemState extends State<ChatKitMessageMoneyItem> {
     }
     final target = money.redPacketExclusiveReceiverId;
     if (target != null && target.isNotEmpty) {
-      return _hasSelfClaimed(target);
+      return _hasTargetClaimed(target);
     }
     return false;
   }
@@ -307,6 +360,9 @@ class _ChatKitMessageMoneyItemState extends State<ChatKitMessageMoneyItem> {
     if (!money.isRedPacket) {
       return false;
     }
+    if (_selfClaimed == true) {
+      return false;
+    }
     if (_isRedPacketExpired()) {
       return false;
     }
@@ -426,6 +482,9 @@ class _ChatKitMessageMoneyItemState extends State<ChatKitMessageMoneyItem> {
   }
 
   String? _resolveSelfClaimedAmount(String accountId) {
+    if (_selfClaimedAmount != null && _selfClaimedAmount!.isNotEmpty) {
+      return _selfClaimedAmount;
+    }
     return money.claimedBonusForUser(accountId);
   }
 

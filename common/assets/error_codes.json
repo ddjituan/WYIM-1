@@ -7,6 +7,13 @@
     "message_vi": "Đã xảy ra lỗi không xác định, vui lòng thử lại sau hoặc liên hệ quản trị viên."
   },
   {
+    "code": "20099",
+    "message_en": "internal server error",
+    "message_zh": "服务器错误。",
+    "section": "通用状态码",
+    "message_vi": "Máy chủ xảy ra lỗi nội bộ, vui lòng thử lại sau."
+  },
+  {
     "code": "200",
     "message_en": "success",
     "message_zh": "操作已成功完成。",

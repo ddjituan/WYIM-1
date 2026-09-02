@@ -26,6 +26,23 @@
   "walletContactCustomerService": "Vui lòng liên hệ bộ phận chăm sóc khách hàng",
   "walletDetailsPaused": "Tạm ngừng mở",
   "walletServiceProvider": "Dịch vụ này được cung cấp bởi Tenpay",
+  "walletBalanceLogRetry": "Thử lại",
+  "walletBalanceLogMonthLabel": "Tháng {month}/{year}",
+  "@walletBalanceLogMonthLabel": {
+    "placeholders": {
+      "year": {"type": "int"},
+      "month": {"type": "int"}
+    }
+  },
+  "walletBalanceLogTypeRecharge": "Nạp tiền",
+  "walletBalanceLogTypeRedPacketSend": "Gửi lì xì",
+  "walletBalanceLogTypeRedPacketGrab": "Lì xì",
+  "walletBalanceLogTypeRedPacketRefund": "Hoàn lì xì",
+  "walletBalanceLogTypeTransferSend": "Chuyển tiền",
+  "walletBalanceLogTypeTransferReceive": "Nhận chuyển khoản",
+  "walletBalanceLogTypeTransferReject": "Hoàn chuyển khoản",
+  "walletBalanceLogTypeTransferRefund": "Hoàn tiền chuyển khoản",
+  "walletBalanceLogTypeUnknown": "Chi tiết số dư",
   "mineAbout": "Giới thiệu 职业新推荐",
   "mineSetting": "Cài đặt",
   "mineVersion": "Phiên bản",

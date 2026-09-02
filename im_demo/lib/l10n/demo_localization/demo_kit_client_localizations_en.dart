@@ -72,6 +72,41 @@ class DemoKitClientLocalizationsEn extends DemoKitClientLocalizations {
   String get walletServiceProvider => 'This service is provided by Tenpay';
 
   @override
+  String get walletBalanceLogRetry => 'Retry';
+
+  @override
+  String walletBalanceLogMonthLabel(int year, int month) {
+    return '$month/$year';
+  }
+
+  @override
+  String get walletBalanceLogTypeRecharge => 'Top up';
+
+  @override
+  String get walletBalanceLogTypeRedPacketSend => 'Red packet sent';
+
+  @override
+  String get walletBalanceLogTypeRedPacketGrab => 'Red packet';
+
+  @override
+  String get walletBalanceLogTypeRedPacketRefund => 'Red packet refund';
+
+  @override
+  String get walletBalanceLogTypeTransferSend => 'Transfer sent';
+
+  @override
+  String get walletBalanceLogTypeTransferReceive => 'Transfer received';
+
+  @override
+  String get walletBalanceLogTypeTransferReject => 'Transfer returned';
+
+  @override
+  String get walletBalanceLogTypeTransferRefund => 'Transfer refund';
+
+  @override
+  String get walletBalanceLogTypeUnknown => 'Balance record';
+
+  @override
   String get mineAbout => 'About';
 
   @override

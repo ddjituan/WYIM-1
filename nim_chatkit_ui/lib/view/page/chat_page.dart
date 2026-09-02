@@ -856,11 +856,96 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
     if (team == null || team.teamId != teamId) {
       return;
     }
-    final result = LuckyBagResult.fromJsonString(team.intro);
+    final result = await LuckyBagResult.resolveFromIntro(team.intro);
     if (result == null) {
       return;
     }
     await _markLuckyBagResultShown(result.id);
+  }
+
+  void _applyLuckyBagInfoUpdate(LuckyBagInfo? next) {
+    if (!mounted) {
+      return;
+    }
+    if (_luckyBagInfo?.tradeNo == next?.tradeNo &&
+        _luckyBagInfo?.joinNum == next?.joinNum &&
+        _luckyBagInfo?.startTs == next?.startTs &&
+        _luckyBagInfo?.endTs == next?.endTs &&
+        _luckyBagInfo?.state == next?.state &&
+        _luckyBagInfo?.joinCode == next?.joinCode &&
+        _luckyBagInfo?.prizeName == next?.prizeName &&
+        _luckyBagInfo?.winnerCount == next?.winnerCount) {
+      return;
+    }
+    setState(() {
+      _luckyBagInfo = next;
+      _syncLuckyBagCornerVisibility(next);
+    });
+    if (next != null) {
+      _lastLuckyBagJoinNum = next.joinNum;
+      _lastLuckyBagPrizeName = next.prizeName;
+    }
+  }
+
+  void _scheduleLuckyBagInfoUpdate(LuckyBagInfo? next) {
+    // 不用 addPostFrameCallback：页面静止时可能长时间不调度帧，福袋 UI 会卡住。
+    Future.microtask(() => _applyLuckyBagInfoUpdate(next));
+  }
+
+  Future<void> _presentLuckyBagDrawResult({
+    required LuckyBagResult result,
+    required String teamId,
+  }) async {
+    if (!mounted) {
+      return;
+    }
+    final accountId = IMKitClient.account() ?? '';
+    if (accountId.isEmpty) {
+      return;
+    }
+    if (_shownLuckyBagResultIds.contains(result.id) ||
+        await LuckyBagJoinedStore.instance.hasResultShown(
+          accountId,
+          result.id,
+        )) {
+      await _markLuckyBagResultShown(result.id);
+      return;
+    }
+    final joined = _joinedLuckyBagIds.contains(result.id) ||
+        await LuckyBagJoinedStore.instance.hasJoined(
+          accountId,
+          result.id,
+        );
+    if (!joined) {
+      await _markLuckyBagResultShown(result.id);
+      return;
+    }
+    await _markLuckyBagResultShown(result.id);
+    if (!mounted) {
+      return;
+    }
+    final joinNum = _luckyBagInfo?.tradeNo == result.tradeNo
+        ? _luckyBagInfo!.joinNum
+        : _lastLuckyBagJoinNum;
+    final prizeName = _luckyBagInfo?.tradeNo == result.tradeNo
+        ? _luckyBagInfo!.prizeName
+        : _lastLuckyBagPrizeName;
+    setState(() {
+      if (_luckyBagInfo?.tradeNo == result.tradeNo) {
+        _luckyBagInfo = null;
+      }
+      _syncLuckyBagCornerVisibility(_luckyBagInfo);
+    });
+    final won = result.winners.contains(accountId);
+    await showLuckyBagDrawResultDialog(
+      context,
+      accountId: accountId,
+      won: won,
+      result: result,
+      teamId: teamId,
+      joinNum: joinNum,
+      prizeName: prizeName,
+    );
   }
 
   void _startLuckyBagWatcher() {
@@ -878,30 +963,7 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
           return;
         }
         final next = (info == null || !info.shouldDisplay) ? null : info;
-        // initState 同步回调时不要 setState，延后到下一帧
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (!mounted) {
-            return;
-          }
-          if (_luckyBagInfo?.tradeNo == next?.tradeNo &&
-              _luckyBagInfo?.joinNum == next?.joinNum &&
-              _luckyBagInfo?.startTs == next?.startTs &&
-              _luckyBagInfo?.endTs == next?.endTs &&
-              _luckyBagInfo?.state == next?.state &&
-              _luckyBagInfo?.joinCode == next?.joinCode &&
-              _luckyBagInfo?.prizeName == next?.prizeName &&
-              _luckyBagInfo?.winnerCount == next?.winnerCount) {
-            return;
-          }
-          setState(() {
-            _luckyBagInfo = next;
-            _syncLuckyBagCornerVisibility(next);
-          });
-          if (next != null) {
-            _lastLuckyBagJoinNum = next.joinNum;
-            _lastLuckyBagPrizeName = next.prizeName;
-          }
-        });
+        _scheduleLuckyBagInfoUpdate(next);
       },
       onResult: (result) {
         if (!mounted) {
@@ -910,60 +972,9 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
         if (_shownLuckyBagResultIds.contains(result.id)) {
           return;
         }
-        WidgetsBinding.instance.addPostFrameCallback((_) async {
-          if (!mounted) {
-            return;
-          }
-          final accountId = IMKitClient.account() ?? '';
-          if (accountId.isEmpty) {
-            return;
-          }
-          if (_shownLuckyBagResultIds.contains(result.id) ||
-              await LuckyBagJoinedStore.instance.hasResultShown(
-                accountId,
-                result.id,
-              )) {
-            await _markLuckyBagResultShown(result.id);
-            return;
-          }
-          final joined = _joinedLuckyBagIds.contains(result.id) ||
-              await LuckyBagJoinedStore.instance.hasJoined(
-                accountId,
-                result.id,
-              );
-          if (!joined) {
-            await _markLuckyBagResultShown(result.id);
-            return;
-          }
-          await _markLuckyBagResultShown(result.id);
-          if (!mounted) {
-            return;
-          }
-          final joinNum = _luckyBagInfo?.tradeNo == result.tradeNo
-              ? _luckyBagInfo!.joinNum
-              : _lastLuckyBagJoinNum;
-          final prizeName = _luckyBagInfo?.tradeNo == result.tradeNo
-              ? _luckyBagInfo!.prizeName
-              : _lastLuckyBagPrizeName;
-          setState(() {
-            if (_luckyBagInfo?.tradeNo == result.tradeNo) {
-              _luckyBagInfo = null;
-            }
-            _syncLuckyBagCornerVisibility(_luckyBagInfo);
-          });
-          final won = result.winners.contains(accountId);
-          unawaited(
-            showLuckyBagDrawResultDialog(
-              context,
-              accountId: accountId,
-              won: won,
-              result: result,
-              teamId: teamId,
-              joinNum: joinNum,
-              prizeName: prizeName,
-            ),
-          );
-        });
+        unawaited(
+          _presentLuckyBagDrawResult(result: result, teamId: teamId),
+        );
       },
     )..start(initialTeam: NIMChatCache.instance.teamInfo);
 

@@ -7,6 +7,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:common/global.dart';
+import 'package:common/system_accounts.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:netease_common_ui/utils/connectivity_checker.dart';
@@ -198,11 +199,50 @@ class ConversationViewModel extends ChangeNotifier {
     return previous.isStickTop() != incoming.isStickTop();
   }
 
-  void _sortConversationList() {
+  int _compareNonPinned(ConversationInfo a, ConversationInfo b) {
+    final orderA = a.conversation.sortOrder ?? 0;
+    final orderB = b.conversation.sortOrder ?? 0;
+    if (orderA != orderB) {
+      return orderB.compareTo(orderA);
+    }
+
+    final timeA = _resolveLastMessageTime(a);
+    final timeB = _resolveLastMessageTime(b);
+    if (timeA != timeB) {
+      return timeB.compareTo(timeA);
+    }
+
+    return a.getConversationId().compareTo(b.getConversationId());
+  }
+
+  /// [preservePinnedOrder] 为 true 时：置顶区顺序冻结，仅对非置顶会话按最新消息重排。
+  /// 用于收消息等场景——置顶会话原位更新，非置顶会话照常上浮。
+  void _sortConversationList({bool preservePinnedOrder = false}) {
     if (_conversationList.length < 2) {
       return;
     }
-    _conversationList.sort(_priorityAwareCompare);
+
+    if (!preservePinnedOrder) {
+      _conversationList.sort(_priorityAwareCompare);
+      return;
+    }
+
+    final priority = <ConversationInfo>[];
+    final pinned = <ConversationInfo>[];
+    final normal = <ConversationInfo>[];
+
+    for (final info in _conversationList) {
+      if (_resolvePriorityIndex(info) != null) {
+        priority.add(info);
+      } else if (info.isStickTop()) {
+        pinned.add(info);
+      } else {
+        normal.add(info);
+      }
+    }
+
+    normal.sort(_compareNonPinned);
+    _conversationList = <ConversationInfo>[...priority, ...pinned, ...normal];
   }
 
   ConversationInfo _prepareConversationUpdate(
@@ -384,7 +424,9 @@ class ConversationViewModel extends ChangeNotifier {
           needsResort = true;
         }
         if (needsResort) {
-          _sortConversationList();
+          // 仅消息触发的重排：冻结置顶顺序，非置顶按最新消息排序。
+          // 置顶状态变更时走完整排序，以 SDK 置顶列表为准。
+          _sortConversationList(preservePinnedOrder: !stickTopOrderDirty);
         }
         _notifyListenersPostFrame();
         doUnreadCallback();
@@ -398,7 +440,7 @@ class ConversationViewModel extends ChangeNotifier {
       _deleteItem(event, notify: false);
       if (hadPinnedConversation) {
         unawaited(_refreshStickTopOrder().then((_) {
-          _sortConversationList();
+          _sortConversationList(preservePinnedOrder: true);
           _notifyListenersPostFrame();
         }));
       } else {
@@ -549,6 +591,13 @@ class ConversationViewModel extends ChangeNotifier {
   ///是否合法的群
   ///如果最后一条消息是群退出，解散，被踢的消息，则非法
   Future<bool> _isValidConversation(NIMConversation conversation) async {
+    if (conversation.type == NIMConversationType.p2p) {
+      final targetId =
+          ChatKitUtils.getConversationTargetId(conversation.conversationId);
+      if (SystemAccounts.isRegisterAccount(targetId)) {
+        return false;
+      }
+    }
     if (conversation.lastMessage?.messageType == NIMMessageType.notification &&
         conversation.lastMessage?.attachment
             is NIMMessageNotificationAttachment) {
@@ -1039,7 +1088,14 @@ class ConversationViewModel extends ChangeNotifier {
       return false;
     }
     _applyPendingModifiedLastMessage(data);
-    await _updateItem(ConversationInfo(data), notify: notify);
+    final info = ConversationInfo(data);
+    await _updateItem(info, notify: false, autoSort: false);
+    if (!data.stickTop) {
+      _sortConversationList(preservePinnedOrder: true);
+    }
+    if (notify) {
+      notifyListeners();
+    }
     return true;
   }
 

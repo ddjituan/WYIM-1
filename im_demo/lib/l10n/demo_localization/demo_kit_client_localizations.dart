@@ -219,6 +219,72 @@ abstract class DemoKitClientLocalizations {
   /// **'This service is provided by Tenpay'**
   String get walletServiceProvider;
 
+  /// No description provided for @walletBalanceLogRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get walletBalanceLogRetry;
+
+  /// No description provided for @walletBalanceLogMonthLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{month}/{year}'**
+  String walletBalanceLogMonthLabel(int year, int month);
+
+  /// No description provided for @walletBalanceLogTypeRecharge.
+  ///
+  /// In en, this message translates to:
+  /// **'Top up'**
+  String get walletBalanceLogTypeRecharge;
+
+  /// No description provided for @walletBalanceLogTypeRedPacketSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Red packet sent'**
+  String get walletBalanceLogTypeRedPacketSend;
+
+  /// No description provided for @walletBalanceLogTypeRedPacketGrab.
+  ///
+  /// In en, this message translates to:
+  /// **'Red packet'**
+  String get walletBalanceLogTypeRedPacketGrab;
+
+  /// No description provided for @walletBalanceLogTypeRedPacketRefund.
+  ///
+  /// In en, this message translates to:
+  /// **'Red packet refund'**
+  String get walletBalanceLogTypeRedPacketRefund;
+
+  /// No description provided for @walletBalanceLogTypeTransferSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer sent'**
+  String get walletBalanceLogTypeTransferSend;
+
+  /// No description provided for @walletBalanceLogTypeTransferReceive.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer received'**
+  String get walletBalanceLogTypeTransferReceive;
+
+  /// No description provided for @walletBalanceLogTypeTransferReject.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer returned'**
+  String get walletBalanceLogTypeTransferReject;
+
+  /// No description provided for @walletBalanceLogTypeTransferRefund.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer refund'**
+  String get walletBalanceLogTypeTransferRefund;
+
+  /// No description provided for @walletBalanceLogTypeUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance record'**
+  String get walletBalanceLogTypeUnknown;
+
   /// No description provided for @mineAbout.
   ///
   /// In en, this message translates to:

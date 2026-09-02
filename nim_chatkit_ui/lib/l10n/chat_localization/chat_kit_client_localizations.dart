@@ -3637,6 +3637,18 @@ abstract class ChatKitClientLocalizations {
   /// **'{minutes} min'**
   String moneyGrabDurationMinutes(int minutes);
 
+  /// No description provided for @moneyGrabDurationMinutesSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes}m {seconds}s'**
+  String moneyGrabDurationMinutesSeconds(int minutes, int seconds);
+
+  /// No description provided for @moneyGrabDurationHoursMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours}h {minutes}m'**
+  String moneyGrabDurationHoursMinutes(int hours, int minutes);
+
   /// No description provided for @moneyCurrencyYuan.
   ///
   /// In en, this message translates to:

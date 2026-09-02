@@ -444,6 +444,7 @@ class HomePageState extends State<HomePage>
     if (moneyAccount != null && moneyAccount.isNotEmpty) {
       unawaited(MoneyPendingStore.instance.start(accountId: moneyAccount));
     }
+    BalanceLogService.instance.start();
 
     LocalNotificationService.instance.init();
     _localNotificationSubscription =
@@ -1838,6 +1839,9 @@ class HomePageState extends State<HomePage>
   }
 
   bool _shouldNotifyForMessage(NIMMessage message) {
+    if (SystemAccounts.shouldHideMessage(message)) {
+      return false;
+    }
     if (_isSelfMessage(message)) {
       return false;
     }

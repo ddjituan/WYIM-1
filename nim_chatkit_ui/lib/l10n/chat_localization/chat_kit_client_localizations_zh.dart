@@ -1343,7 +1343,7 @@ class ChatKitClientLocalizationsZh extends ChatKitClientLocalizations {
   String get luckyBagWinnerCount => '中奖人数';
 
   @override
-  String get luckyBagNumRangeHint => '人数范围 1-20';
+  String get luckyBagNumRangeHint => '人数范围 1-200';
 
   @override
   String get luckyBagJoinCondition => '参与条件';
@@ -2019,6 +2019,16 @@ class ChatKitClientLocalizationsZh extends ChatKitClientLocalizations {
   @override
   String moneyGrabDurationMinutes(int minutes) {
     return '$minutes分钟';
+  }
+
+  @override
+  String moneyGrabDurationMinutesSeconds(int minutes, int seconds) {
+    return '${minutes}分${seconds}秒';
+  }
+
+  @override
+  String moneyGrabDurationHoursMinutes(int hours, int minutes) {
+    return '${hours}小时${minutes}分';
   }
 
   @override

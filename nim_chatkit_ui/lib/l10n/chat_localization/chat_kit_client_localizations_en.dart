@@ -1374,7 +1374,7 @@ class ChatKitClientLocalizationsEn extends ChatKitClientLocalizations {
   String get luckyBagWinnerCount => 'Winners';
 
   @override
-  String get luckyBagNumRangeHint => 'Range 1-20';
+  String get luckyBagNumRangeHint => 'Range 1-200';
 
   @override
   String get luckyBagJoinCondition => 'Join condition';
@@ -2068,6 +2068,16 @@ class ChatKitClientLocalizationsEn extends ChatKitClientLocalizations {
   @override
   String moneyGrabDurationMinutes(int minutes) {
     return '$minutes min';
+  }
+
+  @override
+  String moneyGrabDurationMinutesSeconds(int minutes, int seconds) {
+    return '${minutes}m ${seconds}s';
+  }
+
+  @override
+  String moneyGrabDurationHoursMinutes(int hours, int minutes) {
+    return '${hours}h ${minutes}m';
   }
 
   @override

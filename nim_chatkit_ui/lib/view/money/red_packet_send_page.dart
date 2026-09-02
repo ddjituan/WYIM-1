@@ -211,7 +211,9 @@ class _RedPacketSendPageState extends State<RedPacketSendPage> {
     if (_displayTotalAmount <= 0) {
       return false;
     }
-    if (_isGroup && _mode != GroupRedPacketMode.exclusive && _packetCount <= 0) {
+    if (_isGroup &&
+        _mode != GroupRedPacketMode.exclusive &&
+        _packetCount <= 0) {
       return false;
     }
     if (_isGroup &&
@@ -778,8 +780,7 @@ class _RedPacketSendPageState extends State<RedPacketSendPage> {
                 ),
                 const SizedBox(width: 12),
                 _amountField(
-                  textColor:
-                      _amountExceedsLimit ? _errorFieldText : null,
+                  textColor: _amountExceedsLimit ? _errorFieldText : null,
                 ),
               ],
             ),
@@ -795,7 +796,8 @@ class _RedPacketSendPageState extends State<RedPacketSendPage> {
         : S.of().moneyTotalAmount;
     final countUnit = S.of().moneyCountUnit;
     final countHasError = _countExceedsGroupLimit || _countExceedsMaxLimit;
-    final countFieldColor = countHasError ? _errorFieldText : WeChatMoneyTheme.textPrimary;
+    final countFieldColor =
+        countHasError ? _errorFieldText : WeChatMoneyTheme.textPrimary;
 
     return [
       _card(
@@ -888,8 +890,7 @@ class _RedPacketSendPageState extends State<RedPacketSendPage> {
               ),
               const SizedBox(width: 12),
               _amountField(
-                textColor:
-                    _amountExceedsLimit ? _errorFieldText : null,
+                textColor: _amountExceedsLimit ? _errorFieldText : null,
               ),
             ],
           ),

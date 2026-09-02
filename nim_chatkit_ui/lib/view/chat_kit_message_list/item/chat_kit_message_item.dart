@@ -652,6 +652,12 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
           keepAliveChanged: _handleInlineVideoKeepAlive,
         );
       case NIMMessageType.notification:
+        if (NotifyHelper.shouldPurgeNotification(message.nimMessage)) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            NotifyHelper.purgeNotificationLocally(message.nimMessage);
+          });
+          return Container();
+        }
         //如果被过滤，则返回空Widget
         if (!_filterNotification(message.nimMessage)) {
           return Container();
@@ -782,10 +788,10 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
     return tradeNo;
   }
 
-  bool _toastRedPacketGrabBlocked(
+  Future<bool> _toastRedPacketGrabBlocked(
     ChatMoneyMessage money,
     String accountId,
-  ) {
+  ) async {
     if (!money.isRedPacket) {
       return false;
     }
@@ -794,8 +800,7 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
       return true;
     }
     final state = money.effectiveRedPacketState;
-    if (state != null &&
-        state.receivers.any((receiver) => receiver.username == accountId)) {
+    if (state != null && await state.hasClaimedUser(accountId)) {
       ChatToast.toast(S.of().moneyBubbleClaimed);
       return true;
     }
@@ -819,7 +824,7 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
     if (currentAccount == null || currentAccount.isEmpty) {
       return null;
     }
-    if (!money.canTakeAction(currentAccount)) {
+    if (!await money.canTakeActionAsync(currentAccount)) {
       if (money.isTransfer) {
         if (money.isTransferExpired) {
           ChatToast.toast(
@@ -827,7 +832,7 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
           );
         }
       } else {
-        _toastRedPacketGrabBlocked(money, currentAccount);
+        await _toastRedPacketGrabBlocked(money, currentAccount);
       }
       return null;
     }
@@ -899,7 +904,7 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
         return null;
       }
 
-      final amount = _resolveRedPacketClaimAmount(latestMessage, accountId);
+      final amount = await _resolveRedPacketClaimAmount(latestMessage, accountId);
       if (amount != null) {
         return amount;
       }
@@ -917,12 +922,15 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
     return _resolveRedPacketClaimAmount(latestMessage, accountId);
   }
 
-  String? _resolveRedPacketClaimAmount(
+  Future<String?> _resolveRedPacketClaimAmount(
     NIMMessage nimMessage,
     String accountId,
-  ) {
+  ) async {
     final money = _parseMoneyMessage(nimMessage);
-    return money?.claimedBonusForUser(accountId);
+    if (money == null) {
+      return null;
+    }
+    return money.resolveClaimedBonusForUser(accountId);
   }
 
   Future<bool?> _handleMoneyMessageTap(
@@ -1012,6 +1020,9 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
   ///过滤消息
   ///返回结果为是否展示
   bool _filterNotification(NIMMessage message) {
+    if (NotifyHelper.shouldPurgeNotification(message)) {
+      return false;
+    }
     if (message.attachment is NIMMessageNotificationAttachment) {
       NIMMessageNotificationAttachment attachment =
           message.attachment as NIMMessageNotificationAttachment;

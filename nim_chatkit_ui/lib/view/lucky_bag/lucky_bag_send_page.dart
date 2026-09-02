@@ -64,7 +64,7 @@ class _LuckyBagSendPageState extends State<LuckyBagSendPage> {
     if (num == null || num < 1) {
       return 0;
     }
-    return num.clamp(1, 20);
+    return num.clamp(1, 200);
   }
 
   bool get _canSubmit {
@@ -78,7 +78,7 @@ class _LuckyBagSendPageState extends State<LuckyBagSendPage> {
     if (prize.isEmpty || joinCode.isEmpty) {
       return false;
     }
-    if (num == null || num < 1 || num > 20) {
+    if (num == null || num < 1 || num > 200) {
       return false;
     }
     if (duration == null || duration < 1 || duration > 99) {
@@ -273,7 +273,7 @@ class _LuckyBagSendPageState extends State<LuckyBagSendPage> {
       ChatToast.toast(S.of().luckyBagEnterJoinCode);
       return;
     }
-    if (num == null || num < 1 || num > 20) {
+    if (num == null || num < 1 || num > 200) {
       ChatToast.toast(S.of().luckyBagNumRangeHint);
       return;
     }

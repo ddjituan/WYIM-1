@@ -7,6 +7,7 @@ import 'dart:async';
 import 'package:common/common.dart';
 import 'package:flutter/material.dart';
 import 'package:im_demo/l10n/S.dart';
+import 'package:im_demo/src/mine/wallet_balance_details_page.dart';
 import 'package:nim_chatkit/service_locator.dart';
 import 'package:nim_chatkit/services/login/im_login_service.dart';
 import 'package:nim_chatkit_ui/view/money/wechat_money_theme.dart';
@@ -118,8 +119,12 @@ class _WalletPageState extends State<WalletPage> {
     ChatToast.toast(S.of(context).walletContactCustomerService);
   }
 
-  void _showDetailsPausedToast() {
-    ChatToast.toast(S.of(context).walletDetailsPaused);
+  void _openBalanceDetails() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => const WalletBalanceDetailsPage(),
+      ),
+    );
   }
 
   Widget _buildActionButton({
@@ -170,7 +175,7 @@ class _WalletPageState extends State<WalletPage> {
         ),
         actions: [
           TextButton(
-            onPressed: _showDetailsPausedToast,
+            onPressed: _openBalanceDetails,
             child: Text(
               s.walletBalanceDetails,
               style: const TextStyle(

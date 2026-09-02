@@ -1377,7 +1377,7 @@ class ChatKitClientLocalizationsVi extends ChatKitClientLocalizations {
   String get luckyBagWinnerCount => 'Số người trúng';
 
   @override
-  String get luckyBagNumRangeHint => 'Phạm vi 1-20';
+  String get luckyBagNumRangeHint => 'Phạm vi 1-200';
 
   @override
   String get luckyBagJoinCondition => 'Điều kiện tham gia';
@@ -2069,6 +2069,16 @@ class ChatKitClientLocalizationsVi extends ChatKitClientLocalizations {
   @override
   String moneyGrabDurationMinutes(int minutes) {
     return '$minutes phút';
+  }
+
+  @override
+  String moneyGrabDurationMinutesSeconds(int minutes, int seconds) {
+    return '$minutes phút $seconds giây';
+  }
+
+  @override
+  String moneyGrabDurationHoursMinutes(int hours, int minutes) {
+    return '$hours giờ $minutes phút';
   }
 
   @override

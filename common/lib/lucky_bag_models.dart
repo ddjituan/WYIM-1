@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:common/remote_json_file.dart';
+
 String _readMapString(Map value, List<String> keys) {
   for (final key in keys) {
     final raw = value[key];
@@ -239,6 +241,40 @@ class LuckyBagResult {
   final List<String> winners;
 
   String get id => tradeNo;
+
+  static Future<LuckyBagResult?> resolveFromIntro(String? raw) async {
+    if (raw == null || raw.trim().isEmpty) {
+      return null;
+    }
+    final trimmed = raw.trim();
+    // ignore: avoid_print
+    print('ddd== resolveFromIntro raw=$trimmed');
+    if (trimmed.startsWith('{')) {
+      final result = fromJsonString(trimmed);
+      // ignore: avoid_print
+      print(
+        'ddd== resolveFromIntro inline tradeNo=${result?.tradeNo} '
+        'winners=${result?.winners}',
+      );
+      return result;
+    }
+    final url = RemoteJsonFileLoader.resolveDownloadUrl(trimmed);
+    // ignore: avoid_print
+    print('ddd== resolveFromIntro url=$url');
+    final text = await RemoteJsonFileLoader.loadText(trimmed);
+    // ignore: avoid_print
+    print('ddd== resolveFromIntro data=$text');
+    if (text == null || text.trim().isEmpty) {
+      return null;
+    }
+    final result = fromJsonString(text.trim());
+    // ignore: avoid_print
+    print(
+      'ddd== resolveFromIntro tradeNo=${result?.tradeNo} '
+      'winners=${result?.winners}',
+    );
+    return result;
+  }
 
   static LuckyBagResult? fromJsonString(String? raw) {
     if (raw == null || raw.trim().isEmpty) {

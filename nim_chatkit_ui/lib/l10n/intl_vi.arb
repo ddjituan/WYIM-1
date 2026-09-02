@@ -962,7 +962,7 @@
   ,"luckyBagWinnerSlotsLabel":"Suất trúng"
   ,"luckyBagEnterPrizeName":"Vui lòng nhập tên phần thưởng"
   ,"luckyBagWinnerCount":"Số người trúng"
-  ,"luckyBagNumRangeHint":"Phạm vi 1-20"
+  ,"luckyBagNumRangeHint":"Phạm vi 1-200"
   ,"luckyBagJoinCondition":"Điều kiện tham gia"
   ,"luckyBagJoinMethod":"Cách tham gia"
   ,"luckyBagNumberLabel":"Mã túi may mắn: {id}"
@@ -1201,6 +1201,10 @@
   ,"@moneyGrabDurationSeconds":{"placeholders":{"seconds":{"type":"int"}}}
   ,"moneyGrabDurationMinutes":"{minutes} phút"
   ,"@moneyGrabDurationMinutes":{"placeholders":{"minutes":{"type":"int"}}}
+  ,"moneyGrabDurationMinutesSeconds":"{minutes} phút {seconds} giây"
+  ,"@moneyGrabDurationMinutesSeconds":{"placeholders":{"minutes":{"type":"int"},"seconds":{"type":"int"}}}
+  ,"moneyGrabDurationHoursMinutes":"{hours} giờ {minutes} phút"
+  ,"@moneyGrabDurationHoursMinutes":{"placeholders":{"hours":{"type":"int"},"minutes":{"type":"int"}}}
   ,"moneyCurrencyYuan":"CNY"
   ,"moneyAmountWithUnit":"{amount} CNY"
   ,"@moneyAmountWithUnit":{"placeholders":{"amount":{"type":"String"}}}

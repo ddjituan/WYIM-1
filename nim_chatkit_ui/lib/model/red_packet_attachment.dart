@@ -30,14 +30,15 @@ class RedPacketReceiver {
     if (map is! Map) {
       return null;
     }
-    final username = map[_keyUsername]?.toString() ?? '';
+    final username =
+        (map[_keyUsername] ?? map['u'])?.toString().trim() ?? '';
     if (username.isEmpty) {
       return null;
     }
     return RedPacketReceiver(
       username: username,
-      bonus: map[_keyBonus]?.toString() ?? '0',
-      ts: _toInt(map[_keyTs]) ?? 0,
+      bonus: (map[_keyBonus] ?? map['b'])?.toString() ?? '0',
+      ts: _toInt(map[_keyTs] ?? map['t']) ?? 0,
     );
   }
 

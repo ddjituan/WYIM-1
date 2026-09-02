@@ -67,6 +67,34 @@ class MoneyApiService {
     return _invoke(<String, dynamic>{'action': 'refresh_balance'});
   }
 
+  /// 获取零钱明细
+  static Future<int> getBalanceLogs({
+    required String requestId,
+    String? lastId,
+  }) async {
+    final extension = <String, dynamic>{
+      'action': 'get_balance_logs',
+      'request_id': requestId,
+      if (lastId != null && lastId.isNotEmpty) 'last_id': lastId,
+    };
+    // ignore: avoid_print
+    print('ddd== balanceLog api request extension=$extension');
+    final code = await _invoke(extension);
+    // ignore: avoid_print
+    print('ddd== balanceLog api response requestId=$requestId code=$code');
+    return code;
+  }
+
+  static String balanceLogsMessageForCode(int code, {String? locale}) {
+    if (code == success) {
+      return '加载成功';
+    }
+    if (code == -1) {
+      return '加载超时，请稍后重试';
+    }
+    return _fallbackMessage(code, locale: locale);
+  }
+
   static String refreshBalanceMessageForCode(int code, {String? locale}) {
     if (code == success) {
       return '余额已刷新';

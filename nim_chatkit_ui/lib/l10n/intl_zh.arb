@@ -967,7 +967,7 @@
   ,"luckyBagWinnerSlotsLabel":"中奖名额"
   ,"luckyBagEnterPrizeName":"请输入奖品名称"
   ,"luckyBagWinnerCount":"中奖人数"
-  ,"luckyBagNumRangeHint":"人数范围 1-20"
+  ,"luckyBagNumRangeHint":"人数范围 1-200"
   ,"luckyBagJoinCondition":"参与条件"
   ,"luckyBagJoinMethod":"参与方式"
   ,"luckyBagNumberLabel":"福袋编号: {id}"
@@ -1206,6 +1206,10 @@
   ,"@moneyGrabDurationSeconds":{"placeholders":{"seconds":{"type":"int"}}}
   ,"moneyGrabDurationMinutes":"{minutes}分钟"
   ,"@moneyGrabDurationMinutes":{"placeholders":{"minutes":{"type":"int"}}}
+  ,"moneyGrabDurationMinutesSeconds":"{minutes}分{seconds}秒"
+  ,"@moneyGrabDurationMinutesSeconds":{"placeholders":{"minutes":{"type":"int"},"seconds":{"type":"int"}}}
+  ,"moneyGrabDurationHoursMinutes":"{hours}小时{minutes}分"
+  ,"@moneyGrabDurationHoursMinutes":{"placeholders":{"hours":{"type":"int"},"minutes":{"type":"int"}}}
   ,"moneyCurrencyYuan":"元"
   ,"moneyAmountWithUnit":"{amount}元"
   ,"@moneyAmountWithUnit":{"placeholders":{"amount":{"type":"String"}}}

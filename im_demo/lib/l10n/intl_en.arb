@@ -26,6 +26,23 @@
   "walletContactCustomerService": "Please contact customer service",
   "walletDetailsPaused": "Temporarily unavailable",
   "walletServiceProvider": "This service is provided by Tenpay",
+  "walletBalanceLogRetry": "Retry",
+  "walletBalanceLogMonthLabel": "{month}/{year}",
+  "@walletBalanceLogMonthLabel": {
+    "placeholders": {
+      "year": {"type": "int"},
+      "month": {"type": "int"}
+    }
+  },
+  "walletBalanceLogTypeRecharge": "Top up",
+  "walletBalanceLogTypeRedPacketSend": "Red packet sent",
+  "walletBalanceLogTypeRedPacketGrab": "Red packet",
+  "walletBalanceLogTypeRedPacketRefund": "Red packet refund",
+  "walletBalanceLogTypeTransferSend": "Transfer sent",
+  "walletBalanceLogTypeTransferReceive": "Transfer received",
+  "walletBalanceLogTypeTransferReject": "Transfer returned",
+  "walletBalanceLogTypeTransferRefund": "Transfer refund",
+  "walletBalanceLogTypeUnknown": "Balance record",
   "mineAbout": "About",
   "mineSetting": "Setting",
   "mineVersion": "Version",

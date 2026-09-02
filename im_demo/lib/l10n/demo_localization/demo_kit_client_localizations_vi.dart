@@ -73,6 +73,41 @@ class DemoKitClientLocalizationsVi extends DemoKitClientLocalizations {
   String get walletServiceProvider => 'Dịch vụ này được cung cấp bởi Tenpay';
 
   @override
+  String get walletBalanceLogRetry => 'Thử lại';
+
+  @override
+  String walletBalanceLogMonthLabel(int year, int month) {
+    return 'Tháng $month/$year';
+  }
+
+  @override
+  String get walletBalanceLogTypeRecharge => 'Nạp tiền';
+
+  @override
+  String get walletBalanceLogTypeRedPacketSend => 'Gửi lì xì';
+
+  @override
+  String get walletBalanceLogTypeRedPacketGrab => 'Lì xì';
+
+  @override
+  String get walletBalanceLogTypeRedPacketRefund => 'Hoàn lì xì';
+
+  @override
+  String get walletBalanceLogTypeTransferSend => 'Chuyển tiền';
+
+  @override
+  String get walletBalanceLogTypeTransferReceive => 'Nhận chuyển khoản';
+
+  @override
+  String get walletBalanceLogTypeTransferReject => 'Hoàn chuyển khoản';
+
+  @override
+  String get walletBalanceLogTypeTransferRefund => 'Hoàn tiền chuyển khoản';
+
+  @override
+  String get walletBalanceLogTypeUnknown => 'Chi tiết số dư';
+
+  @override
   String get mineAbout => 'Giới thiệu 职业新推荐';
 
   @override

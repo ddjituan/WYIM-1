@@ -864,6 +864,9 @@ class ChatViewModel extends ChangeNotifier {
   final subscriptions = <StreamSubscription>[];
 
   bool _isFilterMessage(NIMMessage message) {
+    if (SystemAccounts.shouldHideMessage(message)) {
+      return true;
+    }
     if (message.messageType == NIMMessageType.notification &&
         message.attachment is NIMMessageNotificationAttachment) {
       var attachment = message.attachment as NIMMessageNotificationAttachment;

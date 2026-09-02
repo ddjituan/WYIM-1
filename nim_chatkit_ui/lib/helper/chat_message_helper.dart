@@ -3,6 +3,7 @@ import 'package:common/common.dart';
 // Use of this source code is governed by a MIT license that can be
 // found in the LICENSE file.
 
+import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 
@@ -82,6 +83,109 @@ final RegExp urlRegex = RegExp(
 );
 
 class NotifyHelper {
+  static final Set<String> _purgingNotificationIds = {};
+
+  /// UI 层兜底：判断是否需要隐藏并本地删除的通知（群介绍更新、未知通知）。
+  static bool shouldPurgeNotification(NIMMessage message) {
+    if (message.messageType != NIMMessageType.notification) {
+      return false;
+    }
+    if (message.attachment is! NIMMessageNotificationAttachment) {
+      return true;
+    }
+    final attachment = message.attachment as NIMMessageNotificationAttachment;
+    if (attachment.type == NIMMessageNotificationType.teamUpdateTInfo) {
+      final info = attachment.updatedTeamInfo;
+      if (info?.intro != null) {
+        return true;
+      }
+      if (!_hasKnownTeamUpdateField(info)) {
+        return true;
+      }
+      return false;
+    }
+    return !_isKnownNotificationType(attachment.type);
+  }
+
+  /// 本地删除应隐藏的通知消息，避免重复触发。
+  static Future<void> purgeNotificationLocally(NIMMessage message) async {
+    if (!shouldPurgeNotification(message)) {
+      return;
+    }
+    final id = message.messageClientId;
+    if (id == null || id.isEmpty || _purgingNotificationIds.contains(id)) {
+      return;
+    }
+    _purgingNotificationIds.add(id);
+    try {
+      await ChatMessageRepo.deleteLocalMessage(message);
+    } finally {
+      _purgingNotificationIds.remove(id);
+    }
+  }
+
+  static bool _isKnownNotificationType(NIMMessageNotificationType? type) {
+    switch (type) {
+      case NIMMessageNotificationType.teamInvite:
+      case NIMMessageNotificationType.teamKick:
+      case NIMMessageNotificationType.teamLeave:
+      case NIMMessageNotificationType.teamDismiss:
+      case NIMMessageNotificationType.teamUpdateTInfo:
+      case NIMMessageNotificationType.teamApplyPass:
+      case NIMMessageNotificationType.teamOwnerTransfer:
+      case NIMMessageNotificationType.teamAddManager:
+      case NIMMessageNotificationType.teamRemoveManager:
+      case NIMMessageNotificationType.teamInviteAccept:
+      case NIMMessageNotificationType.teamBannedTeamMember:
+        return true;
+      default:
+        return false;
+    }
+  }
+
+  static bool _hasKnownTeamUpdateField(NIMUpdatedTeamInfo? info) {
+    if (info == null) {
+      return false;
+    }
+    if (info.name != null && info.name!.isNotEmpty) {
+      return true;
+    }
+    if (info.intro != null) {
+      return true;
+    }
+    if (info.announcement != null) {
+      return true;
+    }
+    if (info.joinMode != null && info.joinMode != NIMTeamJoinMode.unknown) {
+      return true;
+    }
+    if (info.serverExtension?.isNotEmpty == true) {
+      return true;
+    }
+    if (info.avatar?.isNotEmpty == true) {
+      return true;
+    }
+    if (info.inviteMode != null &&
+        info.inviteMode != NIMTeamInviteMode.unknown) {
+      return true;
+    }
+    if (info.updateInfoMode != null &&
+        info.updateInfoMode != NIMTeamUpdateInfoMode.unknown) {
+      return true;
+    }
+    if (info.agreeMode != null && info.agreeMode != NIMTeamAgreeMode.unknown) {
+      return true;
+    }
+    if (info.updateExtensionMode != null &&
+        info.updateExtensionMode != NIMTeamUpdateExtensionMode.unknown) {
+      return true;
+    }
+    if (info.chatBannedMode != null && info.chatBannedMode != -1) {
+      return true;
+    }
+    return false;
+  }
+
   static Future<String> getNotificationText(
     NIMMessage message, {
     NIMTeam? teamInfo,
@@ -1503,7 +1607,8 @@ class ChatMessageHelper {
     if (item == null) return null;
     String source = item.source;
     return WidgetSpan(
-      child: CommonImage.asset(source, package: kPackage, height: 24, width: 24),
+      child:
+          CommonImage.asset(source, package: kPackage, height: 24, width: 24),
     );
   }
 
@@ -1835,6 +1940,10 @@ Widget buildHistoryMessage(
       }
       break;
     case NIMMessageType.notification:
+      if (NotifyHelper.shouldPurgeNotification(message)) {
+        unawaited(NotifyHelper.purgeNotificationLocally(message));
+        return Container();
+      }
       //如果被过滤，则返回空Widget
       if (!_filterNotification(message, teamInfo: teamInfo)) {
         return Container();
@@ -1959,6 +2068,9 @@ Widget buildHistoryMessage(
 ///过滤消息
 ///返回结果为是否展示
 bool _filterNotification(NIMMessage message, {NIMTeam? teamInfo}) {
+  if (NotifyHelper.shouldPurgeNotification(message)) {
+    return false;
+  }
   if (message.attachment is NIMMessageNotificationAttachment) {
     NIMMessageNotificationAttachment attachment =
         message.attachment as NIMMessageNotificationAttachment;

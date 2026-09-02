@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:common/money_action_expired_store.dart';
 import 'package:common/money_api_service.dart';
+import 'package:common/remote_json_file.dart';
 
 const String kCustomMessageRedPacketKey = 'redpacket_v1';
 const String kCustomMessageTransferKey = 'transfer_v1';
@@ -22,18 +23,48 @@ class ChatRedPacketReceiver {
     return {'username': username, 'bonus': bonus, 'ts': ts};
   }
 
+  Map<String, dynamic> toCompactMap() {
+    return {'u': username, 'b': bonus, 't': ts};
+  }
+
+  static List<ChatRedPacketReceiver> listFromJson(dynamic decoded) {
+    if (decoded is! List) {
+      return const <ChatRedPacketReceiver>[];
+    }
+    final receivers = <ChatRedPacketReceiver>[];
+    for (final item in decoded) {
+      final receiver = fromMap(item);
+      if (receiver != null) {
+        receivers.add(receiver);
+      }
+    }
+    return receivers;
+  }
+
+  static List<ChatRedPacketReceiver> listFromJsonString(String? raw) {
+    if (raw == null || raw.trim().isEmpty) {
+      return const <ChatRedPacketReceiver>[];
+    }
+    try {
+      return listFromJson(jsonDecode(raw));
+    } catch (_) {
+      return const <ChatRedPacketReceiver>[];
+    }
+  }
+
   static ChatRedPacketReceiver? fromMap(dynamic value) {
     if (value is! Map) {
       return null;
     }
-    final username = value['username']?.toString() ?? '';
+    final username =
+        (value['username'] ?? value['u'])?.toString().trim() ?? '';
     if (username.isEmpty) {
       return null;
     }
     return ChatRedPacketReceiver(
       username: username,
-      bonus: value['bonus']?.toString() ?? '0.00',
-      ts: ChatMoneyMessage._toInt(value['ts']) ?? 0,
+      bonus: (value['bonus'] ?? value['b'])?.toString() ?? '0.00',
+      ts: ChatMoneyMessage._toInt(value['ts'] ?? value['t']) ?? 0,
     );
   }
 }
@@ -54,6 +85,9 @@ class ChatRedPacketState {
   static const String stateClaimed = 'claimed';
   static const String stateRefunded = 'refunded';
 
+  static final Map<String, Future<List<ChatRedPacketReceiver>>>
+      _receiversCache = <String, Future<List<ChatRedPacketReceiver>>>{};
+
   const ChatRedPacketState({
     required this.username,
     required this.amount,
@@ -67,6 +101,7 @@ class ChatRedPacketState {
     this.state,
     this.tradeNo,
     this.receivers = const <ChatRedPacketReceiver>[],
+    this.receiversRemoteRef,
     this.mode = 'normal',
     this.exclusiveReceiverId,
   });
@@ -83,6 +118,9 @@ class ChatRedPacketState {
   final String? state;
   final String? tradeNo;
   final List<ChatRedPacketReceiver> receivers;
+
+  /// 红包个数 > 100 时 receivers 为远端 JSON 文件引用（URL 或 StringOffset 编码）。
+  final String? receiversRemoteRef;
 
   /// 本地调试模式（luck / normal / exclusive）
   final String mode;
@@ -157,6 +195,70 @@ class ChatRedPacketState {
 
   bool get isRefunded => normalizedState == stateRefunded;
 
+  bool hasClaimedUserInline(String accountId) {
+    return receivers.any((e) => e.username == accountId);
+  }
+
+  String? claimedBonusForUserInline(String accountId) {
+    for (final receiver in receivers.reversed) {
+      if (receiver.username == accountId && receiver.bonus.isNotEmpty) {
+        return receiver.bonus;
+      }
+    }
+    return null;
+  }
+
+  Future<bool> hasClaimedUser(String accountId) async {
+    if (hasClaimedUserInline(accountId)) {
+      return true;
+    }
+    final list = await resolveReceivers();
+    return list.any((e) => e.username == accountId);
+  }
+
+  Future<String?> resolveClaimedBonusForUser(String accountId) async {
+    final inline = claimedBonusForUserInline(accountId);
+    if (inline != null) {
+      return inline;
+    }
+    final list = await resolveReceivers();
+    for (final receiver in list.reversed) {
+      if (receiver.username == accountId && receiver.bonus.isNotEmpty) {
+        return receiver.bonus;
+      }
+    }
+    return null;
+  }
+
+  Future<List<ChatRedPacketReceiver>> resolveReceivers() {
+    if (receivers.isNotEmpty) {
+      return Future<List<ChatRedPacketReceiver>>.value(receivers);
+    }
+    final ref = receiversRemoteRef?.trim();
+    if (ref == null || ref.isEmpty) {
+      return Future<List<ChatRedPacketReceiver>>.value(receivers);
+    }
+    return _receiversCache.putIfAbsent(ref, () async {
+      final url = RemoteJsonFileLoader.resolveDownloadUrl(ref);
+      // ignore: avoid_print
+      print('ddd== resolveReceivers rawRef=$ref url=$url');
+      final text = await RemoteJsonFileLoader.loadText(ref);
+      // ignore: avoid_print
+      print('ddd== resolveReceivers rawRef=$ref data=$text');
+      if (text == null || text.trim().isEmpty) {
+        // ignore: avoid_print
+        print('ddd== resolveReceivers rawRef=$ref parsedCount=0');
+        return const <ChatRedPacketReceiver>[];
+      }
+      final parsed = ChatRedPacketReceiver.listFromJsonString(text);
+      // ignore: avoid_print
+      print(
+        'ddd== resolveReceivers rawRef=$ref parsedCount=${parsed.length}',
+      );
+      return parsed;
+    });
+  }
+
   Map<String, dynamic> toMap() {
     final map = <String, dynamic>{
       'type': 'red_packet',
@@ -200,6 +302,7 @@ class ChatRedPacketState {
     String? state,
     String? tradeNo,
     List<ChatRedPacketReceiver>? receivers,
+    String? receiversRemoteRef,
     String? mode,
     String? exclusiveReceiverId,
   }) {
@@ -216,6 +319,7 @@ class ChatRedPacketState {
       state: state ?? this.state,
       tradeNo: tradeNo ?? this.tradeNo,
       receivers: receivers ?? this.receivers,
+      receiversRemoteRef: receiversRemoteRef ?? this.receiversRemoteRef,
       mode: mode ?? this.mode,
       exclusiveReceiverId: exclusiveReceiverId ?? this.exclusiveReceiverId,
     );
@@ -234,14 +338,16 @@ class ChatRedPacketState {
       return null;
     }
     final rawReceivers = value['receivers'];
+    final packetNum = ChatMoneyMessage._toInt(value['num']) ?? 1;
     final receivers = <ChatRedPacketReceiver>[];
-    if (rawReceivers is List) {
-      for (final item in rawReceivers) {
-        final receiver = ChatRedPacketReceiver.fromMap(item);
-        if (receiver != null) {
-          receivers.add(receiver);
-        }
-      }
+    String? receiversRemoteRef;
+    if (_isReceiversRemoteRef(rawReceivers, packetNum)) {
+      receiversRemoteRef = rawReceivers.toString().trim();
+    } else if (rawReceivers is List) {
+      receivers.addAll(ChatRedPacketReceiver.listFromJson(rawReceivers));
+    } else if (rawReceivers is String &&
+        RemoteJsonFileLoader.looksLikeInlineJson(rawReceivers)) {
+      receivers.addAll(ChatRedPacketReceiver.listFromJsonString(rawReceivers));
     }
 
     final subType = value['sub_type']?.toString();
@@ -263,10 +369,25 @@ class ChatRedPacketState {
       state: value['state']?.toString(),
       tradeNo: tradeNo,
       receivers: receivers,
+      receiversRemoteRef: receiversRemoteRef,
       mode: legacyMode,
       exclusiveReceiverId:
           legacyMode == 'exclusive' ? toUsername : null,
     );
+  }
+
+  static bool _isReceiversRemoteRef(dynamic rawReceivers, int packetNum) {
+    if (rawReceivers is! String) {
+      return false;
+    }
+    final trimmed = rawReceivers.trim();
+    if (trimmed.isEmpty || RemoteJsonFileLoader.looksLikeInlineJson(trimmed)) {
+      return false;
+    }
+    if (RemoteJsonFileLoader.resolveDownloadUrl(trimmed) != null) {
+      return true;
+    }
+    return packetNum > 100;
   }
 
   static String _legacyModeFromSubType(
@@ -655,20 +776,43 @@ class ChatMoneyMessage {
     return effectiveRedPacketState?.resolvedExclusiveReceiverId;
   }
 
-  /// 从消息 attachment 的 receivers 读取当前用户领取金额。
+  /// 从消息 attachment 的 receivers 读取当前用户领取金额（仅内联数据）。
   String? claimedBonusForUser(String accountId) {
-    final receivers = redPacketState?.receivers ?? const [];
-    for (final receiver in receivers.reversed) {
-      if (receiver.username == accountId && receiver.bonus.isNotEmpty) {
-        return receiver.bonus;
-      }
+    return effectiveRedPacketState?.claimedBonusForUserInline(accountId);
+  }
+
+  Future<bool> hasUserClaimedRedPacket(String accountId) async {
+    final state = effectiveRedPacketState;
+    if (state == null) {
+      return false;
     }
-    return null;
+    return state.hasClaimedUser(accountId);
+  }
+
+  Future<String?> resolveClaimedBonusForUser(String accountId) async {
+    final state = effectiveRedPacketState;
+    if (state == null) {
+      return null;
+    }
+    return state.resolveClaimedBonusForUser(accountId);
   }
 
   bool canTakeAction(String accountId) {
     if (isRedPacket) {
       return _canGrabRedPacket(accountId);
+    }
+    if (isTransfer) {
+      if (senderId == accountId) {
+        return false;
+      }
+      return _canReceiveTransfer(accountId);
+    }
+    return false;
+  }
+
+  Future<bool> canTakeActionAsync(String accountId) async {
+    if (isRedPacket) {
+      return _canGrabRedPacketAsync(accountId);
     }
     if (isTransfer) {
       if (senderId == accountId) {
@@ -699,6 +843,35 @@ class ChatMoneyMessage {
       return false;
     }
     if (state.receivers.any((e) => e.username == accountId)) {
+      return false;
+    }
+    final subType = state.resolvedSubType;
+    if (senderId == accountId) {
+      if (subType == MoneyApiService.redPacketTypePersonal ||
+          subType == MoneyApiService.redPacketTypeGroupExclusive) {
+        return false;
+      }
+    }
+    if (subType == MoneyApiService.redPacketTypePersonal ||
+        subType == MoneyApiService.redPacketTypeGroupExclusive) {
+      final target = state.resolvedExclusiveReceiverId;
+      return target != null && target.isNotEmpty && target == accountId;
+    }
+    return true;
+  }
+
+  Future<bool> _canGrabRedPacketAsync(String accountId) async {
+    if (!isPending) {
+      return false;
+    }
+    final state = effectiveRedPacketState;
+    if (state == null) {
+      return false;
+    }
+    if (!state.isCreated || isRedPacketExpired || isRedPacketFullyClaimed) {
+      return false;
+    }
+    if (await state.hasClaimedUser(accountId)) {
       return false;
     }
     final subType = state.resolvedSubType;

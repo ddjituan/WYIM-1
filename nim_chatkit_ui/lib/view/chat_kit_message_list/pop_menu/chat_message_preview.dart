@@ -12,6 +12,7 @@ import 'package:nim_chatkit/message/message_revoke_info.dart';
 import 'package:nim_chatkit/services/message/chat_message.dart';
 import 'package:nim_chatkit_ui/chat_kit_client.dart';
 import 'package:nim_chatkit_ui/helper/chat_message_helper.dart' as ui_helper;
+import 'package:nim_chatkit_ui/helper/chat_message_helper.dart';
 import 'package:nim_chatkit_ui/helper/merge_message_helper.dart';
 import 'package:nim_chatkit_ui/l10n/S.dart';
 import 'package:nim_chatkit_ui/model/red_packet_claim_tip.dart';
@@ -141,6 +142,9 @@ class ChatMessageHeroPreview extends StatelessWidget {
           reuseInlineSession: false,
         );
       case NIMMessageType.notification:
+        if (NotifyHelper.shouldPurgeNotification(message.nimMessage)) {
+          return Container();
+        }
         if (messageBuilder?.notifyMessageBuilder != null) {
           return messageBuilder!.notifyMessageBuilder!(message.nimMessage);
         }

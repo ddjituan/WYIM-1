@@ -22,8 +22,10 @@ class LuckyBagTeamWatcher {
 
   StreamSubscription<NIMTeam>? _sub;
   String? _lastInfoRaw;
+  String? _lastResultIntroRaw;
   String? _lastResultId;
   bool _ready = false;
+  int _resultRequestSeq = 0;
 
   LuckyBagInfo? currentInfo;
   LuckyBagResult? lastResult;
@@ -69,7 +71,31 @@ class LuckyBagTeamWatcher {
       );
     }
 
-    final result = LuckyBagResult.fromJsonString(team.intro);
+    final resultIntroRaw = team.intro?.trim();
+    if (resultIntroRaw == null || resultIntroRaw.isEmpty) {
+      return;
+    }
+    if (resultIntroRaw == _lastResultIntroRaw) {
+      return;
+    }
+    _lastResultIntroRaw = resultIntroRaw;
+    final requestSeq = ++_resultRequestSeq;
+    unawaited(_resolveIntroResult(
+      introRaw: resultIntroRaw,
+      bootstrap: bootstrap,
+      requestSeq: requestSeq,
+    ));
+  }
+
+  Future<void> _resolveIntroResult({
+    required String introRaw,
+    required bool bootstrap,
+    required int requestSeq,
+  }) async {
+    final result = await LuckyBagResult.resolveFromIntro(introRaw);
+    if (requestSeq != _resultRequestSeq) {
+      return;
+    }
     if (result == null) {
       return;
     }

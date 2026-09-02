@@ -22,6 +22,25 @@ class WeChatRedPacketDetailPage extends StatelessWidget {
 
   static const double _avatarSize = 40;
 
+  Future<List<ChatRedPacketReceiver>> _loadReceivers(
+    ChatRedPacketState? state,
+  ) async {
+    if (state == null) {
+      return const <ChatRedPacketReceiver>[];
+    }
+    // ignore: avoid_print
+    print(
+      'ddd== redPacketDetail receiversRemoteRef=${state.receiversRemoteRef} '
+      'inlineCount=${state.receivers.length}',
+    );
+    final receivers = await state.resolveReceivers();
+    final sorted = List<ChatRedPacketReceiver>.from(receivers);
+    sorted.sort((a, b) => b.ts.compareTo(a.ts));
+    // ignore: avoid_print
+    print('ddd== redPacketDetail resolvedCount=${sorted.length}');
+    return sorted;
+  }
+
   String get _greeting {
     final title = money.title.trim();
     return title.isNotEmpty ? title : S.of().moneyGreetingDefault;
@@ -107,11 +126,16 @@ class WeChatRedPacketDetailPage extends StatelessWidget {
   }
 
   String _grabDurationLabel(int seconds) {
-    if (seconds <= 60) {
-      return S.of().moneyGrabDurationSeconds(seconds);
+    if (seconds < 3600) {
+      final minutes = seconds ~/ 60;
+      final remainSeconds = seconds % 60;
+      return S
+          .of()
+          .moneyGrabDurationMinutesSeconds(minutes, remainSeconds);
     }
-    final minutes = (seconds / 60).ceil();
-    return S.of().moneyGrabDurationMinutes(minutes);
+    final hours = seconds ~/ 3600;
+    final minutes = (seconds % 3600) ~/ 60;
+    return S.of().moneyGrabDurationHoursMinutes(hours, minutes);
   }
 
   String _summaryText({
@@ -210,13 +234,22 @@ class WeChatRedPacketDetailPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final accountId = IMKitClient.account() ?? '';
     final state = money.effectiveRedPacketState;
-    final receivers = List<ChatRedPacketReceiver>.from(
-      state?.receivers ?? const <ChatRedPacketReceiver>[],
+    return FutureBuilder<List<ChatRedPacketReceiver>>(
+      future: _loadReceivers(state),
+      builder: (context, receiversSnapshot) {
+        final receivers = receiversSnapshot.data ?? const <ChatRedPacketReceiver>[];
+        return _buildPage(context, state, receivers);
+      },
     );
-    receivers.sort((a, b) => b.ts.compareTo(a.ts));
+  }
 
+  Widget _buildPage(
+    BuildContext context,
+    ChatRedPacketState? state,
+    List<ChatRedPacketReceiver> receivers,
+  ) {
+    final accountId = IMKitClient.account() ?? '';
     final totalCount = state?.num ?? 1;
     final remainNum = state?.remainNum ?? 0;
     final claimedCount = receivers.length;
