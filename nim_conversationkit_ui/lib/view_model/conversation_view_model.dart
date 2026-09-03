@@ -280,6 +280,13 @@ class ConversationViewModel extends ChangeNotifier {
     if (previous == null) {
       return incoming;
     }
+    // SDK 会话变更常为增量字段，stickTop 可能缺省为 false。
+    // 仍在置顶列表中的会话保持置顶，避免误触发 stickTopOrderDirty 全量重排。
+    if (previous.isStickTop() &&
+        !incoming.isStickTop() &&
+        _stickTopOrderMap.containsKey(incoming.getConversationId())) {
+      incoming.conversation.stickTop = true;
+    }
     if (incoming.getConversationType() == NIMConversationType.team) {
       bool haveBeenAit = previous.haveBeenAit;
       if ((incoming.conversation.unreadCount ?? 0) <= 0) {
@@ -303,7 +310,7 @@ class ConversationViewModel extends ChangeNotifier {
     if (previous == null || !previous.isStickTop()) {
       return false;
     }
-    // 置顶会话仅更新内容（收发消息等）时保持原位，不因 sortOrder 变化被重插。
+    // 置顶会话仅更新内容（收发消息等）时保持原位；显式取消置顶由 stickTop 变更处理。
     return incoming.isStickTop();
   }
 
@@ -446,25 +453,24 @@ class ConversationViewModel extends ChangeNotifier {
       if (result != null) {
         var stickTopOrderDirty = false;
         var needsResort = false;
-        final pendingUpdates = <Future<bool>>[];
         for (var conversationInfo in result) {
           final index = _conversationList
               .indexWhere((element) => element.isSame(conversationInfo));
           final previous = index > -1 ? _conversationList[index] : null;
-          if (_shouldRefreshStickTopOrder(conversationInfo, previous)) {
+          final prepared =
+              _prepareConversationUpdate(conversationInfo, previous);
+          if (_shouldRefreshStickTopOrder(prepared, previous)) {
             stickTopOrderDirty = true;
           }
-          pendingUpdates.add(_updateItem(
-            conversationInfo,
+          final changed = await _updateItem(
+            prepared,
             notify: false,
             autoSort: false,
-          ));
+          );
+          needsResort = needsResort || changed;
           _logI(
               'changeObserver:onSuccess:update ${conversationInfo.getConversationId()}');
-          // }
         }
-        final updateResults = await Future.wait(pendingUpdates);
-        needsResort = updateResults.any((changed) => changed);
         if (stickTopOrderDirty) {
           await _refreshStickTopOrder();
           needsResort = true;
