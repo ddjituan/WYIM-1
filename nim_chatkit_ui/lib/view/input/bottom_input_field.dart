@@ -3783,7 +3783,7 @@ class BottomInputFieldState extends State<BottomInputField>
       inputController.clear();
       titleController.clear();
       inputText = '';
-      _clearDesktopDraft(notifyConversationList: !isEditingSend);
+      _clearDesktopDraft(notifyConversationList: false);
       _aitManager?.cleanAit();
       setState(() {
         _isExpanded = false;
@@ -4162,7 +4162,7 @@ class BottomInputFieldState extends State<BottomInputField>
       title: title,
     );
     if (notifyConversationList) {
-      Global.conversationViewModel?.queryConversationList();
+      Global.conversationViewModel?.notifyConversationPreviewChanged();
     }
   }
 
@@ -4174,7 +4174,7 @@ class BottomInputFieldState extends State<BottomInputField>
         _buildDraftSignature(widget.conversationId, '', '');
     unawaited(ChatDraftStore.instance.clearDraft(widget.conversationId));
     if (notifyConversationList) {
-      Global.conversationViewModel?.queryConversationList();
+      Global.conversationViewModel?.notifyConversationPreviewChanged();
     }
   }
 

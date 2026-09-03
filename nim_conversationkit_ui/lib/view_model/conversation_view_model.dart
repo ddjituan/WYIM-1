@@ -386,6 +386,10 @@ class ConversationViewModel extends ChangeNotifier {
     return true;
   }
 
+  void notifyConversationPreviewChanged() {
+    _notifyListenersPostFrame();
+  }
+
   _logI(String content) {
     LogUtils.instance.i('ConversationKit', '$modelName: $content');
   }
@@ -739,6 +743,14 @@ class ConversationViewModel extends ChangeNotifier {
       final previous = _conversationList[index];
       final prepared =
           _prepareConversationUpdate(conversationInfo, previous);
+      if (_isPinnedConversation(previous)) {
+        _restorePinnedStateIfNeeded(prepared, previous);
+        _conversationList[index] = prepared;
+        if (notify) {
+          notifyListeners();
+        }
+        return false;
+      }
       if (_tryUpdatePinnedInPlace(index, prepared, previous, notify: notify)) {
         return false;
       }
@@ -768,6 +780,14 @@ class ConversationViewModel extends ChangeNotifier {
       final previous = _conversationList[index];
       final prepared =
           _prepareConversationUpdate(conversationInfo, previous);
+      if (_isPinnedConversation(previous)) {
+        _restorePinnedStateIfNeeded(prepared, previous);
+        _conversationList[index] = prepared;
+        if (notify) {
+          notifyListeners();
+        }
+        return false;
+      }
       if (_tryUpdatePinnedInPlace(index, prepared, previous, notify: notify)) {
         return false;
       }
@@ -867,6 +887,7 @@ class ConversationViewModel extends ChangeNotifier {
             .where((conversation) => conversation.isOnline)
             .map((e) => e.targetId)
             .toList();
+        final preservedFrozen = List<String>.from(_frozenPinnedOrder);
         _conversationList.clear();
         _conversationList.addAll(resultList);
         Global.conversationList = _conversationList;
@@ -878,7 +899,12 @@ class ConversationViewModel extends ChangeNotifier {
           }
         }
         await _refreshStickTopOrder();
-        _sortConversationList();
+        if (preservedFrozen.isNotEmpty) {
+          _frozenPinnedOrder = preservedFrozen;
+          _sortConversationList(preservePinnedOrder: true);
+        } else {
+          _sortConversationList();
+        }
         subscribeP2PUserStatus(resultList);
         notifyListeners();
       }
