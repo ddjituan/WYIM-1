@@ -61,7 +61,7 @@ class ConversationViewModel extends ChangeNotifier {
   set conversationList(List<ConversationInfo> value) {
     Global.conversationList = value;
     _conversationList = value;
-    _sortConversationList();
+    _sortConversationList(preservePinnedOrder: true);
     notifyListeners();
   }
 
@@ -199,6 +199,24 @@ class ConversationViewModel extends ChangeNotifier {
     return previous.isStickTop() != incoming.isStickTop();
   }
 
+  int _comparePinned(ConversationInfo a, ConversationInfo b) {
+    final orderCompare =
+        _resolveStickTopOrder(a).compareTo(_resolveStickTopOrder(b));
+    if (orderCompare != 0) {
+      return orderCompare;
+    }
+    return a.getConversationId().compareTo(b.getConversationId());
+  }
+
+  int _comparePriority(ConversationInfo a, ConversationInfo b) {
+    final indexA = _resolvePriorityIndex(a) ?? (1 << 30);
+    final indexB = _resolvePriorityIndex(b) ?? (1 << 30);
+    if (indexA != indexB) {
+      return indexA.compareTo(indexB);
+    }
+    return a.getConversationId().compareTo(b.getConversationId());
+  }
+
   int _compareNonPinned(ConversationInfo a, ConversationInfo b) {
     final orderA = a.conversation.sortOrder ?? 0;
     final orderB = b.conversation.sortOrder ?? 0;
@@ -242,6 +260,8 @@ class ConversationViewModel extends ChangeNotifier {
     }
 
     normal.sort(_compareNonPinned);
+    priority.sort(_comparePriority);
+    pinned.sort(_comparePinned);
     _conversationList = <ConversationInfo>[...priority, ...pinned, ...normal];
   }
 
@@ -272,9 +292,27 @@ class ConversationViewModel extends ChangeNotifier {
     ConversationInfo incoming,
     ConversationInfo? previous,
   ) {
-    return previous != null &&
-        previous.isStickTop() &&
-        incoming.isStickTop();
+    if (previous == null || !previous.isStickTop()) {
+      return false;
+    }
+    // 置顶会话仅更新内容（收发消息等）时保持原位，不因 sortOrder 变化被重插。
+    return incoming.isStickTop();
+  }
+
+  bool _tryUpdatePinnedInPlace(
+    int index,
+    ConversationInfo prepared,
+    ConversationInfo previous, {
+    required bool notify,
+  }) {
+    if (!_shouldKeepPinnedPosition(prepared, previous)) {
+      return false;
+    }
+    _conversationList[index] = prepared;
+    if (notify) {
+      notifyListeners();
+    }
+    return true;
   }
 
   _logI(String content) {
@@ -630,11 +668,7 @@ class ConversationViewModel extends ChangeNotifier {
       final previous = _conversationList[index];
       final prepared =
           _prepareConversationUpdate(conversationInfo, previous);
-      if (_shouldKeepPinnedPosition(prepared, previous)) {
-        _conversationList[index] = prepared;
-        if (notify) {
-          notifyListeners();
-        }
+      if (_tryUpdatePinnedInPlace(index, prepared, previous, notify: notify)) {
         return false;
       }
       _conversationList.removeAt(index);
@@ -663,11 +697,7 @@ class ConversationViewModel extends ChangeNotifier {
       final previous = _conversationList[index];
       final prepared =
           _prepareConversationUpdate(conversationInfo, previous);
-      if (_shouldKeepPinnedPosition(prepared, previous)) {
-        _conversationList[index] = prepared;
-        if (notify) {
-          notifyListeners();
-        }
+      if (_tryUpdatePinnedInPlace(index, prepared, previous, notify: notify)) {
         return false;
       }
       _conversationList.removeAt(index);
@@ -1090,9 +1120,7 @@ class ConversationViewModel extends ChangeNotifier {
     _applyPendingModifiedLastMessage(data);
     final info = ConversationInfo(data);
     await _updateItem(info, notify: false, autoSort: false);
-    if (!data.stickTop) {
-      _sortConversationList(preservePinnedOrder: true);
-    }
+    _sortConversationList(preservePinnedOrder: true);
     if (notify) {
       notifyListeners();
     }
