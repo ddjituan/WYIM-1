@@ -55,6 +55,8 @@ class ConversationViewModel extends ChangeNotifier {
 
   final Map<String, int> _priorityIndexMap;
   final Map<String, int> _stickTopOrderMap = <String, int>{};
+  /// 置顶区展示顺序；仅在用户置顶/取消置顶或首次加载后更新，消息收发不重排。
+  List<String> _frozenPinnedOrder = <String>[];
   late final Comparator<ConversationInfo> _baseComparator;
   final Map<String, NIMMessage> _pendingModifiedLastMessageByConversation = {};
 
@@ -167,6 +169,55 @@ class ConversationViewModel extends ChangeNotifier {
     return _stickTopOrderMap[info.getConversationId()] ?? (1 << 30);
   }
 
+  bool _isPinnedConversation(ConversationInfo info) {
+    final id = info.getConversationId();
+    return info.isStickTop() ||
+        _stickTopOrderMap.containsKey(id) ||
+        _frozenPinnedOrder.contains(id);
+  }
+
+  void _syncFrozenPinnedOrder() {
+    _frozenPinnedOrder = _conversationList
+        .where(_isPinnedConversation)
+        .map((info) => info.getConversationId())
+        .toList();
+  }
+
+  List<ConversationInfo> _orderPinnedByFrozenList(
+    Iterable<ConversationInfo> pinned,
+  ) {
+    final pinnedList = pinned.toList();
+    if (_frozenPinnedOrder.isEmpty && pinnedList.isNotEmpty) {
+      _frozenPinnedOrder =
+          pinnedList.map((info) => info.getConversationId()).toList();
+    }
+    final pinnedById = <String, ConversationInfo>{
+      for (final info in pinnedList) info.getConversationId(): info,
+    };
+    final orderedPinned = <ConversationInfo>[];
+    for (final id in _frozenPinnedOrder) {
+      final info = pinnedById.remove(id);
+      if (info != null) {
+        orderedPinned.add(info);
+      }
+    }
+    orderedPinned.addAll(pinnedById.values);
+    return orderedPinned;
+  }
+
+  void _restorePinnedStateIfNeeded(
+    ConversationInfo incoming,
+    ConversationInfo? previous,
+  ) {
+    final id = incoming.getConversationId();
+    final wasPinned = (previous?.isStickTop() ?? false) ||
+        _stickTopOrderMap.containsKey(id) ||
+        _frozenPinnedOrder.contains(id);
+    if (wasPinned && !incoming.isStickTop()) {
+      incoming.conversation.stickTop = true;
+    }
+  }
+
   Future<void> _refreshStickTopOrder() async {
     final enableCloud = await IMKitClient.enableCloudConversation;
     final NIMResult<List<NIMConversation>> result;
@@ -194,9 +245,9 @@ class ConversationViewModel extends ChangeNotifier {
     ConversationInfo? previous,
   ) {
     if (previous == null) {
-      return incoming.isStickTop();
+      return _isPinnedConversation(incoming);
     }
-    return previous.isStickTop() != incoming.isStickTop();
+    return _isPinnedConversation(previous) != _isPinnedConversation(incoming);
   }
 
   int _compareNonPinned(ConversationInfo a, ConversationInfo b) {
@@ -249,25 +300,27 @@ class ConversationViewModel extends ChangeNotifier {
 
     if (!preservePinnedOrder) {
       _conversationList.sort(_priorityAwareCompare);
+      _syncFrozenPinnedOrder();
       return;
     }
 
     final priority = <ConversationInfo>[];
-    final pinned = <ConversationInfo>[];
+    final pinnedBucket = <ConversationInfo>[];
     final normal = <ConversationInfo>[];
 
     for (final info in _conversationList) {
       if (_resolvePriorityIndex(info) != null) {
         priority.add(info);
-      } else if (info.isStickTop()) {
-        pinned.add(info);
+      } else if (_isPinnedConversation(info)) {
+        pinnedBucket.add(info);
       } else {
         normal.add(info);
       }
     }
 
     normal.sort(_compareNonPinned);
-    // priority / pinned 保持当前列表中的相对顺序，避免收消息时置顶区跳动。
+    final pinned = _orderPinnedByFrozenList(pinnedBucket);
+    // priority / pinned 保持冻结顺序，仅非置顶区按最新消息重排。
     _assignConversationListIfOrderChanged(
       <ConversationInfo>[...priority, ...pinned, ...normal],
     );
@@ -280,13 +333,7 @@ class ConversationViewModel extends ChangeNotifier {
     if (previous == null) {
       return incoming;
     }
-    // SDK 会话变更常为增量字段，stickTop 可能缺省为 false。
-    // 仍在置顶列表中的会话保持置顶，避免误触发 stickTopOrderDirty 全量重排。
-    if (previous.isStickTop() &&
-        !incoming.isStickTop() &&
-        _stickTopOrderMap.containsKey(incoming.getConversationId())) {
-      incoming.conversation.stickTop = true;
-    }
+    _restorePinnedStateIfNeeded(incoming, previous);
     if (incoming.getConversationType() == NIMConversationType.team) {
       bool haveBeenAit = previous.haveBeenAit;
       if ((incoming.conversation.unreadCount ?? 0) <= 0) {
@@ -307,11 +354,20 @@ class ConversationViewModel extends ChangeNotifier {
     ConversationInfo incoming,
     ConversationInfo? previous,
   ) {
-    if (previous == null || !previous.isStickTop()) {
+    if (previous == null) {
       return false;
     }
-    // 置顶会话仅更新内容（收发消息等）时保持原位；显式取消置顶由 stickTop 变更处理。
-    return incoming.isStickTop();
+    final id = incoming.getConversationId();
+    final wasPinned = previous.isStickTop() ||
+        _stickTopOrderMap.containsKey(id) ||
+        _frozenPinnedOrder.contains(id);
+    if (!wasPinned) {
+      return false;
+    }
+    if (!incoming.isStickTop()) {
+      incoming.conversation.stickTop = true;
+    }
+    return true;
   }
 
   bool _tryUpdatePinnedInPlace(
@@ -493,6 +549,7 @@ class ConversationViewModel extends ChangeNotifier {
       if (hadPinnedConversation) {
         unawaited(_refreshStickTopOrder().then((_) {
           _sortConversationList(preservePinnedOrder: true);
+          _syncFrozenPinnedOrder();
           _notifyListenersPostFrame();
         }));
       } else {
@@ -999,6 +1056,7 @@ class ConversationViewModel extends ChangeNotifier {
           await ConversationRepo.removeStickTop(info.getConversationId());
       if (result.isSuccess) {
         info.conversation.stickTop = false;
+        _frozenPinnedOrder.remove(info.getConversationId());
         await _refreshStickTopOrder();
         _sortConversationList();
         notifyListeners();
