@@ -199,24 +199,6 @@ class ConversationViewModel extends ChangeNotifier {
     return previous.isStickTop() != incoming.isStickTop();
   }
 
-  int _comparePinned(ConversationInfo a, ConversationInfo b) {
-    final orderCompare =
-        _resolveStickTopOrder(a).compareTo(_resolveStickTopOrder(b));
-    if (orderCompare != 0) {
-      return orderCompare;
-    }
-    return a.getConversationId().compareTo(b.getConversationId());
-  }
-
-  int _comparePriority(ConversationInfo a, ConversationInfo b) {
-    final indexA = _resolvePriorityIndex(a) ?? (1 << 30);
-    final indexB = _resolvePriorityIndex(b) ?? (1 << 30);
-    if (indexA != indexB) {
-      return indexA.compareTo(indexB);
-    }
-    return a.getConversationId().compareTo(b.getConversationId());
-  }
-
   int _compareNonPinned(ConversationInfo a, ConversationInfo b) {
     final orderA = a.conversation.sortOrder ?? 0;
     final orderB = b.conversation.sortOrder ?? 0;
@@ -231,6 +213,31 @@ class ConversationViewModel extends ChangeNotifier {
     }
 
     return a.getConversationId().compareTo(b.getConversationId());
+  }
+
+  bool _isSameConversationOrder(
+    List<ConversationInfo> a,
+    List<ConversationInfo> b,
+  ) {
+    if (identical(a, b)) {
+      return true;
+    }
+    if (a.length != b.length) {
+      return false;
+    }
+    for (var i = 0; i < a.length; i++) {
+      if (a[i].getConversationId() != b[i].getConversationId()) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  void _assignConversationListIfOrderChanged(List<ConversationInfo> ordered) {
+    if (_isSameConversationOrder(_conversationList, ordered)) {
+      return;
+    }
+    _conversationList = ordered;
   }
 
   /// [preservePinnedOrder] 为 true 时：置顶区顺序冻结，仅对非置顶会话按最新消息重排。
@@ -260,9 +267,10 @@ class ConversationViewModel extends ChangeNotifier {
     }
 
     normal.sort(_compareNonPinned);
-    priority.sort(_comparePriority);
-    pinned.sort(_comparePinned);
-    _conversationList = <ConversationInfo>[...priority, ...pinned, ...normal];
+    // priority / pinned 保持当前列表中的相对顺序，避免收消息时置顶区跳动。
+    _assignConversationListIfOrderChanged(
+      <ConversationInfo>[...priority, ...pinned, ...normal],
+    );
   }
 
   ConversationInfo _prepareConversationUpdate(
@@ -1098,11 +1106,13 @@ class ConversationViewModel extends ChangeNotifier {
     }
     _pendingModifiedLastMessageByConversation[cid] = message;
     final patched = _patchConversationLastMessageFromModifiedMessage(message);
-    final refreshed =
-        await refreshConversationByMessage(message, notify: false);
-    if (notify && (patched || refreshed)) {
-      _notifyListenersPostFrame();
+    if (patched) {
+      if (notify) {
+        _notifyListenersPostFrame();
+      }
+      return;
     }
+    await refreshConversationByMessage(message, notify: notify);
   }
 
   Future<bool> refreshConversationById(
@@ -1119,10 +1129,13 @@ class ConversationViewModel extends ChangeNotifier {
     }
     _applyPendingModifiedLastMessage(data);
     final info = ConversationInfo(data);
-    await _updateItem(info, notify: false, autoSort: false);
-    _sortConversationList(preservePinnedOrder: true);
+    final repositioned =
+        await _updateItem(info, notify: false, autoSort: false);
+    if (repositioned) {
+      _sortConversationList(preservePinnedOrder: true);
+    }
     if (notify) {
-      notifyListeners();
+      _notifyListenersPostFrame();
     }
     return true;
   }

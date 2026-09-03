@@ -1971,7 +1971,7 @@ class ChatViewModel extends ChangeNotifier {
         if (retryVm == null) {
           return;
         }
-        await retryVm.syncModifiedMessageToConversation(message, notify: true);
+        await retryVm.syncModifiedMessageToConversation(message, notify: false);
       });
     }
   }
