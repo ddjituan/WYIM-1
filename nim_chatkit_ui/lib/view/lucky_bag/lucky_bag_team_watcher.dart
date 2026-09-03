@@ -66,7 +66,7 @@ class LuckyBagTeamWatcher {
       onInfoChanged?.call(info);
       debugPrint(
         '[LuckyBag] team=$teamId customerExtension updated '
-        'id=${info?.id} join=${info?.joinNum}/${info?.winnerCount} '
+        'id=${info?.id} winners=${info?.winnerCount} '
         'tradeNo=${info?.tradeNo} state=${info?.state} bootstrap=$bootstrap',
       );
     }

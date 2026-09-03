@@ -16,7 +16,6 @@ Future<void> showLuckyBagDrawResultDialog(
   required bool won,
   required LuckyBagResult result,
   required String teamId,
-  required int joinNum,
   String? prizeName,
 }) async {
   if (accountId.isEmpty || result.id.isEmpty) {
@@ -38,7 +37,6 @@ Future<void> showLuckyBagDrawResultDialog(
       won: won,
       result: result,
       teamId: teamId,
-      joinNum: joinNum,
       prizeName: prizeName,
     ),
   );
@@ -51,7 +49,6 @@ class LuckyBagDrawResultDialog extends StatelessWidget {
     required this.won,
     required this.result,
     required this.teamId,
-    required this.joinNum,
     this.prizeName,
   });
 
@@ -59,7 +56,6 @@ class LuckyBagDrawResultDialog extends StatelessWidget {
   final bool won;
   final LuckyBagResult result;
   final String teamId;
-  final int joinNum;
   final String? prizeName;
 
   void _openWinnersList(BuildContext context) {

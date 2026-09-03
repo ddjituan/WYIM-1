@@ -144,15 +144,6 @@ class _LuckyBagJoinSheetState extends State<LuckyBagJoinSheet> {
                   color: Color(0xFF222222),
                 ),
               ),
-              const SizedBox(height: 4),
-              Text(
-                l10n.luckyBagAttendCount(info.joinNum),
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 13,
-                  color: Color(0xFF999999),
-                ),
-              ),
               const SizedBox(height: 16),
               Container(
                 padding:

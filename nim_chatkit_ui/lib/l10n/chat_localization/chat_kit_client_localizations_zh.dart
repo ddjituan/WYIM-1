@@ -1365,11 +1365,6 @@ class ChatKitClientLocalizationsZh extends ChatKitClientLocalizations {
   }
 
   @override
-  String luckyBagDetailStats(int bagCount, int joinCount) {
-    return '$bagCount个福袋 | $joinCount人已参与(数据5秒更新一次)';
-  }
-
-  @override
   String luckyBagJoinCodeDisplay(String code) {
     return '参与口令 $code';
   }
@@ -1411,11 +1406,6 @@ class ChatKitClientLocalizationsZh extends ChatKitClientLocalizations {
   String get luckyBagGoJoin => '参与福袋';
 
   @override
-  String luckyBagAttendCount(int count) {
-    return '$count人已参加';
-  }
-
-  @override
   String get luckyBagResultTitle => '福袋开奖结果';
 
   @override
@@ -1423,11 +1413,6 @@ class ChatKitClientLocalizationsZh extends ChatKitClientLocalizations {
 
   @override
   String get luckyBagResultEmpty => '本次无人中奖';
-
-  @override
-  String luckyBagJoinedCount(int count) {
-    return '已有$count人参与';
-  }
 
   @override
   String get luckyBagKnow => '知道了';
@@ -1452,14 +1437,6 @@ class ChatKitClientLocalizationsZh extends ChatKitClientLocalizations {
 
   @override
   String get luckyBagLoseSubtitle => '送你一个好运气～';
-
-  @override
-  String luckyBagJoinedStatsLink(int count) {
-    return '$count人已参与，查看中奖成员 >';
-  }
-
-  @override
-  String get luckyBagJoinedStatsLargeLink => '10万+人已参与，查看中奖成员 >';
 
   @override
   String get luckyBagWinnersListTitle => '中奖名单';
@@ -1623,11 +1600,6 @@ class ChatKitClientLocalizationsZh extends ChatKitClientLocalizations {
 
   @override
   String get moneyRedPacketSingleAmountMax => '单个红包金额不可超过200元';
-
-  @override
-  String moneyRedPacketTotalAmountMax(int maxAmount) {
-    return '红包总金额不可超过${maxAmount}元';
-  }
 
   @override
   String get moneyRedPacketCountExceedsGroup => '红包个数不可超过当前群聊人数';
@@ -2023,12 +1995,12 @@ class ChatKitClientLocalizationsZh extends ChatKitClientLocalizations {
 
   @override
   String moneyGrabDurationMinutesSeconds(int minutes, int seconds) {
-    return '${minutes}分${seconds}秒';
+    return '$minutes分$seconds秒';
   }
 
   @override
   String moneyGrabDurationHoursMinutes(int hours, int minutes) {
-    return '${hours}小时${minutes}分';
+    return '$hours小时$minutes分';
   }
 
   @override

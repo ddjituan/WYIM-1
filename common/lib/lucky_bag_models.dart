@@ -37,7 +37,6 @@ class LuckyBagInfo {
     required this.tradeNo,
     required this.prizeName,
     required this.winnerCount,
-    required this.joinNum,
     required this.startTs,
     required this.endTs,
     this.state = stateCreated,
@@ -48,7 +47,6 @@ class LuckyBagInfo {
   final String tradeNo;
   final String prizeName;
   final int winnerCount;
-  final int joinNum;
 
   /// 开始时间戳（秒或毫秒，客户端归一化为毫秒）
   final int startTs;
@@ -169,7 +167,6 @@ class LuckyBagInfo {
     }
     final prizeName = value['prize_name']?.toString() ?? '';
     final winnerCount = _toInt(value['num']) ?? 0;
-    final joinNum = _toInt(value['join_num']) ?? 0;
     final startTs = _toInt(value['start_ts']) ?? 0;
     final endTs = _toInt(value['end_ts']) ?? 0;
     final stateRaw = value['state']?.toString().trim().toLowerCase();
@@ -184,7 +181,6 @@ class LuckyBagInfo {
       tradeNo: tradeNo,
       prizeName: prizeName,
       winnerCount: winnerCount,
-      joinNum: joinNum,
       startTs: startTs,
       endTs: endTs,
       state: stateRaw == stateDrawn ? stateDrawn : stateCreated,
@@ -197,7 +193,6 @@ class LuckyBagInfo {
         'trade_no': tradeNo,
         'prize_name': prizeName,
         'num': winnerCount,
-        'join_num': joinNum,
         'start_ts': startTs,
         'end_ts': endTs,
         'state': normalizedState,

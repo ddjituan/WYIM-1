@@ -66,7 +66,7 @@ class LuckyBagDetailDialog extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  l10n.luckyBagDetailStats(info.winnerCount, info.joinNum),
+                  l10n.luckyBagBagCountLabel(info.winnerCount),
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                     fontSize: 13,

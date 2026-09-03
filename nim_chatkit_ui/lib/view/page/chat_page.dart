@@ -176,7 +176,6 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
 
   LuckyBagTeamWatcher? _luckyBagWatcher;
   LuckyBagInfo? _luckyBagInfo;
-  int _lastLuckyBagJoinNum = 0;
   String _lastLuckyBagPrizeName = '';
   final Set<String> _joinedLuckyBagIds = <String>{};
   final Set<String> _shownLuckyBagResultIds = <String>{};
@@ -868,7 +867,6 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
       return;
     }
     if (_luckyBagInfo?.tradeNo == next?.tradeNo &&
-        _luckyBagInfo?.joinNum == next?.joinNum &&
         _luckyBagInfo?.startTs == next?.startTs &&
         _luckyBagInfo?.endTs == next?.endTs &&
         _luckyBagInfo?.state == next?.state &&
@@ -882,7 +880,6 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
       _syncLuckyBagCornerVisibility(next);
     });
     if (next != null) {
-      _lastLuckyBagJoinNum = next.joinNum;
       _lastLuckyBagPrizeName = next.prizeName;
     }
   }
@@ -924,9 +921,6 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
     if (!mounted) {
       return;
     }
-    final joinNum = _luckyBagInfo?.tradeNo == result.tradeNo
-        ? _luckyBagInfo!.joinNum
-        : _lastLuckyBagJoinNum;
     final prizeName = _luckyBagInfo?.tradeNo == result.tradeNo
         ? _luckyBagInfo!.prizeName
         : _lastLuckyBagPrizeName;
@@ -943,7 +937,6 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
       won: won,
       result: result,
       teamId: teamId,
-      joinNum: joinNum,
       prizeName: prizeName,
     );
   }

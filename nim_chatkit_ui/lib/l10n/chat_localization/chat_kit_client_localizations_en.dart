@@ -1396,11 +1396,6 @@ class ChatKitClientLocalizationsEn extends ChatKitClientLocalizations {
   }
 
   @override
-  String luckyBagDetailStats(int bagCount, int joinCount) {
-    return '$bagCount bags | $joinCount joined (updates every 5s)';
-  }
-
-  @override
   String luckyBagJoinCodeDisplay(String code) {
     return 'Join code $code';
   }
@@ -1442,11 +1437,6 @@ class ChatKitClientLocalizationsEn extends ChatKitClientLocalizations {
   String get luckyBagGoJoin => 'Join now';
 
   @override
-  String luckyBagAttendCount(int count) {
-    return '$count joined';
-  }
-
-  @override
   String get luckyBagResultTitle => 'Lucky Bag Result';
 
   @override
@@ -1454,11 +1444,6 @@ class ChatKitClientLocalizationsEn extends ChatKitClientLocalizations {
 
   @override
   String get luckyBagResultEmpty => 'No winners this time';
-
-  @override
-  String luckyBagJoinedCount(int count) {
-    return '$count joined';
-  }
 
   @override
   String get luckyBagKnow => 'OK';
@@ -1484,15 +1469,6 @@ class ChatKitClientLocalizationsEn extends ChatKitClientLocalizations {
 
   @override
   String get luckyBagLoseSubtitle => 'Better luck next time~';
-
-  @override
-  String luckyBagJoinedStatsLink(int count) {
-    return '$count joined, view lucky members >';
-  }
-
-  @override
-  String get luckyBagJoinedStatsLargeLink =>
-      '100k+ joined, view lucky members >';
 
   @override
   String get luckyBagWinnersListTitle => 'Winners list';
@@ -1660,11 +1636,6 @@ class ChatKitClientLocalizationsEn extends ChatKitClientLocalizations {
   @override
   String get moneyRedPacketSingleAmountMax =>
       'Single red packet amount cannot exceed 200 CNY';
-
-  @override
-  String moneyRedPacketTotalAmountMax(int maxAmount) {
-    return 'Total red packet amount cannot exceed $maxAmount CNY';
-  }
 
   @override
   String get moneyRedPacketCountExceedsGroup =>

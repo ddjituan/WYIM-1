@@ -1399,11 +1399,6 @@ class ChatKitClientLocalizationsVi extends ChatKitClientLocalizations {
   }
 
   @override
-  String luckyBagDetailStats(int bagCount, int joinCount) {
-    return '$bagCount túi | $joinCount người tham gia (cập nhật 5 giây/lần)';
-  }
-
-  @override
   String luckyBagJoinCodeDisplay(String code) {
     return 'Mã tham gia $code';
   }
@@ -1445,11 +1440,6 @@ class ChatKitClientLocalizationsVi extends ChatKitClientLocalizations {
   String get luckyBagGoJoin => 'Tham gia ngay';
 
   @override
-  String luckyBagAttendCount(int count) {
-    return '$count người đã tham gia';
-  }
-
-  @override
   String get luckyBagResultTitle => 'Kết quả túi may mắn';
 
   @override
@@ -1457,11 +1447,6 @@ class ChatKitClientLocalizationsVi extends ChatKitClientLocalizations {
 
   @override
   String get luckyBagResultEmpty => 'Không có người trúng';
-
-  @override
-  String luckyBagJoinedCount(int count) {
-    return 'Đã có $count người tham gia';
-  }
 
   @override
   String get luckyBagKnow => 'Đã hiểu';
@@ -1487,15 +1472,6 @@ class ChatKitClientLocalizationsVi extends ChatKitClientLocalizations {
 
   @override
   String get luckyBagLoseSubtitle => 'Chúc bạn may mắn lần sau~';
-
-  @override
-  String luckyBagJoinedStatsLink(int count) {
-    return '$count người tham gia, xem thành viên may mắn >';
-  }
-
-  @override
-  String get luckyBagJoinedStatsLargeLink =>
-      '100k+ người tham gia, xem thành viên may mắn >';
 
   @override
   String get luckyBagWinnersListTitle => 'Danh sách trúng thưởng';
@@ -1663,11 +1639,6 @@ class ChatKitClientLocalizationsVi extends ChatKitClientLocalizations {
   @override
   String get moneyRedPacketSingleAmountMax =>
       'Số tiền mỗi lì xì không được vượt quá 200 CNY';
-
-  @override
-  String moneyRedPacketTotalAmountMax(int maxAmount) {
-    return 'Tổng số tiền lì xì không được vượt quá $maxAmount CNY';
-  }
 
   @override
   String get moneyRedPacketCountExceedsGroup =>

@@ -970,8 +970,6 @@
   ,"luckyBagCountdownLabel":"Đếm ngược"
   ,"luckyBagDetailCountdown":"Đếm ngược {mm}:{ss}"
   ,"@luckyBagDetailCountdown":{"placeholders":{"mm":{"type":"String"},"ss":{"type":"String"}}}
-  ,"luckyBagDetailStats":"{bagCount} túi | {joinCount} người tham gia (cập nhật 5 giây/lần)"
-  ,"@luckyBagDetailStats":{"placeholders":{"bagCount":{"type":"int"},"joinCount":{"type":"int"}}}
   ,"luckyBagJoinCodeDisplay":"Mã tham gia {code}"
   ,"@luckyBagJoinCodeDisplay":{"placeholders":{"code":{"type":"String"}}}
   ,"luckyBagDurationMinutes":"Thời gian mở thưởng"
@@ -986,13 +984,9 @@
   ,"luckyBagOwnerOnly":"Chỉ chủ nhóm mới được gửi"
   ,"luckyBagJoinAction":"Tham gia"
   ,"luckyBagGoJoin":"Tham gia ngay"
-  ,"luckyBagAttendCount":"{count} người đã tham gia"
-  ,"@luckyBagAttendCount":{"placeholders":{"count":{"type":"int"}}}
   ,"luckyBagResultTitle":"Kết quả túi may mắn"
   ,"luckyBagResultWinners":"Người trúng thưởng"
   ,"luckyBagResultEmpty":"Không có người trúng"
-  ,"luckyBagJoinedCount":"Đã có {count} người tham gia"
-  ,"@luckyBagJoinedCount":{"placeholders":{"count":{"type":"int"}}}
   ,"luckyBagKnow":"Đã hiểu"
   ,"luckyBagJoined":"Đã tham gia"
   ,"luckyBagWinTitle":"Chúc mừng!"
@@ -1001,9 +995,6 @@
   ,"luckyBagContactClaimPrize":"Vui lòng liên hệ CSKH để nhận thưởng!"
   ,"luckyBagLoseTitle":"Chưa trúng túi may mắn"
   ,"luckyBagLoseSubtitle":"Chúc bạn may mắn lần sau~"
-  ,"luckyBagJoinedStatsLink":"{count} người tham gia, xem thành viên may mắn >"
-  ,"@luckyBagJoinedStatsLink":{"placeholders":{"count":{"type":"int"}}}
-  ,"luckyBagJoinedStatsLargeLink":"100k+ người tham gia, xem thành viên may mắn >"
   ,"luckyBagWinnersListTitle":"Danh sách trúng thưởng"
   ,"luckyBagWinnersCount":"Tổng {count} người"
   ,"@luckyBagWinnersCount":{"placeholders":{"count":{"type":"int"}}}

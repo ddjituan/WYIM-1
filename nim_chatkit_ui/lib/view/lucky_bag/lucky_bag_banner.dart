@@ -6,7 +6,7 @@ import 'package:nim_chatkit_ui/chat_kit_client.dart';
 import 'package:nim_chatkit_ui/l10n/S.dart';
 import 'package:nim_chatkit_ui/view/lucky_bag/lucky_bag_countdown_text.dart';
 
-/// 群聊顶部福袋条：奖品 / 状态 / 参与人数 / 参与按钮
+/// 群聊顶部福袋条：奖品 / 状态 / 参与按钮
 class LuckyBagBanner extends StatefulWidget {
   const LuckyBagBanner({
     super.key,
@@ -49,7 +49,11 @@ class _LuckyBagBannerState extends State<LuckyBagBanner> {
     final info = widget.info;
     final l10n = S.of(context) as ChatKitClientLocalizations;
     final canJoin = !widget.joined && !widget.joining && info.canJoin;
-    final statusText = LuckyBagCountdownText.statusText(info, l10n);
+    final statusText = switch (info.displayPhase) {
+      LuckyBagDisplayPhase.inProgress => l10n.luckyBagInProgress,
+      LuckyBagDisplayPhase.drawing => l10n.luckyBagDrawing,
+      LuckyBagDisplayPhase.drawn => l10n.luckyBagDrawn,
+    };
 
     return Material(
       color: Colors.transparent,
@@ -116,7 +120,7 @@ class _LuckyBagBannerState extends State<LuckyBagBanner> {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    '${S.of().luckyBagJoinedCount(info.joinNum)} · $statusText',
+                    statusText,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(

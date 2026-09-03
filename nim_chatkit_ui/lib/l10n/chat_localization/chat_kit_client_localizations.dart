@@ -2479,7 +2479,7 @@ abstract class ChatKitClientLocalizations {
   /// No description provided for @luckyBagNumRangeHint.
   ///
   /// In en, this message translates to:
-  /// **'Range 1-20'**
+  /// **'Range 1-200'**
   String get luckyBagNumRangeHint;
 
   /// No description provided for @luckyBagJoinCondition.
@@ -2511,12 +2511,6 @@ abstract class ChatKitClientLocalizations {
   /// In en, this message translates to:
   /// **'Countdown {mm}:{ss}'**
   String luckyBagDetailCountdown(String mm, String ss);
-
-  /// No description provided for @luckyBagDetailStats.
-  ///
-  /// In en, this message translates to:
-  /// **'{bagCount} bags | {joinCount} joined (updates every 5s)'**
-  String luckyBagDetailStats(int bagCount, int joinCount);
 
   /// No description provided for @luckyBagJoinCodeDisplay.
   ///
@@ -2596,12 +2590,6 @@ abstract class ChatKitClientLocalizations {
   /// **'Join now'**
   String get luckyBagGoJoin;
 
-  /// No description provided for @luckyBagAttendCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} joined'**
-  String luckyBagAttendCount(int count);
-
   /// No description provided for @luckyBagResultTitle.
   ///
   /// In en, this message translates to:
@@ -2619,12 +2607,6 @@ abstract class ChatKitClientLocalizations {
   /// In en, this message translates to:
   /// **'No winners this time'**
   String get luckyBagResultEmpty;
-
-  /// No description provided for @luckyBagJoinedCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} joined'**
-  String luckyBagJoinedCount(int count);
 
   /// No description provided for @luckyBagKnow.
   ///
@@ -2674,18 +2656,6 @@ abstract class ChatKitClientLocalizations {
   /// **'Better luck next time~'**
   String get luckyBagLoseSubtitle;
 
-  /// No description provided for @luckyBagJoinedStatsLink.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} joined, view lucky members >'**
-  String luckyBagJoinedStatsLink(int count);
-
-  /// No description provided for @luckyBagJoinedStatsLargeLink.
-  ///
-  /// In en, this message translates to:
-  /// **'100k+ joined, view lucky members >'**
-  String get luckyBagJoinedStatsLargeLink;
-
   /// No description provided for @luckyBagWinnersListTitle.
   ///
   /// In en, this message translates to:
@@ -2711,9 +2681,15 @@ abstract class ChatKitClientLocalizations {
   String get luckyBagDrawing;
 
   /// No description provided for @luckyBagInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
   String get luckyBagInProgress;
 
   /// No description provided for @luckyBagDrawn.
+  ///
+  /// In en, this message translates to:
+  /// **'Drawn'**
   String get luckyBagDrawn;
 
   /// No description provided for @luckyBagCountdown.
@@ -2973,12 +2949,6 @@ abstract class ChatKitClientLocalizations {
   /// In en, this message translates to:
   /// **'Single red packet amount cannot exceed 200 CNY'**
   String get moneyRedPacketSingleAmountMax;
-
-  /// No description provided for @moneyRedPacketTotalAmountMax.
-  ///
-  /// In en, this message translates to:
-  /// **'Total red packet amount cannot exceed {maxAmount} CNY'**
-  String moneyRedPacketTotalAmountMax(int maxAmount);
 
   /// No description provided for @moneyRedPacketCountExceedsGroup.
   ///
