@@ -136,6 +136,88 @@ class _LastMessageInfo {
   final bool suppressStoreAlert;
 }
 
+/// 会话预览缓存：列表重排或异步刷新时避免最后一条消息闪空。
+class _LastMessagePreviewCache {
+  _LastMessagePreviewCache._();
+
+  static final Map<String, _LastMessageInfo> _byConversation = {};
+
+  static _LastMessageInfo? read(String conversationId) =>
+      _byConversation[conversationId];
+
+  static void write(String conversationId, _LastMessageInfo info) {
+    _byConversation[conversationId] = info;
+  }
+}
+
+class _ConversationLastMessagePreviewHost extends StatefulWidget {
+  const _ConversationLastMessagePreviewHost({
+    required this.previewKey,
+    required this.conversationId,
+    required this.loadPreview,
+    required this.builder,
+  });
+
+  final String previewKey;
+  final String conversationId;
+  final Future<_LastMessageInfo> Function() loadPreview;
+  final Widget Function(BuildContext context, _LastMessageInfo messageInfo)
+      builder;
+
+  @override
+  State<_ConversationLastMessagePreviewHost> createState() =>
+      _ConversationLastMessagePreviewHostState();
+}
+
+class _ConversationLastMessagePreviewHostState
+    extends State<_ConversationLastMessagePreviewHost> {
+  _LastMessageInfo? _info;
+  int _loadGeneration = 0;
+  String? _loadedPreviewKey;
+
+  @override
+  void initState() {
+    super.initState();
+    _info = _LastMessagePreviewCache.read(widget.conversationId);
+    _scheduleLoad();
+  }
+
+  @override
+  void didUpdateWidget(covariant _ConversationLastMessagePreviewHost oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.conversationId != widget.conversationId) {
+      _info = _LastMessagePreviewCache.read(widget.conversationId);
+      _loadedPreviewKey = null;
+    }
+    if (oldWidget.previewKey != widget.previewKey ||
+        oldWidget.conversationId != widget.conversationId) {
+      _scheduleLoad();
+    }
+  }
+
+  void _scheduleLoad() {
+    if (_loadedPreviewKey == widget.previewKey) {
+      return;
+    }
+    final generation = ++_loadGeneration;
+    widget.loadPreview().then((info) {
+      if (!mounted || generation != _loadGeneration) {
+        return;
+      }
+      _loadedPreviewKey = widget.previewKey;
+      _LastMessagePreviewCache.write(widget.conversationId, info);
+      setState(() => _info = info);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final messageInfo = _info ??
+        const _LastMessageInfo(content: '', isSystemAccount: false);
+    return widget.builder(context, messageInfo);
+  }
+}
+
 class ConversationItem extends StatelessWidget {
   const ConversationItem(
       {Key? key,
@@ -614,16 +696,15 @@ class ConversationItem extends StatelessWidget {
             : '${refer?.createTime ?? 0}_${refer?.senderId ?? ''}_${lastMessage?.messageType?.index ?? -1}');
     final previewKey =
         '${conversationInfo.getConversationType()}_${conversationInfo.getConversationId()}_${lastMessageIdentity}_${conversationInfo.getUnreadCount()}';
-    return ValueListenableBuilder<int>(
+    return _ConversationLastMessagePreviewHost(
+      previewKey: previewKey,
+      conversationId: conversationInfo.getConversationId(),
+      loadPreview: () => _getLastMessageInfo(context),
+      builder: (context, messageInfo) {
+        return ValueListenableBuilder<int>(
       valueListenable: MoneyPendingStore.instance.revision,
       builder: (context, _, __) {
         final pendingAlertPrefix = _resolvePendingAlertPrefix(context);
-        return FutureBuilder<_LastMessageInfo>(
-        key: ValueKey(previewKey),
-        future: _getLastMessageInfo(context),
-        builder: (context, asyncSnapshot) {
-          final messageInfo = asyncSnapshot.data ??
-              const _LastMessageInfo(content: '', isSystemAccount: false);
           final effectiveAlertPrefix = messageInfo.isDraft
               ? null
               : (messageInfo.alertPrefix ??
@@ -969,7 +1050,8 @@ class ConversationItem extends StatelessWidget {
               ],
             ),
           );
-        });
+      },
+    );
       },
     );
   }
