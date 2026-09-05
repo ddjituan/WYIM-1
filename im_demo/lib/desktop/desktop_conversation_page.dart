@@ -380,11 +380,40 @@ class DesktopConversationPageState extends State<DesktopConversationPage> {
           child: Stack(
             children: [
               ConversationItem(
-                key: ValueKey(
-                  'desktop_item_${info.getConversationType()}_${info.getConversationId()}',
-                ),
                 conversationInfo: info,
-                config: _desktopItemConfig,
+                config: ConversationItemConfig(
+                  itemTitleColor: baseConfig.itemTitleColor,
+                  itemTitleSize: baseConfig.itemTitleSize,
+                  itemContentColor: baseConfig.itemContentColor,
+                  itemContentSize: baseConfig.itemContentSize,
+                  itemDateColor: baseConfig.itemDateColor,
+                  itemDateSize: baseConfig.itemDateSize,
+                  itemAitTextColor: baseConfig.itemAitTextColor,
+                  avatarCornerRadius: baseConfig.avatarCornerRadius,
+                  itemClick: (info, index) {
+                    _handleSelect(info);
+                    final original = baseConfig.itemClick;
+                    if (original != null) {
+                      original(info, index);
+                    }
+                    return true;
+                  },
+                  itemLongClick: baseConfig.itemLongClick,
+                  avatarClick: (info, index) {
+                    _handleSelect(info);
+                    final original = baseConfig.avatarClick;
+                    if (original != null) {
+                      original(info, index);
+                    }
+                    return true;
+                  },
+                  avatarLongClick: baseConfig.avatarLongClick,
+                  conversationComparator: baseConfig.conversationComparator,
+                  lastMessageContentBuilder:
+                      baseConfig.lastMessageContentBuilder,
+                  clearMessageWhenDeleteSession:
+                      baseConfig.clearMessageWhenDeleteSession,
+                ),
                 index: index,
                 backgroundColor: isSelected ? _selectedBackgroundColor : null,
               ),
