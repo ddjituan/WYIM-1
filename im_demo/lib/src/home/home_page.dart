@@ -1725,17 +1725,17 @@ class HomePageState extends State<HomePage>
         unawaited(_checkSecurityLoginAlert(message));
       }
 
-      if (await _shouldSilenceP2PNotifications(messages)) {
-        return;
-      }
-
       final initialCandidates =
           messages.where(_shouldNotifyForMessage).toList();
       if (initialCandidates.isEmpty) {
         return;
       }
+      final afterP2PFilter = await _filterP2PMutedMessages(initialCandidates);
+      if (afterP2PFilter.isEmpty) {
+        return;
+      }
       final notificationCandidates = (await _filterUnreadMessages(
-        initialCandidates,
+        afterP2PFilter,
       ))
           .where((message) => !_isSelfMessage(message))
           .where((message) {
@@ -1845,13 +1845,15 @@ class HomePageState extends State<HomePage>
     if (_isSelfMessage(message)) {
       return false;
     }
-    final messageTime = message.createTime;
-    if (messageTime == null) {
-      return false;
-    }
-    final now = DateTime.now().millisecondsSinceEpoch;
-    if (now - messageTime > 2000) {
-      return false;
+    if (!Platform.isWindows) {
+      final messageTime = message.createTime;
+      if (messageTime == null) {
+        return false;
+      }
+      final now = DateTime.now().millisecondsSinceEpoch;
+      if (now - messageTime > 2000) {
+        return false;
+      }
     }
     final currentSession = NIMChatCache.instance.currentChatSession;
     if (currentSession == null) {
@@ -1978,29 +1980,40 @@ class HomePageState extends State<HomePage>
     return true;
   }
 
-  Future<bool> _shouldSilenceP2PNotifications(List<NIMMessage> messages) async {
-    final checkedConversations = <String>{};
+  Future<List<NIMMessage>> _filterP2PMutedMessages(
+    List<NIMMessage> messages,
+  ) async {
+    final notifyCache = <String, bool>{};
+    final result = <NIMMessage>[];
     for (final message in messages) {
       if (message.conversationType != NIMConversationType.p2p) {
+        result.add(message);
         continue;
       }
       final conversationId = message.conversationId;
       if (conversationId == null || conversationId.isEmpty) {
-        continue;
-      }
-      if (!checkedConversations.add(conversationId)) {
+        result.add(message);
         continue;
       }
       final targetId = ChatKitUtils.getConversationTargetId(conversationId);
       if (targetId.isEmpty) {
+        result.add(message);
+        continue;
+      }
+      final cached = notifyCache[targetId];
+      if (cached != null) {
+        if (cached) {
+          result.add(message);
+        }
         continue;
       }
       final notifyEnabled = await ChatMessageRepo.isNeedNotify(targetId);
-      if (notifyEnabled == false) {
-        return true;
+      notifyCache[targetId] = notifyEnabled;
+      if (notifyEnabled) {
+        result.add(message);
       }
     }
-    return false;
+    return result;
   }
 
   bool _isSelfMessage(NIMMessage message) {
