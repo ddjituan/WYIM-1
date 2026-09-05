@@ -109,6 +109,15 @@ class ChatKitClientLocalizationsEn extends ChatKitClientLocalizations {
   String get chatMessageActionCopy => 'copy';
 
   @override
+  String get chatMessageActionCopyData => 'Copy data';
+
+  @override
+  String get chatMessageActionCopyMoneyAnalysis => 'Copy analysis data';
+
+  @override
+  String get chatMessageCopyMoneyAnalysisSuccess => 'Data copied';
+
+  @override
   String get chatMessageActionSave => 'save';
 
   @override
@@ -1298,6 +1307,12 @@ class ChatKitClientLocalizationsEn extends ChatKitClientLocalizations {
   String get bottomInputTooltipMessageTime => 'Message time';
 
   @override
+  String get bottomInputTooltipRedPacket => 'Red Packet';
+
+  @override
+  String get bottomInputTooltipTransfer => 'Transfer';
+
+  @override
   String get bottomInputToggleAccountType => 'Account type';
 
   @override
@@ -1316,11 +1331,731 @@ class ChatKitClientLocalizationsEn extends ChatKitClientLocalizations {
   String get chatUserLevelNormal => 'Normal star';
 
   @override
-  String get chatUserLevelIntermediate => 'Intermediate star';
-
-  @override
   String get chatUserLevelAdvanced => 'Advanced star';
 
   @override
   String get chatUserLevelCore => 'Core star';
+
+  @override
+  String get moneyActionSendRedPacket => 'Red Packet';
+
+  @override
+  String get moneyActionTransfer => 'Transfer';
+
+  @override
+  String get moneyTeamOwnerOnly =>
+      'Only the group owner can send red packets and transfers';
+
+  @override
+  String get luckyBagAction => 'Lucky Bag';
+
+  @override
+  String get luckyBagSendTitle => 'Send Lucky Bag';
+
+  @override
+  String get luckyBagSendAction => 'Send';
+
+  @override
+  String get luckyBagPrizeName => 'Prize name';
+
+  @override
+  String get luckyBagPrizeNameHint => 'Enter prize name';
+
+  @override
+  String get luckyBagPrizeLabel => 'Prize';
+
+  @override
+  String get luckyBagWinnerSlotsLabel => 'Winner slots';
+
+  @override
+  String get luckyBagEnterPrizeName => 'Please enter prize name';
+
+  @override
+  String get luckyBagWinnerCount => 'Winners';
+
+  @override
+  String get luckyBagNumRangeHint => 'Range 1-200';
+
+  @override
+  String get luckyBagJoinCondition => 'Join condition';
+
+  @override
+  String get luckyBagJoinMethod => 'Join method';
+
+  @override
+  String luckyBagNumberLabel(String id) {
+    return 'Lucky bag No.: $id';
+  }
+
+  @override
+  String get luckyBagCountdownLabel => 'Countdown';
+
+  @override
+  String luckyBagDetailCountdown(String mm, String ss) {
+    return 'Countdown $mm:$ss';
+  }
+
+  @override
+  String luckyBagJoinCodeDisplay(String code) {
+    return 'Join code $code';
+  }
+
+  @override
+  String get luckyBagDurationMinutes => 'Duration';
+
+  @override
+  String get luckyBagDurationRangeHint => 'Range 1-99 minutes';
+
+  @override
+  String get luckyBagMinuteUnit => 'min';
+
+  @override
+  String get luckyBagConditionNone => 'No requirement';
+
+  @override
+  String get luckyBagConditionFollow => 'Follow owner';
+
+  @override
+  String get luckyBagConditionComment => 'Post a comment';
+
+  @override
+  String get luckyBagMethodTap => 'Tap to join';
+
+  @override
+  String get luckyBagMethodComment => 'Comment keyword';
+
+  @override
+  String get luckyBagSelectOption => 'Select';
+
+  @override
+  String get luckyBagOwnerOnly => 'Only the group owner can send a lucky bag';
+
+  @override
+  String get luckyBagJoinAction => 'Join';
+
+  @override
+  String get luckyBagGoJoin => 'Join now';
+
+  @override
+  String get luckyBagResultTitle => 'Lucky Bag Result';
+
+  @override
+  String get luckyBagResultWinners => 'Winners';
+
+  @override
+  String get luckyBagResultEmpty => 'No winners this time';
+
+  @override
+  String get luckyBagKnow => 'OK';
+
+  @override
+  String get luckyBagJoined => 'Joined';
+
+  @override
+  String get luckyBagWinTitle => 'Congratulations!';
+
+  @override
+  String get luckyBagWinSubtitle => 'Your prize will be delivered soon';
+
+  @override
+  String get luckyBagViewWinnersList => 'View winners >';
+
+  @override
+  String get luckyBagContactClaimPrize =>
+      'Please contact support to claim your prize!';
+
+  @override
+  String get luckyBagLoseTitle => 'No lucky bag this time';
+
+  @override
+  String get luckyBagLoseSubtitle => 'Better luck next time~';
+
+  @override
+  String get luckyBagWinnersListTitle => 'Winners list';
+
+  @override
+  String luckyBagWinnersCount(int count) {
+    return '$count total';
+  }
+
+  @override
+  String get luckyBagWinnerObtained => 'Won';
+
+  @override
+  String get luckyBagDrawing => 'Drawing';
+
+  @override
+  String get luckyBagInProgress => 'In progress';
+
+  @override
+  String get luckyBagDrawn => 'Drawn';
+
+  @override
+  String luckyBagCountdown(String mm, String ss) {
+    return 'Draw in $mm:$ss';
+  }
+
+  @override
+  String luckyBagWinnerCountLabel(int count) {
+    return '$count winner slots';
+  }
+
+  @override
+  String luckyBagBagCountLabel(int count) {
+    return '$count lucky bags';
+  }
+
+  @override
+  String luckyBagSendMessageJoinCode(String code) {
+    return 'Send message: $code';
+  }
+
+  @override
+  String get luckyBagConditionMet => 'Met';
+
+  @override
+  String get luckyBagConditionNotMet => 'Not met';
+
+  @override
+  String get luckyBagConditionUnlimited => 'No limit';
+
+  @override
+  String get luckyBagJoinFailed => 'Failed to join';
+
+  @override
+  String get luckyBagJoinCode => 'Join code';
+
+  @override
+  String get luckyBagJoinCodeHint => 'Enter join code';
+
+  @override
+  String get luckyBagEnterJoinCode => 'Please enter join code';
+
+  @override
+  String get luckyBagFixedWinners => 'Fixed winners';
+
+  @override
+  String luckyBagFixedWinnersHint(int count) {
+    return 'Up to $count, optional';
+  }
+
+  @override
+  String get luckyBagFixedWinnersSelect => 'Select members';
+
+  @override
+  String get luckyBagFixedWinnersOverLimit =>
+      'Fixed winners cannot exceed winner count';
+
+  @override
+  String get moneySendRedPacketTitle => 'Send Red Packet';
+
+  @override
+  String get moneySendTransferTitle => 'Transfer';
+
+  @override
+  String get moneyGreetingDefault => 'Best wishes';
+
+  @override
+  String get moneyModeLuck => 'Lucky Draw';
+
+  @override
+  String get moneyModeNormal => 'Identical Amount';
+
+  @override
+  String get moneyModeExclusive => 'Exclusive';
+
+  @override
+  String get moneyExclusiveTo => 'Send to';
+
+  @override
+  String get moneyRedPacketCount => 'Quantity';
+
+  @override
+  String get moneySingleAmount => 'Amount each';
+
+  @override
+  String get moneyTotalAmount => 'Total amount';
+
+  @override
+  String get moneyAmount => 'Amount';
+
+  @override
+  String get moneyGreeting => 'Greeting';
+
+  @override
+  String get moneyFillCount => 'Enter quantity';
+
+  @override
+  String get moneyCountUnit => '';
+
+  @override
+  String moneyGroupMemberCount(int count) {
+    return '$count members in this group';
+  }
+
+  @override
+  String get moneyRedPacketClaimVisibleHint =>
+      'Claimed amounts are visible to group members';
+
+  @override
+  String get moneyRedPacketPayHint =>
+      'Can send red packets directly with balance';
+
+  @override
+  String get moneyLoadingMembers => 'Loading...';
+
+  @override
+  String get moneySelectMember => 'Select';
+
+  @override
+  String get moneySelectExclusive => 'Please select recipient';
+
+  @override
+  String get moneyEnterAmount => 'Please enter amount';
+
+  @override
+  String get moneyEnterCount => 'Please enter quantity';
+
+  @override
+  String get moneyNoMembers => 'No members available';
+
+  @override
+  String moneyRedPacketNormalHint(int count, String amount) {
+    return '$count packets, total ¥$amount';
+  }
+
+  @override
+  String get moneyRedPacketLuckHint => 'Total amount will be split randomly';
+
+  @override
+  String get moneyRedPacketExclusiveHint => 'Only selected member can claim';
+
+  @override
+  String get moneyRedPacketSubmit => 'Send Packet';
+
+  @override
+  String get moneyRedPacketSingleAmountMax =>
+      'Single red packet amount cannot exceed 200 CNY';
+
+  @override
+  String get moneyRedPacketCountExceedsGroup =>
+      'Red packet count cannot exceed group members';
+
+  @override
+  String get moneyRedPacketCountExceedsMax =>
+      'Red packet count cannot exceed 200';
+
+  @override
+  String get moneyRedPacketRefundHint => 'Unclaimed packets refund in 24 hours';
+
+  @override
+  String get moneyRedPacketExpiredRefundHint =>
+      'Unclaimed packets will be refunded after expiration';
+
+  @override
+  String moneyRedPacketExpiredSummary(
+      int claimed, int total, String claimedAmount, String totalAmount) {
+    return 'This red packet has expired, claimed $claimed/$total, ¥$claimedAmount/$totalAmount total';
+  }
+
+  @override
+  String moneyRedPacketExpiredSummaryCountOnly(int claimed, int total) {
+    return 'This red packet has expired, claimed $claimed/$total';
+  }
+
+  @override
+  String moneyTransferTo(String name) {
+    return 'Transfer to $name';
+  }
+
+  @override
+  String get moneyTransferAddRemark => 'Add a note';
+
+  @override
+  String get moneyRemarkHint => 'Visible to both parties, up to 60 characters.';
+
+  @override
+  String get moneyTransferRemarkTitle => 'Transfer note';
+
+  @override
+  String get moneyTransferAmountLabel => 'Amount';
+
+  @override
+  String moneyTransferIdLabel(String id) {
+    return 'ID: $id';
+  }
+
+  @override
+  String moneyTransferPayTo(String name) {
+    return 'Transfer to $name';
+  }
+
+  @override
+  String get moneyPay => 'Pay';
+
+  @override
+  String get moneyPaymentSuccess => 'Payment successful';
+
+  @override
+  String moneyTransferWaitNameConfirm(String name) {
+    return 'Waiting for $name to confirm';
+  }
+
+  @override
+  String get moneyEnterTransferAmount => 'Please enter transfer amount';
+
+  @override
+  String get moneyPaying => 'Processing payment...';
+
+  @override
+  String get moneyBrandRedPacket => 'Red Packet';
+
+  @override
+  String get moneyBrandTransfer => 'Transfer';
+
+  @override
+  String get moneyBubbleTransfer => 'Transfer';
+
+  @override
+  String get moneyBubbleExpired => 'Expired';
+
+  @override
+  String get moneyBubbleAllClaimed => 'All claimed';
+
+  @override
+  String get moneyBubbleClaimed => 'Claimed';
+
+  @override
+  String get moneyBubbleRefunded => 'Refunded';
+
+  @override
+  String get moneyBubbleWasRefunded => 'Was refunded';
+
+  @override
+  String get moneyBubbleReceived => 'Received';
+
+  @override
+  String get moneyBubblePeerReceived => 'Been received';
+
+  @override
+  String get moneyBubbleWaitPeer => 'You initiated a transfer';
+
+  @override
+  String get moneyBubbleWaitYou => 'Please receive';
+
+  @override
+  String get moneyBubbleNoNeedReceive => 'No need to receive';
+
+  @override
+  String get moneyBubbleNoNeedClaim => 'No need to claim';
+
+  @override
+  String moneyTipsYouClaimed(String name) {
+    return '🧧 You claimed $name\'s red packet';
+  }
+
+  @override
+  String get moneyTipsYouClaimedOwn => '🧧 You claimed your own red packet';
+
+  @override
+  String moneyTipsClaimedYours(String name) {
+    return '🧧 $name claimed your red packet';
+  }
+
+  @override
+  String moneyBubbleExclusiveFor(String name) {
+    return 'Red packet for $name';
+  }
+
+  @override
+  String moneyBubbleGroupTransferTo(String name) {
+    return 'Transfer to $name';
+  }
+
+  @override
+  String moneyBubbleGroupTransferToAmount(String name, String amount) {
+    return 'Transfer to $name ¥$amount';
+  }
+
+  @override
+  String moneyBubbleGroupTransferFrom(String name) {
+    return 'Transfer from $name';
+  }
+
+  @override
+  String moneyBubbleGroupTransferFromAmount(String name, String amount) {
+    return '¥$amount from $name';
+  }
+
+  @override
+  String get moneyToastExpired => 'This red packet has expired';
+
+  @override
+  String get moneyToastEmpty => 'Too slow, all claimed';
+
+  @override
+  String get moneyRedPacketDetailTitle => 'Red Packet Details';
+
+  @override
+  String moneyRedPacketFrom(String name) {
+    return 'Red packet from $name';
+  }
+
+  @override
+  String get moneySavedToBalance =>
+      'Deposited to balance, tap to send red packets >';
+
+  @override
+  String moneyClaimProgress(
+      int claimed, int total, String claimedAmount, String totalAmount) {
+    return 'Claimed $claimed/$total, ¥$claimedAmount/$totalAmount';
+  }
+
+  @override
+  String moneyClaimProgressCountOnly(int claimed, int total) {
+    return 'Claimed $claimed/$total';
+  }
+
+  @override
+  String get moneyNoClaimYet => 'No one has claimed yet';
+
+  @override
+  String get moneyBestLuck => 'Best luck';
+
+  @override
+  String get moneyOpenDetail => 'View details >';
+
+  @override
+  String get moneyViewClaimDetail => 'View claim details';
+
+  @override
+  String moneyRedPacketExpiredOnDate(String date) {
+    return 'This red packet expired on $date';
+  }
+
+  @override
+  String get moneyRedPacketExpiredOver24Hours =>
+      'This red packet has exceeded 24 hours.';
+
+  @override
+  String get moneyClaimedLabel => 'Claimed';
+
+  @override
+  String get moneyTransferRejectTitle => 'Refund transfer';
+
+  @override
+  String get moneyTransferRejectConfirm => 'Refund this transfer?';
+
+  @override
+  String get moneyTransferSelfInit => 'You initiated a transfer';
+
+  @override
+  String get moneyTransferReceived =>
+      'Received. Funds credited to your balance';
+
+  @override
+  String get moneyTransferRejected => 'Refunded to sender';
+
+  @override
+  String get moneyTransferWaitPeer => 'Waiting for recipient';
+
+  @override
+  String moneyTransferGroupObserverInit(String sender, String receiver) {
+    return 'Transfer from $sender to $receiver';
+  }
+
+  @override
+  String get moneyTransferWaitYou => 'Waiting for you to receive';
+
+  @override
+  String get moneyTransferPeerReceived => 'Received by recipient';
+
+  @override
+  String get moneyTransferPeerRefunded => 'Refunded by recipient';
+
+  @override
+  String moneyTransferNameReceived(String name) {
+    return '$name has received';
+  }
+
+  @override
+  String moneyTransferNameRefunded(String name) {
+    return '$name has refunded';
+  }
+
+  @override
+  String get moneyConfirmReceive => 'Confirm';
+
+  @override
+  String get moneyReceive => 'Receive';
+
+  @override
+  String get moneyRefund => 'Refund';
+
+  @override
+  String get moneyDone => 'Done';
+
+  @override
+  String get moneyTransferExpireHint =>
+      'Refunded if not confirmed within 1 day';
+
+  @override
+  String get moneyTransferExpireHintSender =>
+      'If not received within 1 day, it will be returned to you. ';
+
+  @override
+  String get moneyTransferExpireHintReceiver =>
+      'If not confirmed within 1 day, it will be returned. ';
+
+  @override
+  String get moneyRemindPeerReceive => 'Remind to receive';
+
+  @override
+  String get moneyRemindDialogTitle => 'Remind to receive';
+
+  @override
+  String get moneyTransferRemindMessage => 'You have a pending transfer';
+
+  @override
+  String get moneyRemindDialogDesc =>
+      'A chat message will be sent. The recipient will get a payment reminder (cannot be recalled).';
+
+  @override
+  String get moneyRemindSend => 'Send reminder';
+
+  @override
+  String get moneyTransferTime => 'Transfer time';
+
+  @override
+  String get moneyTransferStatusLabel => 'Transfer status';
+
+  @override
+  String get moneyTransferStatusWaitPeer => 'Waiting for recipient';
+
+  @override
+  String get moneyTransferStatusPeerReceived => 'Recipient has received';
+
+  @override
+  String get moneyTransferStatusPeerExpiredRefunded =>
+      'Recipient expired without receiving, refunded';
+
+  @override
+  String get moneyTransferStatusPeerRefunded => 'Recipient has refunded';
+
+  @override
+  String get moneyReceiveTime => 'Received time';
+
+  @override
+  String get moneyRefundTime => 'Refund time';
+
+  @override
+  String moneyTransferExpiredRefunded(String name) {
+    return '$name did not receive in time, refunded';
+  }
+
+  @override
+  String get moneyTransferSelfExpiredRefunded =>
+      'You did not receive in time, refunded';
+
+  @override
+  String get moneyRefundedToBalance => 'Refunded to balance';
+
+  @override
+  String get moneyBillDetail => 'Bill details';
+
+  @override
+  String get moneyBalanceLabel => 'Balance';
+
+  @override
+  String get moneyTransferSavedToBalanceBefore => 'Funds deposited to ';
+
+  @override
+  String get moneyPaymentMethod => 'Payment method';
+
+  @override
+  String get moneyPaymentMethodChange => 'Change';
+
+  @override
+  String moneyOnlyExclusive(String name) {
+    return 'Only $name can claim';
+  }
+
+  @override
+  String get moneyExclusivePacket => 'Exclusive packet';
+
+  @override
+  String moneyBriefRedPacket(String greeting) {
+    return '[Red Packet] $greeting';
+  }
+
+  @override
+  String moneyBriefTransfer(String title) {
+    return '[Transfer] $title';
+  }
+
+  @override
+  String get moneyBriefTransferDone => '[Transfer] Completed';
+
+  @override
+  String get moneyConversationRedPacket => '[Red Packet]';
+
+  @override
+  String get moneyConversationTransfer => '[Transfer]';
+
+  @override
+  String get moneyConversationPendingTransfer => 'Please receive';
+
+  @override
+  String moneyRedPacketOf(String name) {
+    return '$name\'s red packet';
+  }
+
+  @override
+  String moneyClaimFinished(int count, String amount) {
+    return '$count packets, ¥$amount total';
+  }
+
+  @override
+  String moneyClaimFinishedCountOnly(int count) {
+    return '$count packets';
+  }
+
+  @override
+  String moneyClaimFinishedWithDuration(
+      int count, String amount, String duration) {
+    return '$count packets, ¥$amount total, gone in $duration';
+  }
+
+  @override
+  String moneyClaimFinishedWithDurationCountOnly(int count, String duration) {
+    return '$count packets, gone in $duration';
+  }
+
+  @override
+  String moneyGrabDurationSeconds(int seconds) {
+    return '${seconds}s';
+  }
+
+  @override
+  String moneyGrabDurationMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String moneyGrabDurationMinutesSeconds(int minutes, int seconds) {
+    return '${minutes}m ${seconds}s';
+  }
+
+  @override
+  String moneyGrabDurationHoursMinutes(int hours, int minutes) {
+    return '${hours}h ${minutes}m';
+  }
+
+  @override
+  String get moneyCurrencyYuan => 'CNY';
+
+  @override
+  String moneyAmountWithUnit(String amount) {
+    return '$amount CNY';
+  }
 }

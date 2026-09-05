@@ -35,6 +35,9 @@
 	"chatMessageVideoSaveFail": "Lưu video thất bại",
 	"chatMessageImageSaveFail": "Lưu ảnh thất bại",
 	"chatMessageActionCopy": "Sao chép",
+	"chatMessageActionCopyData": "Sao chép dữ liệu",
+	"chatMessageActionCopyMoneyAnalysis": "Sao chép dữ liệu phân tích",
+	"chatMessageCopyMoneyAnalysisSuccess": "Đã sao chép dữ liệu",
 	"chatMessageActionSave": "Lưu",
 	"chatMessageActionReply": "Trả lời",
 	"chatMessageActionEdit": "Chỉnh sửa",
@@ -937,13 +940,263 @@
 		}
 	}
 	,"bottomInputTooltipMessageTime":"Thời gian tin nhắn"
+	,"bottomInputTooltipRedPacket":"Lì xì"
+	,"bottomInputTooltipTransfer":"Chuyển tiền"
 	,"bottomInputToggleAccountType":"Loại tài khoản"
 	,"bottomInputToggleDeviceInfo":"Thông tin thiết bị"
 	,"chatDeviceInfoCopied":"Đã sao chép thông tin thiết bị"
 	,"chatAccountTypeInternal":"Tài khoản nội bộ"
 	,"chatAccountTypeNormal":"Tài khoản thường"
 	,"chatUserLevelNormal":"Sao thường"
-	,"chatUserLevelIntermediate":"Sao trung cấp"
 	,"chatUserLevelAdvanced":"Sao cao cấp"
 	,"chatUserLevelCore":"Sao cốt lõi"
+  ,"moneyActionSendRedPacket":"Lì xì"
+  ,"moneyActionTransfer":"Chuyển tiền"
+  ,"moneyTeamOwnerOnly":"Chỉ chủ nhóm mới được gửi lì xì và chuyển tiền"
+  ,"luckyBagAction":"Túi may mắn"
+  ,"luckyBagSendTitle":"Gửi túi may mắn"
+  ,"luckyBagSendAction":"Gửi"
+  ,"luckyBagPrizeName":"Tên phần thưởng"
+  ,"luckyBagPrizeNameHint":"Nhập tên phần thưởng"
+  ,"luckyBagPrizeLabel":"Phần thưởng"
+  ,"luckyBagWinnerSlotsLabel":"Suất trúng"
+  ,"luckyBagEnterPrizeName":"Vui lòng nhập tên phần thưởng"
+  ,"luckyBagWinnerCount":"Số người trúng"
+  ,"luckyBagNumRangeHint":"Phạm vi 1-200"
+  ,"luckyBagJoinCondition":"Điều kiện tham gia"
+  ,"luckyBagJoinMethod":"Cách tham gia"
+  ,"luckyBagNumberLabel":"Mã túi may mắn: {id}"
+  ,"@luckyBagNumberLabel":{"placeholders":{"id":{"type":"String"}}}
+  ,"luckyBagCountdownLabel":"Đếm ngược"
+  ,"luckyBagDetailCountdown":"Đếm ngược {mm}:{ss}"
+  ,"@luckyBagDetailCountdown":{"placeholders":{"mm":{"type":"String"},"ss":{"type":"String"}}}
+  ,"luckyBagJoinCodeDisplay":"Mã tham gia {code}"
+  ,"@luckyBagJoinCodeDisplay":{"placeholders":{"code":{"type":"String"}}}
+  ,"luckyBagDurationMinutes":"Thời gian mở thưởng"
+  ,"luckyBagDurationRangeHint":"Phạm vi 1-99 phút"
+  ,"luckyBagMinuteUnit":"phút"
+  ,"luckyBagConditionNone":"Không yêu cầu"
+  ,"luckyBagConditionFollow":"Theo dõi chủ nhóm"
+  ,"luckyBagConditionComment":"Gửi bình luận"
+  ,"luckyBagMethodTap":"Nhấn để tham gia"
+  ,"luckyBagMethodComment":"Bình luận từ khóa"
+  ,"luckyBagSelectOption":"Chọn"
+  ,"luckyBagOwnerOnly":"Chỉ chủ nhóm mới được gửi"
+  ,"luckyBagJoinAction":"Tham gia"
+  ,"luckyBagGoJoin":"Tham gia ngay"
+  ,"luckyBagResultTitle":"Kết quả túi may mắn"
+  ,"luckyBagResultWinners":"Người trúng thưởng"
+  ,"luckyBagResultEmpty":"Không có người trúng"
+  ,"luckyBagKnow":"Đã hiểu"
+  ,"luckyBagJoined":"Đã tham gia"
+  ,"luckyBagWinTitle":"Chúc mừng!"
+  ,"luckyBagWinSubtitle":"Phần thưởng sẽ được gửi sớm"
+  ,"luckyBagViewWinnersList":"Xem danh sách trúng thưởng >"
+  ,"luckyBagContactClaimPrize":"Vui lòng liên hệ CSKH để nhận thưởng!"
+  ,"luckyBagLoseTitle":"Chưa trúng túi may mắn"
+  ,"luckyBagLoseSubtitle":"Chúc bạn may mắn lần sau~"
+  ,"luckyBagWinnersListTitle":"Danh sách trúng thưởng"
+  ,"luckyBagWinnersCount":"Tổng {count} người"
+  ,"@luckyBagWinnersCount":{"placeholders":{"count":{"type":"int"}}}
+  ,"luckyBagWinnerObtained":"Trúng"
+  ,"luckyBagDrawing":"Đang mở thưởng"
+  ,"luckyBagInProgress":"Đang diễn ra"
+  ,"luckyBagDrawn":"Đã mở thưởng"
+  ,"luckyBagCountdown":"Mở thưởng sau {mm}:{ss}"
+  ,"@luckyBagCountdown":{"placeholders":{"mm":{"type":"String"},"ss":{"type":"String"}}}
+  ,"luckyBagWinnerCountLabel":"{count} suất trúng"
+  ,"@luckyBagWinnerCountLabel":{"placeholders":{"count":{"type":"int"}}}
+  ,"luckyBagBagCountLabel":"{count} túi may mắn"
+  ,"@luckyBagBagCountLabel":{"placeholders":{"count":{"type":"int"}}}
+  ,"luckyBagSendMessageJoinCode":"Gửi tin nhắn: {code}"
+  ,"@luckyBagSendMessageJoinCode":{"placeholders":{"code":{"type":"String"}}}
+  ,"luckyBagConditionMet":"Đã đạt"
+  ,"luckyBagConditionNotMet":"Chưa đạt"
+  ,"luckyBagConditionUnlimited":"Không giới hạn"
+  ,"luckyBagJoinFailed":"Tham gia thất bại"
+  ,"luckyBagJoinCode":"Mã tham gia"
+  ,"luckyBagJoinCodeHint":"Nhập mã tham gia"
+  ,"luckyBagEnterJoinCode":"Vui lòng nhập mã tham gia"
+  ,"luckyBagFixedWinners":"Người thắng chỉ định"
+  ,"luckyBagFixedWinnersHint":"Tối đa {count}, không bắt buộc chọn đủ"
+  ,"@luckyBagFixedWinnersHint":{"placeholders":{"count":{"type":"int"}}}
+  ,"luckyBagFixedWinnersSelect":"Chọn thành viên"
+  ,"luckyBagFixedWinnersOverLimit":"Số người chỉ định không được vượt quá số người trúng"
+  ,"moneySendRedPacketTitle":"Gửi lì xì"
+  ,"moneySendTransferTitle":"Chuyển tiền"
+  ,"moneyGreetingDefault":"Chúc mừng phát tài"
+  ,"moneyModeLuck":"Lì xì may mắn"
+  ,"moneyModeNormal":"Lì xì đồng đều"
+  ,"moneyModeExclusive":"Lì xì riêng"
+  ,"moneyExclusiveTo":"Gửi cho"
+  ,"moneyRedPacketCount":"Số lượng"
+  ,"moneySingleAmount":"Mỗi phần"
+  ,"moneyTotalAmount":"Tổng số tiền"
+  ,"moneyAmount":"Số tiền"
+  ,"moneyGreeting":"Lời chúc"
+  ,"moneyFillCount":"Nhập số lượng lì xì"
+  ,"moneyCountUnit":"phần"
+  ,"moneyGroupMemberCount":"Nhóm có {count} thành viên"
+  ,"@moneyGroupMemberCount":{"placeholders":{"count":{"type":"int"}}}
+  ,"moneyRedPacketClaimVisibleHint":"Số tiền nhận được sẽ hiện với thành viên nhóm"
+  ,"moneyRedPacketPayHint":"Có thể dùng số dư để gửi lì xì"
+  ,"moneyLoadingMembers":"Đang tải..."
+  ,"moneySelectMember":"Chọn"
+  ,"moneySelectExclusive":"Vui lòng chọn người nhận"
+  ,"moneyEnterAmount":"Vui lòng nhập số tiền"
+  ,"moneyEnterCount":"Vui lòng nhập số lượng"
+  ,"moneyNoMembers":"Không có thành viên"
+  ,"moneyRedPacketNormalHint":"{count} phần, tổng ¥{amount}"
+  ,"@moneyRedPacketNormalHint":{"placeholders":{"count":{"type":"int"},"amount":{"type":"String"}}}
+  ,"moneyRedPacketLuckHint":"Tổng số tiền sẽ được chia ngẫu nhiên"
+  ,"moneyRedPacketExclusiveHint":"Chỉ thành viên được chọn mới nhận được"
+  ,"moneyRedPacketSubmit":"Gửi lì xì"
+  ,"moneyRedPacketSingleAmountMax":"Số tiền mỗi lì xì không được vượt quá 200 CNY"
+  ,"moneyRedPacketCountExceedsGroup":"Số lượng lì xì không được vượt quá số thành viên nhóm"
+  ,"moneyRedPacketCountExceedsMax":"Số lượng lì xì không được vượt quá 200"
+  ,"moneyRedPacketRefundHint":"Lì xì chưa nhận sẽ hoàn trong 24 giờ"
+  ,"moneyRedPacketExpiredRefundHint":"Lì xì chưa nhận sẽ được hoàn sau khi hết hạn"
+  ,"moneyRedPacketExpiredSummary":"Lì xì đã hết hạn, đã nhận {claimed}/{total}, tổng {claimedAmount}/{totalAmount} CNY"
+  ,"@moneyRedPacketExpiredSummary":{"placeholders":{"claimed":{"type":"int"},"total":{"type":"int"},"claimedAmount":{"type":"String"},"totalAmount":{"type":"String"}}}
+  ,"moneyRedPacketExpiredSummaryCountOnly":"Lì xì đã hết hạn, đã nhận {claimed}/{total}"
+  ,"@moneyRedPacketExpiredSummaryCountOnly":{"placeholders":{"claimed":{"type":"int"},"total":{"type":"int"}}}
+  ,"moneyTransferTo":"Chuyển cho {name}"
+  ,"@moneyTransferTo":{"placeholders":{"name":{"type":"String"}}}
+  ,"moneyTransferAddRemark":"Thêm ghi chú"
+  ,"moneyRemarkHint":"Cả hai bên đều thấy, tối đa 60 ký tự."
+  ,"moneyTransferRemarkTitle":"Ghi chú chuyển tiền"
+  ,"moneyTransferAmountLabel":"Số tiền chuyển"
+  ,"moneyTransferIdLabel":"ID: {id}"
+  ,"@moneyTransferIdLabel":{"placeholders":{"id":{"type":"String"}}}
+  ,"moneyTransferPayTo":"Chuyển cho {name}"
+  ,"@moneyTransferPayTo":{"placeholders":{"name":{"type":"String"}}}
+  ,"moneyPay":"Thanh toán"
+  ,"moneyPaymentSuccess":"Thanh toán thành công"
+  ,"moneyTransferWaitNameConfirm":"Chờ {name} xác nhận nhận"
+  ,"@moneyTransferWaitNameConfirm":{"placeholders":{"name":{"type":"String"}}}
+  ,"moneyEnterTransferAmount":"Vui lòng nhập số tiền chuyển"
+  ,"moneyPaying":"Đang thanh toán..."
+  ,"moneyBrandRedPacket":"Lì xì"
+  ,"moneyBrandTransfer":"Chuyển tiền"
+  ,"moneyBubbleTransfer":"Chuyển tiền"
+  ,"moneyBubbleExpired":"Đã hết hạn"
+  ,"moneyBubbleAllClaimed":"Đã hết"
+  ,"moneyBubbleClaimed":"Đã nhận"
+  ,"moneyBubbleRefunded":"Đã hoàn"
+  ,"moneyBubbleWasRefunded":"Đã được hoàn"
+  ,"moneyBubbleReceived":"Đã nhận tiền"
+  ,"moneyBubblePeerReceived":"Đã được nhận"
+  ,"moneyBubbleWaitPeer":"Bạn đã khởi tạo chuyển tiền"
+  ,"moneyBubbleWaitYou":"Vui lòng nhận tiền"
+  ,"moneyBubbleNoNeedReceive":"Bạn không cần nhận tiền"
+  ,"moneyBubbleNoNeedClaim":"Bạn không cần nhận lì xì"
+  ,"moneyTipsYouClaimed":"🧧 Bạn đã nhận lì xì của {name}"
+  ,"@moneyTipsYouClaimed":{"placeholders":{"name":{"type":"String"}}}
+  ,"moneyTipsYouClaimedOwn":"🧧 Bạn đã nhận lì xì của chính mình"
+  ,"moneyTipsClaimedYours":"🧧 {name} đã nhận lì xì của bạn"
+  ,"@moneyTipsClaimedYours":{"placeholders":{"name":{"type":"String"}}}
+  ,"moneyBubbleExclusiveFor":"Lì xì cho {name}"
+  ,"@moneyBubbleExclusiveFor":{"placeholders":{"name":{"type":"String"}}}
+  ,"moneyBubbleGroupTransferTo":"Chuyển tiền cho {name}"
+  ,"@moneyBubbleGroupTransferTo":{"placeholders":{"name":{"type":"String"}}}
+  ,"moneyBubbleGroupTransferToAmount":"Chuyển tiền cho {name} ¥{amount}"
+  ,"@moneyBubbleGroupTransferToAmount":{"placeholders":{"name":{"type":"String"},"amount":{"type":"String"}}}
+  ,"moneyBubbleGroupTransferFrom":"Chuyển tiền từ {name}"
+  ,"@moneyBubbleGroupTransferFrom":{"placeholders":{"name":{"type":"String"}}}
+  ,"moneyBubbleGroupTransferFromAmount":"¥{amount} từ {name}"
+  ,"@moneyBubbleGroupTransferFromAmount":{"placeholders":{"name":{"type":"String"},"amount":{"type":"String"}}}
+  ,"moneyToastExpired":"Lì xì đã hết hạn"
+  ,"moneyToastEmpty":"Quá chậm, đã hết lì xì"
+  ,"moneyRedPacketDetailTitle":"Chi tiết lì xì"
+  ,"moneyRedPacketFrom":"Lì xì từ {name}"
+  ,"@moneyRedPacketFrom":{"placeholders":{"name":{"type":"String"}}}
+  ,"moneySavedToBalance":"Đã gửi vào số dư, có thể dùng gửi lì xì >"
+  ,"moneyClaimProgress":"Đã nhận {claimed}/{total}, ¥{claimedAmount}/{totalAmount}"
+  ,"@moneyClaimProgress":{"placeholders":{"claimed":{"type":"int"},"total":{"type":"int"},"claimedAmount":{"type":"String"},"totalAmount":{"type":"String"}}}
+  ,"moneyClaimProgressCountOnly":"Đã nhận {claimed}/{total}"
+  ,"@moneyClaimProgressCountOnly":{"placeholders":{"claimed":{"type":"int"},"total":{"type":"int"}}}
+  ,"moneyNoClaimYet":"Chưa có ai nhận"
+  ,"moneyBestLuck":"May mắn nhất"
+  ,"moneyOpenDetail":"Xem chi tiết >"
+  ,"moneyViewClaimDetail":"Xem chi tiết nhận"
+  ,"moneyRedPacketExpiredOnDate":"Lì xì này đã hết hạn vào {date}"
+  ,"@moneyRedPacketExpiredOnDate":{"placeholders":{"date":{"type":"String"}}}
+  ,"moneyRedPacketExpiredOver24Hours":"Lì xì này đã quá 24 giờ."
+  ,"moneyClaimedLabel":"Đã nhận"
+  ,"moneyTransferRejectTitle":"Hoàn chuyển tiền"
+  ,"moneyTransferRejectConfirm":"Xác nhận hoàn khoản chuyển này?"
+  ,"moneyTransferSelfInit":"Bạn đã khởi tạo chuyển tiền"
+  ,"moneyTransferReceived":"Bạn đã nhận, tiền đã gửi vào số dư"
+  ,"moneyTransferRejected":"Đã hoàn, tiền sẽ trả lại đối phương"
+  ,"moneyTransferWaitPeer":"Chờ đối phương nhận"
+  ,"moneyTransferGroupObserverInit":"{sender} chuyển tiền cho {receiver}"
+  ,"@moneyTransferGroupObserverInit":{"placeholders":{"sender":{"type":"String"},"receiver":{"type":"String"}}}
+  ,"moneyTransferWaitYou":"Chờ bạn nhận"
+  ,"moneyTransferPeerReceived":"Đối phương đã nhận"
+  ,"moneyTransferPeerRefunded":"Đối phương đã hoàn"
+  ,"moneyTransferNameReceived":"{name} đã nhận"
+  ,"@moneyTransferNameReceived":{"placeholders":{"name":{"type":"String"}}}
+  ,"moneyTransferNameRefunded":"{name} đã hoàn"
+  ,"@moneyTransferNameRefunded":{"placeholders":{"name":{"type":"String"}}}
+  ,"moneyConfirmReceive":"Xác nhận nhận"
+  ,"moneyReceive":"Nhận tiền"
+  ,"moneyRefund":"Hoàn lại"
+  ,"moneyDone":"Hoàn tất"
+  ,"moneyTransferExpireHint":"Hoàn lại nếu không xác nhận trong 1 ngày"
+  ,"moneyTransferExpireHintSender":"Nếu đối phương không nhận trong 1 ngày, sẽ hoàn lại cho bạn. "
+  ,"moneyTransferExpireHintReceiver":"Nếu không xác nhận trong 1 ngày, sẽ hoàn lại đối phương. "
+  ,"moneyRemindPeerReceive":"Nhắc đối phương nhận"
+  ,"moneyRemindDialogTitle":"Nhắc đối phương nhận"
+  ,"moneyTransferRemindMessage":"Bạn có một khoản chuyển đang chờ nhận"
+  ,"moneyRemindDialogDesc":"Bạn sẽ gửi một tin nhắn trong chat, đối phương sẽ nhận được nhắc nhận tiền (không thể thu hồi)."
+  ,"moneyRemindSend":"Gửi nhắc nhở"
+  ,"moneyTransferTime":"Thời gian chuyển"
+  ,"moneyTransferStatusLabel":"Trạng thái chuyển tiền"
+  ,"moneyTransferStatusWaitPeer":"Chờ người nhận"
+  ,"moneyTransferStatusPeerReceived":"Người nhận đã nhận tiền"
+  ,"moneyTransferStatusPeerExpiredRefunded":"Người nhận quá hạn chưa nhận, đã hoàn"
+  ,"moneyTransferStatusPeerRefunded":"Người nhận đã hoàn"
+  ,"moneyReceiveTime":"Thời gian nhận"
+  ,"moneyRefundTime":"Thời gian hoàn"
+  ,"moneyTransferExpiredRefunded":"{name} quá hạn chưa nhận, đã hoàn"
+  ,"@moneyTransferExpiredRefunded":{"placeholders":{"name":{"type":"String"}}}
+  ,"moneyTransferSelfExpiredRefunded":"Bạn quá hạn chưa nhận, đã hoàn"
+  ,"moneyRefundedToBalance":"Đã hoàn vào số dư"
+  ,"moneyBillDetail":"Chi tiết hóa đơn"
+  ,"moneyBalanceLabel":"Số dư"
+  ,"moneyTransferSavedToBalanceBefore":"Đã gửi vào "
+  ,"moneyPaymentMethod":"Phương thức thanh toán"
+  ,"moneyPaymentMethodChange":"Đổi"
+  ,"moneyOnlyExclusive":"Chỉ {name} mới nhận được"
+  ,"@moneyOnlyExclusive":{"placeholders":{"name":{"type":"String"}}}
+  ,"moneyExclusivePacket":"Lì xì riêng"
+  ,"moneyBriefRedPacket":"[Lì xì] {greeting}"
+  ,"@moneyBriefRedPacket":{"placeholders":{"greeting":{"type":"String"}}}
+  ,"moneyBriefTransfer":"[Chuyển tiền] {title}"
+  ,"@moneyBriefTransfer":{"placeholders":{"title":{"type":"String"}}}
+  ,"moneyBriefTransferDone":"[Chuyển tiền] Đã xử lý"
+  ,"moneyConversationRedPacket":"[Lì xì]"
+  ,"moneyConversationTransfer":"[Chuyển tiền]"
+  ,"moneyConversationPendingTransfer":"Vui lòng nhận tiền"
+  ,"moneyRedPacketOf":"Lì xì của {name}"
+  ,"@moneyRedPacketOf":{"placeholders":{"name":{"type":"String"}}}
+  ,"moneyClaimFinished":"{count} phần, tổng {amount} CNY"
+  ,"@moneyClaimFinished":{"placeholders":{"count":{"type":"int"},"amount":{"type":"String"}}}
+  ,"moneyClaimFinishedCountOnly":"{count} phần"
+  ,"@moneyClaimFinishedCountOnly":{"placeholders":{"count":{"type":"int"}}}
+  ,"moneyClaimFinishedWithDuration":"{count} phần, tổng {amount} CNY, hết trong {duration}"
+  ,"@moneyClaimFinishedWithDuration":{"placeholders":{"count":{"type":"int"},"amount":{"type":"String"},"duration":{"type":"String"}}}
+  ,"moneyClaimFinishedWithDurationCountOnly":"{count} phần, hết trong {duration}"
+  ,"@moneyClaimFinishedWithDurationCountOnly":{"placeholders":{"count":{"type":"int"},"duration":{"type":"String"}}}
+  ,"moneyGrabDurationSeconds":"{seconds} giây"
+  ,"@moneyGrabDurationSeconds":{"placeholders":{"seconds":{"type":"int"}}}
+  ,"moneyGrabDurationMinutes":"{minutes} phút"
+  ,"@moneyGrabDurationMinutes":{"placeholders":{"minutes":{"type":"int"}}}
+  ,"moneyGrabDurationMinutesSeconds":"{minutes} phút {seconds} giây"
+  ,"@moneyGrabDurationMinutesSeconds":{"placeholders":{"minutes":{"type":"int"},"seconds":{"type":"int"}}}
+  ,"moneyGrabDurationHoursMinutes":"{hours} giờ {minutes} phút"
+  ,"@moneyGrabDurationHoursMinutes":{"placeholders":{"hours":{"type":"int"},"minutes":{"type":"int"}}}
+  ,"moneyCurrencyYuan":"CNY"
+  ,"moneyAmountWithUnit":"{amount} CNY"
+  ,"@moneyAmountWithUnit":{"placeholders":{"amount":{"type":"String"}}}
 }

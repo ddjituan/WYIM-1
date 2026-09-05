@@ -7,6 +7,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:common/global.dart';
+import 'package:common/system_accounts.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:netease_common_ui/utils/connectivity_checker.dart';
@@ -163,6 +164,10 @@ class ConversationViewModel extends ChangeNotifier {
       return;
     }
     _conversationList.sort(_priorityAwareCompare);
+  }
+
+  void notifyConversationPreviewChanged() {
+    _notifyListenersPostFrame();
   }
 
   _logI(String content) {
@@ -446,6 +451,13 @@ class ConversationViewModel extends ChangeNotifier {
   ///是否合法的群
   ///如果最后一条消息是群退出，解散，被踢的消息，则非法
   Future<bool> _isValidConversation(NIMConversation conversation) async {
+    if (conversation.type == NIMConversationType.p2p) {
+      final targetId =
+          ChatKitUtils.getConversationTargetId(conversation.conversationId);
+      if (SystemAccounts.isRegisterAccount(targetId)) {
+        return false;
+      }
+    }
     if (conversation.lastMessage?.messageType == NIMMessageType.notification &&
         conversation.lastMessage?.attachment
             is NIMMessageNotificationAttachment) {

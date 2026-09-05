@@ -7,6 +7,13 @@
     "message_vi": "Đã xảy ra lỗi không xác định, vui lòng thử lại sau hoặc liên hệ quản trị viên."
   },
   {
+    "code": "20099",
+    "message_en": "internal server error",
+    "message_zh": "服务器错误。",
+    "section": "通用状态码",
+    "message_vi": "Máy chủ xảy ra lỗi nội bộ, vui lòng thử lại sau."
+  },
+  {
     "code": "200",
     "message_en": "success",
     "message_zh": "操作已成功完成。",
@@ -197,10 +204,10 @@
   },
   {
     "code": "101301",
-    "message_en": "IM disabled",
-    "message_zh": "IM 服务尚未开通，请按照“开始使用 IM 产品”指引在网易云信控制台完成开通后再试。",
+    "message_en": "Application service is not started.",
+    "message_zh": "应用服务未开启",
     "section": "应用错误码",
-    "message_vi": "Dịch vụ IM chưa được kích hoạt, vui lòng làm theo hướng dẫn \"Bắt đầu sử dụng sản phẩm IM\" trong bảng điều khiển NETEASE YunXin để hoàn tất kích hoạt trước khi thử lại."
+    "message_vi": "Dịch vụ ứng dụng chưa được khởi động."
   },
   {
     "code": "101302",
@@ -327,13 +334,6 @@
     "message_zh": "无法访问业务服务，请检查服务状态或稍后重试。",
     "section": "登录错误码",
     "message_vi": "Không thể truy cập dịch vụ nghiệp vụ, vui lòng kiểm tra trạng thái dịch vụ hoặc thử lại sau."
-  },
-  {
-    "code": "101301",
-    "message_en": "IM disabled",
-    "message_zh": "IM 服务尚未开通，请按照“开始使用 IM 产品”指引在网易云信控制台完成开通后再试。",
-    "section": "登录错误码",
-    "message_vi": "Dịch vụ IM chưa được kích hoạt, vui lòng làm theo hướng dẫn \"Bắt đầu sử dụng sản phẩm IM\" trong bảng điều khiển NETEASE YunXin để hoàn tất kích hoạt trước khi thử lại."
   },
   {
     "code": "101302",

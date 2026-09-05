@@ -18,6 +18,31 @@
     }
   },
   "mineCollect": "收藏",
+  "mineWallet": "钱包",
+  "walletMyBalance": "我的零钱",
+  "walletBalanceDetails": "零钱明细",
+  "walletTopUp": "充值",
+  "walletWithdraw": "提现",
+  "walletContactCustomerService": "请联系客服处理",
+  "walletDetailsPaused": "暂停开放",
+  "walletServiceProvider": "本服务由财付通提供",
+  "walletBalanceLogRetry": "重试",
+  "walletBalanceLogMonthLabel": "{year}年{month}月",
+  "@walletBalanceLogMonthLabel": {
+    "placeholders": {
+      "year": {"type": "int"},
+      "month": {"type": "int"}
+    }
+  },
+  "walletBalanceLogTypeRecharge": "充值",
+  "walletBalanceLogTypeRedPacketSend": "发红包",
+  "walletBalanceLogTypeRedPacketGrab": "抢红包",
+  "walletBalanceLogTypeRedPacketRefund": "红包退款",
+  "walletBalanceLogTypeTransferSend": "转账",
+  "walletBalanceLogTypeTransferReceive": "转账收款",
+  "walletBalanceLogTypeTransferReject": "转账退还",
+  "walletBalanceLogTypeTransferRefund": "转账退款",
+  "walletBalanceLogTypeUnknown": "零钱明细",
   "mineAbout": "关于星野集",
   "mineSetting": "设置",
   "mineVersion": "版本号",

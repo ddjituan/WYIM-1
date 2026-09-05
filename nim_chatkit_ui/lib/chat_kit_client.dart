@@ -4,6 +4,7 @@
 
 import 'dart:core';
 
+import 'package:common/global.dart';
 import 'package:flutter/material.dart';
 import 'package:netease_corekit/report/xkit_report.dart';
 import 'package:nim_chatkit/im_kit_config_center.dart';
@@ -84,6 +85,9 @@ class ChatUIConfig {
   void Function(BuildContext context, String conversationId,
       NIMConversationType conversationType)? onDesktopHistoryTap;
 
+  ///红包详情页「已存入零钱」点击回调
+  void Function(BuildContext context)? onOpenWalletTap;
+
   ///长按弹框配置
   PopMenuConfig? popMenuConfig;
 
@@ -95,6 +99,9 @@ class ChatUIConfig {
 
   ///更多面板自定义按钮
   List<ActionItem>? moreActions;
+
+  ///是否展示红包/转账入口（移动端更多面板、桌面端工具栏）
+  bool enableMoneyChatActions = false;
 
   ///自定义输入框功能按钮
   List<ActionItem>? inputActions;
@@ -159,6 +166,7 @@ class ChatUIConfig {
       this.popMenuConfig,
       this.keepDefaultMoreAction = true,
       this.moreActions,
+      this.enableMoneyChatActions = false,
       this.messageBuilder,
       this.messageClickListener,
       this.getPushPayload,
@@ -170,6 +178,7 @@ class ChatUIConfig {
       this.inputActions,
       this.getMessageBrief,
       this.onDesktopHistoryTap,
+      this.onOpenWalletTap,
       this.showTimeInterval = 5 * 60 * 1000,
       this.isShowAvatar,
       this.onTeamDismissOrLeave,
@@ -280,6 +289,7 @@ class ChatKitClient {
 
   static init({bool enableCallKit = true}) {
     ChatKitClientRepo.init();
+    instance.chatUIConfig.enableMoneyChatActions = Global.enableMoneyFeatures;
     IMKitRouter.instance.registerRouter(
         RouterConstants.PATH_CHAT_PAGE,
         (context) => ChatPage(

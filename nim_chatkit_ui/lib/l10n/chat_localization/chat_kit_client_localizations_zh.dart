@@ -108,6 +108,15 @@ class ChatKitClientLocalizationsZh extends ChatKitClientLocalizations {
   String get chatMessageActionCopy => '复制';
 
   @override
+  String get chatMessageActionCopyData => '复制数据';
+
+  @override
+  String get chatMessageActionCopyMoneyAnalysis => '复制分析数据';
+
+  @override
+  String get chatMessageCopyMoneyAnalysisSuccess => '数据已复制';
+
+  @override
   String get chatMessageActionSave => '保存';
 
   @override
@@ -1268,6 +1277,12 @@ class ChatKitClientLocalizationsZh extends ChatKitClientLocalizations {
   String get bottomInputTooltipMessageTime => '消息时间';
 
   @override
+  String get bottomInputTooltipRedPacket => '红包';
+
+  @override
+  String get bottomInputTooltipTransfer => '转账';
+
+  @override
   String get bottomInputToggleAccountType => '账号类型';
 
   @override
@@ -1286,11 +1301,713 @@ class ChatKitClientLocalizationsZh extends ChatKitClientLocalizations {
   String get chatUserLevelNormal => '普通星';
 
   @override
-  String get chatUserLevelIntermediate => '中级星';
-
-  @override
   String get chatUserLevelAdvanced => '高级星';
 
   @override
   String get chatUserLevelCore => '核心星';
+
+  @override
+  String get moneyActionSendRedPacket => '红包';
+
+  @override
+  String get moneyActionTransfer => '转账';
+
+  @override
+  String get moneyTeamOwnerOnly => '仅群主可发送红包和转账';
+
+  @override
+  String get luckyBagAction => '福袋';
+
+  @override
+  String get luckyBagSendTitle => '发送福袋';
+
+  @override
+  String get luckyBagSendAction => '发送福袋';
+
+  @override
+  String get luckyBagPrizeName => '福袋奖品名称';
+
+  @override
+  String get luckyBagPrizeNameHint => '请输入奖品名称';
+
+  @override
+  String get luckyBagPrizeLabel => '奖品';
+
+  @override
+  String get luckyBagWinnerSlotsLabel => '中奖名额';
+
+  @override
+  String get luckyBagEnterPrizeName => '请输入奖品名称';
+
+  @override
+  String get luckyBagWinnerCount => '中奖人数';
+
+  @override
+  String get luckyBagNumRangeHint => '人数范围 1-200';
+
+  @override
+  String get luckyBagJoinCondition => '参与条件';
+
+  @override
+  String get luckyBagJoinMethod => '参与方式';
+
+  @override
+  String luckyBagNumberLabel(String id) {
+    return '福袋编号: $id';
+  }
+
+  @override
+  String get luckyBagCountdownLabel => '倒计时';
+
+  @override
+  String luckyBagDetailCountdown(String mm, String ss) {
+    return '倒计时 $mm:$ss';
+  }
+
+  @override
+  String luckyBagJoinCodeDisplay(String code) {
+    return '参与口令 $code';
+  }
+
+  @override
+  String get luckyBagDurationMinutes => '开奖时长';
+
+  @override
+  String get luckyBagDurationRangeHint => '时长范围 1-99 分钟';
+
+  @override
+  String get luckyBagMinuteUnit => '分钟';
+
+  @override
+  String get luckyBagConditionNone => '无门槛';
+
+  @override
+  String get luckyBagConditionFollow => '关注群主';
+
+  @override
+  String get luckyBagConditionComment => '发送评论';
+
+  @override
+  String get luckyBagMethodTap => '点击参与';
+
+  @override
+  String get luckyBagMethodComment => '评论口令';
+
+  @override
+  String get luckyBagSelectOption => '请选择';
+
+  @override
+  String get luckyBagOwnerOnly => '仅群主可发送福袋';
+
+  @override
+  String get luckyBagJoinAction => '参与福袋';
+
+  @override
+  String get luckyBagGoJoin => '参与福袋';
+
+  @override
+  String get luckyBagResultTitle => '福袋开奖结果';
+
+  @override
+  String get luckyBagResultWinners => '中奖用户';
+
+  @override
+  String get luckyBagResultEmpty => '本次无人中奖';
+
+  @override
+  String get luckyBagKnow => '知道了';
+
+  @override
+  String get luckyBagJoined => '已参与';
+
+  @override
+  String get luckyBagWinTitle => '恭喜你！';
+
+  @override
+  String get luckyBagWinSubtitle => '请留意后续奖品发放';
+
+  @override
+  String get luckyBagViewWinnersList => '查看中奖名单 >';
+
+  @override
+  String get luckyBagContactClaimPrize => '请联系客服领奖！';
+
+  @override
+  String get luckyBagLoseTitle => '没抽中福袋';
+
+  @override
+  String get luckyBagLoseSubtitle => '送你一个好运气～';
+
+  @override
+  String get luckyBagWinnersListTitle => '中奖名单';
+
+  @override
+  String luckyBagWinnersCount(int count) {
+    return '共$count人';
+  }
+
+  @override
+  String get luckyBagWinnerObtained => '获得';
+
+  @override
+  String get luckyBagDrawing => '开奖中';
+
+  @override
+  String get luckyBagInProgress => '进行中';
+
+  @override
+  String get luckyBagDrawn => '已开奖';
+
+  @override
+  String luckyBagCountdown(String mm, String ss) {
+    return '$mm:$ss后开奖';
+  }
+
+  @override
+  String luckyBagWinnerCountLabel(int count) {
+    return '中奖名额 $count';
+  }
+
+  @override
+  String luckyBagBagCountLabel(int count) {
+    return '$count个福袋';
+  }
+
+  @override
+  String luckyBagSendMessageJoinCode(String code) {
+    return '发送消息: $code';
+  }
+
+  @override
+  String get luckyBagConditionMet => '已达成';
+
+  @override
+  String get luckyBagConditionNotMet => '未达成';
+
+  @override
+  String get luckyBagConditionUnlimited => '无限制';
+
+  @override
+  String get luckyBagJoinFailed => '参与失败';
+
+  @override
+  String get luckyBagJoinCode => '参与口令';
+
+  @override
+  String get luckyBagJoinCodeHint => '请输入参与口令';
+
+  @override
+  String get luckyBagEnterJoinCode => '请输入参与口令';
+
+  @override
+  String get luckyBagFixedWinners => '内定中奖人';
+
+  @override
+  String luckyBagFixedWinnersHint(int count) {
+    return '最多$count人';
+  }
+
+  @override
+  String get luckyBagFixedWinnersSelect => '选择群成员';
+
+  @override
+  String get luckyBagFixedWinnersOverLimit => '内定人数不能超过中奖人数';
+
+  @override
+  String get moneySendRedPacketTitle => '发红包';
+
+  @override
+  String get moneySendTransferTitle => '转账';
+
+  @override
+  String get moneyGreetingDefault => '恭喜发财，大吉大利';
+
+  @override
+  String get moneyModeLuck => '拼手气红包';
+
+  @override
+  String get moneyModeNormal => '普通红包';
+
+  @override
+  String get moneyModeExclusive => '专属红包';
+
+  @override
+  String get moneyExclusiveTo => '发给谁';
+
+  @override
+  String get moneyRedPacketCount => '红包个数';
+
+  @override
+  String get moneySingleAmount => '单个金额';
+
+  @override
+  String get moneyTotalAmount => '总金额';
+
+  @override
+  String get moneyAmount => '金额';
+
+  @override
+  String get moneyGreeting => '祝福语';
+
+  @override
+  String get moneyFillCount => '填写红包个数';
+
+  @override
+  String get moneyCountUnit => '个';
+
+  @override
+  String moneyGroupMemberCount(int count) {
+    return '本群共$count人';
+  }
+
+  @override
+  String get moneyRedPacketClaimVisibleHint => '红包被领取后，领取金额对群成员可见';
+
+  @override
+  String get moneyRedPacketPayHint => '可直接使用零钱发红包';
+
+  @override
+  String get moneyLoadingMembers => '加载中...';
+
+  @override
+  String get moneySelectMember => '请选择';
+
+  @override
+  String get moneySelectExclusive => '请选择发给谁';
+
+  @override
+  String get moneyEnterAmount => '请输入红包金额';
+
+  @override
+  String get moneyEnterCount => '请输入红包个数';
+
+  @override
+  String get moneyNoMembers => '暂无可选群成员';
+
+  @override
+  String moneyRedPacketNormalHint(int count, String amount) {
+    return '共 $count 个红包，合计 ¥$amount';
+  }
+
+  @override
+  String get moneyRedPacketLuckHint => '拼手气红包，总金额将随机分配';
+
+  @override
+  String get moneyRedPacketExclusiveHint => '仅指定成员可领取';
+
+  @override
+  String get moneyRedPacketSubmit => '塞钱进红包';
+
+  @override
+  String get moneyRedPacketSingleAmountMax => '单个红包金额不可超过200元';
+
+  @override
+  String get moneyRedPacketCountExceedsGroup => '红包个数不可超过当前群聊人数';
+
+  @override
+  String get moneyRedPacketCountExceedsMax => '红包个数不可超过200个';
+
+  @override
+  String get moneyRedPacketRefundHint => '未领取的红包，将于24小时后发起退款';
+
+  @override
+  String get moneyRedPacketExpiredRefundHint => '未领取的红包过期后会发起退款';
+
+  @override
+  String moneyRedPacketExpiredSummary(
+      int claimed, int total, String claimedAmount, String totalAmount) {
+    return '该红包已过期，已领取$claimed/$total个，共$claimedAmount/$totalAmount元';
+  }
+
+  @override
+  String moneyRedPacketExpiredSummaryCountOnly(int claimed, int total) {
+    return '该红包已过期，已领取$claimed/$total个';
+  }
+
+  @override
+  String moneyTransferTo(String name) {
+    return '转账给 $name';
+  }
+
+  @override
+  String get moneyTransferAddRemark => '添加转账说明';
+
+  @override
+  String get moneyRemarkHint => '收付款双方可见，最多 60 个字。';
+
+  @override
+  String get moneyTransferRemarkTitle => '转账说明';
+
+  @override
+  String get moneyTransferAmountLabel => '转账金额';
+
+  @override
+  String moneyTransferIdLabel(String id) {
+    return 'ID: $id';
+  }
+
+  @override
+  String moneyTransferPayTo(String name) {
+    return '向$name转账';
+  }
+
+  @override
+  String get moneyPay => '支付';
+
+  @override
+  String get moneyPaymentSuccess => '支付成功';
+
+  @override
+  String moneyTransferWaitNameConfirm(String name) {
+    return '待$name确认收款';
+  }
+
+  @override
+  String get moneyEnterTransferAmount => '请输入转账金额';
+
+  @override
+  String get moneyPaying => '正在支付...';
+
+  @override
+  String get moneyBrandRedPacket => '红包';
+
+  @override
+  String get moneyBrandTransfer => '转账';
+
+  @override
+  String get moneyBubbleTransfer => '转账';
+
+  @override
+  String get moneyBubbleExpired => '已过期';
+
+  @override
+  String get moneyBubbleAllClaimed => '已被领完';
+
+  @override
+  String get moneyBubbleClaimed => '已领取';
+
+  @override
+  String get moneyBubbleRefunded => '已退还';
+
+  @override
+  String get moneyBubbleWasRefunded => '已被退还';
+
+  @override
+  String get moneyBubbleReceived => '已收款';
+
+  @override
+  String get moneyBubblePeerReceived => '已被接收';
+
+  @override
+  String get moneyBubbleWaitPeer => '你发起了一笔转账';
+
+  @override
+  String get moneyBubbleWaitYou => '请收款';
+
+  @override
+  String get moneyBubbleNoNeedReceive => '你无需收款';
+
+  @override
+  String get moneyBubbleNoNeedClaim => '你无需领取';
+
+  @override
+  String moneyTipsYouClaimed(String name) {
+    return '🧧 你领取了$name的红包';
+  }
+
+  @override
+  String get moneyTipsYouClaimedOwn => '🧧 你领取了自己的红包';
+
+  @override
+  String moneyTipsClaimedYours(String name) {
+    return '🧧 $name领取了你的红包';
+  }
+
+  @override
+  String moneyBubbleExclusiveFor(String name) {
+    return '给$name的红包';
+  }
+
+  @override
+  String moneyBubbleGroupTransferTo(String name) {
+    return '向$name转账';
+  }
+
+  @override
+  String moneyBubbleGroupTransferToAmount(String name, String amount) {
+    return '向$name转账¥$amount';
+  }
+
+  @override
+  String moneyBubbleGroupTransferFrom(String name) {
+    return '来自$name的转账';
+  }
+
+  @override
+  String moneyBubbleGroupTransferFromAmount(String name, String amount) {
+    return '来自$name的¥$amount';
+  }
+
+  @override
+  String get moneyToastExpired => '该红包已过期';
+
+  @override
+  String get moneyToastEmpty => '手慢了，红包派完了';
+
+  @override
+  String get moneyRedPacketDetailTitle => '红包详情';
+
+  @override
+  String moneyRedPacketFrom(String name) {
+    return '$name发出的红包';
+  }
+
+  @override
+  String get moneySavedToBalance => '已存入零钱，可用于发红包 >';
+
+  @override
+  String moneyClaimProgress(
+      int claimed, int total, String claimedAmount, String totalAmount) {
+    return '已领取$claimed/$total个，共$claimedAmount/$totalAmount元';
+  }
+
+  @override
+  String moneyClaimProgressCountOnly(int claimed, int total) {
+    return '已领取$claimed/$total个';
+  }
+
+  @override
+  String get moneyNoClaimYet => '还没有人领取';
+
+  @override
+  String get moneyBestLuck => '👑手气最佳';
+
+  @override
+  String get moneyOpenDetail => '查看领取详情 >';
+
+  @override
+  String get moneyViewClaimDetail => '查看领取详情';
+
+  @override
+  String moneyRedPacketExpiredOnDate(String date) {
+    return '该红包已于$date过期';
+  }
+
+  @override
+  String get moneyRedPacketExpiredOver24Hours => '该红包已超过24小时，无法领取。';
+
+  @override
+  String get moneyClaimedLabel => '已领取';
+
+  @override
+  String get moneyTransferRejectTitle => '退还转账';
+
+  @override
+  String get moneyTransferRejectConfirm => '确认退还这笔转账？';
+
+  @override
+  String get moneyTransferSelfInit => '你发起了一笔转账';
+
+  @override
+  String get moneyTransferReceived => '你已收款，资金已存入零钱';
+
+  @override
+  String get moneyTransferRejected => '你已退还，资金将退回对方';
+
+  @override
+  String get moneyTransferWaitPeer => '待对方收款';
+
+  @override
+  String moneyTransferGroupObserverInit(String sender, String receiver) {
+    return '$sender向$receiver发起的转账';
+  }
+
+  @override
+  String get moneyTransferWaitYou => '待你收款';
+
+  @override
+  String get moneyTransferPeerReceived => '对方已收款';
+
+  @override
+  String get moneyTransferPeerRefunded => '对方已退还';
+
+  @override
+  String moneyTransferNameReceived(String name) {
+    return '$name已收款';
+  }
+
+  @override
+  String moneyTransferNameRefunded(String name) {
+    return '$name已退还';
+  }
+
+  @override
+  String get moneyConfirmReceive => '确认收款';
+
+  @override
+  String get moneyReceive => '收款';
+
+  @override
+  String get moneyRefund => '退还';
+
+  @override
+  String get moneyDone => '完成';
+
+  @override
+  String get moneyTransferExpireHint => '1天内未确认，将退还给对方';
+
+  @override
+  String get moneyTransferExpireHintSender => '1天内对方未收款，将退还给你。';
+
+  @override
+  String get moneyTransferExpireHintReceiver => '1天内未确认，将退还给对方。';
+
+  @override
+  String get moneyRemindPeerReceive => '提醒对方收款';
+
+  @override
+  String get moneyRemindDialogTitle => '提醒对方收款';
+
+  @override
+  String get moneyTransferRemindMessage => '你有一笔待接收的转账';
+
+  @override
+  String get moneyRemindDialogDesc => '你将在聊天里发送一条消息，对方将收到一次收款提醒（不可撤回）。';
+
+  @override
+  String get moneyRemindSend => '发送提醒';
+
+  @override
+  String get moneyTransferTime => '转账时间';
+
+  @override
+  String get moneyTransferStatusLabel => '转账状态';
+
+  @override
+  String get moneyTransferStatusWaitPeer => '待对方收款';
+
+  @override
+  String get moneyTransferStatusPeerReceived => '收款方已收款';
+
+  @override
+  String get moneyTransferStatusPeerExpiredRefunded => '收款方过期未收款，已退还';
+
+  @override
+  String get moneyTransferStatusPeerRefunded => '收款方已退还';
+
+  @override
+  String get moneyReceiveTime => '收款时间';
+
+  @override
+  String get moneyRefundTime => '退款时间';
+
+  @override
+  String moneyTransferExpiredRefunded(String name) {
+    return '$name过期未收款，已退还';
+  }
+
+  @override
+  String get moneyTransferSelfExpiredRefunded => '你过期未收款，已退还';
+
+  @override
+  String get moneyRefundedToBalance => '已退款到零钱';
+
+  @override
+  String get moneyBillDetail => '账单详情';
+
+  @override
+  String get moneyBalanceLabel => '零钱';
+
+  @override
+  String get moneyTransferSavedToBalanceBefore => '资金已存入';
+
+  @override
+  String get moneyPaymentMethod => '付款方式';
+
+  @override
+  String get moneyPaymentMethodChange => '更改';
+
+  @override
+  String moneyOnlyExclusive(String name) {
+    return '仅$name可领取';
+  }
+
+  @override
+  String get moneyExclusivePacket => '专属红包';
+
+  @override
+  String moneyBriefRedPacket(String greeting) {
+    return '[红包] $greeting';
+  }
+
+  @override
+  String moneyBriefTransfer(String title) {
+    return '[转账] $title';
+  }
+
+  @override
+  String get moneyBriefTransferDone => '[转账] 已处理';
+
+  @override
+  String get moneyConversationRedPacket => '[红包]';
+
+  @override
+  String get moneyConversationTransfer => '[转账]';
+
+  @override
+  String get moneyConversationPendingTransfer => '请收款';
+
+  @override
+  String moneyRedPacketOf(String name) {
+    return '$name的红包';
+  }
+
+  @override
+  String moneyClaimFinished(int count, String amount) {
+    return '$count个红包共$amount元';
+  }
+
+  @override
+  String moneyClaimFinishedCountOnly(int count) {
+    return '$count个红包';
+  }
+
+  @override
+  String moneyClaimFinishedWithDuration(
+      int count, String amount, String duration) {
+    return '$count个红包共$amount元，$duration被抢光';
+  }
+
+  @override
+  String moneyClaimFinishedWithDurationCountOnly(int count, String duration) {
+    return '$count个红包，$duration被抢光';
+  }
+
+  @override
+  String moneyGrabDurationSeconds(int seconds) {
+    return '$seconds秒';
+  }
+
+  @override
+  String moneyGrabDurationMinutes(int minutes) {
+    return '$minutes分钟';
+  }
+
+  @override
+  String moneyGrabDurationMinutesSeconds(int minutes, int seconds) {
+    return '$minutes分$seconds秒';
+  }
+
+  @override
+  String moneyGrabDurationHoursMinutes(int hours, int minutes) {
+    return '$hours小时$minutes分';
+  }
+
+  @override
+  String get moneyCurrencyYuan => '元';
+
+  @override
+  String moneyAmountWithUnit(String amount) {
+    return '$amount元';
+  }
 }

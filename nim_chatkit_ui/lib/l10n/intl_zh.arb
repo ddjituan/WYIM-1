@@ -38,6 +38,9 @@
   "chatMessageVideoSaveFail": "视频保存失败",
   "chatMessageImageSaveFail": "图片保存失败",
   "chatMessageActionCopy": "复制",
+  "chatMessageActionCopyData": "复制数据",
+  "chatMessageActionCopyMoneyAnalysis": "复制分析数据",
+  "chatMessageCopyMoneyAnalysisSuccess": "数据已复制",
   "chatMessageActionSave": "保存",
   "chatMessageActionReply": "回复",
   "chatMessageActionEdit": "编辑",
@@ -942,13 +945,263 @@
 		}
 	}
   ,"bottomInputTooltipMessageTime":"消息时间"
+  ,"bottomInputTooltipRedPacket":"红包"
+  ,"bottomInputTooltipTransfer":"转账"
   ,"bottomInputToggleAccountType":"账号类型"
   ,"bottomInputToggleDeviceInfo":"设备信息"
   ,"chatDeviceInfoCopied":"设备信息已复制"
   ,"chatAccountTypeInternal":"内部号"
   ,"chatAccountTypeNormal":"普通号"
   ,"chatUserLevelNormal":"普通星"
-  ,"chatUserLevelIntermediate":"中级星"
   ,"chatUserLevelAdvanced":"高级星"
   ,"chatUserLevelCore":"核心星"
+  ,"moneyActionSendRedPacket":"红包"
+  ,"moneyActionTransfer":"转账"
+  ,"moneyTeamOwnerOnly":"仅群主可发送红包和转账"
+  ,"luckyBagAction":"福袋"
+  ,"luckyBagSendTitle":"发送福袋"
+  ,"luckyBagSendAction":"发送福袋"
+  ,"luckyBagPrizeName":"福袋奖品名称"
+  ,"luckyBagPrizeNameHint":"请输入奖品名称"
+  ,"luckyBagPrizeLabel":"奖品"
+  ,"luckyBagWinnerSlotsLabel":"中奖名额"
+  ,"luckyBagEnterPrizeName":"请输入奖品名称"
+  ,"luckyBagWinnerCount":"中奖人数"
+  ,"luckyBagNumRangeHint":"人数范围 1-200"
+  ,"luckyBagJoinCondition":"参与条件"
+  ,"luckyBagJoinMethod":"参与方式"
+  ,"luckyBagNumberLabel":"福袋编号: {id}"
+  ,"@luckyBagNumberLabel":{"placeholders":{"id":{"type":"String"}}}
+  ,"luckyBagCountdownLabel":"倒计时"
+  ,"luckyBagDetailCountdown":"倒计时 {mm}:{ss}"
+  ,"@luckyBagDetailCountdown":{"placeholders":{"mm":{"type":"String"},"ss":{"type":"String"}}}
+  ,"luckyBagJoinCodeDisplay":"参与口令 {code}"
+  ,"@luckyBagJoinCodeDisplay":{"placeholders":{"code":{"type":"String"}}}
+  ,"luckyBagDurationMinutes":"开奖时长"
+  ,"luckyBagDurationRangeHint":"时长范围 1-99 分钟"
+  ,"luckyBagMinuteUnit":"分钟"
+  ,"luckyBagConditionNone":"无门槛"
+  ,"luckyBagConditionFollow":"关注群主"
+  ,"luckyBagConditionComment":"发送评论"
+  ,"luckyBagMethodTap":"点击参与"
+  ,"luckyBagMethodComment":"评论口令"
+  ,"luckyBagSelectOption":"请选择"
+  ,"luckyBagOwnerOnly":"仅群主可发送福袋"
+  ,"luckyBagJoinAction":"参与福袋"
+  ,"luckyBagGoJoin":"参与福袋"
+  ,"luckyBagResultTitle":"福袋开奖结果"
+  ,"luckyBagResultWinners":"中奖用户"
+  ,"luckyBagResultEmpty":"本次无人中奖"
+  ,"luckyBagKnow":"知道了"
+  ,"luckyBagJoined":"已参与"
+  ,"luckyBagWinTitle":"恭喜你！"
+  ,"luckyBagWinSubtitle":"请留意后续奖品发放"
+  ,"luckyBagViewWinnersList":"查看中奖名单 >"
+  ,"luckyBagContactClaimPrize":"请联系客服领奖！"
+  ,"luckyBagLoseTitle":"没抽中福袋"
+  ,"luckyBagLoseSubtitle":"送你一个好运气～"
+  ,"luckyBagWinnersListTitle":"中奖名单"
+  ,"luckyBagWinnersCount":"共{count}人"
+  ,"@luckyBagWinnersCount":{"placeholders":{"count":{"type":"int"}}}
+  ,"luckyBagWinnerObtained":"获得"
+  ,"luckyBagDrawing":"开奖中"
+  ,"luckyBagInProgress":"进行中"
+  ,"luckyBagDrawn":"已开奖"
+  ,"luckyBagCountdown":"{mm}:{ss}后开奖"
+  ,"@luckyBagCountdown":{"placeholders":{"mm":{"type":"String"},"ss":{"type":"String"}}}
+  ,"luckyBagWinnerCountLabel":"中奖名额 {count}"
+  ,"@luckyBagWinnerCountLabel":{"placeholders":{"count":{"type":"int"}}}
+  ,"luckyBagBagCountLabel":"{count}个福袋"
+  ,"@luckyBagBagCountLabel":{"placeholders":{"count":{"type":"int"}}}
+  ,"luckyBagSendMessageJoinCode":"发送消息: {code}"
+  ,"@luckyBagSendMessageJoinCode":{"placeholders":{"code":{"type":"String"}}}
+  ,"luckyBagConditionMet":"已达成"
+  ,"luckyBagConditionNotMet":"未达成"
+  ,"luckyBagConditionUnlimited":"无限制"
+  ,"luckyBagJoinFailed":"参与失败"
+  ,"luckyBagJoinCode":"参与口令"
+  ,"luckyBagJoinCodeHint":"请输入参与口令"
+  ,"luckyBagEnterJoinCode":"请输入参与口令"
+  ,"luckyBagFixedWinners":"内定中奖人"
+  ,"luckyBagFixedWinnersHint":"最多{count}人"
+  ,"@luckyBagFixedWinnersHint":{"placeholders":{"count":{"type":"int"}}}
+  ,"luckyBagFixedWinnersSelect":"选择群成员"
+  ,"luckyBagFixedWinnersOverLimit":"内定人数不能超过中奖人数"
+  ,"moneySendRedPacketTitle":"发红包"
+  ,"moneySendTransferTitle":"转账"
+  ,"moneyGreetingDefault":"恭喜发财，大吉大利"
+  ,"moneyModeLuck":"拼手气红包"
+  ,"moneyModeNormal":"普通红包"
+  ,"moneyModeExclusive":"专属红包"
+  ,"moneyExclusiveTo":"发给谁"
+  ,"moneyRedPacketCount":"红包个数"
+  ,"moneySingleAmount":"单个金额"
+  ,"moneyTotalAmount":"总金额"
+  ,"moneyAmount":"金额"
+  ,"moneyGreeting":"祝福语"
+  ,"moneyFillCount":"填写红包个数"
+  ,"moneyCountUnit":"个"
+  ,"moneyGroupMemberCount":"本群共{count}人"
+  ,"@moneyGroupMemberCount":{"placeholders":{"count":{"type":"int"}}}
+  ,"moneyRedPacketClaimVisibleHint":"红包被领取后，领取金额对群成员可见"
+  ,"moneyLoadingMembers":"加载中..."
+  ,"moneySelectMember":"请选择"
+  ,"moneySelectExclusive":"请选择发给谁"
+  ,"moneyEnterAmount":"请输入红包金额"
+  ,"moneyEnterCount":"请输入红包个数"
+  ,"moneyNoMembers":"暂无可选群成员"
+  ,"moneyRedPacketNormalHint":"共 {count} 个红包，合计 ¥{amount}"
+  ,"@moneyRedPacketNormalHint":{"placeholders":{"count":{"type":"int"},"amount":{"type":"String"}}}
+  ,"moneyRedPacketLuckHint":"拼手气红包，总金额将随机分配"
+  ,"moneyRedPacketExclusiveHint":"仅指定成员可领取"
+  ,"moneyRedPacketSubmit":"塞钱进红包"
+  ,"moneyRedPacketSingleAmountMax":"单个红包金额不可超过200元"
+  ,"moneyRedPacketCountExceedsGroup":"红包个数不可超过当前群聊人数"
+  ,"moneyRedPacketCountExceedsMax":"红包个数不可超过200个"
+  ,"moneyRedPacketPayHint":"可直接使用零钱发红包"
+  ,"moneyRedPacketRefundHint":"未领取的红包，将于24小时后发起退款"
+  ,"moneyRedPacketExpiredRefundHint":"未领取的红包过期后会发起退款"
+  ,"moneyRedPacketExpiredSummary":"该红包已过期，已领取{claimed}/{total}个，共{claimedAmount}/{totalAmount}元"
+  ,"@moneyRedPacketExpiredSummary":{"placeholders":{"claimed":{"type":"int"},"total":{"type":"int"},"claimedAmount":{"type":"String"},"totalAmount":{"type":"String"}}}
+  ,"moneyRedPacketExpiredSummaryCountOnly":"该红包已过期，已领取{claimed}/{total}个"
+  ,"@moneyRedPacketExpiredSummaryCountOnly":{"placeholders":{"claimed":{"type":"int"},"total":{"type":"int"}}}
+  ,"moneyTransferTo":"转账给 {name}"
+  ,"@moneyTransferTo":{"placeholders":{"name":{"type":"String"}}}
+  ,"moneyTransferAddRemark":"添加转账说明"
+  ,"moneyRemarkHint":"收付款双方可见，最多 60 个字。"
+  ,"moneyTransferRemarkTitle":"转账说明"
+  ,"moneyTransferAmountLabel":"转账金额"
+  ,"moneyTransferIdLabel":"ID: {id}"
+  ,"@moneyTransferIdLabel":{"placeholders":{"id":{"type":"String"}}}
+  ,"moneyTransferPayTo":"向{name}转账"
+  ,"@moneyTransferPayTo":{"placeholders":{"name":{"type":"String"}}}
+  ,"moneyPay":"支付"
+  ,"moneyPaymentSuccess":"支付成功"
+  ,"moneyTransferWaitNameConfirm":"待{name}确认收款"
+  ,"@moneyTransferWaitNameConfirm":{"placeholders":{"name":{"type":"String"}}}
+  ,"moneyEnterTransferAmount":"请输入转账金额"
+  ,"moneyPaying":"正在支付..."
+  ,"moneyBrandRedPacket":"红包"
+  ,"moneyBrandTransfer":"转账"
+  ,"moneyBubbleTransfer":"转账"
+  ,"moneyBubbleExpired":"已过期"
+  ,"moneyBubbleAllClaimed":"已被领完"
+  ,"moneyBubbleClaimed":"已领取"
+  ,"moneyBubbleRefunded":"已退还"
+  ,"moneyBubbleWasRefunded":"已被退还"
+  ,"moneyBubbleReceived":"已收款"
+  ,"moneyBubblePeerReceived":"已被接收"
+  ,"moneyBubbleWaitPeer":"你发起了一笔转账"
+  ,"moneyBubbleWaitYou":"请收款"
+  ,"moneyBubbleNoNeedReceive":"你无需收款"
+  ,"moneyBubbleNoNeedClaim":"你无需领取"
+  ,"moneyTipsYouClaimed":"🧧 你领取了{name}的红包"
+  ,"@moneyTipsYouClaimed":{"placeholders":{"name":{"type":"String"}}}
+  ,"moneyTipsYouClaimedOwn":"🧧 你领取了自己的红包"
+  ,"moneyTipsClaimedYours":"🧧 {name}领取了你的红包"
+  ,"@moneyTipsClaimedYours":{"placeholders":{"name":{"type":"String"}}}
+  ,"moneyBubbleExclusiveFor":"给{name}的红包"
+  ,"@moneyBubbleExclusiveFor":{"placeholders":{"name":{"type":"String"}}}
+  ,"moneyBubbleGroupTransferTo":"向{name}转账"
+  ,"@moneyBubbleGroupTransferTo":{"placeholders":{"name":{"type":"String"}}}
+  ,"moneyBubbleGroupTransferToAmount":"向{name}转账¥{amount}"
+  ,"@moneyBubbleGroupTransferToAmount":{"placeholders":{"name":{"type":"String"},"amount":{"type":"String"}}}
+  ,"moneyBubbleGroupTransferFrom":"来自{name}的转账"
+  ,"@moneyBubbleGroupTransferFrom":{"placeholders":{"name":{"type":"String"}}}
+  ,"moneyBubbleGroupTransferFromAmount":"来自{name}的¥{amount}"
+  ,"@moneyBubbleGroupTransferFromAmount":{"placeholders":{"name":{"type":"String"},"amount":{"type":"String"}}}
+  ,"moneyToastExpired":"该红包已过期"
+  ,"moneyToastEmpty":"手慢了，红包派完了"
+  ,"moneyRedPacketDetailTitle":"红包详情"
+  ,"moneyRedPacketFrom":"{name}发出的红包"
+  ,"@moneyRedPacketFrom":{"placeholders":{"name":{"type":"String"}}}
+  ,"moneySavedToBalance":"已存入零钱，可用于发红包 >"
+  ,"moneyClaimProgress":"已领取{claimed}/{total}个，共{claimedAmount}/{totalAmount}元"
+  ,"@moneyClaimProgress":{"placeholders":{"claimed":{"type":"int"},"total":{"type":"int"},"claimedAmount":{"type":"String"},"totalAmount":{"type":"String"}}}
+  ,"moneyClaimProgressCountOnly":"已领取{claimed}/{total}个"
+  ,"@moneyClaimProgressCountOnly":{"placeholders":{"claimed":{"type":"int"},"total":{"type":"int"}}}
+  ,"moneyNoClaimYet":"还没有人领取"
+  ,"moneyBestLuck":"👑手气最佳"
+  ,"moneyOpenDetail":"查看领取详情 >"
+  ,"moneyViewClaimDetail":"查看领取详情"
+  ,"moneyRedPacketExpiredOnDate":"该红包已于{date}过期"
+  ,"@moneyRedPacketExpiredOnDate":{"placeholders":{"date":{"type":"String"}}}
+  ,"moneyRedPacketExpiredOver24Hours":"该红包已超过24小时，无法领取。"
+  ,"moneyClaimedLabel":"已领取"
+  ,"moneyTransferRejectTitle":"退还转账"
+  ,"moneyTransferRejectConfirm":"确认退还这笔转账？"
+  ,"moneyTransferSelfInit":"你发起了一笔转账"
+  ,"moneyTransferReceived":"你已收款，资金已存入零钱"
+  ,"moneyTransferRejected":"你已退还，资金将退回对方"
+  ,"moneyTransferWaitPeer":"待对方收款"
+  ,"moneyTransferGroupObserverInit":"{sender}向{receiver}发起的转账"
+  ,"@moneyTransferGroupObserverInit":{"placeholders":{"sender":{"type":"String"},"receiver":{"type":"String"}}}
+  ,"moneyTransferWaitYou":"待你收款"
+  ,"moneyTransferPeerReceived":"对方已收款"
+  ,"moneyTransferPeerRefunded":"对方已退还"
+  ,"moneyTransferNameReceived":"{name}已收款"
+  ,"@moneyTransferNameReceived":{"placeholders":{"name":{"type":"String"}}}
+  ,"moneyTransferNameRefunded":"{name}已退还"
+  ,"@moneyTransferNameRefunded":{"placeholders":{"name":{"type":"String"}}}
+  ,"moneyConfirmReceive":"确认收款"
+  ,"moneyReceive":"收款"
+  ,"moneyRefund":"退还"
+  ,"moneyDone":"完成"
+  ,"moneyTransferExpireHint":"1天内未确认，将退还给对方"
+  ,"moneyTransferExpireHintSender":"1天内对方未收款，将退还给你。"
+  ,"moneyTransferExpireHintReceiver":"1天内未确认，将退还给对方。"
+  ,"moneyRemindPeerReceive":"提醒对方收款"
+  ,"moneyRemindDialogTitle":"提醒对方收款"
+  ,"moneyTransferRemindMessage":"你有一笔待接收的转账"
+  ,"moneyRemindDialogDesc":"你将在聊天里发送一条消息，对方将收到一次收款提醒（不可撤回）。"
+  ,"moneyRemindSend":"发送提醒"
+  ,"moneyTransferTime":"转账时间"
+  ,"moneyTransferStatusLabel":"转账状态"
+  ,"moneyTransferStatusWaitPeer":"待对方收款"
+  ,"moneyTransferStatusPeerReceived":"收款方已收款"
+  ,"moneyTransferStatusPeerExpiredRefunded":"收款方过期未收款，已退还"
+  ,"moneyTransferStatusPeerRefunded":"收款方已退还"
+  ,"moneyReceiveTime":"收款时间"
+  ,"moneyRefundTime":"退款时间"
+  ,"moneyTransferExpiredRefunded":"{name}过期未收款，已退还"
+  ,"@moneyTransferExpiredRefunded":{"placeholders":{"name":{"type":"String"}}}
+  ,"moneyTransferSelfExpiredRefunded":"你过期未收款，已退还"
+  ,"moneyRefundedToBalance":"已退款到零钱"
+  ,"moneyBillDetail":"账单详情"
+  ,"moneyBalanceLabel":"零钱"
+  ,"moneyTransferSavedToBalanceBefore":"资金已存入"
+  ,"moneyPaymentMethod":"付款方式"
+  ,"moneyPaymentMethodChange":"更改"
+  ,"moneyOnlyExclusive":"仅{name}可领取"
+  ,"@moneyOnlyExclusive":{"placeholders":{"name":{"type":"String"}}}
+  ,"moneyExclusivePacket":"专属红包"
+  ,"moneyBriefRedPacket":"[红包] {greeting}"
+  ,"@moneyBriefRedPacket":{"placeholders":{"greeting":{"type":"String"}}}
+  ,"moneyBriefTransfer":"[转账] {title}"
+  ,"@moneyBriefTransfer":{"placeholders":{"title":{"type":"String"}}}
+  ,"moneyBriefTransferDone":"[转账] 已处理"
+  ,"moneyConversationRedPacket":"[红包]"
+  ,"moneyConversationTransfer":"[转账]"
+  ,"moneyConversationPendingTransfer":"请收款"
+  ,"moneyRedPacketOf":"{name}的红包"
+  ,"@moneyRedPacketOf":{"placeholders":{"name":{"type":"String"}}}
+  ,"moneyClaimFinished":"{count}个红包共{amount}元"
+  ,"@moneyClaimFinished":{"placeholders":{"count":{"type":"int"},"amount":{"type":"String"}}}
+  ,"moneyClaimFinishedCountOnly":"{count}个红包"
+  ,"@moneyClaimFinishedCountOnly":{"placeholders":{"count":{"type":"int"}}}
+  ,"moneyClaimFinishedWithDuration":"{count}个红包共{amount}元，{duration}被抢光"
+  ,"@moneyClaimFinishedWithDuration":{"placeholders":{"count":{"type":"int"},"amount":{"type":"String"},"duration":{"type":"String"}}}
+  ,"moneyClaimFinishedWithDurationCountOnly":"{count}个红包，{duration}被抢光"
+  ,"@moneyClaimFinishedWithDurationCountOnly":{"placeholders":{"count":{"type":"int"},"duration":{"type":"String"}}}
+  ,"moneyGrabDurationSeconds":"{seconds}秒"
+  ,"@moneyGrabDurationSeconds":{"placeholders":{"seconds":{"type":"int"}}}
+  ,"moneyGrabDurationMinutes":"{minutes}分钟"
+  ,"@moneyGrabDurationMinutes":{"placeholders":{"minutes":{"type":"int"}}}
+  ,"moneyGrabDurationMinutesSeconds":"{minutes}分{seconds}秒"
+  ,"@moneyGrabDurationMinutesSeconds":{"placeholders":{"minutes":{"type":"int"},"seconds":{"type":"int"}}}
+  ,"moneyGrabDurationHoursMinutes":"{hours}小时{minutes}分"
+  ,"@moneyGrabDurationHoursMinutes":{"placeholders":{"hours":{"type":"int"},"minutes":{"type":"int"}}}
+  ,"moneyCurrencyYuan":"元"
+  ,"moneyAmountWithUnit":"{amount}元"
+  ,"@moneyAmountWithUnit":{"placeholders":{"amount":{"type":"String"}}}
 }

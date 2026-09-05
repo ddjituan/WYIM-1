@@ -111,6 +111,15 @@ class ChatKitClientLocalizationsVi extends ChatKitClientLocalizations {
   String get chatMessageActionCopy => 'Sao chép';
 
   @override
+  String get chatMessageActionCopyData => 'Sao chép dữ liệu';
+
+  @override
+  String get chatMessageActionCopyMoneyAnalysis => 'Sao chép dữ liệu phân tích';
+
+  @override
+  String get chatMessageCopyMoneyAnalysisSuccess => 'Đã sao chép dữ liệu';
+
+  @override
   String get chatMessageActionSave => 'Lưu';
 
   @override
@@ -1301,6 +1310,12 @@ class ChatKitClientLocalizationsVi extends ChatKitClientLocalizations {
   String get bottomInputTooltipMessageTime => 'Thời gian tin nhắn';
 
   @override
+  String get bottomInputTooltipRedPacket => 'Lì xì';
+
+  @override
+  String get bottomInputTooltipTransfer => 'Chuyển tiền';
+
+  @override
   String get bottomInputToggleAccountType => 'Loại tài khoản';
 
   @override
@@ -1319,11 +1334,729 @@ class ChatKitClientLocalizationsVi extends ChatKitClientLocalizations {
   String get chatUserLevelNormal => 'Sao thường';
 
   @override
-  String get chatUserLevelIntermediate => 'Sao trung cấp';
-
-  @override
   String get chatUserLevelAdvanced => 'Sao cao cấp';
 
   @override
   String get chatUserLevelCore => 'Sao cốt lõi';
+
+  @override
+  String get moneyActionSendRedPacket => 'Lì xì';
+
+  @override
+  String get moneyActionTransfer => 'Chuyển tiền';
+
+  @override
+  String get moneyTeamOwnerOnly =>
+      'Chỉ chủ nhóm mới được gửi lì xì và chuyển tiền';
+
+  @override
+  String get luckyBagAction => 'Túi may mắn';
+
+  @override
+  String get luckyBagSendTitle => 'Gửi túi may mắn';
+
+  @override
+  String get luckyBagSendAction => 'Gửi';
+
+  @override
+  String get luckyBagPrizeName => 'Tên phần thưởng';
+
+  @override
+  String get luckyBagPrizeNameHint => 'Nhập tên phần thưởng';
+
+  @override
+  String get luckyBagPrizeLabel => 'Phần thưởng';
+
+  @override
+  String get luckyBagWinnerSlotsLabel => 'Suất trúng';
+
+  @override
+  String get luckyBagEnterPrizeName => 'Vui lòng nhập tên phần thưởng';
+
+  @override
+  String get luckyBagWinnerCount => 'Số người trúng';
+
+  @override
+  String get luckyBagNumRangeHint => 'Phạm vi 1-200';
+
+  @override
+  String get luckyBagJoinCondition => 'Điều kiện tham gia';
+
+  @override
+  String get luckyBagJoinMethod => 'Cách tham gia';
+
+  @override
+  String luckyBagNumberLabel(String id) {
+    return 'Mã túi may mắn: $id';
+  }
+
+  @override
+  String get luckyBagCountdownLabel => 'Đếm ngược';
+
+  @override
+  String luckyBagDetailCountdown(String mm, String ss) {
+    return 'Đếm ngược $mm:$ss';
+  }
+
+  @override
+  String luckyBagJoinCodeDisplay(String code) {
+    return 'Mã tham gia $code';
+  }
+
+  @override
+  String get luckyBagDurationMinutes => 'Thời gian mở thưởng';
+
+  @override
+  String get luckyBagDurationRangeHint => 'Phạm vi 1-99 phút';
+
+  @override
+  String get luckyBagMinuteUnit => 'phút';
+
+  @override
+  String get luckyBagConditionNone => 'Không yêu cầu';
+
+  @override
+  String get luckyBagConditionFollow => 'Theo dõi chủ nhóm';
+
+  @override
+  String get luckyBagConditionComment => 'Gửi bình luận';
+
+  @override
+  String get luckyBagMethodTap => 'Nhấn để tham gia';
+
+  @override
+  String get luckyBagMethodComment => 'Bình luận từ khóa';
+
+  @override
+  String get luckyBagSelectOption => 'Chọn';
+
+  @override
+  String get luckyBagOwnerOnly => 'Chỉ chủ nhóm mới được gửi';
+
+  @override
+  String get luckyBagJoinAction => 'Tham gia';
+
+  @override
+  String get luckyBagGoJoin => 'Tham gia ngay';
+
+  @override
+  String get luckyBagResultTitle => 'Kết quả túi may mắn';
+
+  @override
+  String get luckyBagResultWinners => 'Người trúng thưởng';
+
+  @override
+  String get luckyBagResultEmpty => 'Không có người trúng';
+
+  @override
+  String get luckyBagKnow => 'Đã hiểu';
+
+  @override
+  String get luckyBagJoined => 'Đã tham gia';
+
+  @override
+  String get luckyBagWinTitle => 'Chúc mừng!';
+
+  @override
+  String get luckyBagWinSubtitle => 'Phần thưởng sẽ được gửi sớm';
+
+  @override
+  String get luckyBagViewWinnersList => 'Xem danh sách trúng thưởng >';
+
+  @override
+  String get luckyBagContactClaimPrize =>
+      'Vui lòng liên hệ CSKH để nhận thưởng!';
+
+  @override
+  String get luckyBagLoseTitle => 'Chưa trúng túi may mắn';
+
+  @override
+  String get luckyBagLoseSubtitle => 'Chúc bạn may mắn lần sau~';
+
+  @override
+  String get luckyBagWinnersListTitle => 'Danh sách trúng thưởng';
+
+  @override
+  String luckyBagWinnersCount(int count) {
+    return 'Tổng $count người';
+  }
+
+  @override
+  String get luckyBagWinnerObtained => 'Trúng';
+
+  @override
+  String get luckyBagDrawing => 'Đang mở thưởng';
+
+  @override
+  String get luckyBagInProgress => 'Đang diễn ra';
+
+  @override
+  String get luckyBagDrawn => 'Đã mở thưởng';
+
+  @override
+  String luckyBagCountdown(String mm, String ss) {
+    return 'Mở thưởng sau $mm:$ss';
+  }
+
+  @override
+  String luckyBagWinnerCountLabel(int count) {
+    return '$count suất trúng';
+  }
+
+  @override
+  String luckyBagBagCountLabel(int count) {
+    return '$count túi may mắn';
+  }
+
+  @override
+  String luckyBagSendMessageJoinCode(String code) {
+    return 'Gửi tin nhắn: $code';
+  }
+
+  @override
+  String get luckyBagConditionMet => 'Đã đạt';
+
+  @override
+  String get luckyBagConditionNotMet => 'Chưa đạt';
+
+  @override
+  String get luckyBagConditionUnlimited => 'Không giới hạn';
+
+  @override
+  String get luckyBagJoinFailed => 'Tham gia thất bại';
+
+  @override
+  String get luckyBagJoinCode => 'Mã tham gia';
+
+  @override
+  String get luckyBagJoinCodeHint => 'Nhập mã tham gia';
+
+  @override
+  String get luckyBagEnterJoinCode => 'Vui lòng nhập mã tham gia';
+
+  @override
+  String get luckyBagFixedWinners => 'Người thắng chỉ định';
+
+  @override
+  String luckyBagFixedWinnersHint(int count) {
+    return 'Tối đa $count, không bắt buộc chọn đủ';
+  }
+
+  @override
+  String get luckyBagFixedWinnersSelect => 'Chọn thành viên';
+
+  @override
+  String get luckyBagFixedWinnersOverLimit =>
+      'Số người chỉ định không được vượt quá số người trúng';
+
+  @override
+  String get moneySendRedPacketTitle => 'Gửi lì xì';
+
+  @override
+  String get moneySendTransferTitle => 'Chuyển tiền';
+
+  @override
+  String get moneyGreetingDefault => 'Chúc mừng phát tài';
+
+  @override
+  String get moneyModeLuck => 'Lì xì may mắn';
+
+  @override
+  String get moneyModeNormal => 'Lì xì đồng đều';
+
+  @override
+  String get moneyModeExclusive => 'Lì xì riêng';
+
+  @override
+  String get moneyExclusiveTo => 'Gửi cho';
+
+  @override
+  String get moneyRedPacketCount => 'Số lượng';
+
+  @override
+  String get moneySingleAmount => 'Mỗi phần';
+
+  @override
+  String get moneyTotalAmount => 'Tổng số tiền';
+
+  @override
+  String get moneyAmount => 'Số tiền';
+
+  @override
+  String get moneyGreeting => 'Lời chúc';
+
+  @override
+  String get moneyFillCount => 'Nhập số lượng lì xì';
+
+  @override
+  String get moneyCountUnit => 'phần';
+
+  @override
+  String moneyGroupMemberCount(int count) {
+    return 'Nhóm có $count thành viên';
+  }
+
+  @override
+  String get moneyRedPacketClaimVisibleHint =>
+      'Số tiền nhận được sẽ hiện với thành viên nhóm';
+
+  @override
+  String get moneyRedPacketPayHint => 'Có thể dùng số dư để gửi lì xì';
+
+  @override
+  String get moneyLoadingMembers => 'Đang tải...';
+
+  @override
+  String get moneySelectMember => 'Chọn';
+
+  @override
+  String get moneySelectExclusive => 'Vui lòng chọn người nhận';
+
+  @override
+  String get moneyEnterAmount => 'Vui lòng nhập số tiền';
+
+  @override
+  String get moneyEnterCount => 'Vui lòng nhập số lượng';
+
+  @override
+  String get moneyNoMembers => 'Không có thành viên';
+
+  @override
+  String moneyRedPacketNormalHint(int count, String amount) {
+    return '$count phần, tổng ¥$amount';
+  }
+
+  @override
+  String get moneyRedPacketLuckHint => 'Tổng số tiền sẽ được chia ngẫu nhiên';
+
+  @override
+  String get moneyRedPacketExclusiveHint =>
+      'Chỉ thành viên được chọn mới nhận được';
+
+  @override
+  String get moneyRedPacketSubmit => 'Gửi lì xì';
+
+  @override
+  String get moneyRedPacketSingleAmountMax =>
+      'Số tiền mỗi lì xì không được vượt quá 200 CNY';
+
+  @override
+  String get moneyRedPacketCountExceedsGroup =>
+      'Số lượng lì xì không được vượt quá số thành viên nhóm';
+
+  @override
+  String get moneyRedPacketCountExceedsMax =>
+      'Số lượng lì xì không được vượt quá 200';
+
+  @override
+  String get moneyRedPacketRefundHint => 'Lì xì chưa nhận sẽ hoàn trong 24 giờ';
+
+  @override
+  String get moneyRedPacketExpiredRefundHint =>
+      'Lì xì chưa nhận sẽ được hoàn sau khi hết hạn';
+
+  @override
+  String moneyRedPacketExpiredSummary(
+      int claimed, int total, String claimedAmount, String totalAmount) {
+    return 'Lì xì đã hết hạn, đã nhận $claimed/$total, tổng $claimedAmount/$totalAmount CNY';
+  }
+
+  @override
+  String moneyRedPacketExpiredSummaryCountOnly(int claimed, int total) {
+    return 'Lì xì đã hết hạn, đã nhận $claimed/$total';
+  }
+
+  @override
+  String moneyTransferTo(String name) {
+    return 'Chuyển cho $name';
+  }
+
+  @override
+  String get moneyTransferAddRemark => 'Thêm ghi chú';
+
+  @override
+  String get moneyRemarkHint => 'Cả hai bên đều thấy, tối đa 60 ký tự.';
+
+  @override
+  String get moneyTransferRemarkTitle => 'Ghi chú chuyển tiền';
+
+  @override
+  String get moneyTransferAmountLabel => 'Số tiền chuyển';
+
+  @override
+  String moneyTransferIdLabel(String id) {
+    return 'ID: $id';
+  }
+
+  @override
+  String moneyTransferPayTo(String name) {
+    return 'Chuyển cho $name';
+  }
+
+  @override
+  String get moneyPay => 'Thanh toán';
+
+  @override
+  String get moneyPaymentSuccess => 'Thanh toán thành công';
+
+  @override
+  String moneyTransferWaitNameConfirm(String name) {
+    return 'Chờ $name xác nhận nhận';
+  }
+
+  @override
+  String get moneyEnterTransferAmount => 'Vui lòng nhập số tiền chuyển';
+
+  @override
+  String get moneyPaying => 'Đang thanh toán...';
+
+  @override
+  String get moneyBrandRedPacket => 'Lì xì';
+
+  @override
+  String get moneyBrandTransfer => 'Chuyển tiền';
+
+  @override
+  String get moneyBubbleTransfer => 'Chuyển tiền';
+
+  @override
+  String get moneyBubbleExpired => 'Đã hết hạn';
+
+  @override
+  String get moneyBubbleAllClaimed => 'Đã hết';
+
+  @override
+  String get moneyBubbleClaimed => 'Đã nhận';
+
+  @override
+  String get moneyBubbleRefunded => 'Đã hoàn';
+
+  @override
+  String get moneyBubbleWasRefunded => 'Đã được hoàn';
+
+  @override
+  String get moneyBubbleReceived => 'Đã nhận tiền';
+
+  @override
+  String get moneyBubblePeerReceived => 'Đã được nhận';
+
+  @override
+  String get moneyBubbleWaitPeer => 'Bạn đã khởi tạo chuyển tiền';
+
+  @override
+  String get moneyBubbleWaitYou => 'Vui lòng nhận tiền';
+
+  @override
+  String get moneyBubbleNoNeedReceive => 'Bạn không cần nhận tiền';
+
+  @override
+  String get moneyBubbleNoNeedClaim => 'Bạn không cần nhận lì xì';
+
+  @override
+  String moneyTipsYouClaimed(String name) {
+    return '🧧 Bạn đã nhận lì xì của $name';
+  }
+
+  @override
+  String get moneyTipsYouClaimedOwn => '🧧 Bạn đã nhận lì xì của chính mình';
+
+  @override
+  String moneyTipsClaimedYours(String name) {
+    return '🧧 $name đã nhận lì xì của bạn';
+  }
+
+  @override
+  String moneyBubbleExclusiveFor(String name) {
+    return 'Lì xì cho $name';
+  }
+
+  @override
+  String moneyBubbleGroupTransferTo(String name) {
+    return 'Chuyển tiền cho $name';
+  }
+
+  @override
+  String moneyBubbleGroupTransferToAmount(String name, String amount) {
+    return 'Chuyển tiền cho $name ¥$amount';
+  }
+
+  @override
+  String moneyBubbleGroupTransferFrom(String name) {
+    return 'Chuyển tiền từ $name';
+  }
+
+  @override
+  String moneyBubbleGroupTransferFromAmount(String name, String amount) {
+    return '¥$amount từ $name';
+  }
+
+  @override
+  String get moneyToastExpired => 'Lì xì đã hết hạn';
+
+  @override
+  String get moneyToastEmpty => 'Quá chậm, đã hết lì xì';
+
+  @override
+  String get moneyRedPacketDetailTitle => 'Chi tiết lì xì';
+
+  @override
+  String moneyRedPacketFrom(String name) {
+    return 'Lì xì từ $name';
+  }
+
+  @override
+  String get moneySavedToBalance => 'Đã gửi vào số dư, có thể dùng gửi lì xì >';
+
+  @override
+  String moneyClaimProgress(
+      int claimed, int total, String claimedAmount, String totalAmount) {
+    return 'Đã nhận $claimed/$total, ¥$claimedAmount/$totalAmount';
+  }
+
+  @override
+  String moneyClaimProgressCountOnly(int claimed, int total) {
+    return 'Đã nhận $claimed/$total';
+  }
+
+  @override
+  String get moneyNoClaimYet => 'Chưa có ai nhận';
+
+  @override
+  String get moneyBestLuck => 'May mắn nhất';
+
+  @override
+  String get moneyOpenDetail => 'Xem chi tiết >';
+
+  @override
+  String get moneyViewClaimDetail => 'Xem chi tiết nhận';
+
+  @override
+  String moneyRedPacketExpiredOnDate(String date) {
+    return 'Lì xì này đã hết hạn vào $date';
+  }
+
+  @override
+  String get moneyRedPacketExpiredOver24Hours => 'Lì xì này đã quá 24 giờ.';
+
+  @override
+  String get moneyClaimedLabel => 'Đã nhận';
+
+  @override
+  String get moneyTransferRejectTitle => 'Hoàn chuyển tiền';
+
+  @override
+  String get moneyTransferRejectConfirm => 'Xác nhận hoàn khoản chuyển này?';
+
+  @override
+  String get moneyTransferSelfInit => 'Bạn đã khởi tạo chuyển tiền';
+
+  @override
+  String get moneyTransferReceived => 'Bạn đã nhận, tiền đã gửi vào số dư';
+
+  @override
+  String get moneyTransferRejected => 'Đã hoàn, tiền sẽ trả lại đối phương';
+
+  @override
+  String get moneyTransferWaitPeer => 'Chờ đối phương nhận';
+
+  @override
+  String moneyTransferGroupObserverInit(String sender, String receiver) {
+    return '$sender chuyển tiền cho $receiver';
+  }
+
+  @override
+  String get moneyTransferWaitYou => 'Chờ bạn nhận';
+
+  @override
+  String get moneyTransferPeerReceived => 'Đối phương đã nhận';
+
+  @override
+  String get moneyTransferPeerRefunded => 'Đối phương đã hoàn';
+
+  @override
+  String moneyTransferNameReceived(String name) {
+    return '$name đã nhận';
+  }
+
+  @override
+  String moneyTransferNameRefunded(String name) {
+    return '$name đã hoàn';
+  }
+
+  @override
+  String get moneyConfirmReceive => 'Xác nhận nhận';
+
+  @override
+  String get moneyReceive => 'Nhận tiền';
+
+  @override
+  String get moneyRefund => 'Hoàn lại';
+
+  @override
+  String get moneyDone => 'Hoàn tất';
+
+  @override
+  String get moneyTransferExpireHint =>
+      'Hoàn lại nếu không xác nhận trong 1 ngày';
+
+  @override
+  String get moneyTransferExpireHintSender =>
+      'Nếu đối phương không nhận trong 1 ngày, sẽ hoàn lại cho bạn. ';
+
+  @override
+  String get moneyTransferExpireHintReceiver =>
+      'Nếu không xác nhận trong 1 ngày, sẽ hoàn lại đối phương. ';
+
+  @override
+  String get moneyRemindPeerReceive => 'Nhắc đối phương nhận';
+
+  @override
+  String get moneyRemindDialogTitle => 'Nhắc đối phương nhận';
+
+  @override
+  String get moneyTransferRemindMessage =>
+      'Bạn có một khoản chuyển đang chờ nhận';
+
+  @override
+  String get moneyRemindDialogDesc =>
+      'Bạn sẽ gửi một tin nhắn trong chat, đối phương sẽ nhận được nhắc nhận tiền (không thể thu hồi).';
+
+  @override
+  String get moneyRemindSend => 'Gửi nhắc nhở';
+
+  @override
+  String get moneyTransferTime => 'Thời gian chuyển';
+
+  @override
+  String get moneyTransferStatusLabel => 'Trạng thái chuyển tiền';
+
+  @override
+  String get moneyTransferStatusWaitPeer => 'Chờ người nhận';
+
+  @override
+  String get moneyTransferStatusPeerReceived => 'Người nhận đã nhận tiền';
+
+  @override
+  String get moneyTransferStatusPeerExpiredRefunded =>
+      'Người nhận quá hạn chưa nhận, đã hoàn';
+
+  @override
+  String get moneyTransferStatusPeerRefunded => 'Người nhận đã hoàn';
+
+  @override
+  String get moneyReceiveTime => 'Thời gian nhận';
+
+  @override
+  String get moneyRefundTime => 'Thời gian hoàn';
+
+  @override
+  String moneyTransferExpiredRefunded(String name) {
+    return '$name quá hạn chưa nhận, đã hoàn';
+  }
+
+  @override
+  String get moneyTransferSelfExpiredRefunded =>
+      'Bạn quá hạn chưa nhận, đã hoàn';
+
+  @override
+  String get moneyRefundedToBalance => 'Đã hoàn vào số dư';
+
+  @override
+  String get moneyBillDetail => 'Chi tiết hóa đơn';
+
+  @override
+  String get moneyBalanceLabel => 'Số dư';
+
+  @override
+  String get moneyTransferSavedToBalanceBefore => 'Đã gửi vào ';
+
+  @override
+  String get moneyPaymentMethod => 'Phương thức thanh toán';
+
+  @override
+  String get moneyPaymentMethodChange => 'Đổi';
+
+  @override
+  String moneyOnlyExclusive(String name) {
+    return 'Chỉ $name mới nhận được';
+  }
+
+  @override
+  String get moneyExclusivePacket => 'Lì xì riêng';
+
+  @override
+  String moneyBriefRedPacket(String greeting) {
+    return '[Lì xì] $greeting';
+  }
+
+  @override
+  String moneyBriefTransfer(String title) {
+    return '[Chuyển tiền] $title';
+  }
+
+  @override
+  String get moneyBriefTransferDone => '[Chuyển tiền] Đã xử lý';
+
+  @override
+  String get moneyConversationRedPacket => '[Lì xì]';
+
+  @override
+  String get moneyConversationTransfer => '[Chuyển tiền]';
+
+  @override
+  String get moneyConversationPendingTransfer => 'Vui lòng nhận tiền';
+
+  @override
+  String moneyRedPacketOf(String name) {
+    return 'Lì xì của $name';
+  }
+
+  @override
+  String moneyClaimFinished(int count, String amount) {
+    return '$count phần, tổng $amount CNY';
+  }
+
+  @override
+  String moneyClaimFinishedCountOnly(int count) {
+    return '$count phần';
+  }
+
+  @override
+  String moneyClaimFinishedWithDuration(
+      int count, String amount, String duration) {
+    return '$count phần, tổng $amount CNY, hết trong $duration';
+  }
+
+  @override
+  String moneyClaimFinishedWithDurationCountOnly(int count, String duration) {
+    return '$count phần, hết trong $duration';
+  }
+
+  @override
+  String moneyGrabDurationSeconds(int seconds) {
+    return '$seconds giây';
+  }
+
+  @override
+  String moneyGrabDurationMinutes(int minutes) {
+    return '$minutes phút';
+  }
+
+  @override
+  String moneyGrabDurationMinutesSeconds(int minutes, int seconds) {
+    return '$minutes phút $seconds giây';
+  }
+
+  @override
+  String moneyGrabDurationHoursMinutes(int hours, int minutes) {
+    return '$hours giờ $minutes phút';
+  }
+
+  @override
+  String get moneyCurrencyYuan => 'CNY';
+
+  @override
+  String moneyAmountWithUnit(String amount) {
+    return '$amount CNY';
+  }
 }

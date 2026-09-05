@@ -3,10 +3,12 @@ import 'package:common/common.dart';
 // Use of this source code is governed by a MIT license that can be
 // found in the LICENSE file.
 
+import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 
 import 'package:common/encrypt.dart';
+import 'package:common/chat_money_message.dart';
 import 'package:common/user_type.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -39,6 +41,7 @@ import 'package:nim_chatkit/services/team/team_provider.dart';
 import 'package:nim_chatkit/utils/toast_utils.dart';
 import 'package:nim_chatkit_ui/chat_kit_client.dart';
 import 'package:nim_chatkit_ui/l10n/S.dart';
+import 'package:nim_chatkit_ui/view/money/transfer_bubble_status_text.dart';
 import 'package:nim_chatkit_ui/view/input/emoji/emoji_text.dart';
 import 'package:nim_core_v2/nim_core.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -52,6 +55,8 @@ import '../view/chat_kit_message_list/item/chat_kit_message_multi_line_text_item
 import '../view/chat_kit_message_list/item/chat_kit_message_nonsupport_item.dart';
 import '../view/chat_kit_message_list/item/chat_kit_message_notify_item.dart';
 import '../view/chat_kit_message_list/item/chat_kit_message_text_item.dart';
+import '../model/red_packet_claim_tip.dart';
+import '../model/revoke_custom_message.dart';
 import '../view/chat_kit_message_list/item/chat_kit_message_tips_item.dart';
 import '../view/chat_kit_message_list/item/chat_kit_message_video_item.dart';
 import '../view/chat_kit_message_list/widgets/chat_forward_dialog.dart';
@@ -78,6 +83,109 @@ final RegExp urlRegex = RegExp(
 );
 
 class NotifyHelper {
+  static final Set<String> _purgingNotificationIds = {};
+
+  /// UI 层兜底：判断是否需要隐藏并本地删除的通知（群介绍更新、未知通知）。
+  static bool shouldPurgeNotification(NIMMessage message) {
+    if (message.messageType != NIMMessageType.notification) {
+      return false;
+    }
+    if (message.attachment is! NIMMessageNotificationAttachment) {
+      return true;
+    }
+    final attachment = message.attachment as NIMMessageNotificationAttachment;
+    if (attachment.type == NIMMessageNotificationType.teamUpdateTInfo) {
+      final info = attachment.updatedTeamInfo;
+      if (info?.intro != null) {
+        return true;
+      }
+      if (!_hasKnownTeamUpdateField(info)) {
+        return true;
+      }
+      return false;
+    }
+    return !_isKnownNotificationType(attachment.type);
+  }
+
+  /// 本地删除应隐藏的通知消息，避免重复触发。
+  static Future<void> purgeNotificationLocally(NIMMessage message) async {
+    if (!shouldPurgeNotification(message)) {
+      return;
+    }
+    final id = message.messageClientId;
+    if (id == null || id.isEmpty || _purgingNotificationIds.contains(id)) {
+      return;
+    }
+    _purgingNotificationIds.add(id);
+    try {
+      await ChatMessageRepo.deleteLocalMessage(message);
+    } finally {
+      _purgingNotificationIds.remove(id);
+    }
+  }
+
+  static bool _isKnownNotificationType(NIMMessageNotificationType? type) {
+    switch (type) {
+      case NIMMessageNotificationType.teamInvite:
+      case NIMMessageNotificationType.teamKick:
+      case NIMMessageNotificationType.teamLeave:
+      case NIMMessageNotificationType.teamDismiss:
+      case NIMMessageNotificationType.teamUpdateTInfo:
+      case NIMMessageNotificationType.teamApplyPass:
+      case NIMMessageNotificationType.teamOwnerTransfer:
+      case NIMMessageNotificationType.teamAddManager:
+      case NIMMessageNotificationType.teamRemoveManager:
+      case NIMMessageNotificationType.teamInviteAccept:
+      case NIMMessageNotificationType.teamBannedTeamMember:
+        return true;
+      default:
+        return false;
+    }
+  }
+
+  static bool _hasKnownTeamUpdateField(NIMUpdatedTeamInfo? info) {
+    if (info == null) {
+      return false;
+    }
+    if (info.name != null && info.name!.isNotEmpty) {
+      return true;
+    }
+    if (info.intro != null) {
+      return true;
+    }
+    if (info.announcement != null) {
+      return true;
+    }
+    if (info.joinMode != null && info.joinMode != NIMTeamJoinMode.unknown) {
+      return true;
+    }
+    if (info.serverExtension?.isNotEmpty == true) {
+      return true;
+    }
+    if (info.avatar?.isNotEmpty == true) {
+      return true;
+    }
+    if (info.inviteMode != null &&
+        info.inviteMode != NIMTeamInviteMode.unknown) {
+      return true;
+    }
+    if (info.updateInfoMode != null &&
+        info.updateInfoMode != NIMTeamUpdateInfoMode.unknown) {
+      return true;
+    }
+    if (info.agreeMode != null && info.agreeMode != NIMTeamAgreeMode.unknown) {
+      return true;
+    }
+    if (info.updateExtensionMode != null &&
+        info.updateExtensionMode != NIMTeamUpdateExtensionMode.unknown) {
+      return true;
+    }
+    if (info.chatBannedMode != null && info.chatBannedMode != -1) {
+      return true;
+    }
+    return false;
+  }
+
   static Future<String> getNotificationText(
     NIMMessage message, {
     NIMTeam? teamInfo,
@@ -584,6 +692,55 @@ class ChatMessageHelper {
         }
         break;
       case NIMMessageType.custom:
+        String? customRaw;
+        try {
+          customRaw = message.attachment?.raw;
+        } catch (_) {
+          customRaw = null;
+        }
+        if (customRaw != null && customRaw.isNotEmpty) {
+          try {
+            final decoded = jsonDecode(customRaw);
+            if (decoded is Map) {
+              final payload = Map<String, dynamic>.from(decoded);
+              final claimTip = RedPacketClaimTipData.fromPayloadMap(payload);
+              if (claimTip != null) {
+                final text = claimTip.buildConversationPreviewBody(
+                  i18n: S.of(),
+                  viewerAccountId: IMKitClient.account(),
+                );
+                if (text.isNotEmpty) {
+                  brief = '${S.of().moneyConversationRedPacket} $text';
+                }
+                break;
+              }
+            }
+          } catch (_) {}
+        }
+        final money = ChatMoneyMessage.fromAttachment(
+          customMessageKey: message.text,
+          raw: customRaw,
+          fallbackSenderId: message.senderId,
+          fallbackCreateTime: message.createTime,
+        );
+        if (money != null) {
+          if (money.isRedPacket) {
+            final greeting = money.title.trim().isNotEmpty
+                ? money.title.trim()
+                : S.of().moneyGreetingDefault;
+            brief = S.of().moneyBriefRedPacket(greeting);
+          } else if (money.isTransfer) {
+            final accountId = IMKitClient.account() ?? '';
+            brief = transferConversationPreviewText(
+              money,
+              S.of(),
+              accountId,
+            );
+          } else {
+            brief = money.brief;
+          }
+          break;
+        }
         var mergedMessage = MergeMessageHelper.parseMergeMessage(message);
         if (mergedMessage != null) {
           brief = S.of().chatMessageBriefChatHistory;
@@ -602,6 +759,97 @@ class ChatMessageHelper {
         break;
     }
     return brief;
+  }
+
+  static bool isRedPacketClaimTip(NIMMessage message) {
+    return RedPacketClaimTipData.fromMessage(message) != null;
+  }
+
+  static bool isRedPacketClaimTipLastMessage(NIMLastMessage? message) {
+    if (message == null || message.messageType != NIMMessageType.custom) {
+      return false;
+    }
+    final raw = message.attachment?.raw;
+    if (raw == null || raw.isEmpty) {
+      return false;
+    }
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is Map) {
+        return RedPacketClaimTipData.fromPayloadMap(
+              Map<String, dynamic>.from(decoded),
+            ) !=
+            null;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  static Future<String> resolveMemberDisplayName({
+    required String accountId,
+    String? teamId,
+  }) async {
+    if (accountId.isEmpty) {
+      return '';
+    }
+    if (teamId != null && teamId.isNotEmpty) {
+      final teamName = await getUserNickInTeam(teamId, accountId);
+      if (teamName.isNotEmpty) {
+        return teamName;
+      }
+    }
+    final name = await accountId.getUserName();
+    return name.isNotEmpty ? name : accountId;
+  }
+
+  /// 会话列表预览：仅当最后一条是「当前用户不可见」的红包领取 tips 时，
+  /// 回退到上一条可展示消息；可见的领取 tips 保留为最后一条。
+  static Future<NIMMessage?> resolveConversationPreviewMessage({
+    required String conversationId,
+    required NIMLastMessage? lastMessage,
+  }) async {
+    if (!isRedPacketClaimTipLastMessage(lastMessage)) {
+      return null;
+    }
+    final raw = lastMessage?.attachment?.raw;
+    if (raw != null && raw.isNotEmpty) {
+      try {
+        final decoded = jsonDecode(raw);
+        if (decoded is Map) {
+          final tip = RedPacketClaimTipData.fromPayloadMap(
+            Map<String, dynamic>.from(decoded),
+          );
+          if (tip != null && tip.isVisibleTo(IMKitClient.account())) {
+            return null;
+          }
+        }
+      } catch (_) {}
+    }
+    final option = NIMMessageListOption(
+      conversationId: conversationId,
+      limit: 30,
+      direction: NIMQueryDirection.desc,
+      onlyQueryLocal: true,
+    );
+    final result = await ChatMessageRepo.getMessageList(
+      option,
+      enablePin: false,
+      addUserInfo: false,
+    );
+    if (!result.isSuccess || result.data == null) {
+      return null;
+    }
+    for (final chatMessage in result.data!) {
+      final message = chatMessage.nimMessage;
+      if (!isRedPacketClaimTip(message)) {
+        return message;
+      }
+      final tip = RedPacketClaimTipData.fromMessage(message);
+      if (tip != null && tip.isVisibleTo(IMKitClient.account())) {
+        return message;
+      }
+    }
+    return null;
   }
 
   ///显示转发选择框
@@ -1359,7 +1607,8 @@ class ChatMessageHelper {
     if (item == null) return null;
     String source = item.source;
     return WidgetSpan(
-      child: CommonImage.asset(source, package: kPackage, height: 24, width: 24),
+      child:
+          CommonImage.asset(source, package: kPackage, height: 24, width: 24),
     );
   }
 
@@ -1691,6 +1940,10 @@ Widget buildHistoryMessage(
       }
       break;
     case NIMMessageType.notification:
+      if (NotifyHelper.shouldPurgeNotification(message)) {
+        unawaited(NotifyHelper.purgeNotificationLocally(message));
+        return Container();
+      }
       //如果被过滤，则返回空Widget
       if (!_filterNotification(message, teamInfo: teamInfo)) {
         return Container();
@@ -1731,6 +1984,16 @@ Widget buildHistoryMessage(
         break;
       }
       if (message.messageType == NIMMessageType.custom) {
+        final claimTip = RedPacketClaimTipData.fromMessage(message);
+        if (claimTip != null) {
+          content = ChatKitMessageTipsItem(message: message);
+          break;
+        }
+        final revokeMessage = RevokeCustomMessageData.fromMessage(message);
+        if (revokeMessage != null) {
+          content = ChatKitMessageTipsItem(message: message);
+          break;
+        }
         var mergedMessage = MergeMessageHelper.parseMergeMessage(message);
         var multiLineMap = MessageHelper.parseMultiLineMessage(message);
         var multiLineTitle = multiLineMap?[ChatMessage.keyMultiLineTitle];
@@ -1805,6 +2068,9 @@ Widget buildHistoryMessage(
 ///过滤消息
 ///返回结果为是否展示
 bool _filterNotification(NIMMessage message, {NIMTeam? teamInfo}) {
+  if (NotifyHelper.shouldPurgeNotification(message)) {
+    return false;
+  }
   if (message.attachment is NIMMessageNotificationAttachment) {
     NIMMessageNotificationAttachment attachment =
         message.attachment as NIMMessageNotificationAttachment;

@@ -1,8 +1,10 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:common/common.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/services.dart';
 import 'package:image_gallery_saver_plus/image_gallery_saver_plus.dart';
 import 'package:nim_core_v2/nim_core.dart';
 import 'package:super_clipboard/super_clipboard.dart';
@@ -48,6 +50,21 @@ class MediaAttachmentActions {
         item.add(Formats.png(bytes));
       }
       await clipboard.write([item]);
+      ChatToast.show(S.of().chatMessageCopySuccess);
+      return true;
+    } catch (_) {
+      ChatToast.toast(S.of().chatMessageNonsupport);
+      return false;
+    }
+  }
+
+  static Future<bool> copyMessageDataToClipboard(NIMMessage message) async {
+    if (!NavigationHelper.isDesktop) {
+      return false;
+    }
+    try {
+      final json = const JsonEncoder.withIndent('  ').convert(message.toJson());
+      await Clipboard.setData(ClipboardData(text: json));
       ChatToast.show(S.of().chatMessageCopySuccess);
       return true;
     } catch (_) {

@@ -24,6 +24,7 @@ import 'package:nim_chatkit/repo/conversation_repo.dart';
 import 'package:nim_chatkit/service_locator.dart';
 import 'package:nim_chatkit/services/login/im_login_service.dart';
 import 'package:nim_chatkit_ui/l10n/S.dart';
+import 'package:nim_chatkit_ui/helper/money_message_actions.dart';
 import 'package:nim_chatkit_ui/view/chat_kit_message_list/pop_menu/chat_kit_message_pop_menu.dart';
 import 'package:nim_chatkit_ui/view/chat_kit_message_list/pop_menu/chat_kit_pop_actions.dart';
 import 'package:nim_chatkit_ui/view/page/chat_message_ack_page.dart';
@@ -546,6 +547,30 @@ class ChatKitMessageListState extends State<ChatKitMessageList>
       return true;
     }
     return false;
+  }
+
+  bool _onMessageCopyData(ChatMessage message) {
+    var customActions = widget.popMenuAction;
+    if (customActions?.onMessageCopyData != null &&
+        customActions!.onMessageCopyData!(message)) {
+      return true;
+    }
+    if (!_supportsImageCopy(message)) {
+      return false;
+    }
+    unawaited(MediaAttachmentActions.copyMessageDataToClipboard(
+        message.nimMessage));
+    return true;
+  }
+
+  bool _onMessageCopyMoneyAnalysis(ChatMessage message) {
+    final customActions = widget.popMenuAction;
+    if (customActions?.onMessageCopyMoneyAnalysis != null &&
+        customActions!.onMessageCopyMoneyAnalysis!(message)) {
+      return true;
+    }
+    unawaited(MoneyMessageActions.copyAnalysisDataToClipboard(message));
+    return true;
   }
 
   bool _onMessageSave(ChatMessage message) {
@@ -1811,6 +1836,8 @@ class ChatKitMessageListState extends State<ChatKitMessageList>
   PopMenuAction getDefaultPopMenuActions(PopMenuAction? customActions) {
     PopMenuAction actions = PopMenuAction();
     actions.onMessageCopy = _onMessageCopy;
+    actions.onMessageCopyData = _onMessageCopyData;
+    actions.onMessageCopyMoneyAnalysis = _onMessageCopyMoneyAnalysis;
     actions.onMessageSave = _onMessageSave;
     actions.onMessageReply = _onMessageReply;
     actions.onMessageEdit = _onMessageEdit;

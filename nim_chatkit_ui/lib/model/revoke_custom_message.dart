@@ -12,6 +12,7 @@ import 'package:nim_core_v2/nim_core.dart';
 
 class ChatUIKitCustomMessageType {
   static const int revokeNotification = 9001;
+  static const int redPacketClaimTip = 9002;
 }
 
 class RevokeCustomMessageData {

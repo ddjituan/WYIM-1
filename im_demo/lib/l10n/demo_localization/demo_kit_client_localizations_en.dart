@@ -48,6 +48,65 @@ class DemoKitClientLocalizationsEn extends DemoKitClientLocalizations {
   String get mineCollect => 'Collect';
 
   @override
+  String get mineWallet => 'Wallet';
+
+  @override
+  String get walletMyBalance => 'My balance';
+
+  @override
+  String get walletBalanceDetails => 'Balance details';
+
+  @override
+  String get walletTopUp => 'Top up';
+
+  @override
+  String get walletWithdraw => 'Withdraw';
+
+  @override
+  String get walletContactCustomerService => 'Please contact customer service';
+
+  @override
+  String get walletDetailsPaused => 'Temporarily unavailable';
+
+  @override
+  String get walletServiceProvider => 'This service is provided by Tenpay';
+
+  @override
+  String get walletBalanceLogRetry => 'Retry';
+
+  @override
+  String walletBalanceLogMonthLabel(int year, int month) {
+    return '$month/$year';
+  }
+
+  @override
+  String get walletBalanceLogTypeRecharge => 'Top up';
+
+  @override
+  String get walletBalanceLogTypeRedPacketSend => 'Red packet sent';
+
+  @override
+  String get walletBalanceLogTypeRedPacketGrab => 'Red packet';
+
+  @override
+  String get walletBalanceLogTypeRedPacketRefund => 'Red packet refund';
+
+  @override
+  String get walletBalanceLogTypeTransferSend => 'Transfer sent';
+
+  @override
+  String get walletBalanceLogTypeTransferReceive => 'Transfer received';
+
+  @override
+  String get walletBalanceLogTypeTransferReject => 'Transfer returned';
+
+  @override
+  String get walletBalanceLogTypeTransferRefund => 'Transfer refund';
+
+  @override
+  String get walletBalanceLogTypeUnknown => 'Balance record';
+
+  @override
   String get mineAbout => 'About';
 
   @override

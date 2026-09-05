@@ -4,9 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:netease_common_ui/utils/color_utils.dart';
 
 class MemberLevel {
-  static const int l0 = 10000000000;
-  static const int l1 = 10000000001;
-  static const int l2 = 10000000002;
+  static const int levelPrefix = 10000000000;
+
+  static const int l0 = levelPrefix;
+  static const int l1 = levelPrefix + 1;
+  static const int l2 = levelPrefix + 2;
 
   static const String l0Label = '普通星';
   static const String l1Label = '高级星';

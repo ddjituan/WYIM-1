@@ -31,6 +31,7 @@ import 'package:provider/provider.dart';
 import '../../../chat_kit_client.dart';
 import '../../../helper/chat_message_helper.dart';
 import '../../../helper/navigation_helper.dart';
+import '../../../model/red_packet_claim_tip.dart';
 import '../../../view_model/chat_view_model.dart';
 import 'chat_kit_super_tooltip.dart';
 import 'chat_message_preview.dart';
@@ -38,6 +39,8 @@ import 'chat_message_preview.dart';
 class ChatKitMessagePopMenu {
   static const String _kExtensionForbidRecallKey = 'yxForbidMemberRecall';
   static const String copyMessageId = 'copyMessage';
+  static const String copyMessageDataId = 'copyMessageData';
+  static const String copyMoneyAnalysisDataId = 'copyMoneyAnalysisData';
   static const String saveMessageId = 'saveMessage';
   static const String replyMessageId = 'replyMessage';
   static const String editMessageId = 'editMessage';
@@ -458,11 +461,15 @@ class ChatKitMessagePopMenu {
   }
 
   bool _showQuickReaction(ChatUIConfig? config, ChatMessage message) {
+    if (_isMoneyRelatedMessage(message)) {
+      return false;
+    }
     if (config?.popMenuConfig?.enableQuickReaction == false) {
       return false;
     }
-    if (_isTargetedMessage(message.nimMessage) ||
-        _hasSensitiveAlert(message.nimMessage)) {
+    if (_isTargetedMessage(message.nimMessage)
+        // || _hasSensitiveAlert(message.nimMessage)
+        ) {
       return false;
     }
     final emojis = chatUIConfig?.quickReactionEmojis ?? _kDefaultQuickReactions;
@@ -925,6 +932,9 @@ class ChatKitMessagePopMenu {
   }
 
   bool _shouldShowReadStatus(ChatUIConfig? config, ChatMessage message) {
+    if (_isMoneyRelatedMessage(message)) {
+      return false;
+    }
     if (config?.popMenuConfig?.enableReadStatus == false) {
       return false;
     }
@@ -938,6 +948,29 @@ class ChatKitMessagePopMenu {
     return type == NIMConversationType.p2p ||
         type == NIMConversationType.team ||
         type == NIMConversationType.superTeam;
+  }
+
+  bool _isMoneyRelatedMessage(ChatMessage message) {
+    final nimMessage = message.nimMessage;
+    if (nimMessage.messageType != NIMMessageType.custom) {
+      return false;
+    }
+    if (RedPacketClaimTipData.fromMessage(nimMessage) != null) {
+      return true;
+    }
+    String? raw;
+    try {
+      raw = nimMessage.attachment?.raw;
+    } catch (_) {
+      raw = null;
+    }
+    return ChatMoneyMessage.fromAttachment(
+          customMessageKey: nimMessage.text,
+          raw: raw,
+          fallbackSenderId: nimMessage.senderId,
+          fallbackCreateTime: nimMessage.createTime,
+        ) !=
+        null;
   }
 
   bool _messageHavePined(ChatMessage message) {
@@ -964,6 +997,20 @@ class ChatKitMessagePopMenu {
       return false;
     }
     return message.nimMessage.messageType == NIMMessageType.image;
+  }
+
+  bool _showCopyData(ChatUIConfig? config, ChatMessage message) {
+    if (config?.popMenuConfig?.enableCopy == false) {
+      return false;
+    }
+    return _supportsImageCopy(message);
+  }
+
+  bool _showCopyMoneyAnalysis(ChatMessage message) {
+    if (!NavigationHelper.isDesktop) {
+      return false;
+    }
+    return _isMoneyRelatedMessage(message);
   }
 
   bool _showSave(ChatUIConfig? config, ChatMessage message) {
@@ -1086,9 +1133,9 @@ class ChatKitMessagePopMenu {
     if (!_isTextEditable(message) || !_enableStatus(message)) {
       return false;
     }
-    if (_hasSensitiveAlert(message.nimMessage)) {
-      return false;
-    }
+    // if (_hasSensitiveAlert(message.nimMessage)) {
+    //   return false;
+    // }
     return _canEditMessage(message);
   }
 
@@ -1267,9 +1314,31 @@ class ChatKitMessagePopMenu {
 
   List<Widget> _buildLongPressTipItem(
       BuildContext context, ChatUIConfig? config, ChatMessage message) {
-    // final bool isTextMessage =
-    //     message.nimMessage.messageType == NIMMessageType.text;
-    final firstRowList = [
+    // 红包 / 转账相关消息：菜单仅保留「回复」「删除」
+    final List<Map<String, String>> firstRowList;
+    if (_isMoneyRelatedMessage(message)) {
+      firstRowList = [
+        if (_showReply(config, message))
+          {
+            "label": S.of(context).chatMessageActionReply,
+            "id": replyMessageId,
+            "icon": "images/ic_chat_reply.svg"
+          },
+        if (_showCopyMoneyAnalysis(message))
+          {
+            "label": S.of(context).chatMessageActionCopyMoneyAnalysis,
+            "id": copyMoneyAnalysisDataId,
+            "icon": "images/ic_chat_copy.svg"
+          },
+        if (config?.popMenuConfig?.enableDelete != false)
+          {
+            "label": S.of(context).chatMessageActionDelete,
+            "id": deleteMessageId,
+            "icon": "images/ic_chat_delete.svg"
+          },
+      ];
+    } else {
+      firstRowList = [
       // if (isTextMessage)
       //   {
       //     "label": MaterialLocalizations.of(context).selectAllButtonLabel,
@@ -1280,6 +1349,12 @@ class ChatKitMessagePopMenu {
         {
           "label": S.of(context).chatMessageActionCopy,
           "id": copyMessageId,
+          "icon": "images/ic_chat_copy.svg"
+        },
+      if (_showCopyData(config, message))
+        {
+          "label": S.of(context).chatMessageActionCopyData,
+          "id": copyMessageDataId,
           "icon": "images/ic_chat_copy.svg"
         },
       if (_showSave(config, message))
@@ -1365,7 +1440,8 @@ class ChatKitMessagePopMenu {
           "id": revokeMessageId,
           "icon": "images/ic_chat_revoke.svg"
         }
-    ];
+      ];
+    }
     return firstRowList
         .map(
           (item) => itemInkWell(
@@ -1470,6 +1546,16 @@ class ChatKitMessagePopMenu {
       case copyMessageId:
         if (popMenuAction?.onMessageCopy != null) {
           popMenuAction?.onMessageCopy!(message);
+        }
+        break;
+      case copyMessageDataId:
+        if (popMenuAction?.onMessageCopyData != null) {
+          popMenuAction?.onMessageCopyData!(message);
+        }
+        break;
+      case copyMoneyAnalysisDataId:
+        if (popMenuAction?.onMessageCopyMoneyAnalysis != null) {
+          popMenuAction?.onMessageCopyMoneyAnalysis!(message);
         }
         break;
       case saveMessageId:

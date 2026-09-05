@@ -29,6 +29,16 @@ class ChatKitMessageNotificationState
   initState() {
     super.initState();
     _checkMessageAttachment();
+    _purgeHiddenNotificationIfNeeded();
+  }
+
+  void _purgeHiddenNotificationIfNeeded() {
+    if (!NotifyHelper.shouldPurgeNotification(widget.message)) {
+      return;
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      NotifyHelper.purgeNotificationLocally(widget.message);
+    });
   }
 
   _checkMessageAttachment() async {
@@ -52,6 +62,9 @@ class ChatKitMessageNotificationState
   @override
   Widget build(BuildContext context) {
     if (!showContent) {
+      return Container();
+    }
+    if (NotifyHelper.shouldPurgeNotification(widget.message)) {
       return Container();
     }
     if (widget.message.attachment is NIMMessageNotificationAttachment) {

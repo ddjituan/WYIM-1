@@ -38,6 +38,9 @@
   "chatMessageVideoSave": "Video saved successfully",
   "chatMessageVideoSaveFail": "Failed to save video",
   "chatMessageActionCopy": "copy",
+  "chatMessageActionCopyData": "Copy data",
+  "chatMessageActionCopyMoneyAnalysis": "Copy analysis data",
+  "chatMessageCopyMoneyAnalysisSuccess": "Data copied",
   "chatMessageActionSave": "save",
   "chatMessageActionReply": "reply",
   "chatMessageActionEdit": "edit",
@@ -942,13 +945,263 @@
 		}
 	}
   ,"bottomInputTooltipMessageTime":"Message time"
+  ,"bottomInputTooltipRedPacket":"Red Packet"
+  ,"bottomInputTooltipTransfer":"Transfer"
   ,"bottomInputToggleAccountType":"Account type"
   ,"bottomInputToggleDeviceInfo":"Device info"
   ,"chatDeviceInfoCopied":"Device info copied"
   ,"chatAccountTypeInternal":"Internal"
   ,"chatAccountTypeNormal":"Normal"
   ,"chatUserLevelNormal":"Normal star"
-  ,"chatUserLevelIntermediate":"Intermediate star"
   ,"chatUserLevelAdvanced":"Advanced star"
   ,"chatUserLevelCore":"Core star"
+  ,"moneyActionSendRedPacket":"Red Packet"
+  ,"moneyActionTransfer":"Transfer"
+  ,"moneyTeamOwnerOnly":"Only the group owner can send red packets and transfers"
+  ,"luckyBagAction":"Lucky Bag"
+  ,"luckyBagSendTitle":"Send Lucky Bag"
+  ,"luckyBagSendAction":"Send"
+  ,"luckyBagPrizeName":"Prize name"
+  ,"luckyBagPrizeNameHint":"Enter prize name"
+  ,"luckyBagPrizeLabel":"Prize"
+  ,"luckyBagWinnerSlotsLabel":"Winner slots"
+  ,"luckyBagEnterPrizeName":"Please enter prize name"
+  ,"luckyBagWinnerCount":"Winners"
+  ,"luckyBagNumRangeHint":"Range 1-200"
+  ,"luckyBagJoinCondition":"Join condition"
+  ,"luckyBagJoinMethod":"Join method"
+  ,"luckyBagNumberLabel":"Lucky bag No.: {id}"
+  ,"@luckyBagNumberLabel":{"placeholders":{"id":{"type":"String"}}}
+  ,"luckyBagCountdownLabel":"Countdown"
+  ,"luckyBagDetailCountdown":"Countdown {mm}:{ss}"
+  ,"@luckyBagDetailCountdown":{"placeholders":{"mm":{"type":"String"},"ss":{"type":"String"}}}
+  ,"luckyBagJoinCodeDisplay":"Join code {code}"
+  ,"@luckyBagJoinCodeDisplay":{"placeholders":{"code":{"type":"String"}}}
+  ,"luckyBagDurationMinutes":"Duration"
+  ,"luckyBagDurationRangeHint":"Range 1-99 minutes"
+  ,"luckyBagMinuteUnit":"min"
+  ,"luckyBagConditionNone":"No requirement"
+  ,"luckyBagConditionFollow":"Follow owner"
+  ,"luckyBagConditionComment":"Post a comment"
+  ,"luckyBagMethodTap":"Tap to join"
+  ,"luckyBagMethodComment":"Comment keyword"
+  ,"luckyBagSelectOption":"Select"
+  ,"luckyBagOwnerOnly":"Only the group owner can send a lucky bag"
+  ,"luckyBagJoinAction":"Join"
+  ,"luckyBagGoJoin":"Join now"
+  ,"luckyBagResultTitle":"Lucky Bag Result"
+  ,"luckyBagResultWinners":"Winners"
+  ,"luckyBagResultEmpty":"No winners this time"
+  ,"luckyBagKnow":"OK"
+  ,"luckyBagJoined":"Joined"
+  ,"luckyBagWinTitle":"Congratulations!"
+  ,"luckyBagWinSubtitle":"Your prize will be delivered soon"
+  ,"luckyBagViewWinnersList":"View winners >"
+  ,"luckyBagContactClaimPrize":"Please contact support to claim your prize!"
+  ,"luckyBagLoseTitle":"No lucky bag this time"
+  ,"luckyBagLoseSubtitle":"Better luck next time~"
+  ,"luckyBagWinnersListTitle":"Winners list"
+  ,"luckyBagWinnersCount":"{count} total"
+  ,"@luckyBagWinnersCount":{"placeholders":{"count":{"type":"int"}}}
+  ,"luckyBagWinnerObtained":"Won"
+  ,"luckyBagDrawing":"Drawing"
+  ,"luckyBagInProgress":"In progress"
+  ,"luckyBagDrawn":"Drawn"
+  ,"luckyBagCountdown":"Draw in {mm}:{ss}"
+  ,"@luckyBagCountdown":{"placeholders":{"mm":{"type":"String"},"ss":{"type":"String"}}}
+  ,"luckyBagWinnerCountLabel":"{count} winner slots"
+  ,"@luckyBagWinnerCountLabel":{"placeholders":{"count":{"type":"int"}}}
+  ,"luckyBagBagCountLabel":"{count} lucky bags"
+  ,"@luckyBagBagCountLabel":{"placeholders":{"count":{"type":"int"}}}
+  ,"luckyBagSendMessageJoinCode":"Send message: {code}"
+  ,"@luckyBagSendMessageJoinCode":{"placeholders":{"code":{"type":"String"}}}
+  ,"luckyBagConditionMet":"Met"
+  ,"luckyBagConditionNotMet":"Not met"
+  ,"luckyBagConditionUnlimited":"No limit"
+  ,"luckyBagJoinFailed":"Failed to join"
+  ,"luckyBagJoinCode":"Join code"
+  ,"luckyBagJoinCodeHint":"Enter join code"
+  ,"luckyBagEnterJoinCode":"Please enter join code"
+  ,"luckyBagFixedWinners":"Fixed winners"
+  ,"luckyBagFixedWinnersHint":"Up to {count}, optional"
+  ,"@luckyBagFixedWinnersHint":{"placeholders":{"count":{"type":"int"}}}
+  ,"luckyBagFixedWinnersSelect":"Select members"
+  ,"luckyBagFixedWinnersOverLimit":"Fixed winners cannot exceed winner count"
+  ,"moneySendRedPacketTitle":"Send Red Packet"
+  ,"moneySendTransferTitle":"Transfer"
+  ,"moneyGreetingDefault":"Best wishes"
+  ,"moneyModeLuck":"Lucky Draw"
+  ,"moneyModeNormal":"Identical Amount"
+  ,"moneyModeExclusive":"Exclusive"
+  ,"moneyExclusiveTo":"Send to"
+  ,"moneyRedPacketCount":"Quantity"
+  ,"moneySingleAmount":"Amount each"
+  ,"moneyTotalAmount":"Total amount"
+  ,"moneyAmount":"Amount"
+  ,"moneyGreeting":"Greeting"
+  ,"moneyFillCount":"Enter quantity"
+  ,"moneyCountUnit":""
+  ,"moneyGroupMemberCount":"{count} members in this group"
+  ,"@moneyGroupMemberCount":{"placeholders":{"count":{"type":"int"}}}
+  ,"moneyRedPacketClaimVisibleHint":"Claimed amounts are visible to group members"
+  ,"moneyRedPacketPayHint":"Can send red packets directly with balance"
+  ,"moneyLoadingMembers":"Loading..."
+  ,"moneySelectMember":"Select"
+  ,"moneySelectExclusive":"Please select recipient"
+  ,"moneyEnterAmount":"Please enter amount"
+  ,"moneyEnterCount":"Please enter quantity"
+  ,"moneyNoMembers":"No members available"
+  ,"moneyRedPacketNormalHint":"{count} packets, total ¥{amount}"
+  ,"@moneyRedPacketNormalHint":{"placeholders":{"count":{"type":"int"},"amount":{"type":"String"}}}
+  ,"moneyRedPacketLuckHint":"Total amount will be split randomly"
+  ,"moneyRedPacketExclusiveHint":"Only selected member can claim"
+  ,"moneyRedPacketSubmit":"Send Packet"
+  ,"moneyRedPacketSingleAmountMax":"Single red packet amount cannot exceed 200 CNY"
+  ,"moneyRedPacketCountExceedsGroup":"Red packet count cannot exceed group members"
+  ,"moneyRedPacketCountExceedsMax":"Red packet count cannot exceed 200"
+  ,"moneyRedPacketRefundHint":"Unclaimed packets refund in 24 hours"
+  ,"moneyRedPacketExpiredRefundHint":"Unclaimed packets will be refunded after expiration"
+  ,"moneyRedPacketExpiredSummary":"This red packet has expired, claimed {claimed}/{total}, ¥{claimedAmount}/{totalAmount} total"
+  ,"@moneyRedPacketExpiredSummary":{"placeholders":{"claimed":{"type":"int"},"total":{"type":"int"},"claimedAmount":{"type":"String"},"totalAmount":{"type":"String"}}}
+  ,"moneyRedPacketExpiredSummaryCountOnly":"This red packet has expired, claimed {claimed}/{total}"
+  ,"@moneyRedPacketExpiredSummaryCountOnly":{"placeholders":{"claimed":{"type":"int"},"total":{"type":"int"}}}
+  ,"moneyTransferTo":"Transfer to {name}"
+  ,"@moneyTransferTo":{"placeholders":{"name":{"type":"String"}}}
+  ,"moneyTransferAddRemark":"Add a note"
+  ,"moneyRemarkHint":"Visible to both parties, up to 60 characters."
+  ,"moneyTransferRemarkTitle":"Transfer note"
+  ,"moneyTransferAmountLabel":"Amount"
+  ,"moneyTransferIdLabel":"ID: {id}"
+  ,"@moneyTransferIdLabel":{"placeholders":{"id":{"type":"String"}}}
+  ,"moneyTransferPayTo":"Transfer to {name}"
+  ,"@moneyTransferPayTo":{"placeholders":{"name":{"type":"String"}}}
+  ,"moneyPay":"Pay"
+  ,"moneyPaymentSuccess":"Payment successful"
+  ,"moneyTransferWaitNameConfirm":"Waiting for {name} to confirm"
+  ,"@moneyTransferWaitNameConfirm":{"placeholders":{"name":{"type":"String"}}}
+  ,"moneyEnterTransferAmount":"Please enter transfer amount"
+  ,"moneyPaying":"Processing payment..."
+  ,"moneyBrandRedPacket":"Red Packet"
+  ,"moneyBrandTransfer":"Transfer"
+  ,"moneyBubbleTransfer":"Transfer"
+  ,"moneyBubbleExpired":"Expired"
+  ,"moneyBubbleAllClaimed":"All claimed"
+  ,"moneyBubbleClaimed":"Claimed"
+  ,"moneyBubbleRefunded":"Refunded"
+  ,"moneyBubbleWasRefunded":"Was refunded"
+  ,"moneyBubbleReceived":"Received"
+  ,"moneyBubblePeerReceived":"Been received"
+  ,"moneyBubbleWaitPeer":"You initiated a transfer"
+  ,"moneyBubbleWaitYou":"Please receive"
+  ,"moneyBubbleNoNeedReceive":"No need to receive"
+  ,"moneyBubbleNoNeedClaim":"No need to claim"
+  ,"moneyTipsYouClaimed":"🧧 You claimed {name}'s red packet"
+  ,"@moneyTipsYouClaimed":{"placeholders":{"name":{"type":"String"}}}
+  ,"moneyTipsYouClaimedOwn":"🧧 You claimed your own red packet"
+  ,"moneyTipsClaimedYours":"🧧 {name} claimed your red packet"
+  ,"@moneyTipsClaimedYours":{"placeholders":{"name":{"type":"String"}}}
+  ,"moneyBubbleExclusiveFor":"Red packet for {name}"
+  ,"@moneyBubbleExclusiveFor":{"placeholders":{"name":{"type":"String"}}}
+  ,"moneyBubbleGroupTransferTo":"Transfer to {name}"
+  ,"@moneyBubbleGroupTransferTo":{"placeholders":{"name":{"type":"String"}}}
+  ,"moneyBubbleGroupTransferToAmount":"Transfer to {name} ¥{amount}"
+  ,"@moneyBubbleGroupTransferToAmount":{"placeholders":{"name":{"type":"String"},"amount":{"type":"String"}}}
+  ,"moneyBubbleGroupTransferFrom":"Transfer from {name}"
+  ,"@moneyBubbleGroupTransferFrom":{"placeholders":{"name":{"type":"String"}}}
+  ,"moneyBubbleGroupTransferFromAmount":"¥{amount} from {name}"
+  ,"@moneyBubbleGroupTransferFromAmount":{"placeholders":{"name":{"type":"String"},"amount":{"type":"String"}}}
+  ,"moneyToastExpired":"This red packet has expired"
+  ,"moneyToastEmpty":"Too slow, all claimed"
+  ,"moneyRedPacketDetailTitle":"Red Packet Details"
+  ,"moneyRedPacketFrom":"Red packet from {name}"
+  ,"@moneyRedPacketFrom":{"placeholders":{"name":{"type":"String"}}}
+  ,"moneySavedToBalance":"Deposited to balance, tap to send red packets >"
+  ,"moneyClaimProgress":"Claimed {claimed}/{total}, ¥{claimedAmount}/{totalAmount}"
+  ,"@moneyClaimProgress":{"placeholders":{"claimed":{"type":"int"},"total":{"type":"int"},"claimedAmount":{"type":"String"},"totalAmount":{"type":"String"}}}
+  ,"moneyClaimProgressCountOnly":"Claimed {claimed}/{total}"
+  ,"@moneyClaimProgressCountOnly":{"placeholders":{"claimed":{"type":"int"},"total":{"type":"int"}}}
+  ,"moneyNoClaimYet":"No one has claimed yet"
+  ,"moneyBestLuck":"Best luck"
+  ,"moneyOpenDetail":"View details >"
+  ,"moneyViewClaimDetail":"View claim details"
+  ,"moneyRedPacketExpiredOnDate":"This red packet expired on {date}"
+  ,"@moneyRedPacketExpiredOnDate":{"placeholders":{"date":{"type":"String"}}}
+  ,"moneyRedPacketExpiredOver24Hours":"This red packet has exceeded 24 hours."
+  ,"moneyClaimedLabel":"Claimed"
+  ,"moneyTransferRejectTitle":"Refund transfer"
+  ,"moneyTransferRejectConfirm":"Refund this transfer?"
+  ,"moneyTransferSelfInit":"You initiated a transfer"
+  ,"moneyTransferReceived":"Received. Funds credited to your balance"
+  ,"moneyTransferRejected":"Refunded to sender"
+  ,"moneyTransferWaitPeer":"Waiting for recipient"
+  ,"moneyTransferGroupObserverInit":"Transfer from {sender} to {receiver}"
+  ,"@moneyTransferGroupObserverInit":{"placeholders":{"sender":{"type":"String"},"receiver":{"type":"String"}}}
+  ,"moneyTransferWaitYou":"Waiting for you to receive"
+  ,"moneyTransferPeerReceived":"Received by recipient"
+  ,"moneyTransferPeerRefunded":"Refunded by recipient"
+  ,"moneyTransferNameReceived":"{name} has received"
+  ,"@moneyTransferNameReceived":{"placeholders":{"name":{"type":"String"}}}
+  ,"moneyTransferNameRefunded":"{name} has refunded"
+  ,"@moneyTransferNameRefunded":{"placeholders":{"name":{"type":"String"}}}
+  ,"moneyConfirmReceive":"Confirm"
+  ,"moneyReceive":"Receive"
+  ,"moneyRefund":"Refund"
+  ,"moneyDone":"Done"
+  ,"moneyTransferExpireHint":"Refunded if not confirmed within 1 day"
+  ,"moneyTransferExpireHintSender":"If not received within 1 day, it will be returned to you. "
+  ,"moneyTransferExpireHintReceiver":"If not confirmed within 1 day, it will be returned. "
+  ,"moneyRemindPeerReceive":"Remind to receive"
+  ,"moneyRemindDialogTitle":"Remind to receive"
+  ,"moneyTransferRemindMessage":"You have a pending transfer"
+  ,"moneyRemindDialogDesc":"A chat message will be sent. The recipient will get a payment reminder (cannot be recalled)."
+  ,"moneyRemindSend":"Send reminder"
+  ,"moneyTransferTime":"Transfer time"
+  ,"moneyTransferStatusLabel":"Transfer status"
+  ,"moneyTransferStatusWaitPeer":"Waiting for recipient"
+  ,"moneyTransferStatusPeerReceived":"Recipient has received"
+  ,"moneyTransferStatusPeerExpiredRefunded":"Recipient expired without receiving, refunded"
+  ,"moneyTransferStatusPeerRefunded":"Recipient has refunded"
+  ,"moneyReceiveTime":"Received time"
+  ,"moneyRefundTime":"Refund time"
+  ,"moneyTransferExpiredRefunded":"{name} did not receive in time, refunded"
+  ,"@moneyTransferExpiredRefunded":{"placeholders":{"name":{"type":"String"}}}
+  ,"moneyTransferSelfExpiredRefunded":"You did not receive in time, refunded"
+  ,"moneyRefundedToBalance":"Refunded to balance"
+  ,"moneyBillDetail":"Bill details"
+  ,"moneyBalanceLabel":"Balance"
+  ,"moneyTransferSavedToBalanceBefore":"Funds deposited to "
+  ,"moneyPaymentMethod":"Payment method"
+  ,"moneyPaymentMethodChange":"Change"
+  ,"moneyOnlyExclusive":"Only {name} can claim"
+  ,"@moneyOnlyExclusive":{"placeholders":{"name":{"type":"String"}}}
+  ,"moneyExclusivePacket":"Exclusive packet"
+  ,"moneyBriefRedPacket":"[Red Packet] {greeting}"
+  ,"@moneyBriefRedPacket":{"placeholders":{"greeting":{"type":"String"}}}
+  ,"moneyBriefTransfer":"[Transfer] {title}"
+  ,"@moneyBriefTransfer":{"placeholders":{"title":{"type":"String"}}}
+  ,"moneyBriefTransferDone":"[Transfer] Completed"
+  ,"moneyConversationRedPacket":"[Red Packet]"
+  ,"moneyConversationTransfer":"[Transfer]"
+  ,"moneyConversationPendingTransfer":"Please receive"
+  ,"moneyRedPacketOf":"{name}'s red packet"
+  ,"@moneyRedPacketOf":{"placeholders":{"name":{"type":"String"}}}
+  ,"moneyClaimFinished":"{count} packets, ¥{amount} total"
+  ,"@moneyClaimFinished":{"placeholders":{"count":{"type":"int"},"amount":{"type":"String"}}}
+  ,"moneyClaimFinishedCountOnly":"{count} packets"
+  ,"@moneyClaimFinishedCountOnly":{"placeholders":{"count":{"type":"int"}}}
+  ,"moneyClaimFinishedWithDuration":"{count} packets, ¥{amount} total, gone in {duration}"
+  ,"@moneyClaimFinishedWithDuration":{"placeholders":{"count":{"type":"int"},"amount":{"type":"String"},"duration":{"type":"String"}}}
+  ,"moneyClaimFinishedWithDurationCountOnly":"{count} packets, gone in {duration}"
+  ,"@moneyClaimFinishedWithDurationCountOnly":{"placeholders":{"count":{"type":"int"},"duration":{"type":"String"}}}
+  ,"moneyGrabDurationSeconds":"{seconds}s"
+  ,"@moneyGrabDurationSeconds":{"placeholders":{"seconds":{"type":"int"}}}
+  ,"moneyGrabDurationMinutes":"{minutes} min"
+  ,"@moneyGrabDurationMinutes":{"placeholders":{"minutes":{"type":"int"}}}
+  ,"moneyGrabDurationMinutesSeconds":"{minutes}m {seconds}s"
+  ,"@moneyGrabDurationMinutesSeconds":{"placeholders":{"minutes":{"type":"int"},"seconds":{"type":"int"}}}
+  ,"moneyGrabDurationHoursMinutes":"{hours}h {minutes}m"
+  ,"@moneyGrabDurationHoursMinutes":{"placeholders":{"hours":{"type":"int"},"minutes":{"type":"int"}}}
+  ,"moneyCurrencyYuan":"CNY"
+  ,"moneyAmountWithUnit":"{amount} CNY"
+  ,"@moneyAmountWithUnit":{"placeholders":{"amount":{"type":"String"}}}
 }

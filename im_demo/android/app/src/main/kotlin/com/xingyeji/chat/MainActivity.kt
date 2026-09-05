@@ -138,6 +138,11 @@ class MainActivity : FlutterActivity() {
                         result.success(null)
                     }
 
+                    "installRegisterNotificationFilter" -> {
+                        RegisterNotificationFilterHelper.installIfNeeded()
+                        result.success(null)
+                    }
+
                     else -> result.notImplemented()
                 }
             }

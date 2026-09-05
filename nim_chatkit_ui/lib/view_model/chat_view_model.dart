@@ -35,12 +35,14 @@ import 'package:nim_chatkit/message/message_revoke_info.dart';
 import 'package:nim_chatkit/repo/chat_message_repo.dart';
 import 'package:nim_chatkit/repo/chat_service_observer_repo.dart';
 import 'package:nim_chatkit_ui/helper/chat_message_helper.dart';
+import 'package:nim_chatkit_ui/helper/chat_message_user_helper.dart';
 import 'package:nim_chatkit_ui/helper/merge_message_helper.dart';
 import 'package:nim_chatkit_ui/helper/thumb_helper.dart';
+import 'package:nim_chatkit_ui/model/red_packet_claim_tip.dart';
+import 'package:nim_chatkit_ui/model/sticker_attachment.dart';
 import 'package:nim_chatkit_ui/services/media_auto_download_policy.dart';
 import 'package:nim_chatkit_ui/services/media_settings_service.dart';
 import 'package:nim_core_v2/nim_core.dart';
-import 'package:nim_chatkit_ui/model/sticker_attachment.dart';
 import 'package:nim_chatkit/utils/preference_utils.dart';
 import 'package:nim_teamkit_ui/utils/team_extension_utils.dart';
 import 'package:uuid/uuid.dart';
@@ -501,7 +503,7 @@ class ChatViewModel extends ChangeNotifier {
       ChatMessageRepo.queryTeam(_sessionId!).then((value) {
         if (value.isSuccess) {
           teamInfo = value.data;
-          _updateSensitiveWords(teamInfo?.intro);
+          // _updateSensitiveWords(teamInfo?.intro);
           _updateForbidAddFriend(teamInfo?.serverExtension);
           chatTitle = value.data!.name;
           _info('群资料获取成功 名称:${value.data!.name}');
@@ -862,6 +864,9 @@ class ChatViewModel extends ChangeNotifier {
   final subscriptions = <StreamSubscription>[];
 
   bool _isFilterMessage(NIMMessage message) {
+    if (SystemAccounts.shouldHideMessage(message)) {
+      return true;
+    }
     if (message.messageType == NIMMessageType.notification &&
         message.attachment is NIMMessageNotificationAttachment) {
       var attachment = message.attachment as NIMMessageNotificationAttachment;
@@ -1021,7 +1026,7 @@ class ChatViewModel extends ChangeNotifier {
         if (event.teamId == _sessionId) {
           teamInfo = event;
           chatTitle = event.name;
-          _updateSensitiveWords(teamInfo?.intro);
+          // _updateSensitiveWords(teamInfo?.intro);
           _updateForbidAddFriend(teamInfo?.serverExtension);
           final role = NIMChatCache.instance.myTeamRole();
           _updateMyTeamRole(role);
@@ -1380,6 +1385,101 @@ class ChatViewModel extends ChangeNotifier {
         _refreshQuickCommentsForMessages(List<ChatMessage>.from(messages)));
   }
 
+  Future<String?> _resolveDebugIncomingTeamSenderId() async {
+    if (conversationType != NIMConversationType.team &&
+        conversationType != NIMConversationType.superTeam) {
+      return null;
+    }
+    final selfAccount = IMKitClient.account();
+    final teamId = await sessionId;
+    if (teamId.isEmpty) {
+      return null;
+    }
+
+    final ownerId = teamInfo?.ownerAccountId;
+    if (ownerId?.isNotEmpty == true && ownerId != selfAccount) {
+      return ownerId;
+    }
+
+    final teamType = conversationType == NIMConversationType.superTeam
+        ? NIMTeamType.typeSuper
+        : NIMTeamType.typeNormal;
+
+    String? nextToken;
+    var finished = false;
+    while (!finished) {
+      final option = NIMTeamMemberQueryOption(
+        roleQueryType: NIMTeamMemberRoleQueryType.memberRoleQueryTypeAll,
+        nextToken: nextToken,
+        limit: 100,
+      );
+      try {
+        final result = await NimCore.instance.teamService
+            .getTeamMemberList(teamId, teamType, option);
+        if (!result.isSuccess || result.data == null) {
+          break;
+        }
+        final members = result.data?.memberList;
+        if (members != null) {
+          for (final member in members) {
+            final account = member.accountId;
+            if (account.isNotEmpty && account != selfAccount) {
+              return account;
+            }
+          }
+        }
+        finished = result.data?.finished ?? true;
+        nextToken = result.data?.nextToken;
+        if (nextToken?.isEmpty ?? true) {
+          nextToken = null;
+        }
+        if (!finished && nextToken == null) {
+          finished = true;
+        }
+      } catch (_) {
+        break;
+      }
+    }
+    return null;
+  }
+
+  Future<bool> debugInjectIncomingTeamMessage(
+      {int count = 100, int intervalMs = 30}) async {
+    if (count <= 0 ||
+        conversationType != NIMConversationType.team &&
+            conversationType != NIMConversationType.superTeam) {
+      return false;
+    }
+    final senderId = await _resolveDebugIncomingTeamSenderId();
+    if (senderId == null || senderId.isEmpty) {
+      return false;
+    }
+
+    final now = DateTime.now().millisecondsSinceEpoch;
+    for (var i = 0; i < count; i++) {
+      final content = '临时模拟收到消息 ${i + 1}/$count ${DateTime.now()}';
+      final buildResult = await MessageCreator.createTextMessage(
+          Encrypt.shared.encrypt(content));
+      final msg = buildResult.data;
+      if (!buildResult.isSuccess || msg == null) {
+        return false;
+      }
+      msg.senderId = senderId;
+      msg.conversationId = conversationId;
+      msg.conversationType = conversationType;
+      msg.createTime = now + i;
+
+      final filled = await ChatMessageRepo.fillUserInfo([msg]);
+      final insertList = filled.isNotEmpty ? filled : [ChatMessage(msg)];
+      _insertMessages(insertList, toEnd: false);
+
+      if (i < count - 1 && intervalMs > 0) {
+        await Future.delayed(Duration(milliseconds: intervalMs));
+      }
+    }
+    return true;
+  }
+
   void sendInputNotification(bool isTyping) {
     Map<String, dynamic> content = {typeState: isTyping ? 1 : 0};
     var json = jsonEncode(content);
@@ -1698,20 +1798,21 @@ class ChatViewModel extends ChangeNotifier {
     final body = text.trim();
     final trimmedTitle = title?.trim();
 
-    final bool isPrivilegedMember =
-        conversationType == NIMConversationType.team &&
-            (_myTeamRole == NIMTeamMemberRole.memberRoleOwner ||
-                _myTeamRole == NIMTeamMemberRole.memberRoleManager);
-
-    final bool containsSensitive = !isPrivilegedMember &&
-        _containsSensitiveContent(body, title: trimmedTitle);
-    List<String> sensitiveTargets = <String>[];
-    if (containsSensitive) {
-      sensitiveTargets = await _resolveSensitiveMessageTargets();
-      if (sensitiveTargets.isEmpty) {
-        return;
-      }
-    }
+    // 敏感词检测已关闭
+    // final bool isPrivilegedMember =
+    //     conversationType == NIMConversationType.team &&
+    //         (_myTeamRole == NIMTeamMemberRole.memberRoleOwner ||
+    //             _myTeamRole == NIMTeamMemberRole.memberRoleManager);
+    //
+    // final bool containsSensitive = !isPrivilegedMember &&
+    //     _containsSensitiveContent(body, title: trimmedTitle);
+    // List<String> sensitiveTargets = <String>[];
+    // if (containsSensitive) {
+    //   sensitiveTargets = await _resolveSensitiveMessageTargets();
+    //   if (sensitiveTargets.isEmpty) {
+    //     return;
+    //   }
+    // }
     var aitMap;
 
     if (aitContactsModel?.aitBlocks.isNotEmpty == true) {
@@ -1749,22 +1850,22 @@ class ChatViewModel extends ChangeNotifier {
       if (aitMap != null) {
         msgBuildResult.data!.serverExtension = jsonEncode({
           ChatMessage.keyAitMsg: aitMap,
-          'sensitive_alert': containsSensitive && sensitiveTargets.isNotEmpty
+          // 'sensitive_alert': containsSensitive && sensitiveTargets.isNotEmpty
         });
       }
-      NIMMessageTargetConfig? targetConfig;
-      if (containsSensitive && sensitiveTargets.isNotEmpty) {
-        targetConfig = NIMMessageTargetConfig(
-          receiverIds: sensitiveTargets,
-          inclusive: true,
-          newMemberVisible: false,
-        );
-      }
+      // NIMMessageTargetConfig? targetConfig;
+      // if (containsSensitive && sensitiveTargets.isNotEmpty) {
+      //   targetConfig = NIMMessageTargetConfig(
+      //     receiverIds: sensitiveTargets,
+      //     inclusive: true,
+      //     newMemberVisible: false,
+      //   );
+      // }
       sendMessage(
         msgBuildResult.data!,
         replyMsg: replyMsg,
         pushConfig: pushConfig,
-        targetConfig: targetConfig,
+        // targetConfig: targetConfig,
       );
     }
   }
@@ -1870,7 +1971,7 @@ class ChatViewModel extends ChangeNotifier {
         if (retryVm == null) {
           return;
         }
-        await retryVm.syncModifiedMessageToConversation(message, notify: true);
+        await retryVm.syncModifiedMessageToConversation(message, notify: false);
       });
     }
   }
@@ -2031,6 +2132,58 @@ class ChatViewModel extends ChangeNotifier {
     if (msgBuildResult.isSuccess && msgBuildResult.data != null) {
       sendMessage(msgBuildResult.data!);
     }
+  }
+
+  /// 红包被领取后，插入 tips：领取人 / 发包人看到不同文案
+  Future<void> sendRedPacketClaimTip({
+    required String packetSenderId,
+    required String packetSenderName,
+  }) async {
+    final claimerId = IMKitClient.account();
+    if (claimerId == null ||
+        claimerId.isEmpty ||
+        packetSenderId.isEmpty) {
+      return;
+    }
+
+    var claimerName = await ChatMessageHelper.resolveMemberDisplayName(
+      accountId: claimerId,
+      teamId: conversationType == NIMConversationType.team ||
+              conversationType == NIMConversationType.superTeam
+          ? await sessionId
+          : null,
+    );
+    if (claimerName.isEmpty) {
+      claimerName = claimerId;
+    }
+    final senderName =
+        packetSenderName.isNotEmpty ? packetSenderName : packetSenderId;
+
+    final attachment = RedPacketClaimTipData.buildAttachment(
+      claimerId: claimerId,
+      claimerName: claimerName,
+      packetSenderId: packetSenderId,
+      packetSenderName: senderName,
+    );
+    final msgBuildResult = await MessageCreator.createCustomMessage(
+      '',
+      jsonEncode(attachment),
+    );
+    if (!msgBuildResult.isSuccess || msgBuildResult.data == null) {
+      return;
+    }
+
+    final message = msgBuildResult.data!;
+    message.messageConfig = NIMMessageConfig(
+      unreadEnabled: false,
+      historyEnabled: true,
+    );
+    message.pushConfig = NIMMessagePushConfig(pushEnabled: false);
+
+    sendMessage(
+      message,
+      pushConfig: NIMMessagePushConfig(pushEnabled: false),
+    );
   }
 
   //发送位置消息，不能用位置消息回复其他消息
@@ -2195,7 +2348,6 @@ class ChatViewModel extends ChangeNotifier {
       logStep('S09-读取Global.pushContent后');
     }
 
-    print("ddd==send message push content:${pc.pushContent}");
     logStep('S10-pushContent已设置');
 
     logStep('S11-开始计算basePushEnabled');
@@ -2642,8 +2794,7 @@ class ChatViewModel extends ChangeNotifier {
   }
 
   void _saveNoFriendTips() {
-    MessageCreator.createTipsMessage('你还不是他(她)的好友，请重新申请添加对方，对方通过后，才能聊天。')
-        .then((value) {
+    MessageCreator.createTipsMessage(S.of().notFriendLocalTips).then((value) {
       if (value.isSuccess && value.data != null) {
         // value.data!.config =
         //     NIMCustomMessageConfig(enablePush: false, enableUnreadCount: false);
@@ -2909,7 +3060,7 @@ class ChatViewModel extends ChangeNotifier {
         }
         if (value.code == 104404) {
           ChatMessageRepo.saveTipsMessage(
-              conversationId, '你还不是他(她)的好友，请重新申请添加对方，对方通过后，才能聊天。');
+              conversationId, S.of().notFriendLocalTips);
         }
         if (postScript?.isNotEmpty == true) {
           //处理AI Config

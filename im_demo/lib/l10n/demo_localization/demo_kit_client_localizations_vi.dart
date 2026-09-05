@@ -48,6 +48,66 @@ class DemoKitClientLocalizationsVi extends DemoKitClientLocalizations {
   String get mineCollect => 'Yêu thích';
 
   @override
+  String get mineWallet => 'Ví';
+
+  @override
+  String get walletMyBalance => 'Số dư của tôi';
+
+  @override
+  String get walletBalanceDetails => 'Chi tiết số dư';
+
+  @override
+  String get walletTopUp => 'Nạp tiền';
+
+  @override
+  String get walletWithdraw => 'Rút tiền';
+
+  @override
+  String get walletContactCustomerService =>
+      'Vui lòng liên hệ bộ phận chăm sóc khách hàng';
+
+  @override
+  String get walletDetailsPaused => 'Tạm ngừng mở';
+
+  @override
+  String get walletServiceProvider => 'Dịch vụ này được cung cấp bởi Tenpay';
+
+  @override
+  String get walletBalanceLogRetry => 'Thử lại';
+
+  @override
+  String walletBalanceLogMonthLabel(int year, int month) {
+    return 'Tháng $month/$year';
+  }
+
+  @override
+  String get walletBalanceLogTypeRecharge => 'Nạp tiền';
+
+  @override
+  String get walletBalanceLogTypeRedPacketSend => 'Gửi lì xì';
+
+  @override
+  String get walletBalanceLogTypeRedPacketGrab => 'Lì xì';
+
+  @override
+  String get walletBalanceLogTypeRedPacketRefund => 'Hoàn lì xì';
+
+  @override
+  String get walletBalanceLogTypeTransferSend => 'Chuyển tiền';
+
+  @override
+  String get walletBalanceLogTypeTransferReceive => 'Nhận chuyển khoản';
+
+  @override
+  String get walletBalanceLogTypeTransferReject => 'Hoàn chuyển khoản';
+
+  @override
+  String get walletBalanceLogTypeTransferRefund => 'Hoàn tiền chuyển khoản';
+
+  @override
+  String get walletBalanceLogTypeUnknown => 'Chi tiết số dư';
+
+  @override
   String get mineAbout => 'Giới thiệu 星野集';
 
   @override

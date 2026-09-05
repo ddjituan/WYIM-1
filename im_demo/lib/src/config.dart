@@ -63,6 +63,7 @@ class NIMSDKOptionsConfig {
         mixPushConfig: _buildMixPushConfig(),
         enableMessageNotifierCustomization: true,
         makeNotifyContentProvider: MessageNotificationHelper.buildNotifyContent,
+        makeTickerProvider: MessageNotificationHelper.buildNotifyTicker,
         enableUserInfoProvider: true,
         avatarForMessageNotifierProvider:
             MessageNotificationHelper.buildAvatarForMessageNotifier,

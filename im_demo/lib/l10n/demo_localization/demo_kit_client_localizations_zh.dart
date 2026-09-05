@@ -48,6 +48,65 @@ class DemoKitClientLocalizationsZh extends DemoKitClientLocalizations {
   String get mineCollect => '收藏';
 
   @override
+  String get mineWallet => '钱包';
+
+  @override
+  String get walletMyBalance => '我的零钱';
+
+  @override
+  String get walletBalanceDetails => '零钱明细';
+
+  @override
+  String get walletTopUp => '充值';
+
+  @override
+  String get walletWithdraw => '提现';
+
+  @override
+  String get walletContactCustomerService => '请联系客服处理';
+
+  @override
+  String get walletDetailsPaused => '暂停开放';
+
+  @override
+  String get walletServiceProvider => '本服务由财付通提供';
+
+  @override
+  String get walletBalanceLogRetry => '重试';
+
+  @override
+  String walletBalanceLogMonthLabel(int year, int month) {
+    return '$year年$month月';
+  }
+
+  @override
+  String get walletBalanceLogTypeRecharge => '充值';
+
+  @override
+  String get walletBalanceLogTypeRedPacketSend => '发红包';
+
+  @override
+  String get walletBalanceLogTypeRedPacketGrab => '抢红包';
+
+  @override
+  String get walletBalanceLogTypeRedPacketRefund => '红包退款';
+
+  @override
+  String get walletBalanceLogTypeTransferSend => '转账';
+
+  @override
+  String get walletBalanceLogTypeTransferReceive => '转账收款';
+
+  @override
+  String get walletBalanceLogTypeTransferReject => '转账退还';
+
+  @override
+  String get walletBalanceLogTypeTransferRefund => '转账退款';
+
+  @override
+  String get walletBalanceLogTypeUnknown => '零钱明细';
+
+  @override
   String get mineAbout => '关于星野集';
 
   @override

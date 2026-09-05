@@ -52,6 +52,8 @@ class TeamKitMemberListPage extends StatefulWidget {
 
   final bool disableClickMember;
 
+  final Set<String>? excludeAccountIds;
+
   const TeamKitMemberListPage({
     Key? key,
     required this.tId,
@@ -62,6 +64,7 @@ class TeamKitMemberListPage extends StatefulWidget {
     this.maxSelectCount,
     this.hideOwner = false,
     this.disableClickMember = false,
+    this.excludeAccountIds,
   }) : super(key: key);
 
   @override
@@ -180,6 +183,12 @@ class TeamKitMemberListPageState extends BaseState<TeamKitMemberListPage> {
           memberList = memberList
               ?.where((e) =>
                   e.teamInfo.memberRole != NIMTeamMemberRole.memberRoleOwner)
+              .toList();
+        }
+        final excluded = widget.excludeAccountIds;
+        if (excluded != null && excluded.isNotEmpty) {
+          memberList = memberList
+              ?.where((e) => !excluded.contains(e.teamInfo.accountId))
               .toList();
         }
         final members = memberList ?? <UserInfoWithTeam>[];

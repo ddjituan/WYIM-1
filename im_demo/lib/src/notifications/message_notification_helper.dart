@@ -1,16 +1,21 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:common/encrypt.dart';
 import 'package:common/common.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:im_demo/l10n/S.dart';
+import 'package:nim_chatkit/im_kit_client.dart';
 import 'package:nim_chatkit/model/contact_info.dart';
 import 'package:nim_chatkit/service_locator.dart';
 import 'package:nim_chatkit/services/contact/contact_provider.dart';
 import 'package:nim_chatkit_ui/helper/chat_message_user_helper.dart';
+import 'package:nim_chatkit_ui/l10n/S.dart' as ChatKitL10n;
+import 'package:nim_chatkit_ui/model/red_packet_claim_tip.dart';
 import 'package:nim_chatkit_ui/model/sticker_attachment.dart';
 import 'package:nim_chatkit_ui/model/user_card_attachment.dart';
 import 'package:nim_chatkit_ui/view/input/emoji/emoji.dart';
+import 'package:nim_chatkit_ui/view/money/transfer_bubble_status_text.dart';
 import 'package:nim_core_v2/nim_core.dart';
 import 'package:netease_common_ui/base/default_language.dart';
 
@@ -61,9 +66,33 @@ class MessageNotificationHelper {
     return future;
   }
 
+  static Future<bool> shouldSuppressNotification(NIMMessage message) async {
+    if (shouldSuppressNotificationSync(message)) {
+      return true;
+    }
+    if (message.conversationType == NIMConversationType.p2p) {
+      final targetId = await resolveConversationTargetId(message.conversationId);
+      if (SystemAccounts.isRegisterAccount(targetId)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /// Android 原生通知回调有 500ms 超时，必须走同步判断。
+  static bool shouldSuppressNotificationSync(
+    NIMMessage message, {
+    String? nick,
+  }) {
+    return SystemAccounts.shouldSuppressUserNotification(message, nick: nick);
+  }
+
   static Future<String?> buildNotifyContent(
       String? nick, NIMMessage? message) async {
     if (message == null) {
+      return null;
+    }
+    if (shouldSuppressNotificationSync(message, nick: nick)) {
       return null;
     }
 
@@ -90,10 +119,13 @@ class MessageNotificationHelper {
       final isStickerMessage = StickerAttachment.fromMessage(message) != null;
       if (isStickerMessage) {
         displayText = S.of().notificationMessageTypeSticker;
-      }
-      final isUserCardMessage = UserCardAttachment.fromMessage(message) != null;
-      if (isUserCardMessage) {
-        displayText = S.of().notificationMessageTypeUserCard;
+      } else {
+        final isUserCardMessage = UserCardAttachment.fromMessage(message) != null;
+        if (isUserCardMessage) {
+          displayText = S.of().notificationMessageTypeUserCard;
+        } else {
+          displayText = _buildMoneyNotifyText(message);
+        }
       }
     }
 
@@ -108,10 +140,67 @@ class MessageNotificationHelper {
     return displayText;
   }
 
+  /// Android 通知栏 ticker；返回 null 时不展示该条提醒。
+  static Future<String?> buildNotifyTicker(
+      String? nick, NIMMessage? message) async {
+    if (message != null &&
+        shouldSuppressNotificationSync(message, nick: nick)) {
+      return null;
+    }
+    return buildNotifyContent(nick, message);
+  }
+
+  static String? _buildMoneyNotifyText(NIMMessage message) {
+    String? raw;
+    try {
+      raw = message.attachment?.raw;
+    } catch (_) {
+      raw = null;
+    }
+
+    if (raw != null && raw.isNotEmpty) {
+      try {
+        final decoded = jsonDecode(raw);
+        if (decoded is Map) {
+          final payload = Map<String, dynamic>.from(decoded);
+          if (RedPacketClaimTipData.fromPayloadMap(payload) != null) {
+            return null;
+          }
+        }
+      } catch (_) {}
+    }
+
+    final money = ChatMoneyMessage.fromAttachment(
+      customMessageKey: message.text,
+      raw: raw,
+      fallbackSenderId: message.senderId,
+      fallbackCreateTime: message.createTime,
+    );
+    if (money == null) {
+      return null;
+    }
+
+    final l10n = ChatKitL10n.S.of();
+    if (money.isRedPacket) {
+      final greeting = money.title.trim().isNotEmpty
+          ? money.title.trim()
+          : l10n.moneyGreetingDefault;
+      return l10n.moneyBriefRedPacket(greeting);
+    }
+    if (money.isTransfer) {
+      final accountId = IMKitClient.account() ?? '';
+      return transferConversationPreviewText(money, l10n, accountId);
+    }
+    return money.brief;
+  }
+
   static Future<UserInfoProviderAvatarInfo?> buildAvatarForMessageNotifier(
       NIMSessionType? sessionType, String? sessionId) async {
     if (sessionId?.isNotEmpty != true) {
       return fallbackAvatarInfo;
+    }
+    if (SystemAccounts.isRegisterAccount(sessionId)) {
+      return null;
     }
     final normalizedSessionId = sessionId!;
     final url = await _resolveAvatarUrl(sessionType, normalizedSessionId);
@@ -126,6 +215,10 @@ class MessageNotificationHelper {
 
   static Future<String?> buildDisplayNameForMessageNotifier(
       String? account, String? sessionId, NIMSessionType? sessionType) async {
+    if (SystemAccounts.isRegisterAccount(account) ||
+        SystemAccounts.isRegisterAccount(sessionId)) {
+      return null;
+    }
     if (account?.isNotEmpty == true) {
       switch (sessionType) {
         case NIMSessionType.team:
@@ -151,6 +244,9 @@ class MessageNotificationHelper {
     if (message == null) {
       return null;
     }
+    if (shouldSuppressNotificationSync(message)) {
+      return null;
+    }
     final conversationType = message.conversationType;
     final targetId = await resolveConversationTargetId(message.conversationId);
     if (targetId == null) {
@@ -170,6 +266,9 @@ class MessageNotificationHelper {
 
   static Future<MessageNotificationData?> buildLocalNotificationData(
       NIMMessage message) async {
+    if (await shouldSuppressNotification(message)) {
+      return null;
+    }
     final conversationType = message.conversationType;
     final senderId = message.senderId;
     if (conversationType == null || senderId == null) {
