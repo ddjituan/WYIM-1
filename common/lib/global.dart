@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:nim_conversationkit_ui/model/conversation_info.dart';
 import 'package:nim_conversationkit_ui/view_model/conversation_view_model.dart';
 import 'package:nim_core_v2/nim_core.dart';
@@ -10,7 +11,12 @@ class Global {
 
   static String appVersion = "090601";
 
-  static String appBundleId = "com.zhiyexintuijian.chat";
+  static late String appBundleId;
+
+  static Future<void> initAppInfo() async {
+    final packageInfo = await PackageInfo.fromPlatform();
+    appBundleId = packageInfo.packageName;
+  }
 
   static ConversationViewModel? conversationViewModel;
 

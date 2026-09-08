@@ -190,6 +190,7 @@ void _installErrorFilters() {
 void main(List<String> args) {
   _runWithGlobalGuard(() async {
     WidgetsFlutterBinding.ensureInitialized();
+    await Global.initAppInfo();
     // .addPostFrameCallback((timeStamp) {
     //   //初始化位置消息插件
     //   ChatKitLocation.instance.init(
