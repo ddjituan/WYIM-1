@@ -199,38 +199,6 @@ class _MinePageState extends State<MinePage> {
                 ),
               ),
             ),
-            // _divider(),
-            // CardBackground(
-            //   child: Column(
-            //     children: ListTile.divideTiles(
-            //       context: context,
-            //       tiles: [
-            //         ListTile(
-            //           contentPadding:
-            //               const EdgeInsets.symmetric(horizontal: 20),
-            //           leading: CommonSvgPicture.asset(
-            //             'assets/ic_collect.svg',
-            //             width: 24,
-            //           ),
-            //           title: Text(
-            //             S.of(context).mineCollect,
-            //             style: const TextStyle(
-            //               fontSize: 16,
-            //               color: CommonColors.color_333333,
-            //             ),
-            //           ),
-            //           trailing: arrow,
-            //           onTap: () {
-            //             NavigationHelper.pushNamed(
-            //               context,
-            //               RouterConstants.PATH_CHAT_COLLECTION_LIST_PAGE,
-            //             );
-            //           },
-            //         ),
-            //       ],
-            //     ).toList(),
-            //   ),
-            // ),
             if (Global.enableMoneyFeatures) ...[
               _divider(),
               ListTile(

@@ -788,7 +788,7 @@ class _PersonalInfoPage extends StatelessWidget {
             ),
           ),
           if (userInfo.gender == CustomUserType.admin &&
-              CommonUIDefaultLanguage.commonDefaultLanguage == languageZh) ...[
+              Global.pushLanguage == 'zh') ...[
             CardBackground(
               child: ListTile(
                 title: Text(S.of(context).enterpriseAuthTitle),

@@ -20,10 +20,10 @@ class Global {
 
   static ConversationViewModel? conversationViewModel;
 
-  static bool isOut = false;
+  static bool isOut = true;
 
   static bool enableNormalRevoke = true;
-  static bool enableVoiceToText = true;
+  static bool enableVoiceToText = false;
 
   static bool enableMoneyFeatures = true;
 
@@ -58,9 +58,9 @@ class Global {
         )
       : null;
 
-  static String pushLanguage = 'zh';
+  // static String pushLanguage = 'zh';
   // static String pushLanguage = 'en';
-  // static String pushLanguage = 'vi';
+  static String pushLanguage = 'vi';
   static String dirName = "laicaiIM";
   static bool useInviteCode = false;
   static bool get useProxy => pushLanguage == 'zh';
