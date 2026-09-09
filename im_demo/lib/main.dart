@@ -255,7 +255,7 @@ void main(List<String> args) {
             await windowManager.center();
           }
           if (Platform.isWindows) {
-            await windowManager.setTitle('星野集');
+            await windowManager.setTitle('测试服');
           }
           _logStartupInfo('Calling windowManager.show');
           await windowManager.show();
@@ -311,7 +311,7 @@ class _MainAppState extends State<MainApp> with TrayListener {
       await windowManager.show();
       await windowManager.focus();
       if (Platform.isWindows) {
-        await windowManager.setTitle('星野集');
+        await windowManager.setTitle('测试服');
       }
     } catch (e, stack) {
       _logStartupError('_showAndFocusMainWindow failed', e, stack);
