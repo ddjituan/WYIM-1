@@ -8,6 +8,8 @@ import 'package:nim_chatkit/im_kit_client.dart';
 import 'package:nim_core_v2/nim_core.dart';
 import 'package:im_demo/l10n/S.dart';
 
+import '../../auth/auth_form_fields.dart';
+import '../../auth/auth_form_helpers.dart';
 import '../../auth/auth_input_formatters.dart';
 import '../../auth/auth_response_messages.dart';
 import '../../auth/auth_validators.dart';
@@ -33,26 +35,20 @@ class _SecurityChangeSafePasswordPageState
   String? _newError;
   String? _confirmError;
 
-  bool _showOldPwd = false;
-  bool _showNewPwd = false;
-  bool _showConfirmPwd = false;
+  final ValueNotifier<bool> _canSubmitNotifier = ValueNotifier(false);
+  final AuthFormDebouncer _formDebouncer = AuthFormDebouncer();
 
   bool _isSubmitting = false;
-  bool _canSubmit = false;
 
   @override
   void initState() {
     super.initState();
-    _oldPwdCtrl.addListener(_updateSubmitState);
-    _newPwdCtrl.addListener(_updateSubmitState);
-    _confirmCtrl.addListener(_updateSubmitState);
   }
 
   @override
   void dispose() {
-    _oldPwdCtrl.removeListener(_updateSubmitState);
-    _newPwdCtrl.removeListener(_updateSubmitState);
-    _confirmCtrl.removeListener(_updateSubmitState);
+    _formDebouncer.dispose();
+    _canSubmitNotifier.dispose();
     _oldPwdCtrl.dispose();
     _newPwdCtrl.dispose();
     _confirmCtrl.dispose();
@@ -62,76 +58,96 @@ class _SecurityChangeSafePasswordPageState
     super.dispose();
   }
 
-  void _updateSubmitState() {
-    final oldValid = _validateOld(force: false);
-    final newValid = _validateNew(force: false);
-    final confirmValid = _validateConfirm(force: false);
-    final canSubmit = oldValid && newValid && confirmValid;
+  void _onFormChanged() {
+    _refreshCanSubmit();
+    _formDebouncer.run(_refreshFieldErrors);
+  }
+
+  void _refreshCanSubmit() {
+    final next = AuthFormReadiness.safePasswordChange(
+      oldPassword: _oldPwdCtrl.text,
+      newPassword: _newPwdCtrl.text,
+      confirm: _confirmCtrl.text,
+    );
+    if (_canSubmitNotifier.value != next) {
+      _canSubmitNotifier.value = next;
+    }
+  }
+
+  void _refreshFieldErrors({bool force = false}) {
     if (!mounted) {
       return;
     }
-    setState(() {
-      _canSubmit = canSubmit;
-    });
-  }
-
-  bool _validateOld({required bool force}) {
-    final value = _oldPwdCtrl.text;
-    final error = AuthValidators.validateSafePasswordLegacy(
-      context,
-      value,
-      allowEmpty: !force,
-      requiredMessage: force ? S.of(context).changeSafePasswordOldRequired : null,
-    );
-    if (!mounted) {
-      return error == null;
+    final oldError = _oldErrorFor(force: force);
+    final newError = _newErrorFor(force: force);
+    final confirmError = _confirmErrorFor(force: force);
+    if (oldError == _oldError &&
+        newError == _newError &&
+        confirmError == _confirmError) {
+      return;
     }
     setState(() {
-      _oldError = error;
+      _oldError = oldError;
+      _newError = newError;
+      _confirmError = confirmError;
     });
-    return error == null;
   }
 
-  bool _validateNew({required bool force}) {
+  String? _oldErrorFor({required bool force}) {
+    if (!force && !_oldFocus.hasFocus) {
+      return _oldError;
+    }
+    return AuthValidators.validateSafePasswordLegacy(
+      context,
+      _oldPwdCtrl.text,
+      allowEmpty: !force,
+      requiredMessage:
+          force ? S.of(context).changeSafePasswordOldRequired : null,
+    );
+  }
+
+  String? _newErrorFor({required bool force}) {
+    if (!force && !_newFocus.hasFocus) {
+      return _newError;
+    }
     final value = _newPwdCtrl.text;
-    final s = S.of(context);
     final error = AuthValidators.validateChangeSafePassword(
       context,
       value,
       allowEmpty: !force,
       account: IMKitClient.account(),
     );
-    String? nextError = error;
-    if (nextError == null &&
-        value.isNotEmpty &&
-        value == _oldPwdCtrl.text) {
-      nextError = s.changeSafePasswordNewSameAsOld;
+    if (error == null && value.isNotEmpty && value == _oldPwdCtrl.text) {
+      return S.of(context).changeSafePasswordNewSameAsOld;
     }
-    if (!mounted) {
-      return nextError == null;
-    }
-    setState(() {
-      _newError = nextError;
-    });
-    return nextError == null;
+    return error;
   }
 
-  bool _validateConfirm({required bool force}) {
+  String? _confirmErrorFor({required bool force}) {
+    if (!force && !_confirmFocus.hasFocus) {
+      return _confirmError;
+    }
     final value = _confirmCtrl.text.trim();
-    String? error;
     final s = S.of(context);
     if (value.isEmpty) {
-      error = force ? s.registerConfirmRequired : null;
-    } else if (value != _newPwdCtrl.text.trim()) {
-      error = s.registerConfirmMismatch;
+      return force ? s.registerConfirmRequired : null;
     }
-    if (!mounted) {
-      return error == null;
+    if (value != _newPwdCtrl.text.trim()) {
+      return s.registerConfirmMismatch;
     }
+    return null;
+  }
+
+  bool _validateAllForSubmit() {
+    final oldError = _oldErrorFor(force: true);
+    final newError = _newErrorFor(force: true);
+    final confirmError = _confirmErrorFor(force: true);
     setState(() {
-      _confirmError = error;
+      _oldError = oldError;
+      _newError = newError;
+      _confirmError = confirmError;
     });
-    return error == null;
+    return oldError == null && newError == null && confirmError == null;
   }
 
   InputDecoration _inputDecoration(String hint) {
@@ -164,57 +180,6 @@ class _SecurityChangeSafePasswordPageState
     );
   }
 
-  Widget _buildVisibilitySuffix({
-    required bool visible,
-    required VoidCallback onToggle,
-    required TextEditingController controller,
-    required BuildContext context,
-  }) {
-    if (controller.text.isEmpty) {
-      return const SizedBox.shrink();
-    }
-    final List<Widget> actions = [
-      InkWell(
-        onTap: () {
-          controller.clear();
-          _updateSubmitState();
-        },
-        child: Container(
-          color: Colors.transparent,
-          height: 40,
-          child: const Icon(
-            Icons.close,
-            size: 18,
-            color: Color(0xFFB8BCC4),
-          ),
-        ),
-      ),
-      const SizedBox(width: 4),
-      InkWell(
-        onTap: () {
-          setState(onToggle);
-        },
-        child: Container(
-          color: Colors.transparent,
-          height: 40,
-          child: Icon(
-            Icons.visibility_outlined,
-            size: 20,
-            color: visible
-                ? Theme.of(context).primaryColor
-                : const Color(0xFFB8BCC4),
-          ),
-        ),
-      ),
-      const SizedBox(width: 12),
-    ];
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: actions,
-      mainAxisAlignment: MainAxisAlignment.end,
-    );
-  }
-
   Widget _buildError(String? error) {
     return AnimatedSwitcher(
       duration: const Duration(milliseconds: 150),
@@ -240,10 +205,7 @@ class _SecurityChangeSafePasswordPageState
   Future<void> _handleSubmit() async {
     FocusScope.of(context).unfocus();
     final s = S.of(context);
-    final oldValid = _validateOld(force: true);
-    final newValid = _validateNew(force: true);
-    final confirmValid = _validateConfirm(force: true);
-    if (!oldValid || !newValid || !confirmValid) {
+    if (!_validateAllForSubmit()) {
       return;
     }
 
@@ -312,87 +274,60 @@ class _SecurityChangeSafePasswordPageState
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const SizedBox(height: 12),
-                TextField(
+                AuthObscuredTextField(
                   controller: _oldPwdCtrl,
                   focusNode: _oldFocus,
-                  decoration:
-                      _inputDecoration(s.changeSafePasswordOldHint).copyWith(
-                    suffixIcon: _buildVisibilitySuffix(
-                      visible: _showOldPwd,
-                      onToggle: () {
-                        _showOldPwd = !_showOldPwd;
-                      },
-                      controller: _oldPwdCtrl,
-                      context: context,
-                    ),
-                  ),
-                  obscureText: !_showOldPwd,
+                  decoration: _inputDecoration(s.changeSafePasswordOldHint),
                   textInputAction: Platform.isIOS
                       ? TextInputAction.done
                       : TextInputAction.none,
                   inputFormatters: [
-                    AuthInputFormatters.safePasswordLegacy,
+                    AuthInputFormatters.safePassword,
                   ],
+                  onChanged: _onFormChanged,
                   onSubmitted: (_) => _newFocus.requestFocus(),
                 ),
                 _buildError(_oldError),
                 const SizedBox(height: 12),
-                TextField(
+                AuthObscuredTextField(
                   controller: _newPwdCtrl,
                   focusNode: _newFocus,
-                  decoration:
-                      _inputDecoration(s.changeSafePasswordNewHint).copyWith(
-                    suffixIcon: _buildVisibilitySuffix(
-                      visible: _showNewPwd,
-                      onToggle: () {
-                        _showNewPwd = !_showNewPwd;
-                      },
-                      controller: _newPwdCtrl,
-                      context: context,
-                    ),
-                  ),
-                  obscureText: !_showNewPwd,
+                  decoration: _inputDecoration(s.changeSafePasswordNewHint),
                   textInputAction: Platform.isIOS
                       ? TextInputAction.done
                       : TextInputAction.none,
                   inputFormatters: [
                     AuthInputFormatters.safePassword,
                   ],
+                  onChanged: _onFormChanged,
                   onSubmitted: (_) => _confirmFocus.requestFocus(),
                 ),
                 _buildError(_newError),
                 const SizedBox(height: 12),
-                TextField(
+                AuthObscuredTextField(
                   controller: _confirmCtrl,
                   focusNode: _confirmFocus,
-                  decoration: _inputDecoration(s.changeSafePasswordConfirmHint)
-                      .copyWith(
-                    suffixIcon: _buildVisibilitySuffix(
-                      visible: _showConfirmPwd,
-                      onToggle: () {
-                        _showConfirmPwd = !_showConfirmPwd;
-                      },
-                      controller: _confirmCtrl,
-                      context: context,
-                    ),
-                  ),
-                  obscureText: !_showConfirmPwd,
+                  decoration: _inputDecoration(s.changeSafePasswordConfirmHint),
                   textInputAction: Platform.isIOS
                       ? TextInputAction.done
                       : TextInputAction.none,
                   inputFormatters: [
                     AuthInputFormatters.safePassword,
                   ],
+                  onChanged: _onFormChanged,
                   onSubmitted: (_) => _handleSubmit(),
                 ),
                 _buildError(_confirmError),
                 const SizedBox(height: 32),
-                SizedBox(
-                  width: double.infinity,
-                  height: 48,
-                  child: ElevatedButton(
-                    onPressed:
-                        !_canSubmit || _isSubmitting ? null : _handleSubmit,
+                ValueListenableBuilder<bool>(
+                  valueListenable: _canSubmitNotifier,
+                  builder: (context, canSubmit, _) {
+                    return SizedBox(
+                      width: double.infinity,
+                      height: 48,
+                      child: ElevatedButton(
+                        onPressed:
+                            !canSubmit || _isSubmitting ? null : _handleSubmit,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF337EFF),
                       disabledBackgroundColor: const Color(0xFFD5D8DC),
@@ -418,7 +353,9 @@ class _SecurityChangeSafePasswordPageState
                               fontWeight: FontWeight.w600,
                             ),
                           ),
-                  ),
+                      ),
+                    );
+                  },
                 ),
               ],
             ),

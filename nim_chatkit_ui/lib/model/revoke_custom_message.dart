@@ -197,10 +197,10 @@ class RevokeCustomMessageData {
     if (isViewer) {
       return _selfPronoun(i18n);
     }
-    if (nickname?.isNotEmpty == true) {
-      return nickname!;
-    }
-    return fallbackId;
+    return DisplayNameHelper.resolve(
+      displayName: nickname,
+      accountId: fallbackId,
+    );
   }
 
   String _selfPronoun(ChatKitClientLocalizations i18n) {

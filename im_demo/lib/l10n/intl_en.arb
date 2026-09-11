@@ -211,7 +211,7 @@
   "notificationForegroundSound": "Sound alerts",
   "notificationForegroundVibrate": "Vibration alerts",
   "forgotHintAccount": "Account",
-  "forgotHintSafePassword": "Security password (8-20 characters)",
+  "forgotHintSafePassword": "Security password (8 digits)",
   "forgotHintNewPassword": "New password must be 8-20 characters with upper/lowercase letters and numbers",
   "forgotHintConfirmPassword": "Confirm new password",
   "forgotButtonReset": "Reset password",
@@ -230,12 +230,13 @@
   "loginAccountRule": "*Account must be 6-20 characters, letters and numbers",
   "loginPasswordRule": "*Password must be 8-20 characters and include letters and numbers",
   "newPasswordRule": "Invalid new password format (must include numbers, uppercase and lowercase letters)",
-  "passwordSameAsAccountRule": "Login password cannot be the same as the account",
-  "newPasswordSameAsAccountRule": "New password cannot be the same as the account",
+  "passwordSameAsAccountRule": "Login password cannot match part of the account",
+  "newPasswordSameAsAccountRule": "New password cannot match part of the account",
   "accountContainsSafePasswordRule": "*Account cannot contain the security password",
+  "accountContainsLoginPasswordRule": "*Account cannot contain the login password",
   "newSafePasswordRule": "Invalid security password format (must include numbers, uppercase and lowercase letters)",
-  "safePasswordLengthRule": "Security password must be 8-20 characters",
-  "safePasswordSameAsAccountRule": "Security password cannot be the same as the account",
+  "safePasswordLengthRule": "Security password must be 8 digits",
+  "safePasswordSameAsAccountRule": "Security password cannot match part of the account",
   "safePasswordSameAsLoginPasswordRule": "Security password cannot be the same as the login password",
   "loginRememberPassword": "Remember password",
   "loginForgotPassword": "Forgot password?",
@@ -253,7 +254,7 @@
   "registerHintPassword": "Password (8-20 chars, upper/lowercase & numbers)",
   "registerHintConfirmPassword": "Confirm password",
   "registerSafeNote": "The security password can be used for new device login verification and resetting the login password.",
-  "registerHintSafePassword": "Security password (8-20 chars, upper/lowercase & numbers)",
+  "registerHintSafePassword": "Security password (8 digits)",
   "registerHintSafeConfirm": "Confirm security password",
   "registerNicknameHint": "Nickname",
   "registerConfirmRequired": "*Please enter the password again",
@@ -294,10 +295,10 @@
   "verifyWaySafePasswordSubtitle": "Enter the 8-digit security password to complete verification.",
   "authSubmitButton": "Submit",
   "safePasswordVerifyTitle": "Security password verification",
-  "safePasswordVerifyInstruction": "Please enter the bound 8-20 character security password to complete verification.",
-  "safePasswordFieldHint": "Security password (8-20 characters)",
-  "safePasswordErrorRequired": "*Please enter the 8-20 character security password",
-  "safePasswordErrorDigitsOnly": "*The security password must be 8-20 characters",
+  "safePasswordVerifyInstruction": "Please enter the bound 8-digit security password to complete verification.",
+  "safePasswordFieldHint": "Security password (8 digits)",
+  "safePasswordErrorRequired": "*Please enter the 8-digit security password",
+  "safePasswordErrorDigitsOnly": "*The security password must be 8 digits",
   "safePasswordErrorRule": "*The security password cannot be identical or sequential digits",
   "verifyErrorUserNotExist": "User does not exist",
   "verifyErrorPasswordIncorrect": "Incorrect password",
@@ -343,15 +344,16 @@
   "resetPasswordLengthRule": "New password must be 8-20 characters",
   "resetPasswordFormatRule": "Invalid new password format (must include numbers, uppercase and lowercase letters)",
   "forgotAccountNotExist": "Account does not exist",
+  "forgotFeatureMaintenance": "This feature is under maintenance!",
   "commonServiceExceptionShort": "Service error",
   "registerAccountLengthRule": "Account must be 6-20 characters",
   "registerAccountFormatRule": "Invalid account format (must include letters and numbers)",
   "registerAccountExists": "Account already exists",
   "registerPasswordLengthRule": "Login password must be 8-20 characters",
   "registerPasswordFormatRule": "Invalid login password format (must include numbers, uppercase and lowercase letters)",
-  "registerSafePasswordLengthRule": "Security password must be 8-20 characters",
-  "registerSafePasswordFormatRule": "Invalid security password format (must include numbers, uppercase and lowercase letters)",
-  "registerSafePasswordDigitsRule": "Security password must be 8-20 characters",
+  "registerSafePasswordLengthRule": "Security password must be 8 digits",
+  "registerSafePasswordFormatRule": "Security password must be 8 digits",
+  "registerSafePasswordDigitsRule": "Security password must be 8 digits",
   "registerSafePasswordDuplicateRule": "Security password cannot be identical characters",
   "registerSafePasswordSequenceRule": "Security password cannot be sequential characters",
   "registerNicknameLengthRule": "Nickname must be 1-64 characters"
@@ -380,20 +382,20 @@
   ,"changePasswordTitle": "Change login password"
   ,"changePasswordInstruction": "Verify your account to set a new password."
   ,"changePasswordOldHint": "Enter current password"
-  ,"changePasswordSafeHint": "Enter security password (8-20 characters)"
+  ,"changePasswordSafeHint": "Enter security password (8 digits)"
   ,"changePasswordNewHint": "New password (8-20 chars, upper/lowercase & numbers)"
   ,"changePasswordConfirmHint": "Confirm new login password"
   ,"changePasswordSubmit": "Confirm change"
   ,"changePasswordSuccess": "Password changed successfully. Please sign in again!"
   ,"changePasswordOldIncorrect": "Incorrect current password"
   ,"changeSafePasswordTitle": "Change security password"
-  ,"changeSafePasswordOldHint": "Current security password (8-20 characters)"
+  ,"changeSafePasswordOldHint": "Current security password"
   ,"changeSafePasswordOldRequired": "*Please enter the current security password"
-  ,"changeSafePasswordNewHint": "New security password (8-20 chars, upper/lowercase & numbers)"
-  ,"changeSafePasswordConfirmHint": "Confirm new security password (8-20 chars, upper/lowercase & numbers)"
+  ,"changeSafePasswordNewHint": "New security password (8 digits)"
+  ,"changeSafePasswordConfirmHint": "Confirm new security password (8 digits)"
   ,"changeSafePasswordSuccess": "Security password updated successfully"
   ,"changeSafePasswordOldIncorrect": "Incorrect old password"
-  ,"changeSafePasswordLengthRule": "New password must be 8-20 characters"
+  ,"changeSafePasswordLengthRule": "New password must be 8 digits"
   ,"changeSafePasswordDuplicateRule": "New password cannot be identical characters"
   ,"changeSafePasswordSequenceRule": "New password cannot be sequential characters"
   ,"changeSafePasswordFormatRule": "Invalid new password format (must include numbers, uppercase and lowercase letters)"

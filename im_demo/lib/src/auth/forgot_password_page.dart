@@ -7,6 +7,8 @@ import 'package:flutter/services.dart';
 import 'package:im_demo/desktop/windows_toolbar.dart';
 import 'package:im_demo/l10n/S.dart';
 
+import 'auth_form_fields.dart';
+import 'auth_form_helpers.dart';
 import 'auth_input_formatters.dart';
 import 'auth_models.dart';
 import 'auth_validators.dart';
@@ -43,49 +45,45 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
   String? _passwordError;
   String? _confirmError;
 
-  bool _showSafePassword = false;
-  bool _showPassword = false;
-  bool _showConfirmPassword = false;
+  final ValueNotifier<bool> _canSubmitNotifier = ValueNotifier(false);
+  final AuthFormDebouncer _formDebouncer = AuthFormDebouncer();
 
   bool _isSubmitting = false;
-  bool _canSubmit = false;
 
   @override
   void initState() {
     super.initState();
-    _accountCtrl.addListener(_updateSubmitState);
-    _safePasswordCtrl.addListener(_updateSubmitState);
-    _passwordCtrl.addListener(_updateSubmitState);
-    _confirmCtrl.addListener(_updateSubmitState);
     _accountFocus.addListener(() {
       if (_accountFocus.hasFocus) {
-        _validateAccount();
+        _formDebouncer.cancel();
+        _refreshFieldErrors();
       }
     });
     _safePasswordFocus.addListener(() {
       if (_safePasswordFocus.hasFocus) {
-        _validateSafePassword();
+        _formDebouncer.cancel();
+        _refreshFieldErrors();
       }
     });
     _passwordFocus.addListener(() {
       if (_passwordFocus.hasFocus) {
-        _validatePassword();
+        _formDebouncer.cancel();
+        _refreshFieldErrors();
       }
     });
     _confirmFocus.addListener(() {
       if (_confirmFocus.hasFocus) {
-        _validateConfirm();
+        _formDebouncer.cancel();
+        _refreshFieldErrors();
       }
     });
-    _updateSubmitState();
+    _onFormChanged();
   }
 
   @override
   void dispose() {
-    _accountCtrl.removeListener(_updateSubmitState);
-    _safePasswordCtrl.removeListener(_updateSubmitState);
-    _passwordCtrl.removeListener(_updateSubmitState);
-    _confirmCtrl.removeListener(_updateSubmitState);
+    _formDebouncer.dispose();
+    _canSubmitNotifier.dispose();
     _accountCtrl.dispose();
     _safePasswordCtrl.dispose();
     _passwordCtrl.dispose();
@@ -97,117 +95,132 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
     super.dispose();
   }
 
-  void _updateSubmitState() {
-    final account = _accountCtrl.text.trim();
-    final accountValid = AuthValidators.isAccountValid(
-      context,
-      account,
+  void _onFormChanged() {
+    _refreshCanSubmit();
+    _formDebouncer.run(_refreshFieldErrors);
+  }
+
+  void _refreshCanSubmit() {
+    final next = AuthFormReadiness.forgotPassword(
+      account: _accountCtrl.text,
       safePassword: _safePasswordCtrl.text,
+      password: _passwordCtrl.text,
+      confirm: _confirmCtrl.text,
     );
-    final safeValid = AuthValidators.isSafePasswordLegacyValid(
-      context,
-      _safePasswordCtrl.text,
-    );
-    final passwordValid = AuthValidators.isPasswordValid(
-      context,
-      _passwordCtrl.text,
-      account: account,
-    );
-    final confirmValid =
-        _confirmCtrl.text.isNotEmpty && _confirmCtrl.text == _passwordCtrl.text;
+    if (_canSubmitNotifier.value != next) {
+      _canSubmitNotifier.value = next;
+    }
+  }
+
+  void _refreshFieldErrors({bool force = false}) {
     if (!mounted) {
       return;
     }
+    final account = _accountCtrl.text.trim();
+    final safePassword = _safePasswordCtrl.text;
+    final password = _passwordCtrl.text;
+    final confirm = _confirmCtrl.text;
+
+    String? accountError = _accountError;
+    String? safePasswordError = _safePasswordError;
+    String? passwordError = _passwordError;
+    String? confirmError = _confirmError;
+
+    final accountFocused = _accountFocus.hasFocus || force;
+    final safePasswordFocused = _safePasswordFocus.hasFocus || force;
+    final passwordFocused = _passwordFocus.hasFocus || force;
+    final confirmFocused = _confirmFocus.hasFocus || force;
+
+    if (accountFocused) {
+      accountError = AuthValidators.validateAccount(
+        context,
+        account,
+        allowEmpty: !force && !accountFocused,
+      );
+    }
+    if (safePasswordFocused) {
+      safePasswordError = AuthValidators.validateSafePasswordLegacy(
+        context,
+        safePassword,
+        allowEmpty: false,
+        requiredMessage: S.of(context).forgotSafePasswordRequired,
+      );
+    }
+    if (passwordFocused || (accountFocused && password.isNotEmpty)) {
+      passwordError = AuthValidators.validatePassword(
+        context,
+        password,
+        allowEmpty: !force && !passwordFocused,
+        account: account,
+        forNewPassword: true,
+      );
+    }
+    if (confirmFocused) {
+      if (confirm.isEmpty) {
+        confirmError = S.of(context).forgotConfirmRequired;
+      } else if (confirm != password) {
+        confirmError = S.of(context).forgotConfirmMismatch;
+      } else {
+        confirmError = null;
+      }
+    }
+
+    if (accountError == _accountError &&
+        safePasswordError == _safePasswordError &&
+        passwordError == _passwordError &&
+        confirmError == _confirmError) {
+      return;
+    }
     setState(() {
-      _canSubmit = accountValid && safeValid && passwordValid && confirmValid;
+      _accountError = accountError;
+      _safePasswordError = safePasswordError;
+      _passwordError = passwordError;
+      _confirmError = confirmError;
     });
-    if (_accountFocus.hasFocus) {
-      _validateAccount();
-    }
-    if (_safePasswordFocus.hasFocus) {
-      _validateSafePassword();
-    }
-    if (_passwordFocus.hasFocus) {
-      _validatePassword();
-    }
-    if (_confirmFocus.hasFocus) {
-      _validateConfirm();
-    }
   }
 
-  bool _validateAccount({bool force = false}) {
+  bool _validateAllForSubmit() {
     final account = _accountCtrl.text.trim();
-    final error = AuthValidators.validateAccount(
+    final safePassword = _safePasswordCtrl.text;
+    final password = _passwordCtrl.text;
+    final confirm = _confirmCtrl.text;
+
+    final accountError = AuthValidators.validateAccount(
       context,
       account,
-      allowEmpty: !force,
-      safePassword: _safePasswordCtrl.text,
+      allowEmpty: false,
     );
-    if (!mounted) {
-      return error == null;
-    }
-    setState(() {
-      _accountError = error;
-    });
-    if (_passwordCtrl.text.isNotEmpty) {
-      _validatePassword(force: false);
-    }
-    return error == null;
-  }
-
-  bool _validateSafePassword({bool force = false}) {
-    final safePassword = _safePasswordCtrl.text;
-    final error = AuthValidators.validateSafePasswordLegacy(
+    final safePasswordError = AuthValidators.validateSafePasswordLegacy(
       context,
       safePassword,
-      allowEmpty: !force,
-      requiredMessage: force ? S.of(context).forgotSafePasswordRequired : null,
+      allowEmpty: false,
+      requiredMessage: S.of(context).forgotSafePasswordRequired,
     );
-    if (!mounted) {
-      return error == null;
-    }
-    setState(() {
-      _safePasswordError = error;
-    });
-    if (_accountCtrl.text.trim().isNotEmpty) {
-      _validateAccount(force: false);
-    }
-    return error == null;
-  }
-
-  bool _validatePassword({bool force = false}) {
-    final password = _passwordCtrl.text;
-    final error = AuthValidators.validatePassword(
+    final passwordError = AuthValidators.validatePassword(
       context,
       password,
-      allowEmpty: !force,
-      account: _accountCtrl.text.trim(),
+      allowEmpty: false,
+      account: account,
       forNewPassword: true,
     );
-    if (!mounted) {
-      return error == null;
-    }
-    setState(() {
-      _passwordError = error;
-    });
-    return error == null;
-  }
-
-  bool _validateConfirm({bool force = false}) {
-    final confirm = _confirmCtrl.text;
-    String? error;
+    String? confirmError;
     if (confirm.isEmpty) {
-      error = force ? S.of(context).forgotConfirmRequired : null;
-    } else if (confirm != _passwordCtrl.text) {
-      error = S.of(context).forgotConfirmMismatch;
+      confirmError = S.of(context).forgotConfirmRequired;
+    } else if (confirm != password) {
+      confirmError = S.of(context).forgotConfirmMismatch;
     }
-    if (!mounted) {
-      return error == null;
-    }
+
     setState(() {
-      _confirmError = error;
+      _accountError = accountError;
+      _safePasswordError = safePasswordError;
+      _passwordError = passwordError;
+      _confirmError = confirmError;
     });
-    return error == null;
+
+    return accountError == null &&
+        safePasswordError == null &&
+        passwordError == null &&
+        confirmError == null;
   }
 
   InputDecoration _inputDecoration(String hint) {
@@ -240,74 +253,6 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
     );
   }
 
-  Widget _buildPasswordSuffix({
-    required bool isVisible,
-    required VoidCallback onToggle,
-    required TextEditingController controller,
-    required BuildContext context,
-  }) {
-    if (controller.text.isEmpty) {
-      return const SizedBox.shrink();
-    }
-    final widgets = <Widget>[
-      InkWell(
-        onTap: () {
-          controller.clear();
-          _updateSubmitState();
-        },
-        child: Container(
-          color: Colors.transparent,
-          height: 40,
-          child: const Icon(
-            Icons.close,
-            size: 18,
-            color: Color(0xFFB8BCC4),
-          ),
-        ),
-      ),
-      const SizedBox(width: 4),
-      InkWell(
-        onTap: () {
-          setState(onToggle);
-        },
-        child: Container(
-          color: Colors.transparent,
-          height: 40,
-          child: Icon(
-            Icons.visibility_outlined,
-            size: 20,
-            color: isVisible
-                ? Theme.of(context).primaryColor
-                : const Color(0xFFB8BCC4),
-          ),
-        ),
-      ),
-      const SizedBox(width: 12),
-    ];
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      mainAxisAlignment: MainAxisAlignment.end,
-      children: [
-        ...widgets,
-        const SizedBox(width: 4),
-      ],
-    );
-  }
-
-  Widget? _buildClearSuffix(TextEditingController controller) {
-    if (controller.text.isEmpty) {
-      return null;
-    }
-    return IconButton(
-      splashRadius: 18,
-      onPressed: () {
-        controller.clear();
-        _updateSubmitState();
-      },
-      icon: const Icon(Icons.close, size: 18, color: Color(0xFFB8BCC4)),
-    );
-  }
-
   Widget _buildFieldError(String? error) {
     return AnimatedSwitcher(
       duration: const Duration(milliseconds: 150),
@@ -332,11 +277,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
 
   Future<void> _handleSubmit() async {
     FocusScope.of(context).unfocus();
-    final accountValid = _validateAccount(force: true);
-    final safeValid = _validateSafePassword(force: true);
-    final passwordValid = _validatePassword(force: true);
-    final confirmValid = _validateConfirm(force: true);
-    if (!accountValid || !safeValid || !passwordValid || !confirmValid) {
+    if (!_validateAllForSubmit()) {
       return;
     }
     if (_isSubmitting) {
@@ -426,140 +367,113 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
                               Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  TextField(
+                                  AuthClearTextField(
                                     controller: _accountCtrl,
                                     focusNode: _accountFocus,
                                     decoration: _inputDecoration(
                                       S.of(context).forgotHintAccount,
-                                    ).copyWith(
-                                      suffixIcon:
-                                          _buildClearSuffix(_accountCtrl),
                                     ),
                                     textInputAction: Platform.isIOS
                                         ? TextInputAction.done
                                         : TextInputAction.none,
-                                    // inputFormatters: [
-                                    //   AuthInputFormatters.account,
-                                    // ],
+                                    onChanged: _onFormChanged,
                                     onSubmitted: (_) =>
                                         _safePasswordFocus.requestFocus(),
                                   ),
                                   _buildFieldError(_accountError),
                                   const SizedBox(height: 12),
-                                  TextField(
+                                  AuthObscuredTextField(
                                     controller: _safePasswordCtrl,
                                     focusNode: _safePasswordFocus,
                                     decoration: _inputDecoration(
                                       S.of(context).forgotHintSafePassword,
-                                    ).copyWith(
-                                      suffixIcon: _buildPasswordSuffix(
-                                        isVisible: _showSafePassword,
-                                        onToggle: () {
-                                          _showSafePassword =
-                                              !_showSafePassword;
-                                        },
-                                        controller: _safePasswordCtrl,
-                                        context: context,
-                                      ),
                                     ),
-                                    obscureText: !_showSafePassword,
                                     textInputAction: Platform.isIOS
                                         ? TextInputAction.done
                                         : TextInputAction.none,
                                     inputFormatters: [
-                                      AuthInputFormatters.safePasswordLegacy,
+                                      AuthInputFormatters.safePassword,
                                     ],
+                                    onChanged: _onFormChanged,
                                     onSubmitted: (_) =>
                                         _passwordFocus.requestFocus(),
                                   ),
                                   _buildFieldError(_safePasswordError),
                                   const SizedBox(height: 12),
-                                  TextField(
+                                  AuthObscuredTextField(
                                     controller: _passwordCtrl,
                                     focusNode: _passwordFocus,
                                     decoration: _inputDecoration(
                                       S.of(context).forgotHintNewPassword,
-                                    ).copyWith(
-                                      suffixIcon: _buildPasswordSuffix(
-                                        isVisible: _showPassword,
-                                        onToggle: () {
-                                          _showPassword = !_showPassword;
-                                        },
-                                        controller: _passwordCtrl,
-                                        context: context,
-                                      ),
                                     ),
-                                    obscureText: !_showPassword,
                                     textInputAction: Platform.isIOS
                                         ? TextInputAction.done
                                         : TextInputAction.none,
+                                    onChanged: _onFormChanged,
                                     onSubmitted: (_) =>
                                         _confirmFocus.requestFocus(),
                                   ),
                                   _buildFieldError(_passwordError),
                                   const SizedBox(height: 12),
-                                  TextField(
+                                  AuthObscuredTextField(
                                     controller: _confirmCtrl,
                                     focusNode: _confirmFocus,
                                     decoration: _inputDecoration(
                                       S.of(context).forgotHintConfirmPassword,
-                                    ).copyWith(
-                                      suffixIcon: _buildPasswordSuffix(
-                                        isVisible: _showConfirmPassword,
-                                        onToggle: () {
-                                          _showConfirmPassword =
-                                              !_showConfirmPassword;
-                                        },
-                                        controller: _confirmCtrl,
-                                        context: context,
-                                      ),
                                     ),
-                                    obscureText: !_showConfirmPassword,
                                     textInputAction: Platform.isIOS
                                         ? TextInputAction.done
                                         : TextInputAction.none,
+                                    onChanged: _onFormChanged,
                                     onSubmitted: (_) => _handleSubmit(),
                                   ),
                                   _buildFieldError(_confirmError),
                                 ],
                               ),
                               const SizedBox(height: 24),
-                              SizedBox(
-                                height: 48,
-                                width: double.infinity,
-                                child: ElevatedButton(
-                                  onPressed: (!_canSubmit || _isSubmitting)
-                                      ? null
-                                      : _handleSubmit,
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: _primaryColor,
-                                    disabledBackgroundColor:
-                                        const Color(0xFFD5D8DC),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(10),
-                                    ),
-                                  ),
-                                  child: _isSubmitting
-                                      ? const SizedBox(
-                                          width: 20,
-                                          height: 20,
-                                          child: CircularProgressIndicator(
-                                            strokeWidth: 2,
-                                            valueColor:
-                                                AlwaysStoppedAnimation<Color>(
-                                              Colors.white,
-                                            ),
-                                          ),
-                                        )
-                                      : Text(
-                                          S.of(context).forgotButtonReset,
-                                          style: const TextStyle(
-                                            color: Colors.white,
-                                            fontSize: 16,
-                                            fontWeight: FontWeight.w600,
-                                          ),
+                              ValueListenableBuilder<bool>(
+                                valueListenable: _canSubmitNotifier,
+                                builder: (context, canSubmit, _) {
+                                  return SizedBox(
+                                    height: 48,
+                                    width: double.infinity,
+                                    child: ElevatedButton(
+                                      onPressed: (!canSubmit || _isSubmitting)
+                                          ? null
+                                          : _handleSubmit,
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor: _primaryColor,
+                                        disabledBackgroundColor:
+                                            const Color(0xFFD5D8DC),
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius:
+                                              BorderRadius.circular(10),
                                         ),
-                                ),
+                                      ),
+                                      child: _isSubmitting
+                                          ? const SizedBox(
+                                              width: 20,
+                                              height: 20,
+                                              child: CircularProgressIndicator(
+                                                strokeWidth: 2,
+                                                valueColor:
+                                                    AlwaysStoppedAnimation<
+                                                        Color>(
+                                                  Colors.white,
+                                                ),
+                                              ),
+                                            )
+                                          : Text(
+                                              S.of(context).forgotButtonReset,
+                                              style: const TextStyle(
+                                                color: Colors.white,
+                                                fontSize: 16,
+                                                fontWeight: FontWeight.w600,
+                                              ),
+                                            ),
+                                    ),
+                                  );
+                                },
                               ),
                               const SizedBox(height: 36),
                             ],
