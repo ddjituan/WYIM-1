@@ -62,6 +62,7 @@ class Global {
   // static String pushLanguage = 'vi';
   static String dirName = "laicaiIM";
   static bool useInviteCode = true;
+  static bool showTeamSettingsMembersCount = false;
   static bool get useProxy => pushLanguage == 'zh';
   static String get pushContent {
     switch (pushLanguage) {

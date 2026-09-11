@@ -579,10 +579,10 @@ class _TeamSettingCustomPageState extends State<TeamSettingCustomPage> {
             child: Row(
               children: [
                 Text(
-                  appStrings.teamSettingMembersTitle(
-                    displayMemberCount,
-                    displayMemberLimit,
-                  ),
+                  Global.showTeamSettingsMembersCount
+                      ? appStrings.teamSettingMembersTitle(
+                          displayMemberCount, displayMemberLimit)
+                      : appStrings.teamSettingsNormalMembersTitle,
                   style: const TextStyle(
                     fontSize: 16,
                     color: CommonColors.color_333333,
