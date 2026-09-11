@@ -544,7 +544,7 @@ class DemoKitClientLocalizationsEn extends DemoKitClientLocalizations {
   String get forgotHintAccount => 'Account';
 
   @override
-  String get forgotHintSafePassword => 'Security password (8-20 characters)';
+  String get forgotHintSafePassword => 'Security password (8 digits)';
 
   @override
   String get forgotHintNewPassword =>
@@ -612,27 +612,30 @@ class DemoKitClientLocalizationsEn extends DemoKitClientLocalizations {
 
   @override
   String get passwordSameAsAccountRule =>
-      'Login password cannot be the same as the account';
+      'Login password cannot match part of the account';
 
   @override
   String get newPasswordSameAsAccountRule =>
-      'New password cannot be the same as the account';
+      'New password cannot match part of the account';
 
   @override
   String get accountContainsSafePasswordRule =>
       '*Account cannot contain the security password';
 
   @override
+  String get accountContainsLoginPasswordRule =>
+      '*Account cannot contain the login password';
+
+  @override
   String get newSafePasswordRule =>
       'Invalid security password format (must include numbers, uppercase and lowercase letters)';
 
   @override
-  String get safePasswordLengthRule =>
-      'Security password must be 8-20 characters';
+  String get safePasswordLengthRule => 'Security password must be 8 digits';
 
   @override
   String get safePasswordSameAsAccountRule =>
-      'Security password cannot be the same as the account';
+      'Security password cannot match part of the account';
 
   @override
   String get safePasswordSameAsLoginPasswordRule =>
@@ -670,8 +673,7 @@ class DemoKitClientLocalizationsEn extends DemoKitClientLocalizations {
       'The security password can be used for new device login verification and resetting the login password.';
 
   @override
-  String get registerHintSafePassword =>
-      'Security password (8-20 chars, upper/lowercase & numbers)';
+  String get registerHintSafePassword => 'Security password (8 digits)';
 
   @override
   String get registerHintSafeConfirm => 'Confirm security password';
@@ -767,18 +769,18 @@ class DemoKitClientLocalizationsEn extends DemoKitClientLocalizations {
 
   @override
   String get safePasswordVerifyInstruction =>
-      'Please enter the bound 8-20 character security password to complete verification.';
+      'Please enter the bound 8-digit security password to complete verification.';
 
   @override
-  String get safePasswordFieldHint => 'Security password (8-20 characters)';
+  String get safePasswordFieldHint => 'Security password (8 digits)';
 
   @override
   String get safePasswordErrorRequired =>
-      '*Please enter the 8-20 character security password';
+      '*Please enter the 8-digit security password';
 
   @override
   String get safePasswordErrorDigitsOnly =>
-      '*The security password must be 8-20 characters';
+      '*The security password must be 8 digits';
 
   @override
   String get safePasswordErrorRule =>
@@ -885,6 +887,9 @@ class DemoKitClientLocalizationsEn extends DemoKitClientLocalizations {
   String get forgotAccountNotExist => 'Account does not exist';
 
   @override
+  String get forgotFeatureMaintenance => 'This feature is under maintenance!';
+
+  @override
   String get commonServiceExceptionShort => 'Service error';
 
   @override
@@ -907,15 +912,15 @@ class DemoKitClientLocalizationsEn extends DemoKitClientLocalizations {
 
   @override
   String get registerSafePasswordLengthRule =>
-      'Security password must be 8-20 characters';
+      'Security password must be 8 digits';
 
   @override
   String get registerSafePasswordFormatRule =>
-      'Invalid security password format (must include numbers, uppercase and lowercase letters)';
+      'Security password must be 8 digits';
 
   @override
   String get registerSafePasswordDigitsRule =>
-      'Security password must be 8-20 characters';
+      'Security password must be 8 digits';
 
   @override
   String get registerSafePasswordDuplicateRule =>
@@ -1005,8 +1010,7 @@ class DemoKitClientLocalizationsEn extends DemoKitClientLocalizations {
   String get changePasswordOldHint => 'Enter current password';
 
   @override
-  String get changePasswordSafeHint =>
-      'Enter security password (8-20 characters)';
+  String get changePasswordSafeHint => 'Enter security password (8 digits)';
 
   @override
   String get changePasswordNewHint =>
@@ -1029,20 +1033,18 @@ class DemoKitClientLocalizationsEn extends DemoKitClientLocalizations {
   String get changeSafePasswordTitle => 'Change security password';
 
   @override
-  String get changeSafePasswordOldHint =>
-      'Current security password (8-20 characters)';
+  String get changeSafePasswordOldHint => 'Current security password';
 
   @override
   String get changeSafePasswordOldRequired =>
       '*Please enter the current security password';
 
   @override
-  String get changeSafePasswordNewHint =>
-      'New security password (8-20 chars, upper/lowercase & numbers)';
+  String get changeSafePasswordNewHint => 'New security password (8 digits)';
 
   @override
   String get changeSafePasswordConfirmHint =>
-      'Confirm new security password (8-20 chars, upper/lowercase & numbers)';
+      'Confirm new security password (8 digits)';
 
   @override
   String get changeSafePasswordSuccess =>
@@ -1052,8 +1054,7 @@ class DemoKitClientLocalizationsEn extends DemoKitClientLocalizations {
   String get changeSafePasswordOldIncorrect => 'Incorrect old password';
 
   @override
-  String get changeSafePasswordLengthRule =>
-      'New password must be 8-20 characters';
+  String get changeSafePasswordLengthRule => 'New password must be 8 digits';
 
   @override
   String get changeSafePasswordDuplicateRule =>

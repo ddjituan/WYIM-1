@@ -548,7 +548,12 @@ class NotifyHelper {
           if (contact.user.accountId == IMKitClient.account()) {
             memberList = memberList + S.of().chatMessageYou + '、';
           } else {
-            memberList = memberList + contact.getName() + '、';
+            memberList = memberList +
+                DisplayNameHelper.resolve(
+                  displayName: contact.getName(),
+                  accountId: contact.user.accountId,
+                ) +
+                '、';
           }
         }
       }
@@ -799,11 +804,8 @@ class ChatMessageHelper {
       }
     }
     final name = await accountId.getUserName();
-    if (name.isNotEmpty) {
-      return name;
-    }
     return DisplayNameHelper.resolve(
-      displayName: accountId,
+      displayName: name.isNotEmpty ? name : accountId,
       accountId: accountId,
     );
   }
@@ -2135,7 +2137,10 @@ Future<String> _getSessionName(
   if (conversationType == NIMConversationType.p2p) {
     final accId = ChatKitUtils.getConversationTargetId(conversationId);
     final contactInfo = await ContactRepo.getFriend(accId);
-    return contactInfo?.getName(needAlias: false) ?? accId;
+    return DisplayNameHelper.resolve(
+      displayName: contactInfo?.getName(needAlias: false),
+      accountId: accId,
+    );
   } else {
     final teamId = ChatKitUtils.getConversationTargetId(conversationId);
     var teamInfo = await TeamRepo.getTeamInfo(teamId, NIMTeamType.typeNormal);

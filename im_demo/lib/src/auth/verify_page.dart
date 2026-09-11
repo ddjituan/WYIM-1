@@ -612,7 +612,7 @@ class _SafePasswordVerifyPageState extends State<SafePasswordVerifyPage> {
                 decoration: _inputDecoration(s.safePasswordFieldHint).copyWith(
                   suffixIcon: _buildSuffixIcons(),
                 ),
-                inputFormatters: [AuthInputFormatters.safePasswordLegacy],
+                inputFormatters: [AuthInputFormatters.safePassword],
                 onChanged: _handleSafePasswordChanged,
                 onSubmitted: (_) => _verify(),
               ),
