@@ -149,6 +149,9 @@ class ChatViewModel extends ChangeNotifier {
   ///用于批量删除和删除回调
   final int _autoFetchMessageSize = 15;
 
+  ///首屏本地拉取条数少于此值时，自动补拉云端
+  static const int _initLocalMinCount = 5;
+
   set receiptTime(int value) {
     _receiptTime = value;
     notifyListeners();
@@ -1642,7 +1645,16 @@ class ChatViewModel extends ChangeNotifier {
           }
           isLoading = false;
         } else {
-          _onListFetchSuccess(value.data!, direction);
+          final chained = _onListFetchSuccess(
+            value.data!,
+            direction,
+            fromInit: init,
+            anchor: anchor,
+            limit: limit,
+          );
+          if (chained) {
+            return;
+          }
         }
 
         // }
@@ -1652,8 +1664,7 @@ class ChatViewModel extends ChangeNotifier {
               anchor: anchor,
               limit: limit,
               direction: direction,
-              init: false,
-              queryLocal: true);
+              init: false);
         } else {
           _info(
               '拉取消息失败 code:${value.code} error:${value.errorDetails} 首次:$init');
@@ -1676,25 +1687,92 @@ class ChatViewModel extends ChangeNotifier {
     return AIUserManager.instance.isAIUser(_sessionId);
   }
 
-  _onListFetchSuccess(List<ChatMessage>? list, NIMQueryDirection direction) {
+  /// 返回 true 表示已链式发起下一次拉取，调用方无需重置 isLoading。
+  bool _onListFetchSuccess(
+    List<ChatMessage> rawList,
+    NIMQueryDirection direction, {
+    bool fromInit = false,
+    NIMMessage? anchor,
+    int? limit,
+  }) {
+    final rawCount = rawList.length;
+    final filtered = _successMessageFilter(rawList) ?? <ChatMessage>[];
+    final filteredCount = filtered.length;
+
     if (direction == NIMQueryDirection.desc) {
-      //先判断是否有更多，在过滤
-      hasMoreForwardMessages = (list != null && list.isNotEmpty);
-      _info('历史消息拉取成功 数量:${list?.length ?? 0} 还有更多:$hasMoreForwardMessages');
-      list = _successMessageFilter(list);
-      if (list != null) {
-        _insertMessages(list, toEnd: true);
+      hasMoreForwardMessages = rawCount > 0;
+      _info(
+          '历史消息拉取成功 原始:$rawCount 过滤后:$filteredCount 还有更多:$hasMoreForwardMessages');
+      if (filtered.isNotEmpty) {
+        _insertMessages(filtered, toEnd: true);
       }
     } else {
-      hasMoreNewerMessages = list != null && list.isNotEmpty;
-      list = _successMessageFilter(list);
-      _info('新消息拉取成功 数量:${list?.length ?? 0} 还有更新:$hasMoreNewerMessages');
-      if (list != null) {
-        _insertMessages(list, toEnd: false);
+      hasMoreNewerMessages = rawCount > 0;
+      _info(
+          '新消息拉取成功 原始:$rawCount 过滤后:$filteredCount 还有更新:$hasMoreNewerMessages');
+      if (filtered.isNotEmpty) {
+        _insertMessages(filtered, toEnd: false);
         notifyListeners();
       }
     }
+
+    if (fromInit && rawCount == 0) {
+      _info('首屏本地无消息，补拉云端');
+      isLoading = true;
+      _fetchMoreMessage(
+        anchor: anchor,
+        limit: limit,
+        direction: direction,
+        init: false,
+      );
+      return true;
+    }
+
+    if (rawCount > 0 && filteredCount == 0) {
+      _info('本页消息全部被过滤，继续拉取下一页');
+      isLoading = true;
+      _fetchMoreMessage(
+        anchor: _anchorFromBatch(rawList, direction),
+        limit: limit,
+        direction: direction,
+      );
+      return true;
+    }
+
+    if (fromInit && rawCount < _initLocalMinCount) {
+      _info('首屏本地消息过少($rawCount)，补拉云端');
+      isLoading = true;
+      _fetchMoreMessage(
+        anchor: null,
+        limit: limit,
+        direction: direction,
+        init: false,
+      );
+      return true;
+    }
+
     isLoading = false;
+    return false;
+  }
+
+  NIMMessage? _anchorFromBatch(
+      List<ChatMessage> batch, NIMQueryDirection direction) {
+    if (batch.isEmpty) {
+      return null;
+    }
+    ChatMessage target = batch.first;
+    for (final message in batch.skip(1)) {
+      final targetTime = target.nimMessage.createTime ?? 0;
+      final messageTime = message.nimMessage.createTime ?? 0;
+      if (direction == NIMQueryDirection.desc) {
+        if (messageTime < targetTime) {
+          target = message;
+        }
+      } else if (messageTime > targetTime) {
+        target = message;
+      }
+    }
+    return target.nimMessage;
   }
 
   //请求列表成功后过滤掉不需要添加的消息
@@ -2140,9 +2218,7 @@ class ChatViewModel extends ChangeNotifier {
     required String packetSenderName,
   }) async {
     final claimerId = IMKitClient.account();
-    if (claimerId == null ||
-        claimerId.isEmpty ||
-        packetSenderId.isEmpty) {
+    if (claimerId == null || claimerId.isEmpty || packetSenderId.isEmpty) {
       return;
     }
 
