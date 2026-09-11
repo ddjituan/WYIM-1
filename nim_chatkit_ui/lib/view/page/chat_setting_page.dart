@@ -20,6 +20,7 @@ import 'package:netease_common_ui/ui/background.dart';
 import 'package:netease_common_ui/utils/color_utils.dart';
 import 'package:netease_common_ui/widgets/transparent_scaffold.dart';
 import 'package:nim_chatkit/model/contact_info.dart';
+import 'package:nim_chatkit_ui/helper/display_name_extensions.dart';
 import 'package:nim_chatkit/service_locator.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -61,7 +62,7 @@ class _ChatSettingPageState extends State<ChatSettingPage> {
             children: [
               CustomAvatar(
                 avatar: widget.contactInfo.user.avatar,
-                name: widget.contactInfo.getName(),
+                name: widget.contactInfo.getVisibleName(),
                 bgCode: CustomAvatarColor.avatarColor(content: accountId),
                 fontSize: 16,
                 height: 42,
@@ -73,7 +74,7 @@ class _ChatSettingPageState extends State<ChatSettingPage> {
               SizedBox(
                 width: 42,
                 child: Text(
-                  widget.contactInfo.getName(),
+                  widget.contactInfo.getVisibleName(),
                   textAlign: TextAlign.center,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,

@@ -150,6 +150,7 @@ class _MinePageState extends State<MinePage> {
                           MemberLevelName(
                             name:
                                 nick ?? _loginService.userInfo?.accountId ?? '',
+                            accountId: _loginService.userInfo?.accountId,
                             level: _loginService.userInfo?.mobile ??
                                 _userInfo?.mobile,
                             style: const TextStyle(

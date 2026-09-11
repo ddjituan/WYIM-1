@@ -11,6 +11,7 @@ import 'package:common/avatar.dart';
 import 'package:netease_common_ui/utils/color_utils.dart';
 import 'package:netease_common_ui/widgets/keepalive_wrapper.dart';
 import 'package:nim_chatkit/model/contact_info.dart';
+import 'package:nim_chatkit_ui/helper/display_name_extensions.dart';
 import 'package:nim_chatkit/service_locator.dart';
 import 'package:nim_chatkit/services/contact/contact_provider.dart';
 import 'package:flutter/material.dart';
@@ -84,7 +85,7 @@ class _MessageAckState extends State<ChatMessageAckPage> {
                           width: 36,
                           height: 36,
                           avatar: contact?.user.avatar,
-                          name: contact?.getName(),
+                          name: contact?.getVisibleName(),
                           bgCode: CustomAvatarColor.avatarColor(
                               content: contact?.user.accountId),
                         ),
@@ -93,7 +94,7 @@ class _MessageAckState extends State<ChatMessageAckPage> {
                               alignment: Alignment.centerLeft,
                               padding: EdgeInsets.only(left: 12),
                               child: Text(
-                                contact?.getName() ?? '',
+                                contact?.getVisibleName() ?? '',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(

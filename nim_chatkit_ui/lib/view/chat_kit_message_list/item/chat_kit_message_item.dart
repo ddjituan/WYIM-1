@@ -1501,6 +1501,7 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
     final displayName = senderInfo.displayName ?? name;
     return MemberLevelName(
       name: displayName,
+      accountId: widget.chatMessage.nimMessage.senderId,
       level: senderInfo.userLevel,
       forceRedColor: senderInfo.roleLabel != null,
     );

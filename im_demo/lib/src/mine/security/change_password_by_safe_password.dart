@@ -11,6 +11,7 @@ import 'package:nim_core_v2/nim_core.dart';
 import 'package:im_demo/l10n/S.dart';
 import 'package:netease_common_ui/base/default_language.dart';
 
+import '../../auth/auth_input_formatters.dart';
 import '../../auth/auth_validators.dart';
 import '../../auth/credential_storage.dart';
 import '../../home/splash_page.dart';
@@ -36,8 +37,6 @@ class _SecurityChangePasswordBySafeState
   final FocusNode _safeFocus = FocusNode();
   final FocusNode _newFocus = FocusNode();
   final FocusNode _confirmFocus = FocusNode();
-
-  static final RegExp _safePasswordRegex = RegExp(r'^\d{8}$');
 
   String? _safeError;
   String? _newError;
@@ -87,16 +86,12 @@ class _SecurityChangePasswordBySafeState
   }
 
   bool _validateSafe({required bool force}) {
-    final value = _safePwdCtrl.text.trim();
-    String? error;
-    final s = S.of(context);
-    if (value.isEmpty) {
-      error = force ? s.safePasswordErrorRequired : null;
-    } else if (!_safePasswordRegex.hasMatch(value)) {
-      error = s.safePasswordErrorDigitsOnly;
-    } else if (_isRepeatedDigits(value) || _isSequentialDigits(value)) {
-      error = s.safePasswordErrorRule;
-    }
+    final value = _safePwdCtrl.text;
+    final error = AuthValidators.validateSafePasswordLegacy(
+      context,
+      value,
+      allowEmpty: !force,
+    );
     if (!mounted) {
       return error == null;
     }
@@ -135,40 +130,6 @@ class _SecurityChangePasswordBySafeState
       _confirmError = error;
     });
     return error == null;
-  }
-
-  bool _isRepeatedDigits(String value) {
-    if (value.isEmpty) {
-      return false;
-    }
-    for (var i = 1; i < value.length; i++) {
-      if (value[i] != value[0]) {
-        return false;
-      }
-    }
-    return true;
-  }
-
-  bool _isSequentialDigits(String value) {
-    if (value.length < 2) {
-      return false;
-    }
-    var ascending = true;
-    var descending = true;
-    for (var i = 0; i < value.length - 1; i++) {
-      final current = value.codeUnitAt(i);
-      final next = value.codeUnitAt(i + 1);
-      if (next - current != 1) {
-        ascending = false;
-      }
-      if (current - next != 1) {
-        descending = false;
-      }
-      if (!ascending && !descending) {
-        return false;
-      }
-    }
-    return ascending || descending;
   }
 
   InputDecoration _inputDecoration(String hint) {
@@ -331,10 +292,8 @@ class _SecurityChangePasswordBySafeState
         msg = s.verifyErrorSafePasswordIncorrect;
         break;
       case 20003:
-        msg = s.resetPasswordLengthRule;
-        break;
       case 20004:
-        msg = s.resetPasswordFormatRule;
+        msg = s.newPasswordRule;
         break;
       case 20005:
         msg = s.verifyErrorSafePasswordIncorrect;
@@ -447,16 +406,11 @@ class _SecurityChangePasswordBySafeState
                     ),
                   ),
                   obscureText: !_showSafePwd,
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: false,
-                    signed: false,
-                  ),
                   textInputAction: Platform.isIOS
                       ? TextInputAction.done
                       : TextInputAction.none,
                   inputFormatters: [
-                    FilteringTextInputFormatter.digitsOnly,
-                    LengthLimitingTextInputFormatter(8),
+                    AuthInputFormatters.safePasswordLegacy,
                   ],
                   onSubmitted: (_) => _newFocus.requestFocus(),
                 ),

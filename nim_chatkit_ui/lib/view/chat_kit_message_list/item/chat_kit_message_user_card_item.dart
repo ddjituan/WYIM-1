@@ -1,4 +1,5 @@
 import 'package:common/user_type.dart';
+import 'package:common/utils/display_name_helper.dart';
 import 'package:flutter/material.dart';
 import 'package:nim_chatkit/service_locator.dart';
 import 'package:nim_chatkit/services/login/im_login_service.dart';
@@ -60,7 +61,10 @@ class ChatKitMessageUserCardItem extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(
-                        userCard.name,
+                        DisplayNameHelper.resolve(
+                          displayName: userCard.name,
+                          accountId: userCard.id,
+                        ),
                         style: const TextStyle(
                           fontSize: 16,
                           color: CommonColors.color_333333,

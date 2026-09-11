@@ -527,6 +527,7 @@ class TeamMemberListItemState extends BaseState<TeamMemberListItem> {
             Expanded(
               child: MemberLevelName(
                 name: widget.teamMember.getName(),
+                accountId: widget.teamMember.teamInfo.accountId,
                 level: widget.teamMember.userInfo?.mobile,
                 style: TextStyle(fontSize: 16, color: nameColor),
                 forceRedColor: isPrivileged,

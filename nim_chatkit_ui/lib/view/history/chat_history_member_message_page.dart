@@ -310,6 +310,7 @@ class ChatHistoryMemberMessagePageState
                             Expanded(
                               child: MemberLevelName(
                                 name: userInfo?.name ?? '',
+                                accountId: widget.sendId,
                                 style: const TextStyle(
                                   fontSize: 14,
                                   color: CommonColors.color_333333,

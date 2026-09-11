@@ -298,6 +298,7 @@ class ChatHistoryFileMessagePageState
                   Expanded(
                     child: MemberLevelName(
                       name: userInfo?.name ?? '',
+                      accountId: message.senderId,
                       style: const TextStyle(
                         fontSize: 14,
                         color: CommonColors.color_333333,

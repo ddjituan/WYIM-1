@@ -2,6 +2,7 @@
 // Use of this source code is governed by a MIT license that can be
 // found in the LICENSE file.
 
+import 'package:common/utils/display_name_helper.dart';
 import 'package:netease_common_ui/extension.dart';
 import 'package:nim_chatkit/chatkit_utils.dart';
 import 'package:nim_chatkit/manager/ai_user_manager.dart';
@@ -36,6 +37,12 @@ class ConversationInfo {
     }
     if (name.isEmpty) {
       name = this.targetId;
+    }
+    if (conversation.type == NIMConversationType.p2p) {
+      return DisplayNameHelper.resolve(
+        displayName: name,
+        accountId: targetId,
+      );
     }
     return name;
   }

@@ -848,6 +848,11 @@ class ConversationItem extends StatelessWidget {
                                         Flexible(
                                           child: MemberLevelName(
                                             name: conversationInfo.getName(),
+                                            accountId: conversationInfo
+                                                        .conversation.type ==
+                                                    NIMConversationType.p2p
+                                                ? conversationInfo.targetId
+                                                : null,
                                             level: messageInfo.userLevel,
                                             showLevelLabel: false,
                                             maxLines: 1,
