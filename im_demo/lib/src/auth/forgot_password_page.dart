@@ -182,6 +182,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
       password,
       allowEmpty: !force,
       account: _accountCtrl.text.trim(),
+      forNewPassword: true,
     );
     if (!mounted) {
       return error == null;

@@ -4,11 +4,9 @@ import 'package:common/error_code.dart';
 import 'package:common/global.dart';
 import 'package:flutter/widgets.dart';
 import 'package:nim_core_v2/nim_core.dart';
-import 'package:netease_common_ui/base/default_language.dart';
-
-import 'package:im_demo/l10n/S.dart';
 
 import 'auth_models.dart';
+import 'auth_response_messages.dart';
 
 Future<AuthResult> registerAccount(
   BuildContext context,
@@ -18,7 +16,6 @@ Future<AuthResult> registerAccount(
   String? nickname,
   String? inviteCode,
 ]) async {
-  final s = S.of(context);
   NimCore.instance.loginService.loginExtensionProvider = (String _) async {
     final payload = <String, String>{
       'action': 'register',
@@ -46,63 +43,9 @@ Future<AuthResult> registerAccount(
 
   ErrorCode.exitIfForceExit(result.code);
 
-  String msg;
-  switch (result.code) {
-    case 20001:
-      msg = s.registerAccountLengthRule;
-      break;
-    case 20002:
-      msg = s.registerAccountFormatRule;
-      break;
-    case 20003:
-      msg = s.registerAccountExists;
-      break;
-    case 20004:
-    case 20005:
-      msg = s.newPasswordRule;
-      break;
-    case 20006:
-    case 20007:
-    case 20008:
-      msg = s.newSafePasswordRule;
-      break;
-    case 20010:
-      msg = s.registerInviteCodeFormatRule;
-      break;
-    case 20090:
-      msg = s.loginErrorDeviceDisabled;
-      break;
-    case 20091:
-      msg = s.loginErrorIpDisabled;
-      break;
-    case 20092:
-      msg = s.loginErrorClientTypeDisabled;
-      break;
-    case 20093:
-      msg = s.loginErrorInternalIpRequired;
-      break;
-    case 20094:
-      msg = s.loginErrorAccountClientForbidden;
-      break;
-    case 20095:
-      msg = s.loginErrorVersionDeprecated;
-      break;
-    case 20096:
-      msg = s.loginErrorNonInternalDevice;
-      break;
-    case 20099:
-      msg = s.commonServiceExceptionShort;
-      break;
-    default:
-      msg = ErrorCode.message(
-        result.code,
-        locale: CommonUIDefaultLanguage.commonDefaultLanguage,
-      );
-  }
-
   return AuthResult(
     success: result.code == 20000,
-    message: msg,
+    message: registerResponseMessage(context, result.code),
   );
 }
 
@@ -113,7 +56,6 @@ Future<AuthResult> resetPassword(
   String? safePassword,
   String? nickname,
 ]) async {
-  final s = S.of(context);
   NimCore.instance.loginService.loginExtensionProvider = (String _) async {
     final payload = <String, String>{
       'action': 'forget_pwd',
@@ -138,30 +80,8 @@ Future<AuthResult> resetPassword(
 
   ErrorCode.exitIfForceExit(result.code);
 
-  String msg;
-  switch (result.code) {
-    case 20001:
-      msg = s.verifyErrorUserNotExist;
-      break;
-    case 20002:
-      msg = s.verifyErrorSafePasswordIncorrect;
-      break;
-    case 20003:
-    case 20004:
-      msg = s.newPasswordRule;
-      break;
-    case 20099:
-      msg = s.commonServiceExceptionShort;
-      break;
-    default:
-      msg = ErrorCode.message(
-        result.code,
-        locale: CommonUIDefaultLanguage.commonDefaultLanguage,
-      );
-  }
-
   return AuthResult(
     success: result.code == 20000,
-    message: msg,
+    message: forgotPasswordResponseMessage(context, result.code),
   );
 }

@@ -229,11 +229,14 @@
   "loginHintPassword": "Password",
   "loginAccountRule": "*Account must be 6-20 characters, letters and numbers",
   "loginPasswordRule": "*Password must be 8-20 characters and include letters and numbers",
-  "newPasswordRule": "*Password must be 8-20 characters and include uppercase, lowercase letters and numbers",
-  "passwordSameAsAccountRule": "*Password cannot be the same as the account",
+  "newPasswordRule": "Invalid new password format (must include numbers, uppercase and lowercase letters)",
+  "passwordSameAsAccountRule": "Login password cannot be the same as the account",
+  "newPasswordSameAsAccountRule": "New password cannot be the same as the account",
   "accountContainsSafePasswordRule": "*Account cannot contain the security password",
-  "newSafePasswordRule": "*Security password must be 8-20 characters and include uppercase, lowercase letters and numbers",
-  "safePasswordLengthRule": "*Security password must be 8-20 characters",
+  "newSafePasswordRule": "Invalid security password format (must include numbers, uppercase and lowercase letters)",
+  "safePasswordLengthRule": "Security password must be 8-20 characters",
+  "safePasswordSameAsAccountRule": "Security password cannot be the same as the account",
+  "safePasswordSameAsLoginPasswordRule": "Security password cannot be the same as the login password",
   "loginRememberPassword": "Remember password",
   "loginForgotPassword": "Forgot password?",
   "loginButtonText": "Log in",
@@ -337,17 +340,21 @@
       }
     }
   },
-  "resetPasswordLengthRule": "Password must be 8-20 characters and include letters and numbers.",
-  "resetPasswordFormatRule": "Invalid password format. Use 8-20 characters with letters and numbers.",
+  "resetPasswordLengthRule": "New password must be 8-20 characters",
+  "resetPasswordFormatRule": "Invalid new password format (must include numbers, uppercase and lowercase letters)",
+  "forgotAccountNotExist": "Account does not exist",
   "commonServiceExceptionShort": "Service error",
   "registerAccountLengthRule": "Account must be 6-20 characters",
-  "registerAccountFormatRule": "Invalid account format",
+  "registerAccountFormatRule": "Invalid account format (must include letters and numbers)",
   "registerAccountExists": "Account already exists",
-  "registerPasswordLengthRule": "Password must be 8-20 characters and include letters and numbers.",
-  "registerPasswordFormatRule": "Invalid password format. Use 8-20 characters with letters and numbers.",
-  "registerSafePasswordDigitsRule": "Security password must be 8 digits",
-  "registerSafePasswordDuplicateRule": "Security password cannot be identical digits",
-  "registerSafePasswordSequenceRule": "Security password cannot be sequential digits"
+  "registerPasswordLengthRule": "Login password must be 8-20 characters",
+  "registerPasswordFormatRule": "Invalid login password format (must include numbers, uppercase and lowercase letters)",
+  "registerSafePasswordLengthRule": "Security password must be 8-20 characters",
+  "registerSafePasswordFormatRule": "Invalid security password format (must include numbers, uppercase and lowercase letters)",
+  "registerSafePasswordDigitsRule": "Security password must be 8-20 characters",
+  "registerSafePasswordDuplicateRule": "Security password cannot be identical characters",
+  "registerSafePasswordSequenceRule": "Security password cannot be sequential characters",
+  "registerNicknameLengthRule": "Nickname must be 1-64 characters"
   ,"registerInviteCodeFormatRule":"Invalid invitation code"
   ,"deviceManagementTitle": "Device management"
   ,"deviceKickDialogTitle": "Confirm action"
@@ -385,7 +392,12 @@
   ,"changeSafePasswordNewHint": "New security password (8-20 chars, upper/lowercase & numbers)"
   ,"changeSafePasswordConfirmHint": "Confirm new security password (8-20 chars, upper/lowercase & numbers)"
   ,"changeSafePasswordSuccess": "Security password updated successfully"
-  ,"changeSafePasswordOldIncorrect": "Incorrect current security password"
+  ,"changeSafePasswordOldIncorrect": "Incorrect old password"
+  ,"changeSafePasswordLengthRule": "New password must be 8-20 characters"
+  ,"changeSafePasswordDuplicateRule": "New password cannot be identical characters"
+  ,"changeSafePasswordSequenceRule": "New password cannot be sequential characters"
+  ,"changeSafePasswordFormatRule": "Invalid new password format (must include numbers, uppercase and lowercase letters)"
+  ,"changeSafePasswordSameAsLoginPasswordRule": "New password cannot be the same as the login password"
   ,"changeSafePasswordNewSameAsOld": "The new security password cannot match the current one"
   ,"securitySettingsTitle": "Security settings"
   ,"securitySettingsLoginPassword": "Login password"
