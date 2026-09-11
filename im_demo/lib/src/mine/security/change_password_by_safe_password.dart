@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:nim_chatkit/im_kit_client.dart';
 import 'package:nim_core_v2/nim_core.dart';
 import 'package:im_demo/l10n/S.dart';
+import '../../auth/auth_form_helpers.dart';
 import '../../auth/auth_input_formatters.dart';
 import '../../auth/auth_response_messages.dart';
 import '../../auth/auth_validators.dart';
@@ -44,6 +45,7 @@ class _SecurityChangePasswordBySafeState
   bool _showNewPwd = false;
   bool _showConfirmPwd = false;
 
+  final AuthFormDebouncer _formDebouncer = AuthFormDebouncer();
   bool _isSubmitting = false;
   bool _canSubmit = false;
 
@@ -61,6 +63,7 @@ class _SecurityChangePasswordBySafeState
     _safePwdCtrl.removeListener(_updateSubmitState);
     _newPwdCtrl.removeListener(_updateSubmitState);
     _confirmCtrl.removeListener(_updateSubmitState);
+    _formDebouncer.dispose();
     _safePwdCtrl.dispose();
     _newPwdCtrl.dispose();
     _confirmCtrl.dispose();
@@ -71,68 +74,87 @@ class _SecurityChangePasswordBySafeState
   }
 
   void _updateSubmitState() {
-    final safeValid = _validateSafe(force: false);
-    final newValid = _validateNew(force: false);
-    final confirmValid = _validateConfirm(force: false);
-    final canSubmit = safeValid && newValid && confirmValid;
+    _formDebouncer.run(_applySubmitState);
+  }
+
+  void _applySubmitState() {
     if (!mounted) {
       return;
     }
+    final canSubmit = AuthFormReadiness.changeLoginPasswordBySafe(
+      safePassword: _safePwdCtrl.text,
+      newPassword: _newPwdCtrl.text,
+      confirm: _confirmCtrl.text,
+    );
+    final safeError = _safeFocus.hasFocus
+        ? AuthValidators.validateSafePasswordLegacy(
+            context,
+            _safePwdCtrl.text,
+            allowEmpty: false,
+          )
+        : _safeError;
+    final newError = _newFocus.hasFocus
+        ? AuthValidators.validatePassword(
+            context,
+            _newPwdCtrl.text,
+            allowEmpty: false,
+            account: IMKitClient.account(),
+            forNewPassword: true,
+          )
+        : _newError;
+    String? confirmError = _confirmError;
+    if (_confirmFocus.hasFocus) {
+      final value = _confirmCtrl.text;
+      final s = S.of(context);
+      if (value.isEmpty) {
+        confirmError = null;
+      } else if (value != _newPwdCtrl.text) {
+        confirmError = s.registerConfirmMismatch;
+      } else {
+        confirmError = null;
+      }
+    }
+    if (_safeError == safeError &&
+        _newError == newError &&
+        _confirmError == confirmError &&
+        _canSubmit == canSubmit) {
+      return;
+    }
     setState(() {
+      _safeError = safeError;
+      _newError = newError;
+      _confirmError = confirmError;
       _canSubmit = canSubmit;
     });
   }
 
-  bool _validateSafe({required bool force}) {
-    final value = _safePwdCtrl.text;
-    final error = AuthValidators.validateSafePasswordLegacy(
+  bool _validateAllForSubmit() {
+    final safeError = AuthValidators.validateSafePasswordLegacy(
       context,
-      value,
-      allowEmpty: !force,
+      _safePwdCtrl.text,
+      allowEmpty: false,
     );
-    if (!mounted) {
-      return error == null;
-    }
-    setState(() {
-      _safeError = error;
-    });
-    return error == null;
-  }
-
-  bool _validateNew({required bool force}) {
-    final value = _newPwdCtrl.text;
-    final error = AuthValidators.validatePassword(
+    final newError = AuthValidators.validatePassword(
       context,
-      value,
-      allowEmpty: !force,
+      _newPwdCtrl.text,
+      allowEmpty: false,
       account: IMKitClient.account(),
       forNewPassword: true,
     );
-    if (!mounted) {
-      return error == null;
-    }
-    setState(() {
-      _newError = error;
-    });
-    return error == null;
-  }
-
-  bool _validateConfirm({required bool force}) {
-    final value = _confirmCtrl.text;
-    String? error;
+    String? confirmError;
+    final confirm = _confirmCtrl.text;
     final s = S.of(context);
-    if (value.isEmpty) {
-      error = force ? s.registerConfirmRequired : null;
-    } else if (value != _newPwdCtrl.text) {
-      error = s.registerConfirmMismatch;
-    }
-    if (!mounted) {
-      return error == null;
+    if (confirm.isEmpty) {
+      confirmError = s.registerConfirmRequired;
+    } else if (confirm != _newPwdCtrl.text) {
+      confirmError = s.registerConfirmMismatch;
     }
     setState(() {
-      _confirmError = error;
+      _safeError = safeError;
+      _newError = newError;
+      _confirmError = confirmError;
     });
-    return error == null;
+    return safeError == null && newError == null && confirmError == null;
   }
 
   InputDecoration _inputDecoration(String hint) {
@@ -241,10 +263,7 @@ class _SecurityChangePasswordBySafeState
   Future<void> _handleSubmit() async {
     FocusScope.of(context).unfocus();
     final s = S.of(context);
-    final safeValid = _validateSafe(force: true);
-    final newValid = _validateNew(force: true);
-    final confirmValid = _validateConfirm(force: true);
-    if (!safeValid || !newValid || !confirmValid) {
+    if (!_validateAllForSubmit()) {
       return;
     }
     if (_isSubmitting) {
@@ -385,7 +404,7 @@ class _SecurityChangePasswordBySafeState
                       ? TextInputAction.done
                       : TextInputAction.none,
                   inputFormatters: [
-                    AuthInputFormatters.safePasswordLegacy,
+                    AuthInputFormatters.safePassword,
                   ],
                   onSubmitted: (_) => _newFocus.requestFocus(),
                 ),

@@ -7,6 +7,8 @@ import 'package:flutter/material.dart';
 import 'package:nim_chatkit/im_kit_client.dart';
 import 'package:nim_core_v2/nim_core.dart';
 import 'package:im_demo/l10n/S.dart';
+import '../../auth/auth_form_helpers.dart';
+import '../../auth/auth_form_helpers.dart';
 import '../../auth/auth_response_messages.dart';
 import '../../auth/auth_validators.dart';
 import '../../auth/credential_storage.dart';
@@ -43,6 +45,7 @@ class _SecurityChangePasswordByPwdState
   bool _showNewPwd = false;
   bool _showConfirmPwd = false;
 
+  final AuthFormDebouncer _formDebouncer = AuthFormDebouncer();
   bool _submitting = false;
   bool _canSubmit = false;
 
@@ -60,6 +63,7 @@ class _SecurityChangePasswordByPwdState
     _oldPasswordController.removeListener(_updateSubmitState);
     _passwordController.removeListener(_updateSubmitState);
     _passwordConfirmController.removeListener(_updateSubmitState);
+    _formDebouncer.dispose();
     _oldPasswordController.dispose();
     _passwordController.dispose();
     _passwordConfirmController.dispose();
@@ -70,73 +74,92 @@ class _SecurityChangePasswordByPwdState
   }
 
   void _updateSubmitState() {
-    final oldValid = _validateOld(force: false);
-    final newValid = _validateNew(force: false);
-    final confirmValid = _validateConfirm(force: false);
-    final canSubmit = oldValid && newValid && confirmValid;
+    _formDebouncer.run(_applySubmitState);
+  }
+
+  void _applySubmitState() {
     if (!mounted) {
       return;
     }
+    final canSubmit = AuthFormReadiness.changeLoginPasswordByOld(
+      oldPassword: _oldPasswordController.text,
+      newPassword: _passwordController.text,
+      confirm: _passwordConfirmController.text,
+    );
+    final oldError = _oldFocus.hasFocus
+        ? AuthValidators.validatePasswordLegacy(
+            context,
+            _oldPasswordController.text,
+            allowEmpty: false,
+          )
+        : _oldError;
+    final newError = _newFocus.hasFocus
+        ? AuthValidators.validatePassword(
+            context,
+            _passwordController.text,
+            allowEmpty: false,
+            account: IMKitClient.account(),
+            forNewPassword: true,
+          )
+        : _newError;
+    String? confirmError = _confirmError;
+    if (_confirmFocus.hasFocus) {
+      final value = _passwordConfirmController.text;
+      final s = S.of(context);
+      if (value.isEmpty) {
+        confirmError = null;
+      } else if (value != _passwordController.text) {
+        confirmError = s.registerConfirmMismatch;
+      } else {
+        confirmError = null;
+      }
+    }
+    if (_oldError == oldError &&
+        _newError == newError &&
+        _confirmError == confirmError &&
+        _canSubmit == canSubmit) {
+      return;
+    }
     setState(() {
+      _oldError = oldError;
+      _newError = newError;
+      _confirmError = confirmError;
       _canSubmit = canSubmit;
     });
   }
 
-  bool _validateOld({required bool force}) {
-    final value = _oldPasswordController.text;
-    final error =
-        AuthValidators.validatePasswordLegacy(context, value, allowEmpty: !force);
-    if (!mounted) {
-      return error == null;
-    }
-    setState(() {
-      _oldError = error;
-    });
-    return error == null;
-  }
-
-  bool _validateNew({required bool force}) {
-    final value = _passwordController.text;
-    final error = AuthValidators.validatePassword(
+  bool _validateAllForSubmit() {
+    final oldError = AuthValidators.validatePasswordLegacy(
       context,
-      value,
-      allowEmpty: !force,
+      _oldPasswordController.text,
+      allowEmpty: false,
+    );
+    final newError = AuthValidators.validatePassword(
+      context,
+      _passwordController.text,
+      allowEmpty: false,
       account: IMKitClient.account(),
       forNewPassword: true,
     );
-    if (!mounted) {
-      return error == null;
-    }
-    setState(() {
-      _newError = error;
-    });
-    return error == null;
-  }
-
-  bool _validateConfirm({required bool force}) {
-    final value = _passwordConfirmController.text;
+    String? confirmError;
+    final confirm = _passwordConfirmController.text;
     final s = S.of(context);
-    String? error;
-    if (value.isEmpty) {
-      error = force ? s.registerConfirmRequired : null;
-    } else if (value != _passwordController.text) {
-      error = s.registerConfirmMismatch;
-    }
-    if (!mounted) {
-      return error == null;
+    if (confirm.isEmpty) {
+      confirmError = s.registerConfirmRequired;
+    } else if (confirm != _passwordController.text) {
+      confirmError = s.registerConfirmMismatch;
     }
     setState(() {
-      _confirmError = error;
+      _oldError = oldError;
+      _newError = newError;
+      _confirmError = confirmError;
     });
-    return error == null;
+    return oldError == null && newError == null && confirmError == null;
   }
 
   Future<void> _submit() async {
     FocusScope.of(context).unfocus();
-    final oldValid = _validateOld(force: true);
-    final newValid = _validateNew(force: true);
-    final confirmValid = _validateConfirm(force: true);
-    if (!oldValid || !newValid || !confirmValid) {
+    if (!_validateAllForSubmit()) {
       return;
     }
     if (_submitting) {

@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:common/utils/display_name_helper.dart';
 import 'package:nim_chatkit/model/custom_type_constant.dart';
 import 'package:nim_chatkit_ui/l10n/chat_localization/chat_kit_client_localizations.dart';
 import 'package:nim_chatkit_ui/model/revoke_custom_message.dart';
@@ -149,9 +150,9 @@ class RedPacketClaimTipData {
   }
 
   String _displayName(String? nickname, String fallbackId) {
-    if (nickname != null && nickname.isNotEmpty) {
-      return nickname;
-    }
-    return fallbackId;
+    return DisplayNameHelper.resolve(
+      displayName: nickname,
+      accountId: fallbackId,
+    );
   }
 }

@@ -28,13 +28,9 @@ String registerResponseMessage(BuildContext context, int code) {
     case 20010:
       return s.registerInviteCodeFormatRule;
     case 20011:
-      return s.registerSafePasswordFormatRule;
-    case 20012:
       return s.passwordSameAsAccountRule;
-    case 20013:
+    case 20012:
       return s.safePasswordSameAsAccountRule;
-    case 20014:
-      return s.safePasswordSameAsLoginPasswordRule;
     case 20090:
       return s.loginErrorDeviceDisabled;
     case 20091:
@@ -73,6 +69,8 @@ String forgotPasswordResponseMessage(BuildContext context, int code) {
       return s.resetPasswordFormatRule;
     case 20005:
       return s.passwordSameAsAccountRule;
+    case 20006:
+      return s.forgotFeatureMaintenance;
     case 20099:
       return s.commonServiceExceptionShort;
     default:
@@ -99,8 +97,6 @@ String changeSafePasswordResponseMessage(BuildContext context, int code) {
       return s.changeSafePasswordFormatRule;
     case 20006:
       return s.newPasswordSameAsAccountRule;
-    case 20007:
-      return s.changeSafePasswordSameAsLoginPasswordRule;
     case 20099:
       return s.commonServiceExceptionShort;
     default:
