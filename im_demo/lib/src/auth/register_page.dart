@@ -213,6 +213,8 @@ class _RegisterPageState extends State<RegisterPage> {
       context,
       safePassword,
       allowEmpty: !force,
+      account: _accountCtrl.text.trim(),
+      loginPassword: _passwordCtrl.text,
     );
     if (!mounted) {
       return error == null;
@@ -227,11 +229,11 @@ class _RegisterPageState extends State<RegisterPage> {
   }
 
   bool _validateNickname({bool force = false}) {
-    final nickname = _nicknameCtrl.text.trim();
-    String? error;
-    if (nickname.isEmpty) {
-      error = force ? S.of(context).registerNicknameHint : null;
-    }
+    final error = AuthValidators.validateNickname(
+      context,
+      _nicknameCtrl.text,
+      allowEmpty: !force,
+    );
     if (!mounted) {
       return error == null;
     }

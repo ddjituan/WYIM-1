@@ -608,11 +608,15 @@ class DemoKitClientLocalizationsEn extends DemoKitClientLocalizations {
 
   @override
   String get newPasswordRule =>
-      '*Password must be 8-20 characters and include uppercase, lowercase letters and numbers';
+      'Invalid new password format (must include numbers, uppercase and lowercase letters)';
 
   @override
   String get passwordSameAsAccountRule =>
-      '*Password cannot be the same as the account';
+      'Login password cannot be the same as the account';
+
+  @override
+  String get newPasswordSameAsAccountRule =>
+      'New password cannot be the same as the account';
 
   @override
   String get accountContainsSafePasswordRule =>
@@ -620,11 +624,19 @@ class DemoKitClientLocalizationsEn extends DemoKitClientLocalizations {
 
   @override
   String get newSafePasswordRule =>
-      '*Security password must be 8-20 characters and include uppercase, lowercase letters and numbers';
+      'Invalid security password format (must include numbers, uppercase and lowercase letters)';
 
   @override
   String get safePasswordLengthRule =>
-      '*Security password must be 8-20 characters';
+      'Security password must be 8-20 characters';
+
+  @override
+  String get safePasswordSameAsAccountRule =>
+      'Security password cannot be the same as the account';
+
+  @override
+  String get safePasswordSameAsLoginPasswordRule =>
+      'Security password cannot be the same as the login password';
 
   @override
   String get loginRememberPassword => 'Remember password';
@@ -863,12 +875,14 @@ class DemoKitClientLocalizationsEn extends DemoKitClientLocalizations {
   }
 
   @override
-  String get resetPasswordLengthRule =>
-      'Password must be 8-20 characters and include letters and numbers.';
+  String get resetPasswordLengthRule => 'New password must be 8-20 characters';
 
   @override
   String get resetPasswordFormatRule =>
-      'Invalid password format. Use 8-20 characters with letters and numbers.';
+      'Invalid new password format (must include numbers, uppercase and lowercase letters)';
+
+  @override
+  String get forgotAccountNotExist => 'Account does not exist';
 
   @override
   String get commonServiceExceptionShort => 'Service error';
@@ -877,30 +891,42 @@ class DemoKitClientLocalizationsEn extends DemoKitClientLocalizations {
   String get registerAccountLengthRule => 'Account must be 6-20 characters';
 
   @override
-  String get registerAccountFormatRule => 'Invalid account format';
+  String get registerAccountFormatRule =>
+      'Invalid account format (must include letters and numbers)';
 
   @override
   String get registerAccountExists => 'Account already exists';
 
   @override
   String get registerPasswordLengthRule =>
-      'Password must be 8-20 characters and include letters and numbers.';
+      'Login password must be 8-20 characters';
 
   @override
   String get registerPasswordFormatRule =>
-      'Invalid password format. Use 8-20 characters with letters and numbers.';
+      'Invalid login password format (must include numbers, uppercase and lowercase letters)';
+
+  @override
+  String get registerSafePasswordLengthRule =>
+      'Security password must be 8-20 characters';
+
+  @override
+  String get registerSafePasswordFormatRule =>
+      'Invalid security password format (must include numbers, uppercase and lowercase letters)';
 
   @override
   String get registerSafePasswordDigitsRule =>
-      'Security password must be 8 digits';
+      'Security password must be 8-20 characters';
 
   @override
   String get registerSafePasswordDuplicateRule =>
-      'Security password cannot be identical digits';
+      'Security password cannot be identical characters';
 
   @override
   String get registerSafePasswordSequenceRule =>
-      'Security password cannot be sequential digits';
+      'Security password cannot be sequential characters';
+
+  @override
+  String get registerNicknameLengthRule => 'Nickname must be 1-64 characters';
 
   @override
   String get registerInviteCodeFormatRule => 'Invalid invitation code';
@@ -1023,8 +1049,27 @@ class DemoKitClientLocalizationsEn extends DemoKitClientLocalizations {
       'Security password updated successfully';
 
   @override
-  String get changeSafePasswordOldIncorrect =>
-      'Incorrect current security password';
+  String get changeSafePasswordOldIncorrect => 'Incorrect old password';
+
+  @override
+  String get changeSafePasswordLengthRule =>
+      'New password must be 8-20 characters';
+
+  @override
+  String get changeSafePasswordDuplicateRule =>
+      'New password cannot be identical characters';
+
+  @override
+  String get changeSafePasswordSequenceRule =>
+      'New password cannot be sequential characters';
+
+  @override
+  String get changeSafePasswordFormatRule =>
+      'Invalid new password format (must include numbers, uppercase and lowercase letters)';
+
+  @override
+  String get changeSafePasswordSameAsLoginPasswordRule =>
+      'New password cannot be the same as the login password';
 
   @override
   String get changeSafePasswordNewSameAsOld =>
