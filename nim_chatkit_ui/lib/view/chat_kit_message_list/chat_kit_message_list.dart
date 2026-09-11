@@ -558,8 +558,8 @@ class ChatKitMessageListState extends State<ChatKitMessageList>
     if (!_supportsImageCopy(message)) {
       return false;
     }
-    unawaited(MediaAttachmentActions.copyMessageDataToClipboard(
-        message.nimMessage));
+    unawaited(
+        MediaAttachmentActions.copyMessageDataToClipboard(message.nimMessage));
     return true;
   }
 
