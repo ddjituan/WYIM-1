@@ -12,6 +12,7 @@ import 'package:netease_common_ui/ui/dialog.dart';
 import 'package:netease_common_ui/utils/color_utils.dart';
 import 'package:netease_common_ui/widgets/transparent_scaffold.dart';
 import 'package:nim_chatkit/model/team_models.dart';
+import 'package:nim_chatkit_ui/helper/display_name_extensions.dart';
 import 'package:nim_chatkit/router/imkit_router_factory.dart';
 import 'package:nim_chatkit/service_locator.dart';
 import 'package:nim_chatkit/services/login/im_login_service.dart';
@@ -217,7 +218,7 @@ class TeamMemberListItemState extends BaseState<TeamMemberListItem> {
             const Padding(padding: EdgeInsets.symmetric(horizontal: 7)),
             Expanded(
               child: Text(
-                widget.teamMember.getName(),
+                widget.teamMember.getVisibleName(),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(fontSize: 16, color: nameColor),

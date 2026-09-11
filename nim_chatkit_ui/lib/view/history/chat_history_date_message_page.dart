@@ -303,6 +303,7 @@ class _ChatHistoryDateMessagePageState
                   children: [
                     MemberLevelName(
                       name: senderName,
+                      accountId: senderId,
                       level: _senderLevel(message),
                       forceRedColor: _isPrivilegedMember(message),
                       style: const TextStyle(

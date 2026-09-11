@@ -206,7 +206,7 @@ class _LoginPageState extends State<LoginPage> {
     final account = _accountCtrl.text.trim();
     final password = _passwordCtrl.text;
     final valid = AuthValidators.isAccountValid(context, account) &&
-        AuthValidators.isPasswordValid(context, password);
+        AuthValidators.isPasswordLegacyValid(context, password);
     if (!mounted) {
       return;
     }
@@ -272,7 +272,7 @@ class _LoginPageState extends State<LoginPage> {
   bool _validatePassword({bool force = false}) {
     final password = _passwordCtrl.text;
     final error =
-        AuthValidators.validatePassword(context, password, allowEmpty: !force);
+        AuthValidators.validatePasswordLegacy(context, password, allowEmpty: !force);
     if (!mounted) {
       return error == null;
     }

@@ -13,6 +13,7 @@ import 'package:netease_common_ui/utils/color_utils.dart';
 import 'package:netease_common_ui/utils/connectivity_checker.dart';
 import 'package:netease_common_ui/widgets/transparent_scaffold.dart';
 import 'package:nim_chatkit/model/team_models.dart';
+import 'package:nim_chatkit_ui/helper/display_name_extensions.dart';
 import 'package:nim_chatkit/repo/team_repo.dart';
 import 'package:nim_chatkit/service_locator.dart';
 import 'package:nim_chatkit/services/message/nim_chat_cache.dart';
@@ -481,7 +482,7 @@ class _TeamKitManageV2PageState extends State<TeamKitManageV2Page> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  member.getName(),
+                  member.getVisibleName(),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(

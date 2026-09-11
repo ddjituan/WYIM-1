@@ -50,7 +50,6 @@ class _RegisterPageState extends State<RegisterPage> {
   String? _inviteCodeError;
 
   static const Color _primaryColor = Color(0xFF337EFF);
-  static final RegExp _safePasswordRegex = RegExp(r'^\d{8}$');
   bool _agreed = true;
   bool _isSubmitting = false;
   bool _canSubmit = false;
@@ -125,13 +124,20 @@ class _RegisterPageState extends State<RegisterPage> {
   }
 
   void _updateSubmitState() {
+    final account = _accountCtrl.text.trim();
+    final safePassword = _safePasswordCtrl.text;
     final accountValid = AuthValidators.isAccountValid(
       context,
-      _accountCtrl.text.trim(),
+      account,
+      safePassword: safePassword,
     );
-    final passwordValid =
-        AuthValidators.isPasswordValid(context, _passwordCtrl.text);
-    final safePasswordValid = _isSafePasswordValid(_safePasswordCtrl.text);
+    final passwordValid = AuthValidators.isPasswordValid(
+      context,
+      _passwordCtrl.text,
+      account: account,
+    );
+    final safePasswordValid =
+        AuthValidators.isSafePasswordValid(context, safePassword);
     final nicknameValid = _nicknameCtrl.text.trim().isNotEmpty;
     final inviteCodeValid =
         !Global.useInviteCode || _inviteCodeCtrl.text.trim().isNotEmpty;
@@ -166,21 +172,32 @@ class _RegisterPageState extends State<RegisterPage> {
 
   bool _validateAccount({bool force = false}) {
     final account = _accountCtrl.text.trim();
-    final error =
-        AuthValidators.validateAccount(context, account, allowEmpty: !force);
+    final error = AuthValidators.validateAccount(
+      context,
+      account,
+      allowEmpty: !force,
+      safePassword: _safePasswordCtrl.text,
+    );
     if (!mounted) {
       return error == null;
     }
     setState(() {
       _accountError = error;
     });
+    if (_passwordCtrl.text.isNotEmpty) {
+      _validatePassword(force: false);
+    }
     return error == null;
   }
 
   bool _validatePassword({bool force = false}) {
     final password = _passwordCtrl.text;
-    final error =
-        AuthValidators.validatePassword(context, password, allowEmpty: !force);
+    final error = AuthValidators.validatePassword(
+      context,
+      password,
+      allowEmpty: !force,
+      account: _accountCtrl.text.trim(),
+    );
     if (!mounted) {
       return error == null;
     }
@@ -192,20 +209,20 @@ class _RegisterPageState extends State<RegisterPage> {
 
   bool _validateSafePassword({bool force = false}) {
     final safePassword = _safePasswordCtrl.text;
-    String? error;
-    if (safePassword.isEmpty) {
-      error = force ? S.of(context).forgotSafePasswordRequired : null;
-    } else if (!_safePasswordRegex.hasMatch(safePassword)) {
-      error = S.of(context).forgotSafePasswordDigitsOnly;
-    } else if (!_isSafePasswordValid(safePassword)) {
-      error = S.of(context).forgotSafePasswordDigitsRule;
-    }
+    final error = AuthValidators.validateSafePassword(
+      context,
+      safePassword,
+      allowEmpty: !force,
+    );
     if (!mounted) {
       return error == null;
     }
     setState(() {
       _safePasswordError = error;
     });
+    if (_accountCtrl.text.trim().isNotEmpty) {
+      _validateAccount(force: false);
+    }
     return error == null;
   }
 
@@ -245,50 +262,6 @@ class _RegisterPageState extends State<RegisterPage> {
       _inviteCodeError = error;
     });
     return error == null;
-  }
-
-  bool _isSafePasswordValid(String value) {
-    if (!_safePasswordRegex.hasMatch(value)) {
-      return false;
-    }
-    if (_isRepeatedDigits(value) || _isSequentialDigits(value)) {
-      return false;
-    }
-    return true;
-  }
-
-  bool _isRepeatedDigits(String value) {
-    if (value.isEmpty) {
-      return false;
-    }
-    for (var i = 1; i < value.length; i++) {
-      if (value[i] != value[0]) {
-        return false;
-      }
-    }
-    return true;
-  }
-
-  bool _isSequentialDigits(String value) {
-    if (value.length < 2) {
-      return false;
-    }
-    var ascending = true;
-    var descending = true;
-    for (var i = 0; i < value.length - 1; i++) {
-      final current = value.codeUnitAt(i);
-      final next = value.codeUnitAt(i + 1);
-      if (next - current != 1) {
-        ascending = false;
-      }
-      if (current - next != 1) {
-        descending = false;
-      }
-      if (!ascending && !descending) {
-        return false;
-      }
-    }
-    return ascending || descending;
   }
 
   InputDecoration _inputDecoration(String hint) {
@@ -641,11 +614,6 @@ class _RegisterPageState extends State<RegisterPage> {
                                 ),
                               ),
                               obscureText: !_showSafePassword,
-                              keyboardType:
-                                  const TextInputType.numberWithOptions(
-                                decimal: false,
-                                signed: false,
-                              ),
                               textInputAction: Platform.isIOS
                                   ? TextInputAction.done
                                   : TextInputAction.none,

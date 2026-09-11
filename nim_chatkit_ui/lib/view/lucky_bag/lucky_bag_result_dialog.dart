@@ -75,103 +75,104 @@ class _LuckyBagResultDialogState extends State<_LuckyBagResultDialog> {
       child: LuckyBagDialogLayout.constrain(
         context,
         Container(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(16),
-          image: const DecorationImage(
-            image: AssetImage(
-              'images/luckybag/user_bg.png',
-              package: kPackage,
-            ),
-            fit: BoxFit.cover,
-          ),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Image.asset(
-                'images/luckybag/lottery_big_card.png',
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            image: const DecorationImage(
+              image: AssetImage(
+                'images/luckybag/user_bg.png',
                 package: kPackage,
-                width: 96,
-                height: 96,
               ),
-              const SizedBox(height: 8),
-              Text(
-                S.of(context).luckyBagResultTitle,
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w600,
-                  color: Color(0xFF222222),
-                ),
-              ),
-              const SizedBox(height: 12),
-              if (winners.isEmpty)
-                Text(
-                  S.of(context).luckyBagResultEmpty,
-                  style:
-                      const TextStyle(fontSize: 14, color: Color(0xFF888888)),
-                )
-              else ...[
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    S.of(context).luckyBagResultWinners,
-                    style: const TextStyle(
-                      fontSize: 13,
-                      color: Color(0xFF888888),
-                    ),
-                  ),
+              fit: BoxFit.cover,
+            ),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Image.asset(
+                  'images/luckybag/lottery_big_card.png',
+                  package: kPackage,
+                  width: 96,
+                  height: 96,
                 ),
                 const SizedBox(height: 8),
-                ConstrainedBox(
-                  constraints: const BoxConstraints(maxHeight: 200),
-                  child: SingleChildScrollView(
-                    child: Column(
-                      children: winners
-                          .map(
-                            (id) => Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 4),
-                              child: Row(
-                                children: [
-                                  const Icon(
-                                    Icons.emoji_events_outlined,
-                                    size: 18,
-                                    color: Color(0xFFFF6B9D),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Expanded(
-                                    child: Text(
-                                      _names[id] ?? id,
-                                      style: const TextStyle(
-                                        fontSize: 15,
-                                        color: Color(0xFF333333),
+                Text(
+                  S.of(context).luckyBagResultTitle,
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF222222),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                if (winners.isEmpty)
+                  Text(
+                    S.of(context).luckyBagResultEmpty,
+                    style:
+                        const TextStyle(fontSize: 14, color: Color(0xFF888888)),
+                  )
+                else ...[
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      S.of(context).luckyBagResultWinners,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        color: Color(0xFF888888),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxHeight: 200),
+                    child: SingleChildScrollView(
+                      child: Column(
+                        children: winners
+                            .map(
+                              (id) => Padding(
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 4),
+                                child: Row(
+                                  children: [
+                                    const Icon(
+                                      Icons.emoji_events_outlined,
+                                      size: 18,
+                                      color: Color(0xFFFF6B9D),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Expanded(
+                                      child: Text(
+                                        _names[id] ?? id,
+                                        style: const TextStyle(
+                                          fontSize: 15,
+                                          color: Color(0xFF333333),
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                ],
+                                  ],
+                                ),
                               ),
-                            ),
-                          )
-                          .toList(),
+                            )
+                            .toList(),
+                      ),
                     ),
+                  ),
+                ],
+                const SizedBox(height: 16),
+                SizedBox(
+                  width: double.infinity,
+                  height: 44,
+                  child: ElevatedButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    style: LuckyBagButtonStyles.elevated(),
+                    child: Text(S.of(context).luckyBagKnow),
                   ),
                 ),
               ],
-              const SizedBox(height: 16),
-              SizedBox(
-                width: double.infinity,
-                height: 44,
-                child: ElevatedButton(
-                  onPressed: () => Navigator.of(context).pop(),
-                  style: LuckyBagButtonStyles.elevated(),
-                  child: Text(S.of(context).luckyBagKnow),
-                ),
-              ),
-            ],
+            ),
           ),
         ),
-      ),
       ),
     );
   }

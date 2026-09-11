@@ -961,6 +961,7 @@ class SearchItem extends StatelessWidget {
                       builder: (context, snap) {
                         return MemberLevelName(
                           name: snap.data ?? '',
+                          accountId: message.nimMessage.senderId,
                           level: _messageLevel(),
                           forceRedColor: _isPrivilegedMember(),
                           style: const TextStyle(
@@ -1203,6 +1204,7 @@ class _TeamMemberQuickSelectorPageState
             Expanded(
               child: MemberLevelName(
                 name: teamMember.getName(),
+                accountId: teamMember.teamInfo.accountId,
                 level: teamMember.userInfo?.mobile,
                 forceRedColor: isPrivileged,
                 style: TextStyle(fontSize: 16, color: nameColor),
@@ -1595,6 +1597,7 @@ class _TeamMemberMessageSearchPageState
                   children: [
                     MemberLevelName(
                       name: senderName,
+                      accountId: senderId,
                       level: _senderLevel(message),
                       forceRedColor: _isPrivilegedMember(message),
                       style: const TextStyle(
