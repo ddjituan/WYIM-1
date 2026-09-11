@@ -1110,7 +1110,7 @@ abstract class DemoKitClientLocalizations {
   /// No description provided for @forgotHintSafePassword.
   ///
   /// In en, this message translates to:
-  /// **'Security password'**
+  /// **'Security password (8-20 characters)'**
   String get forgotHintSafePassword;
 
   /// No description provided for @forgotHintNewPassword.
@@ -1215,6 +1215,36 @@ abstract class DemoKitClientLocalizations {
   /// **'*Password must be 8-20 characters and include letters and numbers'**
   String get loginPasswordRule;
 
+  /// No description provided for @newPasswordRule.
+  ///
+  /// In en, this message translates to:
+  /// **'*Password must be 8-20 characters and include uppercase, lowercase letters and numbers'**
+  String get newPasswordRule;
+
+  /// No description provided for @passwordSameAsAccountRule.
+  ///
+  /// In en, this message translates to:
+  /// **'*Password cannot be the same as the account'**
+  String get passwordSameAsAccountRule;
+
+  /// No description provided for @accountContainsSafePasswordRule.
+  ///
+  /// In en, this message translates to:
+  /// **'*Account cannot contain the security password'**
+  String get accountContainsSafePasswordRule;
+
+  /// No description provided for @newSafePasswordRule.
+  ///
+  /// In en, this message translates to:
+  /// **'*Security password must be 8-20 characters and include uppercase, lowercase letters and numbers'**
+  String get newSafePasswordRule;
+
+  /// No description provided for @safePasswordLengthRule.
+  ///
+  /// In en, this message translates to:
+  /// **'*Security password must be 8-20 characters'**
+  String get safePasswordLengthRule;
+
   /// No description provided for @loginRememberPassword.
   ///
   /// In en, this message translates to:
@@ -1254,7 +1284,7 @@ abstract class DemoKitClientLocalizations {
   /// No description provided for @registerHintPassword.
   ///
   /// In en, this message translates to:
-  /// **'Password (8-20 characters)'**
+  /// **'Password (8-20 chars, upper/lowercase & numbers)'**
   String get registerHintPassword;
 
   /// No description provided for @registerHintConfirmPassword.
@@ -1272,7 +1302,7 @@ abstract class DemoKitClientLocalizations {
   /// No description provided for @registerHintSafePassword.
   ///
   /// In en, this message translates to:
-  /// **'Security password (8 digits)'**
+  /// **'Security password (8-20 chars, upper/lowercase & numbers)'**
   String get registerHintSafePassword;
 
   /// No description provided for @registerHintSafeConfirm.
@@ -1434,25 +1464,25 @@ abstract class DemoKitClientLocalizations {
   /// No description provided for @safePasswordVerifyInstruction.
   ///
   /// In en, this message translates to:
-  /// **'Please enter the bound 8-digit security password to complete verification.'**
+  /// **'Please enter the bound 8-20 character security password to complete verification.'**
   String get safePasswordVerifyInstruction;
 
   /// No description provided for @safePasswordFieldHint.
   ///
   /// In en, this message translates to:
-  /// **'Security password'**
+  /// **'Security password (8-20 characters)'**
   String get safePasswordFieldHint;
 
   /// No description provided for @safePasswordErrorRequired.
   ///
   /// In en, this message translates to:
-  /// **'*Please enter the 8-digit security password'**
+  /// **'*Please enter the 8-20 character security password'**
   String get safePasswordErrorRequired;
 
   /// No description provided for @safePasswordErrorDigitsOnly.
   ///
   /// In en, this message translates to:
-  /// **'*The security password must be 8 digits'**
+  /// **'*The security password must be 8-20 characters'**
   String get safePasswordErrorDigitsOnly;
 
   /// No description provided for @safePasswordErrorRule.
@@ -1842,13 +1872,13 @@ abstract class DemoKitClientLocalizations {
   /// No description provided for @changePasswordSafeHint.
   ///
   /// In en, this message translates to:
-  /// **'Enter the 8-digit security password'**
+  /// **'Enter security password (8-20 characters)'**
   String get changePasswordSafeHint;
 
   /// No description provided for @changePasswordNewHint.
   ///
   /// In en, this message translates to:
-  /// **'Enter new login password'**
+  /// **'New password (8-20 chars, upper/lowercase & numbers)'**
   String get changePasswordNewHint;
 
   /// No description provided for @changePasswordConfirmHint.
@@ -1884,7 +1914,7 @@ abstract class DemoKitClientLocalizations {
   /// No description provided for @changeSafePasswordOldHint.
   ///
   /// In en, this message translates to:
-  /// **'Enter current security password'**
+  /// **'Current security password (8-20 characters)'**
   String get changeSafePasswordOldHint;
 
   /// No description provided for @changeSafePasswordOldRequired.
@@ -1896,13 +1926,13 @@ abstract class DemoKitClientLocalizations {
   /// No description provided for @changeSafePasswordNewHint.
   ///
   /// In en, this message translates to:
-  /// **'Set a new security password'**
+  /// **'New security password (8-20 chars, upper/lowercase & numbers)'**
   String get changeSafePasswordNewHint;
 
   /// No description provided for @changeSafePasswordConfirmHint.
   ///
   /// In en, this message translates to:
-  /// **'Confirm the new security password'**
+  /// **'Confirm new security password (8-20 chars, upper/lowercase & numbers)'**
   String get changeSafePasswordConfirmHint;
 
   /// No description provided for @changeSafePasswordSuccess.

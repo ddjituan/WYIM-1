@@ -130,10 +130,15 @@ extension MessageUserHelper on String {
   Future<String> getUserName({bool needAlias = true}) async {
     return getIt<ContactProvider>().getContact(this).then((value) {
       if (value != null) {
-        return value.getName(needAlias: needAlias);
-      } else {
-        return this;
+        return DisplayNameHelper.resolve(
+          displayName: value.getName(needAlias: needAlias),
+          accountId: value.user.accountId ?? this,
+        );
       }
+      return DisplayNameHelper.resolve(
+        displayName: this,
+        accountId: this,
+      );
     });
   }
 
@@ -174,11 +179,20 @@ extension MessageUserHelper on String {
   UserAvatarInfo getCacheAvatar(String nick) {
     var contact = getIt<ContactProvider>().getContactInCache(this);
     if (contact != null) {
-      return UserAvatarInfo(contact.getName(),
-          avatar: contact.user.avatar,
-          avatarName: contact.getName(needAlias: false));
+      final visibleName = DisplayNameHelper.resolve(
+        displayName: contact.getName(),
+        accountId: contact.user.accountId ?? this,
+      );
+      return UserAvatarInfo(
+        visibleName,
+        avatar: contact.user.avatar,
+        avatarName: contact.getName(needAlias: false),
+      );
     }
-    return UserAvatarInfo(nick, avatarName: nick);
+    return UserAvatarInfo(
+      DisplayNameHelper.resolve(displayName: nick, accountId: this),
+      avatarName: nick,
+    );
   }
 }
 
@@ -187,20 +201,33 @@ Future<String> getUserNickInTeam(String tId, String accId,
   try {
     var teamUserInfo = NIMChatCache.instance.getTeamMember(accId, tId);
     if (teamUserInfo != null) {
-      return teamUserInfo.getName(needAlias: showAlias);
+      return DisplayNameHelper.resolve(
+        displayName: teamUserInfo.getName(needAlias: showAlias),
+        accountId: accId,
+      );
     } else {
       var teamMember = await getTeamMemberListByIdsDedup(
           tId, NIMTeamType.typeNormal, [accId]);
       var userInfo = await getIt<ContactProvider>().getContact(accId);
       if (showAlias && userInfo?.friend?.alias?.isNotEmpty == true) {
-        return userInfo!.friend!.alias!;
+        return DisplayNameHelper.resolve(
+          displayName: userInfo!.friend!.alias!,
+          accountId: accId,
+        );
       } else if (teamMember.data?.isNotEmpty == true &&
           teamMember.data?[0].teamNick?.isNotEmpty == true) {
-        return teamMember.data![0].teamNick!;
+        return DisplayNameHelper.resolve(
+          displayName: teamMember.data![0].teamNick!,
+          accountId: accId,
+        );
       } else {
-        return userInfo?.user.name?.isNotEmpty == true
+        final rawName = userInfo?.user.name?.isNotEmpty == true
             ? userInfo!.user.name!
             : accId;
+        return DisplayNameHelper.resolve(
+          displayName: rawName,
+          accountId: accId,
+        );
       }
     }
   } catch (e, st) {
@@ -225,12 +252,18 @@ Future<String> getEditedMessageDisplayName(
     final contact =
         await getIt<ContactProvider>().getContact(accId, needFriend: false);
     if (contact?.friend?.alias?.isNotEmpty == true) {
-      return contact!.friend!.alias!;
+      return DisplayNameHelper.resolve(
+        displayName: contact!.friend!.alias!,
+        accountId: accId,
+      );
     }
     final cachedMember = NIMChatCache.instance.getTeamMember(accId, teamId);
     final cachedTeamNick = cachedMember?.getName(needAlias: false);
     if (cachedTeamNick?.isNotEmpty == true) {
-      return cachedTeamNick!;
+      return DisplayNameHelper.resolve(
+        displayName: cachedTeamNick!,
+        accountId: accId,
+      );
     }
     final teamMemberResult = await getTeamMemberListByIdsDedup(
       teamId,
@@ -239,14 +272,20 @@ Future<String> getEditedMessageDisplayName(
     );
     for (final member in teamMemberResult.data ?? const <NIMTeamMember>[]) {
       if (member.accountId == accId && member.teamNick?.isNotEmpty == true) {
-        return member.teamNick!;
+        return DisplayNameHelper.resolve(
+          displayName: member.teamNick!,
+          accountId: accId,
+        );
       }
     }
     if (contact?.user.name?.isNotEmpty == true) {
-      return contact!.user.name!;
+      return DisplayNameHelper.resolve(
+        displayName: contact!.user.name!,
+        accountId: accId,
+      );
     }
   } catch (_) {}
-  return accId;
+  return DisplayNameHelper.resolve(displayName: accId, accountId: accId);
 }
 
 class UserAvatarInfo {

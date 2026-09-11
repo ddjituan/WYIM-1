@@ -58,19 +58,13 @@ Future<AuthResult> registerAccount(
       msg = s.registerAccountExists;
       break;
     case 20004:
-      msg = s.registerPasswordLengthRule;
-      break;
     case 20005:
-      msg = s.registerPasswordFormatRule;
+      msg = s.newPasswordRule;
       break;
     case 20006:
-      msg = s.registerSafePasswordDigitsRule;
-      break;
     case 20007:
-      msg = s.registerSafePasswordDuplicateRule;
-      break;
     case 20008:
-      msg = s.registerSafePasswordSequenceRule;
+      msg = s.newSafePasswordRule;
       break;
     case 20010:
       msg = s.registerInviteCodeFormatRule;
@@ -153,10 +147,8 @@ Future<AuthResult> resetPassword(
       msg = s.verifyErrorSafePasswordIncorrect;
       break;
     case 20003:
-      msg = s.resetPasswordLengthRule;
-      break;
     case 20004:
-      msg = s.resetPasswordFormatRule;
+      msg = s.newPasswordRule;
       break;
     case 20099:
       msg = s.commonServiceExceptionShort;

@@ -418,7 +418,10 @@ class MessageNotificationHelper {
     try {
       final contact = await _getContact(accountId);
       if (contact != null) {
-        return contact.getName();
+        return DisplayNameHelper.resolve(
+          displayName: contact.getName(),
+          accountId: accountId,
+        );
       }
     } catch (_) {}
     try {
@@ -428,11 +431,17 @@ class MessageNotificationHelper {
             (element) => element.accountId == accountId,
             orElse: () => result.data!.first);
         if (info.name?.isNotEmpty == true) {
-          return info.name;
+          return DisplayNameHelper.resolve(
+            displayName: info.name,
+            accountId: accountId,
+          );
         }
       }
     } catch (_) {}
-    return accountId;
+    return DisplayNameHelper.resolve(
+      displayName: accountId,
+      accountId: accountId,
+    );
   }
 
   static Future<String?> _getTeamName(

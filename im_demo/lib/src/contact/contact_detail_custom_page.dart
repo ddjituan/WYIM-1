@@ -591,6 +591,7 @@ class _ContactDetailCustomPageState extends State<ContactDetailCustomPage> {
                           Flexible(
                             child: MemberLevelName(
                               name: primaryLabel,
+                              accountId: contact.user.accountId,
                               level: contact.user.mobile,
                               showLevelLabel: false,
                               maxLines: 1,
@@ -950,6 +951,7 @@ class _ContactDetailCustomPageState extends State<ContactDetailCustomPage> {
           const SizedBox(height: 6),
           MemberLevelName(
             name: displayNickname,
+            accountId: contact.user.accountId,
             level: contact.user.mobile,
             showLevelLabel: false,
             maxLines: 1,

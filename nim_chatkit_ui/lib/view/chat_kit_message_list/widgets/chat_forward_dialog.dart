@@ -8,6 +8,7 @@ import 'package:common/avatar.dart';
 import 'package:netease_common_ui/utils/color_utils.dart';
 import 'package:netease_common_ui/widgets/text_untils.dart';
 import 'package:nim_chatkit/model/contact_info.dart';
+import 'package:nim_chatkit_ui/helper/display_name_extensions.dart';
 import 'package:nim_core_v2/nim_core.dart';
 
 import '../../../l10n/S.dart';
@@ -55,7 +56,7 @@ Future<ForwardResult?> showChatForwardDialog(
           height: 32,
           width: 32,
           avatar: user.user.avatar,
-          name: user.getName(),
+          name: user.getVisibleName(),
           bgCode: CustomAvatarColor.avatarColor(content: user.user.accountId),
         ),
         Expanded(
@@ -63,7 +64,7 @@ Future<ForwardResult?> showChatForwardDialog(
           margin: EdgeInsets.only(left: 8),
           alignment: Alignment.centerLeft,
           child: Text(
-            user.getName(),
+            user.getVisibleName(),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(fontSize: 14, color: '#333333'.toColor()),

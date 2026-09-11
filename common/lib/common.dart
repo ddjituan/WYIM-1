@@ -1,5 +1,6 @@
 export 'package:common/encrypt.dart';
 export 'package:common/utils/string_utils.dart';
+export 'package:common/utils/display_name_helper.dart';
 export 'package:common/avatar.dart';
 export 'package:common/string_offset.dart';
 export 'package:common/utils/toast.dart';

@@ -87,7 +87,7 @@ class _SecurityChangePasswordByPwdState
   bool _validateOld({required bool force}) {
     final value = _oldPasswordController.text;
     final error =
-        AuthValidators.validatePassword(context, value, allowEmpty: !force);
+        AuthValidators.validatePasswordLegacy(context, value, allowEmpty: !force);
     if (!mounted) {
       return error == null;
     }
@@ -183,10 +183,8 @@ class _SecurityChangePasswordByPwdState
           msg = s.changePasswordOldIncorrect;
           break;
         case 20003:
-          msg = s.resetPasswordLengthRule;
-          break;
         case 20004:
-          msg = s.resetPasswordFormatRule;
+          msg = s.newPasswordRule;
           break;
         case 20005:
           msg = s.verifyErrorSafePasswordIncorrect;

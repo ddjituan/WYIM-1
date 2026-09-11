@@ -2490,6 +2490,9 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
                 : null;
             final Widget titleNameWidget = MemberLevelName(
               name: title,
+              accountId: isP2PConversation
+                  ? chatViewModel.contactInfo?.user.accountId
+                  : null,
               level: titleLevel,
               selectable: true,
               showLevelLabel: false,

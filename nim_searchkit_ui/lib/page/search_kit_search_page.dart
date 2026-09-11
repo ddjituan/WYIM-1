@@ -11,6 +11,7 @@ import 'package:netease_common_ui/ui/dialog.dart';
 import 'package:netease_common_ui/utils/color_utils.dart';
 import 'package:netease_common_ui/widgets/search_page.dart';
 import 'package:nim_chatkit/model/contact_info.dart';
+import 'package:nim_chatkit_ui/helper/display_name_extensions.dart';
 import 'package:nim_chatkit/router/imkit_router.dart';
 import 'package:nim_chatkit/router/imkit_router_constants.dart';
 import 'package:nim_chatkit/router/imkit_router_factory.dart';
@@ -538,6 +539,8 @@ class _SearchKitGlobalState extends State<SearchKitGlobalSearchPage> {
       ContactInfo contact = (currentItem.oldInfo as FriendSearchInfo).contact;
 
       final String primaryName = contact.getName(needAlias: false);
+      final String visiblePrimaryName =
+          contact.getVisibleName(needAlias: false);
       final String? alias = contact.friend?.alias?.isNotEmpty == true
           ? contact.friend!.alias
           : null;
@@ -572,15 +575,15 @@ class _SearchKitGlobalState extends State<SearchKitGlobalSearchPage> {
           ));
         } else {
           infoWidgets.add(Text(
-            S.of(context).searchNicknameWithValue(primaryName),
+            S.of(context).searchNicknameWithValue(visiblePrimaryName),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: secondaryStyle,
           ));
         }
       } else {
-        infoWidgets
-            .add(_buildHighlightedText(primaryName, normalStyle, highStyle));
+        infoWidgets.add(
+            _buildHighlightedText(visiblePrimaryName, normalStyle, highStyle));
       }
 
       final bool shouldShowAccountLine =

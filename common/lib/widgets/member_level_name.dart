@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:common/utils/display_name_helper.dart';
 import 'package:flutter/material.dart';
 import 'package:netease_common_ui/utils/color_utils.dart';
 
@@ -53,6 +54,7 @@ class MemberLevelName extends StatelessWidget {
   const MemberLevelName({
     super.key,
     required this.name,
+    this.accountId,
     this.level,
     this.showLevelLabel = true,
     this.style,
@@ -63,6 +65,7 @@ class MemberLevelName extends StatelessWidget {
   });
 
   final String name;
+  final String? accountId;
   final dynamic level;
   final bool showLevelLabel;
   final TextStyle? style;
@@ -92,9 +95,13 @@ class MemberLevelName extends StatelessWidget {
         );
     final resolvedLevel = MemberLevel.parse(level);
     final bool shouldPrefixUserLevel = showLevelLabel && resolvedLevel != null;
+    final resolvedName = DisplayNameHelper.resolve(
+      displayName: name,
+      accountId: accountId,
+    );
     final displayName = shouldPrefixUserLevel
-        ? '${MemberLevel.label(resolvedLevel)}·$name'
-        : name;
+        ? '${MemberLevel.label(resolvedLevel)}·$resolvedName'
+        : resolvedName;
 
     if (forceRedColor) {
       return _wrapSelection(

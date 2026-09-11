@@ -799,7 +799,13 @@ class ChatMessageHelper {
       }
     }
     final name = await accountId.getUserName();
-    return name.isNotEmpty ? name : accountId;
+    if (name.isNotEmpty) {
+      return name;
+    }
+    return DisplayNameHelper.resolve(
+      displayName: accountId,
+      accountId: accountId,
+    );
   }
 
   /// 会话列表预览：仅当最后一条是「当前用户不可见」的红包领取 tips 时，

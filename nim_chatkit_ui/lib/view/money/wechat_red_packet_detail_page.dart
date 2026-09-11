@@ -129,9 +129,7 @@ class WeChatRedPacketDetailPage extends StatelessWidget {
     if (seconds < 3600) {
       final minutes = seconds ~/ 60;
       final remainSeconds = seconds % 60;
-      return S
-          .of()
-          .moneyGrabDurationMinutesSeconds(minutes, remainSeconds);
+      return S.of().moneyGrabDurationMinutesSeconds(minutes, remainSeconds);
     }
     final hours = seconds ~/ 3600;
     final minutes = (seconds % 3600) ~/ 60;
@@ -238,7 +236,8 @@ class WeChatRedPacketDetailPage extends StatelessWidget {
     return FutureBuilder<List<ChatRedPacketReceiver>>(
       future: _loadReceivers(state),
       builder: (context, receiversSnapshot) {
-        final receivers = receiversSnapshot.data ?? const <ChatRedPacketReceiver>[];
+        final receivers =
+            receiversSnapshot.data ?? const <ChatRedPacketReceiver>[];
         return _buildPage(context, state, receivers);
       },
     );
@@ -274,19 +273,16 @@ class WeChatRedPacketDetailPage extends StatelessWidget {
       isSender: isSender,
       claimedAmount: claimedAmount,
     );
-    final showAmountSection =
-        displayAmount != null && displayAmount.isNotEmpty;
-    final showBalanceLink =
-        showAmountSection && displayAmount.isNotEmpty;
+    final showAmountSection = displayAmount != null && displayAmount.isNotEmpty;
+    final showBalanceLink = showAmountSection && displayAmount.isNotEmpty;
     final showClaimList =
         isGroupRedPacket || !money.isSingleRecipientRedPacket || isSender;
     final refundHintText = _refundHintText(
       isFullyClaimed: isFullyClaimed,
       isExpired: isExpired,
     );
-    final bestLuck = (isFullyClaimed || isExpired)
-        ? _bestLuck(receivers)
-        : null;
+    final bestLuck =
+        (isFullyClaimed || isExpired) ? _bestLuck(receivers) : null;
     final bottom = MediaQuery.viewPaddingOf(context).bottom;
 
     return Scaffold(

@@ -177,7 +177,7 @@ class TeamSettingViewModel extends ChangeNotifier {
 
   void requestTeamManagers(String teamId) async {
     var option = NIMTeamMemberQueryOption(
-      limit: 20,
+      limit: 100,
       roleQueryType: NIMTeamMemberRoleQueryType.memberRoleQueryTypeManager,
     );
 

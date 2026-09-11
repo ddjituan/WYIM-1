@@ -634,13 +634,15 @@ class _TeamSettingCustomPageState extends State<TeamSettingCustomPage> {
               ),
             ),
           ),
-        const Divider(height: 1, color: Color(0xFFE5E6EB)),
-        _buildPrivilegedMemberList(
-          privilegedMembers,
-          isGroupTeam: getIt<TeamProvider>().isGroupTeam(team),
-          memberInfoRestricted: restrictMemberInfo,
-          currentRole: teamWithMember.teamMember?.memberRole,
-        ),
+        if (!viewModel.memberInfoRestricted)
+          const Divider(height: 1, color: Color(0xFFE5E6EB)),
+        if (!viewModel.memberInfoRestricted)
+          _buildPrivilegedMemberList(
+            privilegedMembers,
+            isGroupTeam: getIt<TeamProvider>().isGroupTeam(team),
+            memberInfoRestricted: restrictMemberInfo,
+            currentRole: teamWithMember.teamMember?.memberRole,
+          ),
       ],
     );
   }
