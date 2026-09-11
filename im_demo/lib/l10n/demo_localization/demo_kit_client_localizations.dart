@@ -1218,14 +1218,20 @@ abstract class DemoKitClientLocalizations {
   /// No description provided for @newPasswordRule.
   ///
   /// In en, this message translates to:
-  /// **'*Password must be 8-20 characters and include uppercase, lowercase letters and numbers'**
+  /// **'Invalid new password format (must include numbers, uppercase and lowercase letters)'**
   String get newPasswordRule;
 
   /// No description provided for @passwordSameAsAccountRule.
   ///
   /// In en, this message translates to:
-  /// **'*Password cannot be the same as the account'**
+  /// **'Login password cannot be the same as the account'**
   String get passwordSameAsAccountRule;
+
+  /// No description provided for @newPasswordSameAsAccountRule.
+  ///
+  /// In en, this message translates to:
+  /// **'New password cannot be the same as the account'**
+  String get newPasswordSameAsAccountRule;
 
   /// No description provided for @accountContainsSafePasswordRule.
   ///
@@ -1236,14 +1242,26 @@ abstract class DemoKitClientLocalizations {
   /// No description provided for @newSafePasswordRule.
   ///
   /// In en, this message translates to:
-  /// **'*Security password must be 8-20 characters and include uppercase, lowercase letters and numbers'**
+  /// **'Invalid security password format (must include numbers, uppercase and lowercase letters)'**
   String get newSafePasswordRule;
 
   /// No description provided for @safePasswordLengthRule.
   ///
   /// In en, this message translates to:
-  /// **'*Security password must be 8-20 characters'**
+  /// **'Security password must be 8-20 characters'**
   String get safePasswordLengthRule;
+
+  /// No description provided for @safePasswordSameAsAccountRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Security password cannot be the same as the account'**
+  String get safePasswordSameAsAccountRule;
+
+  /// No description provided for @safePasswordSameAsLoginPasswordRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Security password cannot be the same as the login password'**
+  String get safePasswordSameAsLoginPasswordRule;
 
   /// No description provided for @loginRememberPassword.
   ///
@@ -1656,14 +1674,20 @@ abstract class DemoKitClientLocalizations {
   /// No description provided for @resetPasswordLengthRule.
   ///
   /// In en, this message translates to:
-  /// **'Password must be 8-20 characters and include letters and numbers.'**
+  /// **'New password must be 8-20 characters'**
   String get resetPasswordLengthRule;
 
   /// No description provided for @resetPasswordFormatRule.
   ///
   /// In en, this message translates to:
-  /// **'Invalid password format. Use 8-20 characters with letters and numbers.'**
+  /// **'Invalid new password format (must include numbers, uppercase and lowercase letters)'**
   String get resetPasswordFormatRule;
+
+  /// No description provided for @forgotAccountNotExist.
+  ///
+  /// In en, this message translates to:
+  /// **'Account does not exist'**
+  String get forgotAccountNotExist;
 
   /// No description provided for @commonServiceExceptionShort.
   ///
@@ -1680,7 +1704,7 @@ abstract class DemoKitClientLocalizations {
   /// No description provided for @registerAccountFormatRule.
   ///
   /// In en, this message translates to:
-  /// **'Invalid account format'**
+  /// **'Invalid account format (must include letters and numbers)'**
   String get registerAccountFormatRule;
 
   /// No description provided for @registerAccountExists.
@@ -1692,32 +1716,50 @@ abstract class DemoKitClientLocalizations {
   /// No description provided for @registerPasswordLengthRule.
   ///
   /// In en, this message translates to:
-  /// **'Password must be 8-20 characters and include letters and numbers.'**
+  /// **'Login password must be 8-20 characters'**
   String get registerPasswordLengthRule;
 
   /// No description provided for @registerPasswordFormatRule.
   ///
   /// In en, this message translates to:
-  /// **'Invalid password format. Use 8-20 characters with letters and numbers.'**
+  /// **'Invalid login password format (must include numbers, uppercase and lowercase letters)'**
   String get registerPasswordFormatRule;
+
+  /// No description provided for @registerSafePasswordLengthRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Security password must be 8-20 characters'**
+  String get registerSafePasswordLengthRule;
+
+  /// No description provided for @registerSafePasswordFormatRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid security password format (must include numbers, uppercase and lowercase letters)'**
+  String get registerSafePasswordFormatRule;
 
   /// No description provided for @registerSafePasswordDigitsRule.
   ///
   /// In en, this message translates to:
-  /// **'Security password must be 8 digits'**
+  /// **'Security password must be 8-20 characters'**
   String get registerSafePasswordDigitsRule;
 
   /// No description provided for @registerSafePasswordDuplicateRule.
   ///
   /// In en, this message translates to:
-  /// **'Security password cannot be identical digits'**
+  /// **'Security password cannot be identical characters'**
   String get registerSafePasswordDuplicateRule;
 
   /// No description provided for @registerSafePasswordSequenceRule.
   ///
   /// In en, this message translates to:
-  /// **'Security password cannot be sequential digits'**
+  /// **'Security password cannot be sequential characters'**
   String get registerSafePasswordSequenceRule;
+
+  /// No description provided for @registerNicknameLengthRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Nickname must be 1-64 characters'**
+  String get registerNicknameLengthRule;
 
   /// No description provided for @registerInviteCodeFormatRule.
   ///
@@ -1944,8 +1986,38 @@ abstract class DemoKitClientLocalizations {
   /// No description provided for @changeSafePasswordOldIncorrect.
   ///
   /// In en, this message translates to:
-  /// **'Incorrect current security password'**
+  /// **'Incorrect old password'**
   String get changeSafePasswordOldIncorrect;
+
+  /// No description provided for @changeSafePasswordLengthRule.
+  ///
+  /// In en, this message translates to:
+  /// **'New password must be 8-20 characters'**
+  String get changeSafePasswordLengthRule;
+
+  /// No description provided for @changeSafePasswordDuplicateRule.
+  ///
+  /// In en, this message translates to:
+  /// **'New password cannot be identical characters'**
+  String get changeSafePasswordDuplicateRule;
+
+  /// No description provided for @changeSafePasswordSequenceRule.
+  ///
+  /// In en, this message translates to:
+  /// **'New password cannot be sequential characters'**
+  String get changeSafePasswordSequenceRule;
+
+  /// No description provided for @changeSafePasswordFormatRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid new password format (must include numbers, uppercase and lowercase letters)'**
+  String get changeSafePasswordFormatRule;
+
+  /// No description provided for @changeSafePasswordSameAsLoginPasswordRule.
+  ///
+  /// In en, this message translates to:
+  /// **'New password cannot be the same as the login password'**
+  String get changeSafePasswordSameAsLoginPasswordRule;
 
   /// No description provided for @changeSafePasswordNewSameAsOld.
   ///
