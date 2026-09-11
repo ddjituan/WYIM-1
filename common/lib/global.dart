@@ -9,7 +9,7 @@ import 'package:nim_core_v2/nim_core.dart';
 class Global {
   static String appName = "星野集";
 
-  static String appVersion = "090801";
+  static String appVersion = "091101";
 
   static late String appBundleId;
 
@@ -63,7 +63,7 @@ class Global {
   // static String pushLanguage = 'vi';
   static String dirName = "laicaiIM";
   static bool useInviteCode = false;
-  static bool showTeamSettingsMembersCount = false;
+  static bool showTeamSettingsMembersCount = true;
   static bool get useProxy => pushLanguage == 'zh';
   static String get pushContent {
     switch (pushLanguage) {
