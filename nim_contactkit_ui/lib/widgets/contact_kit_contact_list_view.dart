@@ -151,6 +151,7 @@ class ContactListViewState extends State<ContactListView> {
               children: [
                 MemberLevelName(
                   name: contact.getName(),
+                  accountId: contact.user.accountId,
                   level: contact.user.mobile,
                   showLevelLabel: false,
                   maxLines: 1,

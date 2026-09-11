@@ -157,6 +157,7 @@ class _LuckyBagWinnersDialogState extends State<LuckyBagWinnersDialog> {
                             Expanded(
                               child: MemberLevelName(
                                 name: row.displayName,
+                                accountId: row.accountId,
                                 level: row.memberLevel,
                                 style: const TextStyle(
                                   fontSize: 15,

@@ -2,11 +2,13 @@
 // Use of this source code is governed by a MIT license that can be
 // found in the LICENSE file.
 
+import 'package:common/utils/display_name_helper.dart';
 import 'package:flutter/material.dart';
 import 'package:common/avatar.dart';
 import 'package:netease_common_ui/utils/color_utils.dart';
 import 'package:netease_common_ui/widgets/transparent_scaffold.dart';
 import 'package:nim_chatkit/model/contact_info.dart';
+import 'package:nim_chatkit_ui/helper/display_name_extensions.dart';
 import 'package:nim_chatkit/router/imkit_router_factory.dart';
 import 'package:nim_chatkit/service_locator.dart';
 import 'package:nim_chatkit/services/contact/contact_provider.dart';
@@ -44,7 +46,8 @@ class _BlackListPageState extends State<ContactKitBlackListPage> {
                   height: 36,
                   avatar: user.avatar,
                   name: contact?.getName(needAlias: false) ?? user.accountId,
-                  bgCode: CustomAvatarColor.avatarColor(content: user.accountId),
+                  bgCode:
+                      CustomAvatarColor.avatarColor(content: user.accountId),
                   radius: widget.listConfig?.avatarCornerRadius,
                 ),
                 Expanded(
@@ -52,7 +55,11 @@ class _BlackListPageState extends State<ContactKitBlackListPage> {
                     alignment: Alignment.centerLeft,
                     padding: const EdgeInsets.only(left: 12),
                     child: Text(
-                      contact?.getName() ?? user.accountId!,
+                      contact?.getVisibleName() ??
+                          DisplayNameHelper.resolve(
+                            displayName: user.accountId,
+                            accountId: user.accountId,
+                          ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(

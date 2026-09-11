@@ -543,7 +543,7 @@ class DemoKitClientLocalizationsVi extends DemoKitClientLocalizations {
   String get forgotHintAccount => 'Tài khoản';
 
   @override
-  String get forgotHintSafePassword => 'Mật khẩu an toàn';
+  String get forgotHintSafePassword => 'Mật khẩu an toàn (8-20 ký tự)';
 
   @override
   String get forgotHintNewPassword =>
@@ -605,6 +605,25 @@ class DemoKitClientLocalizationsVi extends DemoKitClientLocalizations {
       '*Mật khẩu phải 8-20 ký tự, bao gồm chữ và số';
 
   @override
+  String get newPasswordRule =>
+      '*Mật khẩu phải 8-20 ký tự, bao gồm chữ hoa, chữ thường và số';
+
+  @override
+  String get passwordSameAsAccountRule =>
+      '*Mật khẩu không được trùng với tài khoản';
+
+  @override
+  String get accountContainsSafePasswordRule =>
+      '*Tài khoản không được chứa mật khẩu an toàn';
+
+  @override
+  String get newSafePasswordRule =>
+      '*Mật khẩu an toàn phải 8-20 ký tự, bao gồm chữ hoa, chữ thường và số';
+
+  @override
+  String get safePasswordLengthRule => '*Mật khẩu an toàn phải 8-20 ký tự';
+
+  @override
   String get loginRememberPassword => 'Ghi nhớ mật khẩu';
 
   @override
@@ -625,7 +644,8 @@ class DemoKitClientLocalizationsVi extends DemoKitClientLocalizations {
   String get registerHintAccount => 'Tài khoản (6-20 ký tự)';
 
   @override
-  String get registerHintPassword => 'Mật khẩu (8-20 ký tự)';
+  String get registerHintPassword =>
+      'Mật khẩu (8-20 ký tự, chữ hoa/thường và số)';
 
   @override
   String get registerHintConfirmPassword => 'Xác nhận mật khẩu';
@@ -635,7 +655,8 @@ class DemoKitClientLocalizationsVi extends DemoKitClientLocalizations {
       'Mật khẩu an toàn dùng cho xác minh thiết bị mới, đặt lại mật khẩu đăng nhập.';
 
   @override
-  String get registerHintSafePassword => 'Mật khẩu an toàn (8 chữ số)';
+  String get registerHintSafePassword =>
+      'Mật khẩu an toàn (8-20 ký tự, chữ hoa/thường và số)';
 
   @override
   String get registerHintSafeConfirm => 'Xác nhận mật khẩu an toàn';
@@ -729,18 +750,17 @@ class DemoKitClientLocalizationsVi extends DemoKitClientLocalizations {
 
   @override
   String get safePasswordVerifyInstruction =>
-      'Vui lòng nhập mật khẩu an toàn 8 chữ số đã liên kết để hoàn tất xác minh.';
+      'Vui lòng nhập mật khẩu an toàn 8-20 ký tự đã liên kết để hoàn tất xác minh.';
 
   @override
-  String get safePasswordFieldHint => 'Mật khẩu an toàn';
+  String get safePasswordFieldHint => 'Mật khẩu an toàn (8-20 ký tự)';
 
   @override
   String get safePasswordErrorRequired =>
-      '*Vui lòng nhập mật khẩu an toàn 8 chữ số';
+      '*Vui lòng nhập mật khẩu an toàn 8-20 ký tự';
 
   @override
-  String get safePasswordErrorDigitsOnly =>
-      '*Mật khẩu an toàn phải là 8 chữ số';
+  String get safePasswordErrorDigitsOnly => '*Mật khẩu an toàn phải 8-20 ký tự';
 
   @override
   String get safePasswordErrorRule =>
@@ -955,10 +975,11 @@ class DemoKitClientLocalizationsVi extends DemoKitClientLocalizations {
 
   @override
   String get changePasswordSafeHint =>
-      'Vui lòng nhập mật khẩu an toàn 8 chữ số';
+      'Vui lòng nhập mật khẩu an toàn (8-20 ký tự)';
 
   @override
-  String get changePasswordNewHint => 'Nhập mật khẩu đăng nhập mới';
+  String get changePasswordNewHint =>
+      'Mật khẩu mới (8-20 ký tự, chữ hoa/thường và số)';
 
   @override
   String get changePasswordConfirmHint => 'Xác nhận mật khẩu đăng nhập mới';
@@ -977,18 +998,19 @@ class DemoKitClientLocalizationsVi extends DemoKitClientLocalizations {
   String get changeSafePasswordTitle => 'Đổi mật khẩu an toàn';
 
   @override
-  String get changeSafePasswordOldHint => 'Vui lòng nhập mật khẩu an toàn cũ';
+  String get changeSafePasswordOldHint => 'Mật khẩu an toàn cũ (8-20 ký tự)';
 
   @override
   String get changeSafePasswordOldRequired =>
       '*Vui lòng nhập mật khẩu an toàn cũ';
 
   @override
-  String get changeSafePasswordNewHint => 'Vui lòng đặt mật khẩu an toàn mới';
+  String get changeSafePasswordNewHint =>
+      'Mật khẩu an toàn mới (8-20 ký tự, chữ hoa/thường và số)';
 
   @override
   String get changeSafePasswordConfirmHint =>
-      'Vui lòng xác nhận mật khẩu an toàn mới';
+      'Xác nhận mật khẩu an toàn mới (8-20 ký tự, chữ hoa/thường và số)';
 
   @override
   String get changeSafePasswordSuccess => 'Đổi mật khẩu an toàn thành công';

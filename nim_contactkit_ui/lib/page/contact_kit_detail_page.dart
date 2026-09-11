@@ -23,6 +23,7 @@ import 'package:nim_chatkit/manager/ai_user_manager.dart';
 import 'package:nim_chatkit/repo/contact_repo.dart';
 import 'package:nim_core_v2/nim_core.dart';
 import 'package:common/common.dart';
+import 'package:nim_chatkit_ui/helper/display_name_extensions.dart';
 import 'package:nim_chatkit_ui/helper/navigation_helper.dart';
 
 import '../contact_kit_client.dart';
@@ -148,7 +149,7 @@ class _ContactKitDetailPageState extends State<ContactKitDetailPage> {
             width: 65,
             fontSize: 22,
             avatar: contact.user.avatar,
-            name: contact.getName(),
+            name: contact.getVisibleName(),
             bgCode:
                 CustomAvatarColor.avatarColor(content: contact.user.accountId),
           ),
@@ -161,7 +162,7 @@ class _ContactKitDetailPageState extends State<ContactKitDetailPage> {
             Container(
               margin: const EdgeInsets.only(bottom: 8),
               child: Text(
-                contact.getName(),
+                contact.getVisibleName(),
                 textAlign: TextAlign.left,
                 overflow: TextOverflow.ellipsis,
                 maxLines: 1,

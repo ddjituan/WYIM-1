@@ -9,6 +9,7 @@ import 'package:nim_core_v2/nim_core.dart';
 import 'package:netease_common_ui/base/default_language.dart';
 
 import 'auth_input_formatters.dart';
+import 'auth_validators.dart';
 import 'auth_widgets.dart';
 
 /// 用于输入原设备验证码的页面。
@@ -426,8 +427,6 @@ class SafePasswordVerifyPage extends StatefulWidget {
 }
 
 class _SafePasswordVerifyPageState extends State<SafePasswordVerifyPage> {
-  static final RegExp _safePwdRegex = RegExp(r'^\d{8}$');
-
   final TextEditingController _controller = TextEditingController();
   bool _verifying = false;
   bool _showPassword = false;
@@ -440,62 +439,11 @@ class _SafePasswordVerifyPageState extends State<SafePasswordVerifyPage> {
   }
 
   String? _calculateSafePasswordError({bool force = false}) {
-    final s = S.of(context);
-    final value = _controller.text.trim();
-    if (value.isEmpty) {
-      return force ? s.safePasswordErrorRequired : null;
-    }
-    if (!_safePwdRegex.hasMatch(value)) {
-      return s.safePasswordErrorDigitsOnly;
-    }
-    if (!_isSafePasswordValid(value)) {
-      return s.safePasswordErrorRule;
-    }
-    return null;
-  }
-
-  bool _isSafePasswordValid(String value) {
-    if (!_safePwdRegex.hasMatch(value)) {
-      return false;
-    }
-    if (_isRepeatedDigits(value) || _isSequentialDigits(value)) {
-      return false;
-    }
-    return true;
-  }
-
-  bool _isRepeatedDigits(String value) {
-    if (value.isEmpty) {
-      return false;
-    }
-    for (var i = 1; i < value.length; i++) {
-      if (value[i] != value[0]) {
-        return false;
-      }
-    }
-    return true;
-  }
-
-  bool _isSequentialDigits(String value) {
-    if (value.length < 2) {
-      return false;
-    }
-    var ascending = true;
-    var descending = true;
-    for (var i = 0; i < value.length - 1; i++) {
-      final current = value.codeUnitAt(i);
-      final next = value.codeUnitAt(i + 1);
-      if (next - current != 1) {
-        ascending = false;
-      }
-      if (current - next != 1) {
-        descending = false;
-      }
-      if (!ascending && !descending) {
-        return false;
-      }
-    }
-    return ascending || descending;
+    return AuthValidators.validateSafePasswordLegacy(
+      context,
+      _controller.text,
+      allowEmpty: !force,
+    );
   }
 
   void _handleSafePasswordChanged(String _) {
@@ -660,13 +608,11 @@ class _SafePasswordVerifyPageState extends State<SafePasswordVerifyPage> {
               const SizedBox(height: 32),
               TextField(
                 controller: _controller,
-                maxLength: 8,
                 obscureText: !_showPassword,
-                keyboardType: TextInputType.number,
                 decoration: _inputDecoration(s.safePasswordFieldHint).copyWith(
                   suffixIcon: _buildSuffixIcons(),
                 ),
-                inputFormatters: [AuthInputFormatters.safePassword],
+                inputFormatters: [AuthInputFormatters.safePasswordLegacy],
                 onChanged: _handleSafePasswordChanged,
                 onSubmitted: (_) => _verify(),
               ),

@@ -800,7 +800,10 @@ class ChatKitMessagePopMenu {
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 200),
               child: Text(
-                displayName,
+                DisplayNameHelper.resolve(
+                  displayName: displayName,
+                  accountId: info.accountId,
+                ),
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   decoration: TextDecoration.none,
@@ -1339,107 +1342,108 @@ class ChatKitMessagePopMenu {
       ];
     } else {
       firstRowList = [
-      // if (isTextMessage)
-      //   {
-      //     "label": MaterialLocalizations.of(context).selectAllButtonLabel,
-      //     "id": 'selectAllMessage',
-      //     "icon": "images/ic_chat_copy.svg"
-      //   },
-      if (_showCopy(config, message))
-        {
-          "label": S.of(context).chatMessageActionCopy,
-          "id": copyMessageId,
-          "icon": "images/ic_chat_copy.svg"
-        },
-      if (_showCopyData(config, message))
-        {
-          "label": S.of(context).chatMessageActionCopyData,
-          "id": copyMessageDataId,
-          "icon": "images/ic_chat_copy.svg"
-        },
-      if (_showSave(config, message))
-        {
-          "label": S.of(context).chatMessageActionSave,
-          "id": saveMessageId,
-          "icon": "images/ic_download.svg"
-        },
-      if (_showReply(config, message))
-        {
-          "label": S.of(context).chatMessageActionReply,
-          "id": replyMessageId,
-          "icon": "images/ic_chat_reply.svg"
-        },
-      if (_showEdit(config, message))
-        {
-          "label": S.of(context).chatMessageActionEdit,
-          "id": editMessageId,
-          "icon": "images/ic_chat_edit.svg"
-        },
-      if (_showTranslate(message))
-        {
-          "label": _isMessageTranslated(message)
-              ? S.of(context).chatMessageCancelTranslate
-              : S.of(context).chatMessageMoreTranslate,
-          "id": _isMessageTranslated(message)
-              ? cancelTranslateMessageId
-              : translateMessageId,
-          "icon": "images/ic_translate.svg"
-        },
-      if (_showVoiceToText(message))
-        {
-          "label": _isVoiceToTextVisible(message)
-              ? S.of(context).chatMessageCancelVoiceToText
-              : S.of(context).chatMessageVoiceToText,
-          "id": _isVoiceToTextVisible(message)
-              ? cancelVoiceToTextMessageId
-              : voiceToTextMessageId,
-          "icon": "images/ic_translate.svg"
-        },
-      if (_showForward(config, message))
-        {
-          "label": S.of(context).chatMessageActionForward,
-          "id": forwardMessageId,
-          "icon": "images/ic_chat_forward.svg"
-        },
-      if (_showLocate(message))
-        {
-          "label": S.of(context).chatSearchLocateMessage,
-          "id": locateMessageId,
-          "icon": "images/ic_chat_forward.svg"
-        },
-      if (_showPin(config, message))
-        {
-          "label": _messageHavePined(message)
-              ? S.of(context).chatMessageActionUnPin
-              : S.of(context).chatMessageActionPin,
-          "id": _messageHavePined(message) ? cancelPinMessageId : pinMessageId,
-          "icon": "images/ic_chat_pin.svg"
-        },
-      if (config?.popMenuConfig?.enableCollect != false &&
-          _enableStatus(message))
-        {
-          "label": S.of(context).chatMessageActionCollect,
-          "id": collectMessageId,
-          "icon": "images/ic_chat_collect.svg"
-        },
-      if (config?.popMenuConfig?.enableDelete != false)
-        {
-          "label": S.of(context).chatMessageActionDelete,
-          "id": deleteMessageId,
-          "icon": "images/ic_chat_delete.svg"
-        },
-      if (config?.popMenuConfig?.enableMultiSelect != false)
-        {
-          "label": S.of(context).chatMessageActionMultiSelect,
-          "id": multiSelectId,
-          "icon": "images/ic_chat_select.svg"
-        },
-      if (_showRevoke(config, message))
-        {
-          "label": S.of(context).chatMessageActionRevoke,
-          "id": revokeMessageId,
-          "icon": "images/ic_chat_revoke.svg"
-        }
+        // if (isTextMessage)
+        //   {
+        //     "label": MaterialLocalizations.of(context).selectAllButtonLabel,
+        //     "id": 'selectAllMessage',
+        //     "icon": "images/ic_chat_copy.svg"
+        //   },
+        if (_showCopy(config, message))
+          {
+            "label": S.of(context).chatMessageActionCopy,
+            "id": copyMessageId,
+            "icon": "images/ic_chat_copy.svg"
+          },
+        if (_showCopyData(config, message))
+          {
+            "label": S.of(context).chatMessageActionCopyData,
+            "id": copyMessageDataId,
+            "icon": "images/ic_chat_copy.svg"
+          },
+        if (_showSave(config, message))
+          {
+            "label": S.of(context).chatMessageActionSave,
+            "id": saveMessageId,
+            "icon": "images/ic_download.svg"
+          },
+        if (_showReply(config, message))
+          {
+            "label": S.of(context).chatMessageActionReply,
+            "id": replyMessageId,
+            "icon": "images/ic_chat_reply.svg"
+          },
+        if (_showEdit(config, message))
+          {
+            "label": S.of(context).chatMessageActionEdit,
+            "id": editMessageId,
+            "icon": "images/ic_chat_edit.svg"
+          },
+        if (_showTranslate(message))
+          {
+            "label": _isMessageTranslated(message)
+                ? S.of(context).chatMessageCancelTranslate
+                : S.of(context).chatMessageMoreTranslate,
+            "id": _isMessageTranslated(message)
+                ? cancelTranslateMessageId
+                : translateMessageId,
+            "icon": "images/ic_translate.svg"
+          },
+        if (_showVoiceToText(message))
+          {
+            "label": _isVoiceToTextVisible(message)
+                ? S.of(context).chatMessageCancelVoiceToText
+                : S.of(context).chatMessageVoiceToText,
+            "id": _isVoiceToTextVisible(message)
+                ? cancelVoiceToTextMessageId
+                : voiceToTextMessageId,
+            "icon": "images/ic_translate.svg"
+          },
+        if (_showForward(config, message))
+          {
+            "label": S.of(context).chatMessageActionForward,
+            "id": forwardMessageId,
+            "icon": "images/ic_chat_forward.svg"
+          },
+        if (_showLocate(message))
+          {
+            "label": S.of(context).chatSearchLocateMessage,
+            "id": locateMessageId,
+            "icon": "images/ic_chat_forward.svg"
+          },
+        if (_showPin(config, message))
+          {
+            "label": _messageHavePined(message)
+                ? S.of(context).chatMessageActionUnPin
+                : S.of(context).chatMessageActionPin,
+            "id":
+                _messageHavePined(message) ? cancelPinMessageId : pinMessageId,
+            "icon": "images/ic_chat_pin.svg"
+          },
+        if (config?.popMenuConfig?.enableCollect != false &&
+            _enableStatus(message))
+          {
+            "label": S.of(context).chatMessageActionCollect,
+            "id": collectMessageId,
+            "icon": "images/ic_chat_collect.svg"
+          },
+        if (config?.popMenuConfig?.enableDelete != false)
+          {
+            "label": S.of(context).chatMessageActionDelete,
+            "id": deleteMessageId,
+            "icon": "images/ic_chat_delete.svg"
+          },
+        if (config?.popMenuConfig?.enableMultiSelect != false)
+          {
+            "label": S.of(context).chatMessageActionMultiSelect,
+            "id": multiSelectId,
+            "icon": "images/ic_chat_select.svg"
+          },
+        if (_showRevoke(config, message))
+          {
+            "label": S.of(context).chatMessageActionRevoke,
+            "id": revokeMessageId,
+            "icon": "images/ic_chat_revoke.svg"
+          }
       ];
     }
     return firstRowList

@@ -9,6 +9,9 @@ import 'package:nim_core_v2/nim_core.dart';
 import 'package:im_demo/l10n/S.dart';
 import 'package:netease_common_ui/base/default_language.dart';
 
+import '../../auth/auth_input_formatters.dart';
+import '../../auth/auth_validators.dart';
+
 class SecurityChangeSafePasswordPage extends StatefulWidget {
   const SecurityChangeSafePasswordPage({Key? key}) : super(key: key);
 
@@ -25,8 +28,6 @@ class _SecurityChangeSafePasswordPageState
   final FocusNode _oldFocus = FocusNode();
   final FocusNode _newFocus = FocusNode();
   final FocusNode _confirmFocus = FocusNode();
-
-  static final RegExp _safePasswordRegex = RegExp(r'^\d{8}$');
 
   String? _oldError;
   String? _newError;
@@ -75,14 +76,13 @@ class _SecurityChangeSafePasswordPageState
   }
 
   bool _validateOld({required bool force}) {
-    final value = _oldPwdCtrl.text.trim();
-    String? error;
-    final s = S.of(context);
-    if (value.isEmpty) {
-      error = force ? s.changeSafePasswordOldRequired : null;
-    } else if (!_safePasswordRegex.hasMatch(value)) {
-      error = s.registerSafePasswordDigitsRule;
-    }
+    final value = _oldPwdCtrl.text;
+    final error = AuthValidators.validateSafePasswordLegacy(
+      context,
+      value,
+      allowEmpty: !force,
+      requiredMessage: force ? S.of(context).changeSafePasswordOldRequired : null,
+    );
     if (!mounted) {
       return error == null;
     }
@@ -93,25 +93,26 @@ class _SecurityChangeSafePasswordPageState
   }
 
   bool _validateNew({required bool force}) {
-    final value = _newPwdCtrl.text.trim();
-    String? error;
+    final value = _newPwdCtrl.text;
     final s = S.of(context);
-    if (value.isEmpty) {
-      error = force ? s.safePasswordErrorRequired : null;
-    } else if (!_safePasswordRegex.hasMatch(value)) {
-      error = s.safePasswordErrorDigitsOnly;
-    } else if (_isRepeatedDigits(value) || _isSequentialDigits(value)) {
-      error = s.safePasswordErrorRule;
-    } else if (value == _oldPwdCtrl.text.trim()) {
-      error = s.changeSafePasswordNewSameAsOld;
+    final error = AuthValidators.validateSafePassword(
+      context,
+      value,
+      allowEmpty: !force,
+    );
+    String? nextError = error;
+    if (nextError == null &&
+        value.isNotEmpty &&
+        value == _oldPwdCtrl.text) {
+      nextError = s.changeSafePasswordNewSameAsOld;
     }
     if (!mounted) {
-      return error == null;
+      return nextError == null;
     }
     setState(() {
-      _newError = error;
+      _newError = nextError;
     });
-    return error == null;
+    return nextError == null;
   }
 
   bool _validateConfirm({required bool force}) {
@@ -130,40 +131,6 @@ class _SecurityChangeSafePasswordPageState
       _confirmError = error;
     });
     return error == null;
-  }
-
-  bool _isRepeatedDigits(String value) {
-    if (value.isEmpty) {
-      return false;
-    }
-    for (var i = 1; i < value.length; i++) {
-      if (value[i] != value[0]) {
-        return false;
-      }
-    }
-    return true;
-  }
-
-  bool _isSequentialDigits(String value) {
-    if (value.length < 2) {
-      return false;
-    }
-    var ascending = true;
-    var descending = true;
-    for (var i = 0; i < value.length - 1; i++) {
-      final current = value.codeUnitAt(i);
-      final next = value.codeUnitAt(i + 1);
-      if (next - current != 1) {
-        ascending = false;
-      }
-      if (current - next != 1) {
-        descending = false;
-      }
-      if (!ascending && !descending) {
-        return false;
-      }
-    }
-    return ascending || descending;
   }
 
   InputDecoration _inputDecoration(String hint) {
@@ -327,13 +294,9 @@ class _SecurityChangeSafePasswordPageState
         msg = s.changeSafePasswordOldIncorrect;
         break;
       case 20002:
-        msg = s.registerSafePasswordDigitsRule;
-        break;
       case 20003:
-        msg = s.registerSafePasswordDuplicateRule;
-        break;
       case 20004:
-        msg = s.registerSafePasswordSequenceRule;
+        msg = s.newSafePasswordRule;
         break;
       case 20099:
         msg = s.commonServiceExceptionShort;
@@ -386,16 +349,11 @@ class _SecurityChangeSafePasswordPageState
                     ),
                   ),
                   obscureText: !_showOldPwd,
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: false,
-                    signed: false,
-                  ),
                   textInputAction: Platform.isIOS
                       ? TextInputAction.done
                       : TextInputAction.none,
                   inputFormatters: [
-                    FilteringTextInputFormatter.digitsOnly,
-                    LengthLimitingTextInputFormatter(8),
+                    AuthInputFormatters.safePasswordLegacy,
                   ],
                   onSubmitted: (_) => _newFocus.requestFocus(),
                 ),
@@ -416,16 +374,11 @@ class _SecurityChangeSafePasswordPageState
                     ),
                   ),
                   obscureText: !_showNewPwd,
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: false,
-                    signed: false,
-                  ),
                   textInputAction: Platform.isIOS
                       ? TextInputAction.done
                       : TextInputAction.none,
                   inputFormatters: [
-                    FilteringTextInputFormatter.digitsOnly,
-                    LengthLimitingTextInputFormatter(8),
+                    AuthInputFormatters.safePassword,
                   ],
                   onSubmitted: (_) => _confirmFocus.requestFocus(),
                 ),
@@ -446,16 +399,11 @@ class _SecurityChangeSafePasswordPageState
                     ),
                   ),
                   obscureText: !_showConfirmPwd,
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: false,
-                    signed: false,
-                  ),
                   textInputAction: Platform.isIOS
                       ? TextInputAction.done
                       : TextInputAction.none,
                   inputFormatters: [
-                    FilteringTextInputFormatter.digitsOnly,
-                    LengthLimitingTextInputFormatter(8),
+                    AuthInputFormatters.safePassword,
                   ],
                   onSubmitted: (_) => _handleSubmit(),
                 ),
