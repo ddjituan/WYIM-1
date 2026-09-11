@@ -606,11 +606,15 @@ class DemoKitClientLocalizationsVi extends DemoKitClientLocalizations {
 
   @override
   String get newPasswordRule =>
-      '*Mật khẩu phải 8-20 ký tự, bao gồm chữ hoa, chữ thường và số';
+      'Định dạng mật khẩu mới không đúng (phải gồm số, chữ hoa và chữ thường)';
 
   @override
   String get passwordSameAsAccountRule =>
-      '*Mật khẩu không được trùng với tài khoản';
+      'Mật khẩu đăng nhập không được trùng với tài khoản';
+
+  @override
+  String get newPasswordSameAsAccountRule =>
+      'Mật khẩu mới không được trùng với tài khoản';
 
   @override
   String get accountContainsSafePasswordRule =>
@@ -618,10 +622,18 @@ class DemoKitClientLocalizationsVi extends DemoKitClientLocalizations {
 
   @override
   String get newSafePasswordRule =>
-      '*Mật khẩu an toàn phải 8-20 ký tự, bao gồm chữ hoa, chữ thường và số';
+      'Định dạng mật khẩu an toàn không đúng (phải gồm số, chữ hoa và chữ thường)';
 
   @override
-  String get safePasswordLengthRule => '*Mật khẩu an toàn phải 8-20 ký tự';
+  String get safePasswordLengthRule => 'Mật khẩu an toàn phải 8-20 ký tự';
+
+  @override
+  String get safePasswordSameAsAccountRule =>
+      'Mật khẩu an toàn không được trùng với tài khoản';
+
+  @override
+  String get safePasswordSameAsLoginPasswordRule =>
+      'Mật khẩu an toàn không được trùng với mật khẩu đăng nhập';
 
   @override
   String get loginRememberPassword => 'Ghi nhớ mật khẩu';
@@ -857,12 +869,14 @@ class DemoKitClientLocalizationsVi extends DemoKitClientLocalizations {
   }
 
   @override
-  String get resetPasswordLengthRule =>
-      'Mật khẩu dài 8-20 ký tự, phải gồm chữ và số';
+  String get resetPasswordLengthRule => 'Mật khẩu mới phải 8-20 ký tự';
 
   @override
   String get resetPasswordFormatRule =>
-      'Định dạng mật khẩu mới không đúng, cần 8-20 ký tự gồm chữ và số';
+      'Định dạng mật khẩu mới không đúng (phải gồm số, chữ hoa và chữ thường)';
+
+  @override
+  String get forgotAccountNotExist => 'Tài khoản không tồn tại';
 
   @override
   String get commonServiceExceptionShort => 'Dịch vụ lỗi';
@@ -871,30 +885,41 @@ class DemoKitClientLocalizationsVi extends DemoKitClientLocalizations {
   String get registerAccountLengthRule => 'Tài khoản phải từ 6-20 ký tự';
 
   @override
-  String get registerAccountFormatRule => 'Định dạng tài khoản không hợp lệ';
+  String get registerAccountFormatRule =>
+      'Định dạng tài khoản không đúng (phải gồm chữ và số)';
 
   @override
   String get registerAccountExists => 'Tài khoản đã tồn tại';
 
   @override
-  String get registerPasswordLengthRule =>
-      'Mật khẩu đăng nhập cần 8-20 ký tự và phải gồm chữ và số';
+  String get registerPasswordLengthRule => 'Mật khẩu đăng nhập phải 8-20 ký tự';
 
   @override
   String get registerPasswordFormatRule =>
-      'Định dạng mật khẩu đăng nhập không đúng, cần 8-20 ký tự gồm chữ và số';
+      'Định dạng mật khẩu đăng nhập không đúng (phải gồm số, chữ hoa và chữ thường)';
+
+  @override
+  String get registerSafePasswordLengthRule =>
+      'Mật khẩu an toàn phải 8-20 ký tự';
+
+  @override
+  String get registerSafePasswordFormatRule =>
+      'Định dạng mật khẩu an toàn không đúng (phải gồm số, chữ hoa và chữ thường)';
 
   @override
   String get registerSafePasswordDigitsRule =>
-      'Mật khẩu an toàn phải là 8 chữ số';
+      'Mật khẩu an toàn phải 8-20 ký tự';
 
   @override
   String get registerSafePasswordDuplicateRule =>
-      'Mật khẩu an toàn không được là số lặp lại';
+      'Mật khẩu an toàn không được là ký tự lặp lại';
 
   @override
   String get registerSafePasswordSequenceRule =>
-      'Mật khẩu an toàn không được là số liên tiếp';
+      'Mật khẩu an toàn không được là ký tự liên tiếp';
+
+  @override
+  String get registerNicknameLengthRule => 'Biệt danh phải từ 1-64 ký tự';
 
   @override
   String get registerInviteCodeFormatRule => 'Mã mời không hợp lệ';
@@ -1016,7 +1041,26 @@ class DemoKitClientLocalizationsVi extends DemoKitClientLocalizations {
   String get changeSafePasswordSuccess => 'Đổi mật khẩu an toàn thành công';
 
   @override
-  String get changeSafePasswordOldIncorrect => 'Mật khẩu an toàn cũ không đúng';
+  String get changeSafePasswordOldIncorrect => 'Mật khẩu cũ không đúng';
+
+  @override
+  String get changeSafePasswordLengthRule => 'Mật khẩu mới phải 8-20 ký tự';
+
+  @override
+  String get changeSafePasswordDuplicateRule =>
+      'Mật khẩu mới không được là ký tự lặp lại';
+
+  @override
+  String get changeSafePasswordSequenceRule =>
+      'Mật khẩu mới không được là ký tự liên tiếp';
+
+  @override
+  String get changeSafePasswordFormatRule =>
+      'Định dạng mật khẩu mới không đúng (phải gồm số, chữ hoa và chữ thường)';
+
+  @override
+  String get changeSafePasswordSameAsLoginPasswordRule =>
+      'Mật khẩu mới không được trùng với mật khẩu đăng nhập';
 
   @override
   String get changeSafePasswordNewSameAsOld =>

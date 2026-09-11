@@ -1,15 +1,13 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:common/error_code.dart';
 import 'package:common/utils/toast.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:nim_chatkit/im_kit_client.dart';
 import 'package:nim_core_v2/nim_core.dart';
 import 'package:im_demo/l10n/S.dart';
-import 'package:netease_common_ui/base/default_language.dart';
-
+import '../../auth/auth_response_messages.dart';
 import '../../auth/auth_validators.dart';
 import '../../auth/credential_storage.dart';
 import '../../home/splash_page.dart';
@@ -99,8 +97,13 @@ class _SecurityChangePasswordByPwdState
 
   bool _validateNew({required bool force}) {
     final value = _passwordController.text;
-    final error =
-        AuthValidators.validatePassword(context, value, allowEmpty: !force);
+    final error = AuthValidators.validatePassword(
+      context,
+      value,
+      allowEmpty: !force,
+      account: IMKitClient.account(),
+      forNewPassword: true,
+    );
     if (!mounted) {
       return error == null;
     }
@@ -158,42 +161,13 @@ class _SecurityChangePasswordByPwdState
       setState(() {
         _submitting = false;
       });
-      // 20000：修改成功
-      // 20001：验证方法非法
-      // 20002：旧密码不正确
-      // 20003：新密码需8-20位且包含字母与数字
-      // 20004：新密码格式不正确（需8-20位且包含字母与数字）
-      // 20005：安全密码不正确
-      // 20099：服务异常
       if (result.code == 20000) {
         await _kickOtherClients();
         await _showSuccessDialog();
         return;
       }
 
-      String msg = ErrorCode.message(
-        result.code,
-        locale: CommonUIDefaultLanguage.commonDefaultLanguage,
-      );
-      switch (result.code) {
-        case 20001:
-          msg = s.verifyErrorIllegalMethod;
-          break;
-        case 20002:
-          msg = s.changePasswordOldIncorrect;
-          break;
-        case 20003:
-        case 20004:
-          msg = s.newPasswordRule;
-          break;
-        case 20005:
-          msg = s.verifyErrorSafePasswordIncorrect;
-          break;
-        case 20099:
-          msg = s.commonServiceExceptionShort;
-          break;
-      }
-      ChatToast.toast(msg);
+      ChatToast.toast(changeLoginPasswordResponseMessage(context, result.code));
     } finally {
       if (mounted && _submitting) {
         setState(() => _submitting = false);
