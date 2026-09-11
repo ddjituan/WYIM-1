@@ -8,12 +8,17 @@ class AuthValidators {
       RegExp(r'^(?=.*[A-Za-z])(?=.*\d).{8,20}$');
   static final RegExp _passwordPattern =
       RegExp(r'^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,20}$');
-  static final RegExp _safePasswordPattern =
-      RegExp(r'^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,20}$');
-  static final RegExp _safePasswordLengthPattern = RegExp(r'^.{8,20}$');
+  static final RegExp _safePasswordDigitsPattern = RegExp(r'^\d{8}$');
 
-  static bool _isAllSameCharacters(String text) {
-    if (text.isEmpty) {
+  static bool _accountContainsCredential(String account, String credential) {
+    if (account.isEmpty || credential.isEmpty) {
+      return false;
+    }
+    return account.contains(credential);
+  }
+
+  static bool _isAllSameDigits(String text) {
+    if (text.length < 2) {
       return false;
     }
     final first = text[0];
@@ -25,7 +30,7 @@ class AuthValidators {
     return true;
   }
 
-  static bool _isConsecutiveCharacters(String text) {
+  static bool _isConsecutiveDigits(String text) {
     if (text.length < 2) {
       return false;
     }
@@ -47,7 +52,6 @@ class AuthValidators {
     BuildContext context,
     String? value, {
     bool allowEmpty = false,
-    String? safePassword,
   }) {
     final text = value?.trim() ?? '';
     final s = S.of(context);
@@ -59,10 +63,6 @@ class AuthValidators {
     }
     if (!_accountPattern.hasMatch(text)) {
       return s.registerAccountFormatRule;
-    }
-    final safePwd = safePassword ?? '';
-    if (safePwd.isNotEmpty && text.contains(safePwd)) {
-      return s.accountContainsSafePasswordRule;
     }
     return null;
   }
@@ -139,13 +139,13 @@ class AuthValidators {
       return formatRule;
     }
     final accountText = account?.trim() ?? '';
-    if (accountText.isNotEmpty && text == accountText) {
+    if (_accountContainsCredential(accountText, text)) {
       return sameAccountRule;
     }
     return null;
   }
 
-  /// 注册安全密码校验。
+  /// 注册安全密码校验（8位数字）。
   static String? validateSafePassword(
     BuildContext context,
     String? value, {
@@ -158,20 +158,17 @@ class AuthValidators {
     if (text.isEmpty) {
       return allowEmpty ? null : s.registerSafePasswordLengthRule;
     }
-    if (text.length < 8 || text.length > 20) {
+    if (!_safePasswordDigitsPattern.hasMatch(text)) {
       return s.registerSafePasswordLengthRule;
     }
-    if (_isAllSameCharacters(text)) {
+    if (_isAllSameDigits(text)) {
       return s.registerSafePasswordDuplicateRule;
     }
-    if (_isConsecutiveCharacters(text)) {
+    if (_isConsecutiveDigits(text)) {
       return s.registerSafePasswordSequenceRule;
     }
-    if (!_safePasswordPattern.hasMatch(text)) {
-      return s.registerSafePasswordFormatRule;
-    }
     final accountText = account?.trim() ?? '';
-    if (accountText.isNotEmpty && text == accountText) {
+    if (_accountContainsCredential(accountText, text)) {
       return s.safePasswordSameAsAccountRule;
     }
     final loginPwd = loginPassword ?? '';
@@ -181,43 +178,35 @@ class AuthValidators {
     return null;
   }
 
-  /// 修改安全密码时的新密码校验。
+  /// 修改安全密码时的新密码校验（8位数字）。
   static String? validateChangeSafePassword(
     BuildContext context,
     String? value, {
     bool allowEmpty = false,
     String? account,
-    String? loginPassword,
   }) {
     final text = value ?? '';
     final s = S.of(context);
     if (text.isEmpty) {
       return allowEmpty ? null : s.changeSafePasswordLengthRule;
     }
-    if (text.length < 8 || text.length > 20) {
+    if (!_safePasswordDigitsPattern.hasMatch(text)) {
       return s.changeSafePasswordLengthRule;
     }
-    if (_isAllSameCharacters(text)) {
+    if (_isAllSameDigits(text)) {
       return s.changeSafePasswordDuplicateRule;
     }
-    if (_isConsecutiveCharacters(text)) {
+    if (_isConsecutiveDigits(text)) {
       return s.changeSafePasswordSequenceRule;
     }
-    if (!_safePasswordPattern.hasMatch(text)) {
-      return s.changeSafePasswordFormatRule;
-    }
     final accountText = account?.trim() ?? '';
-    if (accountText.isNotEmpty && text == accountText) {
-      return s.newPasswordSameAsAccountRule;
-    }
-    final loginPwd = loginPassword ?? '';
-    if (loginPwd.isNotEmpty && text == loginPwd) {
-      return s.changeSafePasswordSameAsLoginPasswordRule;
+    if (_accountContainsCredential(accountText, text)) {
+      return s.safePasswordSameAsAccountRule;
     }
     return null;
   }
 
-  /// 验证/找回密码等场景：仅校验安全密码长度为 8-20 位，兼容旧安全密码。
+  /// 验证安全密码（登录验证、忘记密码、修改密码等输入场景）：仅 8 位数字。
   static String? validateSafePasswordLegacy(
     BuildContext context,
     String? value, {
@@ -230,24 +219,14 @@ class AuthValidators {
           ? null
           : (requiredMessage ?? S.of(context).safePasswordErrorRequired);
     }
-    if (!_safePasswordLengthPattern.hasMatch(text)) {
-      return S.of(context).registerSafePasswordLengthRule;
+    if (!_safePasswordDigitsPattern.hasMatch(text)) {
+      return S.of(context).safePasswordErrorDigitsOnly;
     }
     return null;
   }
 
-  static bool isAccountValid(
-    BuildContext context,
-    String? value, {
-    String? safePassword,
-  }) =>
-      validateAccount(
-        context,
-        value,
-        allowEmpty: false,
-        safePassword: safePassword,
-      ) ==
-      null;
+  static bool isAccountValid(BuildContext context, String? value) =>
+      validateAccount(context, value, allowEmpty: false) == null;
 
   static bool isPasswordLegacyValid(BuildContext context, String? value) =>
       validatePasswordLegacy(context, value, allowEmpty: false) == null;

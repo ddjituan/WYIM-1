@@ -528,7 +528,7 @@ class DemoKitClientLocalizationsZh extends DemoKitClientLocalizations {
   String get forgotHintAccount => '账号';
 
   @override
-  String get forgotHintSafePassword => '安全密码(8-20位)';
+  String get forgotHintSafePassword => '安全密码(8位数字)';
 
   @override
   String get forgotHintNewPassword => '新密码为8-20位,大小写字母与数字组合';
@@ -588,22 +588,25 @@ class DemoKitClientLocalizationsZh extends DemoKitClientLocalizations {
   String get newPasswordRule => '新密码格式不正确(必须包含数字大小写字母)';
 
   @override
-  String get passwordSameAsAccountRule => '登录密码不能与账号相同';
+  String get passwordSameAsAccountRule => '登录密码不能与部分账号相同';
 
   @override
-  String get newPasswordSameAsAccountRule => '新密码不能与账号相同';
+  String get newPasswordSameAsAccountRule => '新密码不能与部分账号相同';
 
   @override
   String get accountContainsSafePasswordRule => '*账号不能包含安全密码';
 
   @override
+  String get accountContainsLoginPasswordRule => '*账号不能包含登录密码';
+
+  @override
   String get newSafePasswordRule => '安全密码格式不正确(必须包含数字大小写字母)';
 
   @override
-  String get safePasswordLengthRule => '安全密码必须8-20位';
+  String get safePasswordLengthRule => '安全密码必须是8位数字';
 
   @override
-  String get safePasswordSameAsAccountRule => '安全密码不能与账号相同';
+  String get safePasswordSameAsAccountRule => '安全密码不能与部分账号相同';
 
   @override
   String get safePasswordSameAsLoginPasswordRule => '安全密码不能与登录密码相同';
@@ -638,7 +641,7 @@ class DemoKitClientLocalizationsZh extends DemoKitClientLocalizations {
   String get registerSafeNote => '安全密码可用于新设备登录验证,重置登录密码。';
 
   @override
-  String get registerHintSafePassword => '安全密码(8-20位,大小写字母与数字)';
+  String get registerHintSafePassword => '安全密码(8位数字)';
 
   @override
   String get registerHintSafeConfirm => '确认安全密码';
@@ -714,7 +717,7 @@ class DemoKitClientLocalizationsZh extends DemoKitClientLocalizations {
   String get verifyWayDeviceSubtitle => '向原设备发送验证码，输入后完成验证。';
 
   @override
-  String get verifyWaySafePasswordSubtitle => '输入设置好的8-20位安全密码完成验证。';
+  String get verifyWaySafePasswordSubtitle => '输入设置好的8位安全密码完成验证。';
 
   @override
   String get authSubmitButton => '提交';
@@ -723,16 +726,16 @@ class DemoKitClientLocalizationsZh extends DemoKitClientLocalizations {
   String get safePasswordVerifyTitle => '安全密码验证';
 
   @override
-  String get safePasswordVerifyInstruction => '请输入绑定的8-20位安全密码完成验证。';
+  String get safePasswordVerifyInstruction => '请输入绑定的8位安全密码完成验证。';
 
   @override
-  String get safePasswordFieldHint => '安全密码(8-20位)';
+  String get safePasswordFieldHint => '安全密码(8位数字)';
 
   @override
-  String get safePasswordErrorRequired => '*请输入8-20位安全密码';
+  String get safePasswordErrorRequired => '*请输入8位安全密码';
 
   @override
-  String get safePasswordErrorDigitsOnly => '*安全密码为8-20位';
+  String get safePasswordErrorDigitsOnly => '*安全密码为8位数字';
 
   @override
   String get safePasswordErrorRule => '*安全密码不可为相同或连续数字';
@@ -833,6 +836,9 @@ class DemoKitClientLocalizationsZh extends DemoKitClientLocalizations {
   String get forgotAccountNotExist => '账号不存在';
 
   @override
+  String get forgotFeatureMaintenance => '该功能维护中!';
+
+  @override
   String get commonServiceExceptionShort => '服务异常';
 
   @override
@@ -851,13 +857,13 @@ class DemoKitClientLocalizationsZh extends DemoKitClientLocalizations {
   String get registerPasswordFormatRule => '登录密码格式不正确(必须包含数字大小写字母)';
 
   @override
-  String get registerSafePasswordLengthRule => '安全密码必须8-20位';
+  String get registerSafePasswordLengthRule => '安全密码必须是8位数字';
 
   @override
-  String get registerSafePasswordFormatRule => '安全密码格式不正确(必须包含数字大小写字母)';
+  String get registerSafePasswordFormatRule => '安全密码必须是8位数字';
 
   @override
-  String get registerSafePasswordDigitsRule => '安全密码必须8-20位';
+  String get registerSafePasswordDigitsRule => '安全密码必须是8位数字';
 
   @override
   String get registerSafePasswordDuplicateRule => '安全密码不能是相同数字';
@@ -944,7 +950,7 @@ class DemoKitClientLocalizationsZh extends DemoKitClientLocalizations {
   String get changePasswordOldHint => '请输入当前密码';
 
   @override
-  String get changePasswordSafeHint => '请输入8-20位安全密码';
+  String get changePasswordSafeHint => '请输入8位安全密码';
 
   @override
   String get changePasswordNewHint => '新密码(8-20位,大小写字母与数字)';
@@ -965,16 +971,16 @@ class DemoKitClientLocalizationsZh extends DemoKitClientLocalizations {
   String get changeSafePasswordTitle => '修改安全密码';
 
   @override
-  String get changeSafePasswordOldHint => '旧安全密码(8-20位)';
+  String get changeSafePasswordOldHint => '旧安全密码';
 
   @override
   String get changeSafePasswordOldRequired => '*请输入旧安全密码';
 
   @override
-  String get changeSafePasswordNewHint => '新安全密码(8-20位,大小写字母与数字)';
+  String get changeSafePasswordNewHint => '新安全密码(8位数字)';
 
   @override
-  String get changeSafePasswordConfirmHint => '确认新安全密码(8-20位,大小写字母与数字)';
+  String get changeSafePasswordConfirmHint => '确认新安全密码(8位数字)';
 
   @override
   String get changeSafePasswordSuccess => '安全密码修改成功';
@@ -983,7 +989,7 @@ class DemoKitClientLocalizationsZh extends DemoKitClientLocalizations {
   String get changeSafePasswordOldIncorrect => '旧密码不正确';
 
   @override
-  String get changeSafePasswordLengthRule => '新密码必须8-20位';
+  String get changeSafePasswordLengthRule => '新密码必须是8位数字';
 
   @override
   String get changeSafePasswordDuplicateRule => '新密码不能是相同数字';

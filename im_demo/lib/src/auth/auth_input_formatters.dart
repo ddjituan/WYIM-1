@@ -6,13 +6,9 @@ class AuthInputFormatters {
   static final TextInputFormatter account =
       _SanitizingFormatter(RegExp(r'[A-Za-z0-9]'), maxLength: 20);
 
-  /// 新安全密码：字母与数字，最长 20 位。
+  /// 安全密码：仅数字，8 位。
   static final TextInputFormatter safePassword =
-      _SanitizingFormatter(RegExp(r'[A-Za-z0-9]'), maxLength: 20);
-
-  /// 兼容旧安全密码：不限制字符类型，最长 20 位。
-  static final TextInputFormatter safePasswordLegacy =
-      LengthLimitingTextInputFormatter(20);
+      _SanitizingFormatter(RegExp(r'[0-9]'), maxLength: 8);
 }
 
 class _SanitizingFormatter extends TextInputFormatter {
