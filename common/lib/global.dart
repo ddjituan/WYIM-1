@@ -66,7 +66,7 @@ class Global {
   static bool useInviteCode = false;
 
   /// 为 true 时所有账号在群设置展示成员人数；为 false 时仅内部号展示。
-  static bool showTeamSettingsMembersCount = true;
+  static bool showTeamSettingsMembersCount = false;
 
   static bool shouldShowTeamSettingsMembersCount(int? userType) {
     if (showTeamSettingsMembersCount) {
