@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:nim_conversationkit_ui/model/conversation_info.dart';
 import 'package:nim_conversationkit_ui/view_model/conversation_view_model.dart';
+import 'package:common/user_type.dart';
 import 'package:nim_core_v2/nim_core.dart';
 
 class Global {
@@ -63,7 +64,17 @@ class Global {
   // static String pushLanguage = 'vi';
   static String dirName = "laicaiIM";
   static bool useInviteCode = false;
+
+  /// 为 true 时所有账号在群设置展示成员人数；为 false 时仅内部号展示。
   static bool showTeamSettingsMembersCount = false;
+
+  static bool shouldShowTeamSettingsMembersCount(int? userType) {
+    if (showTeamSettingsMembersCount) {
+      return true;
+    }
+    return (userType ?? CustomUserType.normal) == CustomUserType.admin;
+  }
+
   static bool get useProxy => pushLanguage == 'zh';
   static String get pushContent {
     switch (pushLanguage) {
