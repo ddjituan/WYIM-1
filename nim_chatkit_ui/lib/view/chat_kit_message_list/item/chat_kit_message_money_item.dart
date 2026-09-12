@@ -231,9 +231,6 @@ class _ChatKitMessageMoneyItemState extends State<ChatKitMessageMoneyItem> {
     if (_isRedPacketEmpty()) {
       return true;
     }
-    if (!money.isPending) {
-      return true;
-    }
     final target = money.redPacketExclusiveReceiverId;
     if (target != null && target.isNotEmpty) {
       return _hasTargetClaimed(target);
@@ -545,7 +542,10 @@ class _ChatKitMessageMoneyItemState extends State<ChatKitMessageMoneyItem> {
     }
 
     if (isGroup && expired) {
-      if (claimed) {
+      final wasClaimed = claimed ||
+          _isRedPacketClaimed() ||
+          (money.isExclusiveRedPacket && _isExclusiveClaimed());
+      if (wasClaimed) {
         await _openRedPacketDetail(
           context,
           claimedAmount: _resolveSelfClaimedAmount(accountId),
