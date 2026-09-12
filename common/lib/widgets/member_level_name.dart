@@ -11,9 +11,9 @@ class MemberLevel {
   static const int l1 = levelPrefix + 1;
   static const int l2 = levelPrefix + 2;
 
-  static const String l0Label = '普通星';
-  static const String l1Label = '高级星';
-  static const String l2Label = '核心星';
+  static const String l0Label = '黄金';
+  static const String l1Label = '铂金';
+  static const String l2Label = '钻石';
 
   static String label(int level) {
     switch (level) {
