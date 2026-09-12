@@ -1,7 +1,7 @@
 {
   "@@locale": "en",
-  "appName": "测试服",
-  "yunxinName": "测试服",
+  "appName": "即创",
+  "yunxinName": "即创",
   "yunxinDesc": "Stable instant messaging service",
   "welcomeButton": "register/login",
   "message": "message",
@@ -601,7 +601,7 @@
   ,"trayMenuShow": "Show App"
   ,"trayMenuExit": "Exit"
   ,"errorUnknown": "Unknown error"
-  ,"homeWindowsTitleFallback": "测试服"
+  ,"homeWindowsTitleFallback": "即创"
   ,"homeQuickAccountPanelLabel": "Switch account"
   ,"quickAccountEmptyTitle": "No accounts added yet"
   ,"quickAccountEmptySubtitle": "Accounts will be saved after login, or click the + in the top right to add quickly."

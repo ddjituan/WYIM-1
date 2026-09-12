@@ -13,10 +13,10 @@ class DemoKitClientLocalizationsZh extends DemoKitClientLocalizations {
   DemoKitClientLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
-  String get appName => '测试服';
+  String get appName => '即创';
 
   @override
-  String get yunxinName => '测试服';
+  String get yunxinName => '即创';
 
   @override
   String get yunxinDesc => '真正稳定的IM 云服务';
@@ -107,7 +107,7 @@ class DemoKitClientLocalizationsZh extends DemoKitClientLocalizations {
   String get walletBalanceLogTypeUnknown => '零钱明细';
 
   @override
-  String get mineAbout => '关于测试服';
+  String get mineAbout => '关于即创';
 
   @override
   String get mineSetting => '设置';
@@ -1426,7 +1426,7 @@ class DemoKitClientLocalizationsZh extends DemoKitClientLocalizations {
   String get errorUnknown => '未知错误';
 
   @override
-  String get homeWindowsTitleFallback => '测试服';
+  String get homeWindowsTitleFallback => '即创';
 
   @override
   String get homeQuickAccountPanelLabel => '账号快捷管理';
