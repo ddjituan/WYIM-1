@@ -328,15 +328,15 @@ class _WeChatRedPacketOpenPageState extends State<WeChatRedPacketOpenPage>
             final avatarName = userInfo?.avatarName?.isNotEmpty == true
                 ? userInfo!.avatarName!
                 : widget.senderDisplayName;
+            const avatarRadius = 4.0;
             return Container(
               decoration: BoxDecoration(
-                shape: BoxShape.circle,
+                borderRadius: BorderRadius.circular(avatarRadius + 2),
                 border: Border.all(color: Colors.white, width: 2),
               ),
               child: CustomAvatar(
                 width: _avatarSize,
                 height: _avatarSize,
-                radius: _avatarSize / 2,
                 avatar: userInfo?.avatar,
                 name: avatarName,
                 bgCode: CustomAvatarColor.avatarColor(
