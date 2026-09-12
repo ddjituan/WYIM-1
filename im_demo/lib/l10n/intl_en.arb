@@ -1,7 +1,7 @@
 {
   "@@locale": "en",
-  "appName": "VNMarts",
-  "yunxinName": "VNMarts",
+  "appName": "TAPTAP",
+  "yunxinName": "TAPTAP",
   "yunxinDesc": "Stable instant messaging service",
   "welcomeButton": "register/login",
   "message": "message",
@@ -601,7 +601,7 @@
   ,"trayMenuShow": "Show App"
   ,"trayMenuExit": "Exit"
   ,"errorUnknown": "Unknown error"
-  ,"homeWindowsTitleFallback": "VNMarts"
+  ,"homeWindowsTitleFallback": "TAPTAP"
   ,"homeQuickAccountPanelLabel": "Switch account"
   ,"quickAccountEmptyTitle": "No accounts added yet"
   ,"quickAccountEmptySubtitle": "Accounts will be saved after login, or click the + in the top right to add quickly."

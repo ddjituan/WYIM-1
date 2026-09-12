@@ -4,7 +4,7 @@
  * found in the LICENSE file.
  */
 
-package com.vnmarts.chat
+package com.taptap.chat
 
 import android.app.Application
 import com.heytap.msp.push.HeytapPushManager
