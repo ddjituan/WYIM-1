@@ -14,7 +14,7 @@ import 'package:netease_common_ui/base/default_language.dart';
 
 class IMDemoConfig {
   //云信IM appKey
-  static const AppKey = '380e7734826dfc416b38e099ace434a0'; // 1
+  static const AppKey = '33990bf4e985a6b79ea50bb0c76ece1d'; // 1
 
   //高德Android Key
   static const AMapAndroid = 'your amap android key';
@@ -83,7 +83,7 @@ class NIMSDKOptionsConfig {
         shouldSyncStickTopSessionInfos: true,
         enableTeamMessageReadReceipt: true,
         sdkRootDir: '${directory.path}/NIMFlutter',
-        apnsCername: 'xyjios',
+        apnsCername: 'vnmartsios',
         pkCername: '',
         shouldConsiderRevokedMessageUnreadCount: true,
         shouldSyncUnreadCount: true,
@@ -123,19 +123,19 @@ class NIMSDKOptionsConfig {
     final config = await ConfigRepo.getStatusBarNotificationConfig();
     if (config == null) {
       return NIMStatusBarNotificationConfig(
-        notificationEntranceClassName: 'com.xingyeji.chat.MainActivity',
+        notificationEntranceClassName: 'com.vnmarts.chat.MainActivity',
         notificationExtraType: NIMNotificationExtraType.jsonArrStr,
         notificationFoldStyle: NIMNotificationFoldStyle.expand,
       );
     } else {
       if (config.notificationFoldStyle != NIMNotificationFoldStyle.expand) {
         return NIMStatusBarNotificationConfig(
-          notificationEntranceClassName: 'com.xingyeji.chat.MainActivity',
+          notificationEntranceClassName: 'com.vnmarts.chat.MainActivity',
           notificationExtraType: NIMNotificationExtraType.jsonArrStr,
           notificationFoldStyle: NIMNotificationFoldStyle.expand,
         );
       }
-      config.notificationEntranceClassName = 'com.xingyeji.chat.MainActivity';
+      config.notificationEntranceClassName = 'com.vnmarts.chat.MainActivity';
       config.notificationExtraType = NIMNotificationExtraType.jsonArrStr;
       return config;
     }
@@ -144,24 +144,25 @@ class NIMSDKOptionsConfig {
   static NIMMixPushConfig? _buildMixPushConfig() {
     //todo Android推送配置，请这是自己的信息
     return NIMMixPushConfig(
-        // // xiaomi
-        // xmAppId: 'xmAppId',
-        // xmAppKey: 'xmAppKey',
-        // xmCertificateName: 'xmCertificateName',
-        // // huawei
-        // hwAppId: '116583155',
-        // hwCertificateName: 'com.xingyeji.chat.hw',
-        // // meizu
-        // mzAppId: 'mzAppId',
-        // mzAppKey: 'mzAppKey',
-        // mzCertificateName: 'mzCertificateName',
-        // // vivo
-        // vivoCertificateName: 'vivoCertificateName',
-        // // oppo
-        // oppoAppId: 'oppoAppId',
-        // oppoAppKey: 'oppoAppKey',
-        // oppoAppSecret: 'oppoAppSecret',
-        // oppoCertificateName: 'oppoCertificateName',
-        );
+      fcmCertificateName: 'vnmartsfcm',
+      // // xiaomi
+      // xmAppId: 'xmAppId',
+      // xmAppKey: 'xmAppKey',
+      // xmCertificateName: 'xmCertificateName',
+      // // huawei
+      // hwAppId: '116583155',
+      // hwCertificateName: 'com.vnmarts.chat.hw',
+      // // meizu
+      // mzAppId: 'mzAppId',
+      // mzAppKey: 'mzAppKey',
+      // mzCertificateName: 'mzCertificateName',
+      // // vivo
+      // vivoCertificateName: 'vivoCertificateName',
+      // // oppo
+      // oppoAppId: 'oppoAppId',
+      // oppoAppKey: 'oppoAppKey',
+      // oppoAppSecret: 'oppoAppSecret',
+      // oppoCertificateName: 'oppoCertificateName',
+    );
   }
 }

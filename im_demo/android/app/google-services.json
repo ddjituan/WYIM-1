@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "641261071260",
+    "project_id": "vn-marts",
+    "storage_bucket": "vn-marts.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:641261071260:android:04b120562addcd4ea27659",
+        "android_client_info": {
+          "package_name": "com.vnmarts.chat"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCQR8ug8AcVwY4n2ohpKHeVdUtJpGz4L74"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

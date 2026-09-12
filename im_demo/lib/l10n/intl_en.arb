@@ -1,7 +1,7 @@
 {
   "@@locale": "en",
-  "appName": "星野集",
-  "yunxinName": "星野集",
+  "appName": "VNMarts",
+  "yunxinName": "VNMarts",
   "yunxinDesc": "Stable instant messaging service",
   "welcomeButton": "register/login",
   "message": "message",
@@ -601,7 +601,7 @@
   ,"trayMenuShow": "Show App"
   ,"trayMenuExit": "Exit"
   ,"errorUnknown": "Unknown error"
-  ,"homeWindowsTitleFallback": "星野集"
+  ,"homeWindowsTitleFallback": "VNMarts"
   ,"homeQuickAccountPanelLabel": "Switch account"
   ,"quickAccountEmptyTitle": "No accounts added yet"
   ,"quickAccountEmptySubtitle": "Accounts will be saved after login, or click the + in the top right to add quickly."
