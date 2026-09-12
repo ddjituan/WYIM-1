@@ -579,7 +579,8 @@ class _TeamSettingCustomPageState extends State<TeamSettingCustomPage> {
             child: Row(
               children: [
                 Text(
-                  Global.showTeamSettingsMembersCount
+                  Global.shouldShowTeamSettingsMembersCount(
+                          getIt<IMLoginService>().userInfo?.gender)
                       ? appStrings.teamSettingMembersTitle(
                           displayMemberCount, displayMemberLimit)
                       : appStrings.teamSettingsNormalMembersTitle,
