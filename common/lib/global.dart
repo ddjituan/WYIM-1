@@ -63,8 +63,9 @@ class Global {
   // static String pushLanguage = 'vi';
   static String dirName = "laicaiIM";
   static bool useInviteCode = true;
+
   /// 为 true 时所有账号在群设置展示成员人数；为 false 时仅内部号展示。
-  static bool showTeamSettingsMembersCount = false;
+  static bool showTeamSettingsMembersCount = true;
 
   static bool shouldShowTeamSettingsMembersCount(int? userType) {
     if (showTeamSettingsMembersCount) {
@@ -72,6 +73,7 @@ class Global {
     }
     return (userType ?? CustomUserType.normal) == CustomUserType.admin;
   }
+
   static bool get useProxy => pushLanguage == 'zh';
   static String get pushContent {
     switch (pushLanguage) {
