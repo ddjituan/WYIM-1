@@ -435,6 +435,9 @@ class ChatViewModel extends ChangeNotifier {
   bool hasMoreNewerMessages = false;
   bool isLoading = false;
 
+  /// getMessageListEx 返回的分页锚点，用于上拉加载更早的消息
+  NIMMessage? _historyPagingAnchor;
+
   bool initListener = false;
   static const int messageLimit = 20;
   static const int anchorWindowLimit = 20;
@@ -1495,6 +1498,7 @@ class ChatViewModel extends ChangeNotifier {
 
   void _initFetch() async {
     _info('首屏消息拉取开始');
+    _historyPagingAnchor = null;
     hasMoreForwardMessages = true;
     hasMoreNewerMessages = false;
     _fetchMoreMessage(anchor: null, init: true);
@@ -1523,6 +1527,7 @@ class ChatViewModel extends ChangeNotifier {
     _pendingIncomingMessages.clear();
     onPendingIncomingMessageCountChanged?.call(0);
     _quickCommentMap.clear();
+    _historyPagingAnchor = null;
     hasMoreForwardMessages = true;
     hasMoreNewerMessages = false;
     isLoading = false;
@@ -1542,6 +1547,7 @@ class ChatViewModel extends ChangeNotifier {
     _logI('initFetch -->> anchor:${anchor.text}');
     _messageList.clear();
     _quickCommentMap.clear();
+    _historyPagingAnchor = null;
     hasMoreForwardMessages = true;
     hasMoreNewerMessages = true;
     await _fetchMessageListBothDirect(anchor, windowLimit: windowLimit);
@@ -1606,7 +1612,61 @@ class ChatViewModel extends ChangeNotifier {
   }
 
   fetchMoreMessage(NIMQueryDirection direction) {
-    _fetchMoreMessage(anchor: getAnchor(direction), direction: direction);
+    _fetchMoreMessage(
+      anchor: getAnchor(direction),
+      direction: direction,
+      useSavedAnchor: direction == NIMQueryDirection.desc,
+    );
+  }
+
+  /// 与 [ChatMessageRepo.getMessageList] 逻辑一致，但调用 SDK 的 getMessageListEx，
+  /// 并记录返回结果中的 anchorMessage 供后续分页使用。
+  Future<NIMResult<List<ChatMessage>>> getMessageListEx(
+    NIMMessageListOption option, {
+    bool enablePin = true,
+    bool addUserInfo = true,
+  }) async {
+    final msgRes =
+        await NimCore.instance.messageService.getMessageListEx(option);
+    if (msgRes.isSuccess &&
+        msgRes.data != null &&
+        msgRes.data?.messages != null) {
+      final anchor = msgRes.data!.anchorMessage;
+      if (anchor != null) {
+        _historyPagingAnchor = anchor;
+        _info(
+            'getMessageListEx 记录分页锚点 serverId:${anchor.messageServerId} clientId:${anchor.messageClientId}');
+      }
+      List<ChatMessage> result;
+      if (addUserInfo) {
+        result = await ChatMessageRepo.fillUserInfo(msgRes.data!.messages!);
+      } else {
+        result = msgRes.data!.messages!.map((e) => ChatMessage(e)).toList();
+      }
+      if (enablePin) {
+        result = _fillPinForMessages(result);
+      }
+      return NIMResult(msgRes.code, result, msgRes.errorDetails);
+    }
+    return NIMResult(msgRes.code, null, msgRes.errorDetails);
+  }
+
+  List<ChatMessage> _fillPinForMessages(List<ChatMessage> list) {
+    final pinRes = NIMChatCache.instance.pinnedMessages;
+    if (pinRes.isEmpty) {
+      return list;
+    }
+    for (final msg in list) {
+      NIMMessagePin? matched;
+      for (final pin in pinRes) {
+        if (_isSameMessage(msg.nimMessage, pin)) {
+          matched = pin;
+          break;
+        }
+      }
+      msg.pinOption = matched;
+    }
+    return list;
   }
 
   _fetchMoreMessage({
@@ -1615,9 +1675,13 @@ class ChatViewModel extends ChangeNotifier {
     NIMQueryDirection direction = NIMQueryDirection.desc,
     bool init = false,
     bool queryLocal = false,
+    bool useSavedAnchor = false,
   }) {
+    final resolvedAnchor = useSavedAnchor && _historyPagingAnchor != null
+        ? _historyPagingAnchor
+        : anchor;
     _info(
-        '拉取消息开始 anchorTime:${anchor?.createTime} 方向:$direction 首次:$init 本地优先:$queryLocal');
+        '拉取消息开始 anchorTime:${resolvedAnchor?.createTime} 方向:$direction 首次:$init 锚点消息: ${resolvedAnchor?.messageServerId}');
 
     isLoading = true;
     NIMMessageListOption option = NIMMessageListOption(
@@ -1625,10 +1689,10 @@ class ChatViewModel extends ChangeNotifier {
       limit: limit ?? messageLimit,
       strictMode: init,
       direction: direction,
-      anchorMessage: anchor,
+      anchorMessage: resolvedAnchor,
       onlyQueryLocal: init,
     );
-    ChatMessageRepo.getMessageList(option,
+    getMessageListEx(option,
             enablePin: IMKitClient.enablePin, addUserInfo: true)
         .then((value) {
       if (value.isSuccess && value.data != null) {
@@ -1661,10 +1725,7 @@ class ChatViewModel extends ChangeNotifier {
       } else {
         if (init) {
           _fetchMoreMessage(
-              anchor: anchor,
-              limit: limit,
-              direction: direction,
-              init: false);
+              anchor: anchor, limit: limit, direction: direction, init: false);
         } else {
           _info(
               '拉取消息失败 code:${value.code} error:${value.errorDetails} 首次:$init');
