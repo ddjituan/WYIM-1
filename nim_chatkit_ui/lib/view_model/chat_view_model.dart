@@ -149,9 +149,6 @@ class ChatViewModel extends ChangeNotifier {
   ///用于批量删除和删除回调
   final int _autoFetchMessageSize = 15;
 
-  ///首屏本地拉取条数少于此值时，自动补拉云端
-  static const int _initLocalMinCount = 5;
-
   set receiptTime(int value) {
     _receiptTime = value;
     notifyListeners();
@@ -437,6 +434,9 @@ class ChatViewModel extends ChangeNotifier {
 
   /// getMessageListEx 返回的分页锚点，用于上拉加载更早的消息
   NIMMessage? _historyPagingAnchor;
+
+  /// 根据最近一次 desc 方向 getMessageListEx 的 anchor 对比结果判断是否还有更多历史消息
+  bool? _historyPagingHasMore;
 
   bool initListener = false;
   static const int messageLimit = 20;
@@ -1499,6 +1499,7 @@ class ChatViewModel extends ChangeNotifier {
   void _initFetch() async {
     _info('首屏消息拉取开始');
     _historyPagingAnchor = null;
+    _historyPagingHasMore = null;
     hasMoreForwardMessages = true;
     hasMoreNewerMessages = false;
     _fetchMoreMessage(anchor: null, init: true);
@@ -1528,6 +1529,7 @@ class ChatViewModel extends ChangeNotifier {
     onPendingIncomingMessageCountChanged?.call(0);
     _quickCommentMap.clear();
     _historyPagingAnchor = null;
+    _historyPagingHasMore = null;
     hasMoreForwardMessages = true;
     hasMoreNewerMessages = false;
     isLoading = false;
@@ -1548,6 +1550,7 @@ class ChatViewModel extends ChangeNotifier {
     _messageList.clear();
     _quickCommentMap.clear();
     _historyPagingAnchor = null;
+    _historyPagingHasMore = null;
     hasMoreForwardMessages = true;
     hasMoreNewerMessages = true;
     await _fetchMessageListBothDirect(anchor, windowLimit: windowLimit);
@@ -1632,10 +1635,10 @@ class ChatViewModel extends ChangeNotifier {
         msgRes.data != null &&
         msgRes.data?.messages != null) {
       final anchor = msgRes.data!.anchorMessage;
-      if (anchor != null) {
-        _historyPagingAnchor = anchor;
+      if (option.direction == NIMQueryDirection.desc) {
+        _historyPagingHasMore = _updateHistoryPagingAnchor(anchor);
         _info(
-            'getMessageListEx 记录分页锚点 serverId:${anchor.messageServerId} clientId:${anchor.messageClientId}');
+            'getMessageListEx 分页锚点 serverId:${anchor?.messageServerId} clientId:${anchor?.messageClientId} 还有更多:${_historyPagingHasMore}');
       }
       List<ChatMessage> result;
       if (addUserInfo) {
@@ -1649,6 +1652,19 @@ class ChatViewModel extends ChangeNotifier {
       return NIMResult(msgRes.code, result, msgRes.errorDetails);
     }
     return NIMResult(msgRes.code, null, msgRes.errorDetails);
+  }
+
+  /// 更新历史分页锚点；若新 anchor 与上次一致，表示没有更多历史消息。
+  bool _updateHistoryPagingAnchor(NIMMessage? newAnchor) {
+    if (newAnchor == null) {
+      return false;
+    }
+    final previous = _historyPagingAnchor;
+    if (previous != null && _isSameMessageIdentity(previous, newAnchor)) {
+      return false;
+    }
+    _historyPagingAnchor = newAnchor;
+    return true;
   }
 
   List<ChatMessage> _fillPinForMessages(List<ChatMessage> list) {
@@ -1761,7 +1777,7 @@ class ChatViewModel extends ChangeNotifier {
     final filteredCount = filtered.length;
 
     if (direction == NIMQueryDirection.desc) {
-      hasMoreForwardMessages = rawCount > 0;
+      hasMoreForwardMessages = _historyPagingHasMore ?? false;
       _info(
           '历史消息拉取成功 原始:$rawCount 过滤后:$filteredCount 还有更多:$hasMoreForwardMessages');
       if (filtered.isNotEmpty) {
@@ -1777,18 +1793,6 @@ class ChatViewModel extends ChangeNotifier {
       }
     }
 
-    if (fromInit && rawCount == 0) {
-      _info('首屏本地无消息，补拉云端');
-      isLoading = true;
-      _fetchMoreMessage(
-        anchor: anchor,
-        limit: limit,
-        direction: direction,
-        init: false,
-      );
-      return true;
-    }
-
     if (rawCount > 0 && filteredCount == 0) {
       _info('本页消息全部被过滤，继续拉取下一页');
       isLoading = true;
@@ -1800,8 +1804,9 @@ class ChatViewModel extends ChangeNotifier {
       return true;
     }
 
-    if (fromInit && rawCount < _initLocalMinCount) {
-      _info('首屏本地消息过少($rawCount)，补拉云端');
+    final pageLimit = limit ?? messageLimit;
+    if (fromInit && rawCount < pageLimit) {
+      _info('首屏消息不足$pageLimit条($rawCount)，补拉云端');
       isLoading = true;
       _fetchMoreMessage(
         anchor: null,
