@@ -416,12 +416,14 @@ class HomePageState extends State<HomePage>
       }
     };
 
-    ChatKitClient.instance.chatUIConfig.onOpenWalletTap = (context) {
-      NavigationHelper.pushPage(
-        context,
-        (_) => const WalletPage(),
-      );
-    };
+    if (Global.enableMoneyFeatures) {
+      ChatKitClient.instance.chatUIConfig.onOpenWalletTap = (context) {
+        NavigationHelper.pushPage(
+          context,
+          (_) => const WalletPage(),
+        );
+      };
+    }
 
     //设置自定义消息在会话列表的展示
     ConversationKitClient.instance.conversationUIConfig = ConversationUIConfig(
@@ -438,12 +440,14 @@ class HomePageState extends State<HomePage>
     );
 
     _observeIncomingMessages();
-    final moneyAccount =
-        IMKitClient.account() ?? _loginService.userInfo?.accountId;
-    if (moneyAccount != null && moneyAccount.isNotEmpty) {
-      unawaited(MoneyPendingStore.instance.start(accountId: moneyAccount));
+    if (Global.enableMoneyFeatures) {
+      final moneyAccount =
+          IMKitClient.account() ?? _loginService.userInfo?.accountId;
+      if (moneyAccount != null && moneyAccount.isNotEmpty) {
+        unawaited(MoneyPendingStore.instance.start(accountId: moneyAccount));
+      }
+      BalanceLogService.instance.start();
     }
-    BalanceLogService.instance.start();
 
     LocalNotificationService.instance.init();
     _localNotificationSubscription =
