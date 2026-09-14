@@ -26,7 +26,7 @@ class Global {
   static bool enableNormalRevoke = true;
   static bool enableVoiceToText = false;
 
-  static bool enableMoneyFeatures = true;
+  static bool enableMoneyFeatures = false;
 
   static NIMServerConfig? get serverConfig => isOut
       ? NIMServerConfig(
