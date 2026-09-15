@@ -868,6 +868,12 @@ abstract class ChatKitClientLocalizations {
   /// **'Group name contains sensitive words. Please ask the owner to rename before sending messages.'**
   String get chatMuteNicknameForbiddenTeam;
 
+  /// No description provided for @chatSensitiveContentForbidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Message contains sensitive words and could not be sent.'**
+  String get chatSensitiveContentForbidden;
+
   /// No description provided for @chatMuteAllEnabled.
   ///
   /// In en, this message translates to:
@@ -3094,6 +3100,12 @@ abstract class ChatKitClientLocalizations {
   /// In en, this message translates to:
   /// **'Claimed'**
   String get moneyBubbleClaimed;
+
+  /// No description provided for @moneyBubbleWasClaimed.
+  ///
+  /// In en, this message translates to:
+  /// **'Was claimed'**
+  String get moneyBubbleWasClaimed;
 
   /// No description provided for @moneyBubbleRefunded.
   ///

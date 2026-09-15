@@ -18,10 +18,7 @@ class DisplayNameHelper {
   ///
   /// [displayName] 有值时直接返回原文；为空时对 [accountId] 脱敏。
   /// [accountId] 为空时不脱敏。
-  static String resolve({
-    String? displayName,
-    String? accountId,
-  }) {
+  static String resolve({String? displayName, String? accountId}) {
     final account = accountId?.trim() ?? '';
     final name = displayName?.trim() ?? '';
     if (account.isEmpty) {

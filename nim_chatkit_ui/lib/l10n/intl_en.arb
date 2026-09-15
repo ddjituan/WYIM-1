@@ -456,6 +456,7 @@
   },
   "chatMuteNicknameForbiddenUser": "Your nickname contains sensitive words. Please rename before sending messages.",
   "chatMuteNicknameForbiddenTeam": "Group name contains sensitive words. Please ask the owner to rename before sending messages.",
+  "chatSensitiveContentForbidden": "Message contains sensitive words and could not be sent.",
   "chatMuteAllEnabled": "Group-wide mute is enabled",
   "chatMuteYouAreMuted": "You are muted",
   "chatTeamUpdate": "team {key} updated as {value}",
@@ -1087,6 +1088,7 @@
   ,"moneyBubbleExpired":"Expired"
   ,"moneyBubbleAllClaimed":"All claimed"
   ,"moneyBubbleClaimed":"Claimed"
+  ,"moneyBubbleWasClaimed":"Was claimed"
   ,"moneyBubbleRefunded":"Refunded"
   ,"moneyBubbleWasRefunded":"Was refunded"
   ,"moneyBubbleReceived":"Received"

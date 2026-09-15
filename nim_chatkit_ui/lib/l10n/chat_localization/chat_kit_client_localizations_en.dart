@@ -485,6 +485,10 @@ class ChatKitClientLocalizationsEn extends ChatKitClientLocalizations {
       'Group name contains sensitive words. Please ask the owner to rename before sending messages.';
 
   @override
+  String get chatSensitiveContentForbidden =>
+      'Message contains sensitive words and could not be sent.';
+
+  @override
   String get chatMuteAllEnabled => 'Group-wide mute is enabled';
 
   @override
@@ -1724,6 +1728,9 @@ class ChatKitClientLocalizationsEn extends ChatKitClientLocalizations {
 
   @override
   String get moneyBubbleClaimed => 'Claimed';
+
+  @override
+  String get moneyBubbleWasClaimed => 'Was claimed';
 
   @override
   String get moneyBubbleRefunded => 'Refunded';
