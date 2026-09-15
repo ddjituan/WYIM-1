@@ -40,6 +40,14 @@ const String kTeamExtensionAnnounceTimestamp = 'yxAnnouncePopupTimestamp';
 const String kTeamExtensionSpeakInterval = 'yxSpeakIntervalSeconds';
 // 虚拟人数
 const String kTeamExtensionVirtualMemberCount = 'yxVirtualMemberCount';
+// 群敏感词（每行一个）
+const String kTeamExtensionSensitiveWords = 'yxSensitiveWords';
+// 群置顶消息缓存
+const String kTeamTopMessageKey = 'topMessage';
+const String kTeamTopMessageAltKey = 'yxTopMessage';
+const String kTeamLastOptKey = 'lastOpt';
+// 已配置敏感词时，置顶预览超过该字数则不写入 serverExtension
+const int kTeamTopMessagePreviewMaxCharsWithSensitiveWords = 200;
 
 const String kCustomMessageNamecardKey = 'namecard';
 const String kCustomMessageStickerKey = 'sticker';
