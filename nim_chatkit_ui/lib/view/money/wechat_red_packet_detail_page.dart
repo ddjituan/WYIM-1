@@ -260,7 +260,7 @@ class WeChatRedPacketDetailPage extends StatelessWidget {
         receivers.where((e) => e.username == accountId).toList().lastOrNull;
     final isSender = accountId.isNotEmpty && money.senderId == accountId;
     final isGroupRedPacket = state?.teamId?.isNotEmpty ?? false;
-    final isExpired = money.isRedPacketExpired;
+    final isExpired = money.isRedPacketExpiredForDisplay(accountId);
     final isFullyClaimed = _isFullyClaimed(
       claimedCount: claimedCount,
       totalCount: totalCount,

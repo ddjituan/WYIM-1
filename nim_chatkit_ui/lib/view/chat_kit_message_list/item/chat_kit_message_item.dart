@@ -796,8 +796,8 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
     if (!money.isRedPacket) {
       return false;
     }
-    if (money.isRedPacketExpired) {
-      ChatToast.toast(S.of().moneyToastExpired);
+    if (money.isRedPacketExpiredForDisplay(accountId)) {
+      ChatToast.toast(S.of().moneyRedPacketExpiredOver24Hours);
       return true;
     }
     final state = money.effectiveRedPacketState;
@@ -943,9 +943,7 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
       final result = await NimCore.instance.messageService.getMessageListByIds(
         messageClientIds: [clientId],
       );
-      if (!result.isSuccess ||
-          result.data == null ||
-          result.data!.isEmpty) {
+      if (!result.isSuccess || result.data == null || result.data!.isEmpty) {
         finish('');
         return;
       }

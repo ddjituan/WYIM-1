@@ -455,7 +455,8 @@
     }
   },
   "chatMuteNicknameForbiddenUser": "您的昵称包含违禁词，请修改后发言",
-  "chatMuteNicknameForbiddenTeam": "群昵称包含违禁词，请等群主修改后发言",
+  "chatMuteNicknameForbiddenTeam": "群名称包含违禁词，请等群主修改后发言",
+  "chatSensitiveContentForbidden": "消息内容包含违禁词，发送失败",
   "chatMuteAllEnabled": "全员禁言中",
   "chatMuteYouAreMuted": "您已被禁言",
   "chatTeamUpdate": "群{key}被更新为{value}",
@@ -1087,6 +1088,7 @@
   ,"moneyBubbleExpired":"已过期"
   ,"moneyBubbleAllClaimed":"已被领完"
   ,"moneyBubbleClaimed":"已领取"
+  ,"moneyBubbleWasClaimed":"已被领取"
   ,"moneyBubbleRefunded":"已退还"
   ,"moneyBubbleWasRefunded":"已被退还"
   ,"moneyBubbleReceived":"已收款"

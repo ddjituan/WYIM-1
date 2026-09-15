@@ -555,6 +555,8 @@ class ChatMoneyMessage {
     return MoneyActionExpiredStore.instance.isTransferExpired(tradeNo);
   }
 
+  static const Duration redPacketClaimedExpireDuration = Duration(hours: 24);
+
   /// 红包是否已过期：后端 state=refunded，或抢包接口返回过期码后的本地标记。
   bool get isRedPacketExpired {
     if (!isRedPacket) {
@@ -571,6 +573,69 @@ class ChatMoneyMessage {
       return true;
     }
     return MoneyActionExpiredStore.instance.isRedPacketExpired(businessId);
+  }
+
+  bool hasUserClaimedRedPacketInline(String accountId) {
+    final state = effectiveRedPacketState;
+    if (state == null || accountId.isEmpty) {
+      return false;
+    }
+    return state.hasClaimedUserInline(accountId);
+  }
+
+  /// 红包是否已被领取（内联数据：有领取记录、已抢完或专属对象已领）。
+  bool get hasAnyRedPacketClaimInline {
+    if (!isRedPacket) {
+      return false;
+    }
+    if (isRedPacketFullyClaimed) {
+      return true;
+    }
+    final state = effectiveRedPacketState;
+    if (state == null) {
+      return !isPending;
+    }
+    if (state.receivers.isNotEmpty) {
+      return true;
+    }
+    if (state.isClaimed) {
+      return true;
+    }
+    if (isExclusiveRedPacket) {
+      final target = redPacketExclusiveReceiverId;
+      if (target != null &&
+          target.isNotEmpty &&
+          state.hasClaimedUserInline(target)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /// 已领取红包：按消息发送时间超过 24 小时视为过期。
+  bool isRedPacketExpiredAfterSendTime() {
+    if (createdAt <= 0) {
+      return false;
+    }
+    final expireAt = normalizeEpochMs(createdAt) +
+        redPacketClaimedExpireDuration.inMilliseconds;
+    return DateTime.now().millisecondsSinceEpoch > expireAt;
+  }
+
+  /// 红包是否已过期：服务端/本地已标记过期则直接过期；已领取状态再按发送时间 +24h 判断（对所有人一致）。
+  bool isRedPacketExpiredForDisplay(String accountId) {
+    if (!isRedPacket) {
+      return false;
+    }
+    if (isRedPacketExpired) {
+      return true;
+    }
+    if (hasAnyRedPacketClaimInline) {
+      if (createdAt > 0) {
+        return isRedPacketExpiredAfterSendTime();
+      }
+    }
+    return false;
   }
 
   /// 红包是否已抢完：后端 state=claimed，或剩余数量为 0。
@@ -590,6 +655,35 @@ class ChatMoneyMessage {
     }
     final remainCents = _amountToCents(state.remainAmount);
     return state.remainNum <= 0 || remainCents <= 0;
+  }
+
+  bool get isGroupMultiRedPacket {
+    if (!isRedPacket || isSingleRecipientRedPacket) {
+      return false;
+    }
+    final teamId = effectiveRedPacketState?.teamId;
+    return teamId != null && teamId.isNotEmpty;
+  }
+
+  bool get hasRemainingRedPacketCount {
+    if (!isRedPacket) {
+      return false;
+    }
+    final state = effectiveRedPacketState;
+    if (state == null) {
+      return false;
+    }
+    if (state.remainNum <= 0) {
+      return false;
+    }
+    return _amountToCents(state.remainAmount) > 0;
+  }
+
+  /// 群多人红包：已有人领取，但仍有未领份数。
+  bool get isPartiallyClaimedWithRemainder {
+    return isGroupMultiRedPacket &&
+        hasAnyRedPacketClaimInline &&
+        hasRemainingRedPacketCount;
   }
 
   void markExpiredByAction() {
@@ -839,7 +933,9 @@ class ChatMoneyMessage {
     if (state == null) {
       return false;
     }
-    if (!state.isCreated || isRedPacketExpired || isRedPacketFullyClaimed) {
+    if (!state.isCreated ||
+        isRedPacketExpiredForDisplay(accountId) ||
+        isRedPacketFullyClaimed) {
       return false;
     }
     if (state.receivers.any((e) => e.username == accountId)) {
@@ -868,7 +964,9 @@ class ChatMoneyMessage {
     if (state == null) {
       return false;
     }
-    if (!state.isCreated || isRedPacketExpired || isRedPacketFullyClaimed) {
+    if (!state.isCreated ||
+        isRedPacketExpiredForDisplay(accountId) ||
+        isRedPacketFullyClaimed) {
       return false;
     }
     if (await state.hasClaimedUser(accountId)) {
@@ -978,7 +1076,7 @@ class ChatMoneyMessage {
     if (state == null) {
       throw StateError('invalid red packet state');
     }
-    if (isRedPacketExpired) {
+    if (isRedPacketExpiredForDisplay(operatorId)) {
       throw StateError('red packet expired');
     }
     if (state.isClaimed) {

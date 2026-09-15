@@ -3746,7 +3746,7 @@ class BottomInputFieldState extends State<BottomInputField>
     _updateDesktopMentionOverlayState();
   }
 
-  _sendTextMessage({bool suppressEmptyToast = false}) {
+  Future<void> _sendTextMessage({bool suppressEmptyToast = false}) async {
     if (mute) {
       return;
     }
@@ -3770,13 +3770,16 @@ class BottomInputFieldState extends State<BottomInputField>
           pushList = _aitManager!.getPushList();
         }
       }
-      _viewModel.sendTextMessage(
+      final sent = await _viewModel.sendTextMessage(
         text,
         replyMsg: _viewModel.replyMessage?.nimMessage,
         pushList: pushList,
         aitContactsModel: _aitManager?.aitContactsModel,
         title: title,
       );
+      if (!sent) {
+        return;
+      }
       _viewModel.replyMessage = null;
       _replyMessageTemp = null;
       // aitMemberMap.clear();

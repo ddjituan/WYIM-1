@@ -30,6 +30,7 @@ import 'package:nim_chatkit/services/team/team_provider.dart';
 import 'package:nim_chatkit/message/merge_message.dart';
 import 'package:nim_chatkit/repo/chat_message_repo.dart';
 import 'package:nim_chatkit/repo/team_repo.dart';
+import 'package:nim_chatkit_ui/helper/display_name_extensions.dart';
 import 'package:nim_chatkit_ui/helper/navigation_helper.dart';
 import 'package:nim_chatkit_ui/helper/merge_message_helper.dart';
 import 'package:nim_chatkit_ui/router/chat_route_names.dart';
@@ -336,20 +337,6 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
     return false;
   }
 
-  bool _containsForbiddenWord(String? target, List<String> candidates) {
-    if (target == null || target.isEmpty || candidates.isEmpty) {
-      return false;
-    }
-    final normalizedTarget = target.toLowerCase();
-    for (final word in candidates) {
-      final candidate = word.toLowerCase();
-      if (candidate.isNotEmpty && normalizedTarget.contains(candidate)) {
-        return true;
-      }
-    }
-    return false;
-  }
-
   String? _resolveMuteNotice(ChatViewModel viewModel) {
     if (widget.conversationType != NIMConversationType.team) {
       return null;
@@ -359,22 +346,9 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
       return null;
     }
 
-    final sensitiveWords =
-        parseSensitiveWordsFromExtension(team.serverExtension);
-    final role = viewModel.myTeamRole;
-    final bool isPrivileged = role == NIMTeamMemberRole.memberRoleOwner ||
-        role == NIMTeamMemberRole.memberRoleManager;
-
-    if (sensitiveWords.isNotEmpty && !isPrivileged) {
-      final userNick = getIt<IMLoginService>().userInfo?.name;
-      final teamNick = viewModel.myTeamNick;
-      if (_containsForbiddenWord(userNick, sensitiveWords) ||
-          _containsForbiddenWord(teamNick, sensitiveWords)) {
-        return S.of(context).chatMuteNicknameForbiddenUser;
-      }
-      if (_containsForbiddenWord(team.name, sensitiveWords)) {
-        return S.of(context).chatMuteNicknameForbiddenTeam;
-      }
+    final sensitiveNotice = viewModel.sensitiveNicknameBlockMessage();
+    if (sensitiveNotice != null) {
+      return sensitiveNotice;
     }
 
     final mode = team.chatBannedMode;
@@ -456,6 +430,20 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
     }
   }
 
+  String _resolveP2PChatTitle(ChatViewModel viewModel) {
+    final contact = viewModel.contactInfo;
+    if (contact != null) {
+      return contact.getVisibleName();
+    }
+    final targetId =
+        ChatKitUtils.getConversationTargetId(widget.conversationId);
+    final title = viewModel.chatTitle.trim();
+    if (title.isNotEmpty && title != targetId) {
+      return title;
+    }
+    return DisplayNameHelper.maskAccount(targetId);
+  }
+
   Widget _buildActionAvatar(ChatViewModel viewModel) {
     final bool isP2P = widget.conversationType == NIMConversationType.p2p;
     final String targetId =
@@ -468,7 +456,7 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
     if (isP2P) {
       final contact = viewModel.contactInfo;
       avatarUrl = contact?.user.avatar;
-      displayName = contact?.getName() ?? displayName;
+      displayName = _resolveP2PChatTitle(viewModel);
       colorSeed = contact?.user.accountId ?? colorSeed;
     } else if (widget.conversationType == NIMConversationType.team) {
       avatarUrl = viewModel.teamInfo?.avatar;
@@ -2339,13 +2327,16 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
             final Widget? luckyBagCornerEntry =
                 _buildLuckyBagCornerEntry(context);
             final Widget? luckyBagIntro = _buildLuckyBagIntro();
+            final bool isP2PConversation =
+                widget.conversationType == NIMConversationType.p2p;
             String title;
-            String inputHint = chatViewModel.chatTitle;
             if (chatViewModel.isTyping) {
               _setTyping(context);
               title = S.of(context).chatIsTyping;
+            } else if (isP2PConversation) {
+              title = _resolveP2PChatTitle(chatViewModel);
             } else {
-              title = inputHint;
+              title = chatViewModel.chatTitle;
             }
             bool haveSelectedMessage =
                 chatViewModel.selectedMessages.isNotEmpty;
@@ -2360,8 +2351,6 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
 
             _maybeScheduleAnnouncePopup(chatViewModel);
 
-            final bool isP2PConversation =
-                widget.conversationType == NIMConversationType.p2p;
             final bool isDesktopLayout = NavigationHelper.isDesktop;
             final bool isSystemAccount = isP2PConversation &&
                 chatViewModel.contactInfo?.user.gender == CustomUserType.system;

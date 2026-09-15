@@ -21,6 +21,7 @@ import 'package:nim_chatkit/chatkit_utils.dart';
 import 'package:nim_chatkit/service_locator.dart';
 import 'package:nim_chatkit/services/login/im_login_service.dart';
 import 'package:nim_chatkit_ui/helper/desktop_navigation_helper.dart';
+import 'package:nim_chatkit_ui/helper/display_name_extensions.dart';
 import 'package:nim_chatkit_ui/helper/navigation_helper.dart';
 import 'package:nim_contactkit_ui/widgets/az_lsit_view_container.dart';
 import 'package:nim_core_v2/nim_core.dart';
@@ -118,7 +119,7 @@ class ContactListViewState extends State<ContactListView> {
           children: [
             CustomAvatar(
               avatar: contact.user.avatar,
-              name: contact.getName(needAlias: true),
+              name: contact.getVisibleName(needAlias: true),
               width: avatarSize,
               height: avatarSize,
               bgCode: CustomAvatarColor.avatarColor(
@@ -150,7 +151,7 @@ class ContactListViewState extends State<ContactListView> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 MemberLevelName(
-                  name: contact.getName(),
+                  name: contact.getVisibleName(),
                   accountId: contact.user.accountId,
                   level: contact.user.mobile,
                   showLevelLabel: false,
