@@ -467,9 +467,7 @@ class ChatKitMessagePopMenu {
     if (config?.popMenuConfig?.enableQuickReaction == false) {
       return false;
     }
-    if (_isTargetedMessage(message.nimMessage)
-        // || _hasSensitiveAlert(message.nimMessage)
-        ) {
+    if (_isTargetedMessage(message.nimMessage)) {
       return false;
     }
     final emojis = chatUIConfig?.quickReactionEmojis ?? _kDefaultQuickReactions;
@@ -487,22 +485,6 @@ class ChatKitMessagePopMenu {
             return true;
           }
         }
-      }
-    } catch (_) {
-      return false;
-    }
-    return false;
-  }
-
-  bool _hasSensitiveAlert(NIMMessage message) {
-    final extension = message.serverExtension;
-    if (extension == null || extension.isEmpty) {
-      return false;
-    }
-    try {
-      final data = jsonDecode(extension);
-      if (data is Map && data['sensitive_alert'] == true) {
-        return true;
       }
     } catch (_) {
       return false;
@@ -1136,9 +1118,6 @@ class ChatKitMessagePopMenu {
     if (!_isTextEditable(message) || !_enableStatus(message)) {
       return false;
     }
-    // if (_hasSensitiveAlert(message.nimMessage)) {
-    //   return false;
-    // }
     return _canEditMessage(message);
   }
 

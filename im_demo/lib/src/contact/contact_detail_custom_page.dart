@@ -27,6 +27,7 @@ import 'package:nim_chatkit/services/contact/contact_provider.dart';
 import 'package:nim_chatkit/services/login/im_login_service.dart';
 import 'package:im_demo/l10n/S.dart';
 import 'package:nim_core_v2/nim_core.dart';
+import 'package:nim_chatkit_ui/helper/display_name_extensions.dart';
 import 'package:nim_chatkit_ui/helper/navigation_helper.dart';
 import 'contact_local_history_page.dart';
 import 'package:common/utils/copy_menu_helper.dart';
@@ -543,14 +544,15 @@ class _ContactDetailCustomPageState extends State<ContactDetailCustomPage> {
     final nickname = contact.user.name?.trim();
     final displayNickname = nickname?.isNotEmpty == true
         ? nickname!
-        : (contact.user.accountId ?? '');
+        : DisplayNameHelper.maskAccount(accountId);
+    final maskedAccountId = DisplayNameHelper.maskAccount(accountId);
     final isSystemAccount = contact.user.gender == CustomUserType.system;
     final isEnterpriseAccount = enterpriseAccount != null;
     final showId = contact.user.gender != CustomUserType.system &&
         getIt<IMLoginService>().userInfo?.gender != CustomUserType.normal;
     final enterpriseShort = enterpriseAccount?.enterprise;
-    final primaryName = hasRemark ? remark : displayNickname;
-    final primaryLabel = hasRemark ? primaryName : displayNickname;
+    final primaryName = hasRemark ? remark : contact.getVisibleName();
+    final primaryLabel = hasRemark ? primaryName : contact.getVisibleName();
     final secondaryLabel =
         hasRemark ? s.contactNicknameLabel(displayNickname) : null;
     final primaryTextColor =
@@ -639,7 +641,7 @@ class _ContactDetailCustomPageState extends State<ContactDetailCustomPage> {
                       ],
                       if (showId && accountId.isNotEmpty) ...[
                         Text(
-                          s.contactIdLabel(accountId),
+                          s.contactIdLabel(maskedAccountId),
                           style: const TextStyle(
                             fontSize: 14,
                             color: CommonColors.color_999999,
@@ -930,10 +932,12 @@ class _ContactDetailCustomPageState extends State<ContactDetailCustomPage> {
 
   Widget _buildProfileGroup(ContactInfo contact) {
     final s = S.of(context);
-    final nickname = contact.user.name?.trim();
-    final displayNickname = nickname?.isNotEmpty == true
-        ? nickname!
-        : (contact.user.accountId ?? '');
+    final displayNickname = DisplayNameHelper.resolveFromContact(
+      alias: null,
+      nickname: contact.user.name,
+      accountId: contact.user.accountId,
+      useAlias: false,
+    );
 
     return Container(
       color: Colors.white,
