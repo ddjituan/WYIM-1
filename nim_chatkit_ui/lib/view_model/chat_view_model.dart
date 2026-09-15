@@ -3281,13 +3281,6 @@ class ChatViewModel extends ChangeNotifier {
 
     final previewContent =
         operation == 0 ? ChatMessageHelper.getMessageBrief(message) : '';
-    if (shouldOmitTeamTopMessageExtensionWrite(
-      extension: extensionText,
-      operation: operation,
-      previewContent: previewContent,
-    )) {
-      return;
-    }
     final payload = buildTeamTopMessagePayload(
       idClient: message.messageClientId,
       from: message.senderId,
@@ -3298,8 +3291,13 @@ class ChatViewModel extends ChangeNotifier {
       operation: operation,
       previewContent: previewContent,
     );
-    final merged =
-        mergeTeamTopMessageIntoExtension(extensionText, payload: payload);
+    final merged = tryMergeTeamTopMessageIntoExtension(
+      extensionText,
+      payload: payload,
+    );
+    if (merged == null) {
+      return;
+    }
     final success = await TeamRepo.updateTeamExtension(tid, teamType, merged);
     if (success) {
       notifyListeners();
