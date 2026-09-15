@@ -475,7 +475,10 @@ class ChatKitClientLocalizationsZh extends ChatKitClientLocalizations {
   String get chatMuteNicknameForbiddenUser => '您的昵称包含违禁词，请修改后发言';
 
   @override
-  String get chatMuteNicknameForbiddenTeam => '群昵称包含违禁词，请等群主修改后发言';
+  String get chatMuteNicknameForbiddenTeam => '群名称包含违禁词，请等群主修改后发言';
+
+  @override
+  String get chatSensitiveContentForbidden => '消息内容包含违禁词，发送失败';
 
   @override
   String get chatMuteAllEnabled => '全员禁言中';
@@ -1685,6 +1688,9 @@ class ChatKitClientLocalizationsZh extends ChatKitClientLocalizations {
 
   @override
   String get moneyBubbleClaimed => '已领取';
+
+  @override
+  String get moneyBubbleWasClaimed => '已被领取';
 
   @override
   String get moneyBubbleRefunded => '已退还';
