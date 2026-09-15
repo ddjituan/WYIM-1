@@ -1744,13 +1744,6 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
     final previewContent = operation == 0 && message != null
         ? ChatMessageHelper.getMessageBrief(message)
         : '';
-    if (shouldOmitTeamTopMessageExtensionWrite(
-      extension: extensionText,
-      operation: operation,
-      previewContent: previewContent,
-    )) {
-      return;
-    }
     final payload = buildTeamTopMessagePayload(
       idClient: message?.messageClientId ?? refer?.messageClientId,
       from: message?.senderId ?? refer?.senderId,
@@ -1763,8 +1756,13 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
       operation: operation,
       previewContent: previewContent,
     );
-    final merged =
-        mergeTeamTopMessageIntoExtension(extensionText, payload: payload);
+    final merged = tryMergeTeamTopMessageIntoExtension(
+      extensionText,
+      payload: payload,
+    );
+    if (merged == null) {
+      return;
+    }
     await TeamRepo.updateTeamExtension(teamId, teamType, merged);
   }
 
