@@ -38,6 +38,7 @@ import 'package:nim_chatkit/message/message_reply_info.dart';
 import 'package:nim_chatkit/message/message_revoke_info.dart';
 import 'package:nim_chatkit/model/team_models.dart';
 import 'package:nim_chatkit/repo/chat_message_repo.dart';
+import 'package:nim_chatkit/repo/chat_service_observer_repo.dart';
 import 'package:nim_chatkit_ui/chat_kit_client.dart';
 import 'package:nim_chatkit_ui/helper/chat_message_helper.dart';
 import 'package:nim_chatkit_ui/helper/chat_message_user_helper.dart';
@@ -876,61 +877,98 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
             ),
       );
     }
-    return _fetchRedPacketClaimAmountFromMessage(nimMessage, currentAccount);
+    final amount = await _waitForRedPacketClaimAmountAfterGrab(
+      nimMessage,
+      currentAccount,
+    );
+    // 抢包接口已成功：等待消息更新后进入详情页，金额缺失时也视为成功。
+    return amount ?? '';
   }
 
-  Future<String?> _fetchRedPacketClaimAmountFromMessage(
+  Future<String?> _waitForRedPacketClaimAmountAfterGrab(
     NIMMessage nimMessage,
     String accountId,
   ) async {
     final clientId = nimMessage.messageClientId;
-    if (clientId == null || clientId.isEmpty) {
-      return _resolveRedPacketClaimAmount(nimMessage, accountId);
-    }
 
-    const delays = <Duration>[
-      Duration.zero,
-      Duration(milliseconds: 300),
-      Duration(milliseconds: 700),
-      Duration(milliseconds: 1500),
-    ];
-
-    var latestMessage = nimMessage;
-    for (final delay in delays) {
-      if (delay > Duration.zero) {
-        await Future<void>.delayed(delay);
-      }
-      if (!mounted) {
+    Future<String?> resolveClaimedAmount(NIMMessage message) async {
+      final money = _parseMoneyMessage(message);
+      if (money == null) {
         return null;
       }
-
-      final amount = await _resolveRedPacketClaimAmount(latestMessage, accountId);
-      if (amount != null) {
-        return amount;
+      if (!await money.hasUserClaimedRedPacket(accountId)) {
+        return null;
       }
+      return money.resolveClaimedBonusForUser(accountId);
+    }
 
+    if (await _hasRedPacketClaimInMessage(nimMessage, accountId)) {
+      return resolveClaimedAmount(nimMessage);
+    }
+    if (clientId == null || clientId.isEmpty) {
+      return null;
+    }
+
+    const timeout = Duration(seconds: 15);
+    final completer = Completer<String?>();
+    late StreamSubscription<List<NIMMessage>> subscription;
+    Timer? timeoutTimer;
+
+    void finish(String? amount) {
+      if (completer.isCompleted) {
+        return;
+      }
+      timeoutTimer?.cancel();
+      unawaited(subscription.cancel());
+      completer.complete(amount);
+    }
+
+    subscription =
+        ChatServiceObserverRepo.observeModifyMessage().listen((msgList) {
+      for (final message in msgList) {
+        if (message.messageClientId != clientId) {
+          continue;
+        }
+        unawaited(() async {
+          if (!await _hasRedPacketClaimInMessage(message, accountId)) {
+            return;
+          }
+          finish(await resolveClaimedAmount(message));
+        }());
+        return;
+      }
+    });
+
+    timeoutTimer = Timer(timeout, () async {
       final result = await NimCore.instance.messageService.getMessageListByIds(
         messageClientIds: [clientId],
       );
       if (!result.isSuccess ||
           result.data == null ||
           result.data!.isEmpty) {
-        continue;
+        finish('');
+        return;
       }
-      latestMessage = result.data!.first;
-    }
-    return _resolveRedPacketClaimAmount(latestMessage, accountId);
+      final latest = result.data!.first;
+      if (await _hasRedPacketClaimInMessage(latest, accountId)) {
+        finish(await resolveClaimedAmount(latest));
+        return;
+      }
+      finish('');
+    });
+
+    return completer.future;
   }
 
-  Future<String?> _resolveRedPacketClaimAmount(
+  Future<bool> _hasRedPacketClaimInMessage(
     NIMMessage nimMessage,
     String accountId,
   ) async {
     final money = _parseMoneyMessage(nimMessage);
     if (money == null) {
-      return null;
+      return false;
     }
-    return money.resolveClaimedBonusForUser(accountId);
+    return money.hasUserClaimedRedPacket(accountId);
   }
 
   Future<bool?> _handleMoneyMessageTap(
