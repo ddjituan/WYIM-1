@@ -418,8 +418,9 @@ class MessageNotificationHelper {
     try {
       final contact = await _getContact(accountId);
       if (contact != null) {
-        return DisplayNameHelper.resolve(
-          displayName: contact.getName(),
+        return DisplayNameHelper.resolveFromContact(
+          alias: contact.friend?.alias,
+          nickname: contact.user.name,
           accountId: accountId,
         );
       }
@@ -431,15 +432,12 @@ class MessageNotificationHelper {
             (element) => element.accountId == accountId,
             orElse: () => result.data!.first);
         if (info.name?.isNotEmpty == true) {
-          return DisplayNameHelper.resolve(
-            displayName: info.name,
-            accountId: accountId,
-          );
+          return info.name!.trim();
         }
       }
     } catch (_) {}
     return DisplayNameHelper.resolve(
-      displayName: accountId,
+      displayName: '',
       accountId: accountId,
     );
   }
