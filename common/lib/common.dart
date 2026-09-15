@@ -44,8 +44,8 @@ const String kTeamExtensionVirtualMemberCount = 'yxVirtualMemberCount';
 const String kTeamExtensionSensitiveWords = 'yxSensitiveWords';
 // 群敏感词输入字数上限
 const int kTeamExtensionSensitiveWordsMaxLength = 500;
-// 群 serverExtension 编码后字节上限（平台最大 2048，预留 2 字节）
-const int kTeamServerExtensionMaxBytes = 2046;
+// 群 serverExtension 编码后字节上限）
+const int kTeamServerExtensionMaxBytes = 1024;
 // 群置顶消息缓存
 const String kTeamTopMessageKey = 'topMessage';
 const String kTeamTopMessageAltKey = 'yxTopMessage';
