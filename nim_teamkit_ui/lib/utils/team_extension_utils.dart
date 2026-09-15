@@ -163,23 +163,26 @@ String removeTeamTopMessageFromExtension(String? origin) {
   return json.encode(map);
 }
 
-String writeTeamSensitiveWords(String? origin, String content) {
+String buildTeamSensitiveWordsExtension(String? origin, String content) {
   final trimmed = content.trim();
   final value = trimmed.isEmpty ? null : trimmed;
-  final direct = writeTeamExtensionValue(
+  return writeTeamExtensionValue(
     origin,
     kTeamExtensionSensitiveWords,
     value,
   );
-  if (teamServerExtensionFits(direct)) {
-    return direct;
+}
+
+/// 敏感词可直接写入时返回 null；否则返回第一步需提交的 extension（已移除 topMessage）。
+String? teamSensitiveWordsClearTopStepExtension(
+  String? origin,
+  String content,
+) {
+  final merged = buildTeamSensitiveWordsExtension(origin, content);
+  if (teamServerExtensionFits(merged)) {
+    return null;
   }
-  final withoutTop = removeTeamTopMessageFromExtension(origin);
-  return writeTeamExtensionValue(
-    withoutTop,
-    kTeamExtensionSensitiveWords,
-    value,
-  );
+  return removeTeamTopMessageFromExtension(origin);
 }
 
 Map<String, dynamic> buildTeamTopMessagePayload({
