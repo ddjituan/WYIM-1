@@ -42,18 +42,13 @@ class QuickAccount {
   }
 
   String get displayName {
-    final String raw;
     if (remark != null && remark!.trim().isNotEmpty) {
-      raw = remark!.trim();
-    } else if (nickname != null && nickname!.trim().isNotEmpty) {
-      raw = nickname!.trim();
-    } else {
-      raw = account;
+      return remark!.trim();
     }
-    return DisplayNameHelper.resolve(
-      displayName: raw,
-      accountId: account,
-    );
+    if (nickname != null && nickname!.trim().isNotEmpty) {
+      return nickname!.trim();
+    }
+    return DisplayNameHelper.maskAccount(account);
   }
 
   Map<String, dynamic> toJson() {
