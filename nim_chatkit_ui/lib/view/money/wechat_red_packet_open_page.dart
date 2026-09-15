@@ -169,7 +169,7 @@ class _WeChatRedPacketOpenPageState extends State<WeChatRedPacketOpenPage>
     super.dispose();
   }
 
-  void _startFrames() {
+  void _startOpenButtonFrames() {
     _frameTimer?.cancel();
     _frameIndex = 0;
     _frameTimer = Timer.periodic(const Duration(milliseconds: 100), (_) {
@@ -180,6 +180,10 @@ class _WeChatRedPacketOpenPageState extends State<WeChatRedPacketOpenPage>
         _frameIndex = (_frameIndex + 1) % _openingFrames.length;
       });
     });
+  }
+
+  void _stopOpenButtonFrames() {
+    _frameTimer?.cancel();
   }
 
   Future<void> _handleOpen() async {
@@ -193,7 +197,7 @@ class _WeChatRedPacketOpenPageState extends State<WeChatRedPacketOpenPage>
     }
     _pulseController.stop();
     setState(() => _opening = true);
-    _startFrames();
+    _startOpenButtonFrames();
 
     await Future<void>.delayed(_openAnimDuration);
     if (!mounted) {
@@ -206,14 +210,12 @@ class _WeChatRedPacketOpenPageState extends State<WeChatRedPacketOpenPage>
         return;
       }
 
-      _frameTimer?.cancel();
+      _stopOpenButtonFrames();
       if (claimedAmount != null) {
-        setState(() {
-          _opening = false;
-          _opened = true;
-          _claimedAmount =
-              claimedAmount.trim().isEmpty ? null : claimedAmount.trim();
-        });
+        final resolvedAmount = claimedAmount.trim().isEmpty
+            ? null
+            : claimedAmount.trim();
+        _openDetail(claimedAmount: resolvedAmount);
         return;
       }
 
@@ -228,7 +230,7 @@ class _WeChatRedPacketOpenPageState extends State<WeChatRedPacketOpenPage>
       setState(() => _opening = false);
       _pulseController.repeat(reverse: true);
     } catch (error, stackTrace) {
-      _frameTimer?.cancel();
+      _stopOpenButtonFrames();
       if (mounted) {
         setState(() => _opening = false);
         _pulseController.repeat(reverse: true);
@@ -253,13 +255,13 @@ class _WeChatRedPacketOpenPageState extends State<WeChatRedPacketOpenPage>
     );
   }
 
-  void _openDetail() {
+  void _openDetail({String? claimedAmount}) {
     NavigationHelper.pushReplacement<void, void>(
       context,
       (_) => WeChatRedPacketDetailPage(
         money: widget.money,
         senderDisplayName: widget.senderDisplayName,
-        claimedAmount: _resolvedClaimedAmount,
+        claimedAmount: claimedAmount ?? _resolvedClaimedAmount,
       ),
     );
   }
@@ -420,7 +422,7 @@ class _WeChatRedPacketOpenPageState extends State<WeChatRedPacketOpenPage>
     final cardWidth = (width - 48).clamp(280.0, 360.0);
     final topHeight = cardWidth * (1163 / 817);
     final useOpenedBackground =
-        _mode == RedPacketCoverMode.open && (_opened || _opening);
+        _mode == RedPacketCoverMode.open && _opened;
 
     final topTextColor = useOpenedBackground
         ? WeChatMoneyTheme.redPacketOpenedTopText

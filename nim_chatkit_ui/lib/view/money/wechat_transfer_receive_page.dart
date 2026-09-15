@@ -576,6 +576,11 @@ class _WeChatTransferReceivePageState extends State<WeChatTransferReceivePage> {
                   const SizedBox(height: 28),
                   const Divider(height: 1, color: WeChatMoneyTheme.divider),
                   const SizedBox(height: 8),
+                  if (widget.money.note.trim().isNotEmpty)
+                    _buildDetailRow(
+                      S.of().moneyTransferRemarkTitle,
+                      widget.money.note.trim(),
+                    ),
                   if (_groupTransferStatusDetailText != null)
                     _buildDetailRow(
                       S.of().moneyTransferStatusLabel,
@@ -586,11 +591,6 @@ class _WeChatTransferReceivePageState extends State<WeChatTransferReceivePage> {
                     _buildDetailRow(S.of().moneyReceiveTime, receiveTime),
                   if (refundTime.isNotEmpty)
                     _buildDetailRow(S.of().moneyRefundTime, refundTime),
-                  if (widget.money.note.trim().isNotEmpty)
-                    _buildDetailRow(
-                      S.of().moneyTransferRemarkTitle,
-                      widget.money.note.trim(),
-                    ),
                 ],
               ),
             ),
