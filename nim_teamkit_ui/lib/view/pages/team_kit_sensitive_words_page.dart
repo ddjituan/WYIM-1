@@ -76,19 +76,44 @@ class _TeamKitSensitiveWordsPageState extends State<TeamKitSensitiveWordsPage> {
       _isSaving = true;
     });
 
-    final latestTeam = await TeamRepo.getTeamInfo(
+    var latestTeam = await TeamRepo.getTeamInfo(
       widget.team.teamId,
       widget.team.teamType,
     );
-    final extension = writeTeamSensitiveWords(
-      latestTeam?.serverExtension ?? widget.team.serverExtension,
-      content,
-    );
-    final success = await TeamRepo.updateTeamExtension(
-      widget.team.teamId,
-      widget.team.teamType,
-      extension,
-    );
+    var currentExtension =
+        latestTeam?.serverExtension ?? widget.team.serverExtension;
+    final clearStep =
+        teamSensitiveWordsClearTopStepExtension(currentExtension, content);
+
+    bool success;
+    if (clearStep == null) {
+      success = await TeamRepo.updateTeamExtension(
+        widget.team.teamId,
+        widget.team.teamType,
+        buildTeamSensitiveWordsExtension(currentExtension, content),
+      );
+    } else {
+      final cleared = await TeamRepo.updateTeamExtension(
+        widget.team.teamId,
+        widget.team.teamType,
+        clearStep,
+      );
+      if (!cleared) {
+        success = false;
+      } else {
+        latestTeam = await TeamRepo.getTeamInfo(
+          widget.team.teamId,
+          widget.team.teamType,
+        );
+        currentExtension =
+            latestTeam?.serverExtension ?? clearStep;
+        success = await TeamRepo.updateTeamExtension(
+          widget.team.teamId,
+          widget.team.teamType,
+          buildTeamSensitiveWordsExtension(currentExtension, content),
+        );
+      }
+    }
 
     if (!mounted) {
       return;
