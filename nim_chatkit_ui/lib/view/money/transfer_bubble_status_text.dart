@@ -5,11 +5,16 @@ String transferBubbleStatusText(
   ChatTransferBubbleStatus status,
   ChatKitClientLocalizations l10n, {
   bool isReceiveEvent = false,
+  String? transferNote,
 }) {
   switch (status) {
     case ChatTransferBubbleStatus.pendingSender:
       return l10n.moneyBubbleWaitPeer;
     case ChatTransferBubbleStatus.pendingReceiver:
+      final note = transferNote?.trim();
+      if (note != null && note.isNotEmpty) {
+        return note;
+      }
       return l10n.moneyBubbleWaitYou;
     case ChatTransferBubbleStatus.received:
       return isReceiveEvent
@@ -44,6 +49,7 @@ String transferConversationPreviewText(
     status,
     l10n,
     isReceiveEvent: money.isReceiveEvent,
+    transferNote: money.note,
   );
   if (status == ChatTransferBubbleStatus.pendingReceiver) {
     return text;
