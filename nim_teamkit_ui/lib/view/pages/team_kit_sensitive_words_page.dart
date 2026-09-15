@@ -14,6 +14,7 @@ import 'package:nim_chatkit/repo/team_repo.dart';
 import 'package:nim_chatkit/services/message/nim_chat_cache.dart';
 import 'package:nim_core_v2/nim_core.dart';
 import 'package:nim_teamkit_ui/l10n/S.dart';
+import 'package:nim_teamkit_ui/utils/team_extension_utils.dart';
 
 class TeamKitSensitiveWordsPage extends StatefulWidget {
   const TeamKitSensitiveWordsPage({Key? key, required this.team})
@@ -34,7 +35,10 @@ class _TeamKitSensitiveWordsPageState extends State<TeamKitSensitiveWordsPage> {
   @override
   void initState() {
     super.initState();
-    _initialText = (widget.team.intro ?? '').trim();
+    _initialText = (readTeamExtensionString(
+              widget.team.serverExtension, kTeamExtensionSensitiveWords) ??
+          '')
+        .trim();
     _controller = TextEditingController(text: _initialText)
       ..addListener(_onTextChanged);
   }
@@ -72,10 +76,18 @@ class _TeamKitSensitiveWordsPageState extends State<TeamKitSensitiveWordsPage> {
       _isSaving = true;
     });
 
-    final success = await TeamRepo.updateTeamIntroduce(
+    final latestTeam = await TeamRepo.getTeamInfo(
       widget.team.teamId,
       widget.team.teamType,
+    );
+    final extension = writeTeamSensitiveWords(
+      latestTeam?.serverExtension ?? widget.team.serverExtension,
       content,
+    );
+    final success = await TeamRepo.updateTeamExtension(
+      widget.team.teamId,
+      widget.team.teamType,
+      extension,
     );
 
     if (!mounted) {
@@ -93,12 +105,15 @@ class _TeamKitSensitiveWordsPageState extends State<TeamKitSensitiveWordsPage> {
         widget.team.teamId,
         widget.team.teamType,
       );
-      final introText = (updatedTeam?.intro ?? content).trim();
-      _initialText = introText;
+      final savedText = (readTeamExtensionString(
+                updatedTeam?.serverExtension, kTeamExtensionSensitiveWords) ??
+            content)
+          .trim();
+      _initialText = savedText;
       ChatToast.toast(S.of(context).teamManageSensitiveWordsSaveSuccess);
       Navigator.of(context).pop({
         'team': updatedTeam,
-        'intro': introText,
+        'sensitiveWords': savedText,
       });
     } else {
       ChatToast.toast(S.of(context).teamManageSensitiveWordsSaveFailed);
