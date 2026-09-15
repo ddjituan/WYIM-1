@@ -141,35 +141,15 @@ List<String> parseSensitiveWordsFromExtension(String? extension) {
       .toList();
 }
 
-int? teamTopMessagePreviewCharLength(String? extension) {
-  final topMap = readTeamTopMessageMap(extension);
-  if (topMap == null) {
-    return null;
+int teamServerExtensionByteLength(String? extension) {
+  if (extension == null || extension.isEmpty) {
+    return 0;
   }
-  final operation = topMap['operation'];
-  if (operation is num && operation.toInt() == 1) {
-    return null;
-  }
-  final content = topMap['previewContent']?.toString() ?? '';
-  if (content.isEmpty) {
-    return null;
-  }
-  return content.length;
+  return utf8.encode(extension).length;
 }
 
-bool shouldOmitTeamTopMessageExtensionWrite({
-  required String? extension,
-  required int operation,
-  required String previewContent,
-}) {
-  if (operation != 0) {
-    return false;
-  }
-  if (!teamExtensionHasSensitiveWords(extension)) {
-    return false;
-  }
-  return previewContent.length >
-      kTeamTopMessagePreviewMaxCharsWithSensitiveWords;
+bool teamServerExtensionFits(String extension) {
+  return teamServerExtensionByteLength(extension) < kTeamServerExtensionMaxBytes;
 }
 
 String removeTeamTopMessageFromExtension(String? origin) {
@@ -184,19 +164,21 @@ String removeTeamTopMessageFromExtension(String? origin) {
 }
 
 String writeTeamSensitiveWords(String? origin, String content) {
-  var working = origin;
   final trimmed = content.trim();
-  if (trimmed.isNotEmpty) {
-    final previewLen = teamTopMessagePreviewCharLength(working);
-    if (previewLen != null &&
-        previewLen > kTeamTopMessagePreviewMaxCharsWithSensitiveWords) {
-      working = removeTeamTopMessageFromExtension(working);
-    }
-  }
-  return writeTeamExtensionValue(
-    working,
+  final value = trimmed.isEmpty ? null : trimmed;
+  final direct = writeTeamExtensionValue(
+    origin,
     kTeamExtensionSensitiveWords,
-    trimmed.isEmpty ? null : trimmed,
+    value,
+  );
+  if (teamServerExtensionFits(direct)) {
+    return direct;
+  }
+  final withoutTop = removeTeamTopMessageFromExtension(origin);
+  return writeTeamExtensionValue(
+    withoutTop,
+    kTeamExtensionSensitiveWords,
+    value,
   );
 }
 
@@ -231,4 +213,16 @@ String mergeTeamTopMessageIntoExtension(
   map[key] = payload;
   map[kTeamLastOptKey] = key;
   return json.encode(map);
+}
+
+/// 合并置顶缓存；编码后超过 [kTeamServerExtensionMaxBytes] 时返回 null。
+String? tryMergeTeamTopMessageIntoExtension(
+  String? origin, {
+  required Map<String, dynamic> payload,
+}) {
+  final merged = mergeTeamTopMessageIntoExtension(origin, payload: payload);
+  if (!teamServerExtensionFits(merged)) {
+    return null;
+  }
+  return merged;
 }

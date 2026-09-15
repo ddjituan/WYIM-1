@@ -42,12 +42,14 @@ const String kTeamExtensionSpeakInterval = 'yxSpeakIntervalSeconds';
 const String kTeamExtensionVirtualMemberCount = 'yxVirtualMemberCount';
 // 群敏感词（每行一个）
 const String kTeamExtensionSensitiveWords = 'yxSensitiveWords';
+// 群敏感词输入字数上限
+const int kTeamExtensionSensitiveWordsMaxLength = 500;
+// 群 serverExtension 编码后字节上限（平台最大 2048，预留 2 字节）
+const int kTeamServerExtensionMaxBytes = 2046;
 // 群置顶消息缓存
 const String kTeamTopMessageKey = 'topMessage';
 const String kTeamTopMessageAltKey = 'yxTopMessage';
 const String kTeamLastOptKey = 'lastOpt';
-// 已配置敏感词时，置顶预览超过该字数则不写入 serverExtension
-const int kTeamTopMessagePreviewMaxCharsWithSensitiveWords = 200;
 
 const String kCustomMessageNamecardKey = 'namecard';
 const String kCustomMessageStickerKey = 'sticker';
