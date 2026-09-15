@@ -90,12 +90,12 @@ BEGIN
         BLOCK "040904e4"
         BEGIN
             VALUE "CompanyName", "com.qiyepinpaizuxun.chat" "\0"
-            VALUE "FileDescription", "职业新推荐" "\0"
+            VALUE "FileDescription", "简单工作" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "职业新推荐" "\0"
+            VALUE "InternalName", "简单工作" "\0"
             VALUE "LegalCopyright", "Copyright (C) 2025 com.netease.yunxin.app.flutter. All rights reserved." "\0"
             VALUE "OriginalFilename", "im_demo.exe" "\0"
-            VALUE "ProductName", "职业新推荐" "\0"
+            VALUE "ProductName", "简单工作" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

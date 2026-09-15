@@ -108,13 +108,13 @@ abstract class DemoKitClientLocalizations {
   /// No description provided for @appName.
   ///
   /// In en, this message translates to:
-  /// **'职业新推荐'**
+  /// **'简单工作'**
   String get appName;
 
   /// No description provided for @yunxinName.
   ///
   /// In en, this message translates to:
-  /// **'职业新推荐'**
+  /// **'简单工作'**
   String get yunxinName;
 
   /// No description provided for @yunxinDesc.
@@ -2845,7 +2845,7 @@ abstract class DemoKitClientLocalizations {
   /// No description provided for @homeWindowsTitleFallback.
   ///
   /// In en, this message translates to:
-  /// **'职业新推荐'**
+  /// **'简单工作'**
   String get homeWindowsTitleFallback;
 
   /// No description provided for @homeQuickAccountPanelLabel.

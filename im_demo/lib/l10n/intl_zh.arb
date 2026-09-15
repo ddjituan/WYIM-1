@@ -1,7 +1,7 @@
 {
   "@@locale": "zh",
-  "appName": "职业新推荐",
-  "yunxinName": "职业新推荐",
+  "appName": "简单工作",
+  "yunxinName": "简单工作",
   "yunxinDesc": "真正稳定的IM 云服务",
   "welcomeButton": "注册/登录",
   "message": "消息",
@@ -43,7 +43,7 @@
   "walletBalanceLogTypeTransferReject": "转账退还",
   "walletBalanceLogTypeTransferRefund": "转账退款",
   "walletBalanceLogTypeUnknown": "零钱明细",
-  "mineAbout": "关于职业新推荐",
+  "mineAbout": "关于简单工作",
   "mineSetting": "设置",
   "mineVersion": "版本号",
   "mineProduct": "产品介绍",
@@ -572,7 +572,7 @@
       }
     }
   },
-  "homeWindowsTitleFallback": "职业新推荐",
+  "homeWindowsTitleFallback": "简单工作",
   "homeQuickAccountPanelLabel": "账号快捷管理",
   "quickAccountEmptyTitle": "暂未添加任何账号",
   "quickAccountEmptySubtitle": "登录后会自动记录，或点击右上角加号快速添加。",
