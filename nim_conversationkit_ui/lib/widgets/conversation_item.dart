@@ -421,6 +421,7 @@ class ConversationItem extends StatelessWidget {
         status,
         l10n,
         isReceiveEvent: money.isReceiveEvent,
+        transferNote: money.note,
       );
       final canReceive = status == ChatTransferBubbleStatus.pendingReceiver;
       _clearStaleMoneyPending(money, canReceive);
