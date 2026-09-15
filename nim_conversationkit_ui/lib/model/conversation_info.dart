@@ -34,8 +34,7 @@ class ConversationInfo {
 
   String getName() {
     if (conversation.type == NIMConversationType.p2p) {
-      final contact =
-          getIt<ContactProvider>().getContactInCache(targetId);
+      final contact = getIt<ContactProvider>().getContactInCache(targetId);
       if (contact != null) {
         return DisplayNameHelper.resolveFromContact(
           alias: contact.friend?.alias,
