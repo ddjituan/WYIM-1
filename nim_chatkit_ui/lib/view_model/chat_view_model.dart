@@ -90,9 +90,6 @@ class ChatViewModel extends ChangeNotifier {
 
   static const String _translateLanguagePrefPrefix = 'chat_translate_language_';
   static const String _translateCachePrefPrefix = 'chat_translate_cache_';
-  static const String _teamTopMessageKey = 'topMessage';
-  static const String _teamTopMessageAltKey = 'yxTopMessage';
-  static const String _teamLastOptKey = 'lastOpt';
 
   String? _conversationTranslateLanguage;
 
@@ -193,18 +190,8 @@ class ChatViewModel extends ChangeNotifier {
   NIMTeamMemberRole? _myTeamRole;
   bool _isChatBanned = false;
 
-  void _updateSensitiveWords(String? intro) {
-    final raw = intro?.trim() ?? '';
-    if (raw.isEmpty) {
-      _sensitiveWords = [];
-      return;
-    }
-    final words = raw
-        .split(RegExp(r'[\r\n]+'))
-        .map((e) => e.trim())
-        .where((element) => element.isNotEmpty)
-        .toList();
-    _sensitiveWords = words;
+  void _updateSensitiveWords(String? extension) {
+    _sensitiveWords = parseSensitiveWordsFromExtension(extension);
   }
 
   void _updateMyTeamNick(String? nick) {
@@ -509,7 +496,7 @@ class ChatViewModel extends ChangeNotifier {
       ChatMessageRepo.queryTeam(_sessionId!).then((value) {
         if (value.isSuccess) {
           teamInfo = value.data;
-          // _updateSensitiveWords(teamInfo?.intro);
+          _updateSensitiveWords(teamInfo?.serverExtension);
           _updateForbidAddFriend(teamInfo?.serverExtension);
           chatTitle = value.data!.name;
           _info('群资料获取成功 名称:${value.data!.name}');
@@ -1032,7 +1019,7 @@ class ChatViewModel extends ChangeNotifier {
         if (event.teamId == _sessionId) {
           teamInfo = event;
           chatTitle = event.name;
-          // _updateSensitiveWords(teamInfo?.intro);
+          _updateSensitiveWords(teamInfo?.serverExtension);
           _updateForbidAddFriend(teamInfo?.serverExtension);
           final role = NIMChatCache.instance.myTeamRole();
           _updateMyTeamRole(role);
@@ -3291,48 +3278,29 @@ class ChatViewModel extends ChangeNotifier {
     final latestTeam = await TeamRepo.getTeamInfo(tid, teamType);
     final extensionText =
         latestTeam?.serverExtension ?? teamInfo?.serverExtension;
-    Map<String, dynamic> extMap = <String, dynamic>{};
-    if (extensionText?.isNotEmpty == true) {
-      try {
-        final parsed = jsonDecode(extensionText!);
-        if (parsed is Map) {
-          extMap = Map<String, dynamic>.from(parsed);
-        }
-      } catch (_) {}
-    }
 
-    final topMessageKey = extMap.containsKey(_teamTopMessageKey)
-        ? _teamTopMessageKey
-        : (extMap.containsKey(_teamTopMessageAltKey)
-            ? _teamTopMessageAltKey
-            : _teamTopMessageKey);
-    final payload = <String, dynamic>{
-      "idClient": message.messageClientId,
-      "scene": message.conversationType?.index ?? conversationType.index,
-      "from": message.senderId,
-      "receiverId": message.receiverId,
-      "to": message.conversationId,
-      "idServer": message.messageServerId,
-      "time": message.createTime ?? 0,
-      "operator": IMKitClient.account(),
-      "operation": operation,
-      "previewContent":
-          operation == 0 ? ChatMessageHelper.getMessageBrief(message) : "",
-      "previewSenderName": chatTitle,
-      "previewThumbUrl": operation == 0
-          ? ((message.attachment is NIMMessageAttachment)
-              ? (_prefetchThumbUrl(
-                      message.attachment as NIMMessageAttachment) ??
-                  "")
-              : "")
-          : "",
-      "previewIsVideo":
-          operation == 0 && message.attachment is NIMMessageVideoAttachment,
-    };
-    extMap[topMessageKey] = payload;
-    extMap[_teamLastOptKey] = topMessageKey;
-    final success =
-        await TeamRepo.updateTeamExtension(tid, teamType, jsonEncode(extMap));
+    final previewContent =
+        operation == 0 ? ChatMessageHelper.getMessageBrief(message) : '';
+    if (shouldOmitTeamTopMessageExtensionWrite(
+      extension: extensionText,
+      operation: operation,
+      previewContent: previewContent,
+    )) {
+      return;
+    }
+    final payload = buildTeamTopMessagePayload(
+      idClient: message.messageClientId,
+      from: message.senderId,
+      receiverId: message.receiverId,
+      to: message.conversationId,
+      idServer: message.messageServerId,
+      time: message.createTime ?? 0,
+      operation: operation,
+      previewContent: previewContent,
+    );
+    final merged =
+        mergeTeamTopMessageIntoExtension(extensionText, payload: payload);
+    final success = await TeamRepo.updateTeamExtension(tid, teamType, merged);
     if (success) {
       notifyListeners();
     }
