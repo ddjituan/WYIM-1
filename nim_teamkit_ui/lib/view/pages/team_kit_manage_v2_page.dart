@@ -25,7 +25,7 @@ import 'package:nim_teamkit_ui/helper/navigation_helper.dart';
 
 import 'team_kit_manager_list_page.dart';
 import 'team_kit_member_list_page.dart';
-// import 'team_kit_sensitive_words_page.dart';
+import 'team_kit_sensitive_words_page.dart';
 
 class TeamKitManageV2Page extends StatefulWidget {
   const TeamKitManageV2Page({Key? key, required this.team}) : super(key: key);
@@ -1500,35 +1500,29 @@ class _TeamKitManageV2PageState extends State<TeamKitManageV2Page> {
                 },
               ),
               _buildDivider(),
-              // _buildNavTile(
-              //   title: strings.teamManageSensitiveWords,
-              //   value: '',
-              //   onTap: () {
-              //     NavigationHelper.pushPage<Map<String, dynamic>?>(
-              //       context,
-              //       (_) => TeamKitSensitiveWordsPage(
-              //         team: _team,
-              //       ),
-              //     ).then((value) {
-              //       if (value != null) {
-              //         setState(() {
-              //           final NIMTeam? refreshed = value['team'] as NIMTeam?;
-              //           final String? intro = value['intro'] as String?;
-              //           if (refreshed != null) {
-              //             _team = refreshed;
-              //             _applyServerExtension(refreshed.serverExtension);
-              //           }
-              //           if (intro != null) {
-              //             _sensitiveWords = intro;
-              //           } else if (refreshed != null) {
-              //             _sensitiveWords = refreshed.intro ?? '';
-              //           }
-              //         });
-              //       }
-              //     });
-              //   },
-              // ),
-              // _buildDivider(),
+              _buildNavTile(
+                title: strings.teamManageSensitiveWords,
+                value: '',
+                onTap: () {
+                  NavigationHelper.pushPage<Map<String, dynamic>?>(
+                    context,
+                    (_) => TeamKitSensitiveWordsPage(
+                      team: _team,
+                    ),
+                  ).then((value) {
+                    if (value != null) {
+                      setState(() {
+                        final NIMTeam? refreshed = value['team'] as NIMTeam?;
+                        if (refreshed != null) {
+                          _team = refreshed;
+                          _applyServerExtension(refreshed.serverExtension);
+                        }
+                      });
+                    }
+                  });
+                },
+              ),
+              _buildDivider(),
               _buildNavTile(
                 title: strings.teamManageJoinVerify,
                 value: _joinModeLabel,
