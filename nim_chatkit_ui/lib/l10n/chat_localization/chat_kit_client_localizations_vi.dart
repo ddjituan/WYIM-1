@@ -487,6 +487,10 @@ class ChatKitClientLocalizationsVi extends ChatKitClientLocalizations {
       'Tên nhóm chứa từ cấm, hãy chờ chủ nhóm đổi trước khi gửi.';
 
   @override
+  String get chatSensitiveContentForbidden =>
+      'Tin nhắn chứa từ cấm, gửi thất bại.';
+
+  @override
   String get chatMuteAllEnabled => 'Đang bật chế độ tắt tiếng toàn bộ';
 
   @override
@@ -1727,6 +1731,9 @@ class ChatKitClientLocalizationsVi extends ChatKitClientLocalizations {
 
   @override
   String get moneyBubbleClaimed => 'Đã nhận';
+
+  @override
+  String get moneyBubbleWasClaimed => 'Đã được nhận';
 
   @override
   String get moneyBubbleRefunded => 'Đã hoàn';

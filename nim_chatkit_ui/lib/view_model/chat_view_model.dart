@@ -192,6 +192,7 @@ class ChatViewModel extends ChangeNotifier {
 
   void _updateSensitiveWords(String? extension) {
     _sensitiveWords = parseSensitiveWordsFromExtension(extension);
+    notifyListeners();
   }
 
   void _updateMyTeamNick(String? nick) {
@@ -248,110 +249,58 @@ class ChatViewModel extends ChangeNotifier {
     return false;
   }
 
-  bool _containsSensitiveContent(String body, {String? title}) {
+  bool get _isSensitiveCheckPrivileged {
+    return _myTeamRole == NIMTeamMemberRole.memberRoleOwner ||
+        _myTeamRole == NIMTeamMemberRole.memberRoleManager;
+  }
+
+  bool get isSensitiveNicknameBlocked {
     if (conversationType != NIMConversationType.team ||
-        _sensitiveWords.isEmpty) {
+        _sensitiveWords.isEmpty ||
+        _isSensitiveCheckPrivileged) {
       return false;
     }
-
-    if (_myTeamRole == NIMTeamMemberRole.memberRoleOwner ||
-        _myTeamRole == NIMTeamMemberRole.memberRoleManager) {
-      return false;
-    }
-
-    final fields = <String>[];
     final nickname = getIt<IMLoginService>().userInfo?.name;
-    if (nickname?.isNotEmpty == true) {
-      fields.add(nickname!);
+    if (_containsSensitiveWord(nickname ?? '')) {
+      return true;
     }
-    if (_myTeamNick?.isNotEmpty == true) {
-      fields.add(_myTeamNick!);
+    if (_containsSensitiveWord(_myTeamNick ?? '')) {
+      return true;
     }
-    if (title?.isNotEmpty == true) {
-      fields.add(title!);
+    if (_containsSensitiveWord(teamInfo?.name ?? '')) {
+      return true;
     }
-    if (body.isNotEmpty) {
-      fields.add(body);
-    }
-
-    for (final field in fields) {
-      if (_containsSensitiveWord(field)) {
-        return true;
-      }
-    }
-
     return false;
   }
 
-  Future<List<String>> _resolveSensitiveMessageTargets() async {
-    if (conversationType != NIMConversationType.team) {
-      return const <String>[];
+  String? sensitiveNicknameBlockMessage() {
+    if (!isSensitiveNicknameBlocked) {
+      return null;
     }
-
-    final teamId = await sessionId;
-    if (teamId.isEmpty) {
-      return const <String>[];
+    final nickname = getIt<IMLoginService>().userInfo?.name;
+    if (_containsSensitiveWord(nickname ?? '') ||
+        _containsSensitiveWord(_myTeamNick ?? '')) {
+      return S.of().chatMuteNicknameForbiddenUser;
     }
-    final teamType = conversationType == NIMConversationType.superTeam
-        ? NIMTeamType.typeSuper
-        : NIMTeamType.typeNormal;
-
-    final recipients = <String>{};
-
-    final ownerId = teamInfo?.ownerAccountId;
-    if (ownerId?.isNotEmpty == true) {
-      recipients.add(ownerId!);
+    if (_containsSensitiveWord(teamInfo?.name ?? '')) {
+      return S.of().chatMuteNicknameForbiddenTeam;
     }
+    return S.of().chatMuteNicknameForbiddenUser;
+  }
 
-    String? nextToken;
-    var finished = false;
-    while (!finished) {
-      final option = NIMTeamMemberQueryOption(
-        roleQueryType: NIMTeamMemberRoleQueryType.memberRoleQueryTypeManager,
-        nextToken: nextToken,
-        limit: 100,
-      );
-      try {
-        final result = await NimCore.instance.teamService
-            .getTeamMemberList(teamId, teamType, option);
-        final members = result.data?.memberList;
-        if (result.isSuccess && members != null) {
-          for (final member in members) {
-            if (member.accountId.isNotEmpty) {
-              recipients.add(member.accountId);
-            }
-          }
-          finished = result.data?.finished ?? true;
-          nextToken = result.data?.nextToken;
-          if (nextToken?.isEmpty ?? true) {
-            nextToken = null;
-          }
-          if (!finished && nextToken == null) {
-            finished = true;
-          }
-        } else {
-          break;
-        }
-      } catch (_) {
-        break;
-      }
+  bool _containsSensitiveMessageContent(String body, {String? title}) {
+    if (conversationType != NIMConversationType.team ||
+        _sensitiveWords.isEmpty ||
+        _isSensitiveCheckPrivileged) {
+      return false;
     }
-
-    if (recipients.isEmpty) {
-      try {
-        final teamResult =
-            await NimCore.instance.teamService.getTeamInfo(teamId, teamType);
-        if (teamResult.isSuccess && teamResult.data != null) {
-          teamInfo ??= teamResult.data;
-          final fallbackOwner = teamResult.data?.ownerAccountId;
-          if (fallbackOwner?.isNotEmpty == true) {
-            recipients.add(fallbackOwner!);
-          }
-        }
-      } catch (_) {}
+    if (title?.isNotEmpty == true && _containsSensitiveWord(title!)) {
+      return true;
     }
-
-    return recipients.toList();
+    if (body.isNotEmpty && _containsSensitiveWord(body)) {
+      return true;
+    }
+    return false;
   }
 
   void _updateForbidAddFriend(String? extension) {
@@ -1913,37 +1862,25 @@ class ChatViewModel extends ChangeNotifier {
     }
   }
 
-  void sendTextMessage(String text,
+  Future<bool> sendTextMessage(String text,
       {NIMMessage? replyMsg,
       List<String>? pushList,
       AitContactsModel? aitContactsModel,
       String? title}) async {
     if (_editingMessage != null) {
-      await _modifyEditingTextMessage(
+      return await _modifyEditingTextMessage(
         text,
         title: title,
         aitContactsModel: aitContactsModel,
       );
-      return;
     }
     final body = text.trim();
     final trimmedTitle = title?.trim();
 
-    // 敏感词检测已关闭
-    // final bool isPrivilegedMember =
-    //     conversationType == NIMConversationType.team &&
-    //         (_myTeamRole == NIMTeamMemberRole.memberRoleOwner ||
-    //             _myTeamRole == NIMTeamMemberRole.memberRoleManager);
-    //
-    // final bool containsSensitive = !isPrivilegedMember &&
-    //     _containsSensitiveContent(body, title: trimmedTitle);
-    // List<String> sensitiveTargets = <String>[];
-    // if (containsSensitive) {
-    //   sensitiveTargets = await _resolveSensitiveMessageTargets();
-    //   if (sensitiveTargets.isEmpty) {
-    //     return;
-    //   }
-    // }
+    if (_containsSensitiveMessageContent(body, title: trimmedTitle)) {
+      ChatToast.toast(S.of().chatSensitiveContentForbidden);
+      return false;
+    }
     var aitMap;
 
     if (aitContactsModel?.aitBlocks.isNotEmpty == true) {
@@ -1981,27 +1918,19 @@ class ChatViewModel extends ChangeNotifier {
       if (aitMap != null) {
         msgBuildResult.data!.serverExtension = jsonEncode({
           ChatMessage.keyAitMsg: aitMap,
-          // 'sensitive_alert': containsSensitive && sensitiveTargets.isNotEmpty
         });
       }
-      // NIMMessageTargetConfig? targetConfig;
-      // if (containsSensitive && sensitiveTargets.isNotEmpty) {
-      //   targetConfig = NIMMessageTargetConfig(
-      //     receiverIds: sensitiveTargets,
-      //     inclusive: true,
-      //     newMemberVisible: false,
-      //   );
-      // }
       sendMessage(
         msgBuildResult.data!,
         replyMsg: replyMsg,
         pushConfig: pushConfig,
-        // targetConfig: targetConfig,
       );
+      return true;
     }
+    return false;
   }
 
-  Future<void> _modifyEditingTextMessage(
+  Future<bool> _modifyEditingTextMessage(
     String text, {
     String? title,
     AitContactsModel? aitContactsModel,
@@ -2012,13 +1941,17 @@ class ChatViewModel extends ChangeNotifier {
         _logI('modifyEditingTextMessage ignored: editingMessage is null');
         LogUtils.instance.i('ConversationKit',
             'ChatViewModel: editFlow modify ignored editingMessage=null');
-        return;
+        return false;
       }
       final nimMessage = editingMessage.nimMessage;
       final trimmedTitle = title?.trim();
       final body = text.trim();
       if (trimmedTitle?.isEmpty != false && body.isEmpty) {
-        return;
+        return false;
+      }
+      if (_containsSensitiveMessageContent(body, title: trimmedTitle)) {
+        ChatToast.toast(S.of().chatSensitiveContentForbidden);
+        return false;
       }
 
       final params = NIMModifyMessageParams();
@@ -2073,15 +2006,18 @@ class ChatViewModel extends ChangeNotifier {
         _editingMessage = null;
         _editInputPayload = null;
         notifyListeners();
+        return true;
       } else {
         ChatToast.toast(ErrorCode.message(
           result.code,
           locale: CommonUIDefaultLanguage.commonDefaultLanguage,
         ));
+        return false;
       }
     } catch (e, s) {
       LogUtils.instance.e(logTag, 'modifyEditingTextMessage exception', e, s);
     }
+    return false;
   }
 
   Future<void> _refreshConversationAfterMessageModified(

@@ -16,6 +16,7 @@ enum RedPacketCoverMode {
   claimedPreview,
   expiredOnDate,
   expiredOver24Hours,
+  fullyClaimed,
   exclusiveRestricted,
 }
 
@@ -93,7 +94,10 @@ class _WeChatRedPacketOpenPageState extends State<WeChatRedPacketOpenPage>
     'images/redpacket/bus_redpackets_open_btn_3.png',
   ];
 
-  bool _isRedPacketExpired() => widget.money.isRedPacketExpired;
+  bool _isRedPacketExpired() {
+    final accountId = IMKitClient.account() ?? '';
+    return widget.money.isRedPacketExpiredForDisplay(accountId);
+  }
 
   bool _isGroupRedPacket() {
     return widget.money.effectiveRedPacketState?.teamId?.isNotEmpty ?? false;
@@ -125,8 +129,21 @@ class _WeChatRedPacketOpenPageState extends State<WeChatRedPacketOpenPage>
     return accountId.isNotEmpty && accountId == widget.money.senderId;
   }
 
+  bool get _isExpiredCoverMode {
+    return _mode == RedPacketCoverMode.expiredOnDate ||
+        _mode == RedPacketCoverMode.expiredOver24Hours;
+  }
+
+  bool get _showExpiredDetailEntry {
+    return _isExpiredCoverMode &&
+        (widget.claimedAmount != null || _isViewerSender);
+  }
+
   bool get _showDetailEntry {
     if (_mode == RedPacketCoverMode.claimedPreview) {
+      return true;
+    }
+    if (_showExpiredDetailEntry) {
       return true;
     }
     return _opened || (_isViewerSender && _mode == RedPacketCoverMode.open);
@@ -191,7 +208,7 @@ class _WeChatRedPacketOpenPageState extends State<WeChatRedPacketOpenPage>
       return;
     }
     if (_isRedPacketExpired()) {
-      ChatToast.toast(S.of().moneyToastExpired);
+      ChatToast.toast(S.of().moneyRedPacketExpiredOver24Hours);
       setState(() => _overrideMode = _resolveExpiredCoverMode());
       return;
     }
@@ -212,14 +229,13 @@ class _WeChatRedPacketOpenPageState extends State<WeChatRedPacketOpenPage>
 
       _stopOpenButtonFrames();
       if (claimedAmount != null) {
-        final resolvedAmount = claimedAmount.trim().isEmpty
-            ? null
-            : claimedAmount.trim();
+        final resolvedAmount =
+            claimedAmount.trim().isEmpty ? null : claimedAmount.trim();
         _openDetail(claimedAmount: resolvedAmount);
         return;
       }
 
-      if (widget.money.isRedPacketExpired) {
+      if (_isRedPacketExpired()) {
         setState(() {
           _opening = false;
           _overrideMode = _resolveExpiredCoverMode();
@@ -404,9 +420,11 @@ class _WeChatRedPacketOpenPageState extends State<WeChatRedPacketOpenPage>
       case RedPacketCoverMode.claimedPreview:
         return _buildAmountText(amount: _resolvedClaimedAmount);
       case RedPacketCoverMode.expiredOnDate:
-        return _buildCenterMessageText(S.of().moneyToastExpired);
+        return _buildCenterMessageText(S.of().moneyRedPacketExpiredOver24Hours);
       case RedPacketCoverMode.expiredOver24Hours:
         return _buildCenterMessageText(S.of().moneyRedPacketExpiredOver24Hours);
+      case RedPacketCoverMode.fullyClaimed:
+        return _buildCenterMessageText(S.of().moneyToastEmpty);
       case RedPacketCoverMode.exclusiveRestricted:
         final name = widget.exclusiveTargetName?.trim();
         final text = name == null || name.isEmpty
@@ -421,8 +439,7 @@ class _WeChatRedPacketOpenPageState extends State<WeChatRedPacketOpenPage>
     final width = MediaQuery.sizeOf(context).width;
     final cardWidth = (width - 48).clamp(280.0, 360.0);
     final topHeight = cardWidth * (1163 / 817);
-    final useOpenedBackground =
-        _mode == RedPacketCoverMode.open && _opened;
+    final useOpenedBackground = _mode == RedPacketCoverMode.open && _opened;
 
     final topTextColor = useOpenedBackground
         ? WeChatMoneyTheme.redPacketOpenedTopText
@@ -437,7 +454,8 @@ class _WeChatRedPacketOpenPageState extends State<WeChatRedPacketOpenPage>
         _isViewerSender;
     final showBottomDetailBelowAmount =
         _mode == RedPacketCoverMode.claimedPreview ||
-            (_mode == RedPacketCoverMode.open && _opened);
+            (_mode == RedPacketCoverMode.open && _opened) ||
+            _showExpiredDetailEntry;
 
     return Material(
       type: MaterialType.transparency,
@@ -502,14 +520,17 @@ class _WeChatRedPacketOpenPageState extends State<WeChatRedPacketOpenPage>
                       ),
                     if (showBottomDetailBelowAmount)
                       Positioned(
-                        top: _mode == RedPacketCoverMode.claimedPreview
+                        top: _mode == RedPacketCoverMode.claimedPreview ||
+                                _showExpiredDetailEntry
                             ? topHeight * 0.8
                             : topHeight * 0.72,
                         left: 0,
                         right: 0,
                         child: Center(
                           child: _buildDetailEntry(
-                            preview: _mode == RedPacketCoverMode.claimedPreview,
+                            preview:
+                                _mode == RedPacketCoverMode.claimedPreview ||
+                                    _showExpiredDetailEntry,
                           ),
                         ),
                       ),

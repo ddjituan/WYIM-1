@@ -453,6 +453,7 @@
   },
 	"chatMuteNicknameForbiddenUser": "Biệt danh của bạn chứa từ cấm, hãy đổi trước khi gửi.",
 	"chatMuteNicknameForbiddenTeam": "Tên nhóm chứa từ cấm, hãy chờ chủ nhóm đổi trước khi gửi.",
+	"chatSensitiveContentForbidden": "Tin nhắn chứa từ cấm, gửi thất bại.",
 	"chatMuteAllEnabled": "Đang bật chế độ tắt tiếng toàn bộ",
 	"chatMuteYouAreMuted": "Bạn đang bị tắt tiếng",
 	"chatTeamUpdate": "{key} của nhóm được cập nhật thành {value}",
@@ -1082,6 +1083,7 @@
   ,"moneyBubbleExpired":"Đã hết hạn"
   ,"moneyBubbleAllClaimed":"Đã hết"
   ,"moneyBubbleClaimed":"Đã nhận"
+  ,"moneyBubbleWasClaimed":"Đã được nhận"
   ,"moneyBubbleRefunded":"Đã hoàn"
   ,"moneyBubbleWasRefunded":"Đã được hoàn"
   ,"moneyBubbleReceived":"Đã nhận tiền"

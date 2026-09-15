@@ -299,12 +299,29 @@ class _ChatKitMessageMoneyItemState extends State<ChatKitMessageMoneyItem> {
     return false;
   }
 
-  bool _isRedPacketExpired() => money.isRedPacketExpired;
+  bool _isRedPacketExpired() {
+    final accountId = IMKitClient.account() ?? '';
+    return money.isRedPacketExpiredForDisplay(accountId);
+  }
 
   bool _isRedPacketEmpty() => money.isRedPacketFullyClaimed;
 
   bool get _isSenderMultiPacket =>
       isSelf && !money.isSingleRecipientRedPacket;
+
+  bool _isGroupMultiPartialExpiredWithRemainder() {
+    return money.isPartiallyClaimedWithRemainder && _isRedPacketExpired();
+  }
+
+  String? _groupMultiPartialExpiredStatusText(String accountId) {
+    if (!_isGroupMultiPartialExpiredWithRemainder()) {
+      return null;
+    }
+    if (_hasSelfClaimed(accountId)) {
+      return S.of().moneyBubbleClaimed;
+    }
+    return S.of().moneyBubbleExpired;
+  }
 
   bool _senderMultiPacketDimmed(String accountId) {
     if (_isRedPacketEmpty() || !money.isPending) {
@@ -320,6 +337,10 @@ class _ChatKitMessageMoneyItemState extends State<ChatKitMessageMoneyItem> {
   }
 
   String? _senderMultiPacketStatusText(String accountId) {
+    final partialStatus = _groupMultiPartialExpiredStatusText(accountId);
+    if (partialStatus != null) {
+      return partialStatus;
+    }
     if (_isRedPacketEmpty() || !money.isPending) {
       return S.of().moneyBubbleAllClaimed;
     }
@@ -337,6 +358,10 @@ class _ChatKitMessageMoneyItemState extends State<ChatKitMessageMoneyItem> {
   String _redPacketDimmedStatusText(String accountId) {
     if (_isSenderMultiPacket) {
       return _senderMultiPacketStatusText(accountId) ?? '';
+    }
+    final partialStatus = _groupMultiPartialExpiredStatusText(accountId);
+    if (partialStatus != null) {
+      return partialStatus;
     }
     if (_hasSelfClaimed(accountId)) {
       return S.of().moneyBubbleClaimed;
@@ -508,6 +533,33 @@ class _ChatKitMessageMoneyItemState extends State<ChatKitMessageMoneyItem> {
     return state?.teamId?.isNotEmpty ?? false;
   }
 
+  RedPacketCoverMode _resolveExpiredCoverMode() {
+    if (_isGroupRedPacket() && !money.isSingleRecipientRedPacket) {
+      return RedPacketCoverMode.expiredOver24Hours;
+    }
+    return RedPacketCoverMode.expiredOnDate;
+  }
+
+  bool _wasRedPacketClaimed() {
+    return _isRedPacketClaimed() ||
+        (money.isExclusiveRedPacket && _isExclusiveClaimed());
+  }
+
+  bool _isRedPacketSender(String accountId) {
+    return isSelf ||
+        (accountId.isNotEmpty && money.senderId == accountId);
+  }
+
+  bool _shouldShowClaimedExpiredCover(String accountId) {
+    if (!_isRedPacketExpired()) {
+      return false;
+    }
+    if (_hasSelfClaimed(accountId)) {
+      return true;
+    }
+    return _isRedPacketSender(accountId) && _wasRedPacketClaimed();
+  }
+
   Future<void> _showRedPacketCover(
     BuildContext context, {
     required RedPacketCoverMode mode,
@@ -541,7 +593,26 @@ class _ChatKitMessageMoneyItemState extends State<ChatKitMessageMoneyItem> {
       return;
     }
 
+    if (money.isExclusiveRedPacket &&
+        _isRedPacketSender(accountId) &&
+        expired) {
+      await _showRedPacketCover(
+        context,
+        mode: _resolveExpiredCoverMode(),
+        claimedAmount: '',
+      );
+      return;
+    }
+
     if (claimed) {
+      if (expired) {
+        await _showRedPacketCover(
+          context,
+          mode: _resolveExpiredCoverMode(),
+          claimedAmount: _resolveSelfClaimedAmount(accountId) ?? '',
+        );
+        return;
+      }
       await _openRedPacketDetail(
         context,
         claimedAmount: _resolveSelfClaimedAmount(accountId),
@@ -549,16 +620,24 @@ class _ChatKitMessageMoneyItemState extends State<ChatKitMessageMoneyItem> {
       return;
     }
 
+    if (_shouldShowClaimedExpiredCover(accountId)) {
+      await _showRedPacketCover(
+        context,
+        mode: _resolveExpiredCoverMode(),
+        claimedAmount: _isRedPacketSender(accountId) ? '' : null,
+      );
+      return;
+    }
+
+    if (!isSelf && _isRedPacketEmpty()) {
+      await _showRedPacketCover(
+        context,
+        mode: RedPacketCoverMode.fullyClaimed,
+      );
+      return;
+    }
+
     if (isGroup && expired) {
-      final wasClaimed = _isRedPacketClaimed() ||
-          (money.isExclusiveRedPacket && _isExclusiveClaimed());
-      if (wasClaimed) {
-        await _openRedPacketDetail(
-          context,
-          claimedAmount: _resolveSelfClaimedAmount(accountId),
-        );
-        return;
-      }
       await _showRedPacketCover(
         context,
         mode: RedPacketCoverMode.expiredOver24Hours,
@@ -570,7 +649,7 @@ class _ChatKitMessageMoneyItemState extends State<ChatKitMessageMoneyItem> {
       if (expired) {
         await _showRedPacketCover(
           context,
-          mode: RedPacketCoverMode.expiredOnDate,
+          mode: _resolveExpiredCoverMode(),
         );
         return;
       }
@@ -591,7 +670,10 @@ class _ChatKitMessageMoneyItemState extends State<ChatKitMessageMoneyItem> {
     }
 
     if (_isRedPacketEmpty()) {
-      ChatToast.toast(S.of().moneyToastEmpty);
+      await _showRedPacketCover(
+        context,
+        mode: RedPacketCoverMode.fullyClaimed,
+      );
       return;
     }
 
@@ -663,6 +745,9 @@ class _ChatKitMessageMoneyItemState extends State<ChatKitMessageMoneyItem> {
         return S.of().moneyBubbleClaimed;
       }
       if (_isExclusiveClaimed()) {
+        if (isSelf && !_hasSelfClaimed(accountId)) {
+          return S.of().moneyBubbleWasClaimed;
+        }
         return S.of().moneyBubbleClaimed;
       }
       if (_isRedPacketExpired()) {
