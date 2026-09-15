@@ -1319,6 +1319,14 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
     }
   }
 
+  void _refreshSenderAvatarInfo() {
+    final senderId = widget.chatMessage.nimMessage.senderId;
+    if (senderId?.isNotEmpty != true) {
+      return;
+    }
+    _userAvatarInfo = senderId!.getCacheAvatar(senderId);
+  }
+
   // 根据ConversationID 获取TeamId
   Future<String> _getTeamIdByConversationId() async {
     var teamId = widget.teamInfo?.teamId;
@@ -2181,6 +2189,7 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
         if (member.teamInfo.accountId ==
             widget.chatMessage.nimMessage.senderId) {
           if (mounted) {
+            _refreshSenderAvatarInfo();
             setState(() {});
           }
         }
@@ -2191,6 +2200,7 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
       subscriptions.add(userInfoUpdated.listen((event) {
         if (event.user.accountId == widget.chatMessage.nimMessage.senderId) {
           if (mounted) {
+            _refreshSenderAvatarInfo();
             setState(() {});
           }
         }

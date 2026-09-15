@@ -6,6 +6,8 @@ import 'package:common/utils/display_name_helper.dart';
 import 'package:netease_common_ui/extension.dart';
 import 'package:nim_chatkit/chatkit_utils.dart';
 import 'package:nim_chatkit/manager/ai_user_manager.dart';
+import 'package:nim_chatkit/service_locator.dart';
+import 'package:nim_chatkit/services/contact/contact_provider.dart';
 import 'package:nim_core_v2/nim_core.dart';
 
 class ConversationInfo {
@@ -31,18 +33,37 @@ class ConversationInfo {
   }
 
   String getName() {
+    if (conversation.type == NIMConversationType.p2p) {
+      final contact =
+          getIt<ContactProvider>().getContactInCache(targetId);
+      if (contact != null) {
+        return DisplayNameHelper.resolveFromContact(
+          alias: contact.friend?.alias,
+          nickname: contact.user.name,
+          accountId: targetId,
+        );
+      }
+
+      final remark = _nickName?.trim();
+      if (remark?.isNotEmpty == true) {
+        return remark!;
+      }
+
+      final conversationName = conversation.name?.trim();
+      if (conversationName?.isNotEmpty == true &&
+          conversationName != targetId) {
+        return conversationName!;
+      }
+
+      return DisplayNameHelper.maskAccount(targetId);
+    }
+
     String name = this._nickName ?? '';
     if (name.isEmpty) {
       name = conversation.name ?? '';
     }
     if (name.isEmpty) {
       name = this.targetId;
-    }
-    if (conversation.type == NIMConversationType.p2p) {
-      return DisplayNameHelper.resolve(
-        displayName: name,
-        accountId: targetId,
-      );
     }
     return name;
   }

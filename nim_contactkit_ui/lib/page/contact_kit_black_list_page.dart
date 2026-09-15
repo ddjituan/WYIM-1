@@ -57,7 +57,7 @@ class _BlackListPageState extends State<ContactKitBlackListPage> {
                     child: Text(
                       contact?.getVisibleName() ??
                           DisplayNameHelper.resolve(
-                            displayName: user.accountId,
+                            displayName: '',
                             accountId: user.accountId,
                           ),
                       maxLines: 1,

@@ -39,6 +39,7 @@ import 'package:nim_chatkit/services/login/im_login_service.dart';
 import 'package:nim_chatkit/services/message/chat_message.dart';
 import 'package:nim_chatkit/services/team/team_provider.dart';
 import 'package:nim_chatkit/utils/toast_utils.dart';
+import 'package:nim_chatkit_ui/helper/display_name_extensions.dart';
 import 'package:nim_chatkit_ui/chat_kit_client.dart';
 import 'package:nim_chatkit_ui/l10n/S.dart';
 import 'package:nim_chatkit_ui/view/money/transfer_bubble_status_text.dart';
@@ -548,12 +549,7 @@ class NotifyHelper {
           if (contact.user.accountId == IMKitClient.account()) {
             memberList = memberList + S.of().chatMessageYou + '、';
           } else {
-            memberList = memberList +
-                DisplayNameHelper.resolve(
-                  displayName: contact.getName(),
-                  accountId: contact.user.accountId,
-                ) +
-                '、';
+            memberList = memberList + contact.getVisibleName() + '、';
           }
         }
       }
@@ -803,11 +799,7 @@ class ChatMessageHelper {
         return teamName;
       }
     }
-    final name = await accountId.getUserName();
-    return DisplayNameHelper.resolve(
-      displayName: name.isNotEmpty ? name : accountId,
-      accountId: accountId,
-    );
+    return accountId.getUserName();
   }
 
   /// 会话列表预览：仅当最后一条是「当前用户不可见」的红包领取 tips 时，
@@ -2137,9 +2129,11 @@ Future<String> _getSessionName(
   if (conversationType == NIMConversationType.p2p) {
     final accId = ChatKitUtils.getConversationTargetId(conversationId);
     final contactInfo = await ContactRepo.getFriend(accId);
-    return DisplayNameHelper.resolve(
-      displayName: contactInfo?.getName(needAlias: false),
+    return DisplayNameHelper.resolveFromContact(
+      alias: contactInfo?.friend?.alias,
+      nickname: contactInfo?.user.name,
       accountId: accId,
+      useAlias: false,
     );
   } else {
     final teamId = ChatKitUtils.getConversationTargetId(conversationId);
