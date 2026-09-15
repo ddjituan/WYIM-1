@@ -156,9 +156,11 @@ class _TeamKitSensitiveWordsPageState extends State<TeamKitSensitiveWordsPage> {
             child: TextField(
               controller: _controller,
               maxLines: 6,
-              maxLength: 500,
+              maxLength: kTeamExtensionSensitiveWordsMaxLength,
               maxLengthEnforcement: MaxLengthEnforcement.none,
-              inputFormatters: const [ComposingSafeLengthFormatter(500)],
+              inputFormatters: const [
+                ComposingSafeLengthFormatter(kTeamExtensionSensitiveWordsMaxLength),
+              ],
               minLines: 1,
               keyboardType: TextInputType.multiline,
               decoration: InputDecoration(
