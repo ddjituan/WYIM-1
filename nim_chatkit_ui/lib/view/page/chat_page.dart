@@ -148,9 +148,6 @@ class BottomOption extends StatelessWidget {
 }
 
 class ChatPageState extends BaseState<ChatPage> with RouteAware {
-  static const String _teamTopMessageKey = 'topMessage';
-  static const String _teamTopMessageAltKey = 'yxTopMessage';
-  static const String _teamLastOptKey = 'lastOpt';
   late AutoScrollController autoController;
   final GlobalKey<dynamic> _inputField = GlobalKey();
   final GlobalKey<ChatKitMessageListState> _messageListKey =
@@ -339,18 +336,6 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
     return false;
   }
 
-  List<String> _parseSensitiveWords(String? raw) {
-    final source = raw?.trim();
-    if (source == null || source.isEmpty) {
-      return const [];
-    }
-    return source
-        .split(RegExp(r'[\r\n]+'))
-        .map((value) => value.trim())
-        .where((value) => value.isNotEmpty)
-        .toList();
-  }
-
   bool _containsForbiddenWord(String? target, List<String> candidates) {
     if (target == null || target.isEmpty || candidates.isEmpty) {
       return false;
@@ -374,23 +359,23 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
       return null;
     }
 
-    // 敏感词检测已关闭
-    // final sensitiveWords = _parseSensitiveWords(team.intro);
-    // final role = viewModel.myTeamRole;
-    // final bool isPrivileged = role == NIMTeamMemberRole.memberRoleOwner ||
-    //     role == NIMTeamMemberRole.memberRoleManager;
-    //
-    // if (sensitiveWords.isNotEmpty && !isPrivileged) {
-    //   final userNick = getIt<IMLoginService>().userInfo?.name;
-    //   final teamNick = viewModel.myTeamNick;
-    //   if (_containsForbiddenWord(userNick, sensitiveWords) ||
-    //       _containsForbiddenWord(teamNick, sensitiveWords)) {
-    //     return S.of(context).chatMuteNicknameForbiddenUser;
-    //   }
-    //   if (_containsForbiddenWord(team.name, sensitiveWords)) {
-    //     return S.of(context).chatMuteNicknameForbiddenTeam;
-    //   }
-    // }
+    final sensitiveWords =
+        parseSensitiveWordsFromExtension(team.serverExtension);
+    final role = viewModel.myTeamRole;
+    final bool isPrivileged = role == NIMTeamMemberRole.memberRoleOwner ||
+        role == NIMTeamMemberRole.memberRoleManager;
+
+    if (sensitiveWords.isNotEmpty && !isPrivileged) {
+      final userNick = getIt<IMLoginService>().userInfo?.name;
+      final teamNick = viewModel.myTeamNick;
+      if (_containsForbiddenWord(userNick, sensitiveWords) ||
+          _containsForbiddenWord(teamNick, sensitiveWords)) {
+        return S.of(context).chatMuteNicknameForbiddenUser;
+      }
+      if (_containsForbiddenWord(team.name, sensitiveWords)) {
+        return S.of(context).chatMuteNicknameForbiddenTeam;
+      }
+    }
 
     final mode = team.chatBannedMode;
     final bool groupMuted = viewModel.mute &&
@@ -1570,7 +1555,7 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
       }
       final map = Map<String, dynamic>.from(decoded);
       final dynamic topInfo =
-          map[_teamTopMessageKey] ?? map[_teamTopMessageAltKey];
+          map[kTeamTopMessageKey] ?? map[kTeamTopMessageAltKey];
       if (topInfo is! Map) {
         return const _PinnedExtensionState.none();
       }
@@ -1753,48 +1738,34 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
     final latestTeam = await TeamRepo.getTeamInfo(teamId, teamType);
     final extensionText = latestTeam?.serverExtension ??
         _cachedViewModel?.teamInfo?.serverExtension;
-    Map<String, dynamic> extMap = <String, dynamic>{};
-    if (extensionText?.isNotEmpty == true) {
-      try {
-        final parsed = jsonDecode(extensionText!);
-        if (parsed is Map) {
-          extMap = Map<String, dynamic>.from(parsed);
-        }
-      } catch (_) {}
-    }
-
-    final topMessageKey = extMap.containsKey(_teamTopMessageKey)
-        ? _teamTopMessageKey
-        : (extMap.containsKey(_teamTopMessageAltKey)
-            ? _teamTopMessageAltKey
-            : _teamTopMessageKey);
     final message = remoteState.message;
     final refer = remoteState.refer;
     final operation = message == null && refer == null ? 1 : 0;
-    final payload = <String, dynamic>{
-      "idClient": message?.messageClientId ?? refer?.messageClientId,
-      "scene":
-          message?.conversationType?.index ?? widget.conversationType.index,
-      "from": message?.senderId ?? refer?.senderId,
-      "receiverId": message?.receiverId ?? refer?.receiverId,
-      "to": message?.conversationId ??
+    final previewContent = operation == 0 && message != null
+        ? ChatMessageHelper.getMessageBrief(message)
+        : '';
+    if (shouldOmitTeamTopMessageExtensionWrite(
+      extension: extensionText,
+      operation: operation,
+      previewContent: previewContent,
+    )) {
+      return;
+    }
+    final payload = buildTeamTopMessagePayload(
+      idClient: message?.messageClientId ?? refer?.messageClientId,
+      from: message?.senderId ?? refer?.senderId,
+      receiverId: message?.receiverId ?? refer?.receiverId,
+      to: message?.conversationId ??
           refer?.conversationId ??
           widget.conversationId,
-      "idServer": message?.messageServerId ?? refer?.messageServerId,
-      "time": message?.createTime ?? refer?.createTime ?? 0,
-      "operator": IMKitClient.account(),
-      "operation": operation,
-      "previewContent": operation == 0 && message != null
-          ? ChatMessageHelper.getMessageBrief(message)
-          : "",
-      "previewSenderName": _cachedViewModel?.chatTitle,
-      "previewThumbUrl": "",
-      "previewIsVideo":
-          operation == 0 && message?.attachment is NIMMessageVideoAttachment,
-    };
-    extMap[topMessageKey] = payload;
-    extMap[_teamLastOptKey] = topMessageKey;
-    await TeamRepo.updateTeamExtension(teamId, teamType, jsonEncode(extMap));
+      idServer: message?.messageServerId ?? refer?.messageServerId,
+      time: message?.createTime ?? refer?.createTime ?? 0,
+      operation: operation,
+      previewContent: previewContent,
+    );
+    final merged =
+        mergeTeamTopMessageIntoExtension(extensionText, payload: payload);
+    await TeamRepo.updateTeamExtension(teamId, teamType, merged);
   }
 
   int _findMessageIndex(List<ChatMessage> messages, NIMMessage target) {
