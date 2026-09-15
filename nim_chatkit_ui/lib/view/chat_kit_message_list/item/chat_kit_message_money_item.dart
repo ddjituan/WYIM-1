@@ -541,9 +541,16 @@ class _ChatKitMessageMoneyItemState extends State<ChatKitMessageMoneyItem> {
       return;
     }
 
+    if (claimed) {
+      await _openRedPacketDetail(
+        context,
+        claimedAmount: _resolveSelfClaimedAmount(accountId),
+      );
+      return;
+    }
+
     if (isGroup && expired) {
-      final wasClaimed = claimed ||
-          _isRedPacketClaimed() ||
+      final wasClaimed = _isRedPacketClaimed() ||
           (money.isExclusiveRedPacket && _isExclusiveClaimed());
       if (wasClaimed) {
         await _openRedPacketDetail(
@@ -560,14 +567,6 @@ class _ChatKitMessageMoneyItemState extends State<ChatKitMessageMoneyItem> {
     }
 
     if (isSingleReceiver) {
-      if (claimed) {
-        await _showRedPacketCover(
-          context,
-          mode: RedPacketCoverMode.claimedPreview,
-          claimedAmount: _resolveSelfClaimedAmount(accountId),
-        );
-        return;
-      }
       if (expired) {
         await _showRedPacketCover(
           context,
@@ -579,11 +578,6 @@ class _ChatKitMessageMoneyItemState extends State<ChatKitMessageMoneyItem> {
         await _showRedPacketCover(context, mode: RedPacketCoverMode.open);
         return;
       }
-    }
-
-    if (isGroup && claimed) {
-      await _openRedPacketDetail(context);
-      return;
     }
 
     if (_canOpenRedPacket) {
@@ -731,6 +725,7 @@ class _ChatKitMessageMoneyItemState extends State<ChatKitMessageMoneyItem> {
       status,
       S.of(),
       isReceiveEvent: money.isReceiveEvent,
+      transferNote: money.note,
     );
   }
 
