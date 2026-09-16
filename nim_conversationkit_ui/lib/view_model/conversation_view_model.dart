@@ -234,22 +234,29 @@ class ConversationViewModel extends ChangeNotifier {
     return _disposed || generation != _queryGeneration;
   }
 
-  bool _isAccountContextStale([String? accountId]) {
-    if (_disposed) {
-      return true;
-    }
-    final current = accountId ?? IMKitClient.account();
-    if (current == null || current.isEmpty) {
-      return true;
-    }
-    if (_boundAccountId == null) {
+  bool _shouldApplyQueryResult(int generation, [String? accountId]) {
+    if (_isQueryGenerationStale(generation)) {
       return false;
     }
-    return current != _boundAccountId;
+    if (_boundAccountId == null || _boundAccountId!.isEmpty) {
+      return false;
+    }
+    final resolvedAccountId = accountId ?? IMKitClient.account() ?? _boundAccountId;
+    if (resolvedAccountId == null || resolvedAccountId.isEmpty) {
+      return false;
+    }
+    return resolvedAccountId == _boundAccountId;
   }
 
   bool _shouldHandleAccountScopedEvent() {
-    return !_disposed && !_isAccountContextStale();
+    if (_disposed || _boundAccountId == null || _boundAccountId!.isEmpty) {
+      return false;
+    }
+    final current = IMKitClient.account();
+    if (current != null && current.isNotEmpty && current != _boundAccountId) {
+      return false;
+    }
+    return true;
   }
 
   void _resetPaginationState() {
@@ -702,7 +709,7 @@ class ConversationViewModel extends ChangeNotifier {
       _logI('queryConversationList ignored, isLoading=true');
       return;
     }
-    if (_isAccountContextStale() && !force) {
+    if (_boundAccountId == null && !force) {
       return;
     }
     final generation = _queryGeneration;
@@ -712,7 +719,7 @@ class ConversationViewModel extends ChangeNotifier {
           'queryConversationList calling ConversationRepo.getConversationList(0, $pageLimit)');
       final _resultData =
           await ConversationRepo.getConversationList(0, pageLimit);
-      if (_isQueryGenerationStale(generation) || _isAccountContextStale()) {
+      if (!_shouldApplyQueryResult(generation)) {
         return;
       }
       _logI(
@@ -720,16 +727,15 @@ class ConversationViewModel extends ChangeNotifier {
       if (_resultData != null) {
         _offset = _resultData.offset;
         _finished = _resultData.finished;
-        final myId = IMKitClient.account();
+        final myId = IMKitClient.account() ?? _boundAccountId;
         _logI(
             'queryConversationList myId: $myId, offset: $_offset, finished: $_finished');
-        if (myId != null) {
+        if (myId != null && myId.isNotEmpty) {
           _logI(
               'queryConversationList calling AitServer.instance.getAllAitSession');
           final aitSessionList =
               await AitServer.instance.getAllAitSession(myId);
-          if (_isQueryGenerationStale(generation) ||
-              _isAccountContextStale(myId)) {
+          if (!_shouldApplyQueryResult(generation, myId)) {
             return;
           }
           _logI(
@@ -783,7 +789,7 @@ class ConversationViewModel extends ChangeNotifier {
   }
 
   void queryConversationNextList() async {
-    if (_isAccountContextStale()) {
+    if (_boundAccountId == null || _boundAccountId!.isEmpty) {
       return;
     }
     int offset = _conversationList.length;
@@ -799,7 +805,7 @@ class ConversationViewModel extends ChangeNotifier {
           'queryConversationNextList calling ConversationRepo.getConversationList($_offset, $pageLimit)');
       final _resultData =
           await ConversationRepo.getConversationList(_offset, pageLimit);
-      if (_isQueryGenerationStale(generation) || _isAccountContextStale()) {
+      if (!_shouldApplyQueryResult(generation)) {
         return;
       }
       _logI(
@@ -807,15 +813,14 @@ class ConversationViewModel extends ChangeNotifier {
       if (_resultData != null) {
         _offset = _resultData.offset;
         _finished = _resultData.finished;
-        final myId = IMKitClient.account();
+        final myId = IMKitClient.account() ?? _boundAccountId;
         _logI(
             'queryConversationNextList newOffset: $_offset, finished: $_finished, listSize: ${_resultData.conversationList?.length}');
 
-        if (myId != null) {
+        if (myId != null && myId.isNotEmpty) {
           final aitSessionList =
               await AitServer.instance.getAllAitSession(myId);
-          if (_isQueryGenerationStale(generation) ||
-              _isAccountContextStale(myId)) {
+          if (!_shouldApplyQueryResult(generation, myId)) {
             return;
           }
           var resultList =
