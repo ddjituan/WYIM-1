@@ -15,6 +15,8 @@ class ConversationInfo {
   String? _targetId;
   bool haveBeenAit = false;
   String? _nickName;
+  String? _cachedDisplayName;
+  bool _displayNameResolved = false;
 
   ///是否在线，只有P2P 有效
   bool isOnline = false;
@@ -30,41 +32,132 @@ class ConversationInfo {
 
   setNickName(String? nick) {
     this._nickName = nick;
+    final resolved = nick?.trim();
+    if (resolved != null &&
+        resolved.isNotEmpty &&
+        !_isMaskedDisplayName(resolved)) {
+      _cachedDisplayName = resolved;
+    }
+  }
+
+  void cacheDisplayName(String? name) {
+    final resolved = name?.trim();
+    if (resolved == null ||
+        resolved.isEmpty ||
+        resolved == targetId ||
+        _isMaskedDisplayName(resolved)) {
+      return;
+    }
+    _cachedDisplayName = resolved;
+  }
+
+  void markDisplayNameResolved() {
+    _displayNameResolved = true;
+  }
+
+  void refreshCachedDisplayName({bool markResolved = false}) {
+    if (conversation.type == NIMConversationType.p2p) {
+      final resolved = _resolveP2PDisplayName();
+      if (resolved != null) {
+        _cachedDisplayName = resolved;
+      }
+    } else {
+      final resolved = _resolveTeamDisplayName();
+      if (resolved != null) {
+        _cachedDisplayName = resolved;
+      }
+    }
+    if (markResolved) {
+      _displayNameResolved = true;
+    }
+  }
+
+  bool _isMaskedDisplayName(String name) {
+    return name == DisplayNameHelper.maskAccount(targetId);
+  }
+
+  String? _resolveP2PDisplayName() {
+    final contact = getIt<ContactProvider>().getContactInCache(targetId);
+    if (contact != null) {
+      final name = DisplayNameHelper.resolveFromContact(
+        alias: contact.friend?.alias,
+        nickname: contact.user.name,
+        accountId: targetId,
+      );
+      if (!_isMaskedDisplayName(name)) {
+        return name;
+      }
+    }
+
+    final remark = _nickName?.trim();
+    if (remark?.isNotEmpty == true && !_isMaskedDisplayName(remark!)) {
+      return remark;
+    }
+
+    final conversationName = conversation.name?.trim();
+    if (conversationName?.isNotEmpty == true &&
+        conversationName != targetId &&
+        !_isMaskedDisplayName(conversationName!)) {
+      return conversationName;
+    }
+
+    return null;
+  }
+
+  String? _resolveTeamDisplayName() {
+    final remark = _nickName?.trim();
+    if (remark?.isNotEmpty == true) {
+      return remark;
+    }
+    final conversationName = conversation.name?.trim();
+    if (conversationName?.isNotEmpty == true) {
+      return conversationName;
+    }
+    return null;
+  }
+
+  String _maskedTargetId() {
+    return DisplayNameHelper.maskAccount(targetId);
   }
 
   String getName() {
     if (conversation.type == NIMConversationType.p2p) {
-      final contact = getIt<ContactProvider>().getContactInCache(targetId);
-      if (contact != null) {
-        return DisplayNameHelper.resolveFromContact(
-          alias: contact.friend?.alias,
-          nickname: contact.user.name,
-          accountId: targetId,
-        );
+      final cached = _cachedDisplayName?.trim();
+      if (cached?.isNotEmpty == true) {
+        return cached!;
       }
 
-      final remark = _nickName?.trim();
-      if (remark?.isNotEmpty == true) {
-        return remark!;
+      final resolved = _resolveP2PDisplayName();
+      if (resolved != null) {
+        _cachedDisplayName = resolved;
+        return resolved;
       }
 
-      final conversationName = conversation.name?.trim();
-      if (conversationName?.isNotEmpty == true &&
-          conversationName != targetId) {
-        return conversationName!;
+      if (!_displayNameResolved) {
+        final conversationName = conversation.name?.trim();
+        if (conversationName?.isNotEmpty == true &&
+            conversationName != targetId &&
+            !_isMaskedDisplayName(conversationName!)) {
+          return conversationName!;
+        }
+        return _maskedTargetId();
       }
 
-      return DisplayNameHelper.maskAccount(targetId);
+      return _maskedTargetId();
     }
 
-    String name = this._nickName ?? '';
-    if (name.isEmpty) {
-      name = conversation.name ?? '';
+    final cached = _cachedDisplayName?.trim();
+    if (cached?.isNotEmpty == true) {
+      return cached!;
     }
-    if (name.isEmpty) {
-      name = this.targetId;
+
+    final resolved = _resolveTeamDisplayName();
+    if (resolved != null) {
+      _cachedDisplayName = resolved;
+      return resolved;
     }
-    return name;
+
+    return _maskedTargetId();
   }
 
   String? getAvatar() {
