@@ -102,6 +102,7 @@ class SwitchAccountManager {
       return SwitchAccountResult(account: snapshot);
     }
 
+    Global.conversationViewModel?.cancelAccountSwitchTransition();
     return SwitchAccountResult(errorMessage: attempt.message);
   }
 
@@ -116,7 +117,7 @@ class SwitchAccountManager {
         currentAccount == targetAccount) {
       return;
     }
-    Global.conversationViewModel?.clearBeforeAccountSwitch();
+    Global.conversationViewModel?.clearBeforeAccountSwitch(targetAccount);
     try {
       await IMKitClient.logoutIM();
     } catch (_) {
