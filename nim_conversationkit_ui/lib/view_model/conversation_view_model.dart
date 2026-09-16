@@ -60,6 +60,15 @@ class ConversationViewModel extends ChangeNotifier {
 
   String? get boundAccountId => _boundAccountId;
 
+  /// 账号切换开始前立即清空列表，避免登出过程中仍显示旧会话。
+  void clearBeforeAccountSwitch() {
+    _accountSwitchRetryToken++;
+    if (getIt.isRegistered<ContactProvider>()) {
+      getIt<ContactProvider>().cleanCache();
+    }
+    _clearConversationListForLogout();
+  }
+
   /// 账号切换后由外部显式触发刷新，避免仅依赖 loginStatus 时序。
   void refreshForAccountSwitch([String? accountId]) {
     final explicitAccountId = _normalizeAccountId(accountId);
@@ -360,9 +369,57 @@ class ConversationViewModel extends ChangeNotifier {
     _lastUnreadCount = null;
     notifyListeners();
     queryConversationList(force: true);
+    _prefetchContactsForAccount();
     if (IMKitClient.enableAi) {
       queryTopAIUser();
     }
+  }
+
+  void _prefetchContactsForAccount() {
+    if (!getIt.isRegistered<ContactProvider>()) {
+      return;
+    }
+    unawaited(getIt<ContactProvider>().fetchContactList().then((_) {
+      if (_shouldHandleAccountScopedEvent()) {
+        notifyListeners();
+      }
+    }));
+  }
+
+  List<String> _collectP2PUserIds(List<ConversationInfo> conversations) {
+    return conversations
+        .where(
+            (element) => element.conversation.type == NIMConversationType.p2p)
+        .map((element) => element.targetId)
+        .where((id) => id.isNotEmpty)
+        .toSet()
+        .toList();
+  }
+
+  Future<void> _prefetchUserInfoByIds(List<String> userIds) async {
+    if (!_shouldHandleAccountScopedEvent() || userIds.isEmpty) {
+      return;
+    }
+    if (!getIt.isRegistered<ContactProvider>()) {
+      return;
+    }
+    try {
+      await getIt<ContactProvider>().fetchUserList(userIds);
+    } catch (_) {
+      return;
+    }
+    if (_shouldHandleAccountScopedEvent()) {
+      notifyListeners();
+    }
+  }
+
+  Future<void> _prefetchUserInfoForConversations(
+    List<ConversationInfo> conversations,
+  ) async {
+    if (conversations.isEmpty) {
+      return;
+    }
+    await _prefetchUserInfoByIds(_collectP2PUserIds(conversations));
   }
 
   void _clearConversationListForLogout() {
@@ -423,15 +480,21 @@ class ConversationViewModel extends ChangeNotifier {
     final contactInfoChange = getIt<ContactProvider>().onContactInfoUpdated;
     if (contactInfoChange != null) {
       subscriptions.add(contactInfoChange.listen((userInfo) {
+        if (!_shouldHandleAccountScopedEvent()) {
+          return;
+        }
+        var changed = false;
         for (var conversationInfo in conversationList) {
           var sessionId = ChatKitUtils.getConversationTargetId(
               conversationInfo.conversation.conversationId);
           if (sessionId == userInfo.user.accountId) {
             conversationInfo.conversation.name = userInfo.getName();
             conversationInfo.conversation.avatar = userInfo.user.avatar;
-            notifyListeners();
-            return;
+            changed = true;
           }
+        }
+        if (changed) {
+          notifyListeners();
         }
       }));
     }
@@ -818,6 +881,7 @@ class ConversationViewModel extends ChangeNotifier {
         _sortConversationList();
         subscribeP2PUserStatus(resultList);
         notifyListeners();
+        unawaited(_prefetchUserInfoForConversations(resultList));
       }
     } finally {
       if (!_isQueryGenerationStale(generation)) {
@@ -863,7 +927,6 @@ class ConversationViewModel extends ChangeNotifier {
           }
           var resultList =
               convertConversationInfo(_resultData.conversationList)!;
-          List<String> userIdList = [];
           for (int index = resultList.length - 1; index >= 0; index--) {
             var element = resultList[index];
             if (IMKitConfigCenter.deleteTeamSessionWhenLeave &&
@@ -877,12 +940,6 @@ class ConversationViewModel extends ChangeNotifier {
                   element.haveBeenAit = true;
                 }
               }
-              if (element.conversation.type == NIMConversationType.p2p &&
-                  getIt<ContactProvider>()
-                          .getContactInCache(element.targetId) ==
-                      null) {
-                userIdList.add(element.targetId);
-              }
             }
           }
           _conversationList.addAll(resultList);
@@ -890,7 +947,7 @@ class ConversationViewModel extends ChangeNotifier {
           _sortConversationList();
           subscribeP2PUserStatus(resultList);
           notifyListeners();
-          fetchUserInfo(userIdList);
+          unawaited(_prefetchUserInfoForConversations(resultList));
         }
       }
     } finally {
@@ -944,9 +1001,10 @@ class ConversationViewModel extends ChangeNotifier {
   }
 
   void fetchUserInfo(List<String>? userIds) {
-    if (userIds != null && userIds.length > 0) {
-      ContactRepo.getUserListFromCloud(userIds);
+    if (userIds == null || userIds.isEmpty) {
+      return;
     }
+    unawaited(_prefetchUserInfoByIds(userIds));
   }
 
   ///删除会话
