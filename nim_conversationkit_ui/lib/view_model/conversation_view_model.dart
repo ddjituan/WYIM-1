@@ -57,14 +57,18 @@ class ConversationViewModel extends ChangeNotifier {
   String? _pendingTargetAccountId;
   int _queryGeneration = 0;
   int _accountSwitchRetryToken = 0;
+  int _displayNameSyncToken = 0;
   bool _isAccountTransitioning = false;
   bool _disposed = false;
+  Timer? _contactDisplayRefreshDebounce;
 
   String? get boundAccountId => _boundAccountId;
 
   /// 账号切换开始前立即清空列表，避免登出过程中仍显示旧会话。
   void clearBeforeAccountSwitch([String? targetAccountId]) {
     _accountSwitchRetryToken++;
+    _displayNameSyncToken++;
+    _contactDisplayRefreshDebounce?.cancel();
     _isAccountTransitioning = true;
     _pendingTargetAccountId = _normalizeAccountId(targetAccountId);
     if (getIt.isRegistered<ContactProvider>()) {
@@ -396,6 +400,8 @@ class ConversationViewModel extends ChangeNotifier {
     _logI('resetForAccountSwitch account=$accountId');
     _isAccountTransitioning = false;
     _pendingTargetAccountId = null;
+    _displayNameSyncToken++;
+    _contactDisplayRefreshDebounce?.cancel();
     _boundAccountId = accountId;
     _queryGeneration++;
     _resetPaginationState();
@@ -406,21 +412,18 @@ class ConversationViewModel extends ChangeNotifier {
     _lastUnreadCount = null;
     notifyListeners();
     queryConversationList(force: true);
-    _prefetchContactsForAccount();
     if (IMKitClient.enableAi) {
       queryTopAIUser();
     }
   }
 
-  void _prefetchContactsForAccount() {
-    if (!getIt.isRegistered<ContactProvider>()) {
-      return;
-    }
-    unawaited(getIt<ContactProvider>().fetchContactList().then((_) {
+  void _scheduleContactDisplayRefresh() {
+    _contactDisplayRefreshDebounce?.cancel();
+    _contactDisplayRefreshDebounce = Timer(const Duration(milliseconds: 120), () {
       if (_shouldHandleAccountScopedEvent()) {
         notifyListeners();
       }
-    }));
+    });
   }
 
   List<String> _collectP2PUserIds(List<ConversationInfo> conversations) {
@@ -433,30 +436,33 @@ class ConversationViewModel extends ChangeNotifier {
         .toList();
   }
 
-  Future<void> _prefetchUserInfoByIds(List<String> userIds) async {
+  Future<void> _syncDisplayNamesByUserIds(List<String> userIds) async {
     if (!_shouldHandleAccountScopedEvent() || userIds.isEmpty) {
       return;
     }
     if (!getIt.isRegistered<ContactProvider>()) {
       return;
     }
+    final syncToken = ++_displayNameSyncToken;
     try {
       await getIt<ContactProvider>().fetchUserList(userIds);
     } catch (_) {
       return;
     }
-    if (_shouldHandleAccountScopedEvent()) {
-      notifyListeners();
+    if (syncToken != _displayNameSyncToken ||
+        !_shouldHandleAccountScopedEvent()) {
+      return;
     }
+    _scheduleContactDisplayRefresh();
   }
 
-  Future<void> _prefetchUserInfoForConversations(
+  Future<void> _syncConversationDisplayNames(
     List<ConversationInfo> conversations,
   ) async {
     if (conversations.isEmpty) {
       return;
     }
-    await _prefetchUserInfoByIds(_collectP2PUserIds(conversations));
+    await _syncDisplayNamesByUserIds(_collectP2PUserIds(conversations));
   }
 
   void _clearConversationListForLogout() {
@@ -540,8 +546,18 @@ class ConversationViewModel extends ChangeNotifier {
           }
         }
         if (changed) {
-          notifyListeners();
+          _scheduleContactDisplayRefresh();
         }
+      }));
+    }
+    final contactListComplete = getIt<ContactProvider>().onContactListComplete;
+    if (contactListComplete != null) {
+      subscriptions.add(contactListComplete.listen((_) {
+        if (!_shouldHandleAccountScopedEvent()) {
+          return;
+        }
+        // SDK 同步好友列表时会 cleanCache，需补拉会话中非好友的用户资料。
+        unawaited(_syncConversationDisplayNames(_conversationList));
       }));
     }
     // }
@@ -926,7 +942,7 @@ class ConversationViewModel extends ChangeNotifier {
         _sortConversationList();
         subscribeP2PUserStatus(resultList);
         notifyListeners();
-        unawaited(_prefetchUserInfoForConversations(resultList));
+        unawaited(_syncConversationDisplayNames(resultList));
       }
     } finally {
       if (!_isQueryGenerationStale(generation)) {
@@ -994,7 +1010,7 @@ class ConversationViewModel extends ChangeNotifier {
           _sortConversationList();
           subscribeP2PUserStatus(resultList);
           notifyListeners();
-          unawaited(_prefetchUserInfoForConversations(resultList));
+          unawaited(_syncConversationDisplayNames(resultList));
         }
       }
     } finally {
@@ -1051,7 +1067,7 @@ class ConversationViewModel extends ChangeNotifier {
     if (userIds == null || userIds.isEmpty) {
       return;
     }
-    unawaited(_prefetchUserInfoByIds(userIds));
+    unawaited(_syncDisplayNamesByUserIds(userIds));
   }
 
   ///删除会话
@@ -1256,6 +1272,7 @@ class ConversationViewModel extends ChangeNotifier {
   void dispose() {
     _logI('dispose');
     _unreadCallbackDebounce?.cancel();
+    _contactDisplayRefreshDebounce?.cancel();
     for (var element in subscriptions) {
       element?.cancel();
     }
