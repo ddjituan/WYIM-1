@@ -527,8 +527,15 @@ class HomePageState extends State<HomePage>
     if (LoginFailureSilencer.isActive) {
       return;
     }
-    ErrorCode.exitIfForceExit(loginError.code ?? 0);
-    if ((loginError.code ?? 0) < 20000) return;
+    final code = loginError.code ?? 0;
+    ErrorCode.exitIfForceExit(code);
+    // 注册/找回密码等扩展登录接口成功码，不应触发 IM 登录失败处理。
+    if (code == 20000) {
+      return;
+    }
+    if (code < 20000) {
+      return;
+    }
     await AutoLoginStorage.disableAutoLogin();
     await IMKitClient.logoutIM();
 
