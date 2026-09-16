@@ -70,8 +70,10 @@ class SwitchAccountManager {
       return null;
     }
     await _handleLoginSuccess(account, password, rememberPassword);
-    return _refreshSnapshot(account, password,
+    final snapshot = await _refreshSnapshot(account, password,
         rememberPassword: rememberPassword);
+    _refreshConversationListForAccount(account);
+    return snapshot;
   }
 
   Future<SwitchAccountResult> switchToAccount(QuickAccount account) async {
@@ -96,10 +98,15 @@ class SwitchAccountManager {
         account.password,
         rememberPassword: account.rememberPassword,
       );
+      _refreshConversationListForAccount(account.account);
       return SwitchAccountResult(account: snapshot);
     }
 
     return SwitchAccountResult(errorMessage: attempt.message);
+  }
+
+  void _refreshConversationListForAccount(String accountId) {
+    Global.conversationViewModel?.refreshForAccountSwitch(accountId);
   }
 
   Future<void> _prepareSessionForSwitch(String targetAccount) async {
