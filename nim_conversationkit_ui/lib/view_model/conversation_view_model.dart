@@ -109,23 +109,6 @@ class ConversationViewModel extends ChangeNotifier {
     _resetForAccountSwitch(nextAccountId);
   }
 
-  /// 账号切换后由外部显式触发刷新，避免仅依赖 loginStatus 时序。
-  void refreshForAccountSwitch([String? accountId]) {
-    final explicitAccountId = _normalizeAccountId(accountId);
-    final nextAccountId = explicitAccountId ?? _resolveActiveAccountId();
-    if (nextAccountId == null) {
-      unawaited(_scheduleAccountSwitchRetry());
-      return;
-    }
-    if (explicitAccountId == null &&
-        _boundAccountId == nextAccountId &&
-        _conversationList.isNotEmpty) {
-      return;
-    }
-    _resetForAccountSwitch(nextAccountId);
-  }
-
->>>>>>> 3475df1a (会话列表优化)
   final Map<String, int> _priorityIndexMap;
   late final Comparator<ConversationInfo> _baseComparator;
   final Map<String, NIMMessage> _pendingModifiedLastMessageByConversation = {};
@@ -619,6 +602,9 @@ class ConversationViewModel extends ChangeNotifier {
     // change observer
     subscriptions
         .add(ConversationRepo.onConversationChanged().listen((event) async {
+      if (!_shouldHandleAccountScopedEvent()) {
+        return;
+      }
       _logI('onConversationChanged ${event.length}');
       List<ConversationInfo>? result = convertConversationInfo(event);
       if (result != null) {
@@ -630,6 +616,9 @@ class ConversationViewModel extends ChangeNotifier {
           // }
         }
         await Future.wait(pendingUpdates);
+        if (!_shouldHandleAccountScopedEvent()) {
+          return;
+        }
         _notifyListenersPostFrame();
         doUnreadCallback();
       }
@@ -637,6 +626,9 @@ class ConversationViewModel extends ChangeNotifier {
 
     // delete observer
     subscriptions.add(ConversationRepo.onConversationDeleted().listen((event) {
+      if (!_shouldHandleAccountScopedEvent()) {
+        return;
+      }
       _logI('onConversationDeleted ${event.length}');
       _deleteItem(event, notify: false);
       _notifyListenersPostFrame();
@@ -646,9 +638,18 @@ class ConversationViewModel extends ChangeNotifier {
     // create observer
     subscriptions
         .add(ConversationRepo.onConversationCreated().listen((event) async {
+      if (!_shouldHandleAccountScopedEvent()) {
+        return;
+      }
       _logI('onConversationCreated ${event.conversationId}');
       if (!(await _isValidConversation(event))) {
+        if (!_shouldHandleAccountScopedEvent()) {
+          return;
+        }
         deleteConversationById(event.conversationId);
+        return;
+      }
+      if (!_shouldHandleAccountScopedEvent()) {
         return;
       }
       ConversationInfo conversationInfo = ConversationInfo(event);
@@ -656,6 +657,9 @@ class ConversationViewModel extends ChangeNotifier {
           IMKitClient.account() != null) {
         conversationInfo.haveBeenAit = await AitServer.instance
             .isAitConversation(event.conversationId, IMKitClient.account()!);
+      }
+      if (!_shouldHandleAccountScopedEvent()) {
+        return;
       }
       _addItem(conversationInfo);
       if (event.type == NIMConversationType.p2p) {
@@ -667,7 +671,7 @@ class ConversationViewModel extends ChangeNotifier {
     // 消息被编辑后，主动刷新对应会话快照，确保会话列表最后一条消息及时更新。
     subscriptions.add(ChatServiceObserverRepo.observeModifyMessage()
         .listen((List<NIMMessage> msgList) async {
-      if (msgList.isEmpty) {
+      if (!_shouldHandleAccountScopedEvent() || msgList.isEmpty) {
         return;
       }
       final conversationIds = <String>{};
@@ -696,7 +700,7 @@ class ConversationViewModel extends ChangeNotifier {
         final updated = await refreshConversationById(cid, notify: false);
         changed = changed || updated;
       }
-      if (changed) {
+      if (changed && _shouldHandleAccountScopedEvent()) {
         _notifyListenersPostFrame();
       }
     }));
@@ -814,6 +818,9 @@ class ConversationViewModel extends ChangeNotifier {
   }
 
   _addItem(ConversationInfo conversationInfo, {bool notify = true}) async {
+    if (!_shouldHandleAccountScopedEvent()) {
+      return;
+    }
     int index = _conversationList
         .indexWhere((element) => element.isSame(conversationInfo));
     if (index > -1) {
@@ -844,6 +851,9 @@ class ConversationViewModel extends ChangeNotifier {
   }
 
   _updateItem(ConversationInfo conversationInfo, {bool notify = true}) async {
+    if (!_shouldHandleAccountScopedEvent()) {
+      return;
+    }
     int index = _conversationList
         .indexWhere((element) => element.isSame(conversationInfo));
     if (index > -1) {
@@ -871,6 +881,9 @@ class ConversationViewModel extends ChangeNotifier {
       if (Platform.isIOS) {
         final conversationUpdated = await ConversationRepo.getConversation(
             conversationInfo.conversation.conversationId);
+        if (!_shouldHandleAccountScopedEvent()) {
+          return;
+        }
         isValid = conversationUpdated.data != null;
       }
       if (isValid) {
@@ -904,8 +917,8 @@ class ConversationViewModel extends ChangeNotifier {
     }
   }
 
-  void queryConversationList() async {
-    _logI('queryConversationList start');
+  void queryConversationList({bool force = false}) async {
+    _logI('queryConversationList start force=$force');
 
     if (_isAccountTransitioning) {
       return;
@@ -1007,6 +1020,7 @@ class ConversationViewModel extends ChangeNotifier {
     if (_isLoading || _finished) {
       return;
     }
+    final generation = _queryGeneration;
     _isLoading = true;
     try {
       _logI(
@@ -1288,10 +1302,13 @@ class ConversationViewModel extends ChangeNotifier {
     String conversationId, {
     bool notify = true,
   }) async {
-    if (conversationId.isEmpty) {
+    if (conversationId.isEmpty || !_shouldHandleAccountScopedEvent()) {
       return false;
     }
     final result = await ConversationRepo.getConversation(conversationId);
+    if (!_shouldHandleAccountScopedEvent()) {
+      return false;
+    }
     final data = result.data;
     if (data == null) {
       return false;
@@ -1314,11 +1331,16 @@ class ConversationViewModel extends ChangeNotifier {
 
   @override
   void dispose() {
+    _disposed = true;
+    _queryGeneration++;
     _logI('dispose');
     _unreadCallbackDebounce?.cancel();
     _contactDisplayRefreshDebounce?.cancel();
     for (var element in subscriptions) {
       element?.cancel();
+    }
+    if (Global.conversationViewModel == this) {
+      Global.conversationViewModel = null;
     }
     super.dispose();
   }
