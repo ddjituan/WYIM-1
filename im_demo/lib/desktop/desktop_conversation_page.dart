@@ -57,6 +57,8 @@ class DesktopConversationPageState extends State<DesktopConversationPage> {
   bool _isCompactChatRouteVisible = false;
   bool _showScrollToTop = false;
   static const double _scrollToTopThreshold = 200.0;
+  StreamSubscription<NIMLoginStatus>? _loginStatusSubscription;
+  String? _activeAccountId;
 
   bool clearSelectedConversation() {
     if (!mounted) {
@@ -72,9 +74,38 @@ class DesktopConversationPageState extends State<DesktopConversationPage> {
     return true;
   }
 
+  void _handleLoginStatus(NIMLoginStatus status) {
+    switch (status) {
+      case NIMLoginStatus.loginStatusLogined:
+        final nextAccountId = IMKitClient.account();
+        if (nextAccountId == null || nextAccountId.isEmpty) {
+          return;
+        }
+        if (nextAccountId == _activeAccountId) {
+          return;
+        }
+        _activeAccountId = nextAccountId;
+        clearSelectedConversation();
+        if (_scrollController.hasClients) {
+          _scrollController.jumpTo(0);
+        }
+        break;
+      case NIMLoginStatus.loginStatusLogout:
+      case NIMLoginStatus.loginStatusUnlogin:
+        _activeAccountId = null;
+        clearSelectedConversation();
+        break;
+      default:
+        break;
+    }
+  }
+
   @override
   void initState() {
     super.initState();
+    _activeAccountId = IMKitClient.account();
+    _loginStatusSubscription =
+        NimCore.instance.loginService.onLoginStatus.listen(_handleLoginStatus);
     _scrollController.addListener(_onScrollChanged);
     _baseConfig = ConversationKitClient.instance.conversationUIConfig;
     final baseItem = _baseConfig.itemConfig;
@@ -133,6 +164,7 @@ class DesktopConversationPageState extends State<DesktopConversationPage> {
 
   @override
   void dispose() {
+    _loginStatusSubscription?.cancel();
     _scrollController.removeListener(_onScrollChanged);
     _scrollController.dispose();
     super.dispose();
