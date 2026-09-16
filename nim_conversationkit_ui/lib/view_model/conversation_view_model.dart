@@ -224,6 +224,95 @@ class ConversationViewModel extends ChangeNotifier {
     return conversationList;
   }
 
+  bool _isQueryGenerationStale(int generation) {
+    return _disposed || generation != _queryGeneration;
+  }
+
+  bool _shouldApplyQueryResult(int generation, [String? accountId]) {
+    if (_isQueryGenerationStale(generation)) {
+      return false;
+    }
+    if (_boundAccountId == null || _boundAccountId!.isEmpty) {
+      return false;
+    }
+    final resolvedAccountId = accountId ?? IMKitClient.account() ?? _boundAccountId;
+    if (resolvedAccountId == null || resolvedAccountId.isEmpty) {
+      return false;
+    }
+    return resolvedAccountId == _boundAccountId;
+  }
+
+  bool _shouldHandleAccountScopedEvent() {
+    if (_disposed || _boundAccountId == null || _boundAccountId!.isEmpty) {
+      return false;
+    }
+    final current = IMKitClient.account();
+    if (current != null && current.isNotEmpty && current != _boundAccountId) {
+      return false;
+    }
+    return true;
+  }
+
+  void _resetPaginationState() {
+    _offset = 0;
+    _finished = false;
+    _isLoading = false;
+  }
+
+  void _handleLoginStatus(NIMLoginStatus status) {
+    switch (status) {
+      case NIMLoginStatus.loginStatusLogined:
+        final accountId = IMKitClient.account();
+        if (accountId == null || accountId.isEmpty) {
+          return;
+        }
+        if (_boundAccountId != null && accountId == _boundAccountId) {
+          return;
+        }
+        _resetForAccountSwitch(accountId);
+        break;
+      case NIMLoginStatus.loginStatusLogout:
+      case NIMLoginStatus.loginStatusUnlogin:
+        if (_boundAccountId == null && _conversationList.isEmpty) {
+          return;
+        }
+        _clearConversationListForLogout();
+        break;
+      default:
+        break;
+    }
+  }
+
+  void _resetForAccountSwitch(String accountId) {
+    _logI('resetForAccountSwitch account=$accountId');
+    _boundAccountId = accountId;
+    _queryGeneration++;
+    _resetPaginationState();
+    _conversationList.clear();
+    _topAIUserList.clear();
+    _pendingModifiedLastMessageByConversation.clear();
+    Global.conversationList = _conversationList;
+    _lastUnreadCount = null;
+    notifyListeners();
+    queryConversationList(force: true);
+    if (IMKitClient.enableAi) {
+      queryTopAIUser();
+    }
+  }
+
+  void _clearConversationListForLogout() {
+    _logI('clearConversationListForLogout');
+    _boundAccountId = null;
+    _queryGeneration++;
+    _resetPaginationState();
+    _conversationList.clear();
+    _topAIUserList.clear();
+    _pendingModifiedLastMessageByConversation.clear();
+    Global.conversationList = _conversationList;
+    _lastUnreadCount = null;
+    notifyListeners();
+  }
+
   _init() {
     _logI('init -->> ');
 
@@ -580,27 +669,40 @@ class ConversationViewModel extends ChangeNotifier {
       _logI('queryConversationList ignored, isLoading=true');
       return;
     }
+    if (_boundAccountId == null && !force) {
+      return;
+    }
+    final generation = _queryGeneration;
     _isLoading = true;
-    _logI(
-        'queryConversationList calling ConversationRepo.getConversationList(0, $pageLimit)');
-    final _resultData =
-        await ConversationRepo.getConversationList(0, pageLimit);
-    _logI(
-        'queryConversationList result: ${_resultData != null ? "success" : "null"}');
-    if (_resultData != null) {
-      _offset = _resultData.offset;
-      _finished = _resultData.finished;
-      final myId = IMKitClient.account();
+    try {
       _logI(
-          'queryConversationList myId: $myId, offset: $_offset, finished: $_finished');
-      if (myId != null) {
+          'queryConversationList calling ConversationRepo.getConversationList(0, $pageLimit)');
+      final _resultData =
+          await ConversationRepo.getConversationList(0, pageLimit);
+      if (!_shouldApplyQueryResult(generation)) {
+        return;
+      }
+      _logI(
+          'queryConversationList result: ${_resultData != null ? "success" : "null"}');
+      if (_resultData != null) {
+        _offset = _resultData.offset;
+        _finished = _resultData.finished;
+        final myId = IMKitClient.account() ?? _boundAccountId;
         _logI(
-            'queryConversationList calling AitServer.instance.getAllAitSession');
-        final aitSessionList = await AitServer.instance.getAllAitSession(myId);
-        _logI(
-            'queryConversationList aitSessionList size: ${aitSessionList.length}');
-        var resultList = convertConversationInfo(_resultData.conversationList)!;
-        _logI('queryConversationList size ${resultList.length}');
+            'queryConversationList myId: $myId, offset: $_offset, finished: $_finished');
+        if (myId != null && myId.isNotEmpty) {
+          _logI(
+              'queryConversationList calling AitServer.instance.getAllAitSession');
+          final aitSessionList =
+              await AitServer.instance.getAllAitSession(myId);
+          if (!_shouldApplyQueryResult(generation, myId)) {
+            return;
+          }
+          _logI(
+              'queryConversationList aitSessionList size: ${aitSessionList.length}');
+          var resultList =
+              convertConversationInfo(_resultData.conversationList)!;
+          _logI('queryConversationList size ${resultList.length}');
 
         for (int index = resultList.length - 1; index >= 0; index--) {
           var element = resultList[index];
@@ -643,6 +745,9 @@ class ConversationViewModel extends ChangeNotifier {
   }
 
   void queryConversationNextList() async {
+    if (_boundAccountId == null || _boundAccountId!.isEmpty) {
+      return;
+    }
     int offset = _conversationList.length;
     _logI(
         'queryConversationNextList start, offset: $offset, isLoading: $_isLoading, finished: $_finished');
@@ -650,53 +755,66 @@ class ConversationViewModel extends ChangeNotifier {
       return;
     }
     _isLoading = true;
-    _logI(
-        'queryConversationNextList calling ConversationRepo.getConversationList($_offset, $pageLimit)');
-    final _resultData =
-        await ConversationRepo.getConversationList(_offset, pageLimit);
-    _logI(
-        'queryConversationNextList result: ${_resultData != null ? "success" : "null"}');
-    if (_resultData != null) {
-      _offset = _resultData.offset;
-      _finished = _resultData.finished;
-      final myId = IMKitClient.account();
+    try {
       _logI(
-          'queryConversationNextList newOffset: $_offset, finished: $_finished, listSize: ${_resultData.conversationList?.length}');
+          'queryConversationNextList calling ConversationRepo.getConversationList($_offset, $pageLimit)');
+      final _resultData =
+          await ConversationRepo.getConversationList(_offset, pageLimit);
+      if (!_shouldApplyQueryResult(generation)) {
+        return;
+      }
+      _logI(
+          'queryConversationNextList result: ${_resultData != null ? "success" : "null"}');
+      if (_resultData != null) {
+        _offset = _resultData.offset;
+        _finished = _resultData.finished;
+        final myId = IMKitClient.account() ?? _boundAccountId;
+        _logI(
+            'queryConversationNextList newOffset: $_offset, finished: $_finished, listSize: ${_resultData.conversationList?.length}');
 
-      if (myId != null) {
-        final aitSessionList = await AitServer.instance.getAllAitSession(myId);
-        var resultList = convertConversationInfo(_resultData.conversationList)!;
-        List<String> userIdList = [];
-        for (int index = resultList.length - 1; index >= 0; index--) {
-          var element = resultList[index];
-          if (IMKitConfigCenter.deleteTeamSessionWhenLeave &&
-              _haveLeftTeam(element)) {
-            deleteConversation(element);
-            resultList.remove(index);
-          } else {
-            if (IMKitClient.enableAit) {
-              if (aitSessionList.contains(element.getConversationId()) &&
-                  element.getUnreadCount() > 0) {
-                element.haveBeenAit = true;
+        if (myId != null && myId.isNotEmpty) {
+          final aitSessionList =
+              await AitServer.instance.getAllAitSession(myId);
+          if (!_shouldApplyQueryResult(generation, myId)) {
+            return;
+          }
+          var resultList =
+              convertConversationInfo(_resultData.conversationList)!;
+          List<String> userIdList = [];
+          for (int index = resultList.length - 1; index >= 0; index--) {
+            var element = resultList[index];
+            if (IMKitConfigCenter.deleteTeamSessionWhenLeave &&
+                _haveLeftTeam(element)) {
+              deleteConversation(element);
+              resultList.remove(index);
+            } else {
+              if (IMKitClient.enableAit) {
+                if (aitSessionList.contains(element.getConversationId()) &&
+                    element.getUnreadCount() > 0) {
+                  element.haveBeenAit = true;
+                }
+              }
+              if (element.conversation.type == NIMConversationType.p2p &&
+                  getIt<ContactProvider>().getContactInCache(element.targetId) ==
+                      null) {
+                userIdList.add(element.targetId);
               }
             }
-            if (element.conversation.type == NIMConversationType.p2p &&
-                getIt<ContactProvider>().getContactInCache(element.targetId) ==
-                    null) {
-              userIdList.add(element.targetId);
-            }
           }
+          _conversationList.addAll(resultList);
+          Global.conversationList = _conversationList;
+          _sortConversationList();
+          subscribeP2PUserStatus(resultList);
+          notifyListeners();
+          fetchUserInfo(userIdList);
         }
-        _conversationList.addAll(resultList);
-        Global.conversationList = _conversationList;
-        _sortConversationList();
-        subscribeP2PUserStatus(resultList);
-        notifyListeners();
-        fetchUserInfo(userIdList);
       }
-      _isLoading = false;
+    } finally {
+      if (!_isQueryGenerationStale(generation)) {
+        _isLoading = false;
+      }
+      _logI('queryConversationNextList end');
     }
-    _logI('queryConversationNextList end');
   }
 
   void subscribeP2PUserStatus(List<ConversationInfo>? conversationList) {
