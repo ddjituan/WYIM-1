@@ -116,6 +116,7 @@ class SwitchAccountManager {
         currentAccount == targetAccount) {
       return;
     }
+    Global.conversationViewModel?.clearBeforeAccountSwitch();
     try {
       await IMKitClient.logoutIM();
     } catch (_) {
