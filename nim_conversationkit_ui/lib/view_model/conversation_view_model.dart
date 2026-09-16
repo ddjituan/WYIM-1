@@ -53,6 +53,29 @@ class ConversationViewModel extends ChangeNotifier {
   // 是否正在请求数据
   bool _isLoading = false;
 
+  String? _boundAccountId;
+  int _queryGeneration = 0;
+  int _accountSwitchRetryToken = 0;
+  bool _disposed = false;
+
+  String? get boundAccountId => _boundAccountId;
+
+  /// 账号切换后由外部显式触发刷新，避免仅依赖 loginStatus 时序。
+  void refreshForAccountSwitch([String? accountId]) {
+    final explicitAccountId = _normalizeAccountId(accountId);
+    final nextAccountId = explicitAccountId ?? _resolveActiveAccountId();
+    if (nextAccountId == null) {
+      unawaited(_scheduleAccountSwitchRetry());
+      return;
+    }
+    if (explicitAccountId == null &&
+        _boundAccountId == nextAccountId &&
+        _conversationList.isNotEmpty) {
+      return;
+    }
+    _resetForAccountSwitch(nextAccountId);
+  }
+
   final Map<String, int> _priorityIndexMap;
   late final Comparator<ConversationInfo> _baseComparator;
   final Map<String, NIMMessage> _pendingModifiedLastMessageByConversation = {};
@@ -228,6 +251,43 @@ class ConversationViewModel extends ChangeNotifier {
     return _disposed || generation != _queryGeneration;
   }
 
+  String? _normalizeAccountId(String? accountId) {
+    final normalized = accountId?.trim();
+    if (normalized == null || normalized.isEmpty) {
+      return null;
+    }
+    return normalized;
+  }
+
+  String? _resolveActiveAccountId() {
+    final kitAccount = _normalizeAccountId(IMKitClient.account());
+    if (kitAccount != null) {
+      return kitAccount;
+    }
+    if (getIt.isRegistered<IMLoginService>()) {
+      return _normalizeAccountId(getIt<IMLoginService>().userInfo?.accountId);
+    }
+    return null;
+  }
+
+  Future<void> _scheduleAccountSwitchRetry() async {
+    final retryToken = ++_accountSwitchRetryToken;
+    for (var attempt = 0; attempt < 8; attempt++) {
+      await Future<void>.delayed(Duration(milliseconds: 80 * (attempt + 1)));
+      if (_disposed || retryToken != _accountSwitchRetryToken) {
+        return;
+      }
+      final accountId = _resolveActiveAccountId();
+      if (accountId == null) {
+        continue;
+      }
+      if (_boundAccountId != accountId || _conversationList.isEmpty) {
+        _resetForAccountSwitch(accountId);
+      }
+      return;
+    }
+  }
+
   bool _shouldApplyQueryResult(int generation, [String? accountId]) {
     if (_isQueryGenerationStale(generation)) {
       return false;
@@ -235,7 +295,8 @@ class ConversationViewModel extends ChangeNotifier {
     if (_boundAccountId == null || _boundAccountId!.isEmpty) {
       return false;
     }
-    final resolvedAccountId = accountId ?? IMKitClient.account() ?? _boundAccountId;
+    final resolvedAccountId =
+        accountId ?? IMKitClient.account() ?? _boundAccountId;
     if (resolvedAccountId == null || resolvedAccountId.isEmpty) {
       return false;
     }
@@ -262,25 +323,29 @@ class ConversationViewModel extends ChangeNotifier {
   void _handleLoginStatus(NIMLoginStatus status) {
     switch (status) {
       case NIMLoginStatus.loginStatusLogined:
-        final accountId = IMKitClient.account();
-        if (accountId == null || accountId.isEmpty) {
-          return;
-        }
-        if (_boundAccountId != null && accountId == _boundAccountId) {
-          return;
-        }
-        _resetForAccountSwitch(accountId);
+        refreshForAccountSwitch();
         break;
       case NIMLoginStatus.loginStatusLogout:
       case NIMLoginStatus.loginStatusUnlogin:
-        if (_boundAccountId == null && _conversationList.isEmpty) {
-          return;
-        }
-        _clearConversationListForLogout();
+        _handleLoggedOutStatus();
         break;
       default:
         break;
     }
+  }
+
+  void _handleLoggedOutStatus() {
+    final activeAccountId = _resolveActiveAccountId();
+    if (activeAccountId != null) {
+      _logI(
+          'handleLoggedOutStatus ignored, still logged in as $activeAccountId');
+      refreshForAccountSwitch(activeAccountId);
+      return;
+    }
+    if (_boundAccountId == null && _conversationList.isEmpty) {
+      return;
+    }
+    _clearConversationListForLogout();
   }
 
   void _resetForAccountSwitch(String accountId) {
@@ -315,6 +380,10 @@ class ConversationViewModel extends ChangeNotifier {
 
   _init() {
     _logI('init -->> ');
+    _boundAccountId = _resolveActiveAccountId();
+    subscriptions.add(
+      NimCore.instance.loginService.onLoginStatus.listen(_handleLoginStatus),
+    );
 
     //先拉去一遍，解决会话列表在二级页面，不能监听同步数据的case
     queryConversationList();
@@ -330,7 +399,13 @@ class ConversationViewModel extends ChangeNotifier {
       _logI('loginService onDataSync');
       if (event.type == NIMDataSyncType.nimDataSyncMain &&
           event.state == NIMDataSyncState.nimDataSyncStateCompleted) {
-        queryConversationList();
+        final accountId = _resolveActiveAccountId();
+        if (accountId != null &&
+            (_boundAccountId != accountId || _conversationList.isEmpty)) {
+          _resetForAccountSwitch(accountId);
+        } else {
+          queryConversationList();
+        }
       }
     }));
 
@@ -669,8 +744,13 @@ class ConversationViewModel extends ChangeNotifier {
       _logI('queryConversationList ignored, isLoading=true');
       return;
     }
-    if (_boundAccountId == null && !force) {
-      return;
+    if (_boundAccountId == null) {
+      final activeAccountId = _resolveActiveAccountId();
+      if (activeAccountId != null) {
+        _boundAccountId = activeAccountId;
+      } else if (!force) {
+        return;
+      }
     }
     final generation = _queryGeneration;
     _isLoading = true;
@@ -687,22 +767,22 @@ class ConversationViewModel extends ChangeNotifier {
       if (_resultData != null) {
         _offset = _resultData.offset;
         _finished = _resultData.finished;
-        final myId = IMKitClient.account() ?? _boundAccountId;
+        final myId = _resolveActiveAccountId() ?? _boundAccountId;
         _logI(
             'queryConversationList myId: $myId, offset: $_offset, finished: $_finished');
-        if (myId != null && myId.isNotEmpty) {
-          _logI(
-              'queryConversationList calling AitServer.instance.getAllAitSession');
-          final aitSessionList =
-              await AitServer.instance.getAllAitSession(myId);
-          if (!_shouldApplyQueryResult(generation, myId)) {
-            return;
-          }
-          _logI(
-              'queryConversationList aitSessionList size: ${aitSessionList.length}');
-          var resultList =
-              convertConversationInfo(_resultData.conversationList)!;
-          _logI('queryConversationList size ${resultList.length}');
+        if (myId == null || myId.isEmpty) {
+          return;
+        }
+        _logI(
+            'queryConversationList calling AitServer.instance.getAllAitSession');
+        final aitSessionList = await AitServer.instance.getAllAitSession(myId);
+        if (!_shouldApplyQueryResult(generation, myId)) {
+          return;
+        }
+        _logI(
+            'queryConversationList aitSessionList size: ${aitSessionList.length}');
+        var resultList = convertConversationInfo(_resultData.conversationList)!;
+        _logI('queryConversationList size ${resultList.length}');
 
         for (int index = resultList.length - 1; index >= 0; index--) {
           var element = resultList[index];
@@ -739,9 +819,12 @@ class ConversationViewModel extends ChangeNotifier {
         subscribeP2PUserStatus(resultList);
         notifyListeners();
       }
+    } finally {
+      if (!_isQueryGenerationStale(generation)) {
+        _isLoading = false;
+      }
+      _logI('queryConversationList end');
     }
-    _isLoading = false;
-    _logI('queryConversationList end');
   }
 
   void queryConversationNextList() async {
@@ -795,7 +878,8 @@ class ConversationViewModel extends ChangeNotifier {
                 }
               }
               if (element.conversation.type == NIMConversationType.p2p &&
-                  getIt<ContactProvider>().getContactInCache(element.targetId) ==
+                  getIt<ContactProvider>()
+                          .getContactInCache(element.targetId) ==
                       null) {
                 userIdList.add(element.targetId);
               }
