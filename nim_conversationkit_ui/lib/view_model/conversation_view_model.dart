@@ -453,7 +453,33 @@ class ConversationViewModel extends ChangeNotifier {
         !_shouldHandleAccountScopedEvent()) {
       return;
     }
+    _applyDisplayNamesForUserIds(userIds, markResolved: true);
     _scheduleContactDisplayRefresh();
+  }
+
+  void _applyDisplayNamesForUserIds(
+    List<String> userIds, {
+    bool markResolved = false,
+  }) {
+    if (userIds.isEmpty) {
+      return;
+    }
+    final idSet = userIds.toSet();
+    for (final info in _conversationList) {
+      if (info.conversation.type != NIMConversationType.p2p) {
+        continue;
+      }
+      if (!idSet.contains(info.targetId)) {
+        continue;
+      }
+      info.refreshCachedDisplayName(markResolved: markResolved);
+    }
+  }
+
+  void _primeConversationDisplayNames(List<ConversationInfo> conversations) {
+    for (final info in conversations) {
+      info.refreshCachedDisplayName();
+    }
   }
 
   Future<void> _syncConversationDisplayNames(
@@ -542,6 +568,7 @@ class ConversationViewModel extends ChangeNotifier {
           if (sessionId == userInfo.user.accountId) {
             conversationInfo.conversation.name = userInfo.getName();
             conversationInfo.conversation.avatar = userInfo.user.avatar;
+            conversationInfo.refreshCachedDisplayName();
             changed = true;
           }
         }
@@ -940,6 +967,7 @@ class ConversationViewModel extends ChangeNotifier {
           }
         }
         _sortConversationList();
+        _primeConversationDisplayNames(resultList);
         subscribeP2PUserStatus(resultList);
         notifyListeners();
         unawaited(_syncConversationDisplayNames(resultList));
@@ -1008,6 +1036,7 @@ class ConversationViewModel extends ChangeNotifier {
           _conversationList.addAll(resultList);
           Global.conversationList = _conversationList;
           _sortConversationList();
+          _primeConversationDisplayNames(resultList);
           subscribeP2PUserStatus(resultList);
           notifyListeners();
           unawaited(_syncConversationDisplayNames(resultList));
