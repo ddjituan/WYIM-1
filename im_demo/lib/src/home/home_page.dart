@@ -94,7 +94,6 @@ class HomePageState extends State<HomePage>
 
   GlobalKey<DesktopConversationPageState> _desktopConversationKey =
       GlobalKey<DesktopConversationPageState>();
-  String? _activeDesktopAccountId;
 
   /// 当前选择下标
   int currentIndex = 0;
@@ -378,8 +377,6 @@ class HomePageState extends State<HomePage>
     if (_isDesktop) {
       _showQuickAccountPanel =
           _desktopLayoutPreferences.quickAccountPanelExpanded;
-      _activeDesktopAccountId =
-          IMKitClient.account() ?? _loginService.userInfo?.accountId;
       DesktopNavigatorRegistry.instance.register(this);
     }
     _initializeUserInfoTracking();
@@ -623,30 +620,12 @@ class HomePageState extends State<HomePage>
     if (!mounted) {
       return;
     }
-    if (_isDesktop && status == NIMLoginStatus.loginStatusLogined) {
-      _refreshDesktopConversationOnAccountChanged();
-    }
     final nextTitle = _resolveConversationTitle(status);
 
     Global.loginStatus = status;
     if (Global.conversationTitleNotifier.value != nextTitle) {
       Global.conversationTitleNotifier.value = nextTitle;
     }
-  }
-
-  void _refreshDesktopConversationOnAccountChanged() {
-    final nextAccountId =
-        IMKitClient.account() ?? _loginService.userInfo?.accountId;
-    if (nextAccountId == null || nextAccountId.isEmpty) {
-      return;
-    }
-    if (_activeDesktopAccountId == nextAccountId) {
-      return;
-    }
-    _activeDesktopAccountId = nextAccountId;
-    setState(() {
-      _desktopConversationKey = GlobalKey<DesktopConversationPageState>();
-    });
   }
 
   String account = '';

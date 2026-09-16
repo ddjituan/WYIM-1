@@ -53,6 +53,12 @@ class ConversationViewModel extends ChangeNotifier {
   // 是否正在请求数据
   bool _isLoading = false;
 
+  String? _boundAccountId;
+  int _queryGeneration = 0;
+  bool _disposed = false;
+
+  String? get boundAccountId => _boundAccountId;
+
   final Map<String, int> _priorityIndexMap;
   late final Comparator<ConversationInfo> _baseComparator;
   final Map<String, NIMMessage> _pendingModifiedLastMessageByConversation = {};
@@ -224,8 +230,94 @@ class ConversationViewModel extends ChangeNotifier {
     return conversationList;
   }
 
+  bool _isQueryGenerationStale(int generation) {
+    return _disposed || generation != _queryGeneration;
+  }
+
+  bool _isAccountContextStale([String? accountId]) {
+    if (_disposed) {
+      return true;
+    }
+    final current = accountId ?? IMKitClient.account();
+    if (current == null || current.isEmpty) {
+      return true;
+    }
+    if (_boundAccountId == null) {
+      return false;
+    }
+    return current != _boundAccountId;
+  }
+
+  bool _shouldHandleAccountScopedEvent() {
+    return !_disposed && !_isAccountContextStale();
+  }
+
+  void _resetPaginationState() {
+    _offset = 0;
+    _finished = false;
+    _isLoading = false;
+  }
+
+  void _handleLoginStatus(NIMLoginStatus status) {
+    switch (status) {
+      case NIMLoginStatus.loginStatusLogined:
+        final accountId = IMKitClient.account();
+        if (accountId == null || accountId.isEmpty) {
+          return;
+        }
+        if (_boundAccountId != null && accountId == _boundAccountId) {
+          return;
+        }
+        _resetForAccountSwitch(accountId);
+        break;
+      case NIMLoginStatus.loginStatusLogout:
+      case NIMLoginStatus.loginStatusUnlogin:
+        if (_boundAccountId == null && _conversationList.isEmpty) {
+          return;
+        }
+        _clearConversationListForLogout();
+        break;
+      default:
+        break;
+    }
+  }
+
+  void _resetForAccountSwitch(String accountId) {
+    _logI('resetForAccountSwitch account=$accountId');
+    _boundAccountId = accountId;
+    _queryGeneration++;
+    _resetPaginationState();
+    _conversationList.clear();
+    _topAIUserList.clear();
+    _pendingModifiedLastMessageByConversation.clear();
+    Global.conversationList = _conversationList;
+    _lastUnreadCount = null;
+    notifyListeners();
+    queryConversationList(force: true);
+    if (IMKitClient.enableAi) {
+      queryTopAIUser();
+    }
+  }
+
+  void _clearConversationListForLogout() {
+    _logI('clearConversationListForLogout');
+    _boundAccountId = null;
+    _queryGeneration++;
+    _resetPaginationState();
+    _conversationList.clear();
+    _topAIUserList.clear();
+    _pendingModifiedLastMessageByConversation.clear();
+    Global.conversationList = _conversationList;
+    _lastUnreadCount = null;
+    notifyListeners();
+  }
+
   _init() {
     _logI('init -->> ');
+    _boundAccountId = IMKitClient.account();
+    subscriptions.add(
+      NimCore.instance.loginService.onLoginStatus.listen(_handleLoginStatus),
+    );
 
     //先拉去一遍，解决会话列表在二级页面，不能监听同步数据的case
     queryConversationList();
@@ -288,6 +380,9 @@ class ConversationViewModel extends ChangeNotifier {
     // change observer
     subscriptions
         .add(ConversationRepo.onConversationChanged().listen((event) async {
+      if (!_shouldHandleAccountScopedEvent()) {
+        return;
+      }
       _logI('onConversationChanged ${event.length}');
       List<ConversationInfo>? result = convertConversationInfo(event);
       if (result != null) {
@@ -299,6 +394,9 @@ class ConversationViewModel extends ChangeNotifier {
           // }
         }
         await Future.wait(pendingUpdates);
+        if (!_shouldHandleAccountScopedEvent()) {
+          return;
+        }
         _notifyListenersPostFrame();
         doUnreadCallback();
       }
@@ -306,6 +404,9 @@ class ConversationViewModel extends ChangeNotifier {
 
     // delete observer
     subscriptions.add(ConversationRepo.onConversationDeleted().listen((event) {
+      if (!_shouldHandleAccountScopedEvent()) {
+        return;
+      }
       _logI('onConversationDeleted ${event.length}');
       _deleteItem(event, notify: false);
       _notifyListenersPostFrame();
@@ -315,9 +416,18 @@ class ConversationViewModel extends ChangeNotifier {
     // create observer
     subscriptions
         .add(ConversationRepo.onConversationCreated().listen((event) async {
+      if (!_shouldHandleAccountScopedEvent()) {
+        return;
+      }
       _logI('onConversationCreated ${event.conversationId}');
       if (!(await _isValidConversation(event))) {
+        if (!_shouldHandleAccountScopedEvent()) {
+          return;
+        }
         deleteConversationById(event.conversationId);
+        return;
+      }
+      if (!_shouldHandleAccountScopedEvent()) {
         return;
       }
       ConversationInfo conversationInfo = ConversationInfo(event);
@@ -325,6 +435,9 @@ class ConversationViewModel extends ChangeNotifier {
           IMKitClient.account() != null) {
         conversationInfo.haveBeenAit = await AitServer.instance
             .isAitConversation(event.conversationId, IMKitClient.account()!);
+      }
+      if (!_shouldHandleAccountScopedEvent()) {
+        return;
       }
       _addItem(conversationInfo);
       if (event.type == NIMConversationType.p2p) {
@@ -336,7 +449,7 @@ class ConversationViewModel extends ChangeNotifier {
     // 消息被编辑后，主动刷新对应会话快照，确保会话列表最后一条消息及时更新。
     subscriptions.add(ChatServiceObserverRepo.observeModifyMessage()
         .listen((List<NIMMessage> msgList) async {
-      if (msgList.isEmpty) {
+      if (!_shouldHandleAccountScopedEvent() || msgList.isEmpty) {
         return;
       }
       final conversationIds = <String>{};
@@ -365,7 +478,7 @@ class ConversationViewModel extends ChangeNotifier {
         final updated = await refreshConversationById(cid, notify: false);
         changed = changed || updated;
       }
-      if (changed) {
+      if (changed && _shouldHandleAccountScopedEvent()) {
         _notifyListenersPostFrame();
       }
     }));
@@ -483,6 +596,9 @@ class ConversationViewModel extends ChangeNotifier {
   }
 
   _addItem(ConversationInfo conversationInfo, {bool notify = true}) async {
+    if (!_shouldHandleAccountScopedEvent()) {
+      return;
+    }
     int index = _conversationList
         .indexWhere((element) => element.isSame(conversationInfo));
     if (index > -1) {
@@ -513,6 +629,9 @@ class ConversationViewModel extends ChangeNotifier {
   }
 
   _updateItem(ConversationInfo conversationInfo, {bool notify = true}) async {
+    if (!_shouldHandleAccountScopedEvent()) {
+      return;
+    }
     int index = _conversationList
         .indexWhere((element) => element.isSame(conversationInfo));
     if (index > -1) {
@@ -540,6 +659,9 @@ class ConversationViewModel extends ChangeNotifier {
       if (Platform.isIOS) {
         final conversationUpdated = await ConversationRepo.getConversation(
             conversationInfo.conversation.conversationId);
+        if (!_shouldHandleAccountScopedEvent()) {
+          return;
+        }
         isValid = conversationUpdated.data != null;
       }
       if (isValid) {
@@ -573,130 +695,166 @@ class ConversationViewModel extends ChangeNotifier {
     }
   }
 
-  void queryConversationList() async {
-    _logI('queryConversationList start');
+  void queryConversationList({bool force = false}) async {
+    _logI('queryConversationList start force=$force');
 
-    if (_isLoading) {
+    if (_isLoading && !force) {
       _logI('queryConversationList ignored, isLoading=true');
       return;
     }
+    if (_isAccountContextStale() && !force) {
+      return;
+    }
+    final generation = _queryGeneration;
     _isLoading = true;
-    _logI(
-        'queryConversationList calling ConversationRepo.getConversationList(0, $pageLimit)');
-    final _resultData =
-        await ConversationRepo.getConversationList(0, pageLimit);
-    _logI(
-        'queryConversationList result: ${_resultData != null ? "success" : "null"}');
-    if (_resultData != null) {
-      _offset = _resultData.offset;
-      _finished = _resultData.finished;
-      final myId = IMKitClient.account();
+    try {
       _logI(
-          'queryConversationList myId: $myId, offset: $_offset, finished: $_finished');
-      if (myId != null) {
+          'queryConversationList calling ConversationRepo.getConversationList(0, $pageLimit)');
+      final _resultData =
+          await ConversationRepo.getConversationList(0, pageLimit);
+      if (_isQueryGenerationStale(generation) || _isAccountContextStale()) {
+        return;
+      }
+      _logI(
+          'queryConversationList result: ${_resultData != null ? "success" : "null"}');
+      if (_resultData != null) {
+        _offset = _resultData.offset;
+        _finished = _resultData.finished;
+        final myId = IMKitClient.account();
         _logI(
-            'queryConversationList calling AitServer.instance.getAllAitSession');
-        final aitSessionList = await AitServer.instance.getAllAitSession(myId);
-        _logI(
-            'queryConversationList aitSessionList size: ${aitSessionList.length}');
-        var resultList = convertConversationInfo(_resultData.conversationList)!;
-        _logI('queryConversationList size ${resultList.length}');
+            'queryConversationList myId: $myId, offset: $_offset, finished: $_finished');
+        if (myId != null) {
+          _logI(
+              'queryConversationList calling AitServer.instance.getAllAitSession');
+          final aitSessionList =
+              await AitServer.instance.getAllAitSession(myId);
+          if (_isQueryGenerationStale(generation) ||
+              _isAccountContextStale(myId)) {
+            return;
+          }
+          _logI(
+              'queryConversationList aitSessionList size: ${aitSessionList.length}');
+          var resultList =
+              convertConversationInfo(_resultData.conversationList)!;
+          _logI('queryConversationList size ${resultList.length}');
 
-        for (int index = resultList.length - 1; index >= 0; index--) {
-          var element = resultList[index];
-          if (IMKitConfigCenter.deleteTeamSessionWhenLeave &&
-              _haveLeftTeam(element)) {
-            deleteConversation(element);
-            _logI(
-                'queryConversationList delete left team ${element.getConversationId()}');
-            resultList.remove(index);
-          } else {
-            if (IMKitClient.enableAit) {
-              if (aitSessionList.contains(element.getConversationId()) &&
-                  element.getUnreadCount() > 0) {
-                element.haveBeenAit = true;
+          for (int index = resultList.length - 1; index >= 0; index--) {
+            var element = resultList[index];
+            if (IMKitConfigCenter.deleteTeamSessionWhenLeave &&
+                _haveLeftTeam(element)) {
+              deleteConversation(element);
+              _logI(
+                  'queryConversationList delete left team ${element.getConversationId()}');
+              resultList.remove(index);
+            } else {
+              if (IMKitClient.enableAit) {
+                if (aitSessionList.contains(element.getConversationId()) &&
+                    element.getUnreadCount() > 0) {
+                  element.haveBeenAit = true;
+                }
               }
             }
           }
-        }
-        List<String> onlineUserList = _conversationList
-            .where((conversation) => conversation.isOnline)
-            .map((e) => e.targetId)
-            .toList();
-        _conversationList.clear();
-        _conversationList.addAll(resultList);
-        Global.conversationList = _conversationList;
-        for (var conversation in _conversationList) {
-          if (conversation.conversation.type == NIMConversationType.p2p) {
-            if (onlineUserList.contains(conversation.targetId)) {
-              conversation.isOnline = true;
+          List<String> onlineUserList = _conversationList
+              .where((conversation) => conversation.isOnline)
+              .map((e) => e.targetId)
+              .toList();
+          _conversationList.clear();
+          _conversationList.addAll(resultList);
+          Global.conversationList = _conversationList;
+          for (var conversation in _conversationList) {
+            if (conversation.conversation.type == NIMConversationType.p2p) {
+              if (onlineUserList.contains(conversation.targetId)) {
+                conversation.isOnline = true;
+              }
             }
           }
+          _sortConversationList();
+          subscribeP2PUserStatus(resultList);
+          notifyListeners();
         }
-        _sortConversationList();
-        subscribeP2PUserStatus(resultList);
-        notifyListeners();
       }
+    } finally {
+      if (!_isQueryGenerationStale(generation)) {
+        _isLoading = false;
+      }
+      _logI('queryConversationList end');
     }
-    _isLoading = false;
-    _logI('queryConversationList end');
   }
 
   void queryConversationNextList() async {
+    if (_isAccountContextStale()) {
+      return;
+    }
     int offset = _conversationList.length;
     _logI(
         'queryConversationNextList start, offset: $offset, isLoading: $_isLoading, finished: $_finished');
     if (_isLoading || _finished) {
       return;
     }
+    final generation = _queryGeneration;
     _isLoading = true;
-    _logI(
-        'queryConversationNextList calling ConversationRepo.getConversationList($_offset, $pageLimit)');
-    final _resultData =
-        await ConversationRepo.getConversationList(_offset, pageLimit);
-    _logI(
-        'queryConversationNextList result: ${_resultData != null ? "success" : "null"}');
-    if (_resultData != null) {
-      _offset = _resultData.offset;
-      _finished = _resultData.finished;
-      final myId = IMKitClient.account();
+    try {
       _logI(
-          'queryConversationNextList newOffset: $_offset, finished: $_finished, listSize: ${_resultData.conversationList?.length}');
+          'queryConversationNextList calling ConversationRepo.getConversationList($_offset, $pageLimit)');
+      final _resultData =
+          await ConversationRepo.getConversationList(_offset, pageLimit);
+      if (_isQueryGenerationStale(generation) || _isAccountContextStale()) {
+        return;
+      }
+      _logI(
+          'queryConversationNextList result: ${_resultData != null ? "success" : "null"}');
+      if (_resultData != null) {
+        _offset = _resultData.offset;
+        _finished = _resultData.finished;
+        final myId = IMKitClient.account();
+        _logI(
+            'queryConversationNextList newOffset: $_offset, finished: $_finished, listSize: ${_resultData.conversationList?.length}');
 
-      if (myId != null) {
-        final aitSessionList = await AitServer.instance.getAllAitSession(myId);
-        var resultList = convertConversationInfo(_resultData.conversationList)!;
-        List<String> userIdList = [];
-        for (int index = resultList.length - 1; index >= 0; index--) {
-          var element = resultList[index];
-          if (IMKitConfigCenter.deleteTeamSessionWhenLeave &&
-              _haveLeftTeam(element)) {
-            deleteConversation(element);
-            resultList.remove(index);
-          } else {
-            if (IMKitClient.enableAit) {
-              if (aitSessionList.contains(element.getConversationId()) &&
-                  element.getUnreadCount() > 0) {
-                element.haveBeenAit = true;
+        if (myId != null) {
+          final aitSessionList =
+              await AitServer.instance.getAllAitSession(myId);
+          if (_isQueryGenerationStale(generation) ||
+              _isAccountContextStale(myId)) {
+            return;
+          }
+          var resultList =
+              convertConversationInfo(_resultData.conversationList)!;
+          List<String> userIdList = [];
+          for (int index = resultList.length - 1; index >= 0; index--) {
+            var element = resultList[index];
+            if (IMKitConfigCenter.deleteTeamSessionWhenLeave &&
+                _haveLeftTeam(element)) {
+              deleteConversation(element);
+              resultList.remove(index);
+            } else {
+              if (IMKitClient.enableAit) {
+                if (aitSessionList.contains(element.getConversationId()) &&
+                    element.getUnreadCount() > 0) {
+                  element.haveBeenAit = true;
+                }
+              }
+              if (element.conversation.type == NIMConversationType.p2p &&
+                  getIt<ContactProvider>().getContactInCache(element.targetId) ==
+                      null) {
+                userIdList.add(element.targetId);
               }
             }
-            if (element.conversation.type == NIMConversationType.p2p &&
-                getIt<ContactProvider>().getContactInCache(element.targetId) ==
-                    null) {
-              userIdList.add(element.targetId);
-            }
           }
+          _conversationList.addAll(resultList);
+          Global.conversationList = _conversationList;
+          _sortConversationList();
+          subscribeP2PUserStatus(resultList);
+          notifyListeners();
+          fetchUserInfo(userIdList);
         }
-        _conversationList.addAll(resultList);
-        Global.conversationList = _conversationList;
-        _sortConversationList();
-        subscribeP2PUserStatus(resultList);
-        notifyListeners();
-        fetchUserInfo(userIdList);
       }
-      _isLoading = false;
+    } finally {
+      if (!_isQueryGenerationStale(generation)) {
+        _isLoading = false;
+      }
+      _logI('queryConversationNextList end');
     }
-    _logI('queryConversationNextList end');
   }
 
   void subscribeP2PUserStatus(List<ConversationInfo>? conversationList) {
@@ -921,10 +1079,13 @@ class ConversationViewModel extends ChangeNotifier {
     String conversationId, {
     bool notify = true,
   }) async {
-    if (conversationId.isEmpty) {
+    if (conversationId.isEmpty || !_shouldHandleAccountScopedEvent()) {
       return false;
     }
     final result = await ConversationRepo.getConversation(conversationId);
+    if (!_shouldHandleAccountScopedEvent()) {
+      return false;
+    }
     final data = result.data;
     if (data == null) {
       return false;
@@ -947,10 +1108,15 @@ class ConversationViewModel extends ChangeNotifier {
 
   @override
   void dispose() {
+    _disposed = true;
+    _queryGeneration++;
     _logI('dispose');
     _unreadCallbackDebounce?.cancel();
     for (var element in subscriptions) {
       element?.cancel();
+    }
+    if (Global.conversationViewModel == this) {
+      Global.conversationViewModel = null;
     }
     super.dispose();
   }
