@@ -771,9 +771,7 @@ class _ChatKitMessageMoneyItemState extends State<ChatKitMessageMoneyItem> {
   String _transferAmountText() {
     if (_isGroupTransfer) {
       if (money.isReceiveEvent) {
-        final fromName = _resolvedTargetName.isNotEmpty
-            ? _resolvedTargetName
-            : (money.receiverId ?? '');
+        final fromName = _transferSenderLabel;
         if (money.amount.isNotEmpty) {
           return S.of().moneyBubbleGroupTransferFromAmount(
                 fromName,
