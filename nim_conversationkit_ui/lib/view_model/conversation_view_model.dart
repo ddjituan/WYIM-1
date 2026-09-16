@@ -54,27 +54,47 @@ class ConversationViewModel extends ChangeNotifier {
   bool _isLoading = false;
 
   String? _boundAccountId;
+  String? _pendingTargetAccountId;
   int _queryGeneration = 0;
   int _accountSwitchRetryToken = 0;
+  bool _isAccountTransitioning = false;
   bool _disposed = false;
 
   String? get boundAccountId => _boundAccountId;
 
   /// 账号切换开始前立即清空列表，避免登出过程中仍显示旧会话。
-  void clearBeforeAccountSwitch() {
+  void clearBeforeAccountSwitch([String? targetAccountId]) {
     _accountSwitchRetryToken++;
+    _isAccountTransitioning = true;
+    _pendingTargetAccountId = _normalizeAccountId(targetAccountId);
     if (getIt.isRegistered<ContactProvider>()) {
       getIt<ContactProvider>().cleanCache();
     }
     _clearConversationListForLogout();
   }
 
+  /// 账号切换失败或中断时结束过渡期，按当前登录态恢复列表。
+  void cancelAccountSwitchTransition() {
+    _isAccountTransitioning = false;
+    _pendingTargetAccountId = null;
+    final accountId = _resolveActiveAccountId();
+    if (accountId != null &&
+        (_boundAccountId != accountId || _conversationList.isEmpty)) {
+      _resetForAccountSwitch(accountId);
+    }
+  }
+
   /// 账号切换后由外部显式触发刷新，避免仅依赖 loginStatus 时序。
   void refreshForAccountSwitch([String? accountId]) {
     final explicitAccountId = _normalizeAccountId(accountId);
+    if (_isAccountTransitioning && explicitAccountId == null) {
+      return;
+    }
     final nextAccountId = explicitAccountId ?? _resolveActiveAccountId();
     if (nextAccountId == null) {
-      unawaited(_scheduleAccountSwitchRetry());
+      if (!_isAccountTransitioning) {
+        unawaited(_scheduleAccountSwitchRetry());
+      }
       return;
     }
     if (explicitAccountId == null &&
@@ -280,10 +300,16 @@ class ConversationViewModel extends ChangeNotifier {
   }
 
   Future<void> _scheduleAccountSwitchRetry() async {
+    if (_isAccountTransitioning) {
+      return;
+    }
     final retryToken = ++_accountSwitchRetryToken;
     for (var attempt = 0; attempt < 8; attempt++) {
       await Future<void>.delayed(Duration(milliseconds: 80 * (attempt + 1)));
       if (_disposed || retryToken != _accountSwitchRetryToken) {
+        return;
+      }
+      if (_isAccountTransitioning) {
         return;
       }
       final accountId = _resolveActiveAccountId();
@@ -298,6 +324,9 @@ class ConversationViewModel extends ChangeNotifier {
   }
 
   bool _shouldApplyQueryResult(int generation, [String? accountId]) {
+    if (_isAccountTransitioning) {
+      return false;
+    }
     if (_isQueryGenerationStale(generation)) {
       return false;
     }
@@ -313,7 +342,10 @@ class ConversationViewModel extends ChangeNotifier {
   }
 
   bool _shouldHandleAccountScopedEvent() {
-    if (_disposed || _boundAccountId == null || _boundAccountId!.isEmpty) {
+    if (_disposed ||
+        _isAccountTransitioning ||
+        _boundAccountId == null ||
+        _boundAccountId!.isEmpty) {
       return false;
     }
     final current = IMKitClient.account();
@@ -344,6 +376,9 @@ class ConversationViewModel extends ChangeNotifier {
   }
 
   void _handleLoggedOutStatus() {
+    if (_isAccountTransitioning) {
+      return;
+    }
     final activeAccountId = _resolveActiveAccountId();
     if (activeAccountId != null) {
       _logI(
@@ -359,6 +394,8 @@ class ConversationViewModel extends ChangeNotifier {
 
   void _resetForAccountSwitch(String accountId) {
     _logI('resetForAccountSwitch account=$accountId');
+    _isAccountTransitioning = false;
+    _pendingTargetAccountId = null;
     _boundAccountId = accountId;
     _queryGeneration++;
     _resetPaginationState();
@@ -448,19 +485,25 @@ class ConversationViewModel extends ChangeNotifier {
     // 会话列表同步完成（仅保证列表完整性，会话具体信息如 name 需等待其他同步回调）
     subscriptions.add(ConversationRepo.onSyncFinished().listen((event) {
       _logI('conversationService onSyncFinished');
+      if (_isAccountTransitioning || _boundAccountId == null) {
+        return;
+      }
       queryConversationList();
     }));
 
     // 主数据同步完成（包含 P2P 数据，iOS 不包含群信息）
     subscriptions.add(NimCore.instance.loginService.onDataSync.listen((event) {
       _logI('loginService onDataSync');
+      if (_isAccountTransitioning) {
+        return;
+      }
       if (event.type == NIMDataSyncType.nimDataSyncMain &&
           event.state == NIMDataSyncState.nimDataSyncStateCompleted) {
         final accountId = _resolveActiveAccountId();
         if (accountId != null &&
             (_boundAccountId != accountId || _conversationList.isEmpty)) {
           _resetForAccountSwitch(accountId);
-        } else {
+        } else if (_boundAccountId != null) {
           queryConversationList();
         }
       }
@@ -470,6 +513,9 @@ class ConversationViewModel extends ChangeNotifier {
     subscriptions
         .add(NimCore.instance.teamService.onSyncFinished.listen((event) {
       _logI('teamService onSyncFinished');
+      if (_isAccountTransitioning || _boundAccountId == null) {
+        return;
+      }
       if (Platform.isIOS) {
         queryConversationList();
       }
@@ -803,26 +849,25 @@ class ConversationViewModel extends ChangeNotifier {
   void queryConversationList() async {
     _logI('queryConversationList start');
 
-    if (_isLoading) {
+    if (_isAccountTransitioning) {
+      return;
+    }
+    if (_isLoading && !force) {
       _logI('queryConversationList ignored, isLoading=true');
       return;
     }
     if (_boundAccountId == null) {
-      final activeAccountId = _resolveActiveAccountId();
-      if (activeAccountId != null) {
-        _boundAccountId = activeAccountId;
-      } else if (!force) {
-        return;
-      }
+      return;
     }
     final generation = _queryGeneration;
+    final queryAccountId = _boundAccountId;
     _isLoading = true;
     try {
       _logI(
           'queryConversationList calling ConversationRepo.getConversationList(0, $pageLimit)');
       final _resultData =
           await ConversationRepo.getConversationList(0, pageLimit);
-      if (!_shouldApplyQueryResult(generation)) {
+      if (!_shouldApplyQueryResult(generation, queryAccountId)) {
         return;
       }
       _logI(
@@ -830,7 +875,7 @@ class ConversationViewModel extends ChangeNotifier {
       if (_resultData != null) {
         _offset = _resultData.offset;
         _finished = _resultData.finished;
-        final myId = _resolveActiveAccountId() ?? _boundAccountId;
+        final myId = queryAccountId;
         _logI(
             'queryConversationList myId: $myId, offset: $_offset, finished: $_finished');
         if (myId == null || myId.isEmpty) {
@@ -892,7 +937,9 @@ class ConversationViewModel extends ChangeNotifier {
   }
 
   void queryConversationNextList() async {
-    if (_boundAccountId == null || _boundAccountId!.isEmpty) {
+    if (_isAccountTransitioning ||
+        _boundAccountId == null ||
+        _boundAccountId!.isEmpty) {
       return;
     }
     int offset = _conversationList.length;
