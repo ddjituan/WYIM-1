@@ -434,6 +434,43 @@ class ConversationViewModel extends ChangeNotifier {
         .toList();
   }
 
+  Future<void> _enrichFriendContacts(List<String> userIds) async {
+    if (!getIt.isRegistered<ContactProvider>()) {
+      return;
+    }
+    final provider = getIt<ContactProvider>();
+    final pending = userIds
+        .where((userId) => provider.getContactInCache(userId)?.friend == null)
+        .toList();
+    if (pending.isEmpty) {
+      return;
+    }
+    try {
+      final friendMap =
+          (await NimCore.instance.friendService.checkFriend(pending)).data ??
+              {};
+      for (final userId in pending) {
+        if (!_shouldHandleAccountScopedEvent()) {
+          return;
+        }
+        if (friendMap[userId] != true) {
+          continue;
+        }
+        try {
+          await provider.getContact(
+            userId,
+            needFriend: true,
+            needRefresh: true,
+          );
+        } catch (_) {
+          // 单个用户资料拉取失败不影响其余会话展示。
+        }
+      }
+    } catch (_) {
+      // 好友关系批量校验失败时，保留昵称展示。
+    }
+  }
+
   Future<void> _syncDisplayNamesByUserIds(List<String> userIds) async {
     if (!_shouldHandleAccountScopedEvent() || userIds.isEmpty) {
       return;
@@ -441,9 +478,10 @@ class ConversationViewModel extends ChangeNotifier {
     if (!getIt.isRegistered<ContactProvider>()) {
       return;
     }
-    final syncToken = ++_displayNameSyncToken;
+    final syncToken = _displayNameSyncToken;
     try {
       await getIt<ContactProvider>().fetchUserList(userIds);
+      await _enrichFriendContacts(userIds);
     } catch (_) {
       return;
     }
@@ -581,8 +619,11 @@ class ConversationViewModel extends ChangeNotifier {
         if (!_shouldHandleAccountScopedEvent()) {
           return;
         }
-        // SDK 同步好友列表时会 cleanCache，需补拉会话中非好友的用户资料。
-        unawaited(_syncConversationDisplayNames(_conversationList));
+        final userIds = _collectP2PUserIds(_conversationList);
+        // 好友列表同步完成后立即用备注刷新展示名，再补拉非好友资料。
+        _applyDisplayNamesForUserIds(userIds, markResolved: true);
+        _scheduleContactDisplayRefresh();
+        unawaited(_syncDisplayNamesByUserIds(userIds));
       }));
     }
     // }
