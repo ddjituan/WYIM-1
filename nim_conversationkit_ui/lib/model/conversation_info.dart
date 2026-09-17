@@ -122,15 +122,16 @@ class ConversationInfo {
 
   String getName() {
     if (conversation.type == NIMConversationType.p2p) {
-      final cached = _cachedDisplayName?.trim();
-      if (cached?.isNotEmpty == true) {
-        return cached!;
-      }
-
+      // 联系人缓存（含备注）更新后应优先于已缓存的昵称展示。
       final resolved = _resolveP2PDisplayName();
       if (resolved != null) {
         _cachedDisplayName = resolved;
         return resolved;
+      }
+
+      final cached = _cachedDisplayName?.trim();
+      if (cached?.isNotEmpty == true && !_isMaskedDisplayName(cached!)) {
+        return cached!;
       }
 
       if (!_displayNameResolved) {
