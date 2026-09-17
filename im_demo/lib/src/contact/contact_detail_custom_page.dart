@@ -545,7 +545,6 @@ class _ContactDetailCustomPageState extends State<ContactDetailCustomPage> {
     final displayNickname = nickname?.isNotEmpty == true
         ? nickname!
         : DisplayNameHelper.maskAccount(accountId);
-    final maskedAccountId = DisplayNameHelper.maskAccount(accountId);
     final isSystemAccount = contact.user.gender == CustomUserType.system;
     final isEnterpriseAccount = enterpriseAccount != null;
     final showId = contact.user.gender != CustomUserType.system &&
@@ -641,7 +640,7 @@ class _ContactDetailCustomPageState extends State<ContactDetailCustomPage> {
                       ],
                       if (showId && accountId.isNotEmpty) ...[
                         Text(
-                          s.contactIdLabel(maskedAccountId),
+                          s.contactIdLabel(accountId),
                           style: const TextStyle(
                             fontSize: 14,
                             color: CommonColors.color_999999,
