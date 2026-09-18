@@ -45,7 +45,6 @@ import 'package:nim_chatkit/repo/contact_repo.dart';
 import 'package:nim_chatkit/repo/team_repo.dart';
 import 'package:nim_contactkit_ui/page/contact_page.dart';
 import 'package:nim_chatkit/repo/conversation_repo.dart';
-import 'package:nim_contactkit_ui/page/viewmodel/validation_application_viewmodel.dart';
 import 'package:nim_contactkit_ui/l10n/S.dart' as ContactKitS;
 import 'package:nim_conversationkit_ui/conversation_kit_client.dart';
 import 'package:nim_conversationkit_ui/page/conversation_page.dart';
@@ -118,6 +117,8 @@ class HomePageState extends State<HomePage>
 
   StreamSubscription<List<NIMMessage>>? _messageSubscription;
   StreamSubscription<int>? _contactUnreadSubscription;
+  StreamSubscription<NIMFriendAddApplication>? _friendAddApplicationSubscription;
+  StreamSubscription<NIMTeamJoinActionInfo>? _teamJoinActionSubscription;
   StreamSubscription<int>? _teamUnreadSubscription;
   StreamSubscription<MessageNotificationPayload>?
       _localNotificationSubscription;
@@ -243,21 +244,6 @@ class HomePageState extends State<HomePage>
     });
     _contactUnreadSubscription =
         ContactRepo.addApplicationUnreadCountNotifier.listen((count) {
-      var viewModel = ValidationMessageViewModel();
-      viewModel.init();
-      List<ValidationFriendMessageMerged> friendMessages =
-          viewModel.friendAddApplications
-              .where(
-                (e) => !(e.lastMsg.status ==
-                        NIMFriendAddApplicationStatus
-                            .nimFriendAddApplicationStatusDirectAdd &&
-                    e.lastMsg.applicantAccountId == IMKitClient.account()),
-              )
-              .toList();
-      final newCount = friendMessages.where((e) => e.unread).length;
-      if (newCount > contactUnreadCount) {
-        NotificationSoundPlayer.instance.playAlertSound();
-      }
       if (!mounted) {
         contactUnreadCount = count;
       } else {
@@ -267,12 +253,20 @@ class HomePageState extends State<HomePage>
       }
       _updateAppBadge();
     });
+    _friendAddApplicationSubscription =
+        ContactRepo.registerFriendAddApplicationObserver().listen((event) {
+      if (!_shouldNotifyFriendApplication(event)) {
+        return;
+      }
+      unawaited(_triggerGeneralAlertFeedback());
+    });
+    _teamJoinActionSubscription =
+        NimCore.instance.teamService.onReceiveTeamJoinActionInfo.listen((_) {
+      unawaited(_triggerGeneralAlertFeedback());
+    });
     _teamUnreadSubscription = TeamRepo.teamActionsUnreadCountNotifier.listen((
       count,
     ) {
-      if (count > teamActionsUnreadCount) {
-        NotificationSoundPlayer.instance.playAlertSound();
-      }
       if (!mounted) {
         teamActionsUnreadCount = count;
       } else {
@@ -282,6 +276,56 @@ class HomePageState extends State<HomePage>
       }
       _updateAppBadge();
     });
+  }
+
+  bool _shouldNotifyFriendApplication(NIMFriendAddApplication event) {
+    final accountId = IMKitClient.account();
+    if (accountId == null || accountId.isEmpty) {
+      return false;
+    }
+    if (event.recipientAccountId != accountId) {
+      return false;
+    }
+    if (event.status ==
+            NIMFriendAddApplicationStatus
+                .nimFriendAddApplicationStatusDirectAdd &&
+        event.applicantAccountId == accountId) {
+      return false;
+    }
+    if (ContactRepo.isVerifyPageOpen) {
+      return false;
+    }
+    return true;
+  }
+
+  Future<void> _triggerGeneralAlertFeedback() async {
+    if (!_canTriggerMessageFeedback()) {
+      return;
+    }
+    final config = await NotificationAndSoundSettingsStore.load();
+    final shouldPlaySound = _isAppForeground
+        ? _shouldPlayGeneralForegroundAlert(config)
+        : _shouldPlayGeneralBackgroundAlert(config);
+    final shouldVibrate =
+        _isAppForeground && _shouldPlayGeneralForegroundVibrate(config);
+    if (shouldPlaySound) {
+      await NotificationSoundPlayer.instance.playAlertSound();
+    }
+    if (shouldVibrate) {
+      NotificationVibrator.instance.vibrate();
+    }
+  }
+
+  bool _shouldPlayGeneralForegroundAlert(NotificationAndSoundConfig config) {
+    return config.foregroundNotification && config.foregroundSound;
+  }
+
+  bool _shouldPlayGeneralBackgroundAlert(NotificationAndSoundConfig config) {
+    return config.backgroundNotification && config.backgroundSound;
+  }
+
+  bool _shouldPlayGeneralForegroundVibrate(NotificationAndSoundConfig config) {
+    return config.foregroundNotification && config.foregroundVibrate;
   }
 
   Future<dynamic> _handleMethodCall(MethodCall call) async {
@@ -837,6 +881,8 @@ class HomePageState extends State<HomePage>
   void dispose() {
     _messageSubscription?.cancel();
     _contactUnreadSubscription?.cancel();
+    _friendAddApplicationSubscription?.cancel();
+    _teamJoinActionSubscription?.cancel();
     _teamUnreadSubscription?.cancel();
     _localNotificationSubscription?.cancel();
     _onKickedOfflineSubscription?.cancel();
