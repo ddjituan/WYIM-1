@@ -6,6 +6,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
+import 'package:nim_chatkit/im_kit_client.dart';
 import 'package:nim_chatkit/im_kit_config_center.dart';
 import 'package:nim_chatkit/manager/subscription_manager.dart';
 import 'package:nim_chatkit/model/contact_info.dart';
@@ -114,28 +115,27 @@ class ContactViewModel extends ChangeNotifier {
       print("ContactViewModel contact added ${event.accountId}");
     }));
 
+    subscriptions.add(ContactRepo.addApplicationUnreadCountNotifier.listen((count) {
+      if (count == 0 || count >= _friendAddApplicationCount) {
+        _friendAddApplicationCount = count;
+        unReadCount = _friendAddApplicationCount + _teamActionUnReadCount;
+        notifyListeners();
+      }
+    }));
+
     //处理好友申请未读数
     subscriptions
         .add(ContactRepo.registerFriendAddApplicationObserver().listen((event) {
-      ContactRepo.getAddApplicationUnreadCount().then((value) {
-        print("ContactViewModel friendAddApplicationUnreadCount:${value.data}");
-        if (value.isSuccess && value.data != null) {
-          _friendAddApplicationCount = value.data!;
-          unReadCount = _friendAddApplicationCount + _teamActionUnReadCount;
-        }
+      if (_shouldCountIncomingFriendApplication(event)) {
+        _friendAddApplicationCount++;
+        unReadCount = _friendAddApplicationCount + _teamActionUnReadCount;
         notifyListeners();
-      });
+      }
+      _syncFriendApplicationUnreadCountFromServer();
     }));
     subscriptions
         .add(ContactRepo.registerFriendAddRejectedObserver().listen((event) {
-      ContactRepo.getAddApplicationUnreadCount().then((value) {
-        print("ContactViewModel friendAddApplicationUnreadCount:${value.data}");
-        if (value.isSuccess && value.data != null) {
-          _friendAddApplicationCount = value.data!;
-          unReadCount = _friendAddApplicationCount + _teamActionUnReadCount;
-        }
-        notifyListeners();
-      });
+      _syncFriendApplicationUnreadCountFromServer();
     }));
     //监听好友删除回调
     subscriptions
@@ -189,6 +189,29 @@ class ContactViewModel extends ChangeNotifier {
     initListener();
     fetchContacts();
     featSystemUnreadCount();
+  }
+
+  bool _shouldCountIncomingFriendApplication(NIMFriendAddApplication event) {
+    final accountId = IMKitClient.account();
+    if (accountId == null || accountId.isEmpty) {
+      return false;
+    }
+    if (event.recipientAccountId != accountId) {
+      return false;
+    }
+    if (event.status ==
+            NIMFriendAddApplicationStatus
+                .nimFriendAddApplicationStatusDirectAdd &&
+        event.applicantAccountId == accountId) {
+      return false;
+    }
+    return true;
+  }
+
+  void _syncFriendApplicationUnreadCountFromServer() {
+    Future.delayed(const Duration(milliseconds: 500), () {
+      ContactRepo.getAddApplicationUnreadCount();
+    });
   }
 
   void featSystemUnreadCount() async {
