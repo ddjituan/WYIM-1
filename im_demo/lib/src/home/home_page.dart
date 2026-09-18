@@ -243,27 +243,26 @@ class HomePageState extends State<HomePage>
         _updateAppBadge();
       }
     });
+    unawaited(ContactRepo.getAddApplicationUnreadCount());
+    unawaited(TeamRepo.getTeamActionsUnreadCount());
     _contactUnreadSubscription =
         ContactRepo.addApplicationUnreadCountNotifier.listen((count) {
-      if (!mounted) {
-        contactUnreadCount = count;
-      } else {
-        setState(() {
-          contactUnreadCount = count;
-        });
-      }
-      _updateAppBadge();
+      _applyContactUnreadCountFromNotifier(count);
     });
     _friendAddApplicationSubscription =
         ContactRepo.registerFriendAddApplicationObserver().listen((event) {
-      if (!_shouldNotifyFriendApplication(event)) {
-        return;
+      if (_isIncomingFriendApplication(event)) {
+        _incrementContactUnreadCount();
+        unawaited(_syncFriendApplicationUnreadCountFromServer());
       }
-      unawaited(_triggerGeneralAlertFeedback());
+      if (_shouldNotifyFriendApplication(event)) {
+        unawaited(_triggerGeneralAlertFeedback());
+      }
     });
     _teamJoinActionSubscription =
         NimCore.instance.teamService.onReceiveTeamJoinActionInfo.listen((_) {
       unawaited(_triggerGeneralAlertFeedback());
+      unawaited(TeamRepo.getTeamActionsUnreadCount());
     });
     _teamUnreadSubscription = TeamRepo.teamActionsUnreadCountNotifier.listen((
       count,
@@ -279,7 +278,7 @@ class HomePageState extends State<HomePage>
     });
   }
 
-  bool _shouldNotifyFriendApplication(NIMFriendAddApplication event) {
+  bool _isIncomingFriendApplication(NIMFriendAddApplication event) {
     final accountId = IMKitClient.account();
     if (accountId == null || accountId.isEmpty) {
       return false;
@@ -293,10 +292,42 @@ class HomePageState extends State<HomePage>
         event.applicantAccountId == accountId) {
       return false;
     }
-    if (ContactRepo.isVerifyPageOpen) {
-      return false;
-    }
     return true;
+  }
+
+  bool _shouldNotifyFriendApplication(NIMFriendAddApplication event) {
+    return _isIncomingFriendApplication(event) &&
+        !ContactRepo.isVerifyPageOpen;
+  }
+
+  void _incrementContactUnreadCount() {
+    if (!mounted) {
+      contactUnreadCount++;
+    } else {
+      setState(() {
+        contactUnreadCount++;
+      });
+    }
+    _updateAppBadge();
+  }
+
+  void _applyContactUnreadCountFromNotifier(int count) {
+    if (count != 0 && count < contactUnreadCount) {
+      return;
+    }
+    if (!mounted) {
+      contactUnreadCount = count;
+    } else {
+      setState(() {
+        contactUnreadCount = count;
+      });
+    }
+    _updateAppBadge();
+  }
+
+  Future<void> _syncFriendApplicationUnreadCountFromServer() async {
+    await Future.delayed(const Duration(milliseconds: 500));
+    await ContactRepo.getAddApplicationUnreadCount();
   }
 
   Future<void> _triggerGeneralAlertFeedback() async {
