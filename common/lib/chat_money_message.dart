@@ -612,12 +612,38 @@ class ChatMoneyMessage {
     return false;
   }
 
-  /// 已领取红包：按消息发送时间超过 24 小时视为过期。
+  /// 业务创建时间（红包/转账 `created_ts`），缺失时回退消息 `createdAt`。
+  int get businessCreatedTs {
+    final fromRedPacket = _readCreatedTsFromMap(extra?['red_packet']);
+    if (fromRedPacket != null && fromRedPacket > 0) {
+      return fromRedPacket;
+    }
+    final transferDoc = extra?['transfer_doc'];
+    final fromTransfer = _readCreatedTsFromMap(transferDoc);
+    if (fromTransfer != null && fromTransfer > 0) {
+      return fromTransfer;
+    }
+    final fromExtra = normalizeEpochMsOrNull(_toInt(extra?['created_ts']));
+    if (fromExtra != null && fromExtra > 0) {
+      return fromExtra;
+    }
+    return createdAt > 0 ? createdAt : 0;
+  }
+
+  static int? _readCreatedTsFromMap(dynamic value) {
+    if (value is! Map) {
+      return null;
+    }
+    return normalizeEpochMsOrNull(_toInt(value['created_ts']));
+  }
+
+  /// 已领取红包：按创建时间 `created_ts` 超过 24 小时视为过期。
   bool isRedPacketExpiredAfterSendTime() {
-    if (createdAt <= 0) {
+    final ts = businessCreatedTs;
+    if (ts <= 0) {
       return false;
     }
-    final expireAt = normalizeEpochMs(createdAt) +
+    final expireAt = normalizeEpochMs(ts) +
         redPacketClaimedExpireDuration.inMilliseconds;
     return DateTime.now().millisecondsSinceEpoch > expireAt;
   }
@@ -631,7 +657,7 @@ class ChatMoneyMessage {
       return true;
     }
     if (hasAnyRedPacketClaimInline) {
-      if (createdAt > 0) {
+      if (businessCreatedTs > 0) {
         return isRedPacketExpiredAfterSendTime();
       }
     }
@@ -1118,9 +1144,14 @@ class ChatMoneyMessage {
 
     _RedPacketRuntimeStateCache.save(this, updatedState);
 
+    final previousPacket = extra?['red_packet'];
+    final packetPayload = <String, dynamic>{
+      if (previousPacket is Map) ...Map<String, dynamic>.from(previousPacket),
+      ...updatedState.toMap(),
+    };
     final extraMap = <String, dynamic>{
       ...?extra,
-      'red_packet': updatedState.toMap(),
+      'red_packet': packetPayload,
     };
 
     return ChatMoneyMessage(
@@ -1270,8 +1301,9 @@ class ChatMoneyMessage {
     if (state == null) {
       return null;
     }
-    final int createdAt =
-        fallbackCreateTime ?? DateTime.now().millisecondsSinceEpoch;
+    final int createdAt = normalizeEpochMsOrNull(_toInt(json['created_ts'])) ??
+        fallbackCreateTime ??
+        DateTime.now().millisecondsSinceEpoch;
     final senderId = state.username;
     if (senderId.isEmpty) {
       return null;
@@ -1327,8 +1359,9 @@ class ChatMoneyMessage {
         (state.isEmpty || state == transferStateCreated)) {
       state = transferStateRejected;
     }
-    final createdAt =
-        fallbackCreateTime ?? DateTime.now().millisecondsSinceEpoch;
+    final createdAt = normalizeEpochMsOrNull(_toInt(json['created_ts'])) ??
+        fallbackCreateTime ??
+        DateTime.now().millisecondsSinceEpoch;
     final expiredTs = ChatMoneyMessage.normalizeEpochMsOrNull(
       _toInt(json['expired_ts']),
     );
@@ -1415,8 +1448,8 @@ class ChatMoneyMessage {
         ? '${senderId}_$now'
         : businessIdRaw;
 
-    final int createdAt =
-        _toInt(data[_keyCreatedAt]) ??
+    final int createdAt = normalizeEpochMsOrNull(_toInt(data['created_ts'])) ??
+        normalizeEpochMsOrNull(_toInt(data[_keyCreatedAt])) ??
         fallbackCreateTime ??
         DateTime.now().millisecondsSinceEpoch;
 
