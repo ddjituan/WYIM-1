@@ -302,7 +302,10 @@ class _WeChatTransferReceivePageState extends State<WeChatTransferReceivePage> {
         '${two(dt.hour)}:${two(dt.minute)}:${two(dt.second)}';
   }
 
-  int? get _transferTimeMs => widget.money.createdAt;
+  int? get _transferTimeMs {
+    final ts = widget.money.businessCreatedTs;
+    return ts > 0 ? ts : null;
+  }
 
   int? get _receiveTimeMs {
     if (_localReceiveTimeMs != null) {

@@ -433,7 +433,7 @@ class WeChatRedPacketDetailPage extends StatelessWidget {
                   isFullyClaimed: isFullyClaimed,
                   isGroupLuckOrNormal: isGroupLuckOrNormal,
                   receivers: receivers,
-                  sendTs: money.createdAt,
+                  sendTs: money.businessCreatedTs,
                 ),
                 style: const TextStyle(
                   fontSize: 13,
