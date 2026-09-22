@@ -29,7 +29,7 @@ class Global {
   static bool enableMoneyFeatures = true;
 
   /// 为 false 时隐藏会员等级展示（昵称前缀、等级样式及「角色等级」入口）。
-  static bool enableMemberLevelFuture = true;
+  static bool enableMemberLevelFuture = false;
 
   static NIMServerConfig? get serverConfig => isOut
       ? NIMServerConfig(
