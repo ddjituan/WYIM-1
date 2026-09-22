@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:common/global.dart';
 import 'package:common/utils/display_name_helper.dart';
 import 'package:flutter/material.dart';
 import 'package:netease_common_ui/utils/color_utils.dart';
@@ -93,12 +94,22 @@ class MemberLevelName extends StatelessWidget {
           color: CommonColors.color_333333,
           fontWeight: FontWeight.bold,
         );
-    final resolvedLevel = MemberLevel.parse(level);
-    final bool shouldPrefixUserLevel = showLevelLabel && resolvedLevel != null;
     final resolvedName = DisplayNameHelper.resolve(
       displayName: name,
       accountId: accountId,
     );
+    if (!Global.enableMemberLevelFuture) {
+      return _wrapSelection(
+        Text(
+          resolvedName,
+          overflow: overflow,
+          maxLines: maxLines,
+          style: style,
+        ),
+      );
+    }
+    final resolvedLevel = MemberLevel.parse(level);
+    final bool shouldPrefixUserLevel = showLevelLabel && resolvedLevel != null;
     final displayName = shouldPrefixUserLevel
         ? '${MemberLevel.label(resolvedLevel)}·$resolvedName'
         : resolvedName;
