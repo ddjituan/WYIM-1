@@ -805,22 +805,23 @@ class _PersonalInfoPage extends StatelessWidget {
                 },
               ),
             ),
-            CardBackground(
-              child: ListTile(
-                title: const Text('角色等级'),
-                trailing: Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [arrow],
+            if (Global.enableMemberLevelFuture)
+              CardBackground(
+                child: ListTile(
+                  title: const Text('角色等级'),
+                  trailing: Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [arrow],
+                  ),
+                  onTap: () {
+                    NavigationHelper.pushPage(
+                      context,
+                      (_) => const RoleLevelPage(),
+                    );
+                  },
                 ),
-                onTap: () {
-                  NavigationHelper.pushPage(
-                    context,
-                    (_) => const RoleLevelPage(),
-                  );
-                },
               ),
-            ),
           ]
           // const SizedBox(
           //   height: 8,
