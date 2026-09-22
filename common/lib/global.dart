@@ -10,7 +10,7 @@ import 'package:nim_core_v2/nim_core.dart';
 class Global {
   static String appName = "TAPTAP";
 
-  static String appVersion = "092101";
+  static String appVersion = "092301";
 
   static late String appBundleId;
 
@@ -27,6 +27,9 @@ class Global {
   static bool enableVoiceToText = false;
 
   static bool enableMoneyFeatures = false;
+
+  /// 为 false 时隐藏会员等级展示（昵称前缀、等级样式及「角色等级」入口）。
+  static bool enableMemberLevelFuture = true;
 
   static NIMServerConfig? get serverConfig => isOut
       ? NIMServerConfig(
