@@ -14,7 +14,7 @@ import 'package:netease_common_ui/base/default_language.dart';
 
 class IMDemoConfig {
   //云信IM appKey
-  static const AppKey = 'b1b99af99d90bc22366cd48ebacf8e5f'; // 1
+  static const AppKey = '37c1fa5dc36eb024020b73019a608bcf'; // 1
 
   //高德Android Key
   static const AMapAndroid = 'your amap android key';
@@ -83,7 +83,7 @@ class NIMSDKOptionsConfig {
         shouldSyncStickTopSessionInfos: true,
         enableTeamMessageReadReceipt: true,
         sdkRootDir: '${directory.path}/NIMFlutter',
-        apnsCername: 'jichuangios',
+        apnsCername: 'weiyangios',
         pkCername: '',
         shouldConsiderRevokedMessageUnreadCount: true,
         shouldSyncUnreadCount: true,
@@ -123,19 +123,19 @@ class NIMSDKOptionsConfig {
     final config = await ConfigRepo.getStatusBarNotificationConfig();
     if (config == null) {
       return NIMStatusBarNotificationConfig(
-        notificationEntranceClassName: 'com.jichuang.chat.MainActivity',
+        notificationEntranceClassName: 'com.weiyang.chat.MainActivity',
         notificationExtraType: NIMNotificationExtraType.jsonArrStr,
         notificationFoldStyle: NIMNotificationFoldStyle.expand,
       );
     } else {
       if (config.notificationFoldStyle != NIMNotificationFoldStyle.expand) {
         return NIMStatusBarNotificationConfig(
-          notificationEntranceClassName: 'com.jichuang.chat.MainActivity',
+          notificationEntranceClassName: 'com.weiyang.chat.MainActivity',
           notificationExtraType: NIMNotificationExtraType.jsonArrStr,
           notificationFoldStyle: NIMNotificationFoldStyle.expand,
         );
       }
-      config.notificationEntranceClassName = 'com.jichuang.chat.MainActivity';
+      config.notificationEntranceClassName = 'com.weiyang.chat.MainActivity';
       config.notificationExtraType = NIMNotificationExtraType.jsonArrStr;
       return config;
     }
@@ -150,7 +150,7 @@ class NIMSDKOptionsConfig {
         // xmCertificateName: 'xmCertificateName',
         // // huawei
         // hwAppId: '116583155',
-        // hwCertificateName: 'com.jichuang.chat.hw',
+        // hwCertificateName: 'com.weiyang.chat.hw',
         // // meizu
         // mzAppId: 'mzAppId',
         // mzAppKey: 'mzAppKey',

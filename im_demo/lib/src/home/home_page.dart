@@ -65,7 +65,7 @@ import 'package:im_demo/desktop/desktop_window_state_store.dart';
 import 'package:im_demo/desktop/native_toast.dart';
 import 'package:im_demo/desktop/windows_toolbar.dart';
 
-const channelName = "com.jichuang.chat/channel";
+const channelName = "com.weiyang.chat/channel";
 const pushMethodName = "pushMessage";
 
 class _UserListFetchCacheEntry {
@@ -1127,7 +1127,7 @@ class HomePageState extends State<HomePage>
     final oppoParam = {"sessionId": sessionId, "sessionType": sessionType};
     final oppoField = {
       "click_action_type": 4,
-      "click_action_activity": 'com.jichuang.chat.MainActivity',
+      "click_action_activity": 'com.weiyang.chat.MainActivity',
       "action_parameters": oppoParam,
       if (!alertEnabled) "notify_type": 0,
       if (!soundEnabled) "sound": 'silent',
@@ -1142,7 +1142,7 @@ class HomePageState extends State<HomePage>
     }
     pushPayload["vivoField"] = vivoField;
 
-    final huaweiClickAction = {'type': 1, 'action': 'com.jichuang.chat.push'};
+    final huaweiClickAction = {'type': 1, 'action': 'com.weiyang.chat.push'};
 
     final huaweiConfig = {
       'category': 'IM',
