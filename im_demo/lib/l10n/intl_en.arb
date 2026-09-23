@@ -234,7 +234,6 @@
   "newPasswordSameAsAccountRule": "New password cannot match part of the account",
   "accountContainsSafePasswordRule": "*Account cannot contain the security password",
   "accountContainsLoginPasswordRule": "*Account cannot contain the login password",
-  "newSafePasswordRule": "Invalid security password format (must include numbers, uppercase and lowercase letters)",
   "safePasswordLengthRule": "Security password must be 8 digits",
   "safePasswordSameAsAccountRule": "Security password cannot match part of the account",
   "safePasswordSameAsLoginPasswordRule": "Security password cannot be the same as the login password",

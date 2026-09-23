@@ -625,10 +625,6 @@ class DemoKitClientLocalizationsVi extends DemoKitClientLocalizations {
       '*Tài khoản không được chứa mật khẩu đăng nhập';
 
   @override
-  String get newSafePasswordRule =>
-      'Định dạng mật khẩu an toàn không đúng (phải gồm số, chữ hoa và chữ thường)';
-
-  @override
   String get safePasswordLengthRule => 'Mật khẩu an toàn phải là 8 chữ số';
 
   @override
