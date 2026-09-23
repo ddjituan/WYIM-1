@@ -243,7 +243,6 @@
   "newPasswordSameAsAccountRule": "Mật khẩu mới không được trùng với một phần tài khoản",
   "accountContainsSafePasswordRule": "*Tài khoản không được chứa mật khẩu an toàn",
   "accountContainsLoginPasswordRule": "*Tài khoản không được chứa mật khẩu đăng nhập",
-  "newSafePasswordRule": "Định dạng mật khẩu an toàn không đúng (phải gồm số, chữ hoa và chữ thường)",
   "safePasswordLengthRule": "Mật khẩu an toàn phải là 8 chữ số",
   "safePasswordSameAsAccountRule": "Mật khẩu an toàn không được trùng với một phần tài khoản",
   "safePasswordSameAsLoginPasswordRule": "Mật khẩu an toàn không được trùng với mật khẩu đăng nhập",
