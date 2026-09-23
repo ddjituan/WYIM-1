@@ -90,6 +90,18 @@ class Global {
     }
   }
 
+  /// 撤回消息推送文案（随 [pushLanguage]）。
+  static String get revokePushContent {
+    switch (pushLanguage) {
+      case 'zh':
+        return '撤回了一条消息';
+      case 'vi':
+        return 'Đã thu hồi một tin nhắn';
+      default:
+        return 'A message was recalled';
+    }
+  }
+
   static String? currentServerLocale;
   static String pushContentByLocale() {
     switch (currentServerLocale?.toLowerCase()) {
@@ -99,6 +111,17 @@ class Global {
         return 'Bạn có một tin nhắn mới';
       default:
         return 'You have a new message';
+    }
+  }
+
+  static String revokePushContentByLocale() {
+    switch (currentServerLocale?.toLowerCase()) {
+      case 'zh':
+        return '撤回了一条消息';
+      case 'vi':
+        return 'Đã thu hồi một tin nhắn';
+      default:
+        return 'A message was recalled';
     }
   }
 
