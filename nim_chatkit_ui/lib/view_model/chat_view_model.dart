@@ -3329,6 +3329,7 @@ class ChatViewModel extends ChangeNotifier {
     return ChatMessageRepo.revokeMessage(message.nimMessage,
         revokeParams: NIMMessageRevokeParams(
           serverExtension: message.nimMessage.serverExtension,
+          pushContent: Global.revokePushContentByLocale(),
         )).then((value) {
       if (value.isSuccess) {
         _logI('revokeMessage success and save a local message');
