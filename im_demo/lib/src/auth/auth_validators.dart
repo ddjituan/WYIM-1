@@ -4,10 +4,9 @@ import 'package:im_demo/l10n/S.dart';
 class AuthValidators {
   static final RegExp _accountPattern =
       RegExp(r'^(?=.*[A-Za-z])(?=.*\d)[A-Za-z0-9]{6,20}$');
-  static final RegExp _passwordLegacyPattern =
-      RegExp(r'^(?=.*[A-Za-z])(?=.*\d).{8,20}$');
+  /// 8-20 位，须同时包含字母与数字。
   static final RegExp _passwordPattern =
-      RegExp(r'^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,20}$');
+      RegExp(r'^(?=.*[A-Za-z])(?=.*\d).{8,20}$');
   static final RegExp _safePasswordDigitsPattern = RegExp(r'^\d{8}$');
 
   static bool _accountContainsCredential(String account, String credential) {
@@ -105,7 +104,7 @@ class AuthValidators {
     if (text.isEmpty) {
       return allowEmpty ? null : S.of(context).loginPasswordRule;
     }
-    if (!_passwordLegacyPattern.hasMatch(text)) {
+    if (!_passwordPattern.hasMatch(text)) {
       return S.of(context).loginPasswordRule;
     }
     return null;
