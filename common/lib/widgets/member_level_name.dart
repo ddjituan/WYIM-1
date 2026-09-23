@@ -98,16 +98,6 @@ class MemberLevelName extends StatelessWidget {
       displayName: name,
       accountId: accountId,
     );
-    if (!Global.enableMemberLevelFuture) {
-      return _wrapSelection(
-        Text(
-          resolvedName,
-          overflow: overflow,
-          maxLines: maxLines,
-          style: style,
-        ),
-      );
-    }
     final resolvedLevel = MemberLevel.parse(level);
     final bool shouldPrefixUserLevel = showLevelLabel && resolvedLevel != null;
     final displayName = shouldPrefixUserLevel
