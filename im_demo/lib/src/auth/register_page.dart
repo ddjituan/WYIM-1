@@ -65,41 +65,11 @@ class _RegisterPageState extends State<RegisterPage> {
   @override
   void initState() {
     super.initState();
-    _accountFocus.addListener(() {
-      if (_accountFocus.hasFocus) {
-        _formDebouncer.cancel();
-        _refreshFieldErrors();
-        _ensureFieldVisible(_accountFocus);
-      }
-    });
-    _passwordFocus.addListener(() {
-      if (_passwordFocus.hasFocus) {
-        _formDebouncer.cancel();
-        _refreshFieldErrors();
-        _ensureFieldVisible(_passwordFocus);
-      }
-    });
-    _safePasswordFocus.addListener(() {
-      if (_safePasswordFocus.hasFocus) {
-        _formDebouncer.cancel();
-        _refreshFieldErrors();
-        _ensureFieldVisible(_safePasswordFocus);
-      }
-    });
-    _nicknameFocus.addListener(() {
-      if (_nicknameFocus.hasFocus) {
-        _formDebouncer.cancel();
-        _refreshFieldErrors();
-        _ensureFieldVisible(_nicknameFocus);
-      }
-    });
-    _inviteCodeFocus.addListener(() {
-      if (_inviteCodeFocus.hasFocus) {
-        _formDebouncer.cancel();
-        _refreshFieldErrors();
-        _ensureFieldVisible(_inviteCodeFocus);
-      }
-    });
+    _accountFocus.addListener(() => _onFieldFocusChanged(_accountFocus));
+    _passwordFocus.addListener(() => _onFieldFocusChanged(_passwordFocus));
+    _safePasswordFocus.addListener(() => _onFieldFocusChanged(_safePasswordFocus));
+    _nicknameFocus.addListener(() => _onFieldFocusChanged(_nicknameFocus));
+    _inviteCodeFocus.addListener(() => _onFieldFocusChanged(_inviteCodeFocus));
     _onFormChanged();
   }
 
@@ -119,6 +89,14 @@ class _RegisterPageState extends State<RegisterPage> {
     _nicknameFocus.dispose();
     _inviteCodeFocus.dispose();
     super.dispose();
+  }
+
+  void _onFieldFocusChanged(FocusNode node) {
+    _formDebouncer.cancel();
+    _refreshFieldErrors();
+    if (node.hasFocus) {
+      _ensureFieldVisible(node);
+    }
   }
 
   void _onFormChanged() {
@@ -163,40 +141,57 @@ class _RegisterPageState extends State<RegisterPage> {
     final nicknameFocused = _nicknameFocus.hasFocus || force;
     final inviteCodeFocused = _inviteCodeFocus.hasFocus || force;
 
-    if (accountFocused) {
+    final shouldValidateAccount =
+        accountFocused || force || _accountError != null;
+    final shouldValidatePassword = passwordFocused ||
+        force ||
+        _passwordError != null ||
+        (account.isNotEmpty &&
+            (accountFocused || force || _accountError != null));
+    final shouldValidateSafePassword = safePasswordFocused ||
+        force ||
+        _safePasswordError != null ||
+        (password.isNotEmpty &&
+            (passwordFocused || force || _passwordError != null)) ||
+        (account.isNotEmpty &&
+            (accountFocused || force || _accountError != null));
+    final shouldValidateNickname =
+        nicknameFocused || force || _nicknameError != null;
+    final shouldValidateInviteCode =
+        inviteCodeFocused || force || _inviteCodeError != null;
+
+    if (shouldValidateAccount) {
       accountError = AuthValidators.validateAccount(
         context,
         account,
-        allowEmpty: !force && !accountFocused,
+        allowEmpty: !force && !accountFocused && _accountError == null,
       );
     }
-    if (passwordFocused || (accountFocused && password.isNotEmpty)) {
+    if (shouldValidatePassword) {
       passwordError = AuthValidators.validatePassword(
         context,
         password,
-        allowEmpty: !force && !passwordFocused,
+        allowEmpty: !force && !passwordFocused && _passwordError == null,
         account: account,
       );
     }
-    if (safePasswordFocused ||
-        (accountFocused && safePassword.isNotEmpty) ||
-        (passwordFocused && safePassword.isNotEmpty)) {
+    if (shouldValidateSafePassword) {
       safePasswordError = AuthValidators.validateSafePassword(
         context,
         safePassword,
-        allowEmpty: !force && !safePasswordFocused,
+        allowEmpty: !force && !safePasswordFocused && _safePasswordError == null,
         account: account,
         loginPassword: password,
       );
     }
-    if (nicknameFocused) {
+    if (shouldValidateNickname) {
       nicknameError = AuthValidators.validateNickname(
         context,
         nickname,
-        allowEmpty: false,
+        allowEmpty: !force && !nicknameFocused && _nicknameError == null,
       );
     }
-    if (inviteCodeFocused) {
+    if (shouldValidateInviteCode) {
       if (!Global.useInviteCode) {
         inviteCodeError = null;
       } else if (inviteCode.isEmpty) {

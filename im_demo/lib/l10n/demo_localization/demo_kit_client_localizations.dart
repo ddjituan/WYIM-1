@@ -1245,12 +1245,6 @@ abstract class DemoKitClientLocalizations {
   /// **'*Account cannot contain the login password'**
   String get accountContainsLoginPasswordRule;
 
-  /// No description provided for @newSafePasswordRule.
-  ///
-  /// In en, this message translates to:
-  /// **'Invalid security password format (must include numbers, uppercase and lowercase letters)'**
-  String get newSafePasswordRule;
-
   /// No description provided for @safePasswordLengthRule.
   ///
   /// In en, this message translates to:

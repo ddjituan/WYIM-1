@@ -585,7 +585,7 @@ class DemoKitClientLocalizationsZh extends DemoKitClientLocalizations {
   String get loginPasswordRule => '*密码为8-20位,须包含字母与数字';
 
   @override
-  String get newPasswordRule => '新密码格式不正确(必须包含数字大小写字母)';
+  String get newPasswordRule => '新密码格式不正确(必须包含字母与数字)';
 
   @override
   String get passwordSameAsAccountRule => '登录密码不能与部分账号相同';
@@ -598,9 +598,6 @@ class DemoKitClientLocalizationsZh extends DemoKitClientLocalizations {
 
   @override
   String get accountContainsLoginPasswordRule => '*账号不能包含登录密码';
-
-  @override
-  String get newSafePasswordRule => '安全密码格式不正确(必须包含数字大小写字母)';
 
   @override
   String get safePasswordLengthRule => '安全密码必须是8位数字';
@@ -830,7 +827,7 @@ class DemoKitClientLocalizationsZh extends DemoKitClientLocalizations {
   String get resetPasswordLengthRule => '新密码必须8-20位';
 
   @override
-  String get resetPasswordFormatRule => '新密码格式不正确(必须包含数字大小写字母)';
+  String get resetPasswordFormatRule => '新密码格式不正确(必须包含字母与数字)';
 
   @override
   String get forgotAccountNotExist => '账号不存在';
@@ -854,7 +851,7 @@ class DemoKitClientLocalizationsZh extends DemoKitClientLocalizations {
   String get registerPasswordLengthRule => '登录密码必须8-20位';
 
   @override
-  String get registerPasswordFormatRule => '登录密码格式不正确(必须包含数字大小写字母)';
+  String get registerPasswordFormatRule => '登录密码格式不正确(必须包含字母与数字)';
 
   @override
   String get registerSafePasswordLengthRule => '安全密码必须是8位数字';
@@ -998,7 +995,7 @@ class DemoKitClientLocalizationsZh extends DemoKitClientLocalizations {
   String get changeSafePasswordSequenceRule => '新密码不能是连续数字';
 
   @override
-  String get changeSafePasswordFormatRule => '新密码格式不正确(必须包含数字大小写字母)';
+  String get changeSafePasswordFormatRule => '新密码格式不正确(必须包含字母与数字)';
 
   @override
   String get changeSafePasswordSameAsLoginPasswordRule => '新密码不能与登录密码相同';
