@@ -627,10 +627,6 @@ class DemoKitClientLocalizationsEn extends DemoKitClientLocalizations {
       '*Account cannot contain the login password';
 
   @override
-  String get newSafePasswordRule =>
-      'Invalid security password format (must include numbers, uppercase and lowercase letters)';
-
-  @override
   String get safePasswordLengthRule => 'Security password must be 8 digits';
 
   @override
