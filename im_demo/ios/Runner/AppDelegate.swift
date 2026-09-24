@@ -12,8 +12,9 @@ import WebKit
 import BuglyPro
 
 @main
-@objc class AppDelegate: FlutterAppDelegate {
+@objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
     var isForeground = false
+    private var flutterMessenger: FlutterBinaryMessenger?
     private let hangDiagnosticsCollector = HangDiagnosticsCollector()
     // TODO: 填写 Bugly 专业版的 AppID / AppKey
     private let buglyProAppId: String = "bd65b1504b"
@@ -25,24 +26,33 @@ import BuglyPro
     ) -> Bool {
         // setupBuglyPro()
         hangDiagnosticsCollector.start()
-        // 注册空方法，防止dart调用时报错找不到方法
-        let controller : FlutterViewController = window?.rootViewController as! FlutterViewController
-        let methodChannel = FlutterMethodChannel(name: "com.vnmarts.chat/channel",
-                                                 binaryMessenger: controller.binaryMessenger)
-        methodChannel.setMethodCallHandler{ (call: FlutterMethodCall, result: @escaping FlutterResult) -> Void in
+        registerAPNS()
+        UNUserNotificationCenter.current().delegate = self
+        return super.application(application, didFinishLaunchingWithOptions: launchOptions)
+    }
+
+    func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
+        GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+        let messenger = engineBridge.applicationRegistrar.messenger()
+        flutterMessenger = messenger
+        setupFlutterMethodChannels(binaryMessenger: messenger)
+    }
+
+    private func setupFlutterMethodChannels(binaryMessenger: FlutterBinaryMessenger) {
+        // 注册空方法，防止 dart 调用时报错找不到方法
+        let methodChannel = FlutterMethodChannel(
+            name: "com.vnmarts.chat/channel",
+            binaryMessenger: binaryMessenger
+        )
+        methodChannel.setMethodCallHandler { (call: FlutterMethodCall, result: @escaping FlutterResult) in
             if call.method == "pushMessage" {
-                let ret = [String: String]()
-               result(ret)
+                result([String: String]())
             } else {
                 result(FlutterMethodNotImplemented)
             }
         }
 
-        let proxyChannel = FlutterMethodChannel(
-            name: "proxy",
-            binaryMessenger: controller.binaryMessenger
-        )
-
+        let proxyChannel = FlutterMethodChannel(name: "proxy", binaryMessenger: binaryMessenger)
         proxyChannel.setMethodCallHandler { [weak self] call, result in
             switch call.method {
             case "setProxy":
@@ -53,11 +63,16 @@ import BuglyPro
                 result(FlutterMethodNotImplemented)
             }
         }
-        
-        registerAPNS()
-        GeneratedPluginRegistrant.register(with: self)
-        UNUserNotificationCenter.current().delegate = self
-        return super.application(application, didFinishLaunchingWithOptions: launchOptions)
+    }
+
+    private func chatMethodChannel() -> FlutterMethodChannel? {
+        guard let messenger = flutterMessenger else {
+            return nil
+        }
+        return FlutterMethodChannel(
+            name: "com.vnmarts.chat/channel",
+            binaryMessenger: messenger
+        )
     }
 
     
@@ -72,9 +87,10 @@ import BuglyPro
                 if let sessionId = userInfo["sessionId"] as? String,
                 let sessionType = userInfo["sessionType"] as? String{
                     print("userNotificationCenter sessionId: \(sessionId) sessionType : \(sessionType)")
-                    let controller : FlutterViewController = window?.rootViewController as! FlutterViewController
-                    let methodChannel = FlutterMethodChannel(name: "com.vnmarts.chat/channel",
-                                                             binaryMessenger: controller.binaryMessenger)
+                    guard let methodChannel = chatMethodChannel() else {
+                        completionHandler()
+                        return
+                    }
                     if isForeground {
                         // The app is in the foreground (hot start)
                         methodChannel.invokeMethod("pushMessage", arguments: [
@@ -109,10 +125,7 @@ import BuglyPro
      
         //将deviceToken传到dart层
         let flutterData = FlutterStandardTypedData.init(bytes: deviceToken)
-        let controller : FlutterViewController = window?.rootViewController as! FlutterViewController
-        let methodChannel = FlutterMethodChannel(name: "com.vnmarts.chat/channel",
-                                                  binaryMessenger: controller.binaryMessenger)
-        methodChannel.invokeMethod("updateAPNsToken", arguments: flutterData)
+        chatMethodChannel()?.invokeMethod("updateAPNsToken", arguments: flutterData)
     }
     
     func registerAPNS(){
@@ -132,12 +145,6 @@ import BuglyPro
         UIApplication.shared.registerForRemoteNotifications()
         UIApplication.shared.applicationIconBadgeNumber = 0
     }
-    
-    override func applicationWillEnterForeground(_ application: UIApplication) {
-        UIApplication.shared.applicationIconBadgeNumber = 0
-        isForeground = true
-    }
-    
     
     override func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: Error) {
 //        NELog.infoLog("app delegate : ", desc: error.localizedDescription)
