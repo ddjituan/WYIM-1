@@ -83,7 +83,7 @@ class NIMSDKOptionsConfig {
         shouldSyncStickTopSessionInfos: true,
         enableTeamMessageReadReceipt: true,
         sdkRootDir: '${directory.path}/NIMFlutter',
-        apnsCername: 'xyjios',
+        apnsCername: 'yjdios',
         pkCername: '',
         shouldConsiderRevokedMessageUnreadCount: true,
         shouldSyncUnreadCount: true,
@@ -123,19 +123,19 @@ class NIMSDKOptionsConfig {
     final config = await ConfigRepo.getStatusBarNotificationConfig();
     if (config == null) {
       return NIMStatusBarNotificationConfig(
-        notificationEntranceClassName: 'com.xingyeji.chat.MainActivity',
+        notificationEntranceClassName: 'com.yunjidao.chat.MainActivity',
         notificationExtraType: NIMNotificationExtraType.jsonArrStr,
         notificationFoldStyle: NIMNotificationFoldStyle.expand,
       );
     } else {
       if (config.notificationFoldStyle != NIMNotificationFoldStyle.expand) {
         return NIMStatusBarNotificationConfig(
-          notificationEntranceClassName: 'com.xingyeji.chat.MainActivity',
+          notificationEntranceClassName: 'com.yunjidao.chat.MainActivity',
           notificationExtraType: NIMNotificationExtraType.jsonArrStr,
           notificationFoldStyle: NIMNotificationFoldStyle.expand,
         );
       }
-      config.notificationEntranceClassName = 'com.xingyeji.chat.MainActivity';
+      config.notificationEntranceClassName = 'com.yunjidao.chat.MainActivity';
       config.notificationExtraType = NIMNotificationExtraType.jsonArrStr;
       return config;
     }
@@ -150,7 +150,7 @@ class NIMSDKOptionsConfig {
         // xmCertificateName: 'xmCertificateName',
         // // huawei
         // hwAppId: '116583155',
-        // hwCertificateName: 'com.xingyeji.chat.hw',
+        // hwCertificateName: 'com.yunjidao.chat.hw',
         // // meizu
         // mzAppId: 'mzAppId',
         // mzAppKey: 'mzAppKey',
