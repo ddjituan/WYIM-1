@@ -531,7 +531,7 @@ class DemoKitClientLocalizationsZh extends DemoKitClientLocalizations {
   String get forgotHintSafePassword => '安全密码(8位数字)';
 
   @override
-  String get forgotHintNewPassword => '新密码为8-20位,大小写字母与数字组合';
+  String get forgotHintNewPassword => '新密码为8-20位,字母与数字组合';
 
   @override
   String get forgotHintConfirmPassword => '确认新密码';
@@ -629,7 +629,7 @@ class DemoKitClientLocalizationsZh extends DemoKitClientLocalizations {
   String get registerHintAccount => '账号(6-20位)';
 
   @override
-  String get registerHintPassword => '密码(8-20位,大小写字母与数字)';
+  String get registerHintPassword => '密码(8-20位,字母与数字)';
 
   @override
   String get registerHintConfirmPassword => '确认密码';
@@ -950,7 +950,7 @@ class DemoKitClientLocalizationsZh extends DemoKitClientLocalizations {
   String get changePasswordSafeHint => '请输入8位安全密码';
 
   @override
-  String get changePasswordNewHint => '新密码(8-20位,大小写字母与数字)';
+  String get changePasswordNewHint => '新密码(8-20位,字母与数字)';
 
   @override
   String get changePasswordConfirmHint => '确认新登录密码';
