@@ -68,7 +68,10 @@ void _logStartupError(
   LogUtils.instance.e(_startupTag, message, error, stackTrace);
 }
 
-Future<void> _recoverWindowsStartupWindow(String stage) async {
+Future<void> _recoverWindowsStartupWindow(
+  String stage, {
+  bool nudgeViewport = false,
+}) async {
   if (!Platform.isWindows) {
     return;
   }
@@ -77,6 +80,9 @@ Future<void> _recoverWindowsStartupWindow(String stage) async {
     await windowManager.show();
     await windowManager.focus();
     await channel.invokeMethod('activateAndFocus');
+    if (nudgeViewport) {
+      await _normalizeDesktopViewport(stage: stage);
+    }
     _logStartupInfo('Startup recover succeeded: $stage');
   } catch (e, stack) {
     _logStartupError('Startup recover failed: $stage', e, stack);
@@ -88,16 +94,24 @@ void _scheduleWindowsStartupRecovery() {
     return;
   }
   _logStartupInfo('Schedule startup recovery attempts');
+  // Force a real WM_SIZE after first frames are produced. Same-size
+  // setSize often no-ops and leaves the stretched + blank-band surface.
   unawaited(
     Future<void>.delayed(
-      const Duration(milliseconds: 320),
-      () => _recoverWindowsStartupWindow('startup#1'),
+      const Duration(milliseconds: 120),
+      () => _normalizeDesktopViewport(stage: 'startup#nudge1'),
+    ),
+  );
+  unawaited(
+    Future<void>.delayed(
+      const Duration(milliseconds: 600),
+      () => _normalizeDesktopViewport(stage: 'startup#nudge2'),
     ),
   );
   unawaited(
     Future<void>.delayed(
       const Duration(milliseconds: 1300),
-      () => _recoverWindowsStartupWindow('startup#2'),
+      () => _recoverWindowsStartupWindow('startup#focus', nudgeViewport: true),
     ),
   );
 }
@@ -135,18 +149,38 @@ bool _isLikelyInvalidDesktopRect(Rect rect) {
   return false;
 }
 
-Future<void> _normalizeDesktopViewport() async {
+Future<void>? _viewportNudgeInFlight;
+
+Future<void> _normalizeDesktopViewport({String stage = 'normalize'}) async {
   if (!Platform.isWindows) {
     return;
   }
+  // Serialize nudges so overlapping startup/tray recoveries cannot wedge
+  // Flutter's Windows resize sync (A→B→A under load).
+  while (_viewportNudgeInFlight != null) {
+    await _viewportNudgeInFlight;
+  }
+  final done = Completer<void>();
+  _viewportNudgeInFlight = done.future;
   try {
     final size = await windowManager.getSize();
-    final position = await windowManager.getPosition();
+    if (size.width <= 0 || size.height <= 0) {
+      _logStartupInfo('Skip viewport nudge ($stage): invalid size=$size');
+      return;
+    }
+    // Flutter Windows can bind the swapchain to the wrong surface size on
+    // cold start (stretch + blank band). Only a real size change heals it.
+    await windowManager.setSize(Size(size.width + 1, size.height + 1));
+    await Future<void>.delayed(const Duration(milliseconds: 32));
     await windowManager.setSize(size);
-    await windowManager.setPosition(position);
-    _logStartupInfo('Viewport normalized with size=$size, position=$position');
+    _logStartupInfo('Viewport nudged ($stage): restored to $size');
   } catch (e, stack) {
-    _logStartupError('Viewport normalize failed', e, stack);
+    _logStartupError('Viewport normalize failed: $stage', e, stack);
+  } finally {
+    done.complete();
+    if (identical(_viewportNudgeInFlight, done.future)) {
+      _viewportNudgeInFlight = null;
+    }
   }
 }
 
@@ -259,12 +293,6 @@ void main(List<String> args) {
           }
           _logStartupInfo('Calling windowManager.show');
           await windowManager.show();
-          unawaited(
-            Future<void>.delayed(
-              const Duration(milliseconds: 80),
-              _normalizeDesktopViewport,
-            ),
-          );
           await _recoverWindowsStartupWindow('startup#0');
           _scheduleWindowsStartupRecovery();
           final size = await windowManager.getSize();
@@ -317,7 +345,10 @@ class _MainAppState extends State<MainApp> with TrayListener {
       _logStartupError('_showAndFocusMainWindow failed', e, stack);
     }
     if (Platform.isWindows) {
-      await _recoverWindowsStartupWindow('tray_or_notification');
+      await _recoverWindowsStartupWindow(
+        'tray_or_notification',
+        nudgeViewport: true,
+      );
     }
   }
 
