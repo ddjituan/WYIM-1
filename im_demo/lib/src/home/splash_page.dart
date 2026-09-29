@@ -211,10 +211,16 @@ class _SplashState extends State<SplashPage> {
   }
 
   Widget _buildLogoLoading() {
-    return CommonImage.asset(
-      'assets/launch.png',
-      height: MediaQuery.of(context).size.height,
-      fit: BoxFit.fitHeight,
+    // Opaque splash avoids empty first frames while window_manager resizes,
+    // which on Windows can leave a stretched surface with a blank band.
+    return Scaffold(
+      backgroundColor: Colors.white,
+      body: CommonImage.asset(
+        'assets/launch.png',
+        height: MediaQuery.of(context).size.height,
+        width: MediaQuery.of(context).size.width,
+        fit: BoxFit.cover,
+      ),
     );
   }
 
