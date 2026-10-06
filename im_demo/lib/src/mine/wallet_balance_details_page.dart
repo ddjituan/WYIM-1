@@ -1,6 +1,6 @@
 import 'package:common/common.dart';
 import 'package:flutter/material.dart';
-import 'package:im_demo/l10n/S.dart';
+import 'package:laicai_chat/l10n/S.dart';
 import 'package:intl/intl.dart';
 
 class WalletBalanceDetailsPage extends StatefulWidget {

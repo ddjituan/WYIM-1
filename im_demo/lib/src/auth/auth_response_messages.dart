@@ -1,6 +1,6 @@
 import 'package:common/error_code.dart';
 import 'package:flutter/widgets.dart';
-import 'package:im_demo/l10n/S.dart';
+import 'package:laicai_chat/l10n/S.dart';
 import 'package:netease_common_ui/base/default_language.dart';
 
 /// 账号注册 responseCode 文案。

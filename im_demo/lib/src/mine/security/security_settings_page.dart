@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:im_demo/l10n/S.dart';
-import 'package:im_demo/src/mine/security/security_change_password_page.dart';
+import 'package:laicai_chat/l10n/S.dart';
+import 'package:laicai_chat/src/mine/security/security_change_password_page.dart';
 import 'package:nim_core_v2/nim_core.dart';
 
-import 'package:im_demo/src/mine/device_managment/device_management.dart';
+import 'package:laicai_chat/src/mine/device_managment/device_management.dart';
 import 'package:netease_common_ui/widgets/transparent_scaffold.dart';
 import 'package:nim_chatkit_ui/helper/navigation_helper.dart';
 

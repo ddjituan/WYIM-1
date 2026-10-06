@@ -21,8 +21,6 @@
 #-renamesourcefileattribute SourceFile
 -dontwarn com.netease.**
 -keep class com.netease.** {*;}
--keep class com.tencent.bugly.** {*;}
--dontwarn com.tencent.bugly.**
 -dontwarn org.apache.lucene.**
 -keep class org.apache.lucene.** {*;}
 -keep class net.sqlcipher.** {*;}

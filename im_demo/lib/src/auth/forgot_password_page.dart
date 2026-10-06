@@ -4,8 +4,8 @@ import 'package:common/common.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import 'package:im_demo/desktop/windows_toolbar.dart';
-import 'package:im_demo/l10n/S.dart';
+import 'package:laicai_chat/desktop/windows_toolbar.dart';
+import 'package:laicai_chat/l10n/S.dart';
 
 import 'auth_form_fields.dart';
 import 'auth_form_helpers.dart';

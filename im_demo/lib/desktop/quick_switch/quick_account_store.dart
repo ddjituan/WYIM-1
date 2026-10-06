@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
-import 'package:im_demo/src/mine/switch_account/quick_account_model.dart';
-import 'package:im_demo/src/mine/switch_account/quick_account_storage.dart';
+import 'package:laicai_chat/src/mine/switch_account/quick_account_model.dart';
+import 'package:laicai_chat/src/mine/switch_account/quick_account_storage.dart';
 
 class QuickAccountStore extends ChangeNotifier {
   QuickAccountStore() {

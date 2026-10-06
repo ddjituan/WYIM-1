@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:im_demo/l10n/S.dart';
+import 'package:laicai_chat/l10n/S.dart';
 import 'package:nim_chatkit/router/imkit_router_constants.dart';
 import 'package:netease_common_ui/utils/color_utils.dart';
 import 'package:nim_teamkit_ui/helper/navigation_helper.dart';
