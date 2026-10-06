@@ -4,7 +4,7 @@ import 'dart:io';
 import 'package:common/encrypt.dart';
 import 'package:common/common.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
-import 'package:im_demo/l10n/S.dart';
+import 'package:laicai_chat/l10n/S.dart';
 import 'package:nim_chatkit/im_kit_client.dart';
 import 'package:nim_chatkit/model/contact_info.dart';
 import 'package:nim_chatkit/service_locator.dart';

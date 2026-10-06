@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:im_demo/l10n/S.dart';
+import 'package:laicai_chat/l10n/S.dart';
 import 'package:nim_chatkit_ui/helper/navigation_helper.dart';
 
 import 'change_password_by_pwd.dart';

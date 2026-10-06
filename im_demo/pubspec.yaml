@@ -1,5 +1,5 @@
-﻿name: im_demo
-description: Demo for IM Flutter
+name: laicai_chat
+description: Mobile client shell
 
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
@@ -81,8 +81,6 @@ dependencies:
   fps_monitor: ^2.0.0
   lottie_tgs: ^2.7.1
   path_provider: ^2.1.5
-  # bugly_pro_flutter: 0.4.21
-
   # fvp: ^0.35.1 
 dependency_overrides:
   # nim_core_v2: ^10.9.90
