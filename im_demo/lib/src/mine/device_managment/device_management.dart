@@ -10,7 +10,7 @@ import 'package:intl/intl.dart';
 import 'package:netease_common_ui/widgets/transparent_scaffold.dart';
 import 'package:nim_core_v2/nim_core.dart';
 import 'package:common/common.dart';
-import 'package:im_demo/l10n/S.dart';
+import 'package:laicai_chat/l10n/S.dart';
 import 'package:netease_common_ui/base/default_language.dart';
 
 class DeviceManagementPage extends StatefulWidget {

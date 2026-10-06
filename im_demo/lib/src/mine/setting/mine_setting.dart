@@ -2,9 +2,9 @@
 // Use of this source code is governed by a MIT license that can be
 // found in the LICENSE file.
 
-import 'package:im_demo/src/auth/auto_login_storage.dart';
-import 'package:im_demo/src/home/splash_page.dart';
-import 'package:im_demo/src/mine/setting/language_setting.dart';
+import 'package:laicai_chat/src/auth/auto_login_storage.dart';
+import 'package:laicai_chat/src/home/splash_page.dart';
+import 'package:laicai_chat/src/mine/setting/language_setting.dart';
 import 'package:netease_common_ui/ui/background.dart';
 import 'package:netease_common_ui/ui/dialog.dart';
 import 'package:netease_common_ui/widgets/common_list_tile.dart';
@@ -13,7 +13,7 @@ import 'package:nim_chatkit/im_kit_client.dart';
 import 'package:nim_chatkit/repo/config_repo.dart';
 import 'package:nim_chatkit_ui/helper/navigation_helper.dart';
 import 'package:flutter/material.dart';
-import 'package:im_demo/src/mine/setting/notify_setting_page.dart';
+import 'package:laicai_chat/src/mine/setting/notify_setting_page.dart';
 import 'package:common/common.dart';
 
 import '../../../l10n/S.dart';

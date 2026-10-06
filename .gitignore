@@ -17,3 +17,5 @@ nim_searchkit_ui/.flutter-plugins-dependencies
 .vscode/settings.json
 *.log
 Podfile.lock
+im_demo/symbols/
+symbols/
