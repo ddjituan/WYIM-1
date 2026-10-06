@@ -9,7 +9,7 @@ import 'package:common/common.dart';
 import 'package:common/error_code.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:im_demo/l10n/S.dart';
+import 'package:laicai_chat/l10n/S.dart';
 import 'package:netease_common_ui/ui/background.dart';
 import 'package:netease_common_ui/widgets/common_list_tile.dart';
 import 'package:netease_common_ui/widgets/transparent_scaffold.dart';

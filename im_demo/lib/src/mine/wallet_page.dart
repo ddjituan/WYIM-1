@@ -6,8 +6,8 @@ import 'dart:async';
 
 import 'package:common/common.dart';
 import 'package:flutter/material.dart';
-import 'package:im_demo/l10n/S.dart';
-import 'package:im_demo/src/mine/wallet_balance_details_page.dart';
+import 'package:laicai_chat/l10n/S.dart';
+import 'package:laicai_chat/src/mine/wallet_balance_details_page.dart';
 import 'package:nim_chatkit/service_locator.dart';
 import 'package:nim_chatkit/services/login/im_login_service.dart';
 import 'package:nim_chatkit_ui/view/money/wechat_money_theme.dart';

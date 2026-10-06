@@ -21,7 +21,7 @@ import 'package:nim_chatkit/services/login/im_login_service.dart';
 import 'package:nim_chatkit/services/message/nim_chat_cache.dart';
 import 'package:nim_chatkit/services/team/team_provider.dart';
 import 'package:nim_core_v2/nim_core.dart';
-import 'package:im_demo/l10n/S.dart' as AppStrings;
+import 'package:laicai_chat/l10n/S.dart' as AppStrings;
 import 'package:nim_teamkit_ui/l10n/S.dart';
 import 'package:nim_teamkit_ui/view/pages/team_kit_manage_v2_page.dart';
 import 'package:nim_teamkit_ui/view/pages/team_kit_member_list_page.dart';

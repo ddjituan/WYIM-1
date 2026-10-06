@@ -14,7 +14,7 @@ import 'package:nim_chatkit/router/imkit_router_factory.dart';
 import 'package:nim_chatkit/model/collect_message.dart';
 import 'package:nim_chatkit_ui/helper/chat_message_helper.dart';
 import 'package:nim_chatkit_ui/l10n/S.dart' as ChatS;
-import 'package:im_demo/l10n/S.dart' as DemoS;
+import 'package:laicai_chat/l10n/S.dart' as DemoS;
 import 'package:nim_chatkit_ui/model/sticker_attachment.dart';
 import 'package:nim_chatkit_ui/model/user_card_attachment.dart';
 import 'package:nim_chatkit_ui/view/chat_kit_message_list/widgets/chat_thumb_view.dart';

@@ -6,7 +6,7 @@ import 'package:netease_common_ui/widgets/update_text_info_page.dart';
 import 'package:nim_chatkit/model/team_models.dart';
 import 'package:nim_chatkit/repo/team_repo.dart';
 import 'package:nim_core_v2/nim_core.dart';
-import 'package:im_demo/l10n/S.dart' as AppStrings;
+import 'package:laicai_chat/l10n/S.dart' as AppStrings;
 import 'package:nim_teamkit_ui/l10n/S.dart';
 import 'package:nim_teamkit_ui/utils/team_extension_utils.dart';
 import 'package:nim_chatkit_ui/helper/navigation_helper.dart';

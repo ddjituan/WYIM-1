@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:im_demo/l10n/S.dart';
+import 'package:laicai_chat/l10n/S.dart';
 
 class AuthValidators {
   static final RegExp _accountPattern =
