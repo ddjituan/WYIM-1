@@ -8,7 +8,7 @@ import 'package:common/user_type.dart';
 import 'package:nim_core_v2/nim_core.dart';
 
 class Global {
-  static String appName = "星野集";
+  static String appName = "聚流星河";
 
   static String appVersion = "100301";
 
