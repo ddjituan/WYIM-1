@@ -6,13 +6,13 @@ import 'package:flutter/services.dart';
 import 'package:nim_chatkit/im_kit_client.dart';
 import 'package:nim_chatkit/service_locator.dart';
 import 'package:nim_chatkit/services/login/im_login_service.dart';
-import 'package:im_demo/l10n/S.dart';
+import 'package:laicai_chat/l10n/S.dart';
 
-import 'package:im_demo/src/mine/switch_account/quick_account_model.dart';
-import 'package:im_demo/src/mine/switch_account/switch_account_login_page.dart';
-import 'package:im_demo/src/mine/switch_account/switch_account_manager.dart';
-import 'package:im_demo/src/mine/switch_account/switch_account_page.dart';
-import 'package:im_demo/src/auth/auto_login_storage.dart';
+import 'package:laicai_chat/src/mine/switch_account/quick_account_model.dart';
+import 'package:laicai_chat/src/mine/switch_account/switch_account_login_page.dart';
+import 'package:laicai_chat/src/mine/switch_account/switch_account_manager.dart';
+import 'package:laicai_chat/src/mine/switch_account/switch_account_page.dart';
+import 'package:laicai_chat/src/auth/auto_login_storage.dart';
 
 import 'quick_account_store.dart';
 

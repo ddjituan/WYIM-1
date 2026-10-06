@@ -9,22 +9,16 @@ import Network
 import UIKit
 import UserNotifications
 import WebKit
-import BuglyPro
-
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
     var isForeground = false
     private var flutterMessenger: FlutterBinaryMessenger?
     private let hangDiagnosticsCollector = HangDiagnosticsCollector()
-    // TODO: 填写 Bugly 专业版的 AppID / AppKey
-    private let buglyProAppId: String = "bd65b1504b"
-    private let buglyProAppKey: String = "093a83ea-4516-4040-a4ff-5979a60c2545"
-    
+
     override func application(
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
     ) -> Bool {
-        // setupBuglyPro()
         hangDiagnosticsCollector.start()
         registerAPNS()
         UNUserNotificationCenter.current().delegate = self
@@ -224,16 +218,6 @@ import BuglyPro
         result(true)
     }
 
-    private func setupBuglyPro() {
-        guard !buglyProAppId.isEmpty, !buglyProAppKey.isEmpty else { return }
-
-        let config = BuglyConfig(appId: buglyProAppId, appKey: buglyProAppKey)
-        config.deviceIdentifier = UIDevice.current.identifierForVendor?.uuidString ?? ""
-        config.userIdentifier = "@ios_native_user"
-
-        let modules: [String] = [BUGLY_MODULE_CRASH, RM_MODULE_LOOPER, RM_MODULE_MEMORY]
-        Bugly.start(modules, config: config, completeHandler: nil)
-    }
 }
 
 private final class HangDiagnosticsCollector: NSObject {
