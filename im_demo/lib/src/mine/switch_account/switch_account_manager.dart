@@ -11,10 +11,10 @@ import 'package:nim_chatkit/service_locator.dart';
 import 'package:nim_chatkit/services/login/im_login_service.dart';
 import 'package:nim_core_v2/nim_core.dart';
 
-import 'package:im_demo/l10n/S.dart';
-import 'package:im_demo/src/auth/auto_login_storage.dart';
-import 'package:im_demo/src/auth/login_failure_silencer.dart';
-import 'package:im_demo/src/auth/verify_way_page.dart';
+import 'package:laicai_chat/l10n/S.dart';
+import 'package:laicai_chat/src/auth/auto_login_storage.dart';
+import 'package:laicai_chat/src/auth/login_failure_silencer.dart';
+import 'package:laicai_chat/src/auth/verify_way_page.dart';
 import 'package:netease_common_ui/base/default_language.dart';
 
 import 'quick_account_model.dart';

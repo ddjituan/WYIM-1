@@ -5,7 +5,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 import 'package:common/global.dart';
-import 'package:im_demo/src/mine/switch_account/quick_account_model.dart';
+import 'package:laicai_chat/src/mine/switch_account/quick_account_model.dart';
 
 class ServiceConfig {
   ServiceConfig({

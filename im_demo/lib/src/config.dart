@@ -5,7 +5,7 @@
 import 'dart:io';
 
 import 'package:common/global.dart';
-import 'package:im_demo/src/notifications/message_notification_helper.dart';
+import 'package:laicai_chat/src/notifications/message_notification_helper.dart';
 import 'package:nim_chatkit/repo/config_repo.dart';
 import 'package:nim_core_v2/nim_core.dart';
 import 'package:path_provider/path_provider.dart';

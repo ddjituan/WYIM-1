@@ -4,7 +4,7 @@ import 'package:common/common.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
-import 'package:im_demo/l10n/S.dart';
+import 'package:laicai_chat/l10n/S.dart';
 import 'package:nim_searchkit_ui/helper/navigation_helper.dart';
 
 import 'service_repository.dart';

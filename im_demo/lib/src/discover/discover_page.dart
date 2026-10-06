@@ -13,7 +13,7 @@ import 'package:nim_core_v2/nim_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:nim_chatkit/router/imkit_router.dart';
-import 'package:im_demo/l10n/S.dart';
+import 'package:laicai_chat/l10n/S.dart';
 
 const _discoverUrlKey = 'discover_page_url';
 // W7QkT7mlS/aLWo9eShw+KV==京东多快好省
