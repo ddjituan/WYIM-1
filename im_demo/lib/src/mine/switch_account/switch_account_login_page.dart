@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import 'package:im_demo/src/auth/auth_flow_actions.dart';
-import 'package:im_demo/src/auth/auth_models.dart';
-import 'package:im_demo/src/auth/login_page.dart';
+import 'package:laicai_chat/src/auth/auth_flow_actions.dart';
+import 'package:laicai_chat/src/auth/auth_models.dart';
+import 'package:laicai_chat/src/auth/login_page.dart';
 
 import 'quick_account_model.dart';
 import 'switch_account_manager.dart';

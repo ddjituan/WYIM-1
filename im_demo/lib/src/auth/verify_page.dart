@@ -4,7 +4,7 @@ import 'package:common/common.dart';
 import 'package:common/error_code.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:im_demo/l10n/S.dart';
+import 'package:laicai_chat/l10n/S.dart';
 import 'package:nim_core_v2/nim_core.dart';
 import 'package:netease_common_ui/base/default_language.dart';
 

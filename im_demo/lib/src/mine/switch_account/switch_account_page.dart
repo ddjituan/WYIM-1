@@ -4,7 +4,7 @@ import 'package:nim_chatkit/service_locator.dart';
 import 'package:nim_chatkit/services/login/im_login_service.dart';
 import 'package:nim_chatkit_ui/helper/navigation_helper.dart';
 
-import 'package:im_demo/l10n/S.dart';
+import 'package:laicai_chat/l10n/S.dart';
 
 import 'quick_account_model.dart';
 import 'quick_account_storage.dart';
