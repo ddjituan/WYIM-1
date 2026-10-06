@@ -39,7 +39,6 @@ dependencies:
   azlistview_plus: ^3.0.0
   lpinyin: ^2.0.3
   scrollable_positioned_list: ^0.3.8
-  bugly_pro_flutter: 0.4.21
   
 dependency_overrides:
   intl: 0.19.0

@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:im_demo/src/mine/service/service_repository.dart';
+import 'package:laicai_chat/src/mine/service/service_repository.dart';
 
 import 'quick_account_model.dart';
 

@@ -4,7 +4,7 @@ import 'dart:io';
 import 'package:common/common.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:im_demo/l10n/S.dart';
+import 'package:laicai_chat/l10n/S.dart';
 import 'package:nim_conversationkit_ui/widgets/conversation_pop_menu_button.dart';
 import 'package:provider/provider.dart';
 import 'package:nim_core_v2/nim_core.dart';

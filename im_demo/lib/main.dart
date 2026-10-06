@@ -16,21 +16,21 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:im_demo/l10n/S.dart';
-import 'package:im_demo/desktop/desktop_navigation.dart';
-import 'package:im_demo/desktop/native_toast.dart';
-import 'package:im_demo/desktop/notification_window.dart';
-import 'package:im_demo/desktop/desktop_window_state_store.dart';
-import 'package:im_demo/src/config.dart';
-import 'package:im_demo/src/home/home_page.dart';
-import 'package:im_demo/src/home/splash_page.dart';
-import 'package:im_demo/src/mine/user_info_page.dart';
-import 'package:im_demo/src/mine/collect_message_page.dart';
-import 'package:im_demo/src/mine/device_managment/device_management.dart';
-import 'package:im_demo/src/mine/security/security_settings_page.dart';
-import 'package:im_demo/src/contact/contact_detail_custom_page.dart';
-import 'package:im_demo/src/team/team_setting_custom_page.dart';
-import 'package:im_demo/src/mine/data_and_storage_settings.dart';
+import 'package:laicai_chat/l10n/S.dart';
+import 'package:laicai_chat/desktop/desktop_navigation.dart';
+import 'package:laicai_chat/desktop/native_toast.dart';
+import 'package:laicai_chat/desktop/notification_window.dart';
+import 'package:laicai_chat/desktop/desktop_window_state_store.dart';
+import 'package:laicai_chat/src/config.dart';
+import 'package:laicai_chat/src/home/home_page.dart';
+import 'package:laicai_chat/src/home/splash_page.dart';
+import 'package:laicai_chat/src/mine/user_info_page.dart';
+import 'package:laicai_chat/src/mine/collect_message_page.dart';
+import 'package:laicai_chat/src/mine/device_managment/device_management.dart';
+import 'package:laicai_chat/src/mine/security/security_settings_page.dart';
+import 'package:laicai_chat/src/contact/contact_detail_custom_page.dart';
+import 'package:laicai_chat/src/team/team_setting_custom_page.dart';
+import 'package:laicai_chat/src/mine/data_and_storage_settings.dart';
 import 'package:netease_common_ui/common_ui.dart';
 import 'package:netease_common_ui/utils/color_utils.dart';
 import 'package:nim_chatkit/im_kit_client.dart';
@@ -211,7 +211,7 @@ void _installErrorFilters() {
   final previousDispatcherOnError = PlatformDispatcher.instance.onError;
   PlatformDispatcher.instance.onError = (error, stack) {
     if (shouldIgnore(error)) {
-      return true; // handled; do not propagate to Bugly
+      return true;
     }
     if (previousDispatcherOnError != null) {
       return previousDispatcherOnError(error, stack);
