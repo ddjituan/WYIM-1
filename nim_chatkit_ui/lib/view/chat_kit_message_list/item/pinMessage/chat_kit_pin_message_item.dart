@@ -259,10 +259,9 @@ class _ChatKitPinMessageItemState extends State<ChatKitPinMessageItem> {
   }
 
   bool _showForward(ChatUIConfig? config, ChatMessage message) {
-    if (config?.popMenuConfig?.enableForward != false) {
-      if (message.nimMessage.messageType != NIMMessageType.audio) {
-        return true;
-      }
+    if (config?.popMenuConfig?.enableForward != false &&
+        message.nimMessage.messageType != NIMMessageType.call) {
+      return true;
     }
     return false;
   }
