@@ -8,8 +8,10 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:audioplayers/audioplayers.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:nim_chatkit_ui/helper/navigation_helper.dart';
 import 'package:netease_common_ui/utils/color_utils.dart';
 import 'package:nim_chatkit/router/imkit_router.dart';
 import 'package:nim_core_v2/nim_core.dart';
@@ -23,11 +25,14 @@ class ChatKitMessageAudioItem extends StatefulWidget {
 
   final bool showDirection;
 
+  final void Function(Offset?)? onSecondaryTap;
+
   const ChatKitMessageAudioItem(
       {Key? key,
       required this.message,
       this.isPin = false,
-      this.showDirection = true})
+      this.showDirection = true,
+      this.onSecondaryTap})
       : super(key: key);
 
   @override
@@ -230,7 +235,7 @@ class ChatKitMessageAudioState extends State<ChatKitMessageAudioItem>
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    final Widget content = GestureDetector(
       onTap: () {
         if (isPlaying) {
           _stopAudioPlay();
@@ -245,6 +250,21 @@ class ChatKitMessageAudioState extends State<ChatKitMessageAudioItem>
             const EdgeInsets.only(left: 16, top: 12, right: 16, bottom: 12),
         child: _getAudioUI(widget.message),
       ),
+    );
+
+    if (!NavigationHelper.isDesktop || widget.onSecondaryTap == null) {
+      return content;
+    }
+
+    return Listener(
+      behavior: HitTestBehavior.translucent,
+      onPointerDown: (event) {
+        if (event.kind == PointerDeviceKind.mouse &&
+            event.buttons == kSecondaryMouseButton) {
+          widget.onSecondaryTap?.call(event.position);
+        }
+      },
+      child: content,
     );
   }
 }
