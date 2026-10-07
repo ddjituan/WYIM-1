@@ -1310,12 +1310,11 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
     //判断有不能转发的消息
     // 1. 消息发送失败
     // 2. 消息正在发送
-    // 3. 消息是语音消息
+    // 3. 话单消息不可转发
     var cannotMergeMessage = selectedMessages.where((e) {
       return e.sendingState == NIMMessageSendingState.failed ||
           e.sendingState == NIMMessageSendingState.sending ||
-          e.messageType == NIMMessageType.call ||
-          e.messageType == NIMMessageType.audio;
+          e.messageType == NIMMessageType.call;
     }).toList();
     if (cannotMergeMessage.isNotEmpty) {
       showCommonDialog(
