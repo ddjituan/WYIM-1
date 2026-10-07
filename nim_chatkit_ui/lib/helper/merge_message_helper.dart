@@ -194,7 +194,7 @@ class MergeMessageHelper {
     }
     var forwardMsgList = messages.where((msg) {
       //不是来自同一会话，不添加
-      //不是可以转发的类型，不添加,通知，语音，话单，机器人等不可转发
+      //不是可以转发的类型，不添加,通知，话单，机器人等不可转发
       return msg.conversationId == sessionId &&
           (msg.messageType != NIMMessageType.notification &&
               msg.messageType != NIMMessageType.avChat &&

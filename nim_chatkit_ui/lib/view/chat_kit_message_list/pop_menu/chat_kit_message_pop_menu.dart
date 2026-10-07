@@ -1009,8 +1009,7 @@ class ChatKitMessagePopMenu {
   bool _showForward(ChatUIConfig? config, ChatMessage message) {
     if (config?.popMenuConfig?.enableForward != false &&
         _enableStatus(message)) {
-      if (message.nimMessage.messageType != NIMMessageType.audio &&
-          message.nimMessage.messageType != NIMMessageType.call) {
+      if (message.nimMessage.messageType != NIMMessageType.call) {
         return true;
       }
     }

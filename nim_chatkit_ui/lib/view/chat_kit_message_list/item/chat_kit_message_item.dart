@@ -638,7 +638,12 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
         if (messageItemBuilder?.audioMessageBuilder != null) {
           return messageItemBuilder!.audioMessageBuilder!(message.nimMessage);
         }
-        return ChatKitMessageAudioItem(message: message.nimMessage);
+        return ChatKitMessageAudioItem(
+          message: message.nimMessage,
+          onSecondaryTap: NavigationHelper.isDesktop
+              ? (position) => _onMessageMenuRequest(context, position)
+              : null,
+        );
       case NIMMessageType.image:
         if (messageItemBuilder?.imageMessageBuilder != null) {
           return messageItemBuilder!.imageMessageBuilder!(message.nimMessage);
