@@ -13,10 +13,10 @@ class DemoKitClientLocalizationsZh extends DemoKitClientLocalizations {
   DemoKitClientLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
-  String get appName => 'TAPTAP';
+  String get appName => 'ALL Mart';
 
   @override
-  String get yunxinName => 'TAPTAP';
+  String get yunxinName => 'ALL Mart';
 
   @override
   String get yunxinDesc => '真正稳定的IM 云服务';
@@ -107,7 +107,7 @@ class DemoKitClientLocalizationsZh extends DemoKitClientLocalizations {
   String get walletBalanceLogTypeUnknown => '零钱明细';
 
   @override
-  String get mineAbout => '关于TAPTAP';
+  String get mineAbout => '关于ALL Mart';
 
   @override
   String get mineSetting => '设置';
@@ -1423,7 +1423,7 @@ class DemoKitClientLocalizationsZh extends DemoKitClientLocalizations {
   String get errorUnknown => '未知错误';
 
   @override
-  String get homeWindowsTitleFallback => 'TAPTAP';
+  String get homeWindowsTitleFallback => 'ALL Mart';
 
   @override
   String get homeQuickAccountPanelLabel => '账号快捷管理';

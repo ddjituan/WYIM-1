@@ -13,10 +13,10 @@ class DemoKitClientLocalizationsVi extends DemoKitClientLocalizations {
   DemoKitClientLocalizationsVi([String locale = 'vi']) : super(locale);
 
   @override
-  String get appName => 'TAPTAP';
+  String get appName => 'ALL Mart';
 
   @override
-  String get yunxinName => 'TAPTAP';
+  String get yunxinName => 'ALL Mart';
 
   @override
   String get yunxinDesc => 'Dịch vụ đám mây IM cực kỳ ổn định';
@@ -108,7 +108,7 @@ class DemoKitClientLocalizationsVi extends DemoKitClientLocalizations {
   String get walletBalanceLogTypeUnknown => 'Chi tiết số dư';
 
   @override
-  String get mineAbout => 'Giới thiệu TAPTAP';
+  String get mineAbout => 'Giới thiệu ALL Mart';
 
   @override
   String get mineSetting => 'Cài đặt';
@@ -1502,7 +1502,7 @@ class DemoKitClientLocalizationsVi extends DemoKitClientLocalizations {
   String get errorUnknown => 'Lỗi không xác định';
 
   @override
-  String get homeWindowsTitleFallback => 'TAPTAP';
+  String get homeWindowsTitleFallback => 'ALL Mart';
 
   @override
   String get homeQuickAccountPanelLabel => 'Chuyển đổi tài khoản';

@@ -13,10 +13,10 @@ class DemoKitClientLocalizationsEn extends DemoKitClientLocalizations {
   DemoKitClientLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appName => 'TAPTAP';
+  String get appName => 'ALL Mart';
 
   @override
-  String get yunxinName => 'TAPTAP';
+  String get yunxinName => 'ALL Mart';
 
   @override
   String get yunxinDesc => 'Stable instant messaging service';
@@ -1500,7 +1500,7 @@ class DemoKitClientLocalizationsEn extends DemoKitClientLocalizations {
   String get errorUnknown => 'Unknown error';
 
   @override
-  String get homeWindowsTitleFallback => 'TAPTAP';
+  String get homeWindowsTitleFallback => 'ALL Mart';
 
   @override
   String get homeQuickAccountPanelLabel => 'Switch account';

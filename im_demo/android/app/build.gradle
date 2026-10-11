@@ -48,7 +48,7 @@ android {
 
     buildToolsVersion "36.0.0"
 
-    namespace 'com.taptap.chat'
+    namespace 'com.allmart.chat'
 
     sourceSets {
         main.java.srcDirs += 'src/main/kotlin'
@@ -76,7 +76,7 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId "com.taptap.chat"
+        applicationId "com.allmart.chat"
         minSdkVersion 24
         targetSdkVersion flutter.targetSdkVersion
         versionCode flutterVersionCode.toInteger()
