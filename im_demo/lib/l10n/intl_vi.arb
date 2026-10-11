@@ -1,7 +1,7 @@
 {
   "@@locale": "vi",
-  "appName": "VNMarts",
-  "yunxinName": "VNMarts",
+  "appName": "VINI Gift",
+  "yunxinName": "VINI Gift",
   "yunxinDesc": "Dịch vụ đám mây IM cực kỳ ổn định",
   "welcomeButton": "Đăng ký/Đăng nhập",
   "message": "Tin nhắn",
@@ -43,7 +43,7 @@
   "walletBalanceLogTypeTransferReject": "Hoàn chuyển khoản",
   "walletBalanceLogTypeTransferRefund": "Hoàn tiền chuyển khoản",
   "walletBalanceLogTypeUnknown": "Chi tiết số dư",
-  "mineAbout": "Giới thiệu VNMarts",
+  "mineAbout": "Giới thiệu VINI Gift",
   "mineSetting": "Cài đặt",
   "mineVersion": "Phiên bản",
   "mineProduct": "Giới thiệu sản phẩm",
@@ -571,7 +571,7 @@
       }
     }
   },
-  "homeWindowsTitleFallback": "VNMarts",
+  "homeWindowsTitleFallback": "VINI Gift",
   "homeQuickAccountPanelLabel": "Chuyển đổi tài khoản",
   "quickAccountEmptyTitle": "Chưa thêm tài khoản nào",
   "quickAccountEmptySubtitle": "Tài khoản sẽ được lưu sau khi đăng nhập, hoặc nhấn dấu + góc trên phải để thêm nhanh.",

@@ -4,7 +4,7 @@
  * found in the LICENSE file.
  */
 
-package com.vnmarts.chat
+package com.vinigift.chat
 
 import android.util.Log
 import com.netease.nimlib.sdk.NIMClient
