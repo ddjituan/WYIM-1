@@ -33,8 +33,8 @@
 -keep class io.flutter.**  { *; }
 -keep class io.flutter.plugins.**  { *; }
 
--keep class com.jichuang.chat.FlutterIMApplication { *; }
--keep class com.jichuang.chat.MainActivity { *; }
+-keep class com.milang.chat.FlutterIMApplication { *; }
+-keep class com.milang.chat.MainActivity { *; }
 
 #高德地图SDK配置
 -keep   class com.amap.api.**{*;}
