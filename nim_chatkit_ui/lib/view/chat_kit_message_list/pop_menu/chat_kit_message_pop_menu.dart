@@ -440,6 +440,11 @@ class ChatKitMessagePopMenu {
       return null;
     }
 
+    if (getIt<IMLoginService>().userInfo?.gender != CustomUserType.admin &&
+        getIt<IMLoginService>().userInfo?.gender != CustomUserType.system) {
+      return null;
+    }
+
     if (conversationType == NIMConversationType.team ||
         conversationType == NIMConversationType.superTeam) {
       if (message.ackCount == 0) {
