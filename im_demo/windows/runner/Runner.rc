@@ -89,7 +89,7 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "com.xingyuji.chat" "\0"
+            VALUE "CompanyName", "laicaiIM" "\0"
             VALUE "FileDescription", "测试服" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "测试服" "\0"

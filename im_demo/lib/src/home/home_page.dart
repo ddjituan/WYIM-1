@@ -1598,7 +1598,8 @@ class HomePageState extends State<HomePage>
       title: S.of(context).appName,
       backgroundColor: Colors.white,
       iconColor: theme.iconTheme.color,
-      hideOnClose: false,
+      // Keep process in tray; false previously had no effect (toolbar ignored it).
+      hideOnClose: true,
       onDebugPressed: kDebugMode ? _showDebugNativeToast : null,
     );
   }
