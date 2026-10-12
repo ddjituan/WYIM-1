@@ -89,7 +89,7 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "com.qiyepinpaizuxun.chat" "\0"
+            VALUE "CompanyName", "laicaiIM" "\0"
             VALUE "FileDescription", "书榜推广" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "书榜推广" "\0"
