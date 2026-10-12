@@ -1438,9 +1438,7 @@ class ChatKitMessageListState extends State<ChatKitMessageList>
   }
 
   void _resendMessage(ChatMessage message) {
-    context
-        .read<ChatViewModel>()
-        .sendMessage(message.nimMessage, replyMsg: message.replyMsg);
+    context.read<ChatViewModel>().resendFailedMessage(message);
   }
 
   bool _onVoicePlayModelChange(bool isVoiceFromSpeaker) {
