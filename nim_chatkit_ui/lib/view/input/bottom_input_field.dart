@@ -13,7 +13,6 @@ import 'package:common/common.dart';
 import 'package:desktop_drop/desktop_drop.dart';
 import 'package:extended_text_field/extended_text_field.dart';
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/foundation.dart';
@@ -21,7 +20,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:audioplayers/audioplayers.dart';
-import 'package:image/image.dart' as img;
 
 import 'package:image_picker/image_picker.dart';
 import 'package:netease_common/netease_common.dart';
@@ -1237,33 +1235,16 @@ class BottomInputFieldState extends State<BottomInputField>
         }
       } else {
         try {
-          final bool needCompatibilityTranscode =
-              _shouldForceJpegForCompatibility(file.path);
-          final File fileToSend = needCompatibilityTranscode
-              ? await _prepareCompressedImageForSend(file)
-              : file;
-          int width = asset.width;
-          int height = asset.height;
-          if (needCompatibilityTranscode) {
-            final bytes = await fileToSend.readAsBytes();
-            final uiImage = await _decodeUiImage(bytes);
-            width = uiImage.width;
-            height = uiImage.height;
-          }
-          String? imageType;
-          final extIndex = fileToSend.path.lastIndexOf('.');
-          if (extIndex >= 0 && extIndex < fileToSend.path.length - 1) {
-            imageType = fileToSend.path.substring(extIndex + 1).toLowerCase();
-          }
+          final String? imageType = _imageExtensionFromPath(file.path);
           final int? allowance = _prepareSpeakIntervalAllowance();
           if (allowance == null) {
             return;
           }
           _viewModel.sendImageMessage(
-            fileToSend.path,
-            _fileNameFromPath(fileToSend.path),
-            width,
-            height,
+            file.path,
+            _fileNameFromPath(file.path),
+            asset.width,
+            asset.height,
             imageType: imageType,
           );
           if (allowance > 0) {
@@ -1368,21 +1349,16 @@ class BottomInputFieldState extends State<BottomInputField>
       if (!file.existsSync()) {
         return;
       }
-      final bool needCompatibilityTranscode =
-          _shouldForceJpegForCompatibility(file.path);
-      final File fileToSend = needCompatibilityTranscode
-          ? await _prepareCompressedImageForSend(file)
-          : file;
-      final bytes = await fileToSend.readAsBytes();
+      final bytes = await file.readAsBytes();
       final uiImage = await _decodeUiImage(bytes);
-      final fileName = _fileNameFromPath(fileToSend.path);
-      final imageType = _imageExtensionFromPath(fileToSend.path);
+      final fileName = _fileNameFromPath(file.path);
+      final imageType = _imageExtensionFromPath(file.path);
       final int? allowance = _prepareSpeakIntervalAllowance();
       if (allowance == null) {
         return;
       }
       _viewModel.sendImageMessage(
-        fileToSend.path,
+        file.path,
         fileName,
         uiImage.width,
         uiImage.height,
@@ -1858,8 +1834,7 @@ class BottomInputFieldState extends State<BottomInputField>
 
   Future<bool> _sendClipboardImageFile(File file) async {
     try {
-      final fileToSend = await _prepareCompressedImageForSend(file);
-      final bytes = await fileToSend.readAsBytes();
+      final bytes = await file.readAsBytes();
       final uiImage = await _decodeUiImage(bytes);
       final confirmed = await _showDesktopPastePreviewDialog(
         bytes: bytes,
@@ -1869,14 +1844,14 @@ class BottomInputFieldState extends State<BottomInputField>
       if (!confirmed) {
         return false;
       }
-      final fileName = _fileNameFromPath(fileToSend.path);
-      final imageType = _imageExtensionFromPath(fileToSend.path);
+      final fileName = _fileNameFromPath(file.path);
+      final imageType = _imageExtensionFromPath(file.path);
       final int? allowance = _prepareSpeakIntervalAllowance();
       if (allowance == null) {
         return false;
       }
       _viewModel.sendImageMessage(
-        fileToSend.path,
+        file.path,
         fileName,
         uiImage.width,
         uiImage.height,
@@ -2533,121 +2508,6 @@ class BottomInputFieldState extends State<BottomInputField>
     return 'image_${DateTime.now().millisecondsSinceEpoch}.$ext';
   }
 
-  bool _shouldForceJpegForCompatibility(String path) {
-    final lower = path.toLowerCase();
-    const forceJpegSuffixes = [
-      '.webp',
-      '.heic',
-      '.heif',
-      '.avif',
-      '.tif',
-      '.tiff',
-    ];
-    return forceJpegSuffixes.any((suffix) => lower.endsWith(suffix));
-  }
-
-  Future<File> _prepareCompressedImageForSend(File sourceFile) async {
-    final originalBytes = await sourceFile.length();
-    final sourceBytes = await sourceFile.readAsBytes();
-    final originalImage = img.decodeImage(sourceBytes);
-    final forceCompatibilityTranscode =
-        _shouldForceJpegForCompatibility(sourceFile.path);
-    final compressedPath = await _compressImageToJpeg(
-      sourceFile.path,
-      minWidth: originalImage?.width,
-      minHeight: originalImage?.height,
-    );
-    if (compressedPath == null || compressedPath.isEmpty) {
-      print(
-          '[ImageCompress] before=${_formatFileSize(originalBytes)}, after=${_formatFileSize(originalBytes)} use=source (compress failed)');
-      return sourceFile;
-    }
-    final compressedFile = File(compressedPath);
-    if (!compressedFile.existsSync()) {
-      print(
-          '[ImageCompress] before=${_formatFileSize(originalBytes)}, after=${_formatFileSize(originalBytes)} use=source (compressed file missing)');
-      return sourceFile;
-    }
-    if (forceCompatibilityTranscode) {
-      final compressedBytes = await compressedFile.length();
-      print(
-          '[ImageCompress] before=${_formatFileSize(originalBytes)}, after=${_formatFileSize(compressedBytes)} use=compressed (compat transcode)');
-      return compressedFile;
-    }
-    final compressedBytes = await compressedFile.length();
-    if (compressedBytes < originalBytes) {
-      print(
-          '[ImageCompress] before=${_formatFileSize(originalBytes)}, after=${_formatFileSize(compressedBytes)} use=compressed');
-      return compressedFile;
-    }
-    print(
-        '[ImageCompress] before=${_formatFileSize(originalBytes)}, after=${_formatFileSize(compressedBytes)} use=source (compressed not smaller)');
-    try {
-      await compressedFile.delete();
-    } catch (_) {}
-    return sourceFile;
-  }
-
-  String _formatFileSize(int bytes) {
-    final mb = bytes / (1024 * 1024);
-    return '${mb.toStringAsFixed(2)}MB(${bytes}B)';
-  }
-
-  Future<String?> _compressImageToJpeg(
-    String sourcePath, {
-    int? minWidth,
-    int? minHeight,
-  }) async {
-    try {
-      if (Platform.isWindows) {
-        return _compressImageToJpegOnWindows(sourcePath);
-      }
-      final tempDir = await getTemporaryDirectory();
-      final fileName = _fileNameFromPath(sourcePath);
-      final dotIndex = fileName.lastIndexOf('.');
-      final baseName =
-          dotIndex > 0 ? fileName.substring(0, dotIndex) : fileName;
-      final targetPath =
-          '${tempDir.path}/${baseName}_${DateTime.now().microsecondsSinceEpoch}.jpg';
-      final result = await FlutterImageCompress.compressAndGetFile(
-        sourcePath,
-        targetPath,
-        minWidth: minWidth ?? 0,
-        minHeight: minHeight ?? 0,
-        format: CompressFormat.jpeg,
-        quality: 80,
-        keepExif: true,
-      );
-      return result?.path;
-    } catch (_) {
-      return null;
-    }
-  }
-
-  Future<String?> _compressImageToJpegOnWindows(String sourcePath) async {
-    try {
-      final sourceBytes = await File(sourcePath).readAsBytes();
-      final decoded = img.decodeImage(sourceBytes);
-      if (decoded == null) {
-        return null;
-      }
-      final oriented = img.bakeOrientation(decoded);
-      final encoded = img.encodeJpg(oriented, quality: 80);
-      final tempDir = await getTemporaryDirectory();
-      final fileName = _fileNameFromPath(sourcePath);
-      final dotIndex = fileName.lastIndexOf('.');
-      final baseName =
-          dotIndex > 0 ? fileName.substring(0, dotIndex) : fileName;
-      final targetPath =
-          '${tempDir.path}/${baseName}_${DateTime.now().microsecondsSinceEpoch}.jpg';
-      final targetFile = File(targetPath);
-      await targetFile.writeAsBytes(encoded, flush: true);
-      return targetFile.path;
-    } catch (_) {
-      return null;
-    }
-  }
-
   // ignore: unused_element
   Future<void> _onDesktopFileActionTap(
       BuildContext context, String sessionId, NIMConversationType sessionType,
@@ -2727,20 +2587,16 @@ class BottomInputFieldState extends State<BottomInputField>
           continue;
         }
         try {
-          final fileToSend = await _prepareCompressedImageForSend(imageFile);
-          final bytes = await fileToSend.readAsBytes();
+          final bytes = await imageFile.readAsBytes();
           final uiImage = await _decodeUiImage(bytes);
-          final extIndex = fileToSend.path.lastIndexOf('.');
-          final imageType = extIndex > -1
-              ? fileToSend.path.substring(extIndex + 1).toLowerCase()
-              : null;
+          final imageType = _imageExtensionFromPath(imageFile.path);
           final int? allowance = _prepareSpeakIntervalAllowance();
           if (allowance == null) {
             return;
           }
           _viewModel.sendImageMessage(
-            fileToSend.path,
-            _fileNameFromPath(fileToSend.path),
+            imageFile.path,
+            _fileNameFromPath(imageFile.path),
             uiImage.width,
             uiImage.height,
             imageType: imageType,
@@ -3341,20 +3197,16 @@ class BottomInputFieldState extends State<BottomInputField>
           continue;
         }
         try {
-          final fileToSend = await _prepareCompressedImageForSend(file);
-          final bytes = await fileToSend.readAsBytes();
+          final bytes = await file.readAsBytes();
           final uiImage = await _decodeUiImage(bytes);
-          final int extIndex = fileToSend.path.lastIndexOf('.');
-          final String? imageType = extIndex > -1
-              ? fileToSend.path.substring(extIndex + 1).toLowerCase()
-              : null;
-          final String fileName = _fileNameFromPath(fileToSend.path);
+          final String? imageType = _imageExtensionFromPath(file.path);
+          final String fileName = _fileNameFromPath(file.path);
           final int? allowance = _prepareSpeakIntervalAllowance();
           if (allowance == null) {
             break;
           }
           _viewModel.sendImageMessage(
-            fileToSend.path,
+            file.path,
             fileName,
             uiImage.width,
             uiImage.height,
