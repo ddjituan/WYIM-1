@@ -49,12 +49,15 @@ import 'package:nim_core_v2/nim_core.dart';
 import 'package:netease_common_ui/base/default_language.dart';
 import 'package:nim_chatkit/repo/config_repo.dart';
 import 'package:nim_chatkit_ui/services/media_settings_service.dart';
+import 'package:screen_retriever/screen_retriever.dart';
 import 'package:tray_manager/tray_manager.dart';
 import 'package:window_manager/window_manager.dart';
 // import 'package:fvp/fvp.dart' as fvp;
 
 const String languageSystem = 'system';
 const String _startupTag = 'WindowsStartup';
+const Size _desktopDefaultWindowSize = Size(1300, 820);
+const double _minVisibleOverlap = 80;
 
 void _logStartupInfo(String message) {
   LogUtils.instance.i(_startupTag, message);
@@ -66,6 +69,73 @@ void _logStartupError(
   StackTrace? stackTrace,
 ]) {
   LogUtils.instance.e(_startupTag, message, error, stackTrace);
+}
+
+/// True when [rect] overlaps any connected display by at least [_minVisibleOverlap].
+/// Prevents restoring a window onto a disconnected monitor (invisible but "running").
+Future<bool> _isRectVisibleOnAnyDisplay(Rect rect) async {
+  if (_isLikelyInvalidDesktopRect(rect)) {
+    return false;
+  }
+  try {
+    final displays = await screenRetriever.getAllDisplays();
+    if (displays.isEmpty) {
+      return true;
+    }
+    for (final display in displays) {
+      final origin = display.visiblePosition ?? Offset.zero;
+      final size = display.visibleSize ?? display.size;
+      if (size.width <= 0 || size.height <= 0) {
+        continue;
+      }
+      final displayRect = Rect.fromLTWH(
+        origin.dx,
+        origin.dy,
+        size.width,
+        size.height,
+      );
+      final overlap = rect.intersect(displayRect);
+      if (!overlap.isEmpty &&
+          overlap.width >= _minVisibleOverlap &&
+          overlap.height >= _minVisibleOverlap) {
+        return true;
+      }
+    }
+    return false;
+  } catch (e, stack) {
+    _logStartupError('Display probe failed, assume rect is visible', e, stack);
+    return true;
+  }
+}
+
+Future<void> _ensureWindowOnScreen({String stage = 'ensure'}) async {
+  if (!Platform.isWindows && !Platform.isMacOS) {
+    return;
+  }
+  try {
+    if (await windowManager.isMinimized()) {
+      await windowManager.restore();
+    }
+    final bounds = await windowManager.getBounds();
+    if (await _isRectVisibleOnAnyDisplay(bounds)) {
+      return;
+    }
+    _logStartupInfo(
+      'Window off-screen at $stage: $bounds — recentering to primary display',
+    );
+    await windowManager.setSize(
+      Size(
+        bounds.width.clamp(
+          DesktopLayoutPreferences.desktopMinWindowWidth,
+          10000,
+        ),
+        bounds.height.clamp(540, 10000),
+      ),
+    );
+    await windowManager.center();
+  } catch (e, stack) {
+    _logStartupError('ensureWindowOnScreen failed: $stage', e, stack);
+  }
 }
 
 Future<void> _recoverWindowsStartupWindow(
@@ -266,12 +336,13 @@ void main(List<String> args) {
           );
           DesktopLayoutPreferences.instance.quickAccountPanelExpanded =
               desktopState?.quickAccountPanelExpanded ?? true;
-          const initialSize = Size(1300, 820);
+          const initialSize = _desktopDefaultWindowSize;
           await windowManager.setMinimumSize(const Size(
             DesktopLayoutPreferences.desktopMinWindowWidth,
             620,
           ));
           final savedRect = desktopState?.windowRect;
+          var restoredOnScreen = false;
           if (savedRect != null) {
             final restoredRect = Rect.fromLTWH(
               savedRect.left,
@@ -281,9 +352,17 @@ void main(List<String> args) {
                   : savedRect.width,
               savedRect.height < 540 ? 540 : savedRect.height,
             );
-            _logStartupInfo('Restoring rect: $restoredRect');
-            await windowManager.setBounds(restoredRect);
-          } else {
+            if (await _isRectVisibleOnAnyDisplay(restoredRect)) {
+              _logStartupInfo('Restoring rect: $restoredRect');
+              await windowManager.setBounds(restoredRect);
+              restoredOnScreen = true;
+            } else {
+              _logStartupInfo(
+                'Saved rect off-screen, ignore: $restoredRect',
+              );
+            }
+          }
+          if (!restoredOnScreen) {
             _logStartupInfo('Use default size: $initialSize');
             await windowManager.setSize(initialSize);
             await windowManager.center();
@@ -293,6 +372,7 @@ void main(List<String> args) {
           }
           _logStartupInfo('Calling windowManager.show');
           await windowManager.show();
+          await _ensureWindowOnScreen(stage: 'startup#show');
           await _recoverWindowsStartupWindow('startup#0');
           _scheduleWindowsStartupRecovery();
           final size = await windowManager.getSize();
@@ -336,7 +416,11 @@ class _MainAppState extends State<MainApp> with TrayListener {
     }
     _logStartupInfo('_showAndFocusMainWindow called');
     try {
+      if (await windowManager.isMinimized()) {
+        await windowManager.restore();
+      }
       await windowManager.show();
+      await _ensureWindowOnScreen(stage: 'tray_or_notification');
       await windowManager.focus();
       if (Platform.isWindows) {
         await windowManager.setTitle('聚流星河');
@@ -511,6 +595,10 @@ class _MainAppState extends State<MainApp> with TrayListener {
       if (_isLikelyInvalidDesktopRect(rect)) {
         print(
             '[Window State] Ignoring invalid rect from window_manager: $rect');
+        return;
+      }
+      if (!await _isRectVisibleOnAnyDisplay(rect)) {
+        print('[Window State] Ignoring off-screen rect: $rect');
         return;
       }
 
