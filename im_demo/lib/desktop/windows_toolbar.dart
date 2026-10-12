@@ -136,7 +136,15 @@ class WindowsToolbar extends StatelessWidget {
                   hoverBackground: const Color(0xFFE81123),
                   pressedBackground: const Color(0xFFC80A1D),
                   onPressed: () {
-                    unawaited(windowManager.hide());
+                    // Close → hide to tray (process stays; tray/taskbar can remain).
+                    // Respect optional override from callers.
+                    if (onClose != null) {
+                      onClose!();
+                    } else if (hideOnClose) {
+                      unawaited(windowManager.hide());
+                    } else {
+                      unawaited(windowManager.close());
+                    }
                   },
                 ),
               ],
