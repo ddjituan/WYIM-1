@@ -12,7 +12,6 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:common/common.dart';
 import 'package:common/error_code.dart';
 import 'package:flutter/widgets.dart';
-import 'package:heic_to_png_jpg/heic_to_png_jpg.dart';
 import 'package:netease_common/netease_common.dart';
 import 'package:netease_common_ui/utils/connectivity_checker.dart';
 import 'package:netease_common_ui/ui/dialog.dart';
@@ -35,6 +34,9 @@ import 'package:nim_chatkit/message/message_revoke_info.dart';
 import 'package:nim_chatkit/repo/chat_message_repo.dart';
 import 'package:nim_chatkit/repo/chat_service_observer_repo.dart';
 import 'package:nim_chatkit_ui/helper/chat_message_helper.dart';
+import 'package:nim_chatkit_ui/helper/image_send_failure_logger.dart';
+import 'package:nim_chatkit_ui/helper/image_send_failure_toast.dart';
+import 'package:nim_chatkit_ui/helper/image_send_prepare.dart';
 import 'package:nim_chatkit_ui/helper/chat_message_user_helper.dart';
 import 'package:nim_chatkit_ui/helper/merge_message_helper.dart';
 import 'package:nim_chatkit_ui/helper/thumb_helper.dart';
@@ -66,6 +68,8 @@ enum _LocalOperationType { revoke, delete }
 class ChatViewModel extends ChangeNotifier {
   static const String logTag = 'ChatViewModel';
   static final Set<String> _prefetchingAttachmentIds = <String>{};
+
+  final Set<String> _loggedImageSendFailureClientIds = <String>{};
 
   final StreamController<Map<String, dynamic>> _inputActionController =
       StreamController.broadcast();
@@ -876,6 +880,7 @@ class ChatViewModel extends ChangeNotifier {
       }
       _logI(
           'onSendMessage ${msg.messageClientId} status change -->> ${msg.sendingState}, ${msg.attachmentUploadState}');
+      _maybeLogImageSendFailureFromStatus(msg);
       if (_updateNimMessage(msg,
                   resort:
                       msg.sendingState == NIMMessageSendingState.succeeded) ==
@@ -2095,40 +2100,148 @@ class ChatViewModel extends ChangeNotifier {
   }) async {
     final trimmedPath = filePath.trim();
     if (trimmedPath.isEmpty) {
-      await _showInvalidImageDialog(S.of().chatQuickReplyImageInvalidPath);
+      _toastImageSendFailed(reason: 'source_file_missing_or_empty');
       return;
     }
 
     final imageFile = File(trimmedPath);
     if (!imageFile.existsSync()) {
-      await _showInvalidImageDialog(S.of().chatQuickReplyImageMissing);
+      _toastImageSendFailed(reason: 'source_file_missing_or_empty');
       return;
     }
 
-    var pathToSend = trimmedPath;
-    var nameToSend = name;
-    var typeToSend = imageType;
-
-    if (Platform.isIOS && _isHeicPath(pathToSend)) {
-      final converted = await _convertHeicToJpg(pathToSend);
-      if (converted != null) {
-        pathToSend = converted;
-        nameToSend = _withJpgExtension(name ?? _fileBaseName(pathToSend));
-        typeToSend = 'jpg';
-      }
+    final prepared = await ImageSendPrepare.prepare(
+      trimmedPath,
+      displayName: name,
+    );
+    if (prepared == null) {
+      unawaited(ImageSendFailureLogger.record(
+        stage: 'sendImageMessage',
+        reason: 'source_file_missing_or_empty',
+        sourcePath: trimmedPath,
+        conversationId: conversationId,
+      ));
+      _toastImageSendFailed(reason: 'source_file_missing_or_empty');
+      return;
     }
 
-    MessageCreator.createImageMessage(
-            pathToSend, nameToSend, null, width, height)
-        .then((value) {
-      if (value.isSuccess) {
-        if (typeToSend?.isNotEmpty == true) {
-          value.data!.serverExtension =
-              jsonEncode({ChatMessage.keyImageType: typeToSend});
+    final pathToSend = prepared.path;
+    final nameToSend = name?.isNotEmpty == true ? name : prepared.fileName;
+    final typeToSend = prepared.imageType;
+    final widthToSend =
+        prepared.width > 0 ? prepared.width : width;
+    final heightToSend =
+        prepared.height > 0 ? prepared.height : height;
+
+    final value = await MessageCreator.createImageMessage(
+        pathToSend, nameToSend, null, widthToSend, heightToSend);
+    if (!value.isSuccess || value.data == null) {
+      unawaited(ImageSendFailureLogger.record(
+        stage: 'createImageMessage',
+        reason: 'create_image_message_failed',
+        errorCode: value.code,
+        errorDetails: value.errorDetails,
+        sourcePath: pathToSend,
+        conversationId: conversationId,
+        extra: {
+          'usedOriginal': '${prepared.usedOriginal}',
+          'width': '$widthToSend',
+          'height': '$heightToSend',
+          'imageType': typeToSend,
+        },
+      ));
+      _toastImageSendFailed(
+        reason: 'create_image_message_failed',
+        errorCode: value.code,
+        errorDetails: value.errorDetails,
+      );
+      return;
+    }
+    value.data!.serverExtension =
+        jsonEncode({ChatMessage.keyImageType: typeToSend});
+    sendMessage(value.data!, replyMsg: replyMsg);
+  }
+
+  /// 失败消息重发：图片在本地路径仍存在时重新走发送前处理。
+  Future<void> resendFailedMessage(ChatMessage chatMessage) async {
+    final nim = chatMessage.nimMessage;
+    if (nim.messageType == NIMMessageType.image) {
+      final attachment = nim.attachment;
+      if (attachment is NIMMessageImageAttachment) {
+        final path = attachment.path?.trim() ?? '';
+        if (path.isEmpty || !File(path).existsSync()) {
+          unawaited(ImageSendFailureLogger.record(
+            stage: 'resendFailedMessage',
+            reason: 'resend_attachment_path_missing',
+            sourcePath: path,
+            conversationId: conversationId,
+            messageClientId: nim.messageClientId,
+            message: nim,
+          ));
+          _toastImageSendFailed(reason: 'resend_attachment_path_missing');
+          return;
         }
-        sendMessage(value.data!, replyMsg: replyMsg);
+        final preferredIndex = _findMessageIndex(nim);
+        await ChatMessageRepo.deleteLocalMessage(nim);
+        await _onMessageDeleted(chatMessage, preferredIndex: preferredIndex);
+        await sendImageMessage(
+          path,
+          attachment.name,
+          attachment.width ?? 0,
+          attachment.height ?? 0,
+          replyMsg: chatMessage.replyMsg,
+        );
+        return;
       }
-    });
+    }
+    sendMessage(nim, replyMsg: chatMessage.replyMsg);
+  }
+
+  void _maybeLogImageSendFailureFromStatus(NIMMessage msg) {
+    if (msg.messageType != NIMMessageType.image) {
+      return;
+    }
+    if (msg.sendingState != NIMMessageSendingState.failed) {
+      return;
+    }
+    final clientId = msg.messageClientId;
+    if (clientId == null || clientId.isEmpty) {
+      return;
+    }
+    if (_loggedImageSendFailureClientIds.contains(clientId)) {
+      return;
+    }
+    _loggedImageSendFailureClientIds.add(clientId);
+    unawaited(ImageSendFailureLogger.record(
+      stage: 'onSendMessage',
+      reason: 'message_sending_state_failed',
+      conversationId: conversationId,
+      messageClientId: clientId,
+      message: msg,
+    ));
+    _toastImageSendFailed(
+      reason: 'message_sending_state_failed',
+      message: msg,
+    );
+  }
+
+  void _toastImageSendFailed({
+    int? errorCode,
+    String? errorDetails,
+    String? reason,
+    NIMMessage? message,
+    Object? error,
+  }) {
+    ChatToast.toast(
+      ImageSendFailureToast.message(
+        baseText: S.of().chatQuickReplyImageSendFailed,
+        errorCode: errorCode,
+        errorDetails: errorDetails,
+        reason: reason,
+        message: message,
+        error: error,
+      ),
+    );
   }
 
   Future<void> _showInvalidImageDialog(String content) async {
@@ -2139,55 +2252,6 @@ class ChatViewModel extends ChangeNotifier {
     } else {
       ChatToast.toast(content);
     }
-  }
-
-  bool _isHeicPath(String path) {
-    final lower = path.toLowerCase();
-    return lower.endsWith('.heic') || lower.endsWith('.heif');
-  }
-
-  String _withJpgExtension(String fileName) {
-    final base = _stripExtension(fileName);
-    return '$base.jpg';
-  }
-
-  String _fileBaseName(String filePath) {
-    final index = filePath.lastIndexOf(Platform.pathSeparator);
-    if (index >= 0 && index < filePath.length - 1) {
-      return filePath.substring(index + 1);
-    }
-    return filePath;
-  }
-
-  String _stripExtension(String fileName) {
-    final dot = fileName.lastIndexOf('.');
-    if (dot <= 0) {
-      return fileName;
-    }
-    return fileName.substring(0, dot);
-  }
-
-  Future<String?> _convertHeicToJpg(String filePath) async {
-    try {
-      final Uint8List heicBytes = await File(filePath).readAsBytes();
-      final Uint8List? jpgBytes =
-          await HeicConverter.convertToJPG(heicData: heicBytes, quality: 90);
-      if (jpgBytes == null || jpgBytes.isEmpty) {
-        return null;
-      }
-      final outputPath = _makeTempJpgPath(filePath);
-      final outputFile = File(outputPath);
-      await outputFile.writeAsBytes(jpgBytes, flush: true);
-      return outputFile.path;
-    } catch (_) {
-      return null;
-    }
-  }
-
-  String _makeTempJpgPath(String sourcePath) {
-    final baseName = _stripExtension(_fileBaseName(sourcePath));
-    final timestamp = DateTime.now().millisecondsSinceEpoch;
-    return '${Directory.systemTemp.path}/${baseName}_$timestamp.jpg';
   }
 
   void sendStickerMessage(String path, String name) async {
@@ -2280,7 +2344,9 @@ class ChatViewModel extends ChangeNotifier {
         .then((value) => sendMessage(value.data!, replyMsg: replyMsg));
   }
 
-  void resendMessage(ChatMessage message, {NIMMessage? replyMsg}) {}
+  void resendMessage(ChatMessage message, {NIMMessage? replyMsg}) {
+    unawaited(resendFailedMessage(message));
+  }
 
   ///发送消息最终实现
   ///[message] 消息
@@ -2614,10 +2680,28 @@ class ChatViewModel extends ChangeNotifier {
         if (!result.isSuccess) {
           LogUtils.instance.e(logTag,
               'sendMessage failed code:${result.code} msg:${result.errorDetails}');
-          ChatToast.toast(ErrorCode.message(
-            result.code,
-            locale: CommonUIDefaultLanguage.commonDefaultLanguage,
-          ));
+          if (message.messageType == NIMMessageType.image) {
+            unawaited(ImageSendFailureLogger.record(
+              stage: 'sendMessage',
+              reason: 'sdk_send_message_failed',
+              errorCode: result.code,
+              errorDetails: result.errorDetails,
+              conversationId: conversationId,
+              messageClientId: message.messageClientId,
+              message: message,
+            ));
+            _toastImageSendFailed(
+              reason: 'sdk_send_message_failed',
+              errorCode: result.code,
+              errorDetails: result.errorDetails,
+              message: message,
+            );
+          } else {
+            ChatToast.toast(ErrorCode.message(
+              result.code,
+              locale: CommonUIDefaultLanguage.commonDefaultLanguage,
+            ));
+          }
         }
         //如果是被拉黑，则提示
         if (result.code == ChatMessageRepo.errorInBlackList) {
@@ -2629,6 +2713,22 @@ class ChatViewModel extends ChangeNotifier {
       }).catchError((Object error, StackTrace stackTrace) {
         finishTrack();
         LogUtils.instance.e(logTag, 'sendMessage 调用异常', error, stackTrace);
+        if (message.messageType == NIMMessageType.image) {
+          unawaited(ImageSendFailureLogger.record(
+            stage: 'sendMessage',
+            reason: 'sdk_send_message_exception',
+            conversationId: conversationId,
+            messageClientId: message.messageClientId,
+            message: message,
+            error: error,
+            stackTrace: stackTrace,
+          ));
+          _toastImageSendFailed(
+            reason: 'sdk_send_message_exception',
+            message: message,
+            error: error,
+          );
+        }
       });
       logStage('sendMessage 已返回 Future（若本条日志明显延后，说明卡顿可能在Dart到Native调用过程）');
     }
