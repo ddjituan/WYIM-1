@@ -13,10 +13,10 @@ class DemoKitClientLocalizationsZh extends DemoKitClientLocalizations {
   DemoKitClientLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
-  String get appName => '书榜推广';
+  String get appName => '小说赚客';
 
   @override
-  String get yunxinName => '书榜推广';
+  String get yunxinName => '小说赚客';
 
   @override
   String get yunxinDesc => '真正稳定的IM 云服务';
@@ -107,7 +107,7 @@ class DemoKitClientLocalizationsZh extends DemoKitClientLocalizations {
   String get walletBalanceLogTypeUnknown => '零钱明细';
 
   @override
-  String get mineAbout => '关于书榜推广';
+  String get mineAbout => '关于小说赚客';
 
   @override
   String get mineSetting => '设置';
@@ -1423,7 +1423,7 @@ class DemoKitClientLocalizationsZh extends DemoKitClientLocalizations {
   String get errorUnknown => '未知错误';
 
   @override
-  String get homeWindowsTitleFallback => '书榜推广';
+  String get homeWindowsTitleFallback => '小说赚客';
 
   @override
   String get homeQuickAccountPanelLabel => '账号快捷管理';
