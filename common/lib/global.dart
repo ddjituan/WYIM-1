@@ -10,7 +10,7 @@ import 'package:nim_core_v2/nim_core.dart';
 class Global {
   static String appName = "用心荐";
 
-  static String appVersion = "101501";
+  static String appVersion = "101701";
 
   static late String appBundleId;
 
