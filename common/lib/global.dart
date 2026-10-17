@@ -11,10 +11,14 @@ class Global {
   static String appName = "云迹岛";
 
 <<<<<<< HEAD
+<<<<<<< HEAD
   static String appVersion = "101102";
 =======
   static String appVersion = "101501";
 >>>>>>> bce074ae (更新版本号)
+=======
+  static String appVersion = "101701";
+>>>>>>> 5458ba3b (gxbbh)
 
   static late String appBundleId;
 
