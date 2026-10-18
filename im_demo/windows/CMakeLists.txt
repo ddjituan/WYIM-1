@@ -78,6 +78,70 @@ if(TARGET taudio_plugin AND NOT TARGET flutter_sound_plugin)
   add_library(flutter_sound_plugin ALIAS taudio_plugin)
 endif()
 
+# webview_windows (and similar) rely on linking NuGet `.targets` files to inject
+# WebView2/WIL include paths. That Import path is unreliable with newer VS/CMake
+# (C1083: WebView2.h). Ensure packages exist at configure time and wire includes
+# + loader libs explicitly.
+set(WINDOWS_NUGET_PACKAGES_DIR "${CMAKE_BINARY_DIR}/packages")
+set(WEBVIEW2_PACKAGE_DIR "${WINDOWS_NUGET_PACKAGES_DIR}/Microsoft.Web.WebView2")
+set(WIL_PACKAGE_DIR "${WINDOWS_NUGET_PACKAGES_DIR}/Microsoft.Windows.ImplementationLibrary")
+if(NOT EXISTS "${WEBVIEW2_PACKAGE_DIR}/build/native/include/WebView2.h")
+  find_program(NUGET_EXE nuget)
+  if(NOT NUGET_EXE)
+    set(NUGET_EXE "${CMAKE_BINARY_DIR}/nuget.exe")
+  endif()
+  if(NOT EXISTS "${NUGET_EXE}")
+    file(DOWNLOAD
+      "https://dist.nuget.org/win-x86-commandline/v5.10.0/nuget.exe"
+      "${NUGET_EXE}"
+      STATUS _nuget_download_status)
+  endif()
+  if(EXISTS "${NUGET_EXE}")
+    execute_process(
+      COMMAND "${NUGET_EXE}" install Microsoft.Web.WebView2
+              -Version 1.0.1210.39 -ExcludeVersion
+              -OutputDirectory "${WINDOWS_NUGET_PACKAGES_DIR}"
+      RESULT_VARIABLE _nuget_wv2_result)
+    execute_process(
+      COMMAND "${NUGET_EXE}" install Microsoft.Windows.ImplementationLibrary
+              -Version 1.0.220914.1 -ExcludeVersion
+              -OutputDirectory "${WINDOWS_NUGET_PACKAGES_DIR}"
+      RESULT_VARIABLE _nuget_wil_result)
+  endif()
+endif()
+set(NLOHMANN_JSON_PACKAGE_DIR "${WINDOWS_NUGET_PACKAGES_DIR}/nlohmann.json")
+function(apply_webview2_native_deps TARGET_NAME)
+  if(NOT TARGET ${TARGET_NAME})
+    return()
+  endif()
+  if(EXISTS "${WEBVIEW2_PACKAGE_DIR}/build/native/include")
+    target_include_directories(${TARGET_NAME} PRIVATE
+      "${WEBVIEW2_PACKAGE_DIR}/build/native/include")
+  endif()
+  if(EXISTS "${WIL_PACKAGE_DIR}/include")
+    target_include_directories(${TARGET_NAME} PRIVATE
+      "${WIL_PACKAGE_DIR}/include")
+  endif()
+  if(EXISTS "${NLOHMANN_JSON_PACKAGE_DIR}/include")
+    target_include_directories(${TARGET_NAME} PRIVATE
+      "${NLOHMANN_JSON_PACKAGE_DIR}/include")
+  endif()
+  if(EXISTS "${WEBVIEW2_PACKAGE_DIR}/build/native/x64/WebView2Loader.dll.lib")
+    target_link_libraries(${TARGET_NAME} PRIVATE
+      "${WEBVIEW2_PACKAGE_DIR}/build/native/x64/WebView2Loader.dll.lib")
+  endif()
+  foreach(_dep_target
+      webview_windows_DEPENDENCIES_DOWNLOAD
+      flutter_inappwebview_windows_DEPENDENCIES_DOWNLOAD)
+    if(TARGET ${_dep_target})
+      add_dependencies(${TARGET_NAME} ${_dep_target})
+    endif()
+  endforeach()
+endfunction()
+apply_webview2_native_deps(webview_windows_plugin)
+apply_webview2_native_deps(flutter_inappwebview_windows_plugin)
+apply_webview2_native_deps(audioplayers_windows_plugin)
+
 # nim_core_v2_windows 依赖的原生 SDK 以 DLL/Node 文件形式存在于 nim_sdk/bin
 # 目录，默认不会被 Flutter 安装规则复制到可执行文件旁。显式将这些
 # 文件追加到 PLUGIN_BUNDLED_LIBRARIES，确保安装步骤把它们一起拷贝，
