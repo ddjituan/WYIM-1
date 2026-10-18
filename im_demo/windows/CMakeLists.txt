@@ -67,6 +67,68 @@ add_subdirectory(${FLUTTER_MANAGED_DIR})
 add_subdirectory("runner")
 
 
+# Pre-seed media_kit ANGLE/libmpv before plugin CMake runs.
+# media_kit_libs downloads archives at configure time but only extracts them via
+# ALL custom targets during the first build after flutter clean. media_kit_video
+# compiles those headers with no dependency on the extract targets, so parallel
+# MSBuild races and fails with C1083 (EGL/egl.h, client.h). Seeding complete
+# trees here makes media_kit_libs skip the racing extract targets entirely.
+set(_MK_PLUGIN_SYMLINK
+  "${FLUTTER_MANAGED_DIR}/ephemeral/.plugin_symlinks/media_kit_libs_windows_video")
+if(EXISTS "${_MK_PLUGIN_SYMLINK}")
+  set(_MK_LIBMPV_SRC "${CMAKE_BINARY_DIR}/libmpv")
+  set(_MK_ANGLE_SRC "${CMAKE_BINARY_DIR}/ANGLE")
+  set(_MK_LIBMPV_ARCHIVE
+    "${CMAKE_BINARY_DIR}/mpv-dev-x86_64-20230924-git-652a1dd.7z")
+  set(_MK_ANGLE_ARCHIVE "${CMAKE_BINARY_DIR}/ANGLE.7z")
+  set(_MK_LIBMPV_URL
+    "https://github.com/media-kit/libmpv-win32-video-build/releases/download/2023-09-24/mpv-dev-x86_64-20230924-git-652a1dd.7z")
+  set(_MK_ANGLE_URL
+    "https://github.com/alexmercerind/flutter-windows-ANGLE-OpenGL-ES/releases/download/v1.0.1/ANGLE.7z")
+
+  if(NOT EXISTS "${_MK_ANGLE_ARCHIVE}")
+    message(STATUS "media_kit: downloading ANGLE...")
+    file(DOWNLOAD "${_MK_ANGLE_URL}" "${_MK_ANGLE_ARCHIVE}" SHOW_PROGRESS)
+  endif()
+  if(NOT EXISTS "${_MK_LIBMPV_ARCHIVE}")
+    message(STATUS "media_kit: downloading libmpv...")
+    file(DOWNLOAD "${_MK_LIBMPV_URL}" "${_MK_LIBMPV_ARCHIVE}" SHOW_PROGRESS)
+  endif()
+
+  if(EXISTS "${_MK_ANGLE_ARCHIVE}" AND NOT EXISTS "${_MK_ANGLE_SRC}/include/EGL/egl.h")
+    message(STATUS "media_kit: extracting ANGLE...")
+    file(REMOVE_RECURSE "${_MK_ANGLE_SRC}")
+    file(MAKE_DIRECTORY "${_MK_ANGLE_SRC}")
+    execute_process(
+      COMMAND "${CMAKE_COMMAND}" -E tar xzf "${_MK_ANGLE_ARCHIVE}"
+      WORKING_DIRECTORY "${_MK_ANGLE_SRC}"
+      RESULT_VARIABLE _mk_angle_extract_result)
+    if(NOT _mk_angle_extract_result EQUAL 0)
+      message(WARNING "media_kit: failed to extract ANGLE (${_mk_angle_extract_result})")
+    endif()
+  endif()
+
+  if(EXISTS "${_MK_LIBMPV_ARCHIVE}" AND NOT EXISTS "${_MK_LIBMPV_SRC}/include/client.h")
+    message(STATUS "media_kit: extracting libmpv...")
+    file(REMOVE_RECURSE "${_MK_LIBMPV_SRC}")
+    file(MAKE_DIRECTORY "${_MK_LIBMPV_SRC}")
+    execute_process(
+      COMMAND "${CMAKE_COMMAND}" -E tar xzf "${_MK_LIBMPV_ARCHIVE}"
+      WORKING_DIRECTORY "${_MK_LIBMPV_SRC}"
+      RESULT_VARIABLE _mk_libmpv_extract_result)
+    if(_mk_libmpv_extract_result EQUAL 0)
+      # Match media_kit_libs layout: promote include/mpv/* to include/.
+      if(EXISTS "${_MK_LIBMPV_SRC}/include/mpv/client.h")
+        file(GLOB _mk_mpv_headers "${_MK_LIBMPV_SRC}/include/mpv/*")
+        file(COPY ${_mk_mpv_headers} DESTINATION "${_MK_LIBMPV_SRC}/include")
+        file(REMOVE_RECURSE "${_MK_LIBMPV_SRC}/include/mpv")
+      endif()
+    else()
+      message(WARNING "media_kit: failed to extract libmpv (${_mk_libmpv_extract_result})")
+    endif()
+  endif()
+endif()
+
 # Generated plugin build rules, which manage building the plugins and adding
 # them to the application.
 include(flutter/generated_plugins.cmake)
@@ -76,6 +138,17 @@ include(flutter/generated_plugins.cmake)
 # $<TARGET_FILE:flutter_sound_plugin> 解析失败。
 if(TARGET taudio_plugin AND NOT TARGET flutter_sound_plugin)
   add_library(flutter_sound_plugin ALIAS taudio_plugin)
+endif()
+
+# Backup: if extract targets still exist (partial seed), wait on them.
+if(TARGET media_kit_video_plugin)
+  foreach(_mk_extract IN ITEMS
+      media_kit_libs_windows_video_ANGLE_EXTRACT
+      media_kit_libs_windows_video_LIBMPV_EXTRACT)
+    if(TARGET ${_mk_extract})
+      add_dependencies(media_kit_video_plugin ${_mk_extract})
+    endif()
+  endforeach()
 endif()
 
 # webview_windows (and similar) rely on linking NuGet `.targets` files to inject
