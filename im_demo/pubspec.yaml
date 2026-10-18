@@ -86,6 +86,7 @@ dependencies:
   path_provider: ^2.1.5
   bugly_pro_flutter: 0.4.21
 
+  webp: ^1.0.1
   # fvp: ^0.35.1 
 dependency_overrides:
   # nim_core_v2: ^10.9.90
