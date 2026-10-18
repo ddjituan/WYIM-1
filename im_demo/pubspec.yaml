@@ -84,6 +84,7 @@ dependencies:
   fps_monitor: ^2.0.0
   lottie_tgs: ^2.7.1
   path_provider: ^2.1.5
+  webp: ^1.0.1
   bugly_pro_flutter: 0.4.21
 
   # fvp: ^0.35.1 

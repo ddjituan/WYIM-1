@@ -93,6 +93,8 @@ dependencies:
   lottie_tgs: ^2.7.1
   heic_to_png_jpg: ^0.0.6
   wechat_assets_picker: ^10.1.2
+  package_config: ^2.1.0
+  path: ^1.9.0
 dependency_overrides:
   flutter_sound_web: null
   intl: 0.19.0
