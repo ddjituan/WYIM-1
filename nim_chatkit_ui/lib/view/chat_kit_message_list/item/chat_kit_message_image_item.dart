@@ -115,6 +115,7 @@ class ChatKitMessageImageState extends State<ChatKitMessageImageItem> {
   @override
   Widget build(BuildContext context) {
     final size = _resolveDisplaySize(context);
+    print("ddd==${widget.message.attachment?.toJson()}");
     return ChatThumbView(
         message: widget.message,
         radius: BorderRadius.only(
