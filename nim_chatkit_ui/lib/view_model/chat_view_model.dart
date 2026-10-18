@@ -35,6 +35,7 @@ import 'package:nim_chatkit/repo/chat_message_repo.dart';
 import 'package:nim_chatkit/repo/chat_service_observer_repo.dart';
 import 'package:nim_chatkit_ui/helper/chat_message_helper.dart';
 import 'package:nim_chatkit_ui/helper/image_send_failure_logger.dart';
+import 'package:nim_chatkit_ui/helper/image_send_failure_dialog.dart';
 import 'package:nim_chatkit_ui/helper/image_send_failure_toast.dart';
 import 'package:nim_chatkit_ui/helper/image_send_prepare.dart';
 import 'package:nim_chatkit_ui/helper/chat_message_user_helper.dart';
@@ -67,6 +68,7 @@ enum _LocalOperationType { revoke, delete }
 
 class ChatViewModel extends ChangeNotifier {
   static const String logTag = 'ChatViewModel';
+
   static final Set<String> _prefetchingAttachmentIds = <String>{};
 
   final Set<String> _loggedImageSendFailureClientIds = <String>{};
@@ -2100,13 +2102,19 @@ class ChatViewModel extends ChangeNotifier {
   }) async {
     final trimmedPath = filePath.trim();
     if (trimmedPath.isEmpty) {
-      _toastImageSendFailed(reason: 'source_file_missing_or_empty');
+      await _showImageSendFailureDialog(
+        type: ImageSendFailureDialogType.send,
+        reason: 'source_file_missing_or_empty',
+      );
       return;
     }
 
     final imageFile = File(trimmedPath);
     if (!imageFile.existsSync()) {
-      _toastImageSendFailed(reason: 'source_file_missing_or_empty');
+      await _showImageSendFailureDialog(
+        type: ImageSendFailureDialogType.send,
+        reason: 'source_file_missing_or_empty',
+      );
       return;
     }
 
@@ -2121,8 +2129,27 @@ class ChatViewModel extends ChangeNotifier {
         sourcePath: trimmedPath,
         conversationId: conversationId,
       ));
-      _toastImageSendFailed(reason: 'source_file_missing_or_empty');
+      await _showImageSendFailureDialog(
+        type: ImageSendFailureDialogType.send,
+        reason: 'source_file_missing_or_empty',
+      );
       return;
+    }
+
+    if (prepared.usedOriginal &&
+        prepared.conversionError != null &&
+        prepared.conversionError!.isNotEmpty) {
+      unawaited(ImageSendFailureLogger.record(
+        stage: 'imageCompress',
+        reason: 'compress_webp_failed',
+        sourcePath: trimmedPath,
+        conversationId: conversationId,
+        extra: {'detail': prepared.conversionError!},
+      ));
+      unawaited(_showImageSendFailureDialog(
+        type: ImageSendFailureDialogType.convert,
+        errorDetails: prepared.conversionError,
+      ));
     }
 
     final pathToSend = prepared.path;
@@ -2150,7 +2177,8 @@ class ChatViewModel extends ChangeNotifier {
           'imageType': typeToSend,
         },
       ));
-      _toastImageSendFailed(
+      await _showImageSendFailureDialog(
+        type: ImageSendFailureDialogType.send,
         reason: 'create_image_message_failed',
         errorCode: value.code,
         errorDetails: value.errorDetails,
@@ -2178,7 +2206,10 @@ class ChatViewModel extends ChangeNotifier {
             messageClientId: nim.messageClientId,
             message: nim,
           ));
-          _toastImageSendFailed(reason: 'resend_attachment_path_missing');
+          await _showImageSendFailureDialog(
+            type: ImageSendFailureDialogType.send,
+            reason: 'resend_attachment_path_missing',
+          );
           return;
         }
         final preferredIndex = _findMessageIndex(nim);
@@ -2219,39 +2250,30 @@ class ChatViewModel extends ChangeNotifier {
       messageClientId: clientId,
       message: msg,
     ));
-    _toastImageSendFailed(
+    unawaited(_showImageSendFailureDialog(
+      type: ImageSendFailureDialogType.send,
       reason: 'message_sending_state_failed',
       message: msg,
-    );
+    ));
   }
 
-  void _toastImageSendFailed({
+  Future<void> _showImageSendFailureDialog({
+    required ImageSendFailureDialogType type,
     int? errorCode,
     String? errorDetails,
     String? reason,
     NIMMessage? message,
     Object? error,
-  }) {
-    ChatToast.toast(
-      ImageSendFailureToast.message(
-        baseText: S.of().chatQuickReplyImageSendFailed,
-        errorCode: errorCode,
-        errorDetails: errorDetails,
-        reason: reason,
-        message: message,
-        error: error,
-      ),
+  }) async {
+    final body = ImageSendFailureMessage.format(
+      type: type,
+      errorCode: errorCode,
+      errorDetails: errorDetails,
+      reason: reason,
+      message: message,
+      error: error,
     );
-  }
-
-  Future<void> _showInvalidImageDialog(String content) async {
-    final ctx = ChatNavigation.navigatorKey.currentContext;
-    if (ctx != null) {
-      await showCommonDialog(
-          context: ctx, content: 'NULL', showNavigate: false);
-    } else {
-      ChatToast.toast(content);
-    }
+    await ImageSendFailureDialog.show(message: body);
   }
 
   void sendStickerMessage(String path, String name) async {
@@ -2690,12 +2712,13 @@ class ChatViewModel extends ChangeNotifier {
               messageClientId: message.messageClientId,
               message: message,
             ));
-            _toastImageSendFailed(
+            unawaited(_showImageSendFailureDialog(
+              type: ImageSendFailureDialogType.send,
               reason: 'sdk_send_message_failed',
               errorCode: result.code,
               errorDetails: result.errorDetails,
               message: message,
-            );
+            ));
           } else {
             ChatToast.toast(ErrorCode.message(
               result.code,
@@ -2723,11 +2746,12 @@ class ChatViewModel extends ChangeNotifier {
             error: error,
             stackTrace: stackTrace,
           ));
-          _toastImageSendFailed(
+          unawaited(_showImageSendFailureDialog(
+            type: ImageSendFailureDialogType.send,
             reason: 'sdk_send_message_exception',
             message: message,
             error: error,
-          );
+          ));
         }
       });
       logStage('sendMessage 已返回 Future（若本条日志明显延后，说明卡顿可能在Dart到Native调用过程）');
