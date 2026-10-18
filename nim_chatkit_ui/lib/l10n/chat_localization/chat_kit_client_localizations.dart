@@ -1942,6 +1942,48 @@ abstract class ChatKitClientLocalizations {
   /// **'Failed to send image, please try again later'**
   String get chatQuickReplyImageSendFailed;
 
+  /// No description provided for @chatImageConvertFailedError.
+  ///
+  /// In en, this message translates to:
+  /// **'Image conversion failed, error: {error}'**
+  String chatImageConvertFailedError(String error);
+
+  /// No description provided for @chatImageSendFailedError.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to send image, error: {error}'**
+  String chatImageSendFailedError(String error);
+
+  /// No description provided for @chatImageFailureUnknownError.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown error'**
+  String get chatImageFailureUnknownError;
+
+  /// No description provided for @chatImageFailureUploadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Attachment upload failed'**
+  String get chatImageFailureUploadFailed;
+
+  /// No description provided for @chatImageFailureUploadInterrupted.
+  ///
+  /// In en, this message translates to:
+  /// **'Attachment upload interrupted'**
+  String get chatImageFailureUploadInterrupted;
+
+  /// No description provided for @chatImageFailureInvalidPath.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid image path'**
+  String get chatImageFailureInvalidPath;
+
+  /// No description provided for @chatImageFailureMissingFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Image file missing or deleted'**
+  String get chatImageFailureMissingFile;
+
   /// No description provided for @chatAitSectionOwnerAndManagers.
   ///
   /// In en, this message translates to:
