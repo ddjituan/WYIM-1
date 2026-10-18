@@ -140,3 +140,18 @@ install(DIRECTORY "${PROJECT_BUILD_DIR}/${FLUTTER_ASSET_DIR_NAME}"
 install(FILES "${AOT_LIBRARY}" DESTINATION "${INSTALL_BUNDLE_DATA_DIR}"
   CONFIGURATIONS Profile;Release
   COMPONENT Runtime)
+
+# cwebp for chat image WebP compression (webp package, copied next to IM.exe).
+set(WEBP_CWEBP_CANDIDATES
+  "$ENV{LOCALAPPDATA}/Pub/Cache/hosted/pub.flutter-io.cn/webp-1.0.1/windows-x64/cwebp.exe"
+  "$ENV{LOCALAPPDATA}/Pub/Cache/hosted/pub.dev/webp-1.0.1/windows-x64/cwebp.exe"
+  "$ENV{USERPROFILE}/.pub-cache/hosted/pub.flutter-io.cn/webp-1.0.1/windows-x64/cwebp.exe"
+  "$ENV{USERPROFILE}/.pub-cache/hosted/pub.dev/webp-1.0.1/windows-x64/cwebp.exe"
+)
+foreach(WEBP_CWEBP_CANDIDATE IN LISTS WEBP_CWEBP_CANDIDATES)
+  if(EXISTS "${WEBP_CWEBP_CANDIDATE}")
+    install(FILES "${WEBP_CWEBP_CANDIDATE}" DESTINATION "${CMAKE_INSTALL_PREFIX}"
+      COMPONENT Runtime)
+    break()
+  endif()
+endforeach()
