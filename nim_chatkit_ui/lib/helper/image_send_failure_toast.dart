@@ -6,47 +6,58 @@ import 'package:common/error_code.dart';
 import 'package:netease_common_ui/base/default_language.dart';
 import 'package:nim_core_v2/nim_core.dart';
 
-/// 图片发送失败 Toast 文案（基础提示 + 简短原因）。
-class ImageSendFailureToast {
-  ImageSendFailureToast._();
+import '../l10n/S.dart';
 
-  static String message({
-    required String baseText,
+enum ImageSendFailureDialogType { convert, send }
+
+/// 图片发送/转换失败 Dialog 文案。
+class ImageSendFailureMessage {
+  ImageSendFailureMessage._();
+
+  static String format({
+    required ImageSendFailureDialogType type,
     int? errorCode,
     String? errorDetails,
     String? reason,
     NIMMessage? message,
     Object? error,
   }) {
-    final brief = _buildBrief(
+    final detail = resolveErrorDetail(
       errorCode: errorCode,
       errorDetails: errorDetails,
       reason: reason,
       message: message,
       error: error,
     );
-    if (brief == null || brief.isEmpty) {
-      return baseText;
+    final strings = S.of();
+    switch (type) {
+      case ImageSendFailureDialogType.convert:
+        return strings.chatImageConvertFailedError(detail);
+      case ImageSendFailureDialogType.send:
+        return strings.chatImageSendFailedError(detail);
     }
-    return '$baseText（$brief）';
   }
 
-  static String? _buildBrief({
+  static String resolveErrorDetail({
     int? errorCode,
     String? errorDetails,
     String? reason,
     NIMMessage? message,
     Object? error,
   }) {
+    if (errorDetails != null && errorDetails.trim().isNotEmpty) {
+      return _truncate(errorDetails.trim(), 500);
+    }
+
     if (errorCode != null && errorCode != 0) {
       final fromCode = ErrorCode.message(
         errorCode,
         locale: CommonUIDefaultLanguage.commonDefaultLanguage,
       );
       if (fromCode.isNotEmpty) {
-        return _truncate(fromCode, 48);
+        return _truncate(fromCode, 500);
       }
-      return '错误码 $errorCode';
+      return '$errorCode';
     }
 
     final uploadState = message?.attachmentUploadState;
@@ -63,33 +74,23 @@ class ImageSendFailureToast {
       if (stageBrief != null) {
         return stageBrief;
       }
-    }
-
-    if (errorDetails != null && errorDetails.trim().isNotEmpty) {
-      return _truncate(errorDetails.trim(), 48);
+      return reason;
     }
 
     if (error != null) {
-      return _truncate(error.toString(), 48);
+      return _truncate(error.toString(), 500);
     }
 
-    return null;
+    return S.of().chatImageFailureUnknownError;
   }
 
   static String? _reasonBrief(String reason) {
+    final strings = S.of();
     switch (reason) {
       case 'source_file_missing_or_empty':
-        return '图片路径无效';
-      case 'create_image_message_failed':
-        return '无法创建图片消息';
-      case 'sdk_send_message_failed':
-        return 'SDK发送失败';
-      case 'sdk_send_message_exception':
-        return '发送过程异常';
-      case 'message_sending_state_failed':
-        return '上传或发送未完成';
+        return strings.chatImageFailureInvalidPath;
       case 'resend_attachment_path_missing':
-        return '本地图片已丢失';
+        return strings.chatImageFailureMissingFile;
       default:
         return null;
     }
@@ -98,9 +99,9 @@ class ImageSendFailureToast {
   static String? _uploadStateBrief(NIMMessageAttachmentUploadState state) {
     switch (state) {
       case NIMMessageAttachmentUploadState.failed:
-        return '附件上传失败';
+        return S.of().chatImageFailureUploadFailed;
       case NIMMessageAttachmentUploadState.uploading:
-        return '附件上传中断';
+        return S.of().chatImageFailureUploadInterrupted;
       default:
         return null;
     }
