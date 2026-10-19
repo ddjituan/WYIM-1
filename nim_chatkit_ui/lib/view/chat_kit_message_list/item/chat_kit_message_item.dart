@@ -2633,6 +2633,9 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
   }
 
   Widget _buildTranslationBubble(ChatViewModel chatViewModel, double maxWidth) {
+    if (!Global.enableTranslate) {
+      return const SizedBox.shrink();
+    }
     if (widget.chatMessage.nimMessage.messageType != NIMMessageType.text) {
       return const SizedBox.shrink();
     }
@@ -3159,6 +3162,9 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
   }
 
   Future<void> _tryAutoTranslate() async {
+    if (!Global.enableTranslate) {
+      return;
+    }
     if (Platform.isAndroid || Platform.isIOS) {
       return;
     }

@@ -2908,12 +2908,10 @@ class ChatViewModel extends ChangeNotifier {
   }
 
   Future<bool> translateMessage(ChatMessage message, String language) async {
-    if (message.nimMessage.messageType != NIMMessageType.text) {
+    if (!Global.enableTranslate) {
       return false;
     }
-
-    if (!GoogleTranslateService().isConfigured) {
-      _logI('Google Translate API 未配置，请设置 API Key');
+    if (message.nimMessage.messageType != NIMMessageType.text) {
       return false;
     }
 
@@ -2932,7 +2930,7 @@ class ChatViewModel extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final translatedText = await GoogleTranslateService().translate(
+      final translatedText = await YunxinTranslateService().translate(
         text: text,
         targetLanguage: language,
       );
