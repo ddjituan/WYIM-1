@@ -52,7 +52,9 @@ dependencies:
   scroll_to_index: ^3.0.1
   scrollview_observer: ^1.26.2
   image_picker: ^1.0.1
-  image: 4.3.0
+  # >=4.10：纯 Dart lossy WebP 编码，桌面端不再依赖外部 cwebp.exe
+  # 钉在 4.10.x，避免拉到需要 archive ^4.5 的更新主版本
+  image: '>=4.10.0 <4.11.0'
   # 用于将 iOS 相机拍摄的 HEIC/Display P3 宽色域图片转换为标准 sRGB JPEG，
   # 修复发送/展示时图片严重偏绿的问题
   flutter_image_compress: ^2.3.0
@@ -93,11 +95,12 @@ dependencies:
   lottie_tgs: ^2.7.1
   heic_to_png_jpg: ^0.0.6
   wechat_assets_picker: ^10.1.2
-  package_config: ^2.1.0
   path: ^1.9.0
 dependency_overrides:
   flutter_sound_web: null
   intl: 0.19.0
+  # image 4.10 需要 archive ^4.0.9；lottie_tgs 仍声明 ^3，运行时兼容 4.x
+  archive: 4.0.9
   uuid: ^4.4.0
   netease_common_ui:
     path: ../netease_common_ui
