@@ -1022,7 +1022,7 @@ class ChatKitMessagePopMenu {
   }
 
   bool _showTranslate(ChatMessage message) {
-    if (Platform.isIOS || Platform.isAndroid) {
+    if (!Global.enableTranslate) {
       return false;
     }
     if (message.nimMessage.messageType != NIMMessageType.text) {
