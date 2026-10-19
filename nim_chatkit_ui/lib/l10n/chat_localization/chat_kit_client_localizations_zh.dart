@@ -2016,4 +2016,10 @@ class ChatKitClientLocalizationsZh extends ChatKitClientLocalizations {
   String moneyAmountWithUnit(String amount) {
     return '$amount元';
   }
+
+  @override
+  String get chatImageConvertFailed => '图片转换错误';
+
+  @override
+  String get chatImageSendFailed => '图片发送错误';
 }
