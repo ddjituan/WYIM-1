@@ -1201,4 +1201,6 @@
   ,"moneyCurrencyYuan":"CNY"
   ,"moneyAmountWithUnit":"{amount} CNY"
   ,"@moneyAmountWithUnit":{"placeholders":{"amount":{"type":"String"}}}
+  ,"chatImageConvertFailed":"Lỗi chuyển đổi ảnh"
+  ,"chatImageSendFailed":"Lỗi gửi ảnh"
 }
