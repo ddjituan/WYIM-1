@@ -277,33 +277,3 @@ install(DIRECTORY "${PROJECT_BUILD_DIR}/${FLUTTER_ASSET_DIR_NAME}"
 install(FILES "${AOT_LIBRARY}" DESTINATION "${INSTALL_BUNDLE_DATA_DIR}"
   CONFIGURATIONS Profile;Release
   COMPONENT Runtime)
-
-# cwebp for chat image WebP compression (webp package, copied next to IM.exe).
-# Do NOT use install(FILES)/install(CODE) with $ENV{} Windows paths: CMake writes
-# backslashes into cmake_install.cmake (invalid escapes) or leaves
-# CMAKE_INSTALL_PREFIX as an unexpanded generator expression in install(CODE).
-# POST_BUILD copy avoids the install script entirely.
-set(WEBP_CWEBP_CANDIDATES
-  "$ENV{LOCALAPPDATA}/Pub/Cache/hosted/pub.flutter-io.cn/webp-1.0.1/windows-x64/cwebp.exe"
-  "$ENV{LOCALAPPDATA}/Pub/Cache/hosted/pub.dev/webp-1.0.1/windows-x64/cwebp.exe"
-  "$ENV{USERPROFILE}/.pub-cache/hosted/pub.flutter-io.cn/webp-1.0.1/windows-x64/cwebp.exe"
-  "$ENV{USERPROFILE}/.pub-cache/hosted/pub.dev/webp-1.0.1/windows-x64/cwebp.exe"
-)
-set(WEBP_CWEBP_PATH "")
-foreach(WEBP_CWEBP_CANDIDATE IN LISTS WEBP_CWEBP_CANDIDATES)
-  file(TO_CMAKE_PATH "${WEBP_CWEBP_CANDIDATE}" _webp_candidate)
-  if(EXISTS "${_webp_candidate}")
-    set(WEBP_CWEBP_PATH "${_webp_candidate}")
-    break()
-  endif()
-endforeach()
-if(WEBP_CWEBP_PATH)
-  # BINARY_NAME is defined in runner/; cannot attach POST_BUILD from this
-  # directory. Use a dependent custom target instead.
-  add_custom_target(copy_cwebp ALL
-    COMMAND ${CMAKE_COMMAND} -E copy_if_different
-      "${WEBP_CWEBP_PATH}"
-      "$<TARGET_FILE_DIR:${BINARY_NAME}>/cwebp.exe"
-    DEPENDS ${BINARY_NAME}
-    COMMENT "Copy cwebp.exe next to ${BINARY_NAME}")
-endif()
