@@ -3642,6 +3642,18 @@ abstract class ChatKitClientLocalizations {
   /// In en, this message translates to:
   /// **'{amount} CNY'**
   String moneyAmountWithUnit(String amount);
+
+  /// No description provided for @chatImageConvertFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Image conversion failed'**
+  String get chatImageConvertFailed;
+
+  /// No description provided for @chatImageSendFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Image send failed'**
+  String get chatImageSendFailed;
 }
 
 class _ChatKitClientLocalizationsDelegate
