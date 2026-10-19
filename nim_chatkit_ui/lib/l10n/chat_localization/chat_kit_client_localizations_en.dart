@@ -2065,4 +2065,10 @@ class ChatKitClientLocalizationsEn extends ChatKitClientLocalizations {
   String moneyAmountWithUnit(String amount) {
     return '$amount CNY';
   }
+
+  @override
+  String get chatImageConvertFailed => 'Image conversion failed';
+
+  @override
+  String get chatImageSendFailed => 'Image send failed';
 }
