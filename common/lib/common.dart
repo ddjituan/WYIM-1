@@ -9,7 +9,7 @@ export 'package:common/enterprise_account.dart';
 export 'package:common/global.dart';
 export 'package:common/user_type.dart';
 export 'package:common/user_profile_fields.dart';
-export 'package:common/google_translate_service.dart';
+export 'package:common/yunxin_translate_service.dart';
 export 'package:common/other_settings_settings.dart';
 export 'package:common/utils/composing_safe_length_formatter.dart';
 export 'package:common/chat_money_message.dart';
@@ -55,5 +55,3 @@ const String kCustomMessageNamecardKey = 'namecard';
 const String kCustomMessageStickerKey = 'sticker';
 
 const validKeyStart = ['http://jd.com/', 'https://jd.com/'];
-
-const String googleAPIKey = 'AIzaSyD4BdrKc_73xfgf1DDKblzHc3OIW9qxjsM';
