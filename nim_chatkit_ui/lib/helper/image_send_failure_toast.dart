@@ -2,6 +2,8 @@
 // Use of this source code is governed by a MIT license that can be
 // found in the LICENSE file.
 
+import 'dart:io';
+
 import 'package:common/error_code.dart';
 import 'package:netease_common_ui/base/default_language.dart';
 import 'package:nim_core_v2/nim_core.dart';
@@ -14,97 +16,85 @@ enum ImageSendFailureDialogType { convert, send }
 class ImageSendFailureMessage {
   ImageSendFailureMessage._();
 
-  static String format({
+  static String title(ImageSendFailureDialogType type) {
+    final strings = S.of();
+    switch (type) {
+      case ImageSendFailureDialogType.convert:
+        return strings.chatImageConvertFailed;
+      case ImageSendFailureDialogType.send:
+        return strings.chatImageSendFailed;
+    }
+  }
+
+  /// 点「复制」时写入剪贴板的诊断文本，比弹窗标题更完整。
+  static String copyText({
     required ImageSendFailureDialogType type,
     int? errorCode,
     String? errorDetails,
     String? reason,
+    String? sourcePath,
     NIMMessage? message,
     Object? error,
+    StackTrace? stackTrace,
+    Map<String, String>? extra,
   }) {
-    final detail = resolveErrorDetail(
-      errorCode: errorCode,
-      errorDetails: errorDetails,
-      reason: reason,
-      message: message,
-      error: error,
-    );
-    final strings = S.of();
-    switch (type) {
-      case ImageSendFailureDialogType.convert:
-        return strings.chatImageConvertFailedError(detail);
-      case ImageSendFailureDialogType.send:
-        return strings.chatImageSendFailedError(detail);
+    final buffer = StringBuffer();
+    buffer.writeln('title: ${title(type)}');
+    buffer.writeln('type: ${type.name}');
+    buffer.writeln('time: ${DateTime.now().toIso8601String()}');
+    buffer.writeln('platform: ${Platform.operatingSystem}');
+    buffer.writeln('osVersion: ${Platform.operatingSystemVersion}');
+    if (reason != null && reason.isNotEmpty) {
+      buffer.writeln('reason: $reason');
     }
-  }
-
-  static String resolveErrorDetail({
-    int? errorCode,
-    String? errorDetails,
-    String? reason,
-    NIMMessage? message,
-    Object? error,
-  }) {
-    if (errorDetails != null && errorDetails.trim().isNotEmpty) {
-      return _truncate(errorDetails.trim(), 500);
-    }
-
-    if (errorCode != null && errorCode != 0) {
+    if (errorCode != null) {
+      buffer.writeln('errorCode: $errorCode');
       final fromCode = ErrorCode.message(
         errorCode,
         locale: CommonUIDefaultLanguage.commonDefaultLanguage,
       );
       if (fromCode.isNotEmpty) {
-        return _truncate(fromCode, 500);
-      }
-      return '$errorCode';
-    }
-
-    final uploadState = message?.attachmentUploadState;
-    if (uploadState != null &&
-        uploadState != NIMMessageAttachmentUploadState.succeed) {
-      final uploadBrief = _uploadStateBrief(uploadState);
-      if (uploadBrief != null) {
-        return uploadBrief;
+        buffer.writeln('errorMessage: $fromCode');
       }
     }
-
-    if (reason != null && reason.isNotEmpty) {
-      final stageBrief = _reasonBrief(reason);
-      if (stageBrief != null) {
-        return stageBrief;
-      }
-      return reason;
+    if (errorDetails != null && errorDetails.trim().isNotEmpty) {
+      buffer.writeln('errorDetails: ${_truncate(errorDetails.trim(), 4000)}');
     }
-
+    if (sourcePath != null && sourcePath.isNotEmpty) {
+      buffer.writeln('sourcePath: $sourcePath');
+    }
+    if (message != null) {
+      buffer.writeln('messageClientId: ${message.messageClientId}');
+      buffer.writeln('messageType: ${message.messageType}');
+      buffer.writeln('sendingState: ${message.sendingState}');
+      buffer.writeln('attachmentUploadState: ${message.attachmentUploadState}');
+      buffer.writeln('messageStatus: ${message.messageStatus}');
+      final attachment = message.attachment;
+      if (attachment is NIMMessageImageAttachment) {
+        buffer.writeln('attachment.name: ${attachment.name}');
+        buffer.writeln('attachment.path: ${attachment.path}');
+        buffer.writeln('attachment.url: ${attachment.url}');
+        buffer.writeln('attachment.width: ${attachment.width}');
+        buffer.writeln('attachment.height: ${attachment.height}');
+      }
+    }
+    if (extra != null && extra.isNotEmpty) {
+      for (final entry in extra.entries) {
+        buffer.writeln('${entry.key}: ${entry.value}');
+      }
+    }
     if (error != null) {
-      return _truncate(error.toString(), 500);
+      buffer.writeln('exception: ${_truncate(error.toString(), 4000)}');
     }
-
-    return S.of().chatImageFailureUnknownError;
-  }
-
-  static String? _reasonBrief(String reason) {
-    final strings = S.of();
-    switch (reason) {
-      case 'source_file_missing_or_empty':
-        return strings.chatImageFailureInvalidPath;
-      case 'resend_attachment_path_missing':
-        return strings.chatImageFailureMissingFile;
-      default:
-        return null;
+    if (stackTrace != null) {
+      buffer.writeln('stackTrace:');
+      buffer.writeln(_truncate(stackTrace.toString(), 4000));
     }
-  }
-
-  static String? _uploadStateBrief(NIMMessageAttachmentUploadState state) {
-    switch (state) {
-      case NIMMessageAttachmentUploadState.failed:
-        return S.of().chatImageFailureUploadFailed;
-      case NIMMessageAttachmentUploadState.uploading:
-        return S.of().chatImageFailureUploadInterrupted;
-      default:
-        return null;
+    final text = buffer.toString().trim();
+    if (text.isEmpty) {
+      return title(type);
     }
+    return text;
   }
 
   static String _truncate(String text, int maxLen) {

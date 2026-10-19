@@ -2105,6 +2105,7 @@ class ChatViewModel extends ChangeNotifier {
       await _showImageSendFailureDialog(
         type: ImageSendFailureDialogType.send,
         reason: 'source_file_missing_or_empty',
+        sourcePath: trimmedPath,
       );
       return;
     }
@@ -2114,6 +2115,7 @@ class ChatViewModel extends ChangeNotifier {
       await _showImageSendFailureDialog(
         type: ImageSendFailureDialogType.send,
         reason: 'source_file_missing_or_empty',
+        sourcePath: trimmedPath,
       );
       return;
     }
@@ -2132,6 +2134,7 @@ class ChatViewModel extends ChangeNotifier {
       await _showImageSendFailureDialog(
         type: ImageSendFailureDialogType.send,
         reason: 'source_file_missing_or_empty',
+        sourcePath: trimmedPath,
       );
       return;
     }
@@ -2148,7 +2151,14 @@ class ChatViewModel extends ChangeNotifier {
       ));
       unawaited(_showImageSendFailureDialog(
         type: ImageSendFailureDialogType.convert,
+        reason: 'compress_webp_failed',
         errorDetails: prepared.conversionError,
+        sourcePath: trimmedPath,
+        extra: {
+          'usedOriginal': '${prepared.usedOriginal}',
+          'outputPath': prepared.path,
+          'fileName': prepared.fileName,
+        },
       ));
     }
 
@@ -2182,6 +2192,13 @@ class ChatViewModel extends ChangeNotifier {
         reason: 'create_image_message_failed',
         errorCode: value.code,
         errorDetails: value.errorDetails,
+        sourcePath: pathToSend,
+        extra: {
+          'usedOriginal': '${prepared.usedOriginal}',
+          'width': '$widthToSend',
+          'height': '$heightToSend',
+          'imageType': typeToSend,
+        },
       );
       return;
     }
@@ -2209,6 +2226,8 @@ class ChatViewModel extends ChangeNotifier {
           await _showImageSendFailureDialog(
             type: ImageSendFailureDialogType.send,
             reason: 'resend_attachment_path_missing',
+            sourcePath: path,
+            message: nim,
           );
           return;
         }
@@ -2262,18 +2281,25 @@ class ChatViewModel extends ChangeNotifier {
     int? errorCode,
     String? errorDetails,
     String? reason,
+    String? sourcePath,
     NIMMessage? message,
     Object? error,
+    StackTrace? stackTrace,
+    Map<String, String>? extra,
   }) async {
-    final body = ImageSendFailureMessage.format(
+    final body = ImageSendFailureMessage.title(type);
+    final detail = ImageSendFailureMessage.copyText(
       type: type,
       errorCode: errorCode,
       errorDetails: errorDetails,
       reason: reason,
+      sourcePath: sourcePath,
       message: message,
       error: error,
+      stackTrace: stackTrace,
+      extra: extra,
     );
-    await ImageSendFailureDialog.show(message: body);
+    await ImageSendFailureDialog.show(message: body, copyText: detail);
   }
 
   void sendStickerMessage(String path, String name) async {
@@ -2751,6 +2777,7 @@ class ChatViewModel extends ChangeNotifier {
             reason: 'sdk_send_message_exception',
             message: message,
             error: error,
+            stackTrace: stackTrace,
           ));
         }
       });
