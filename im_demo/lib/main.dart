@@ -319,7 +319,6 @@ void main(List<String> args) {
 
     if (Platform.isMacOS || Platform.isWindows) {
       _installErrorFilters();
-      GoogleTranslateService().setApiKey(googleAPIKey);
       // fvp.registerWith(
       //   options: {
       //     'platforms': ['windows', 'macos'],
