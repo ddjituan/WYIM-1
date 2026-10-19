@@ -1076,30 +1076,6 @@ class ChatKitClientLocalizationsEn extends ChatKitClientLocalizations {
       'Failed to send image, please try again later';
 
   @override
-  String chatImageConvertFailedError(String error) =>
-      'Image conversion failed, error: $error';
-
-  @override
-  String chatImageSendFailedError(String error) =>
-      'Failed to send image, error: $error';
-
-  @override
-  String get chatImageFailureUnknownError => 'Unknown error';
-
-  @override
-  String get chatImageFailureUploadFailed => 'Attachment upload failed';
-
-  @override
-  String get chatImageFailureUploadInterrupted =>
-      'Attachment upload interrupted';
-
-  @override
-  String get chatImageFailureInvalidPath => 'Invalid image path';
-
-  @override
-  String get chatImageFailureMissingFile => 'Image file missing or deleted';
-
-  @override
   String get chatAitSectionOwnerAndManagers => 'Owners & managers';
 
   @override
