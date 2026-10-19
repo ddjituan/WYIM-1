@@ -77,16 +77,17 @@ class _OtherSettingsPageState extends State<OtherSettingsPage> {
                               );
                             },
                           ),
-                          CommonListTile(
-                            title: s.otherSettingsAutoTranslate,
-                            trailingType: TrailingType.onOff,
-                            switchValue: _config.autoTranslate,
-                            onSwitchChanged: (value) {
-                              _persist(
-                                _config.copyWith(autoTranslate: value),
-                              );
-                            },
-                          ),
+                          if (Global.enableTranslate)
+                            CommonListTile(
+                              title: s.otherSettingsAutoTranslate,
+                              trailingType: TrailingType.onOff,
+                              switchValue: _config.autoTranslate,
+                              onSwitchChanged: (value) {
+                                _persist(
+                                  _config.copyWith(autoTranslate: value),
+                                );
+                              },
+                            ),
                         ],
                       ),
                     ),
