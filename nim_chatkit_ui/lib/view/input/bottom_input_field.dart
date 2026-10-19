@@ -27,6 +27,7 @@ import 'package:netease_common_ui/ui/dialog.dart';
 import 'package:netease_common_ui/utils/color_utils.dart';
 import 'package:netease_plugin_core_kit/netease_plugin_core_kit.dart';
 import 'package:pasteboard/pasteboard.dart';
+import 'package:super_clipboard/super_clipboard.dart';
 import 'package:nim_chatkit/model/contact_info.dart';
 import 'package:nim_chatkit_ui/model/user_card_attachment.dart';
 import 'package:nim_chatkit_ui/helper/navigation_helper.dart';
@@ -1741,6 +1742,13 @@ class BottomInputFieldState extends State<BottomInputField>
     }
   }
 
+  /// Windows 上部分软件以自定义格式放 WebP；Formats.webp 默认无 windowsFormats。
+  static const SimpleFileFormat _clipboardWebpFormat = SimpleFileFormat(
+    uniformTypeIdentifiers: ['org.webmproject.webp'],
+    mimeTypes: ['image/webp'],
+    windowsFormats: ['image/webp', 'WebP', 'WEBP'],
+  );
+
   Future<void> _handleDesktopPaste() async {
     if (_isHandlingPaste) {
       return;
@@ -1755,9 +1763,12 @@ class BottomInputFieldState extends State<BottomInputField>
     }
     _isHandlingPaste = true;
     try {
-      final imageBytes = await Pasteboard.image;
-      if (imageBytes != null && imageBytes.isNotEmpty) {
-        final sent = await _sendClipboardImageBytes(imageBytes);
+      final clipboardImage = await _readDesktopClipboardImage();
+      if (clipboardImage != null) {
+        final sent = await _sendClipboardImageBytes(
+          clipboardImage.bytes,
+          extension: clipboardImage.extension,
+        );
         if (sent) {
           return;
         }
@@ -1791,12 +1802,125 @@ class BottomInputFieldState extends State<BottomInputField>
     }
   }
 
-  Future<bool> _sendClipboardImageBytes(Uint8List bytes) async {
+  /// 优先 super_clipboard（含 WebP / 由 DIB 合成的 PNG），再回退 pasteboard 位图。
+  Future<({Uint8List bytes, String extension})?>
+      _readDesktopClipboardImage() async {
+    try {
+      final clipboard = SystemClipboard.instance;
+      if (clipboard != null) {
+        final reader = await clipboard.read();
+        final candidates = <(FileFormat, String)>[
+          (_clipboardWebpFormat, 'webp'),
+          (Formats.webp, 'webp'),
+          (Formats.png, 'png'),
+          (Formats.jpeg, 'jpg'),
+          (Formats.gif, 'gif'),
+          (Formats.bmp, 'bmp'),
+        ];
+        for (final candidate in candidates) {
+          final format = candidate.$1;
+          final extension = candidate.$2;
+          if (!reader.canProvide(format)) {
+            continue;
+          }
+          final bytes = await _readClipboardFileFormat(reader, format);
+          if (bytes != null && bytes.isNotEmpty) {
+            return (bytes: bytes, extension: extension);
+          }
+        }
+      }
+    } catch (_) {
+      // Fall through to pasteboard.
+    }
+
+    final imageBytes = await Pasteboard.image;
+    if (imageBytes != null && imageBytes.isNotEmpty) {
+      return (
+        bytes: imageBytes,
+        extension: _guessImageExtension(imageBytes),
+      );
+    }
+    return null;
+  }
+
+  Future<Uint8List?> _readClipboardFileFormat(
+    ClipboardReader reader,
+    FileFormat format,
+  ) async {
+    final completer = Completer<Uint8List?>();
+    final progress = reader.getFile(
+      format,
+      (file) async {
+        try {
+          completer.complete(await file.readAll());
+        } catch (_) {
+          if (!completer.isCompleted) {
+            completer.complete(null);
+          }
+        }
+      },
+      onError: (_) {
+        if (!completer.isCompleted) {
+          completer.complete(null);
+        }
+      },
+    );
+    if (progress == null) {
+      return null;
+    }
+    return completer.future.timeout(
+      const Duration(seconds: 5),
+      onTimeout: () => null,
+    );
+  }
+
+  String _guessImageExtension(Uint8List bytes) {
+    if (bytes.length >= 12 &&
+        bytes[0] == 0x52 &&
+        bytes[1] == 0x49 &&
+        bytes[2] == 0x46 &&
+        bytes[3] == 0x46 &&
+        bytes[8] == 0x57 &&
+        bytes[9] == 0x45 &&
+        bytes[10] == 0x42 &&
+        bytes[11] == 0x50) {
+      return 'webp';
+    }
+    if (bytes.length >= 8 &&
+        bytes[0] == 0x89 &&
+        bytes[1] == 0x50 &&
+        bytes[2] == 0x4E &&
+        bytes[3] == 0x47) {
+      return 'png';
+    }
+    if (bytes.length >= 3 &&
+        bytes[0] == 0xFF &&
+        bytes[1] == 0xD8 &&
+        bytes[2] == 0xFF) {
+      return 'jpg';
+    }
+    if (bytes.length >= 6 &&
+        bytes[0] == 0x47 &&
+        bytes[1] == 0x49 &&
+        bytes[2] == 0x46) {
+      return 'gif';
+    }
+    if (bytes.length >= 2 && bytes[0] == 0x42 && bytes[1] == 0x4D) {
+      return 'bmp';
+    }
+    return 'png';
+  }
+
+  Future<bool> _sendClipboardImageBytes(
+    Uint8List bytes, {
+    String extension = 'png',
+  }) async {
     try {
       final tempDir = await getTemporaryDirectory();
       final separator = Platform.pathSeparator;
+      final normalizedExt = extension.toLowerCase();
       final fileName =
-          'paste_image_${DateTime.now().millisecondsSinceEpoch}.png';
+          'paste_image_${DateTime.now().millisecondsSinceEpoch}.$normalizedExt';
       final filePath = '${tempDir.path}$separator$fileName';
       final file = File(filePath);
       await file.writeAsBytes(bytes, flush: true);
@@ -1815,12 +1939,13 @@ class BottomInputFieldState extends State<BottomInputField>
         unawaited(file.delete());
         return false;
       }
+      final imageType = normalizedExt == 'jpg' ? 'jpeg' : normalizedExt;
       _viewModel.sendImageMessage(
         file.path,
         fileName,
         uiImage.width,
         uiImage.height,
-        imageType: 'png',
+        imageType: imageType,
       );
       if (allowance > 0) {
         _startSpeakIntervalCountdown(allowance);
