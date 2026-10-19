@@ -1206,4 +1206,6 @@
   ,"moneyCurrencyYuan":"元"
   ,"moneyAmountWithUnit":"{amount}元"
   ,"@moneyAmountWithUnit":{"placeholders":{"amount":{"type":"String"}}}
+  ,"chatImageConvertFailed":"图片转换错误"
+  ,"chatImageSendFailed":"图片发送错误"
 }

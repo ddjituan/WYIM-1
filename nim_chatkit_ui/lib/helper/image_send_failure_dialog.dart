@@ -6,16 +6,16 @@ import 'package:common/utils/toast.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
 import 'package:netease_common_ui/l10n/S.dart' as common_ui;
+import 'package:nim_chatkit_ui/l10n/S.dart';
 
-/// 与 [mobile_about.dart] 日志上传成功弹窗一致：需点确定关闭，文案已复制到剪贴板。
+/// 图片发送/转换失败：弹窗只显示简短标题，点复制才写入详细报错。
 class ImageSendFailureDialog {
   ImageSendFailureDialog._();
 
   static Future<void> show({
     required String message,
+    required String copyText,
   }) async {
-    await Clipboard.setData(ClipboardData(text: message));
-
     final context = ChatNavigation.navigatorKey.currentContext;
     if (context == null || !context.mounted) {
       ChatToast.toast(message);
@@ -23,6 +23,7 @@ class ImageSendFailureDialog {
     }
 
     final confirmLabel = common_ui.S.of(context).sure;
+    final copyLabel = S.of().chatMessageActionCopy;
 
     await showCupertinoDialog<void>(
       context: context,
@@ -42,6 +43,13 @@ class ImageSendFailureDialog {
                 Navigator.of(dialogContext).pop();
               },
               child: Text(confirmLabel),
+            ),
+            CupertinoDialogAction(
+              onPressed: () async {
+                await Clipboard.setData(ClipboardData(text: copyText));
+                ChatToast.show(S.of().chatMessageCopySuccess);
+              },
+              child: Text(copyLabel),
             ),
           ],
         );
