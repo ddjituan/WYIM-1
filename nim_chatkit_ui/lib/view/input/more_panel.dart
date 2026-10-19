@@ -217,8 +217,9 @@ class _MorePanelState extends BaseState<MorePanel> {
       //     onTap: _onFileActionTap),
     ];
 
-    // 未配置翻译数字人则不展示【翻译】入口
-    if (AIUserManager.instance.getAITranslateUser() != null) {
+    // 未开启翻译能力或未配置翻译数字人则不展示【翻译】入口
+    if (Global.enableTranslate &&
+        AIUserManager.instance.getAITranslateUser() != null) {
       defaultActions.add(ActionItem(
           type: ActionConstants.translate,
           icon: CommonSvgPicture.asset(

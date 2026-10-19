@@ -25,6 +25,9 @@ class Global {
   static bool enableNormalRevoke = false;
   static bool enableVoiceToText = true;
 
+  /// 为 false 时隐藏消息翻译按钮、译文展示、自动翻译及相关设置项。
+  static bool enableTranslate = false;
+
   static bool enableMoneyFeatures = true;
 
   /// 为 false 时隐藏会员等级展示（昵称前缀、等级样式及「角色等级」入口）。
