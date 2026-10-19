@@ -2,15 +2,11 @@
 // Use of this source code is governed by a MIT license that can be
 // found in the LICENSE file.
 
-import 'dart:ffi';
 import 'dart:io';
 
-import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:image/image.dart' as img;
-import 'package:package_config/package_config.dart';
-import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 /// 发送前统一压缩：最长边 1280、WebP lossy q82、剥离 EXIF（由压缩库处理）。
@@ -83,7 +79,8 @@ class ImageSendPrepare {
         return dims;
       }
     }
-    return _encodeWithCwebp(source, target);
+    // Windows / Linux / macOS fallback：纯 Dart，无外部 cwebp 二进制。
+    return _encodeWithDartImage(source, target);
   }
 
   static Future<({int width, int height})?> _encodeWithFlutterImageCompress(
@@ -108,149 +105,27 @@ class ImageSendPrepare {
     return _readImageDimensions(targetPath);
   }
 
-  static Future<({int width, int height})?> _encodeWithCwebp(
+  static Future<({int width, int height})?> _encodeWithDartImage(
     File source,
     File target,
   ) async {
-    final stagingDir = target.parent;
-    final stamp = DateTime.now().microsecondsSinceEpoch;
-    final pngPath = '${stagingDir.path}/_cwebp_in_$stamp.png';
-
     final sourceBytes = await source.readAsBytes();
-    final decoded = img.decodeImage(sourceBytes);
-    if (decoded == null) {
-      throw StateError('decode_image_failed');
+    final encoded = await compute(
+      _encodeWebpInIsolate,
+      (
+        bytes: sourceBytes,
+        maxEdge: maxEdge,
+        quality: webpQuality,
+      ),
+    );
+    if (encoded == null || encoded.bytes.isEmpty) {
+      throw StateError('dart_webp_encode_failed');
     }
-    final oriented = img.bakeOrientation(decoded);
-    final resized = _resizeToMaxEdge(oriented, maxEdge);
-    final pngBytes = img.encodePng(resized);
-    final pngFile = File(pngPath);
-    await pngFile.writeAsBytes(pngBytes, flush: true);
-
-    try {
-      final cwebp = await _resolveCwebpExecutable();
-      if (cwebp == null) {
-        throw StateError('cwebp_not_found');
-      }
-      final process = await Process.run(
-        cwebp,
-        [
-          '-q',
-          '$webpQuality',
-          '-metadata',
-          'none',
-          pngPath,
-          '-o',
-          target.path,
-        ],
-        runInShell: false,
-      );
-      if (process.exitCode != 0) {
-        throw StateError(
-          'cwebp_exit_${process.exitCode}: ${process.stderr}',
-        );
-      }
-      if (!target.existsSync()) {
-        return null;
-      }
-      return (width: resized.width, height: resized.height);
-    } finally {
-      try {
-        if (pngFile.existsSync()) {
-          await pngFile.delete();
-        }
-      } catch (_) {}
+    await target.writeAsBytes(encoded.bytes, flush: true);
+    if (!target.existsSync()) {
+      return null;
     }
-  }
-
-  static Future<String?> _resolveCwebpExecutable() async {
-    if (Platform.isWindows) {
-      final exeDir = File(Platform.resolvedExecutable).parent;
-      final besideExe = File('${exeDir.path}${Platform.pathSeparator}cwebp.exe');
-      if (besideExe.existsSync()) {
-        return besideExe.path;
-      }
-    } else if (Platform.isMacOS) {
-      final exeDir = File(Platform.resolvedExecutable).parent;
-      final besideExe = File('${exeDir.path}${Platform.pathSeparator}cwebp');
-      if (besideExe.existsSync()) {
-        return besideExe.path;
-      }
-    } else if (Platform.isLinux) {
-      final exeDir = File(Platform.resolvedExecutable).parent;
-      final besideExe = File('${exeDir.path}${Platform.pathSeparator}cwebp');
-      if (besideExe.existsSync()) {
-        return besideExe.path;
-      }
-    }
-
-    final fromPath = await _which('cwebp');
-    if (fromPath != null) {
-      return fromPath;
-    }
-
-    return _cwebpFromWebpPackageCache();
-  }
-
-  static Future<String?> _which(String name) async {
-    try {
-      if (Platform.isWindows) {
-        final result = await Process.run('where', [name], runInShell: true);
-        if (result.exitCode == 0) {
-          final line = result.stdout.toString().trim().split('\n').first.trim();
-          if (line.isNotEmpty && File(line).existsSync()) {
-            return line;
-          }
-        }
-      } else {
-        final result = await Process.run('which', [name]);
-        if (result.exitCode == 0) {
-          final path = result.stdout.toString().trim();
-          if (path.isNotEmpty && File(path).existsSync()) {
-            return path;
-          }
-        }
-      }
-    } catch (_) {}
-    return null;
-  }
-
-  static Future<String?> _cwebpFromWebpPackageCache() async {
-    try {
-      final packageConfigPath = Platform.packageConfig;
-      if (packageConfigPath == null) {
-        return null;
-      }
-      final config = await loadPackageConfigUri(Uri.file(packageConfigPath));
-      final pkg = config.packages.where((p) => p.name == 'webp').firstOrNull;
-      if (pkg == null) {
-        return null;
-      }
-      final root = pkg.root;
-      if (root.scheme != 'file') {
-        return null;
-      }
-      final rootPath = root.toFilePath();
-      String subDir;
-      String binaryName;
-      if (Platform.isWindows) {
-        subDir = 'windows-x64';
-        binaryName = 'cwebp.exe';
-      } else if (Platform.isMacOS) {
-        subDir = Abi.current() == Abi.macosArm64 ? 'mac-arm64' : 'mac-x86-64';
-        binaryName = 'cwebp';
-      } else if (Platform.isLinux) {
-        subDir = Abi.current() == Abi.linuxArm64 ? 'linux-aarch64' : 'linux-x86-64';
-        binaryName = 'cwebp';
-      } else {
-        return null;
-      }
-      final candidate = File(p.join(rootPath, subDir, binaryName));
-      if (candidate.existsSync()) {
-        return candidate.path;
-      }
-    } catch (_) {}
-    return null;
+    return (width: encoded.width, height: encoded.height);
   }
 
   static PreparedImageForSend _passthrough(
@@ -271,22 +146,6 @@ class ImageSendPrepare {
       usedOriginal: true,
       conversionError: conversionError,
     );
-  }
-
-  static img.Image _resizeToMaxEdge(img.Image image, int edge) {
-    final w = image.width;
-    final h = image.height;
-    if (w <= edge && h <= edge) {
-      return image;
-    }
-    if (w >= h) {
-      final newW = edge;
-      final newH = (h * edge / w).round().clamp(1, 1 << 20);
-      return img.copyResize(image, width: newW, height: newH);
-    }
-    final newH = edge;
-    final newW = (w * edge / h).round().clamp(1, 1 << 20);
-    return img.copyResize(image, width: newW, height: newH);
   }
 
   static Future<({int width, int height})?> _readImageDimensions(
@@ -337,6 +196,43 @@ class ImageSendPrepare {
     }
     return fileName.substring(0, dot);
   }
+}
+
+/// Isolate 入口：解码 → 校正方向 → 缩放 → lossy WebP。
+({Uint8List bytes, int width, int height})? _encodeWebpInIsolate(
+  ({Uint8List bytes, int maxEdge, int quality}) input,
+) {
+  final decoded = img.decodeImage(input.bytes);
+  if (decoded == null) {
+    return null;
+  }
+  final oriented = img.bakeOrientation(decoded);
+  final resized = _resizeToMaxEdge(oriented, input.maxEdge);
+  final webpBytes = img.encodeWebP(
+    resized,
+    lossless: false,
+    quality: input.quality,
+  );
+  if (webpBytes.isEmpty) {
+    return null;
+  }
+  return (bytes: webpBytes, width: resized.width, height: resized.height);
+}
+
+img.Image _resizeToMaxEdge(img.Image image, int edge) {
+  final w = image.width;
+  final h = image.height;
+  if (w <= edge && h <= edge) {
+    return image;
+  }
+  if (w >= h) {
+    final newW = edge;
+    final newH = (h * edge / w).round().clamp(1, 1 << 20);
+    return img.copyResize(image, width: newW, height: newH);
+  }
+  final newH = edge;
+  final newW = (w * edge / h).round().clamp(1, 1 << 20);
+  return img.copyResize(image, width: newW, height: newH);
 }
 
 class PreparedImageForSend {

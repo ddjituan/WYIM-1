@@ -1078,30 +1078,6 @@ class ChatKitClientLocalizationsVi extends ChatKitClientLocalizations {
       'Gửi ảnh thất bại, vui lòng thử lại sau';
 
   @override
-  String chatImageConvertFailedError(String error) =>
-      'Chuyển đổi ảnh thất bại, lỗi: $error';
-
-  @override
-  String chatImageSendFailedError(String error) =>
-      'Gửi ảnh thất bại, lỗi: $error';
-
-  @override
-  String get chatImageFailureUnknownError => 'Lỗi không xác định';
-
-  @override
-  String get chatImageFailureUploadFailed => 'Tải tệp đính kèm thất bại';
-
-  @override
-  String get chatImageFailureUploadInterrupted => 'Tải tệp đính kèm bị gián đoạn';
-
-  @override
-  String get chatImageFailureInvalidPath => 'Đường dẫn ảnh không hợp lệ';
-
-  @override
-  String get chatImageFailureMissingFile =>
-      'Ảnh không tồn tại hoặc đã bị xóa';
-
-  @override
   String get chatAitSectionOwnerAndManagers => 'Chủ nhóm và quản trị viên';
 
   @override
