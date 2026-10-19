@@ -1047,27 +1047,6 @@ class ChatKitClientLocalizationsZh extends ChatKitClientLocalizations {
   String get chatQuickReplyImageSendFailed => '图片发送失败，请稍后重试';
 
   @override
-  String chatImageConvertFailedError(String error) => '图片转换失败，错误: $error';
-
-  @override
-  String chatImageSendFailedError(String error) => '图片发送失败，错误: $error';
-
-  @override
-  String get chatImageFailureUnknownError => '未知错误';
-
-  @override
-  String get chatImageFailureUploadFailed => '附件上传失败';
-
-  @override
-  String get chatImageFailureUploadInterrupted => '附件上传中断';
-
-  @override
-  String get chatImageFailureInvalidPath => '图片路径无效';
-
-  @override
-  String get chatImageFailureMissingFile => '图片不存在或已删除';
-
-  @override
   String get chatAitSectionOwnerAndManagers => '群主和管理员';
 
   @override
