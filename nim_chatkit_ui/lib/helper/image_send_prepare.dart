@@ -109,23 +109,23 @@ class ImageSendPrepare {
     File source,
     File target,
   ) async {
-    final sourceBytes = await source.readAsBytes();
+    // 在 isolate 内读文件/编码/写盘，避免主 isolate 拷贝整图导致转圈停住。
     final encoded = await compute(
-      _encodeWebpInIsolate,
+      _encodeWebpFileInIsolate,
       (
-        bytes: sourceBytes,
+        sourcePath: source.path,
+        targetPath: target.path,
         maxEdge: maxEdge,
         quality: webpQuality,
       ),
     );
-    if (encoded == null || encoded.bytes.isEmpty) {
+    if (encoded == null) {
       throw StateError('dart_webp_encode_failed');
     }
-    await target.writeAsBytes(encoded.bytes, flush: true);
     if (!target.existsSync()) {
       return null;
     }
-    return (width: encoded.width, height: encoded.height);
+    return encoded;
   }
 
   static PreparedImageForSend _passthrough(
@@ -151,12 +151,7 @@ class ImageSendPrepare {
   static Future<({int width, int height})?> _readImageDimensions(
       String path) async {
     try {
-      final bytes = await File(path).readAsBytes();
-      final decoded = img.decodeImage(bytes);
-      if (decoded == null) {
-        return null;
-      }
-      return (width: decoded.width, height: decoded.height);
+      return await compute(_readImageDimensionsInIsolate, path);
     } catch (_) {
       return null;
     }
@@ -198,11 +193,12 @@ class ImageSendPrepare {
   }
 }
 
-/// Isolate 入口：解码 → 校正方向 → 缩放 → lossy WebP。
-({Uint8List bytes, int width, int height})? _encodeWebpInIsolate(
-  ({Uint8List bytes, int maxEdge, int quality}) input,
+/// Isolate 入口：读原图 → 解码 → 校正方向 → 缩放 → 写出 lossy WebP。
+({int width, int height})? _encodeWebpFileInIsolate(
+  ({String sourcePath, String targetPath, int maxEdge, int quality}) input,
 ) {
-  final decoded = img.decodeImage(input.bytes);
+  final sourceBytes = File(input.sourcePath).readAsBytesSync();
+  final decoded = img.decodeImage(sourceBytes);
   if (decoded == null) {
     return null;
   }
@@ -216,7 +212,17 @@ class ImageSendPrepare {
   if (webpBytes.isEmpty) {
     return null;
   }
-  return (bytes: webpBytes, width: resized.width, height: resized.height);
+  File(input.targetPath).writeAsBytesSync(webpBytes, flush: true);
+  return (width: resized.width, height: resized.height);
+}
+
+({int width, int height})? _readImageDimensionsInIsolate(String path) {
+  final bytes = File(path).readAsBytesSync();
+  final decoded = img.decodeImage(bytes);
+  if (decoded == null) {
+    return null;
+  }
+  return (width: decoded.width, height: decoded.height);
 }
 
 img.Image _resizeToMaxEdge(img.Image image, int edge) {
