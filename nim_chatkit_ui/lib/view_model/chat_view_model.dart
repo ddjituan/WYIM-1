@@ -73,6 +73,10 @@ class ChatViewModel extends ChangeNotifier {
 
   final Set<String> _loggedImageSendFailureClientIds = <String>{};
 
+  /// 真正发出去的图片消息 clientId → 上屏占位气泡 clientId。
+  /// 发送过程中不替换气泡，避免重建解码把转圈卡住。
+  final Map<String, String> _outgoingImagePlaceholderByRealId = <String, String>{};
+
   final StreamController<Map<String, dynamic>> _inputActionController =
       StreamController.broadcast();
 
@@ -883,6 +887,9 @@ class ChatViewModel extends ChangeNotifier {
       _logI(
           'onSendMessage ${msg.messageClientId} status change -->> ${msg.sendingState}, ${msg.attachmentUploadState}');
       _maybeLogImageSendFailureFromStatus(msg);
+      if (_bindOutgoingImagePlaceholderStatus(msg)) {
+        return;
+      }
       if (_updateNimMessage(msg,
                   resort:
                       msg.sendingState == NIMMessageSendingState.succeeded) ==
@@ -2120,11 +2127,23 @@ class ChatViewModel extends ChangeNotifier {
       return;
     }
 
+    final placeholderClientId = await _insertOutgoingImagePlaceholder(
+      path: trimmedPath,
+      name: name,
+      width: width,
+      height: height,
+      imageType: imageType,
+      replyMsg: replyMsg,
+    );
+    // 先让占位气泡和转圈画完一帧，再开始压缩。
+    await Future<void>.delayed(Duration.zero);
+
     final prepared = await ImageSendPrepare.prepare(
       trimmedPath,
       displayName: name,
     );
     if (prepared == null) {
+      _markOutgoingImagePlaceholderFailed(placeholderClientId);
       unawaited(ImageSendFailureLogger.record(
         stage: 'sendImageMessage',
         reason: 'source_file_missing_or_empty',
@@ -2170,9 +2189,11 @@ class ChatViewModel extends ChangeNotifier {
     final heightToSend =
         prepared.height > 0 ? prepared.height : height;
 
+    await Future<void>.delayed(Duration.zero);
     final value = await MessageCreator.createImageMessage(
         pathToSend, nameToSend, null, widthToSend, heightToSend);
     if (!value.isSuccess || value.data == null) {
+      _markOutgoingImagePlaceholderFailed(placeholderClientId);
       unawaited(ImageSendFailureLogger.record(
         stage: 'createImageMessage',
         reason: 'create_image_message_failed',
@@ -2204,7 +2225,113 @@ class ChatViewModel extends ChangeNotifier {
     }
     value.data!.serverExtension =
         jsonEncode({ChatMessage.keyImageType: typeToSend});
+    final realClientId = value.data!.messageClientId;
+    if (placeholderClientId != null &&
+        placeholderClientId.isNotEmpty &&
+        realClientId != null &&
+        realClientId.isNotEmpty) {
+      _outgoingImagePlaceholderByRealId[realClientId] = placeholderClientId;
+    }
     sendMessage(value.data!, replyMsg: replyMsg);
+  }
+
+  /// 压缩完成前先用原图占位上屏，避免等 WebP 转换才出气泡。
+  Future<String?> _insertOutgoingImagePlaceholder({
+    required String path,
+    required String? name,
+    required int width,
+    required int height,
+    String? imageType,
+    NIMMessage? replyMsg,
+  }) async {
+    try {
+      final value = await MessageCreator.createImageMessage(
+          path, name, null, width, height);
+      if (!value.isSuccess || value.data == null) {
+        return null;
+      }
+      final message = value.data!;
+      message.isSelf = true;
+      message.sendingState = NIMMessageSendingState.sending;
+      message.conversationId = conversationId;
+      message.conversationType = conversationType;
+      message.senderId = IMKitClient.account();
+      if (imageType != null && imageType.isNotEmpty) {
+        message.serverExtension =
+            jsonEncode({ChatMessage.keyImageType: imageType});
+      }
+      _insertMessages([ChatMessage(message, replyMsg: replyMsg)], toEnd: false);
+      _scrollToEnd?.call();
+      return message.messageClientId;
+    } catch (e, s) {
+      debugPrint('insert outgoing image placeholder failed: $e\n$s');
+      return null;
+    }
+  }
+
+  bool _bindOutgoingImagePlaceholderStatus(NIMMessage realMessage) {
+    final realClientId = realMessage.messageClientId;
+    if (realClientId == null || realClientId.isEmpty) {
+      return false;
+    }
+    final placeholderClientId = _outgoingImagePlaceholderByRealId[realClientId];
+    if (placeholderClientId == null) {
+      return false;
+    }
+    final done = realMessage.sendingState == NIMMessageSendingState.succeeded ||
+        realMessage.sendingState == NIMMessageSendingState.failed;
+    if (done) {
+      _outgoingImagePlaceholderByRealId.remove(realClientId);
+      _replaceOutgoingImagePlaceholder(placeholderClientId, realMessage);
+      return true;
+    }
+    final pos = _messageList.indexWhere(
+        (element) => element.nimMessage.messageClientId == placeholderClientId);
+    if (pos < 0) {
+      return false;
+    }
+    final placeholder = _messageList[pos].nimMessage;
+    placeholder.sendingState = realMessage.sendingState;
+    placeholder.attachmentUploadState = realMessage.attachmentUploadState;
+    notifyListeners();
+    return true;
+  }
+
+  void _replaceOutgoingImagePlaceholder(
+      String? placeholderClientId, NIMMessage realMessage) {
+    if (placeholderClientId == null || placeholderClientId.isEmpty) {
+      return;
+    }
+    final pos = _messageList.indexWhere(
+        (element) => element.nimMessage.messageClientId == placeholderClientId);
+    if (pos < 0) {
+      return;
+    }
+    final placeholder = _messageList[pos];
+    realMessage.isSelf = true;
+    realMessage.sendingState ??= NIMMessageSendingState.sending;
+    realMessage.conversationId ??=
+        placeholder.nimMessage.conversationId ?? conversationId;
+    realMessage.conversationType ??=
+        placeholder.nimMessage.conversationType ?? conversationType;
+    realMessage.senderId ??=
+        placeholder.nimMessage.senderId ?? IMKitClient.account();
+    realMessage.createTime ??= placeholder.nimMessage.createTime;
+    _messageList[pos] = ChatMessage(realMessage, replyMsg: placeholder.replyMsg);
+    notifyListeners();
+  }
+
+  void _markOutgoingImagePlaceholderFailed(String? placeholderClientId) {
+    if (placeholderClientId == null || placeholderClientId.isEmpty) {
+      return;
+    }
+    final pos = _messageList.indexWhere(
+        (element) => element.nimMessage.messageClientId == placeholderClientId);
+    if (pos < 0) {
+      return;
+    }
+    _messageList[pos].nimMessage.sendingState = NIMMessageSendingState.failed;
+    notifyListeners();
   }
 
   /// 失败消息重发：图片在本地路径仍存在时重新走发送前处理。
