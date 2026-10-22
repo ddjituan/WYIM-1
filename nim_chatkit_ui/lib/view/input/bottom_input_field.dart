@@ -45,6 +45,7 @@ import 'package:nim_chatkit/message/message_revoke_info.dart';
 import 'package:nim_chatkit_ui/helper/chat_draft_store.dart';
 import 'package:nim_chatkit_ui/helper/chat_message_helper.dart';
 import 'package:nim_chatkit_ui/helper/chat_message_user_helper.dart';
+import 'package:nim_chatkit_ui/helper/media_attachment_actions.dart';
 import 'package:nim_chatkit_ui/helper/desktop_sender_label_preferences.dart';
 import 'package:nim_chatkit_ui/helper/permission_dialog_helper.dart';
 import 'package:nim_chatkit_ui/view/ait/ait_manager.dart';
@@ -1742,12 +1743,6 @@ class BottomInputFieldState extends State<BottomInputField>
     }
   }
 
-  /// Windows 上部分软件以自定义格式放 WebP；Formats.webp 默认无 windowsFormats。
-  static const SimpleFileFormat _clipboardWebpFormat = SimpleFileFormat(
-    uniformTypeIdentifiers: ['org.webmproject.webp'],
-    mimeTypes: ['image/webp'],
-    windowsFormats: ['image/webp', 'WebP', 'WEBP'],
-  );
 
   Future<void> _handleDesktopPaste() async {
     if (_isHandlingPaste) {
@@ -1810,7 +1805,7 @@ class BottomInputFieldState extends State<BottomInputField>
       if (clipboard != null) {
         final reader = await clipboard.read();
         final candidates = <(FileFormat, String)>[
-          (_clipboardWebpFormat, 'webp'),
+          (kClipboardWebpFormat, 'webp'),
           (Formats.webp, 'webp'),
           (Formats.png, 'png'),
           (Formats.jpeg, 'jpg'),
