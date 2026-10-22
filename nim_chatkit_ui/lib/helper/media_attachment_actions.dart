@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
+import 'dart:ui' as ui;
 
 import 'package:common/common.dart';
 import 'package:file_picker/file_picker.dart';
@@ -9,10 +11,17 @@ import 'package:image_gallery_saver_plus/image_gallery_saver_plus.dart';
 import 'package:nim_core_v2/nim_core.dart';
 import 'package:super_clipboard/super_clipboard.dart';
 
+import 'package:nim_chatkit/services/message/chat_message.dart';
+
 import '../l10n/S.dart';
 import 'navigation_helper.dart';
 
-enum _ImageFormat { png, jpeg }
+/// Windows 上 `Formats.webp` 默认没有 windowsFormats，需显式注册才能被其它应用读到。
+const SimpleFileFormat kClipboardWebpFormat = SimpleFileFormat(
+  uniformTypeIdentifiers: ['org.webmproject.webp'],
+  mimeTypes: ['image/webp'],
+  windowsFormats: ['image/webp', 'WebP', 'WEBP'],
+);
 
 class MediaAttachmentActions {
   static bool _desktopSaveDialogActive = false;
@@ -42,12 +51,47 @@ class MediaAttachmentActions {
         return false;
       }
       final bytes = await file.readAsBytes();
-      final format = _detectImageFormat(bytes, path);
+      if (bytes.isEmpty) {
+        ChatToast.toast(S.of().chatMessageNonsupport);
+        return false;
+      }
+      final ext = _resolveImageExt(message, bytes);
       final item = DataWriterItem();
-      if (format == _ImageFormat.jpeg) {
-        item.add(Formats.jpeg(bytes));
-      } else {
-        item.add(Formats.png(bytes));
+      var wrote = false;
+      switch (ext) {
+        case 'webp':
+          item.add(kClipboardWebpFormat(bytes));
+          wrote = true;
+          break;
+        case 'jpeg':
+          item.add(Formats.jpeg(bytes));
+          wrote = true;
+          break;
+        case 'gif':
+          item.add(Formats.gif(bytes));
+          wrote = true;
+          break;
+        case 'bmp':
+          item.add(Formats.bmp(bytes));
+          wrote = true;
+          break;
+        case 'png':
+          item.add(Formats.png(bytes));
+          wrote = true;
+          break;
+      }
+      // PNG/JPEG/GIF 会被合成 DIB，多数 Windows 应用能粘。
+      // WebP/BMP 等再补一份 PNG，避免画图、Word、微信粘不上。
+      if (ext != 'png' && ext != 'jpeg' && ext != 'gif') {
+        final pngBytes = await _toPngClipboardBytes(bytes);
+        if (pngBytes != null && pngBytes.isNotEmpty) {
+          item.add(Formats.png(pngBytes));
+          wrote = true;
+        }
+      }
+      if (!wrote) {
+        ChatToast.toast(S.of().chatMessageNonsupport);
+        return false;
       }
       await clipboard.write([item]);
       ChatToast.show(S.of().chatMessageCopySuccess);
@@ -296,24 +340,110 @@ class MediaAttachmentActions {
     return result != null;
   }
 
-  static _ImageFormat _detectImageFormat(Uint8List bytes, String? path) {
+  /// 优先附件 `ext`、消息 `ImageType`，不要用 `name`（可能是 paste_image_xxx.png 但实际是 webp）。
+  static String _resolveImageExt(NIMMessage message, Uint8List bytes) {
+    final attachment = message.attachment;
+    if (attachment is NIMMessageImageAttachment) {
+      final fromExt = _normalizeImageExt(attachment.ext);
+      if (fromExt != null) {
+        return fromExt;
+      }
+    }
+    final fromServer = _imageTypeFromServerExtension(message.serverExtension);
+    if (fromServer != null) {
+      return fromServer;
+    }
+    return _detectImageExtFromBytes(bytes);
+  }
+
+  static String? _imageTypeFromServerExtension(String? serverExtension) {
+    if (serverExtension == null || serverExtension.trim().isEmpty) {
+      return null;
+    }
+    try {
+      final decoded = jsonDecode(serverExtension);
+      if (decoded is Map && decoded[ChatMessage.keyImageType] is String) {
+        return _normalizeImageExt(decoded[ChatMessage.keyImageType] as String);
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  static String? _normalizeImageExt(String? raw) {
+    if (raw == null) {
+      return null;
+    }
+    var value = raw.trim().toLowerCase();
+    if (value.isEmpty) {
+      return null;
+    }
+    if (value.startsWith('.')) {
+      value = value.substring(1);
+    }
+    if (value == 'jpg') {
+      return 'jpeg';
+    }
+    const supported = {'png', 'jpeg', 'webp', 'gif', 'bmp'};
+    if (supported.contains(value)) {
+      return value;
+    }
+    return null;
+  }
+
+  static String _detectImageExtFromBytes(Uint8List bytes) {
+    if (bytes.length >= 12 &&
+        bytes[0] == 0x52 &&
+        bytes[1] == 0x49 &&
+        bytes[2] == 0x46 &&
+        bytes[3] == 0x46 &&
+        bytes[8] == 0x57 &&
+        bytes[9] == 0x45 &&
+        bytes[10] == 0x42 &&
+        bytes[11] == 0x50) {
+      return 'webp';
+    }
     if (bytes.length >= 8 &&
         bytes[0] == 0x89 &&
         bytes[1] == 0x50 &&
         bytes[2] == 0x4E &&
         bytes[3] == 0x47) {
-      return _ImageFormat.png;
+      return 'png';
     }
     if (bytes.length >= 3 &&
         bytes[0] == 0xFF &&
         bytes[1] == 0xD8 &&
         bytes[2] == 0xFF) {
-      return _ImageFormat.jpeg;
+      return 'jpeg';
     }
-    final ext = _inferFileExtension(path, fallback: 'png');
-    if (ext == 'jpg' || ext == 'jpeg') {
-      return _ImageFormat.jpeg;
+    if (bytes.length >= 6 &&
+        bytes[0] == 0x47 &&
+        bytes[1] == 0x49 &&
+        bytes[2] == 0x46) {
+      return 'gif';
     }
-    return _ImageFormat.png;
+    if (bytes.length >= 2 && bytes[0] == 0x42 && bytes[1] == 0x4D) {
+      return 'bmp';
+    }
+    return 'png';
+  }
+
+  static Future<Uint8List?> _toPngClipboardBytes(Uint8List bytes) async {
+    ui.Codec? codec;
+    ui.Image? image;
+    try {
+      codec = await ui.instantiateImageCodec(bytes);
+      final frame = await codec.getNextFrame();
+      image = frame.image;
+      final png = await image.toByteData(format: ui.ImageByteFormat.png);
+      if (png == null) {
+        return null;
+      }
+      return png.buffer.asUint8List();
+    } catch (_) {
+      return null;
+    } finally {
+      image?.dispose();
+      codec?.dispose();
+    }
   }
 }
