@@ -1,7 +1,7 @@
 {
   "@@locale": "en",
-  "appName": "小说赚客",
-  "yunxinName": "小说赚客",
+  "appName": "阅推互娱",
+  "yunxinName": "阅推互娱",
   "yunxinDesc": "Stable instant messaging service",
   "welcomeButton": "register/login",
   "message": "message",
@@ -600,7 +600,7 @@
   ,"trayMenuShow": "Show App"
   ,"trayMenuExit": "Exit"
   ,"errorUnknown": "Unknown error"
-  ,"homeWindowsTitleFallback": "小说赚客"
+  ,"homeWindowsTitleFallback": "阅推互娱"
   ,"homeQuickAccountPanelLabel": "Switch account"
   ,"quickAccountEmptyTitle": "No accounts added yet"
   ,"quickAccountEmptySubtitle": "Accounts will be saved after login, or click the + in the top right to add quickly."

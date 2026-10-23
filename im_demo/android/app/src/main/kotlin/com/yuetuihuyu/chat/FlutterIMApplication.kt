@@ -4,7 +4,7 @@
  * found in the LICENSE file.
  */
 
-package com.xiaoshuozhuanke.chat
+package com.yuetuihuyu.chat
 
 import android.app.Application
 import com.heytap.msp.push.HeytapPushManager

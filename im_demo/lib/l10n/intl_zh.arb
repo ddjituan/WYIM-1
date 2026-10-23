@@ -1,7 +1,7 @@
 {
   "@@locale": "zh",
-  "appName": "小说赚客",
-  "yunxinName": "小说赚客",
+  "appName": "阅推互娱",
+  "yunxinName": "阅推互娱",
   "yunxinDesc": "真正稳定的IM 云服务",
   "welcomeButton": "注册/登录",
   "message": "消息",
@@ -43,7 +43,7 @@
   "walletBalanceLogTypeTransferReject": "转账退还",
   "walletBalanceLogTypeTransferRefund": "转账退款",
   "walletBalanceLogTypeUnknown": "零钱明细",
-  "mineAbout": "关于小说赚客",
+  "mineAbout": "关于阅推互娱",
   "mineSetting": "设置",
   "mineVersion": "版本号",
   "mineProduct": "产品介绍",
@@ -571,7 +571,7 @@
       }
     }
   },
-  "homeWindowsTitleFallback": "小说赚客",
+  "homeWindowsTitleFallback": "阅推互娱",
   "homeQuickAccountPanelLabel": "账号快捷管理",
   "quickAccountEmptyTitle": "暂未添加任何账号",
   "quickAccountEmptySubtitle": "登录后会自动记录，或点击右上角加号快速添加。",
