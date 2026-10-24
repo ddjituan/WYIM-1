@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:common/common.dart';
@@ -120,6 +121,10 @@ class _TeamSettingCustomPageState extends State<TeamSettingCustomPage> {
       );
     }
 
+    if (!mounted) {
+      return;
+    }
+
     if (result is List<ContactInfo> && result.isNotEmpty) {
       if (!NIMChatCache.instance.hasPrivilegeToInvite()) {
         ChatToast.toast(S.of(context).teamNoOperatePermission);
@@ -131,12 +136,18 @@ class _TeamSettingCustomPageState extends State<TeamSettingCustomPage> {
         return;
       }
       bool inviteFailed = false;
-      showDialog(
+      // 用 root navigator 展示 loading；关闭时不要依赖本页 mounted，
+      // 否则邀请过程中页面被销毁会导致蒙层永远关不掉。
+      final rootNavigator = Navigator.of(context, rootNavigator: true);
+      unawaited(showDialog<void>(
         context: context,
         barrierDismissible: false,
         useRootNavigator: true,
-        builder: (_) => const Center(child: CircularProgressIndicator()),
-      );
+        builder: (_) => const PopScope(
+          canPop: false,
+          child: Center(child: CircularProgressIndicator()),
+        ),
+      ));
       try {
         for (var i = 0; i < accounts.length; i += 200) {
           final batch =
@@ -144,20 +155,18 @@ class _TeamSettingCustomPageState extends State<TeamSettingCustomPage> {
           if (batch.isEmpty) {
             continue;
           }
-          final inviteResult = await context
-              .read<TeamSettingViewModel>()
-              .addMembers(team.teamId, batch);
+          final inviteResult = await viewModel.addMembers(team.teamId, batch);
           if (inviteResult.isSuccess != true) {
             inviteFailed = true;
             break;
           }
         }
       } finally {
-        if (mounted) {
-          Navigator.of(context, rootNavigator: true).pop();
+        if (rootNavigator.canPop()) {
+          rootNavigator.pop();
         }
       }
-      if (inviteFailed) {
+      if (inviteFailed && mounted) {
         ChatToast.toast(S.of(context).teamSettingFailed);
       }
     }
