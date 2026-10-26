@@ -68,6 +68,8 @@ enum _LocalOperationType { revoke, delete }
 
 class ChatViewModel extends ChangeNotifier {
   static const String logTag = 'ChatViewModel';
+  static const String _localOutgoingImagePrefix = 'local-img-';
+  static const String _originalImagePathKey = 'origImagePath';
 
   static final Set<String> _prefetchingAttachmentIds = <String>{};
 
@@ -2109,157 +2111,240 @@ class ChatViewModel extends ChangeNotifier {
   }) async {
     final trimmedPath = filePath.trim();
     if (trimmedPath.isEmpty) {
-      await _showImageSendFailureDialog(
+      unawaited(_showImageSendFailureDialog(
         type: ImageSendFailureDialogType.send,
         reason: 'source_file_missing_or_empty',
         sourcePath: trimmedPath,
-      );
+      ));
       return;
     }
 
     final imageFile = File(trimmedPath);
     if (!imageFile.existsSync()) {
-      await _showImageSendFailureDialog(
+      unawaited(_showImageSendFailureDialog(
         type: ImageSendFailureDialogType.send,
         reason: 'source_file_missing_or_empty',
         sourcePath: trimmedPath,
-      );
+      ));
       return;
     }
 
-    final placeholderClientId = await _insertOutgoingImagePlaceholder(
-      path: trimmedPath,
-      name: name,
-      width: width,
-      height: height,
-      imageType: imageType,
-      replyMsg: replyMsg,
-    );
-    // 先让占位气泡和转圈画完一帧，再开始压缩。
-    await Future<void>.delayed(Duration.zero);
+    String? placeholderClientId;
+    try {
+      placeholderClientId = _insertOutgoingImagePlaceholder(
+        path: trimmedPath,
+        name: name,
+        width: width,
+        height: height,
+        imageType: imageType,
+        replyMsg: replyMsg,
+      );
+      // 先让占位气泡和转圈画完一帧，再开始压缩。
+      await Future<void>.delayed(Duration.zero);
 
-    final prepared = await ImageSendPrepare.prepare(
-      trimmedPath,
-      displayName: name,
-    );
-    if (prepared == null) {
+      final prepared = await ImageSendPrepare.prepare(
+        trimmedPath,
+        displayName: name,
+      );
+      if (prepared == null) {
+        _markOutgoingImagePlaceholderFailed(placeholderClientId);
+        unawaited(ImageSendFailureLogger.record(
+          stage: 'sendImageMessage',
+          reason: 'source_file_missing_or_empty',
+          sourcePath: trimmedPath,
+          conversationId: conversationId,
+        ));
+        unawaited(_showImageSendFailureDialog(
+          type: ImageSendFailureDialogType.send,
+          reason: 'source_file_missing_or_empty',
+          sourcePath: trimmedPath,
+        ));
+        return;
+      }
+
+      if (prepared.usedOriginal &&
+          prepared.conversionError != null &&
+          prepared.conversionError!.isNotEmpty) {
+        unawaited(ImageSendFailureLogger.record(
+          stage: 'imageCompress',
+          reason: 'compress_webp_failed',
+          sourcePath: trimmedPath,
+          conversationId: conversationId,
+          extra: {'detail': prepared.conversionError!},
+        ));
+        unawaited(_showImageSendFailureDialog(
+          type: ImageSendFailureDialogType.convert,
+          reason: 'compress_webp_failed',
+          errorDetails: prepared.conversionError,
+          sourcePath: trimmedPath,
+          extra: {
+            'usedOriginal': '${prepared.usedOriginal}',
+            'outputPath': prepared.path,
+            'fileName': prepared.fileName,
+          },
+        ));
+      }
+
+      final pathToSend = prepared.path;
+      final nameToSend = name?.isNotEmpty == true ? name : prepared.fileName;
+      final typeToSend = prepared.imageType;
+      final widthToSend = prepared.width > 0 ? prepared.width : width;
+      final heightToSend = prepared.height > 0 ? prepared.height : height;
+
+      await Future<void>.delayed(Duration.zero);
+      final value = await MessageCreator.createImageMessage(
+              pathToSend, nameToSend, null, widthToSend, heightToSend)
+          .timeout(const Duration(seconds: 20));
+      if (!value.isSuccess || value.data == null) {
+        _markOutgoingImagePlaceholderFailed(placeholderClientId);
+        unawaited(ImageSendFailureLogger.record(
+          stage: 'createImageMessage',
+          reason: 'create_image_message_failed',
+          errorCode: value.code,
+          errorDetails: value.errorDetails,
+          sourcePath: pathToSend,
+          conversationId: conversationId,
+          extra: {
+            'usedOriginal': '${prepared.usedOriginal}',
+            'width': '$widthToSend',
+            'height': '$heightToSend',
+            'imageType': typeToSend,
+          },
+        ));
+        unawaited(_showImageSendFailureDialog(
+          type: ImageSendFailureDialogType.send,
+          reason: 'create_image_message_failed',
+          errorCode: value.code,
+          errorDetails: value.errorDetails,
+          sourcePath: pathToSend,
+          extra: {
+            'usedOriginal': '${prepared.usedOriginal}',
+            'width': '$widthToSend',
+            'height': '$heightToSend',
+            'imageType': typeToSend,
+          },
+        ));
+        return;
+      }
+      value.data!.serverExtension =
+          jsonEncode({ChatMessage.keyImageType: typeToSend});
+      _writeOriginalImagePath(value.data!, trimmedPath);
+      final realClientId = value.data!.messageClientId;
+      if (placeholderClientId != null &&
+          placeholderClientId.isNotEmpty &&
+          realClientId != null &&
+          realClientId.isNotEmpty) {
+        _outgoingImagePlaceholderByRealId[realClientId] = placeholderClientId;
+      }
+      sendMessage(value.data!, replyMsg: replyMsg);
+    } catch (e, s) {
       _markOutgoingImagePlaceholderFailed(placeholderClientId);
       unawaited(ImageSendFailureLogger.record(
         stage: 'sendImageMessage',
-        reason: 'source_file_missing_or_empty',
+        reason: 'send_image_exception',
         sourcePath: trimmedPath,
         conversationId: conversationId,
-      ));
-      await _showImageSendFailureDialog(
-        type: ImageSendFailureDialogType.send,
-        reason: 'source_file_missing_or_empty',
-        sourcePath: trimmedPath,
-      );
-      return;
-    }
-
-    if (prepared.usedOriginal &&
-        prepared.conversionError != null &&
-        prepared.conversionError!.isNotEmpty) {
-      unawaited(ImageSendFailureLogger.record(
-        stage: 'imageCompress',
-        reason: 'compress_webp_failed',
-        sourcePath: trimmedPath,
-        conversationId: conversationId,
-        extra: {'detail': prepared.conversionError!},
+        error: e,
+        stackTrace: s,
       ));
       unawaited(_showImageSendFailureDialog(
-        type: ImageSendFailureDialogType.convert,
-        reason: 'compress_webp_failed',
-        errorDetails: prepared.conversionError,
+        type: ImageSendFailureDialogType.send,
+        reason: 'send_image_exception',
         sourcePath: trimmedPath,
-        extra: {
-          'usedOriginal': '${prepared.usedOriginal}',
-          'outputPath': prepared.path,
-          'fileName': prepared.fileName,
-        },
+        error: e,
+        stackTrace: s,
       ));
     }
+  }
 
-    final pathToSend = prepared.path;
-    final nameToSend = name?.isNotEmpty == true ? name : prepared.fileName;
-    final typeToSend = prepared.imageType;
-    final widthToSend =
-        prepared.width > 0 ? prepared.width : width;
-    final heightToSend =
-        prepared.height > 0 ? prepared.height : height;
+  Map<String, dynamic> _readLocalExtension(NIMMessage message) {
+    final raw = message.localExtension;
+    if (raw == null || raw.isEmpty) {
+      return <String, dynamic>{};
+    }
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is Map) {
+        return Map<String, dynamic>.from(decoded);
+      }
+    } catch (_) {}
+    return <String, dynamic>{};
+  }
 
-    await Future<void>.delayed(Duration.zero);
-    final value = await MessageCreator.createImageMessage(
-        pathToSend, nameToSend, null, widthToSend, heightToSend);
-    if (!value.isSuccess || value.data == null) {
-      _markOutgoingImagePlaceholderFailed(placeholderClientId);
-      unawaited(ImageSendFailureLogger.record(
-        stage: 'createImageMessage',
-        reason: 'create_image_message_failed',
-        errorCode: value.code,
-        errorDetails: value.errorDetails,
-        sourcePath: pathToSend,
-        conversationId: conversationId,
-        extra: {
-          'usedOriginal': '${prepared.usedOriginal}',
-          'width': '$widthToSend',
-          'height': '$heightToSend',
-          'imageType': typeToSend,
-        },
-      ));
-      await _showImageSendFailureDialog(
-        type: ImageSendFailureDialogType.send,
-        reason: 'create_image_message_failed',
-        errorCode: value.code,
-        errorDetails: value.errorDetails,
-        sourcePath: pathToSend,
-        extra: {
-          'usedOriginal': '${prepared.usedOriginal}',
-          'width': '$widthToSend',
-          'height': '$heightToSend',
-          'imageType': typeToSend,
-        },
-      );
+  void _writeOriginalImagePath(NIMMessage message, String originalPath) {
+    final trimmed = originalPath.trim();
+    if (trimmed.isEmpty) {
       return;
     }
-    value.data!.serverExtension =
-        jsonEncode({ChatMessage.keyImageType: typeToSend});
-    final realClientId = value.data!.messageClientId;
-    if (placeholderClientId != null &&
-        placeholderClientId.isNotEmpty &&
-        realClientId != null &&
-        realClientId.isNotEmpty) {
-      _outgoingImagePlaceholderByRealId[realClientId] = placeholderClientId;
+    final merged = _readLocalExtension(message);
+    merged[_originalImagePathKey] = trimmed;
+    message.localExtension = jsonEncode(merged);
+  }
+
+  String? _readOriginalImagePath(NIMMessage message) {
+    final value = _readLocalExtension(message)[_originalImagePathKey];
+    if (value is String && value.trim().isNotEmpty) {
+      return value.trim();
     }
-    sendMessage(value.data!, replyMsg: replyMsg);
+    return null;
+  }
+
+  String? _resolveExistingImagePath(NIMMessage message) {
+    final attachment = message.attachment;
+    if (attachment is NIMMessageImageAttachment) {
+      final path = attachment.path?.trim() ?? '';
+      if (path.isNotEmpty && File(path).existsSync()) {
+        return path;
+      }
+    }
+    final original = _readOriginalImagePath(message);
+    if (original != null && File(original).existsSync()) {
+      return original;
+    }
+    return null;
+  }
+
+  bool _isLocalOutgoingImagePlaceholder(NIMMessage message) {
+    final clientId = message.messageClientId ?? '';
+    return clientId.startsWith(_localOutgoingImagePrefix);
   }
 
   /// 压缩完成前先用原图占位上屏，避免等 WebP 转换才出气泡。
-  Future<String?> _insertOutgoingImagePlaceholder({
+  /// 只构造本地气泡，不调用 SDK createImageMessage，避免 native 文件句柄/上传队列被占位消息污染。
+  String? _insertOutgoingImagePlaceholder({
     required String path,
     required String? name,
     required int width,
     required int height,
     String? imageType,
     NIMMessage? replyMsg,
-  }) async {
+  }) {
     try {
-      final value = await MessageCreator.createImageMessage(
-          path, name, null, width, height);
-      if (!value.isSuccess || value.data == null) {
-        return null;
+      final attachment = NIMMessageImageAttachment(
+        width: width > 0 ? width : null,
+        height: height > 0 ? height : null,
+      );
+      attachment.path = path;
+      attachment.name = name;
+      if (imageType != null && imageType.isNotEmpty) {
+        attachment.ext = imageType;
       }
-      final message = value.data!;
-      message.isSelf = true;
-      message.sendingState = NIMMessageSendingState.sending;
+      final message = NIMMessage(
+        isSelf: true,
+        sendingState: NIMMessageSendingState.sending,
+        messageType: NIMMessageType.image,
+        attachment: attachment,
+      );
+      message.messageClientId = '$_localOutgoingImagePrefix${const Uuid().v4()}';
       message.conversationId = conversationId;
       message.conversationType = conversationType;
       message.senderId = IMKitClient.account();
+      message.createTime = DateTime.now().millisecondsSinceEpoch;
       if (imageType != null && imageType.isNotEmpty) {
         message.serverExtension =
             jsonEncode({ChatMessage.keyImageType: imageType});
       }
+      _writeOriginalImagePath(message, path);
       _insertMessages([ChatMessage(message, replyMsg: replyMsg)], toEnd: false);
       _scrollToEnd?.call();
       return message.messageClientId;
@@ -2317,6 +2402,10 @@ class ChatViewModel extends ChangeNotifier {
     realMessage.senderId ??=
         placeholder.nimMessage.senderId ?? IMKitClient.account();
     realMessage.createTime ??= placeholder.nimMessage.createTime;
+    final originalPath = _readOriginalImagePath(placeholder.nimMessage);
+    if (originalPath != null) {
+      _writeOriginalImagePath(realMessage, originalPath);
+    }
     _messageList[pos] = ChatMessage(realMessage, replyMsg: placeholder.replyMsg);
     notifyListeners();
   }
@@ -2340,26 +2429,33 @@ class ChatViewModel extends ChangeNotifier {
     if (nim.messageType == NIMMessageType.image) {
       final attachment = nim.attachment;
       if (attachment is NIMMessageImageAttachment) {
-        final path = attachment.path?.trim() ?? '';
-        if (path.isEmpty || !File(path).existsSync()) {
+        final path = _resolveExistingImagePath(nim) ?? '';
+        if (path.isEmpty) {
           unawaited(ImageSendFailureLogger.record(
             stage: 'resendFailedMessage',
             reason: 'resend_attachment_path_missing',
-            sourcePath: path,
+            sourcePath: attachment.path,
             conversationId: conversationId,
             messageClientId: nim.messageClientId,
             message: nim,
           ));
-          await _showImageSendFailureDialog(
+          unawaited(_showImageSendFailureDialog(
             type: ImageSendFailureDialogType.send,
             reason: 'resend_attachment_path_missing',
-            sourcePath: path,
+            sourcePath: attachment.path,
             message: nim,
-          );
+          ));
           return;
         }
         final preferredIndex = _findMessageIndex(nim);
-        await ChatMessageRepo.deleteLocalMessage(nim);
+        if (!_isLocalOutgoingImagePlaceholder(nim)) {
+          try {
+            await ChatMessageRepo.deleteLocalMessage(nim)
+                .timeout(const Duration(seconds: 5));
+          } catch (e, s) {
+            debugPrint('deleteLocalMessage before image resend failed: $e\n$s');
+          }
+        }
         await _onMessageDeleted(chatMessage, preferredIndex: preferredIndex);
         await sendImageMessage(
           path,

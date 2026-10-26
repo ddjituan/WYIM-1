@@ -2,6 +2,7 @@
 // Use of this source code is governed by a MIT license that can be
 // found in the LICENSE file.
 
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -18,6 +19,12 @@ class ImageSendPrepare {
   static const int webpQuality = 82;
 
   static const String _stagingDirName = 'chat_outgoing_images';
+
+  static const Duration _encodeTimeout = Duration(seconds: 20);
+
+  static const Duration _stagingMaxAge = Duration(days: 1);
+
+  static const int _stagingMaxBytes = 200 * 1024 * 1024;
 
   /// 文件不存在时返回 null；否则始终返回可发送路径（压缩失败则 [usedOriginal]）。
   static Future<PreparedImageForSend?> prepare(
@@ -43,7 +50,8 @@ class ImageSendPrepare {
 
     String? conversionError;
     try {
-      final optimized = await _encodeToWebp1280(source, targetFile);
+      final optimized = await _encodeToWebp1280(source, targetFile)
+          .timeout(_encodeTimeout);
       if (optimized != null) {
         return PreparedImageForSend(
           path: targetFile.path,
@@ -56,6 +64,11 @@ class ImageSendPrepare {
         );
       }
       conversionError = 'webp_encode_returned_empty';
+    } on TimeoutException {
+      conversionError = 'webp_encode_timeout';
+      if (kDebugMode) {
+        debugPrint('ImageSendPrepare encode timed out after $_encodeTimeout');
+      }
     } catch (e, s) {
       conversionError = e.toString();
       if (kDebugMode) {
@@ -163,7 +176,53 @@ class ImageSendPrepare {
     if (!dir.existsSync()) {
       await dir.create(recursive: true);
     }
+    unawaited(_pruneStagingDirectory(dir));
     return dir;
+  }
+
+  static Future<void> _pruneStagingDirectory(Directory dir) async {
+    try {
+      if (!dir.existsSync()) {
+        return;
+      }
+      final cutoff = DateTime.now().subtract(_stagingMaxAge);
+      final files = dir
+          .listSync()
+          .whereType<File>()
+          .toList(growable: false);
+      var totalBytes = 0;
+      final stats = <({File file, DateTime modified, int size})>[];
+      for (final file in files) {
+        try {
+          final stat = file.statSync();
+          final modified = stat.modified;
+          final size = stat.size;
+          if (modified.isBefore(cutoff)) {
+            file.deleteSync();
+            continue;
+          }
+          totalBytes += size;
+          stats.add((file: file, modified: modified, size: size));
+        } catch (_) {}
+      }
+      if (totalBytes <= _stagingMaxBytes) {
+        return;
+      }
+      stats.sort((a, b) => a.modified.compareTo(b.modified));
+      for (final item in stats) {
+        if (totalBytes <= _stagingMaxBytes) {
+          break;
+        }
+        try {
+          item.file.deleteSync();
+          totalBytes -= item.size;
+        } catch (_) {}
+      }
+    } catch (e, s) {
+      if (kDebugMode) {
+        debugPrint('ImageSendPrepare prune failed: $e\n$s');
+      }
+    }
   }
 
   static String _imageTypeFromPath(String path) {

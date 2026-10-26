@@ -12,11 +12,17 @@ import 'package:nim_chatkit_ui/l10n/S.dart';
 class ImageSendFailureDialog {
   ImageSendFailureDialog._();
 
+  static bool _showing = false;
+
   static Future<void> show({
     required String message,
     required String copyText,
   }) async {
-    final context = ChatNavigation.navigatorKey.currentContext;
+    if (_showing) {
+      return;
+    }
+    final navigator = ChatNavigation.navigatorKey.currentState;
+    final context = navigator?.context ?? ChatNavigation.navigatorKey.currentContext;
     if (context == null || !context.mounted) {
       ChatToast.toast(message);
       return;
@@ -25,35 +31,40 @@ class ImageSendFailureDialog {
     final confirmLabel = common_ui.S.of(context).sure;
     final copyLabel = S.of().chatMessageActionCopy;
 
-    await showCupertinoDialog<void>(
-      context: context,
-      barrierDismissible: false,
-      builder: (dialogContext) {
-        return CupertinoAlertDialog(
-          content: Padding(
-            padding: const EdgeInsets.only(top: 12),
-            child: Text(
-              message,
-              style: const TextStyle(fontSize: 13),
+    _showing = true;
+    try {
+      await showCupertinoDialog<void>(
+        context: context,
+        barrierDismissible: true,
+        builder: (dialogContext) {
+          return CupertinoAlertDialog(
+            content: Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: Text(
+                message,
+                style: const TextStyle(fontSize: 13),
+              ),
             ),
-          ),
-          actions: [
-            CupertinoDialogAction(
-              onPressed: () {
-                Navigator.of(dialogContext).pop();
-              },
-              child: Text(confirmLabel),
-            ),
-            CupertinoDialogAction(
-              onPressed: () async {
-                await Clipboard.setData(ClipboardData(text: copyText));
-                ChatToast.show(S.of().chatMessageCopySuccess);
-              },
-              child: Text(copyLabel),
-            ),
-          ],
-        );
-      },
-    );
+            actions: [
+              CupertinoDialogAction(
+                onPressed: () {
+                  Navigator.of(dialogContext).pop();
+                },
+                child: Text(confirmLabel),
+              ),
+              CupertinoDialogAction(
+                onPressed: () async {
+                  await Clipboard.setData(ClipboardData(text: copyText));
+                  ChatToast.show(S.of().chatMessageCopySuccess);
+                },
+                child: Text(copyLabel),
+              ),
+            ],
+          );
+        },
+      );
+    } finally {
+      _showing = false;
+    }
   }
 }

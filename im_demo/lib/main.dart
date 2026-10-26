@@ -81,7 +81,7 @@ Future<bool> _isRectVisibleOnAnyDisplay(Rect rect) async {
   try {
     final displays = await screenRetriever.getAllDisplays();
     if (displays.isEmpty) {
-      return true;
+      return false;
     }
     for (final display in displays) {
       final origin = display.visiblePosition ?? Offset.zero;
@@ -104,8 +104,22 @@ Future<bool> _isRectVisibleOnAnyDisplay(Rect rect) async {
     }
     return false;
   } catch (e, stack) {
-    _logStartupError('Display probe failed, assume rect is visible', e, stack);
-    return true;
+    _logStartupError('Display probe failed, treat rect as off-screen', e, stack);
+    return false;
+  }
+}
+
+Future<bool> _nativeEnsureWindowOnScreen() async {
+  if (!Platform.isWindows) {
+    return false;
+  }
+  const MethodChannel channel = MethodChannel('app.window/control');
+  try {
+    final moved = await channel.invokeMethod<bool>('ensureOnScreen');
+    return moved == true;
+  } catch (e, stack) {
+    _logStartupError('native ensureOnScreen failed', e, stack);
+    return false;
   }
 }
 
@@ -116,6 +130,16 @@ Future<void> _ensureWindowOnScreen({String stage = 'ensure'}) async {
   try {
     if (await windowManager.isMinimized()) {
       await windowManager.restore();
+    }
+    if (Platform.isWindows) {
+      final moved = await _nativeEnsureWindowOnScreen();
+      if (moved) {
+        _logStartupInfo(
+          'Native ensureOnScreen moved window back to primary display at $stage',
+        );
+        unawaited(DesktopWindowStateStore.clearWindowRect());
+      }
+      return;
     }
     final bounds = await windowManager.getBounds();
     if (await _isRectVisibleOnAnyDisplay(bounds)) {
@@ -151,6 +175,7 @@ Future<void> _recoverWindowsStartupWindow(
     await windowManager.show();
     await windowManager.focus();
     await channel.invokeMethod('activateAndFocus');
+    await _ensureWindowOnScreen(stage: stage);
     if (nudgeViewport) {
       await _normalizeDesktopViewport(stage: stage);
     }
@@ -376,6 +401,9 @@ void main(List<String> args) {
           }
           _logStartupInfo('Calling windowManager.show');
           await windowManager.show();
+          // Show first, then re-check with Win32 physical coordinates.
+          // Mixed-DPI multi-monitor restore can pass the Dart overlap check
+          // and still place the HWND off-screen.
           await _ensureWindowOnScreen(stage: 'startup#show');
           await _recoverWindowsStartupWindow('startup#0');
           _scheduleWindowsStartupRecovery();
@@ -645,7 +673,7 @@ class _MainAppState extends State<MainApp> with TrayListener {
       unawaited(_initTray());
       // 延迟启动窗口状态跟踪，确保窗口已完全初始化
       Future.delayed(
-        const Duration(seconds: 2),
+        const Duration(seconds: 3),
         _startDesktopWindowStateTracking,
       );
     }
