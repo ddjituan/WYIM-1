@@ -8,6 +8,101 @@
 #include "flutter/generated_plugin_registrant.h"
 #include "toast_window.h"
 
+namespace {
+
+constexpr int kMinVisibleOverlapPx = 80;
+
+struct MonitorVisibilityContext {
+  RECT window_rect{};
+  bool visible = false;
+};
+
+BOOL CALLBACK MonitorVisibilityCallback(HMONITOR monitor, HDC, LPRECT,
+                                        LPARAM lparam) {
+  auto* ctx = reinterpret_cast<MonitorVisibilityContext*>(lparam);
+  MONITORINFO mi{};
+  mi.cbSize = sizeof(mi);
+  if (!GetMonitorInfo(monitor, &mi)) {
+    return TRUE;
+  }
+  RECT overlap{};
+  if (IntersectRect(&overlap, &ctx->window_rect, &mi.rcWork)) {
+    const int width = overlap.right - overlap.left;
+    const int height = overlap.bottom - overlap.top;
+    if (width >= kMinVisibleOverlapPx && height >= kMinVisibleOverlapPx) {
+      ctx->visible = true;
+      return FALSE;
+    }
+  }
+  return TRUE;
+}
+
+bool IsWindowVisibleOnAnyMonitor(HWND hwnd, RECT* out_rect) {
+  RECT wr{};
+  if (!GetWindowRect(hwnd, &wr)) {
+    return false;
+  }
+  if (out_rect) {
+    *out_rect = wr;
+  }
+  MonitorVisibilityContext ctx;
+  ctx.window_rect = wr;
+  EnumDisplayMonitors(nullptr, nullptr, MonitorVisibilityCallback,
+                      reinterpret_cast<LPARAM>(&ctx));
+  return ctx.visible;
+}
+
+// Physical-pixel check. window_manager + screen_retriever mix logical/physical
+// coords on mixed-DPI multi-monitor setups, which can restore the window off
+// screen even when Dart thinks the saved rect is visible.
+bool EnsureWindowOnScreen(HWND hwnd) {
+  if (!hwnd) {
+    return false;
+  }
+  if (IsIconic(hwnd)) {
+    ShowWindow(hwnd, SW_RESTORE);
+  } else {
+    ShowWindow(hwnd, SW_SHOW);
+  }
+
+  RECT wr{};
+  if (IsWindowVisibleOnAnyMonitor(hwnd, &wr)) {
+    return false;
+  }
+
+  RECT work{};
+  if (!SystemParametersInfo(SPI_GETWORKAREA, 0, &work, 0)) {
+    work.left = 0;
+    work.top = 0;
+    work.right = GetSystemMetrics(SM_CXSCREEN);
+    work.bottom = GetSystemMetrics(SM_CYSCREEN);
+  }
+
+  int width = wr.right - wr.left;
+  int height = wr.bottom - wr.top;
+  const int work_w = work.right - work.left;
+  const int work_h = work.bottom - work.top;
+  if (width < 300 || (work_w > 0 && width > work_w)) {
+    width = work_w > 1300 ? 1300 : work_w;
+  }
+  if (height < 200 || (work_h > 0 && height > work_h)) {
+    height = work_h > 820 ? 820 : work_h;
+  }
+  if (width < 300) {
+    width = work_w > 0 ? work_w : 1300;
+  }
+  if (height < 200) {
+    height = work_h > 0 ? work_h : 820;
+  }
+
+  const int x = work.left + (work_w - width) / 2;
+  const int y = work.top + (work_h - height) / 2;
+  SetWindowPos(hwnd, HWND_TOP, x, y, width, height, SWP_SHOWWINDOW);
+  return true;
+}
+
+}  // namespace
+
 FlutterWindow::FlutterWindow(const flutter::DartProject& project)
     : project_(project) {}
 
@@ -69,6 +164,14 @@ bool FlutterWindow::OnCreate() {
       } else {
         result->Error("no_window", "Window handle is null");
       }
+    } else if (method == "ensureOnScreen") {
+      HWND hwnd = this->GetHandle();
+      if (!hwnd) {
+        result->Error("no_window", "Window handle is null");
+        return;
+      }
+      const bool moved = EnsureWindowOnScreen(hwnd);
+      result->Success(flutter::EncodableValue(moved));
     } else if (method == "getWindowRect") {
       HWND hwnd = this->GetHandle();
       if (!hwnd) {
