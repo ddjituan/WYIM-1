@@ -277,3 +277,12 @@ install(DIRECTORY "${PROJECT_BUILD_DIR}/${FLUTTER_ASSET_DIR_NAME}"
 install(FILES "${AOT_LIBRARY}" DESTINATION "${INSTALL_BUNDLE_DATA_DIR}"
   CONFIGURATIONS Profile;Release
   COMPONENT Runtime)
+
+# Ship the user-facing cache cleaner next to the executable so support can
+# ask customers to run it when local prefs / SDK data go bad.
+set(CLEAR_CACHE_BAT "${CMAKE_CURRENT_SOURCE_DIR}/程序异常点我.bat")
+if(EXISTS "${CLEAR_CACHE_BAT}")
+  install(FILES "${CLEAR_CACHE_BAT}"
+    DESTINATION "${CMAKE_INSTALL_PREFIX}"
+    COMPONENT Runtime)
+endif()
