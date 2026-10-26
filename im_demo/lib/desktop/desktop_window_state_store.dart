@@ -68,4 +68,15 @@ class DesktopWindowStateStore {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_quickAccountPanelExpandedKey, value);
   }
+
+  static Future<void> clearWindowRect() async {
+    final prefs = await SharedPreferences.getInstance();
+    await Future.wait<void>([
+      prefs.remove(_windowLeftKey),
+      prefs.remove(_windowTopKey),
+      prefs.remove(_windowWidthKey),
+      prefs.remove(_windowHeightKey),
+      prefs.remove(_windowStateSourceKey),
+    ]);
+  }
 }
