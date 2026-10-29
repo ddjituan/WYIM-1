@@ -1,7 +1,7 @@
 {
   "@@locale": "zh",
-  "appName": "阅推互娱",
-  "yunxinName": "阅推互娱",
+  "appName": "文创优聘",
+  "yunxinName": "文创优聘",
   "yunxinDesc": "真正稳定的IM 云服务",
   "welcomeButton": "注册/登录",
   "message": "消息",
@@ -43,7 +43,7 @@
   "walletBalanceLogTypeTransferReject": "转账退还",
   "walletBalanceLogTypeTransferRefund": "转账退款",
   "walletBalanceLogTypeUnknown": "零钱明细",
-  "mineAbout": "关于阅推互娱",
+  "mineAbout": "关于文创优聘",
   "mineSetting": "设置",
   "mineVersion": "版本号",
   "mineProduct": "产品介绍",
@@ -571,7 +571,7 @@
       }
     }
   },
-  "homeWindowsTitleFallback": "阅推互娱",
+  "homeWindowsTitleFallback": "文创优聘",
   "homeQuickAccountPanelLabel": "账号快捷管理",
   "quickAccountEmptyTitle": "暂未添加任何账号",
   "quickAccountEmptySubtitle": "登录后会自动记录，或点击右上角加号快速添加。",

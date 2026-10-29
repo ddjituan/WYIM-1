@@ -105,7 +105,8 @@ Future<bool> _isRectVisibleOnAnyDisplay(Rect rect) async {
     }
     return false;
   } catch (e, stack) {
-    _logStartupError('Display probe failed, treat rect as off-screen', e, stack);
+    _logStartupError(
+        'Display probe failed, treat rect as off-screen', e, stack);
     return false;
   }
 }
@@ -398,7 +399,7 @@ void main(List<String> args) {
             await windowManager.center();
           }
           if (Platform.isWindows) {
-            await windowManager.setTitle('阅推互娱');
+            await windowManager.setTitle('文创优聘');
           }
           _logStartupInfo('Calling windowManager.show');
           await windowManager.show();
@@ -456,7 +457,7 @@ class _MainAppState extends State<MainApp> with TrayListener {
       await _ensureWindowOnScreen(stage: 'tray_or_notification');
       await windowManager.focus();
       if (Platform.isWindows) {
-        await windowManager.setTitle('阅推互娱');
+        await windowManager.setTitle('文创优聘');
       }
     } catch (e, stack) {
       _logStartupError('_showAndFocusMainWindow failed', e, stack);

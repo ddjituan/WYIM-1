@@ -13,10 +13,10 @@ class DemoKitClientLocalizationsVi extends DemoKitClientLocalizations {
   DemoKitClientLocalizationsVi([String locale = 'vi']) : super(locale);
 
   @override
-  String get appName => '阅推互娱';
+  String get appName => '文创优聘';
 
   @override
-  String get yunxinName => '阅推互娱';
+  String get yunxinName => '文创优聘';
 
   @override
   String get yunxinDesc => 'Dịch vụ đám mây IM cực kỳ ổn định';
@@ -108,7 +108,7 @@ class DemoKitClientLocalizationsVi extends DemoKitClientLocalizations {
   String get walletBalanceLogTypeUnknown => 'Chi tiết số dư';
 
   @override
-  String get mineAbout => 'Giới thiệu 阅推互娱';
+  String get mineAbout => 'Giới thiệu 文创优聘';
 
   @override
   String get mineSetting => 'Cài đặt';
@@ -1502,7 +1502,7 @@ class DemoKitClientLocalizationsVi extends DemoKitClientLocalizations {
   String get errorUnknown => 'Lỗi không xác định';
 
   @override
-  String get homeWindowsTitleFallback => '阅推互娱';
+  String get homeWindowsTitleFallback => '文创优聘';
 
   @override
   String get homeQuickAccountPanelLabel => 'Chuyển đổi tài khoản';

@@ -1,7 +1,7 @@
 {
   "@@locale": "en",
-  "appName": "阅推互娱",
-  "yunxinName": "阅推互娱",
+  "appName": "文创优聘",
+  "yunxinName": "文创优聘",
   "yunxinDesc": "Stable instant messaging service",
   "welcomeButton": "register/login",
   "message": "message",
@@ -600,7 +600,7 @@
   ,"trayMenuShow": "Show App"
   ,"trayMenuExit": "Exit"
   ,"errorUnknown": "Unknown error"
-  ,"homeWindowsTitleFallback": "阅推互娱"
+  ,"homeWindowsTitleFallback": "文创优聘"
   ,"homeQuickAccountPanelLabel": "Switch account"
   ,"quickAccountEmptyTitle": "No accounts added yet"
   ,"quickAccountEmptySubtitle": "Accounts will be saved after login, or click the + in the top right to add quickly."
