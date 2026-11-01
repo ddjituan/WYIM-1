@@ -44,6 +44,7 @@ import 'package:nim_chatkit_ui/helper/chat_message_helper.dart';
 import 'package:nim_chatkit_ui/helper/chat_message_user_helper.dart';
 import 'package:nim_chatkit_ui/helper/desktop_layout_preferences.dart';
 import 'package:nim_chatkit_ui/helper/team_member_helper.dart';
+import 'package:nim_teamkit_ui/helper/team_member_message_helper.dart';
 import 'package:nim_chatkit_ui/helper/desktop_sender_label_preferences.dart';
 import 'package:nim_chatkit_ui/helper/navigation_helper.dart';
 import 'package:nim_chatkit_ui/l10n/S.dart';
@@ -218,7 +219,15 @@ class _SenderMeta {
   final String? deviceInfoCopyText;
 }
 
-enum _AvatarMenuAction { at, mute, viewHistory, viewCloudHistory, remove }
+enum _AvatarMenuAction {
+  at,
+  mute,
+  viewHistory,
+  viewCloudHistory,
+  deleteMessages,
+  revokeMessages,
+  remove,
+}
 
 class _AvatarMenuPermissions {
   const _AvatarMenuPermissions({
@@ -1670,6 +1679,14 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
     }
     if (permissions.canRemove) {
       menuItems.add(PopupMenuItem<_AvatarMenuAction>(
+        value: _AvatarMenuAction.deleteMessages,
+        child: Text(strings.chatAvatarDeleteAllMessages),
+      ));
+      menuItems.add(PopupMenuItem<_AvatarMenuAction>(
+        value: _AvatarMenuAction.revokeMessages,
+        child: Text(strings.chatAvatarRevokeAllMessages),
+      ));
+      menuItems.add(PopupMenuItem<_AvatarMenuAction>(
         value: _AvatarMenuAction.remove,
         child: Text(strings.chatAvatarRemoveMember),
       ));
@@ -1715,6 +1732,20 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
       case _AvatarMenuAction.viewCloudHistory:
         await _handleViewMemberHistory(permissions.teamId, accountId,
             searchInCloud: true);
+        break;
+      case _AvatarMenuAction.deleteMessages:
+        await _handlePurgeMemberMessages(
+          permissions.teamId,
+          accountId,
+          revokeOnly: false,
+        );
+        break;
+      case _AvatarMenuAction.revokeMessages:
+        await _handlePurgeMemberMessages(
+          permissions.teamId,
+          accountId,
+          revokeOnly: true,
+        );
         break;
       case _AvatarMenuAction.remove:
         await _handleRemoveMember(permissions.teamId, accountId);
@@ -1847,6 +1878,149 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
     );
   }
 
+  Future<void> _handlePurgeMemberMessages(
+    String teamId,
+    String accountId, {
+    required bool revokeOnly,
+  }) async {
+    if (!mounted) {
+      return;
+    }
+    final strings = S.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: Text(revokeOnly
+              ? strings.chatAvatarRevokeAllMessages
+              : strings.chatAvatarDeleteAllMessages),
+          content: Text(revokeOnly
+              ? strings.chatAvatarRevokeAllMessagesConfirm
+              : strings.chatAvatarDeleteAllMessagesConfirm),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: Text(strings.messageCancel),
+            ),
+            ElevatedButton(
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: Text(strings.messageSure),
+            ),
+          ],
+        );
+      },
+    );
+    if (confirmed != true || !mounted) {
+      return;
+    }
+
+    BuildContext? progressContext;
+    showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) {
+        progressContext = dialogContext;
+        return Center(
+          child: Material(
+            color: Colors.transparent,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const CircularProgressIndicator(),
+                  const SizedBox(height: 12),
+                  Text(S.of(dialogContext).chatAvatarMemberMessagesProcessing),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+    while (progressContext == null && mounted) {
+      await Future<void>.delayed(const Duration(milliseconds: 16));
+    }
+
+    TeamMemberMessagePurgeResult result;
+    try {
+      result = await TeamMemberMessageHelper.purgeSenderMessages(
+        teamId: teamId,
+        teamType: _currentTeamType(),
+        senderAccountId: accountId,
+        revokeOnly: revokeOnly,
+      );
+    } catch (_) {
+      result = const TeamMemberMessagePurgeResult(
+        found: 0,
+        deleted: 0,
+        revoked: 0,
+        failed: 0,
+        searchFailed: true,
+      );
+    } finally {
+      final dialogContext = progressContext;
+      if (dialogContext != null && dialogContext.mounted) {
+        Navigator.of(dialogContext).pop();
+      }
+    }
+    if (!mounted) {
+      return;
+    }
+    ChatToast.toast(_purgeResultMessage(S.of(context), result, revokeOnly));
+  }
+
+  String _purgeResultMessage(
+    dynamic strings,
+    TeamMemberMessagePurgeResult result,
+    bool revokeOnly,
+  ) {
+    if (result.found == 0) {
+      if (result.searchFailed) {
+        return revokeOnly
+            ? strings.chatAvatarRevokeMessagesFailed
+            : strings.chatAvatarDeleteMessagesFailed;
+      }
+      return strings.chatAvatarMemberMessagesEmpty;
+    }
+    if (result.searchFailed) {
+      if (result.hasHandled) {
+        return revokeOnly
+            ? strings.chatAvatarRevokeMessagesPartial
+            : strings.chatAvatarDeleteMessagesPartial;
+      }
+      return revokeOnly
+          ? strings.chatAvatarRevokeMessagesFailed
+          : strings.chatAvatarDeleteMessagesFailed;
+    }
+    if (revokeOnly) {
+      if (result.failed == 0) {
+        return strings.chatAvatarRevokeMessagesSuccess;
+      }
+      if (result.hasHandled) {
+        return strings.chatAvatarRevokeMessagesPartial;
+      }
+      return strings.chatAvatarRevokeMessagesFailed;
+    }
+    if (result.failed == 0 && result.revoked == 0) {
+      return strings.chatAvatarDeleteMessagesSuccess;
+    }
+    if (result.failed == 0 && result.deleted == 0 && result.revoked > 0) {
+      return strings.chatAvatarDeleteMessagesRevoked;
+    }
+    if (result.failed == 0 && result.revoked > 0) {
+      return strings.chatAvatarDeleteMessagesFallback;
+    }
+    if (result.hasHandled) {
+      return strings.chatAvatarDeleteMessagesPartial;
+    }
+    return strings.chatAvatarDeleteMessagesFailed;
+  }
+
   Future<void> _handleRemoveMember(String teamId, String accountId) async {
     bool deleteMessages = false;
     final bool? confirm = await showDialog<bool>(
@@ -1880,8 +2054,12 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
                             });
                           },
                         ),
-                        const Flexible(
-                          child: Text('同时删除最近50条发言'),
+                        Flexible(
+                          child: Text(
+                            S
+                                .of(dialogContext)
+                                .chatAvatarRemoveRecent50Messages,
+                          ),
                         ),
                       ],
                     ),

@@ -510,6 +510,51 @@ class ChatKitClientLocalizationsZh extends ChatKitClientLocalizations {
   String get chatAvatarRemoveConfirm => '确定移除该成员？';
 
   @override
+  String get chatAvatarRemoveRecent50Messages => '同时删除该成员最近50条发言';
+
+  @override
+  String get chatAvatarDeleteAllMessages => '删除此人所有发言';
+
+  @override
+  String get chatAvatarRevokeAllMessages => '撤回此人所有发言';
+
+  @override
+  String get chatAvatarDeleteAllMessagesConfirm => '确定删除此人在本群的全部发言？';
+
+  @override
+  String get chatAvatarRevokeAllMessagesConfirm => '确定撤回此人在本群的全部发言？';
+
+  @override
+  String get chatAvatarMemberMessagesProcessing => '正在处理发言...';
+
+  @override
+  String get chatAvatarMemberMessagesEmpty => '没有可处理的发言';
+
+  @override
+  String get chatAvatarDeleteMessagesSuccess => '已删除此人的发言';
+
+  @override
+  String get chatAvatarDeleteMessagesFallback => '删除失败的发言已改为撤回';
+
+  @override
+  String get chatAvatarDeleteMessagesRevoked => '删除失败，已改为撤回';
+
+  @override
+  String get chatAvatarDeleteMessagesPartial => '已处理此人的部分发言';
+
+  @override
+  String get chatAvatarDeleteMessagesFailed => '删除发言失败';
+
+  @override
+  String get chatAvatarRevokeMessagesSuccess => '已撤回此人的发言';
+
+  @override
+  String get chatAvatarRevokeMessagesPartial => '已撤回此人的部分发言';
+
+  @override
+  String get chatAvatarRevokeMessagesFailed => '撤回发言失败';
+
+  @override
   String get messageSearchTitle => '历史记录';
 
   @override

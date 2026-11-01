@@ -520,6 +520,61 @@ class ChatKitClientLocalizationsVi extends ChatKitClientLocalizations {
   String get chatAvatarRemoveConfirm => 'Xóa thành viên này?';
 
   @override
+  String get chatAvatarRemoveRecent50Messages =>
+      'Đồng thời xóa 50 tin nhắn gần nhất của thành viên này';
+
+  @override
+  String get chatAvatarDeleteAllMessages =>
+      'Xóa toàn bộ tin nhắn của người này';
+
+  @override
+  String get chatAvatarRevokeAllMessages =>
+      'Thu hồi toàn bộ tin nhắn của người này';
+
+  @override
+  String get chatAvatarDeleteAllMessagesConfirm =>
+      'Xóa toàn bộ tin nhắn người này đã gửi trong nhóm?';
+
+  @override
+  String get chatAvatarRevokeAllMessagesConfirm =>
+      'Thu hồi toàn bộ tin nhắn người này đã gửi trong nhóm?';
+
+  @override
+  String get chatAvatarMemberMessagesProcessing => 'Đang xử lý tin nhắn...';
+
+  @override
+  String get chatAvatarMemberMessagesEmpty => 'Không có tin nhắn để xử lý';
+
+  @override
+  String get chatAvatarDeleteMessagesSuccess => 'Đã xóa tin nhắn của người này';
+
+  @override
+  String get chatAvatarDeleteMessagesFallback =>
+      'Tin không xóa được đã được thu hồi';
+
+  @override
+  String get chatAvatarDeleteMessagesRevoked =>
+      'Xóa thất bại, đã chuyển sang thu hồi';
+
+  @override
+  String get chatAvatarDeleteMessagesPartial =>
+      'Đã xử lý một phần tin nhắn của người này';
+
+  @override
+  String get chatAvatarDeleteMessagesFailed => 'Xóa tin nhắn thất bại';
+
+  @override
+  String get chatAvatarRevokeMessagesSuccess =>
+      'Đã thu hồi tin nhắn của người này';
+
+  @override
+  String get chatAvatarRevokeMessagesPartial =>
+      'Đã thu hồi một phần tin nhắn của người này';
+
+  @override
+  String get chatAvatarRevokeMessagesFailed => 'Thu hồi tin nhắn thất bại';
+
+  @override
   String get messageSearchTitle => 'Lịch sử';
 
   @override

@@ -177,7 +177,7 @@ class TeamKitClientLocalizationsEn extends TeamKitClientLocalizations {
 
   @override
   String get teamRemoveRecent50Messages =>
-      'Delete the latest 50 messages as well';
+      'Also delete this member\'s latest 50 messages';
 
   @override
   String get teamMemberRemoveFailed => 'Remove failed';
