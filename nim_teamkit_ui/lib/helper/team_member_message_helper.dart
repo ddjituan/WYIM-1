@@ -50,9 +50,6 @@ class TeamMemberMessageHelper {
 
   static const String _logTag = 'TeamMemberMessage';
 
-  /// 移除弹窗里勾选「最近 50 条」时使用。
-  static const int recentSpeechLimit = 50;
-
   /// 云端检索单页上限，同时不超过批量删除的单次条数。
   static const int _pageSize = 50;
 
@@ -135,7 +132,8 @@ class TeamMemberMessageHelper {
     required String teamId,
     required NIMTeamType teamType,
     required List<String> memberAccountIds,
-    bool deleteMessages = true,
+    bool deleteMessages = false,
+    Future<bool> Function(NIMMessage message)? revokeMessage,
   }) async {
     final toKick = <String>[];
     for (final accountId in memberAccountIds) {
@@ -168,7 +166,8 @@ class TeamMemberMessageHelper {
           teamId: teamId,
           teamType: teamType,
           senderAccountId: accountId,
-          maxCount: recentSpeechLimit,
+          revokeOnly: true,
+          revokeMessage: revokeMessage,
         );
       }
     }

@@ -224,7 +224,6 @@ enum _AvatarMenuAction {
   mute,
   viewHistory,
   viewCloudHistory,
-  deleteMessages,
   revokeMessages,
   remove,
 }
@@ -1679,10 +1678,6 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
     }
     if (permissions.canRemove) {
       menuItems.add(PopupMenuItem<_AvatarMenuAction>(
-        value: _AvatarMenuAction.deleteMessages,
-        child: Text(strings.chatAvatarDeleteAllMessages),
-      ));
-      menuItems.add(PopupMenuItem<_AvatarMenuAction>(
         value: _AvatarMenuAction.revokeMessages,
         child: Text(strings.chatAvatarRevokeAllMessages),
       ));
@@ -1733,19 +1728,8 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
         await _handleViewMemberHistory(permissions.teamId, accountId,
             searchInCloud: true);
         break;
-      case _AvatarMenuAction.deleteMessages:
-        await _handlePurgeMemberMessages(
-          permissions.teamId,
-          accountId,
-          revokeOnly: false,
-        );
-        break;
       case _AvatarMenuAction.revokeMessages:
-        await _handlePurgeMemberMessages(
-          permissions.teamId,
-          accountId,
-          revokeOnly: true,
-        );
+        await _handlePurgeMemberMessages(permissions.teamId, accountId);
         break;
       case _AvatarMenuAction.remove:
         await _handleRemoveMember(permissions.teamId, accountId);
@@ -1879,10 +1863,7 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
   }
 
   Future<void> _handlePurgeMemberMessages(
-    String teamId,
-    String accountId, {
-    required bool revokeOnly,
-  }) async {
+      String teamId, String accountId) async {
     if (!mounted) {
       return;
     }
@@ -1891,12 +1872,8 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
-          title: Text(revokeOnly
-              ? strings.chatAvatarRevokeAllMessages
-              : strings.chatAvatarDeleteAllMessages),
-          content: Text(revokeOnly
-              ? strings.chatAvatarRevokeAllMessagesConfirm
-              : strings.chatAvatarDeleteAllMessagesConfirm),
+          title: Text(strings.chatAvatarRevokeAllMessages),
+          content: Text(strings.chatAvatarRevokeAllMessagesConfirm),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(false),
@@ -1956,18 +1933,15 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
         teamId: teamId,
         teamType: _currentTeamType(),
         senderAccountId: accountId,
-        revokeOnly: revokeOnly,
-        revokeMessage: revokeOnly
-            ? (message) async {
-                final viewModel = chatViewModel;
-                if (viewModel == null) {
-                  return false;
-                }
-                final value =
-                    await viewModel.revokeMessage(ChatMessage(message));
-                return value.isSuccess;
-              }
-            : null,
+        revokeOnly: true,
+        revokeMessage: (message) async {
+          final viewModel = chatViewModel;
+          if (viewModel == null) {
+            return false;
+          }
+          final value = await viewModel.revokeMessage(ChatMessage(message));
+          return value.isSuccess;
+        },
       );
     } catch (_) {
       result = const TeamMemberMessagePurgeResult(
@@ -1986,54 +1960,26 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
     if (!mounted) {
       return;
     }
-    ChatToast.toast(_purgeResultMessage(S.of(context), result, revokeOnly));
+    ChatToast.toast(_purgeResultMessage(S.of(context), result));
   }
 
   String _purgeResultMessage(
     dynamic strings,
     TeamMemberMessagePurgeResult result,
-    bool revokeOnly,
   ) {
     if (result.found == 0) {
       if (result.searchFailed) {
-        return revokeOnly
-            ? strings.chatAvatarRevokeMessagesFailed
-            : strings.chatAvatarDeleteMessagesFailed;
+        return strings.chatAvatarRevokeMessagesFailed;
       }
       return strings.chatAvatarMemberMessagesEmpty;
     }
-    if (result.searchFailed) {
-      if (result.hasHandled) {
-        return revokeOnly
-            ? strings.chatAvatarRevokeMessagesPartial
-            : strings.chatAvatarDeleteMessagesPartial;
-      }
-      return revokeOnly
-          ? strings.chatAvatarRevokeMessagesFailed
-          : strings.chatAvatarDeleteMessagesFailed;
-    }
-    if (revokeOnly) {
-      if (result.failed == 0) {
-        return strings.chatAvatarRevokeMessagesSuccess;
-      }
-      if (result.hasHandled) {
-        return strings.chatAvatarRevokeMessagesPartial;
-      }
-      return strings.chatAvatarRevokeMessagesFailed;
-    }
-    if (result.failed == 0 && result.revoked == 0) {
-      return strings.chatAvatarDeleteMessagesSuccess;
-    }
-    if (result.failed == 0 && result.deleted == 0 && result.revoked > 0) {
-      return strings.chatAvatarDeleteMessagesRevoked;
-    }
-    if (result.failed == 0 && result.revoked > 0) {
-      return strings.chatAvatarDeleteMessagesFallback;
+    if (result.failed == 0) {
+      return strings.chatAvatarRevokeMessagesSuccess;
     }
     if (result.hasHandled) {
-      return strings.chatAvatarDeleteMessagesPartial;
+      return strings.chatAvatarRevokeMessagesPartial;
     }
-    return strings.chatAvatarDeleteMessagesFailed;
+    return strings.chatAvatarRevokeMessagesFailed;
   }
 
   Future<void> _handleRemoveMember(String teamId, String accountId) async {
@@ -2071,9 +2017,7 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
                         ),
                         Flexible(
                           child: Text(
-                            S
-                                .of(dialogContext)
-                                .chatAvatarRemoveRecent50Messages,
+                            S.of(dialogContext).chatAvatarRevokeAllMessages,
                           ),
                         ),
                       ],
@@ -2096,15 +2040,78 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
         );
       },
     );
-    if (confirm != true) {
+    if (confirm != true || !mounted) {
       return;
     }
-    final result = await TeamMemberHelper.removeTeamMembersAndDeleteMessages(
-      teamId: teamId,
-      teamType: _currentTeamType(),
-      memberAccountIds: [accountId],
-      deleteMessages: deleteMessages,
-    );
+    ChatViewModel? chatViewModel;
+    try {
+      chatViewModel = context.read<ChatViewModel>();
+    } catch (_) {}
+
+    BuildContext? progressContext;
+    if (deleteMessages) {
+      showDialog<void>(
+        context: context,
+        barrierDismissible: false,
+        builder: (dialogContext) {
+          progressContext = dialogContext;
+          return Center(
+            child: Material(
+              color: Colors.transparent,
+              child: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const CircularProgressIndicator(),
+                    const SizedBox(height: 12),
+                    Text(
+                        S.of(dialogContext).chatAvatarMemberMessagesProcessing),
+                  ],
+                ),
+              ),
+            ),
+          );
+        },
+      );
+      while (progressContext == null && mounted) {
+        await Future<void>.delayed(const Duration(milliseconds: 16));
+      }
+    }
+
+    final NIMResult<void> result;
+    try {
+      result = await TeamMemberHelper.removeTeamMembersAndDeleteMessages(
+        teamId: teamId,
+        teamType: _currentTeamType(),
+        memberAccountIds: [accountId],
+        deleteMessages: deleteMessages,
+        revokeMessage: deleteMessages
+            ? (message) async {
+                final viewModel = chatViewModel;
+                if (viewModel == null) {
+                  return false;
+                }
+                final value =
+                    await viewModel.revokeMessage(ChatMessage(message));
+                return value.isSuccess;
+              }
+            : null,
+      );
+    } finally {
+      final dialogContext = progressContext;
+      if (dialogContext != null && dialogContext.mounted) {
+        Navigator.of(dialogContext).pop();
+      }
+    }
+    if (!mounted) {
+      return;
+    }
     if (!result.isSuccess) {
       ChatToast.toast(ErrorCode.message(
         result.code,
