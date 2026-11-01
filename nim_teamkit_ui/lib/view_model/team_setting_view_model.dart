@@ -247,7 +247,7 @@ class TeamSettingViewModel extends ChangeNotifier {
   Future<NIMResult<void>> removeTeamMember(
     String tid,
     String accId, {
-    bool deleteMessages = true,
+    bool deleteMessages = false,
   }) {
     return TeamMemberMessageHelper.removeTeamMembersAndDeleteMessages(
       teamId: tid,

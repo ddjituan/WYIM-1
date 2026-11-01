@@ -176,7 +176,7 @@ class TeamKitClientLocalizationsVi extends TeamKitClientLocalizations {
 
   @override
   String get teamRemoveRecent50Messages =>
-      'Đồng thời xóa 50 tin nhắn gần nhất của thành viên này';
+      'Thu hồi toàn bộ tin nhắn của người này';
 
   @override
   String get teamMemberRemoveFailed => 'Xóa thất bại';
