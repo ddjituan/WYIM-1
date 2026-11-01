@@ -1947,12 +1947,27 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
     }
 
     TeamMemberMessagePurgeResult result;
+    ChatViewModel? chatViewModel;
+    try {
+      chatViewModel = context.read<ChatViewModel>();
+    } catch (_) {}
     try {
       result = await TeamMemberMessageHelper.purgeSenderMessages(
         teamId: teamId,
         teamType: _currentTeamType(),
         senderAccountId: accountId,
         revokeOnly: revokeOnly,
+        revokeMessage: revokeOnly
+            ? (message) async {
+                final viewModel = chatViewModel;
+                if (viewModel == null) {
+                  return false;
+                }
+                final value =
+                    await viewModel.revokeMessage(ChatMessage(message));
+                return value.isSuccess;
+              }
+            : null,
       );
     } catch (_) {
       result = const TeamMemberMessagePurgeResult(

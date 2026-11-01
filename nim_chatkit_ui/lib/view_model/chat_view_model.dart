@@ -183,6 +183,12 @@ class ChatViewModel extends ChangeNotifier {
   // 本端撤回消息 id
   String? revokeMessageId;
 
+  /// 本端已经按单条撤回插入过 tip 的消息，避免撤回通知再插一条。
+  final Set<String> _selfRevokeTipClientIds = <String>{};
+
+  /// 收到撤回通知后已经插过 tip 的消息。
+  final Set<String> _incomingRevokeTipClientIds = <String>{};
+
   bool _forbidMemberAddFriend = false;
 
   //重新编辑的消息
@@ -1264,22 +1270,140 @@ class ChatViewModel extends ChangeNotifier {
   }
 
   void _onMessageRevokedNotify(NIMMessageRevokeNotification notification) {
-    //不处理自己revoke的消息
-    if (notification.revokeAccountId == IMKitClient.account() &&
-        revokeMessageId == notification.messageRefer?.messageClientId) {
+    final clientId = notification.messageRefer?.messageClientId;
+    final isSelfRevoker = notification.revokeAccountId == IMKitClient.account();
+    if (isSelfRevoker &&
+        clientId != null &&
+        (revokeMessageId == clientId ||
+            _selfRevokeTipClientIds.contains(clientId))) {
       return;
     }
-    final messageClientId = notification.messageRefer?.messageClientId;
-    final int pos = _messageList
-        .indexWhere((e) => e.nimMessage.messageClientId == messageClientId);
+    unawaited(_saveRevokeTipFromNotification(notification));
+  }
+
+  Future<void> _saveRevokeTipFromNotification(
+      NIMMessageRevokeNotification notification) async {
+    final refer = notification.messageRefer;
+    if (refer?.conversationId != conversationId) {
+      return;
+    }
+    final clientId = refer?.messageClientId;
+    if (clientId != null && !_incomingRevokeTipClientIds.add(clientId)) {
+      return;
+    }
+    final pos = _messageIndexByClientId(clientId);
+    final wasVisible = pos >= 0;
+    final original = wasVisible ? _messageList[pos] : null;
+    final myId = IMKitClient.account();
+    final targetId = original?.nimMessage.senderId ?? refer?.senderId;
+    final revokerId = notification.revokeAccountId;
+    final involved = myId != null && (myId == revokerId || myId == targetId);
+    if (!involved) {
+      _removeMessageByClientId(clientId);
+      return;
+    }
+
+    final tipText = await _revokeTipTextForViewer(
+      revokerId: revokerId,
+      targetId: targetId,
+      original: original?.nimMessage,
+    );
+    NIMResult<NIMMessage>? saved;
+    if (original != null) {
+      saved = await ChatKitClientRepo.instance.onMessageRevoked(original, tipText);
+    } else if (refer?.conversationId?.isNotEmpty == true) {
+      saved = await _insertPlainRevokeTip(refer!, tipText);
+    }
+    if (saved == null || !saved.isSuccess || saved.data == null) {
+      return;
+    }
+    final currentPos = _messageIndexByClientId(clientId);
+    if (currentPos >= 0) {
+      _evictQuickCommentsForMessage(_messageList[currentPos].nimMessage);
+      _messageList[currentPos] = ChatMessage(saved.data!);
+      _selectedMessages.removeWhere((element) => element.messageClientId == clientId);
+    } else if (wasVisible) {
+      _insertMessages([ChatMessage(saved.data!)], toEnd: false);
+    }
+    notifyListeners();
+  }
+
+  int _messageIndexByClientId(String? clientId) {
+    if (clientId == null || clientId.isEmpty) {
+      return -1;
+    }
+    return _messageList
+        .indexWhere((element) => element.nimMessage.messageClientId == clientId);
+  }
+
+  void _removeMessageByClientId(String? clientId) {
+    final pos = _messageIndexByClientId(clientId);
     if (pos < 0) {
       return;
     }
-    final removedMessage = _messageList.removeAt(pos);
-    _evictQuickCommentsForMessage(removedMessage.nimMessage);
-    _selectedMessages.removeWhere((element) =>
-        element.messageClientId == notification.messageRefer?.messageClientId);
+    final removed = _messageList.removeAt(pos);
+    _evictQuickCommentsForMessage(removed.nimMessage);
+    _selectedMessages.removeWhere((element) => element.messageClientId == clientId);
     notifyListeners();
+  }
+
+  Future<String> _revokeTipTextForViewer({
+    required String? revokerId,
+    required String? targetId,
+    required NIMMessage? original,
+  }) async {
+    final l10n = S.of();
+    final content = original == null
+        ? l10n.chatMessageRevokedContentGeneric
+        : _resolveOperationMessageContent(original);
+    final myId = IMKitClient.account();
+    if (myId != null && myId == revokerId) {
+      if (myId == targetId) {
+        return l10n.chatMessageRevokeSelfTip(content);
+      }
+      return l10n.chatMessageRevokeOtherTip(content);
+    }
+    final revokerName = await _revokeDisplayName(revokerId);
+    final targetName = await _revokeDisplayName(targetId);
+    return l10n.chatMessageRevokedOperatorTip(revokerName, targetName, content);
+  }
+
+  Future<String> _revokeDisplayName(String? accountId) async {
+    final myId = IMKitClient.account();
+    if (accountId == null || accountId.isEmpty) {
+      return '';
+    }
+    if (accountId == myId) {
+      return S.of().chatPronounSelf;
+    }
+    try {
+      final name = await accountId.getUserName(needAlias: true);
+      if (name.isNotEmpty) {
+        return name;
+      }
+    } catch (_) {}
+    return accountId;
+  }
+
+  Future<NIMResult<NIMMessage>> _insertPlainRevokeTip(
+      NIMMessageRefer refer, String tipText) async {
+    final created = await MessageCreator.createTextMessage(tipText);
+    if (!created.isSuccess || created.data == null) {
+      return NIMResult.failure(message: 'build message error');
+    }
+    final message = created.data!;
+    message.localExtension = jsonEncode({ChatMessage.keyRevokeMsg: true});
+    message.messageConfig = NIMMessageConfig(
+      unreadEnabled: false,
+      lastMessageUpdateEnabled: true,
+    );
+    message.isSelf = refer.senderId == IMKitClient.account();
+    return NimCore.instance.messageService.insertMessageToLocal(
+      message: message,
+      conversationId: refer.conversationId!,
+      senderId: refer.senderId,
+      createTime: refer.createTime,
+    );
   }
 
   ///将消息插入列表，确保插入后的消息新消息在前，
@@ -3696,18 +3820,43 @@ class ChatViewModel extends ChangeNotifier {
   }
 
   ///撤回消息
-  Future<NIMResult<void>> revokeMessage(ChatMessage message) {
-    revokeMessageId = message.nimMessage.messageClientId;
-    return ChatMessageRepo.revokeMessage(message.nimMessage,
-        revokeParams: NIMMessageRevokeParams(
-          serverExtension: message.nimMessage.serverExtension,
-        )).then((value) {
-      if (value.isSuccess) {
-        _logI('revokeMessage success and save a local message');
-        _onMessageRevoked(message);
+  Future<NIMResult<void>> revokeMessage(ChatMessage message) async {
+    final target = await _resolveLocalMessage(message);
+    final clientId = target.nimMessage.messageClientId;
+    if (clientId?.isNotEmpty == true) {
+      revokeMessageId = clientId;
+      _selfRevokeTipClientIds.add(clientId!);
+    }
+    final value = await ChatMessageRepo.revokeMessage(
+      target.nimMessage,
+      revokeParams: NIMMessageRevokeParams(
+        serverExtension: target.nimMessage.serverExtension,
+      ),
+    );
+    if (value.isSuccess) {
+      _logI('revokeMessage success and save a local message');
+      _onMessageRevoked(target);
+    } else if (clientId?.isNotEmpty == true) {
+      _selfRevokeTipClientIds.remove(clientId);
+    }
+    return value;
+  }
+
+  Future<ChatMessage> _resolveLocalMessage(ChatMessage message) async {
+    final clientId = message.nimMessage.messageClientId;
+    if (clientId == null || clientId.isEmpty) {
+      return message;
+    }
+    try {
+      final loaded = await NimCore.instance.messageService
+          .getMessageListByIds(messageClientIds: [clientId]);
+      if (loaded.isSuccess && loaded.data?.isNotEmpty == true) {
+        return ChatMessage(loaded.data!.first);
       }
-      return value;
-    });
+    } catch (error) {
+      _logI('resolve local message failed $clientId $error');
+    }
+    return message;
   }
 
   void _onMessageRevoked(ChatMessage revokedMsg) async {
