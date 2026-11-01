@@ -12,13 +12,15 @@ class TeamMemberHelper {
     required String teamId,
     required NIMTeamType teamType,
     required List<String> memberAccountIds,
-    bool deleteMessages = true,
+    bool deleteMessages = false,
+    Future<bool> Function(NIMMessage message)? revokeMessage,
   }) {
     return TeamMemberMessageHelper.removeTeamMembersAndDeleteMessages(
       teamId: teamId,
       teamType: teamType,
       memberAccountIds: memberAccountIds,
       deleteMessages: deleteMessages,
+      revokeMessage: revokeMessage,
     );
   }
 }
