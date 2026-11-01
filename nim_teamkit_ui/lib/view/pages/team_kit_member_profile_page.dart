@@ -675,8 +675,10 @@ class _TeamKitMemberProfilePageState extends State<TeamKitMemberProfilePage> {
                             });
                           },
                         ),
-                        const Flexible(
-                          child: Text('同时删除最近50条发言'),
+                        Flexible(
+                          child: Text(
+                            S.of(dialogContext).teamRemoveRecent50Messages,
+                          ),
                         ),
                       ],
                     ),
@@ -707,7 +709,8 @@ class _TeamKitMemberProfilePageState extends State<TeamKitMemberProfilePage> {
     setState(() {
       _removing = true;
     });
-    final removeResult = await TeamMemberMessageHelper.removeTeamMembersAndDeleteMessages(
+    final removeResult =
+        await TeamMemberMessageHelper.removeTeamMembersAndDeleteMessages(
       teamId: widget.teamId,
       teamType: NIMTeamType.typeNormal,
       memberAccountIds: [widget.accountId],

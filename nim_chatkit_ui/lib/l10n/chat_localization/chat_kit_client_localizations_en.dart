@@ -518,6 +518,62 @@ class ChatKitClientLocalizationsEn extends ChatKitClientLocalizations {
   String get chatAvatarRemoveConfirm => 'Remove this member from the chat?';
 
   @override
+  String get chatAvatarRemoveRecent50Messages =>
+      'Also delete this member\'s latest 50 messages';
+
+  @override
+  String get chatAvatarDeleteAllMessages =>
+      'Delete all messages from this person';
+
+  @override
+  String get chatAvatarRevokeAllMessages =>
+      'Recall all messages from this person';
+
+  @override
+  String get chatAvatarDeleteAllMessagesConfirm =>
+      'Delete all messages this person sent in this group?';
+
+  @override
+  String get chatAvatarRevokeAllMessagesConfirm =>
+      'Recall all messages this person sent in this group?';
+
+  @override
+  String get chatAvatarMemberMessagesProcessing => 'Processing messages...';
+
+  @override
+  String get chatAvatarMemberMessagesEmpty => 'No messages to process';
+
+  @override
+  String get chatAvatarDeleteMessagesSuccess =>
+      'Deleted this person\'s messages';
+
+  @override
+  String get chatAvatarDeleteMessagesFallback =>
+      'Messages that failed to delete were recalled';
+
+  @override
+  String get chatAvatarDeleteMessagesRevoked =>
+      'Delete failed, recalled instead';
+
+  @override
+  String get chatAvatarDeleteMessagesPartial =>
+      'Processed some of this person\'s messages';
+
+  @override
+  String get chatAvatarDeleteMessagesFailed => 'Failed to delete messages';
+
+  @override
+  String get chatAvatarRevokeMessagesSuccess =>
+      'Recalled this person\'s messages';
+
+  @override
+  String get chatAvatarRevokeMessagesPartial =>
+      'Recalled some of this person\'s messages';
+
+  @override
+  String get chatAvatarRevokeMessagesFailed => 'Failed to recall messages';
+
+  @override
   String get messageSearchTitle => 'Search History';
 
   @override
