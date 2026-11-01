@@ -928,6 +928,96 @@ abstract class ChatKitClientLocalizations {
   /// **'Remove this member from the chat?'**
   String get chatAvatarRemoveConfirm;
 
+  /// No description provided for @chatAvatarRemoveRecent50Messages.
+  ///
+  /// In en, this message translates to:
+  /// **'Also delete this member\'s latest 50 messages'**
+  String get chatAvatarRemoveRecent50Messages;
+
+  /// No description provided for @chatAvatarDeleteAllMessages.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete all messages from this person'**
+  String get chatAvatarDeleteAllMessages;
+
+  /// No description provided for @chatAvatarRevokeAllMessages.
+  ///
+  /// In en, this message translates to:
+  /// **'Recall all messages from this person'**
+  String get chatAvatarRevokeAllMessages;
+
+  /// No description provided for @chatAvatarDeleteAllMessagesConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete all messages this person sent in this group?'**
+  String get chatAvatarDeleteAllMessagesConfirm;
+
+  /// No description provided for @chatAvatarRevokeAllMessagesConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Recall all messages this person sent in this group?'**
+  String get chatAvatarRevokeAllMessagesConfirm;
+
+  /// No description provided for @chatAvatarMemberMessagesProcessing.
+  ///
+  /// In en, this message translates to:
+  /// **'Processing messages...'**
+  String get chatAvatarMemberMessagesProcessing;
+
+  /// No description provided for @chatAvatarMemberMessagesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No messages to process'**
+  String get chatAvatarMemberMessagesEmpty;
+
+  /// No description provided for @chatAvatarDeleteMessagesSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted this person\'s messages'**
+  String get chatAvatarDeleteMessagesSuccess;
+
+  /// No description provided for @chatAvatarDeleteMessagesFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages that failed to delete were recalled'**
+  String get chatAvatarDeleteMessagesFallback;
+
+  /// No description provided for @chatAvatarDeleteMessagesRevoked.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete failed, recalled instead'**
+  String get chatAvatarDeleteMessagesRevoked;
+
+  /// No description provided for @chatAvatarDeleteMessagesPartial.
+  ///
+  /// In en, this message translates to:
+  /// **'Processed some of this person\'s messages'**
+  String get chatAvatarDeleteMessagesPartial;
+
+  /// No description provided for @chatAvatarDeleteMessagesFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to delete messages'**
+  String get chatAvatarDeleteMessagesFailed;
+
+  /// No description provided for @chatAvatarRevokeMessagesSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Recalled this person\'s messages'**
+  String get chatAvatarRevokeMessagesSuccess;
+
+  /// No description provided for @chatAvatarRevokeMessagesPartial.
+  ///
+  /// In en, this message translates to:
+  /// **'Recalled some of this person\'s messages'**
+  String get chatAvatarRevokeMessagesPartial;
+
+  /// No description provided for @chatAvatarRevokeMessagesFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to recall messages'**
+  String get chatAvatarRevokeMessagesFailed;
+
   /// No description provided for @messageSearchTitle.
   ///
   /// In en, this message translates to:

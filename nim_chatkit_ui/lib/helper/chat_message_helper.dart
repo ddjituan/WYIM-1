@@ -40,6 +40,7 @@ import 'package:nim_chatkit/services/message/chat_message.dart';
 import 'package:nim_chatkit/services/team/team_provider.dart';
 import 'package:nim_chatkit/utils/toast_utils.dart';
 import 'package:nim_chatkit_ui/helper/display_name_extensions.dart';
+import 'package:nim_teamkit_ui/helper/team_member_message_helper.dart';
 import 'package:nim_chatkit_ui/chat_kit_client.dart';
 import 'package:nim_chatkit_ui/l10n/S.dart';
 import 'package:nim_chatkit_ui/view/money/transfer_bubble_status_text.dart';
@@ -1802,42 +1803,17 @@ class ChatMessageHelper {
     return false;
   }
 
-  /// 删除群内指定成员的全部消息（云端+本地）
+  /// 删除群内指定成员的全部发言。删除失败的单条会改为撤回。
   static Future<void> deleteAllMessagesBySenderInTeam({
     required String teamId,
     required String senderAccountId,
+    NIMTeamType teamType = NIMTeamType.typeNormal,
   }) async {
-    final conversationId =
-        (await NimCore.instance.conversationIdUtil.teamConversationId(teamId))
-            .data;
-    if (conversationId == null || conversationId.isEmpty) {
-      return;
-    }
-    while (true) {
-      final params = NIMMessageSearchExParams(
-        conversationId: conversationId,
-        senderAccountIds: [senderAccountId],
-        direction: NIMSearchDirection.V2NIM_SEARCH_DIRECTION_BACKWARD,
-        limit: 50,
-      );
-      final result = await ChatMessageRepo.searchMessageEx(params, limit: 50);
-      if (!result.isSuccess || result.data == null) {
-        break;
-      }
-      final messages = <NIMMessage>[];
-      for (final item in result.data!.items ?? []) {
-        if (item.conversationId == conversationId) {
-          messages.addAll(item.messages ?? []);
-        }
-      }
-      if (messages.isEmpty) {
-        break;
-      }
-      await ChatMessageRepo.deleteMessageList(messages);
-      if (result.data!.hasMore != true) {
-        break;
-      }
-    }
+    await TeamMemberMessageHelper.purgeSenderMessages(
+      teamId: teamId,
+      teamType: teamType,
+      senderAccountId: senderAccountId,
+    );
   }
 }
 

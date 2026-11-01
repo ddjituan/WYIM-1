@@ -2,10 +2,8 @@
 // Use of this source code is governed by a MIT license that can be
 // found in the LICENSE file.
 
-import 'package:nim_chatkit/repo/team_repo.dart';
 import 'package:nim_core_v2/nim_core.dart';
-
-import 'chat_message_helper.dart';
+import 'package:nim_teamkit_ui/helper/team_member_message_helper.dart';
 
 class TeamMemberHelper {
   TeamMemberHelper._();
@@ -15,17 +13,12 @@ class TeamMemberHelper {
     required NIMTeamType teamType,
     required List<String> memberAccountIds,
     bool deleteMessages = true,
-  }) async {
-    final result =
-        await TeamRepo.removeTeamMembers(teamId, teamType, memberAccountIds);
-    if (result.isSuccess && deleteMessages) {
-      for (final accountId in memberAccountIds) {
-        await ChatMessageHelper.deleteAllMessagesBySenderInTeam(
-          teamId: teamId,
-          senderAccountId: accountId,
-        );
-      }
-    }
-    return result;
+  }) {
+    return TeamMemberMessageHelper.removeTeamMembersAndDeleteMessages(
+      teamId: teamId,
+      teamType: teamType,
+      memberAccountIds: memberAccountIds,
+      deleteMessages: deleteMessages,
+    );
   }
 }
