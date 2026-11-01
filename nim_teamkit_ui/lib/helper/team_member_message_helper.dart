@@ -223,7 +223,7 @@ class TeamMemberMessageHelper {
       _mergeMessage(merged, message);
     }
     for (final message in cloud?.messages ?? const <NIMMessage>[]) {
-      _mergeMessage(merged, message);
+      _mergeMessage(merged, message, fromCloud: true);
     }
     final messages = merged.values.toList()
       ..sort((a, b) => (b.createTime ?? 0).compareTo(a.createTime ?? 0));
@@ -439,35 +439,36 @@ class TeamMemberMessageHelper {
   }
 
   static String _messageKey(NIMMessage message) {
-    final serverId = message.messageServerId;
-    if (serverId != null && serverId.isNotEmpty && serverId != '0') {
-      return 'server:$serverId';
-    }
     final clientId = message.messageClientId;
     if (clientId != null && clientId.isNotEmpty) {
       return 'client:$clientId';
+    }
+    final serverId = message.messageServerId;
+    if (serverId != null && serverId.isNotEmpty && serverId != '0') {
+      return 'server:$serverId';
     }
     return 'time:${message.createTime ?? 0}_${message.senderId ?? ''}';
   }
 
   static void _mergeMessage(
-      Map<String, NIMMessage> merged, NIMMessage message) {
+    Map<String, NIMMessage> merged,
+    NIMMessage message, {
+    bool fromCloud = false,
+  }) {
     final key = _messageKey(message);
     final current = merged[key];
-    if (current == null || _prefersMessage(message, current)) {
+    if (current == null) {
+      merged[key] = message;
+      return;
+    }
+    // 云端检索结果带服务器 id 时，用它做云端删除，其他端才会同步去掉。
+    if (fromCloud && !_isLocalOnly(message)) {
+      merged[key] = message;
+      return;
+    }
+    if (_isLocalOnly(current) && !_isLocalOnly(message)) {
       merged[key] = message;
     }
-  }
-
-  static bool _prefersMessage(NIMMessage candidate, NIMMessage current) {
-    final candidateRemote = !_isLocalOnly(candidate);
-    final currentRemote = !_isLocalOnly(current);
-    if (candidateRemote != currentRemote) {
-      return candidateRemote;
-    }
-    final candidateClient = candidate.messageClientId?.isNotEmpty == true;
-    final currentClient = current.messageClientId?.isNotEmpty == true;
-    return candidateClient && !currentClient;
   }
 
   static Future<_DeleteOutcome> _deleteMessages(
@@ -486,14 +487,14 @@ class TeamMemberMessageHelper {
       return outcome;
     }
     final outcome = _DeleteOutcome();
-    final local = messages.where(_isLocalOnly).toList();
-    final remote = messages.where((message) => !_isLocalOnly(message)).toList();
-    if (local.isNotEmpty) {
-      final localDeleted = await _deleteLocalMessages(local);
+    final unsent = messages.where(_isUnsent).toList();
+    final sent = messages.where((message) => !_isUnsent(message)).toList();
+    if (unsent.isNotEmpty) {
+      final localDeleted = await _deleteLocalMessages(unsent);
       if (localDeleted) {
-        outcome.deleted += local.length;
+        outcome.deleted += unsent.length;
       } else {
-        for (final message in local) {
+        for (final message in unsent) {
           if (await _deleteLocalMessages([message])) {
             outcome.deleted++;
           } else {
@@ -502,13 +503,13 @@ class TeamMemberMessageHelper {
         }
       }
     }
-    if (remote.isEmpty) {
+    if (sent.isEmpty) {
       return outcome;
     }
 
     NIMResult<void>? batchResult;
     try {
-      batchResult = await ChatMessageRepo.deleteMessageList(remote);
+      batchResult = await ChatMessageRepo.deleteMessageList(sent);
     } catch (error, stackTrace) {
       LogUtils.instance.e(
         _logTag,
@@ -516,15 +517,15 @@ class TeamMemberMessageHelper {
       );
     }
     if (batchResult != null && batchResult.isSuccess) {
-      outcome.deleted += remote.length;
+      outcome.deleted += sent.length;
       return outcome;
     }
     LogUtils.instance.w(
       _logTag,
-      'delete message list failed code=${batchResult?.code} count=${remote.length}, retry one by one',
+      'delete message list failed code=${batchResult?.code} count=${sent.length}, retry one by one',
     );
 
-    for (final message in remote) {
+    for (final message in sent) {
       NIMResult<void>? singleResult;
       try {
         singleResult = await ChatMessageRepo.deleteMessage(message);
@@ -545,6 +546,11 @@ class TeamMemberMessageHelper {
       outcome.needRevoke.add(message);
     }
     return outcome;
+  }
+
+  static bool _isUnsent(NIMMessage message) {
+    return message.sendingState == NIMMessageSendingState.failed ||
+        message.sendingState == NIMMessageSendingState.sending;
   }
 
   static Future<bool> _deleteLocalMessages(List<NIMMessage> messages) async {
