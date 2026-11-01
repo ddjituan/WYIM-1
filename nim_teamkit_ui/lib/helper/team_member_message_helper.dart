@@ -185,6 +185,7 @@ class TeamMemberMessageHelper {
     NIMTeamType teamType = NIMTeamType.typeNormal,
     int? maxCount,
     bool revokeOnly = false,
+    Future<bool> Function(NIMMessage message)? revokeMessage,
   }) async {
     final conversationId = await _conversationId(teamId, teamType);
     if (conversationId == null) {
@@ -219,10 +220,10 @@ class TeamMemberMessageHelper {
 
     final merged = <String, NIMMessage>{};
     for (final message in local.messages) {
-      merged[_messageKey(message)] = message;
+      _mergeMessage(merged, message);
     }
     for (final message in cloud?.messages ?? const <NIMMessage>[]) {
-      merged[_messageKey(message)] = message;
+      _mergeMessage(merged, message);
     }
     final messages = merged.values.toList()
       ..sort((a, b) => (b.createTime ?? 0).compareTo(a.createTime ?? 0));
@@ -235,7 +236,10 @@ class TeamMemberMessageHelper {
     var failed = 0;
     if (messages.isNotEmpty) {
       if (revokeOnly) {
-        final count = await _revokeMessages(messages);
+        final count = await _revokeMessages(
+          messages,
+          revokeMessage: revokeMessage,
+        );
         revoked = count;
         failed = messages.length - count;
       } else {
@@ -435,11 +439,35 @@ class TeamMemberMessageHelper {
   }
 
   static String _messageKey(NIMMessage message) {
+    final serverId = message.messageServerId;
+    if (serverId != null && serverId.isNotEmpty && serverId != '0') {
+      return 'server:$serverId';
+    }
     final clientId = message.messageClientId;
     if (clientId != null && clientId.isNotEmpty) {
-      return clientId;
+      return 'client:$clientId';
     }
-    return '${message.messageServerId ?? ''}_${message.createTime ?? 0}_${message.senderId ?? ''}';
+    return 'time:${message.createTime ?? 0}_${message.senderId ?? ''}';
+  }
+
+  static void _mergeMessage(
+      Map<String, NIMMessage> merged, NIMMessage message) {
+    final key = _messageKey(message);
+    final current = merged[key];
+    if (current == null || _prefersMessage(message, current)) {
+      merged[key] = message;
+    }
+  }
+
+  static bool _prefersMessage(NIMMessage candidate, NIMMessage current) {
+    final candidateRemote = !_isLocalOnly(candidate);
+    final currentRemote = !_isLocalOnly(current);
+    if (candidateRemote != currentRemote) {
+      return candidateRemote;
+    }
+    final candidateClient = candidate.messageClientId?.isNotEmpty == true;
+    final currentClient = current.messageClientId?.isNotEmpty == true;
+    return candidateClient && !currentClient;
   }
 
   static Future<_DeleteOutcome> _deleteMessages(
@@ -550,20 +578,49 @@ class TeamMemberMessageHelper {
     }
   }
 
-  static Future<int> _revokeMessages(List<NIMMessage> messages) async {
+  static Future<int> _revokeMessages(
+    List<NIMMessage> messages, {
+    Future<bool> Function(NIMMessage message)? revokeMessage,
+  }) async {
     var revoked = 0;
     for (final message in messages) {
-      if (await _revokeMessage(message)) {
+      final success = revokeMessage != null
+          ? await revokeMessage(message)
+          : await _revokeMessage(message);
+      if (success) {
         revoked++;
       }
+      await Future<void>.delayed(const Duration(milliseconds: 80));
     }
     return revoked;
   }
 
-  static Future<bool> _revokeMessage(NIMMessage message) async {
-    if (_isLocalOnly(message)) {
-      return _deleteLocalMessages([message]);
+  static Future<NIMMessage> _resolveMessage(NIMMessage message) async {
+    final clientId = message.messageClientId;
+    if (clientId == null || clientId.isEmpty) {
+      return message;
     }
+    try {
+      final loaded = await NimCore.instance.messageService
+          .getMessageListByIds(messageClientIds: [clientId]);
+      if (loaded.isSuccess && loaded.data?.isNotEmpty == true) {
+        return loaded.data!.first;
+      }
+    } catch (error, stackTrace) {
+      LogUtils.instance.e(
+        _logTag,
+        'resolve message failed id=$clientId $error $stackTrace',
+      );
+    }
+    return message;
+  }
+
+  static Future<bool> _revokeMessage(NIMMessage message) async {
+    final resolved = await _resolveMessage(message);
+    if (_isLocalOnly(resolved)) {
+      return _deleteLocalMessages([resolved]);
+    }
+    message = resolved;
 
     for (var attempt = 0; attempt < 2; attempt++) {
       try {
