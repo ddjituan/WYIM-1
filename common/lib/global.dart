@@ -8,9 +8,9 @@ import 'package:common/user_type.dart';
 import 'package:nim_core_v2/nim_core.dart';
 
 class Global {
-  static String appName = "VINI Gift";
+  static String appName = "Vini Gift";
 
-  static String appVersion = "110101";
+  static String appVersion = "111801";
 
   static late String appBundleId;
 
@@ -26,7 +26,7 @@ class Global {
   static bool enableNormalRevoke = true;
   static bool enableVoiceToText = false;
 
-/// 为 false 时隐藏消息翻译按钮、译文展示、自动翻译及相关设置项。
+  /// 为 false 时隐藏消息翻译按钮、译文展示、自动翻译及相关设置项。
   static bool enableTranslate = true;
 
   static bool enableMoneyFeatures = false;

@@ -90,12 +90,12 @@ BEGIN
         BLOCK "040904e4"
         BEGIN
             VALUE "CompanyName", "laicaiIM" "\0"
-            VALUE "FileDescription", "VINI Gift" "\0"
+            VALUE "FileDescription", "Vini Gift" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "VINI Gift" "\0"
+            VALUE "InternalName", "Vini Gift" "\0"
             VALUE "LegalCopyright", "Copyright (C) 2025 com.netease.yunxin.app.flutter. All rights reserved." "\0"
             VALUE "OriginalFilename", "im_demo.exe" "\0"
-            VALUE "ProductName", "VINI Gift" "\0"
+            VALUE "ProductName", "Vini Gift" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

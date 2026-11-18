@@ -13,10 +13,10 @@ class DemoKitClientLocalizationsZh extends DemoKitClientLocalizations {
   DemoKitClientLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
-  String get appName => 'VINI Gift';
+  String get appName => 'Vini Gift';
 
   @override
-  String get yunxinName => 'VINI Gift';
+  String get yunxinName => 'Vini Gift';
 
   @override
   String get yunxinDesc => '真正稳定的IM 云服务';
@@ -107,7 +107,7 @@ class DemoKitClientLocalizationsZh extends DemoKitClientLocalizations {
   String get walletBalanceLogTypeUnknown => '零钱明细';
 
   @override
-  String get mineAbout => '关于VINI Gift';
+  String get mineAbout => '关于Vini Gift';
 
   @override
   String get mineSetting => '设置';
@@ -1423,7 +1423,7 @@ class DemoKitClientLocalizationsZh extends DemoKitClientLocalizations {
   String get errorUnknown => '未知错误';
 
   @override
-  String get homeWindowsTitleFallback => 'VINI Gift';
+  String get homeWindowsTitleFallback => 'Vini Gift';
 
   @override
   String get homeQuickAccountPanelLabel => '账号快捷管理';

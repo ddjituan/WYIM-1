@@ -13,10 +13,10 @@ class DemoKitClientLocalizationsEn extends DemoKitClientLocalizations {
   DemoKitClientLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appName => 'VINI Gift';
+  String get appName => 'Vini Gift';
 
   @override
-  String get yunxinName => 'VINI Gift';
+  String get yunxinName => 'Vini Gift';
 
   @override
   String get yunxinDesc => 'Stable instant messaging service';
@@ -1500,7 +1500,7 @@ class DemoKitClientLocalizationsEn extends DemoKitClientLocalizations {
   String get errorUnknown => 'Unknown error';
 
   @override
-  String get homeWindowsTitleFallback => 'VINI Gift';
+  String get homeWindowsTitleFallback => 'Vini Gift';
 
   @override
   String get homeQuickAccountPanelLabel => 'Switch account';

@@ -13,10 +13,10 @@ class DemoKitClientLocalizationsVi extends DemoKitClientLocalizations {
   DemoKitClientLocalizationsVi([String locale = 'vi']) : super(locale);
 
   @override
-  String get appName => 'VINI Gift';
+  String get appName => 'Vini Gift';
 
   @override
-  String get yunxinName => 'VINI Gift';
+  String get yunxinName => 'Vini Gift';
 
   @override
   String get yunxinDesc => 'Dịch vụ đám mây IM cực kỳ ổn định';
@@ -108,7 +108,7 @@ class DemoKitClientLocalizationsVi extends DemoKitClientLocalizations {
   String get walletBalanceLogTypeUnknown => 'Chi tiết số dư';
 
   @override
-  String get mineAbout => 'Giới thiệu VINI Gift';
+  String get mineAbout => 'Giới thiệu Vini Gift';
 
   @override
   String get mineSetting => 'Cài đặt';
@@ -1502,7 +1502,7 @@ class DemoKitClientLocalizationsVi extends DemoKitClientLocalizations {
   String get errorUnknown => 'Lỗi không xác định';
 
   @override
-  String get homeWindowsTitleFallback => 'VINI Gift';
+  String get homeWindowsTitleFallback => 'Vini Gift';
 
   @override
   String get homeQuickAccountPanelLabel => 'Chuyển đổi tài khoản';
