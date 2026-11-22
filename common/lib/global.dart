@@ -8,7 +8,7 @@ import 'package:common/user_type.dart';
 import 'package:nim_core_v2/nim_core.dart';
 
 class Global {
-  static String appName = "文创优聘";
+  static String appName = "汇通";
 
   static String appVersion = "110101";
 
@@ -31,7 +31,7 @@ class Global {
   static bool enableMoneyFeatures = true;
 
   /// 为 false 时隐藏会员等级展示（昵称前缀、等级样式及「角色等级」入口）。
-  static bool enableMemberLevelFuture = true;
+  static bool enableMemberLevelFuture = false;
 
   static NIMServerConfig? get serverConfig => isOut
       ? NIMServerConfig(

@@ -35,7 +35,7 @@ import WebKit
     private func setupFlutterMethodChannels(binaryMessenger: FlutterBinaryMessenger) {
         // 注册空方法，防止 dart 调用时报错找不到方法
         let methodChannel = FlutterMethodChannel(
-            name: "com.wenchuangyoupin.chat/channel",
+            name: "com.huitong.chat/channel",
             binaryMessenger: binaryMessenger
         )
         methodChannel.setMethodCallHandler { (call: FlutterMethodCall, result: @escaping FlutterResult) in
@@ -64,7 +64,7 @@ import WebKit
             return nil
         }
         return FlutterMethodChannel(
-            name: "com.wenchuangyoupin.chat/channel",
+            name: "com.huitong.chat/channel",
             binaryMessenger: messenger
         )
     }
@@ -221,7 +221,7 @@ import WebKit
 }
 
 private final class HangDiagnosticsCollector: NSObject {
-    private let queue = DispatchQueue(label: "com.wenchuangyoupin.chat.hang-diagnostics")
+    private let queue = DispatchQueue(label: "com.huitong.chat.hang-diagnostics")
 
     func start() {
         MXMetricManager.shared.add(self)

@@ -66,7 +66,7 @@ import 'package:laicai_chat/desktop/desktop_window_state_store.dart';
 import 'package:laicai_chat/desktop/native_toast.dart';
 import 'package:laicai_chat/desktop/windows_toolbar.dart';
 
-const channelName = "com.wenchuangyoupin.chat/channel";
+const channelName = "com.huitong.chat/channel";
 const pushMethodName = "pushMessage";
 
 class _UserListFetchCacheEntry {
@@ -1128,7 +1128,7 @@ class HomePageState extends State<HomePage>
     final oppoParam = {"sessionId": sessionId, "sessionType": sessionType};
     final oppoField = {
       "click_action_type": 4,
-      "click_action_activity": 'com.wenchuangyoupin.chat.MainActivity',
+      "click_action_activity": 'com.huitong.chat.MainActivity',
       "action_parameters": oppoParam,
       if (!alertEnabled) "notify_type": 0,
       if (!soundEnabled) "sound": 'silent',
@@ -1145,7 +1145,7 @@ class HomePageState extends State<HomePage>
 
     final huaweiClickAction = {
       'type': 1,
-      'action': 'com.wenchuangyoupin.chat.push',
+      'action': 'com.huitong.chat.push',
     };
 
     final huaweiConfig = {
