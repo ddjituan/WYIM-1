@@ -4,7 +4,7 @@
  * found in the LICENSE file.
  */
 
-package com.milang.chat
+package com.huitong.chat
 
 import android.util.Log
 import com.netease.nimlib.sdk.NIMClient

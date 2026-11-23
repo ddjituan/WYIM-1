@@ -35,7 +35,7 @@ import WebKit
     private func setupFlutterMethodChannels(binaryMessenger: FlutterBinaryMessenger) {
         // 注册空方法，防止 dart 调用时报错找不到方法
         let methodChannel = FlutterMethodChannel(
-            name: "com.milang.chat/channel",
+            name: "com.huitong.chat/channel",
             binaryMessenger: binaryMessenger
         )
         methodChannel.setMethodCallHandler { (call: FlutterMethodCall, result: @escaping FlutterResult) in
@@ -64,7 +64,7 @@ import WebKit
             return nil
         }
         return FlutterMethodChannel(
-            name: "com.milang.chat/channel",
+            name: "com.huitong.chat/channel",
             binaryMessenger: messenger
         )
     }
