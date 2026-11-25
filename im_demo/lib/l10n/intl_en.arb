@@ -1,7 +1,7 @@
 {
   "@@locale": "en",
-  "appName": "汇通",
-  "yunxinName": "汇通",
+  "appName": "米惠",
+  "yunxinName": "米惠",
   "yunxinDesc": "Stable instant messaging service",
   "welcomeButton": "register/login",
   "message": "message",
@@ -600,7 +600,7 @@
   ,"trayMenuShow": "Show App"
   ,"trayMenuExit": "Exit"
   ,"errorUnknown": "Unknown error"
-  ,"homeWindowsTitleFallback": "汇通"
+  ,"homeWindowsTitleFallback": "米惠"
   ,"homeQuickAccountPanelLabel": "Switch account"
   ,"quickAccountEmptyTitle": "No accounts added yet"
   ,"quickAccountEmptySubtitle": "Accounts will be saved after login, or click the + in the top right to add quickly."
