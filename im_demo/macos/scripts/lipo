@@ -1,0 +1,23 @@
+#!/bin/bash
+# Xcode 27's lipo accepts only one architecture per -verify_arch invocation.
+# Flutter 3.41 still runs: lipo <file> -verify_arch arm64 x86_64
+# Verify each architecture separately, then pass every other invocation through.
+set -euo pipefail
+
+REAL_LIPO="/usr/bin/lipo"
+
+if [[ $# -ge 4 && "$2" == "-verify_arch" ]]; then
+  file="$1"
+  shift 2
+  for arch in "$@"; do
+    if [[ "$arch" == -* ]]; then
+      exec "$REAL_LIPO" "$file" -verify_arch "$@"
+    fi
+  done
+  for arch in "$@"; do
+    "$REAL_LIPO" "$file" -verify_arch "$arch"
+  done
+  exit 0
+fi
+
+exec "$REAL_LIPO" "$@"
