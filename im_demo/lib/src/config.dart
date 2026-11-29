@@ -14,7 +14,7 @@ import 'package:netease_common_ui/base/default_language.dart';
 
 class IMDemoConfig {
   //云信IM appKey
-  static const AppKey = 'bf3c821f82f5cfa000e191a5f8ddb4b3'; // 1
+  static const AppKey = 'd3ed9be4fcdff29938a15b0ec7dfa839'; // 1
 
   //高德Android Key
   static const AMapAndroid = 'your amap android key';
@@ -123,21 +123,19 @@ class NIMSDKOptionsConfig {
     final config = await ConfigRepo.getStatusBarNotificationConfig();
     if (config == null) {
       return NIMStatusBarNotificationConfig(
-        notificationEntranceClassName: 'com.wenchuangyoupin.chat.MainActivity',
+        notificationEntranceClassName: 'com.tuoyi.chat.MainActivity',
         notificationExtraType: NIMNotificationExtraType.jsonArrStr,
         notificationFoldStyle: NIMNotificationFoldStyle.expand,
       );
     } else {
       if (config.notificationFoldStyle != NIMNotificationFoldStyle.expand) {
         return NIMStatusBarNotificationConfig(
-          notificationEntranceClassName:
-              'com.wenchuangyoupin.chat.MainActivity',
+          notificationEntranceClassName: 'com.tuoyi.chat.MainActivity',
           notificationExtraType: NIMNotificationExtraType.jsonArrStr,
           notificationFoldStyle: NIMNotificationFoldStyle.expand,
         );
       }
-      config.notificationEntranceClassName =
-          'com.wenchuangyoupin.chat.MainActivity';
+      config.notificationEntranceClassName = 'com.tuoyi.chat.MainActivity';
       config.notificationExtraType = NIMNotificationExtraType.jsonArrStr;
       return config;
     }
@@ -152,7 +150,7 @@ class NIMSDKOptionsConfig {
         // xmCertificateName: 'xmCertificateName',
         // // huawei
         // hwAppId: '116583155',
-        // hwCertificateName: 'com.wenchuangyoupin.chat.hw',
+        // hwCertificateName: 'com.tuoyi.chat.hw',
         // // meizu
         // mzAppId: 'mzAppId',
         // mzAppKey: 'mzAppKey',

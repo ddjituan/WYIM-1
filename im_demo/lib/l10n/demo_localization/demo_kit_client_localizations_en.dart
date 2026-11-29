@@ -13,10 +13,10 @@ class DemoKitClientLocalizationsEn extends DemoKitClientLocalizations {
   DemoKitClientLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appName => '文创优聘';
+  String get appName => '拓益';
 
   @override
-  String get yunxinName => '文创优聘';
+  String get yunxinName => '拓益';
 
   @override
   String get yunxinDesc => 'Stable instant messaging service';
@@ -1500,7 +1500,7 @@ class DemoKitClientLocalizationsEn extends DemoKitClientLocalizations {
   String get errorUnknown => 'Unknown error';
 
   @override
-  String get homeWindowsTitleFallback => '文创优聘';
+  String get homeWindowsTitleFallback => '拓益';
 
   @override
   String get homeQuickAccountPanelLabel => 'Switch account';
