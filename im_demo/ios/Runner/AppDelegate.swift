@@ -221,7 +221,7 @@ import WebKit
 }
 
 private final class HangDiagnosticsCollector: NSObject {
-    private let queue = DispatchQueue(label: "com.wenchuangyoupin.chat.hang-diagnostics")
+    private let queue = DispatchQueue(label: "com.tuoyi.chat.hang-diagnostics")
 
     func start() {
         MXMetricManager.shared.add(self)
