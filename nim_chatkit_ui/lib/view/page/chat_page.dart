@@ -48,6 +48,7 @@ import '../../chat_kit_client.dart';
 import '../../helper/chat_message_helper.dart';
 import '../../helper/chat_message_user_helper.dart';
 import '../../helper/chat_navigation_cache.dart';
+import '../../helper/team_profile_cloud_refresh.dart';
 import '../../helper/team_announce_popup_helper.dart';
 import '../../l10n/S.dart';
 import '../../media/audio_player.dart';
@@ -203,6 +204,7 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
   NIMMessage? _currentPinnedMessage;
   String? _currentPinnedPreviewText;
   StreamSubscription<NIMMessagePinNotification>? _pinSubscription;
+  int _pinnedPreviewSyncGeneration = 0;
   ChatViewModel? _cachedViewModel;
   String? _consumedNavigationAnchorKey;
   bool _navigationAnchorLocating = false;
@@ -1099,7 +1101,7 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
       _initQuickReplyPreferences();
     }
     if (IMKitClient.enablePin) {
-      unawaited(_syncPinnedPreviewFromExtensionAndRemote());
+      unawaited(_syncPinnedPreviewForEntry());
       _pinSubscription = NimCore
           .instance.messageService.onMessagePinNotification
           .listen((event) {
@@ -1209,6 +1211,9 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
   void onAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       setState(() {});
+      if (IMKitClient.enablePin) {
+        unawaited(_refreshPinnedPreviewIfLongOffline());
+      }
     }
     super.onAppLifecycleState(state);
   }
@@ -1500,10 +1505,104 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
     );
   }
 
-  Future<void> _syncPinnedPreviewFromExtensionAndRemote() async {
-    final extensionState = await _loadPinnedMessagePreviewFromTeamExtension();
+  bool _isTeamConversation() {
+    return widget.conversationType == NIMConversationType.team ||
+        widget.conversationType == NIMConversationType.superTeam;
+  }
+
+  bool _isPinnedSyncCurrent(int generation) {
+    return mounted && generation == _pinnedPreviewSyncGeneration;
+  }
+
+  void _clearPinnedPreview() {
+    if (!mounted) {
+      return;
+    }
+    if (_currentPinnedMessage == null &&
+        (_currentPinnedPreviewText == null ||
+            _currentPinnedPreviewText!.isEmpty)) {
+      return;
+    }
+    setState(() {
+      _currentPinnedMessage = null;
+      _currentPinnedPreviewText = null;
+    });
+  }
+
+  /// 长时间离线后，本地群资料和本地 Pin 列表都会停在下线时的快照。
+  /// 只有这次打开距离上次超过阈值时，才用云端 serverExtension 里的 topMessage。
+  Future<void> _syncPinnedPreviewForEntry() async {
+    final preferCloud = await _shouldRefreshTeamFromCloud();
+    if (!mounted) {
+      return;
+    }
+    await _syncPinnedPreviewFromExtensionAndRemote(
+      preferCloudTeamExtension: preferCloud,
+    );
+  }
+
+  Future<void> _refreshPinnedPreviewIfLongOffline() async {
+    final preferCloud = await _shouldRefreshTeamFromCloud();
+    if (!mounted || !preferCloud) {
+      return;
+    }
+    await _syncPinnedPreviewFromExtensionAndRemote(
+      preferCloudTeamExtension: true,
+    );
+  }
+
+  Future<bool> _shouldRefreshTeamFromCloud() async {
+    if (!_isTeamConversation()) {
+      return false;
+    }
+    final teamId = ChatKitUtils.getConversationTargetId(widget.conversationId);
+    if (teamId.isEmpty) {
+      return false;
+    }
+    final teamType = widget.conversationType == NIMConversationType.superTeam
+        ? NIMTeamType.typeSuper
+        : NIMTeamType.typeNormal;
+    return TeamProfileCloudRefresh.instance.needsRefresh(
+      teamId: teamId,
+      teamType: teamType,
+    );
+  }
+
+  Future<void> _syncPinnedPreviewFromExtensionAndRemote({
+    bool preferCloudTeamExtension = false,
+  }) async {
+    final generation = ++_pinnedPreviewSyncGeneration;
+    final cloudTeam = preferCloudTeamExtension && _isTeamConversation()
+        ? await _fetchTeamFromCloud()
+        : null;
+    if (!_isPinnedSyncCurrent(generation)) {
+      return;
+    }
+
+    if (cloudTeam != null) {
+      unawaited(TeamProfileCloudRefresh.instance.markRefreshed(
+        teamId: cloudTeam.teamId,
+        teamType: cloudTeam.teamType,
+      ));
+      final extensionState = await _loadPinnedMessagePreviewFromTeamExtension(
+        generation: generation,
+        extensionOverride: cloudTeam.serverExtension,
+        extensionOverrideProvided: true,
+      );
+      if (!_isPinnedSyncCurrent(generation)) {
+        return;
+      }
+      _info(
+          'pinned preview use cloud team updateTime:${cloudTeam.updateTime} removed:${extensionState.removed} clientId:${extensionState.clientId}');
+      return;
+    }
+
+    final extensionState = await _loadPinnedMessagePreviewFromTeamExtension(
+      generation: generation,
+    );
+
     final remoteState = await _queryLatestPinnedFromRemote();
-    if (!remoteState.queried || !mounted) {
+    if (!remoteState.queried || !_isPinnedSyncCurrent(generation)) {
       return;
     }
 
@@ -1515,51 +1614,86 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
     await _syncTeamTopMessageExtensionFromRemote(remoteState);
   }
 
-  Future<_PinnedExtensionState>
-      _loadPinnedMessagePreviewFromTeamExtension() async {
+  Future<NIMTeam?> _fetchTeamFromCloud() async {
+    final teamId = ChatKitUtils.getConversationTargetId(widget.conversationId);
+    if (teamId.isEmpty) {
+      return null;
+    }
+    final teamType = widget.conversationType == NIMConversationType.superTeam
+        ? NIMTeamType.typeSuper
+        : NIMTeamType.typeNormal;
+    try {
+      final result = await NimCore.instance.teamService.getTeamInfoFromCloud(
+        teamId: teamId,
+        teamType: teamType,
+      );
+      if (result.isSuccess && result.data != null) {
+        return result.data;
+      }
+      _info('getTeamInfoFromCloud failed code:${result.code} teamId:$teamId');
+    } catch (e) {
+      _info('getTeamInfoFromCloud error teamId:$teamId $e');
+    }
+    return null;
+  }
+
+  Future<_PinnedExtensionState> _loadPinnedMessagePreviewFromTeamExtension({
+    required int generation,
+    String? extensionOverride,
+    bool extensionOverrideProvided = false,
+  }) async {
+    String? extension = extensionOverride;
     final pendingExtension =
         ChatNavigationCache.takePendingPinnedServerExtension(
       conversationId: widget.conversationId,
       conversationType: widget.conversationType,
     );
-    String? fallbackExtension;
-    if (widget.conversationType == NIMConversationType.team ||
-        widget.conversationType == NIMConversationType.superTeam) {
-      fallbackExtension = _cachedViewModel?.teamInfo?.serverExtension ??
-          NIMChatCache.instance.teamInfo?.serverExtension;
+    if (!extensionOverrideProvided) {
+      String? fallbackExtension;
+      if (_isTeamConversation()) {
+        fallbackExtension = _cachedViewModel?.teamInfo?.serverExtension ??
+            NIMChatCache.instance.teamInfo?.serverExtension;
+      }
+      extension = (pendingExtension?.isNotEmpty == true)
+          ? pendingExtension
+          : fallbackExtension;
     }
-    final extension = (pendingExtension?.isNotEmpty == true)
-        ? pendingExtension
-        : fallbackExtension;
     if (extension?.isNotEmpty != true) {
+      if (extensionOverrideProvided && _isPinnedSyncCurrent(generation)) {
+        _clearPinnedPreview();
+      }
       return const _PinnedExtensionState.none();
     }
 
     try {
       final decoded = jsonDecode(extension!);
       if (decoded is! Map) {
+        if (extensionOverrideProvided && _isPinnedSyncCurrent(generation)) {
+          _clearPinnedPreview();
+        }
         return const _PinnedExtensionState.none();
       }
       final map = Map<String, dynamic>.from(decoded);
       final dynamic topInfo =
           map[kTeamTopMessageKey] ?? map[kTeamTopMessageAltKey];
       if (topInfo is! Map) {
+        if (extensionOverrideProvided && _isPinnedSyncCurrent(generation)) {
+          _clearPinnedPreview();
+        }
         return const _PinnedExtensionState.none();
       }
       final topMap = Map<String, dynamic>.from(topInfo);
       final state = _PinnedExtensionState.fromTopMap(topMap);
       final operation = topMap['operation'];
       if (operation is num && operation.toInt() == 1) {
-        if (mounted) {
-          setState(() {
-            _currentPinnedMessage = null;
-            _currentPinnedPreviewText = null;
-          });
+        if (_isPinnedSyncCurrent(generation)) {
+          _clearPinnedPreview();
         }
         return state;
       }
       final previewContent = topMap['previewContent']?.toString();
-      if (previewContent?.isNotEmpty == true && mounted) {
+      if (previewContent?.isNotEmpty == true &&
+          _isPinnedSyncCurrent(generation)) {
         setState(() {
           _currentPinnedMessage = null;
           _currentPinnedPreviewText = previewContent;
@@ -1594,7 +1728,7 @@ class ChatPageState extends BaseState<ChatPage> with RouteAware {
       );
       final msgRes = await NimCore.instance.messageService
           .getMessageListByRefers(messageRefers: [refer]);
-      if (!mounted) {
+      if (!_isPinnedSyncCurrent(generation)) {
         return state;
       }
       if (msgRes.isSuccess && msgRes.data?.isNotEmpty == true) {

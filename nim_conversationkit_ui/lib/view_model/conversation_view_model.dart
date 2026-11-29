@@ -21,6 +21,7 @@ import 'package:nim_chatkit/services/login/im_login_service.dart';
 import 'package:nim_chatkit/chatkit_utils.dart';
 import 'package:nim_chatkit/manager/ai_user_manager.dart';
 import 'package:nim_chatkit/repo/conversation_repo.dart';
+import 'package:nim_chatkit_ui/helper/team_profile_cloud_refresh.dart';
 import 'package:nim_conversationkit_ui/conversation_kit_client.dart';
 import 'package:nim_conversationkit_ui/service/ait/ait_server.dart';
 import 'package:nim_core_v2/nim_core.dart';
@@ -337,7 +338,8 @@ class ConversationViewModel extends ChangeNotifier {
     if (_boundAccountId == null || _boundAccountId!.isEmpty) {
       return false;
     }
-    final resolvedAccountId = accountId ?? IMKitClient.account() ?? _boundAccountId;
+    final resolvedAccountId =
+        accountId ?? IMKitClient.account() ?? _boundAccountId;
     if (resolvedAccountId == null || resolvedAccountId.isEmpty) {
       return false;
     }
@@ -418,7 +420,8 @@ class ConversationViewModel extends ChangeNotifier {
 
   void _scheduleContactDisplayRefresh() {
     _contactDisplayRefreshDebounce?.cancel();
-    _contactDisplayRefreshDebounce = Timer(const Duration(milliseconds: 120), () {
+    _contactDisplayRefreshDebounce =
+        Timer(const Duration(milliseconds: 120), () {
       if (_shouldHandleAccountScopedEvent()) {
         notifyListeners();
       }
@@ -427,7 +430,8 @@ class ConversationViewModel extends ChangeNotifier {
 
   List<String> _collectP2PUserIds(List<ConversationInfo> conversations) {
     return conversations
-        .where((element) => element.conversation.type == NIMConversationType.p2p)
+        .where(
+            (element) => element.conversation.type == NIMConversationType.p2p)
         .map((element) => element.targetId)
         .where((id) => id.isNotEmpty)
         .toSet()
@@ -543,6 +547,7 @@ class ConversationViewModel extends ChangeNotifier {
   _init() {
     _logI('init -->> ');
     _boundAccountId = _resolveActiveAccountId();
+    unawaited(TeamProfileCloudRefresh.instance.onAppOpen());
     subscriptions.add(
       NimCore.instance.loginService.onLoginStatus.listen(_handleLoginStatus),
     );
