@@ -91,10 +91,10 @@ android {
 
     signingConfigs {
         release {
-            storeFile file('keystore_tuikit.jks')
-            storePassword 'tencent'
-            keyAlias 'izpan'
-            keyPassword 'tencent'
+            storeFile file('netcase-release.jks')
+            storePassword '0aguBjbLrXcP9RA1LkT3'
+            keyAlias 'netcase'
+            keyPassword '0aguBjbLrXcP9RA1LkT3'
         }
     }
 
