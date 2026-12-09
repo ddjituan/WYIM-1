@@ -38,6 +38,7 @@ import 'package:nim_chatkit_ui/helper/image_send_failure_logger.dart';
 import 'package:nim_chatkit_ui/helper/image_send_failure_dialog.dart';
 import 'package:nim_chatkit_ui/helper/image_send_failure_toast.dart';
 import 'package:nim_chatkit_ui/helper/image_send_prepare.dart';
+import 'package:nim_chatkit_ui/helper/image_message_caption.dart';
 import 'package:nim_chatkit_ui/helper/chat_message_user_helper.dart';
 import 'package:nim_chatkit_ui/helper/merge_message_helper.dart';
 import 'package:nim_chatkit_ui/helper/thumb_helper.dart';
@@ -77,7 +78,8 @@ class ChatViewModel extends ChangeNotifier {
 
   /// 真正发出去的图片消息 clientId → 上屏占位气泡 clientId。
   /// 发送过程中不替换气泡，避免重建解码把转圈卡住。
-  final Map<String, String> _outgoingImagePlaceholderByRealId = <String, String>{};
+  final Map<String, String> _outgoingImagePlaceholderByRealId =
+      <String, String>{};
 
   final StreamController<Map<String, dynamic>> _inputActionController =
       StreamController.broadcast();
@@ -1310,7 +1312,8 @@ class ChatViewModel extends ChangeNotifier {
     );
     NIMResult<NIMMessage>? saved;
     if (original != null) {
-      saved = await ChatKitClientRepo.instance.onMessageRevoked(original, tipText);
+      saved =
+          await ChatKitClientRepo.instance.onMessageRevoked(original, tipText);
     } else if (refer?.conversationId?.isNotEmpty == true) {
       saved = await _insertPlainRevokeTip(refer!, tipText);
     }
@@ -1321,7 +1324,8 @@ class ChatViewModel extends ChangeNotifier {
     if (currentPos >= 0) {
       _evictQuickCommentsForMessage(_messageList[currentPos].nimMessage);
       _messageList[currentPos] = ChatMessage(saved.data!);
-      _selectedMessages.removeWhere((element) => element.messageClientId == clientId);
+      _selectedMessages
+          .removeWhere((element) => element.messageClientId == clientId);
     } else if (wasVisible) {
       _insertMessages([ChatMessage(saved.data!)], toEnd: false);
     }
@@ -1332,8 +1336,8 @@ class ChatViewModel extends ChangeNotifier {
     if (clientId == null || clientId.isEmpty) {
       return -1;
     }
-    return _messageList
-        .indexWhere((element) => element.nimMessage.messageClientId == clientId);
+    return _messageList.indexWhere(
+        (element) => element.nimMessage.messageClientId == clientId);
   }
 
   void _removeMessageByClientId(String? clientId) {
@@ -1343,7 +1347,8 @@ class ChatViewModel extends ChangeNotifier {
     }
     final removed = _messageList.removeAt(pos);
     _evictQuickCommentsForMessage(removed.nimMessage);
-    _selectedMessages.removeWhere((element) => element.messageClientId == clientId);
+    _selectedMessages
+        .removeWhere((element) => element.messageClientId == clientId);
     notifyListeners();
   }
 
@@ -2232,7 +2237,14 @@ class ChatViewModel extends ChangeNotifier {
     int height, {
     NIMMessage? replyMsg,
     String? imageType,
+    String? caption,
   }) async {
+    final trimmedCaption = caption?.trim() ?? '';
+    if (trimmedCaption.isNotEmpty &&
+        _containsSensitiveMessageContent(trimmedCaption)) {
+      ChatToast.toast(S.of().chatSensitiveContentForbidden);
+      return;
+    }
     final trimmedPath = filePath.trim();
     if (trimmedPath.isEmpty) {
       unawaited(_showImageSendFailureDialog(
@@ -2262,6 +2274,7 @@ class ChatViewModel extends ChangeNotifier {
         height: height,
         imageType: imageType,
         replyMsg: replyMsg,
+        caption: trimmedCaption,
       );
       // 先让占位气泡和转圈画完一帧，再开始压缩。
       await Future<void>.delayed(Duration.zero);
@@ -2352,6 +2365,9 @@ class ChatViewModel extends ChangeNotifier {
       }
       value.data!.serverExtension =
           jsonEncode({ChatMessage.keyImageType: typeToSend});
+      if (trimmedCaption.isNotEmpty) {
+        value.data!.text = trimmedCaption;
+      }
       _writeOriginalImagePath(value.data!, trimmedPath);
       final realClientId = value.data!.messageClientId;
       if (placeholderClientId != null &&
@@ -2442,6 +2458,7 @@ class ChatViewModel extends ChangeNotifier {
     required int height,
     String? imageType,
     NIMMessage? replyMsg,
+    String? caption,
   }) {
     try {
       final attachment = NIMMessageImageAttachment(
@@ -2459,7 +2476,8 @@ class ChatViewModel extends ChangeNotifier {
         messageType: NIMMessageType.image,
         attachment: attachment,
       );
-      message.messageClientId = '$_localOutgoingImagePrefix${const Uuid().v4()}';
+      message.messageClientId =
+          '$_localOutgoingImagePrefix${const Uuid().v4()}';
       message.conversationId = conversationId;
       message.conversationType = conversationType;
       message.senderId = IMKitClient.account();
@@ -2467,6 +2485,10 @@ class ChatViewModel extends ChangeNotifier {
       if (imageType != null && imageType.isNotEmpty) {
         message.serverExtension =
             jsonEncode({ChatMessage.keyImageType: imageType});
+      }
+      final trimmedCaption = caption?.trim() ?? '';
+      if (trimmedCaption.isNotEmpty) {
+        message.text = trimmedCaption;
       }
       _writeOriginalImagePath(message, path);
       _insertMessages([ChatMessage(message, replyMsg: replyMsg)], toEnd: false);
@@ -2530,7 +2552,13 @@ class ChatViewModel extends ChangeNotifier {
     if (originalPath != null) {
       _writeOriginalImagePath(realMessage, originalPath);
     }
-    _messageList[pos] = ChatMessage(realMessage, replyMsg: placeholder.replyMsg);
+    final placeholderCaption = imageMessageCaption(placeholder.nimMessage);
+    if (placeholderCaption != null &&
+        imageMessageCaption(realMessage) == null) {
+      realMessage.text = placeholder.nimMessage.text;
+    }
+    _messageList[pos] =
+        ChatMessage(realMessage, replyMsg: placeholder.replyMsg);
     notifyListeners();
   }
 
@@ -2587,6 +2615,7 @@ class ChatViewModel extends ChangeNotifier {
           attachment.width ?? 0,
           attachment.height ?? 0,
           replyMsg: chatMessage.replyMsg,
+          caption: imageMessageCaption(nim),
         );
         return;
       }

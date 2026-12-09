@@ -147,6 +147,7 @@ class ChatKitMessageListState extends State<ChatKitMessageList>
   int _frozenIncomingMessageCount = 0;
   bool _anchorLoadInProgress = false;
   bool _anchorNavigationInProgress = false;
+  int _replyJumpToken = 0;
   bool _pendingCountNotifyScheduled = false;
   int _lastNotifiedPendingCount = -1;
   DateTime? _suppressAutoScrollUntil;
@@ -829,18 +830,146 @@ class ChatKitMessageListState extends State<ChatKitMessageList>
     });
   }
 
-  _scrollToMessageByUUID(String messageClientId) {
-    var index = context.read<ChatViewModel>().messageList.indexWhere(
-        (element) => element.nimMessage.messageClientId == messageClientId);
-    if (index >= 0) {
-      if (widget.scrollController.hasClients) {
-        widget.scrollController.scrollToIndex(index);
-      } else {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted && widget.scrollController.hasClients) {
-            widget.scrollController.scrollToIndex(index);
-          }
-        });
+  bool _isValidServerMessageId(String? serverId) {
+    return serverId != null &&
+        serverId.isNotEmpty &&
+        serverId != '0' &&
+        serverId != '-1';
+  }
+
+  int _indexOfReply({String? clientId, String? serverId}) {
+    final messages = context.read<ChatViewModel>().messageList;
+    if (clientId != null && clientId.isNotEmpty) {
+      final index = messages.indexWhere((element) =>
+          element.nimMessage.messageClientId?.isNotEmpty == true &&
+          element.nimMessage.messageClientId == clientId);
+      if (index >= 0) {
+        return index;
+      }
+    }
+    if (_isValidServerMessageId(serverId)) {
+      final index = messages.indexWhere((element) =>
+          element.nimMessage.messageServerId?.isNotEmpty == true &&
+          element.nimMessage.messageServerId == serverId);
+      if (index >= 0) {
+        return index;
+      }
+    }
+    return -1;
+  }
+
+  void _holdListForReplyJump() {
+    _suppressAutoScrollUntil =
+        DateTime.now().add(const Duration(milliseconds: 2000));
+    if (_isNearBottom && mounted) {
+      setState(() {
+        _isNearBottom = false;
+      });
+    }
+  }
+
+  Future<NIMMessage?> _loadReplyTarget(NIMMessageRefer refer) async {
+    try {
+      final byRefer = await NimCore.instance.messageService
+          .getMessageListByRefers(messageRefers: [refer]);
+      if (byRefer.isSuccess && byRefer.data?.isNotEmpty == true) {
+        return byRefer.data!.first;
+      }
+    } catch (_) {}
+    final clientId = refer.messageClientId;
+    if (clientId == null || clientId.isEmpty) {
+      return null;
+    }
+    try {
+      final byId = await NimCore.instance.messageService
+          .getMessageListByIds(messageClientIds: [clientId]);
+      if (byId.isSuccess && byId.data?.isNotEmpty == true) {
+        return byId.data!.first;
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  Future<void> _revealReplyMessage({
+    required String? clientId,
+    required String? serverId,
+    required bool Function() isCurrent,
+  }) async {
+    if (!isCurrent()) {
+      return;
+    }
+    if (!widget.scrollController.hasClients) {
+      await WidgetsBinding.instance.endOfFrame;
+    }
+    if (!isCurrent() || !widget.scrollController.hasClients) {
+      return;
+    }
+    final first = _indexOfReply(clientId: clientId, serverId: serverId);
+    if (first < 0) {
+      return;
+    }
+    await jumpToMessageIndex(first);
+    if (!isCurrent() || !widget.scrollController.hasClients) {
+      return;
+    }
+    final second = _indexOfReply(clientId: clientId, serverId: serverId);
+    if (second >= 0 && second != first) {
+      await jumpToMessageIndex(second);
+    }
+  }
+
+  Future<void> _scrollToReplyMessage(NIMMessageRefer refer) async {
+    final token = ++_replyJumpToken;
+    bool isCurrent() => mounted && token == _replyJumpToken;
+
+    final clientId = refer.messageClientId;
+    final serverId = refer.messageServerId;
+    if ((clientId == null || clientId.isEmpty) &&
+        !_isValidServerMessageId(serverId)) {
+      return;
+    }
+
+    if (_indexOfReply(clientId: clientId, serverId: serverId) >= 0) {
+      await _revealReplyMessage(
+        clientId: clientId,
+        serverId: serverId,
+        isCurrent: isCurrent,
+      );
+      return;
+    }
+
+    _anchorNavigationInProgress = true;
+    _holdListForReplyJump();
+    try {
+      final message = await _loadReplyTarget(refer);
+      if (!isCurrent() || message == null) {
+        return;
+      }
+      final resolvedClientId = message.messageClientId ?? clientId;
+      final resolvedServerId = message.messageServerId ?? serverId;
+      if (_indexOfReply(
+            clientId: resolvedClientId,
+            serverId: resolvedServerId,
+          ) <
+          0) {
+        await context.read<ChatViewModel>().loadMessageWithAnchor(message);
+        if (!isCurrent()) {
+          return;
+        }
+        await WidgetsBinding.instance.endOfFrame;
+      }
+      if (!isCurrent()) {
+        return;
+      }
+      await _revealReplyMessage(
+        clientId: resolvedClientId,
+        serverId: resolvedServerId,
+        isCurrent: isCurrent,
+      );
+    } finally {
+      if (isCurrent()) {
+        _anchorNavigationInProgress = false;
+        _syncIncomingMessageHoldState(context.read<ChatViewModel>());
       }
     }
   }
@@ -2132,7 +2261,7 @@ class ChatKitMessageListState extends State<ChatKitMessageList>
                                   lastMessage: lastMessage,
                                   popMenuAction: getDefaultPopMenuActions(
                                       widget.popMenuAction),
-                                  scrollToIndex: _scrollToMessageByUUID,
+                                  scrollToIndex: _scrollToReplyMessage,
                                   onTapFailedMessage: _resendMessage,
                                   onTapAvatar: widget.onTapAvatar,
                                   onAvatarLongPress: widget.onAvatarLongPress,

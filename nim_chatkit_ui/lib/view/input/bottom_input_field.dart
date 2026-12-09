@@ -50,6 +50,7 @@ import 'package:nim_chatkit_ui/helper/desktop_sender_label_preferences.dart';
 import 'package:nim_chatkit_ui/helper/permission_dialog_helper.dart';
 import 'package:nim_chatkit_ui/view/ait/ait_manager.dart';
 import 'package:nim_chatkit_ui/view/ait/ait_model.dart';
+import 'package:nim_chatkit_ui/view/input/desktop_image_send_dialog.dart';
 import 'package:nim_chatkit_ui/view/input/emoji/emoji_text.dart';
 import 'package:nim_chatkit_ui/view/input/emoji_panel.dart';
 import 'package:nim_chatkit_ui/view/input/ne_special_text_span_builder.dart';
@@ -1021,7 +1022,8 @@ class BottomInputFieldState extends State<BottomInputField>
               final onTap = action.onTap;
               if (onTap != null) {
                 unawaited(
-                  onTap(context, widget.conversationId, widget.conversationType),
+                  onTap(
+                      context, widget.conversationId, widget.conversationType),
                 );
               }
             },
@@ -1743,7 +1745,6 @@ class BottomInputFieldState extends State<BottomInputField>
     }
   }
 
-
   Future<void> _handleDesktopPaste() async {
     if (_isHandlingPaste) {
       return;
@@ -1769,25 +1770,20 @@ class BottomInputFieldState extends State<BottomInputField>
         }
       }
       final filePaths = await Pasteboard.files();
-      if (filePaths.isNotEmpty) {
-        bool sent = false;
-        for (final path in filePaths) {
-          if (!_isImageFilePath(path)) {
-            continue;
-          }
-          final file = File(path);
-          if (!file.existsSync()) {
-            continue;
-          }
-          try {
-            final sentCurrent = await _sendClipboardImageFile(file);
-            sent = sent || sentCurrent;
-          } catch (_) {
-            // Ignore individual file failures
-          }
+      String? imagePath;
+      for (final path in filePaths) {
+        if (_isImageFilePath(path)) {
+          imagePath = path;
+          break;
         }
-        if (sent) {
-          return;
+      }
+      if (imagePath != null) {
+        final file = File(imagePath);
+        if (file.existsSync()) {
+          final sent = await _sendClipboardImageFile(file);
+          if (sent) {
+            return;
+          }
         }
       }
     } catch (_) {
@@ -1920,12 +1916,25 @@ class BottomInputFieldState extends State<BottomInputField>
       final file = File(filePath);
       await file.writeAsBytes(bytes, flush: true);
       final uiImage = await _decodeUiImage(bytes);
-      final confirmed = await _showDesktopPastePreviewDialog(
+      final imageWidth = uiImage.width;
+      final imageHeight = uiImage.height;
+      uiImage.dispose();
+      if (!mounted) {
+        unawaited(file.delete());
+        return false;
+      }
+      final confirmed = await showDesktopImageSendDialog(
+        context: context,
         bytes: bytes,
-        width: uiImage.width,
-        height: uiImage.height,
+        width: imageWidth,
+        height: imageHeight,
+        title: _buildDesktopPasteDialogTitle(),
       );
-      if (!confirmed) {
+      if (confirmed == null) {
+        unawaited(file.delete());
+        return false;
+      }
+      if (!mounted) {
         unawaited(file.delete());
         return false;
       }
@@ -1938,9 +1947,10 @@ class BottomInputFieldState extends State<BottomInputField>
       _viewModel.sendImageMessage(
         file.path,
         fileName,
-        uiImage.width,
-        uiImage.height,
+        imageWidth,
+        imageHeight,
         imageType: imageType,
+        caption: confirmed.caption,
       );
       if (allowance > 0) {
         _startSpeakIntervalCountdown(allowance);
@@ -1956,12 +1966,20 @@ class BottomInputFieldState extends State<BottomInputField>
     try {
       final bytes = await file.readAsBytes();
       final uiImage = await _decodeUiImage(bytes);
-      final confirmed = await _showDesktopPastePreviewDialog(
+      final imageWidth = uiImage.width;
+      final imageHeight = uiImage.height;
+      uiImage.dispose();
+      if (!mounted) {
+        return false;
+      }
+      final confirmed = await showDesktopImageSendDialog(
+        context: context,
         bytes: bytes,
-        width: uiImage.width,
-        height: uiImage.height,
+        width: imageWidth,
+        height: imageHeight,
+        title: _buildDesktopPasteDialogTitle(),
       );
-      if (!confirmed) {
+      if (confirmed == null || !mounted) {
         return false;
       }
       final fileName = _fileNameFromPath(file.path);
@@ -1973,9 +1991,10 @@ class BottomInputFieldState extends State<BottomInputField>
       _viewModel.sendImageMessage(
         file.path,
         fileName,
-        uiImage.width,
-        uiImage.height,
+        imageWidth,
+        imageHeight,
         imageType: imageType,
+        caption: confirmed.caption,
       );
       if (allowance > 0) {
         _startSpeakIntervalCountdown(allowance);
@@ -2008,149 +2027,6 @@ class BottomInputFieldState extends State<BottomInputField>
         ),
       ),
     );
-  }
-
-  Future<bool> _showDesktopPastePreviewDialog({
-    required Uint8List bytes,
-    required int width,
-    required int height,
-  }) async {
-    if (!mounted) {
-      return false;
-    }
-    final title = _buildDesktopPasteDialogTitle();
-    final theme = Theme.of(context);
-    final cancelText = S.of(context).messageCancel;
-    final sendText = S.of(context).chatMessageSendAction;
-    return await showDialog<bool>(
-          context: context,
-          barrierDismissible: false,
-          builder: (dialogContext) {
-            final viewSize = MediaQuery.sizeOf(dialogContext);
-            final horizontalInset =
-                min(160.0, max(16.0, viewSize.width * 0.12));
-            final verticalInset = min(120.0, max(12.0, viewSize.height * 0.06));
-            final dialogMaxHeight =
-                max(220.0, viewSize.height - verticalInset * 2);
-            return _wrapDesktopSendShortcut(
-              dialogContext,
-              Dialog(
-                insetPadding: EdgeInsets.symmetric(
-                  horizontal: horizontalInset,
-                  vertical: verticalInset,
-                ),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(18),
-                ),
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    maxWidth: 460,
-                    maxHeight: dialogMaxHeight,
-                  ),
-                  child: LayoutBuilder(builder: (context, constraints) {
-                    final imageMaxHeight =
-                        min(360.0, max(120.0, constraints.maxHeight - 190));
-                    return SingleChildScrollView(
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: Text(
-                                    title,
-                                    style: const TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.w600,
-                                      color: Color(0xFF111927),
-                                    ),
-                                  ),
-                                ),
-                                IconButton(
-                                  splashRadius: 18,
-                                  icon: const Icon(
-                                    Icons.close,
-                                    size: 18,
-                                    color: Color(0xFF9CA3AF),
-                                  ),
-                                  onPressed: () =>
-                                      Navigator.of(dialogContext).pop(false),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 12),
-                            Container(
-                              width: double.infinity,
-                              constraints: BoxConstraints(
-                                minHeight: 120,
-                                maxHeight: imageMaxHeight,
-                              ),
-                              padding: const EdgeInsets.all(8),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFF5F6FA),
-                                borderRadius: BorderRadius.circular(12),
-                                border:
-                                    Border.all(color: const Color(0xFFE5E7EB)),
-                              ),
-                              child: Center(
-                                child: AspectRatio(
-                                  aspectRatio:
-                                      _normalizedImageRatio(width, height),
-                                  child: ClipRRect(
-                                    borderRadius: BorderRadius.circular(8),
-                                    child: Image.memory(
-                                      bytes,
-                                      fit: BoxFit.contain,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: 20),
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: OutlinedButton(
-                                    onPressed: () =>
-                                        Navigator.of(dialogContext).pop(false),
-                                    style: OutlinedButton.styleFrom(
-                                      padding: const EdgeInsets.symmetric(
-                                        vertical: 12,
-                                      ),
-                                    ),
-                                    child: Text(cancelText),
-                                  ),
-                                ),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: FilledButton(
-                                    onPressed: () =>
-                                        Navigator.of(dialogContext).pop(true),
-                                    style: FilledButton.styleFrom(
-                                      backgroundColor: theme.primaryColor,
-                                      padding: const EdgeInsets.symmetric(
-                                        vertical: 12,
-                                      ),
-                                    ),
-                                    child: Text(sendText),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-                    );
-                  }),
-                ),
-              ),
-            );
-          },
-        ) ??
-        false;
   }
 
   Future<bool> _showDesktopVideoSendConfirmDialog({
@@ -2595,14 +2471,6 @@ class BottomInputFieldState extends State<BottomInputField>
     return '$prefix $chatName';
   }
 
-  double _normalizedImageRatio(int width, int height) {
-    if (width <= 0 || height <= 0) {
-      return 1;
-    }
-    final ratio = width / height;
-    return ratio.clamp(0.6, 1.6).toDouble();
-  }
-
   bool _isImageFilePath(String path) {
     final lower = path.toLowerCase();
     const suffixes = ['.png', '.jpg', '.jpeg', '.bmp', '.gif', '.webp'];
@@ -2691,44 +2559,22 @@ class BottomInputFieldState extends State<BottomInputField>
     }
     try {
       final FilePickerResult? result = await FilePicker.platform.pickFiles(
-        allowMultiple: true,
+        allowMultiple: false,
         type: FileType.image,
       );
       if (result == null || result.files.isEmpty) {
         return;
       }
-      for (final file in result.files) {
-        final path = file.path;
-        if (path == null) {
-          continue;
-        }
-        final imageFile = File(path);
-        if (!imageFile.existsSync()) {
-          continue;
-        }
-        try {
-          final bytes = await imageFile.readAsBytes();
-          final uiImage = await _decodeUiImage(bytes);
-          final imageType = _imageExtensionFromPath(imageFile.path);
-          final int? allowance = _prepareSpeakIntervalAllowance();
-          if (allowance == null) {
-            return;
-          }
-          _viewModel.sendImageMessage(
-            imageFile.path,
-            _fileNameFromPath(imageFile.path),
-            uiImage.width,
-            uiImage.height,
-            imageType: imageType,
-          );
-          if (allowance > 0) {
-            _startSpeakIntervalCountdown(allowance);
-            return;
-          }
-        } catch (_) {
-          ChatToast.toast(S.of(context).chatMessageNonsupport);
-        }
+      final file = result.files.first;
+      final path = file.path;
+      if (path == null) {
+        return;
       }
+      final imageFile = File(path);
+      if (!imageFile.existsSync()) {
+        return;
+      }
+      await _sendClipboardImageFile(imageFile);
     } finally {
       _releaseDesktopMediaPicker();
     }
@@ -2880,23 +2726,36 @@ class BottomInputFieldState extends State<BottomInputField>
       return;
     }
 
+    XFile? firstImage;
+    final otherFiles = <XFile>[];
     for (final xFile in files) {
-      final file = File(xFile.path);
-      if (!file.existsSync()) {
-        continue;
-      }
-
-      // Check if it's an image
       if (_isImageFilePath(xFile.path)) {
+        firstImage ??= xFile;
+      } else {
+        otherFiles.add(xFile);
+      }
+    }
+    if (firstImage != null) {
+      final imageFile = File(firstImage.path);
+      if (imageFile.existsSync()) {
         try {
-          final sent = await _sendClipboardImageFile(file);
+          final sent = await _sendClipboardImageFile(imageFile);
           if (sent && _speakIntervalRemain > 0) {
             return;
           }
         } catch (_) {
           ChatToast.toast(S.of(context).chatMessageNonsupport);
         }
-      } else if (_isVideoFilePath(xFile.path)) {
+      }
+    }
+
+    for (final xFile in otherFiles) {
+      final file = File(xFile.path);
+      if (!file.existsSync()) {
+        continue;
+      }
+
+      if (_isVideoFilePath(xFile.path)) {
         // Handle video files
         try {
           final overSize =
@@ -3317,6 +3176,16 @@ class BottomInputFieldState extends State<BottomInputField>
           continue;
         }
         try {
+          if (_isDesktopPlatform) {
+            final sentCurrent = await _sendClipboardImageFile(file);
+            if (sentCurrent) {
+              sent = true;
+              if (_speakIntervalRemain > 0) {
+                break;
+              }
+            }
+            continue;
+          }
           final bytes = await file.readAsBytes();
           final uiImage = await _decodeUiImage(bytes);
           final String? imageType = _imageExtensionFromPath(file.path);

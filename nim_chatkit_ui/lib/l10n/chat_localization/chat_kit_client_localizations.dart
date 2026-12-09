@@ -586,6 +586,18 @@ abstract class ChatKitClientLocalizations {
   /// **'[Image]'**
   String get chatMessageBriefImage;
 
+  /// No description provided for @chatSendImageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send Image'**
+  String get chatSendImageTitle;
+
+  /// No description provided for @chatImageCaptionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a caption'**
+  String get chatImageCaptionHint;
+
   /// No description provided for @chatMessageBriefAudio.
   ///
   /// In en, this message translates to:

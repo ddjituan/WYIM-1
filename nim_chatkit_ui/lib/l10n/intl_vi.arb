@@ -166,6 +166,8 @@
 		}
 	},
 	"chatMessageBriefImage": "[Ảnh]",
+	"chatSendImageTitle": "Gửi ảnh",
+	"chatImageCaptionHint": "Thêm chú thích",
 	"chatMessageBriefAudio": "[Âm thanh]",
 	"chatMessageBriefVideo": "[Video]",
 	"chatMessageBriefLocation": "[Vị trí]",
