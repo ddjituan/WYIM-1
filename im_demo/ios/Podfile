@@ -30,6 +30,15 @@ require File.expand_path(File.join('packages', 'flutter_tools', 'bin', 'podhelpe
 
 flutter_ios_podfile_setup
 
+# nim_core_v2 10.10.0 asks for NIMSDK ~> 10.11.10, which is not published.
+# Keep the SDK that Podfile.lock already resolved.
+nim_podspec = File.expand_path('.symlinks/plugins/nim_core_v2/ios/nim_core_v2.podspec', __dir__)
+if File.exist?(nim_podspec)
+  nim_spec = File.read(nim_podspec)
+  patched_nim_spec = nim_spec.gsub("~> 10.11.10", "10.11.5")
+  File.write(nim_podspec, patched_nim_spec) if patched_nim_spec != nim_spec
+end
+
 target 'Runner' do
   use_frameworks!
   use_modular_headers!
