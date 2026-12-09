@@ -112,6 +112,9 @@ class ChatKitClientLocalizationsEn extends ChatKitClientLocalizations {
   String get chatMessageActionCopyData => 'Copy data';
 
   @override
+  String get chatMessageActionCopyText => 'Copy text';
+
+  @override
   String get chatMessageActionCopyMoneyAnalysis => 'Copy analysis data';
 
   @override

@@ -39,6 +39,7 @@
   "chatMessageVideoSaveFail": "Failed to save video",
   "chatMessageActionCopy": "copy",
   "chatMessageActionCopyData": "Copy data",
+  "chatMessageActionCopyText": "Copy text",
   "chatMessageActionCopyMoneyAnalysis": "Copy analysis data",
   "chatMessageCopyMoneyAnalysisSuccess": "Data copied",
   "chatMessageActionSave": "save",

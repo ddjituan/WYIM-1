@@ -118,6 +118,7 @@ class _ChatKitPinMessageItemState extends State<ChatKitPinMessageItem> {
           message: message.nimMessage,
           showOneImage: true,
           showDirection: false,
+          chatUIConfig: widget.chatUIConfig,
         );
       case NIMMessageType.video:
         if (messageItemBuilder?.videoMessageBuilder != null) {

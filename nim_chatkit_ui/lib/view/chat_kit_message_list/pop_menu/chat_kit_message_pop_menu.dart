@@ -30,6 +30,7 @@ import 'package:provider/provider.dart';
 
 import '../../../chat_kit_client.dart';
 import '../../../helper/chat_message_helper.dart';
+import '../../../helper/image_message_caption.dart';
 import '../../../helper/navigation_helper.dart';
 import '../../../model/red_packet_claim_tip.dart';
 import '../../../view_model/chat_view_model.dart';
@@ -40,6 +41,7 @@ class ChatKitMessagePopMenu {
   static const String _kExtensionForbidRecallKey = 'yxForbidMemberRecall';
   static const String copyMessageId = 'copyMessage';
   static const String copyMessageDataId = 'copyMessageData';
+  static const String copyMessageTextId = 'copyMessageText';
   static const String copyMoneyAnalysisDataId = 'copyMoneyAnalysisData';
   static const String saveMessageId = 'saveMessage';
   static const String replyMessageId = 'replyMessage';
@@ -996,6 +998,16 @@ class ChatKitMessagePopMenu {
     return _supportsImageCopy(message);
   }
 
+  bool _showCopyText(ChatUIConfig? config, ChatMessage message) {
+    if (config?.popMenuConfig?.enableCopy == false) {
+      return false;
+    }
+    if (message.nimMessage.messageType != NIMMessageType.image) {
+      return false;
+    }
+    return imageMessageCaption(message.nimMessage)?.isNotEmpty == true;
+  }
+
   bool _showCopyMoneyAnalysis(ChatMessage message) {
     if (!NavigationHelper.isDesktop) {
       return false;
@@ -1343,6 +1355,12 @@ class ChatKitMessagePopMenu {
             "id": copyMessageDataId,
             "icon": "images/ic_chat_copy.svg"
           },
+        if (_showCopyText(config, message))
+          {
+            "label": S.of(context).chatMessageActionCopyText,
+            "id": copyMessageTextId,
+            "icon": "images/ic_chat_copy.svg"
+          },
         if (_showSave(config, message))
           {
             "label": S.of(context).chatMessageActionSave,
@@ -1538,6 +1556,11 @@ class ChatKitMessagePopMenu {
       case copyMessageDataId:
         if (popMenuAction?.onMessageCopyData != null) {
           popMenuAction?.onMessageCopyData!(message);
+        }
+        break;
+      case copyMessageTextId:
+        if (popMenuAction?.onMessageCopyText != null) {
+          popMenuAction?.onMessageCopyText!(message);
         }
         break;
       case copyMoneyAnalysisDataId:
