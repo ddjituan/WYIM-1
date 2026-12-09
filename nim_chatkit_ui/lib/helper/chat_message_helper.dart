@@ -40,6 +40,7 @@ import 'package:nim_chatkit/services/message/chat_message.dart';
 import 'package:nim_chatkit/services/team/team_provider.dart';
 import 'package:nim_chatkit/utils/toast_utils.dart';
 import 'package:nim_chatkit_ui/helper/display_name_extensions.dart';
+import 'package:nim_chatkit_ui/helper/image_message_caption.dart';
 import 'package:nim_teamkit_ui/helper/team_member_message_helper.dart';
 import 'package:nim_chatkit_ui/chat_kit_client.dart';
 import 'package:nim_chatkit_ui/l10n/S.dart';
@@ -668,7 +669,10 @@ class ChatMessageHelper {
         brief = Encrypt.shared.decrypt(message.text ?? '');
         break;
       case NIMMessageType.image:
-        brief = S.of().chatMessageBriefImage;
+        final caption = imageMessageCaption(message);
+        brief = (caption == null || caption.isEmpty)
+            ? S.of().chatMessageBriefImage
+            : caption;
         break;
       case NIMMessageType.audio:
         brief = S.of().chatMessageBriefAudio;

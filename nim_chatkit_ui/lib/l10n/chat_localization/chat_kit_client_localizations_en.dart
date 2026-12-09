@@ -280,6 +280,12 @@ class ChatKitClientLocalizationsEn extends ChatKitClientLocalizations {
   String get chatMessageBriefImage => '[Image]';
 
   @override
+  String get chatSendImageTitle => 'Send Image';
+
+  @override
+  String get chatImageCaptionHint => 'Add a caption';
+
+  @override
   String get chatMessageBriefAudio => '[Audio]';
 
   @override
