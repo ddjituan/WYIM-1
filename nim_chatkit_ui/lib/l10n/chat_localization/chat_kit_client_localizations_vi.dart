@@ -114,6 +114,9 @@ class ChatKitClientLocalizationsVi extends ChatKitClientLocalizations {
   String get chatMessageActionCopyData => 'Sao chép dữ liệu';
 
   @override
+  String get chatMessageActionCopyText => 'Sao chép văn bản';
+
+  @override
   String get chatMessageActionCopyMoneyAnalysis => 'Sao chép dữ liệu phân tích';
 
   @override
