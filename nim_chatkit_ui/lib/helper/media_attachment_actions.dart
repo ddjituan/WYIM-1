@@ -102,6 +102,16 @@ class MediaAttachmentActions {
     }
   }
 
+  static Future<bool> copyMessageTextToClipboard(NIMMessage message) async {
+    final text = message.text;
+    if (text == null || text.isEmpty) {
+      return false;
+    }
+    await Clipboard.setData(ClipboardData(text: text));
+    ChatToast.show(S.of().chatMessageCopySuccess);
+    return true;
+  }
+
   static Future<bool> copyMessageDataToClipboard(NIMMessage message) async {
     if (!NavigationHelper.isDesktop) {
       return false;

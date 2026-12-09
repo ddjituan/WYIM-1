@@ -111,6 +111,9 @@ class ChatKitClientLocalizationsZh extends ChatKitClientLocalizations {
   String get chatMessageActionCopyData => '复制数据';
 
   @override
+  String get chatMessageActionCopyText => '复制文本';
+
+  @override
   String get chatMessageActionCopyMoneyAnalysis => '复制分析数据';
 
   @override
