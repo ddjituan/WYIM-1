@@ -169,6 +169,8 @@
     }
   },
   "chatMessageBriefImage": "[图片]",
+  "chatSendImageTitle": "发送图片",
+  "chatImageCaptionHint": "添加说明",
   "chatMessageBriefAudio": "[语音]",
   "chatMessageBriefVideo": "[视频]",
   "chatMessageBriefLocation": "[地理位置]",

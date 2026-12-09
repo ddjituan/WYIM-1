@@ -148,7 +148,7 @@ class ChatKitMessageItem extends StatefulWidget {
 
   final void Function(ChatMessage message)? onTapFailedMessage;
 
-  final Function(String messageId) scrollToIndex;
+  final void Function(NIMMessageRefer messageRefer) scrollToIndex;
 
   final PopMenuAction? popMenuAction;
 
@@ -574,7 +574,7 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
             },
           ),
           onTap: () {
-            widget.scrollToIndex(messageRefer.messageClientId!);
+            widget.scrollToIndex(messageRefer);
           },
         ));
   }

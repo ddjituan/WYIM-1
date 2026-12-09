@@ -169,6 +169,8 @@
     }
   },
   "chatMessageBriefImage": "[Image]",
+  "chatSendImageTitle": "Send Image",
+  "chatImageCaptionHint": "Add a caption",
   "chatMessageBriefAudio": "[Audio]",
   "chatMessageBriefVideo": "[Video]",
   "chatMessageBriefLocation": "[Location]",

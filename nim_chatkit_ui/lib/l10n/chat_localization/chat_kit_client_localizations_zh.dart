@@ -276,6 +276,12 @@ class ChatKitClientLocalizationsZh extends ChatKitClientLocalizations {
   String get chatMessageBriefImage => '[图片]';
 
   @override
+  String get chatSendImageTitle => '发送图片';
+
+  @override
+  String get chatImageCaptionHint => '添加说明';
+
+  @override
   String get chatMessageBriefAudio => '[语音]';
 
   @override
