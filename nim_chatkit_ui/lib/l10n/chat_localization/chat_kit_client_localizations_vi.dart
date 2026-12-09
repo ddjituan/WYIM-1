@@ -282,6 +282,12 @@ class ChatKitClientLocalizationsVi extends ChatKitClientLocalizations {
   String get chatMessageBriefImage => '[Ảnh]';
 
   @override
+  String get chatSendImageTitle => 'Gửi ảnh';
+
+  @override
+  String get chatImageCaptionHint => 'Thêm chú thích';
+
+  @override
   String get chatMessageBriefAudio => '[Âm thanh]';
 
   @override
