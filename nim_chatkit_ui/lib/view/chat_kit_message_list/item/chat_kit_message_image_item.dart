@@ -2,17 +2,19 @@
 // Use of this source code is governed by a MIT license that can be
 // found in the LICENSE file.
 
-import 'package:common/common.dart';
+import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:nim_chatkit_ui/chat_kit_client.dart';
+import 'package:nim_chatkit_ui/helper/chat_message_helper.dart';
 import 'package:nim_chatkit_ui/helper/image_message_caption.dart';
 import 'package:nim_chatkit_ui/helper/navigation_helper.dart';
 import 'package:nim_chatkit_ui/media/desktop/desktop_picture_viewer.dart';
 import 'package:nim_chatkit_ui/media/picture.dart';
 import 'package:nim_chatkit_ui/view/chat_kit_message_list/widgets/chat_thumb_view.dart';
 import 'package:nim_chatkit_ui/view/chat_kit_message_list/widgets/chat_media_size_helper.dart';
-import 'package:nim_chatkit_ui/view/input/emoji/emoji_text.dart';
 import 'package:nim_core_v2/nim_core.dart';
 import 'package:provider/provider.dart';
 
@@ -26,11 +28,17 @@ class ChatKitMessageImageItem extends StatefulWidget {
   //是否显示方向
   final bool showDirection;
 
+  final ChatUIConfig? chatUIConfig;
+
+  final void Function(Offset?)? onSecondaryTap;
+
   const ChatKitMessageImageItem(
       {Key? key,
       required this.message,
       this.showOneImage = false,
-      this.showDirection = true})
+      this.showDirection = true,
+      this.chatUIConfig,
+      this.onSecondaryTap})
       : super(key: key);
 
   @override
@@ -39,11 +47,19 @@ class ChatKitMessageImageItem extends StatefulWidget {
 
 class ChatKitMessageImageState extends State<ChatKitMessageImageItem> {
   late bool _isReceive;
+  final FocusNode _desktopFocusNode =
+      FocusNode(debugLabel: 'chat_image_caption_focus');
 
   @override
   void initState() {
     super.initState();
     _isReceive = widget.message.isSelf == false;
+  }
+
+  @override
+  void dispose() {
+    _desktopFocusNode.dispose();
+    super.dispose();
   }
 
   bool get _isDesktopPlatform {
@@ -165,48 +181,78 @@ class ChatKitMessageImageState extends State<ChatKitMessageImageItem> {
   }
 
   List<InlineSpan> _captionSpans(String text) {
-    const style = TextStyle(
-      fontSize: 14,
-      height: 1.4,
-      color: Color(0xFF333333),
-    );
     final matches = RegExp(r'\[[^\[]{1,10}\]').allMatches(text);
-    if (matches.isEmpty) {
-      return [TextSpan(text: text, style: style)];
+    dynamic remoteExtension;
+    final extensionText = widget.message.serverExtension;
+    if (extensionText?.isNotEmpty == true) {
+      try {
+        remoteExtension = jsonDecode(extensionText!);
+      } catch (_) {}
     }
     final spans = <InlineSpan>[];
+    void addText(String value, int start, {int? end}) {
+      spans.addAll(
+        ChatMessageHelper.buildTextSpansWithPhoneAndUrlDetection(
+          context,
+          widget.message.isSelf ?? false,
+          value,
+          start,
+          end: end,
+          chatUIConfig: widget.chatUIConfig,
+          remoteExtension: remoteExtension,
+        ),
+      );
+    }
+
+    if (matches.isEmpty) {
+      addText(text, 0);
+      return spans;
+    }
     var preIndex = 0;
     for (final match in matches) {
       if (match.start > preIndex) {
-        spans.add(TextSpan(
-          text: text.substring(preIndex, match.start),
-          style: style,
-        ));
+        addText(text.substring(preIndex, match.start), preIndex,
+            end: match.start);
       }
       final tag = match.group(0);
-      final emoji = EmojiUtil.instance.emojiMap[tag ?? ''];
-      if (emoji != null) {
-        spans.add(WidgetSpan(
-          alignment: PlaceholderAlignment.middle,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 1),
-            child: CommonImage.asset(
-              emoji.source,
-              package: kPackage,
-              width: 18,
-              height: 18,
-            ),
-          ),
-        ));
-      } else if (tag != null && tag.isNotEmpty) {
-        spans.add(TextSpan(text: tag, style: style));
+      final span = ChatMessageHelper.imageSpan(tag);
+      if (span != null) {
+        spans.add(span);
+      } else if (tag?.isNotEmpty == true) {
+        addText(tag!, 0);
       }
       preIndex = match.end;
     }
     if (preIndex < text.length) {
-      spans.add(TextSpan(text: text.substring(preIndex), style: style));
+      addText(text.substring(preIndex), preIndex);
     }
     return spans;
+  }
+
+  Widget _buildCaption(String caption) {
+    final spans = TextSpan(children: _captionSpans(caption));
+    if (!NavigationHelper.isDesktop) {
+      return Text.rich(spans);
+    }
+    return Listener(
+      behavior: HitTestBehavior.translucent,
+      onPointerDown: (event) {
+        if (event.kind == PointerDeviceKind.mouse &&
+            event.buttons == kSecondaryMouseButton) {
+          widget.onSecondaryTap?.call(event.position);
+        }
+      },
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => _desktopFocusNode.requestFocus(),
+        child: SelectableText.rich(
+          spans,
+          focusNode: _desktopFocusNode,
+          enableInteractiveSelection: true,
+          contextMenuBuilder: (context, state) => const SizedBox.shrink(),
+        ),
+      ),
+    );
   }
 
   @override
@@ -244,7 +290,7 @@ class ChatKitMessageImageState extends State<ChatKitMessageImageItem> {
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
-              child: Text.rich(TextSpan(children: _captionSpans(caption))),
+              child: _buildCaption(caption),
             ),
           ],
         ),

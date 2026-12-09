@@ -656,7 +656,13 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
         if (messageItemBuilder?.imageMessageBuilder != null) {
           return messageItemBuilder!.imageMessageBuilder!(message.nimMessage);
         }
-        return ChatKitMessageImageItem(message: message.nimMessage);
+        return ChatKitMessageImageItem(
+          message: message.nimMessage,
+          chatUIConfig: widget.chatUIConfig,
+          onSecondaryTap: NavigationHelper.isDesktop
+              ? (position) => _onMessageMenuRequest(context, position)
+              : null,
+        );
       case NIMMessageType.video:
         if (messageItemBuilder?.videoMessageBuilder != null) {
           return messageItemBuilder!.videoMessageBuilder!(message.nimMessage);

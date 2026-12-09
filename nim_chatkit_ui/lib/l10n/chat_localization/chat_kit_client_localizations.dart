@@ -297,6 +297,12 @@ abstract class ChatKitClientLocalizations {
   /// **'Copy data'**
   String get chatMessageActionCopyData;
 
+  /// No description provided for @chatMessageActionCopyText.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy text'**
+  String get chatMessageActionCopyText;
+
   /// No description provided for @chatMessageActionCopyMoneyAnalysis.
   ///
   /// In en, this message translates to:
