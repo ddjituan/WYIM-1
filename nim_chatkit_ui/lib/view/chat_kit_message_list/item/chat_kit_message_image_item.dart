@@ -7,6 +7,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:nim_chatkit_ui/chat_kit_client.dart';
 import 'package:nim_chatkit_ui/helper/chat_message_helper.dart';
 import 'package:nim_chatkit_ui/helper/image_message_caption.dart';
@@ -15,6 +16,7 @@ import 'package:nim_chatkit_ui/media/desktop/desktop_picture_viewer.dart';
 import 'package:nim_chatkit_ui/media/picture.dart';
 import 'package:nim_chatkit_ui/view/chat_kit_message_list/widgets/chat_thumb_view.dart';
 import 'package:nim_chatkit_ui/view/chat_kit_message_list/widgets/chat_media_size_helper.dart';
+import 'package:nim_chatkit_ui/view/input/emoji/emoji_text.dart';
 import 'package:nim_core_v2/nim_core.dart';
 import 'package:provider/provider.dart';
 
@@ -49,11 +51,14 @@ class ChatKitMessageImageState extends State<ChatKitMessageImageItem> {
   late bool _isReceive;
   final FocusNode _desktopFocusNode =
       FocusNode(debugLabel: 'chat_image_caption_focus');
+  TextSelection? _captionSelection;
+  _CaptionPlainMap? _captionMap;
 
   @override
   void initState() {
     super.initState();
     _isReceive = widget.message.isSelf == false;
+    _desktopFocusNode.onKeyEvent = _handleCaptionKey;
   }
 
   @override
@@ -231,6 +236,7 @@ class ChatKitMessageImageState extends State<ChatKitMessageImageItem> {
 
   Widget _buildCaption(String caption) {
     final spans = TextSpan(children: _captionSpans(caption));
+    _captionMap = _CaptionPlainMap.fromCaption(caption);
     if (!NavigationHelper.isDesktop) {
       return Text.rich(spans);
     }
@@ -249,6 +255,9 @@ class ChatKitMessageImageState extends State<ChatKitMessageImageItem> {
           spans,
           focusNode: _desktopFocusNode,
           enableInteractiveSelection: true,
+          onSelectionChanged: (selection, cause) {
+            _captionSelection = selection;
+          },
           contextMenuBuilder: (context, state) => const SizedBox.shrink(),
         ),
       ),
@@ -298,6 +307,32 @@ class ChatKitMessageImageState extends State<ChatKitMessageImageItem> {
     );
   }
 
+  KeyEventResult _handleCaptionKey(FocusNode node, KeyEvent event) {
+    if (event is! KeyDownEvent) {
+      return KeyEventResult.ignored;
+    }
+    final isCopy = event.logicalKey == LogicalKeyboardKey.keyC &&
+        (HardwareKeyboard.instance.isControlPressed ||
+            HardwareKeyboard.instance.isMetaPressed);
+    if (!isCopy) {
+      return KeyEventResult.ignored;
+    }
+    final selection = _captionSelection;
+    final map = _captionMap;
+    if (selection == null ||
+        !selection.isValid ||
+        selection.isCollapsed ||
+        map == null) {
+      return KeyEventResult.ignored;
+    }
+    final text = map.slice(selection.start, selection.end);
+    if (text.isEmpty) {
+      return KeyEventResult.ignored;
+    }
+    Clipboard.setData(ClipboardData(text: text));
+    return KeyEventResult.handled;
+  }
+
   Size _resolveDisplaySize(BuildContext context) {
     final attachment = widget.message.attachment;
     double? width;
@@ -308,5 +343,59 @@ class ChatKitMessageImageState extends State<ChatKitMessageImageItem> {
     }
     return ChatMediaSizeHelper.resolve(
         context: context, width: width, height: height);
+  }
+}
+
+/// 选中复制时，表情图片在纯文本里只占一个占位符。
+/// 这里把它映射回说明原文里的 `[微笑]` 这类标签。
+class _CaptionPlainMap {
+  _CaptionPlainMap(this.starts, this.ends, this.original);
+
+  final List<int> starts;
+  final List<int> ends;
+  final String original;
+
+  static final RegExp _emojiTag = RegExp(r'\[[^\[]{1,10}\]');
+
+  factory _CaptionPlainMap.fromCaption(String text) {
+    final starts = <int>[];
+    final ends = <int>[];
+    var cursor = 0;
+    void addChars(int from, int to) {
+      for (var i = from; i < to; i++) {
+        starts.add(i);
+        ends.add(i + 1);
+      }
+    }
+
+    for (final match in _emojiTag.allMatches(text)) {
+      if (match.start > cursor) {
+        addChars(cursor, match.start);
+      }
+      final tag = match.group(0) ?? '';
+      if (EmojiUtil.instance.emojiMap.containsKey(tag)) {
+        starts.add(match.start);
+        ends.add(match.end);
+      } else {
+        addChars(match.start, match.end);
+      }
+      cursor = match.end;
+    }
+    if (cursor < text.length) {
+      addChars(cursor, text.length);
+    }
+    return _CaptionPlainMap(starts, ends, text);
+  }
+
+  String slice(int start, int end) {
+    if (starts.isEmpty || start >= end) {
+      return '';
+    }
+    final safeStart = start.clamp(0, starts.length - 1);
+    final safeEnd = (end - 1).clamp(0, ends.length - 1);
+    if (safeEnd < safeStart) {
+      return '';
+    }
+    return original.substring(starts[safeStart], ends[safeEnd]);
   }
 }
