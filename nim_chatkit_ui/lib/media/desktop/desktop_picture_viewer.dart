@@ -23,6 +23,7 @@ import 'package:photo_view/photo_view_gallery.dart';
 import 'package:yunxin_alog/yunxin_alog.dart';
 
 import '../../chat_kit_client.dart';
+import '../../helper/image_message_caption.dart';
 import '../../helper/media_attachment_actions.dart';
 
 class DesktopPictureViewer extends StatefulWidget {
@@ -342,6 +343,11 @@ class _DesktopPictureViewerState extends State<DesktopPictureViewer> {
           value: 'copyData',
           child: Text(S.of(context).chatMessageActionCopyData),
         ),
+        if (imageMessageCaption(chatMessage.nimMessage)?.isNotEmpty == true)
+          PopupMenuItem<String>(
+            value: 'copyText',
+            child: Text(S.of(context).chatMessageActionCopyText),
+          ),
         PopupMenuItem<String>(
           value: 'save',
           child: Text(S.of(context).chatMessageActionSave),
@@ -355,6 +361,11 @@ class _DesktopPictureViewerState extends State<DesktopPictureViewer> {
       } else if (value == 'copyData') {
         unawaited(
           MediaAttachmentActions.copyMessageDataToClipboard(
+              chatMessage.nimMessage),
+        );
+      } else if (value == 'copyText') {
+        unawaited(
+          MediaAttachmentActions.copyMessageTextToClipboard(
               chatMessage.nimMessage),
         );
       } else if (value == 'save') {
@@ -519,6 +530,11 @@ class _DesktopPictureViewerState extends State<DesktopPictureViewer> {
       },
       onMessageCopyData: (chatMessage) {
         unawaited(MediaAttachmentActions.copyMessageDataToClipboard(
+            chatMessage.nimMessage));
+        return true;
+      },
+      onMessageCopyText: (chatMessage) {
+        unawaited(MediaAttachmentActions.copyMessageTextToClipboard(
             chatMessage.nimMessage));
         return true;
       },

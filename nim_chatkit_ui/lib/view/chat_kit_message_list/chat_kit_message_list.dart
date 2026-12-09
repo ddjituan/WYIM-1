@@ -564,6 +564,21 @@ class ChatKitMessageListState extends State<ChatKitMessageList>
     return true;
   }
 
+  bool _onMessageCopyText(ChatMessage message) {
+    var customActions = widget.popMenuAction;
+    if (customActions?.onMessageCopyText != null &&
+        customActions!.onMessageCopyText!(message)) {
+      return true;
+    }
+    final text = message.nimMessage.text;
+    if (text == null || text.isEmpty) {
+      return false;
+    }
+    unawaited(
+        MediaAttachmentActions.copyMessageTextToClipboard(message.nimMessage));
+    return true;
+  }
+
   bool _onMessageCopyMoneyAnalysis(ChatMessage message) {
     final customActions = widget.popMenuAction;
     if (customActions?.onMessageCopyMoneyAnalysis != null &&
@@ -1964,6 +1979,7 @@ class ChatKitMessageListState extends State<ChatKitMessageList>
     PopMenuAction actions = PopMenuAction();
     actions.onMessageCopy = _onMessageCopy;
     actions.onMessageCopyData = _onMessageCopyData;
+    actions.onMessageCopyText = _onMessageCopyText;
     actions.onMessageCopyMoneyAnalysis = _onMessageCopyMoneyAnalysis;
     actions.onMessageSave = _onMessageSave;
     actions.onMessageReply = _onMessageReply;

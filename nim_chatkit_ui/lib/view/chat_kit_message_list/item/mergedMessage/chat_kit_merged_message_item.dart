@@ -89,6 +89,7 @@ class _ChatKitMergedMessageItemState extends State<ChatKitMergedMessageItem> {
           message: message,
           showOneImage: true,
           showDirection: false,
+          chatUIConfig: widget.chatUIConfig,
         );
       case NIMMessageType.video:
         if (messageItemBuilder?.videoMessageBuilder != null) {

@@ -9,6 +9,8 @@ class PopMenuAction {
 
   bool Function(ChatMessage message)? onMessageCopyData;
 
+  bool Function(ChatMessage message)? onMessageCopyText;
+
   bool Function(ChatMessage message)? onMessageCopyMoneyAnalysis;
 
   bool Function(ChatMessage message)? onMessageSave;
@@ -49,6 +51,7 @@ class PopMenuAction {
       {this.onMessageCollect,
       this.onMessageCopy,
       this.onMessageCopyData,
+      this.onMessageCopyText,
       this.onMessageCopyMoneyAnalysis,
       this.onMessageSave,
       this.onMessageReply,
