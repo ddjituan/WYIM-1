@@ -24,6 +24,7 @@ import 'package:nim_chatkit_ui/helper/chat_draft_store.dart';
 import 'package:nim_chatkit_ui/helper/navigation_helper.dart';
 import 'package:netease_plugin_core_kit/netease_plugin_core_kit.dart';
 import 'package:nim_chatkit_ui/helper/chat_message_helper.dart';
+import 'package:nim_chatkit_ui/helper/image_message_caption.dart';
 import 'package:nim_chatkit_ui/helper/chat_message_user_helper.dart';
 import 'package:nim_chatkit_ui/l10n/S.dart' as chat_l10n;
 import 'package:nim_chatkit_ui/l10n/chat_localization/chat_kit_client_localizations.dart';
@@ -183,7 +184,8 @@ class _ConversationLastMessagePreviewHostState
   }
 
   @override
-  void didUpdateWidget(covariant _ConversationLastMessagePreviewHost oldWidget) {
+  void didUpdateWidget(
+      covariant _ConversationLastMessagePreviewHost oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.conversationId != widget.conversationId) {
       _info = _LastMessagePreviewCache.read(widget.conversationId);
@@ -212,8 +214,8 @@ class _ConversationLastMessagePreviewHostState
 
   @override
   Widget build(BuildContext context) {
-    final messageInfo = _info ??
-        const _LastMessageInfo(content: '', isSystemAccount: false);
+    final messageInfo =
+        _info ?? const _LastMessageInfo(content: '', isSystemAccount: false);
     return widget.builder(context, messageInfo);
   }
 }
@@ -270,11 +272,9 @@ class ConversationItem extends StatelessWidget {
       bool isHideSenderName = false;
       RevokeCustomMessageData? revokeMessage;
       try {
-        final raw = previewMessage?.attachment?.raw ??
-            lastMsg?.attachment?.raw ??
-            '{}';
-        revokeMessage = RevokeCustomMessageData.fromPayloadMap(
-            jsonDecode(raw));
+        final raw =
+            previewMessage?.attachment?.raw ?? lastMsg?.attachment?.raw ?? '{}';
+        revokeMessage = RevokeCustomMessageData.fromPayloadMap(jsonDecode(raw));
       } catch (e) {}
       if (revokeMessage != null) {
         final userInfo = getIt<IMLoginService>().userInfo;
@@ -382,8 +382,7 @@ class ConversationItem extends StatelessWidget {
     }
 
     final accountId = getIt<IMLoginService>().userInfo?.accountId ?? '';
-    final pendingForMe =
-        accountId.isNotEmpty && money.canTakeAction(accountId);
+    final pendingForMe = accountId.isNotEmpty && money.canTakeAction(accountId);
     final l10n = chat_l10n.S.of(context) as ChatKitClientLocalizations;
 
     if (money.isRedPacket) {
@@ -406,10 +405,8 @@ class ConversationItem extends StatelessWidget {
     }
 
     if (money.isTransfer) {
-      final isSender =
-          accountId.isNotEmpty && money.senderId == accountId;
-      final isReceiver =
-          accountId.isNotEmpty && money.receiverId == accountId;
+      final isSender = accountId.isNotEmpty && money.senderId == accountId;
+      final isReceiver = accountId.isNotEmpty && money.receiverId == accountId;
       final isGroupTransfer = money.transferTeamId?.isNotEmpty == true ||
           money.transferSubType == MoneyApiService.transferTypeGroup;
       final isObserver = isGroupTransfer && !isSender && !isReceiver;
@@ -480,8 +477,7 @@ class ConversationItem extends StatelessWidget {
       return null;
     }
     final l10n = chat_l10n.S.of(context) as ChatKitClientLocalizations;
-    final teamId =
-        _isGroupConversation ? conversationInfo.targetId : null;
+    final teamId = _isGroupConversation ? conversationInfo.targetId : null;
     String? claimerDisplayName;
     String? packetSenderDisplayName;
     if (viewerId == claimTip.claimerId) {
@@ -565,6 +561,14 @@ class ConversationItem extends StatelessWidget {
       case NIMMessageType.audio:
         return S.of(context).audioMessageType;
       case NIMMessageType.image:
+        final imageMessage = conversationInfo.getLastMessage();
+        final caption = imageCaptionText(
+          text: imageMessage?.text,
+          attachment: imageMessage?.attachment,
+        );
+        if (caption != null && caption.isNotEmpty) {
+          return caption;
+        }
         return S.of(context).imageMessageType;
       case NIMMessageType.video:
         return S.of(context).videoMessageType;
@@ -703,361 +707,361 @@ class ConversationItem extends StatelessWidget {
       loadPreview: () => _getLastMessageInfo(context),
       builder: (context, messageInfo) {
         return ValueListenableBuilder<int>(
-      valueListenable: MoneyPendingStore.instance.revision,
-      builder: (context, _, __) {
-        final pendingAlertPrefix = _resolvePendingAlertPrefix(context);
-          final effectiveAlertPrefix = messageInfo.isDraft
-              ? null
-              : (messageInfo.alertPrefix ??
-                  (messageInfo.suppressStoreAlert
-                      ? null
-                      : pendingAlertPrefix));
-          final showSystemBadge =
-              !_isGroupConversation && messageInfo.isSystemAccount;
-          bool isNormalAccount = (getIt<IMLoginService>().userInfo?.gender ??
-                  CustomUserType.normal) ==
-              CustomUserType.normal;
+          valueListenable: MoneyPendingStore.instance.revision,
+          builder: (context, _, __) {
+            final pendingAlertPrefix = _resolvePendingAlertPrefix(context);
+            final effectiveAlertPrefix = messageInfo.isDraft
+                ? null
+                : (messageInfo.alertPrefix ??
+                    (messageInfo.suppressStoreAlert
+                        ? null
+                        : pendingAlertPrefix));
+            final showSystemBadge =
+                !_isGroupConversation && messageInfo.isSystemAccount;
+            bool isNormalAccount = (getIt<IMLoginService>().userInfo?.gender ??
+                    CustomUserType.normal) ==
+                CustomUserType.normal;
 
-          final text = messageInfo.content;
-          var matches = RegExp("\\[[^\\[]{1,10}\\]").allMatches(text);
-          List<InlineSpan> spans = [];
-          int preIndex = 0;
-          var remoteExtension = null;
-          if (messageInfo.serverExtension?.isNotEmpty == true) {
-            remoteExtension = jsonDecode(messageInfo.serverExtension!);
-          }
-          final scaler = MediaQuery.of(context)
-              .textScaler
-              .clamp(minScaleFactor: 0.95, maxScaleFactor: 1.05);
-          if (matches.isNotEmpty) {
-            for (final match in matches) {
-              if (match.start > preIndex) {
-                spans.addAll(_buildTextSpans(
-                    context, text.substring(preIndex, match.start), preIndex,
-                    end: match.start, remoteExtension: remoteExtension));
+            final text = messageInfo.content;
+            var matches = RegExp("\\[[^\\[]{1,10}\\]").allMatches(text);
+            List<InlineSpan> spans = [];
+            int preIndex = 0;
+            var remoteExtension = null;
+            if (messageInfo.serverExtension?.isNotEmpty == true) {
+              remoteExtension = jsonDecode(messageInfo.serverExtension!);
+            }
+            final scaler = MediaQuery.of(context)
+                .textScaler
+                .clamp(minScaleFactor: 0.95, maxScaleFactor: 1.05);
+            if (matches.isNotEmpty) {
+              for (final match in matches) {
+                if (match.start > preIndex) {
+                  spans.addAll(_buildTextSpans(
+                      context, text.substring(preIndex, match.start), preIndex,
+                      end: match.start, remoteExtension: remoteExtension));
+                }
+                var span = ChatMessageHelper.imageSpan(match.group(0));
+                if (span != null) {
+                  spans.add(span);
+                } else if (match.group(0)?.isNotEmpty == true) {
+                  spans.addAll(_buildTextSpans(context, match.group(0)!, 0,
+                      remoteExtension: remoteExtension));
+                }
+                preIndex = match.end;
               }
-              var span = ChatMessageHelper.imageSpan(match.group(0));
-              if (span != null) {
-                spans.add(span);
-              } else if (match.group(0)?.isNotEmpty == true) {
-                spans.addAll(_buildTextSpans(context, match.group(0)!, 0,
+              if (preIndex < text.length) {
+                spans.addAll(_buildTextSpans(
+                    context, text.substring(preIndex, text.length), preIndex,
                     remoteExtension: remoteExtension));
               }
-              preIndex = match.end;
-            }
-            if (preIndex < text.length) {
-              spans.addAll(_buildTextSpans(
-                  context, text.substring(preIndex, text.length), preIndex,
+            } else {
+              spans.addAll(_buildTextSpans(context, text, 0,
                   remoteExtension: remoteExtension));
             }
-          } else {
-            spans.addAll(_buildTextSpans(context, text, 0,
-                remoteExtension: remoteExtension));
-          }
 
-          return Container(
-            height: conversationItemHeight,
-            padding: const EdgeInsets.only(
-              left: 10,
-            ),
-            color: backgroundColor ??
-                (conversationInfo.isStickTop()
-                    ? Theme.of(context).primaryColor.withOpacity(.1)
-                    : Colors.white),
-            alignment: Alignment.centerLeft,
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                Align(
-                  alignment: Alignment.centerLeft,
-                  widthFactor: avatarSize,
-                  heightFactor: avatarSize,
-                  child: InkWell(
-                    child: Stack(
-                      children: [
-                        CustomAvatar(
-                          avatar: avatar,
-                          name: conversationInfo.getName(),
-                          bgCode: CustomAvatarColor.avatarColor(
-                              content: conversationInfo.targetId),
-                          height: avatarSize,
-                          width: avatarSize,
-                          radius: avatarSize / 2,
-                        ),
-                        if (conversationInfo.conversation.type ==
-                                NIMConversationType.p2p &&
-                            conversationInfo.isOnline == true &&
-                            !isNormalAccount)
-                          Positioned(
-                            bottom: 1,
-                            right: 2,
-                            child: Container(
-                              width: 10,
-                              height: 10,
-                              decoration: BoxDecoration(
-                                color: '#84ED85'.toColor(),
-                                shape: BoxShape.circle,
-                                border:
-                                    Border.all(color: Colors.white, width: 2),
-                              ),
-                            ),
-                          )
-                      ],
-                    ),
-                    onTap: () async {
-                      if (config.avatarClick != null &&
-                          config.avatarClick!(conversationInfo, index)) {
-                        return;
-                      }
-                      await preparePendingPinnedPreviewBeforeEnterChat(
-                          conversationInfo);
-                      ChatNavigationCache.setPendingInitialUnread(
-                          conversationInfo.getUnreadCount());
-                      goToChatPage(
-                        context,
-                        conversationInfo.getConversationId(),
-                        conversationInfo.getConversationType(),
-                      );
-                    },
-                    onLongPress: () {
-                      if (config.avatarLongClick != null &&
-                          config.avatarLongClick!(conversationInfo, index)) {
-                        return;
-                      }
-                    },
-                  ),
-                ),
-                Positioned(
-                  left: 55,
-                  top: 5,
-                  right: 0,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Padding(
-                          padding: EdgeInsets.only(
-                            right: 10,
+            return Container(
+              height: conversationItemHeight,
+              padding: const EdgeInsets.only(
+                left: 10,
+              ),
+              color: backgroundColor ??
+                  (conversationInfo.isStickTop()
+                      ? Theme.of(context).primaryColor.withOpacity(.1)
+                      : Colors.white),
+              alignment: Alignment.centerLeft,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    widthFactor: avatarSize,
+                    heightFactor: avatarSize,
+                    child: InkWell(
+                      child: Stack(
+                        children: [
+                          CustomAvatar(
+                            avatar: avatar,
+                            name: conversationInfo.getName(),
+                            bgCode: CustomAvatarColor.avatarColor(
+                                content: conversationInfo.targetId),
+                            height: avatarSize,
+                            width: avatarSize,
+                            radius: avatarSize / 2,
                           ),
-                          child: LayoutBuilder(
-                            builder: (context, constraints) {
-                              return Row(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Expanded(
-                                    child: Row(
-                                      children: [
-                                        Flexible(
-                                          child: MemberLevelName(
-                                            name: conversationInfo.getName(),
-                                            accountId: conversationInfo
-                                                        .conversation.type ==
-                                                    NIMConversationType.p2p
-                                                ? conversationInfo.targetId
-                                                : null,
-                                            level: messageInfo.userLevel,
-                                            showLevelLabel: false,
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                            forceRedColor: showSystemBadge,
-                                            style: TextStyle(
-                                              fontSize: config.itemTitleSize,
-                                              color: config.itemTitleColor,
-                                              fontWeight: FontWeight.bold,
-                                              height: 1.3,
-                                            ),
-                                          ),
-                                        ),
-                                        if (messageInfo.enterpriseAccount !=
-                                            null) ...[
-                                          const SizedBox(width: 4),
+                          if (conversationInfo.conversation.type ==
+                                  NIMConversationType.p2p &&
+                              conversationInfo.isOnline == true &&
+                              !isNormalAccount)
+                            Positioned(
+                              bottom: 1,
+                              right: 2,
+                              child: Container(
+                                width: 10,
+                                height: 10,
+                                decoration: BoxDecoration(
+                                  color: '#84ED85'.toColor(),
+                                  shape: BoxShape.circle,
+                                  border:
+                                      Border.all(color: Colors.white, width: 2),
+                                ),
+                              ),
+                            )
+                        ],
+                      ),
+                      onTap: () async {
+                        if (config.avatarClick != null &&
+                            config.avatarClick!(conversationInfo, index)) {
+                          return;
+                        }
+                        await preparePendingPinnedPreviewBeforeEnterChat(
+                            conversationInfo);
+                        ChatNavigationCache.setPendingInitialUnread(
+                            conversationInfo.getUnreadCount());
+                        goToChatPage(
+                          context,
+                          conversationInfo.getConversationId(),
+                          conversationInfo.getConversationType(),
+                        );
+                      },
+                      onLongPress: () {
+                        if (config.avatarLongClick != null &&
+                            config.avatarLongClick!(conversationInfo, index)) {
+                          return;
+                        }
+                      },
+                    ),
+                  ),
+                  Positioned(
+                    left: 55,
+                    top: 5,
+                    right: 0,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Padding(
+                            padding: EdgeInsets.only(
+                              right: 10,
+                            ),
+                            child: LayoutBuilder(
+                              builder: (context, constraints) {
+                                return Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Expanded(
+                                      child: Row(
+                                        children: [
                                           Flexible(
-                                            child: Text(
-                                              '@${messageInfo.enterpriseAccount!.enterprise}',
+                                            child: MemberLevelName(
+                                              name: conversationInfo.getName(),
+                                              accountId: conversationInfo
+                                                          .conversation.type ==
+                                                      NIMConversationType.p2p
+                                                  ? conversationInfo.targetId
+                                                  : null,
+                                              level: messageInfo.userLevel,
+                                              showLevelLabel: false,
                                               maxLines: 1,
                                               overflow: TextOverflow.ellipsis,
+                                              forceRedColor: showSystemBadge,
                                               style: TextStyle(
-                                                fontSize: 14,
-                                                color: const Color(0xfff29b4d),
+                                                fontSize: config.itemTitleSize,
+                                                color: config.itemTitleColor,
+                                                fontWeight: FontWeight.bold,
+                                                height: 1.3,
                                               ),
                                             ),
                                           ),
+                                          if (messageInfo.enterpriseAccount !=
+                                              null) ...[
+                                            const SizedBox(width: 4),
+                                            Flexible(
+                                              child: Text(
+                                                '@${messageInfo.enterpriseAccount!.enterprise}',
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: TextStyle(
+                                                  fontSize: 14,
+                                                  color:
+                                                      const Color(0xfff29b4d),
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                          if (showSystemBadge) ...[
+                                            const SizedBox(width: 4),
+                                            CommonSvgPicture.asset(
+                                              'images/admin.svg',
+                                              package: 'nim_chatkit_ui',
+                                              width: 20,
+                                              height: 20,
+                                            ),
+                                          ]
                                         ],
-                                        if (showSystemBadge) ...[
-                                          const SizedBox(width: 4),
-                                          CommonSvgPicture.asset(
-                                            'images/admin.svg',
-                                            package: 'nim_chatkit_ui',
-                                            width: 20,
-                                            height: 20,
-                                          ),
-                                        ]
-                                      ],
+                                      ),
                                     ),
-                                  ),
-                                  const SizedBox(width: 6),
-                                  Text(
-                                    conversationInfo.getFormatTime(),
-                                    style: TextStyle(
-                                        fontSize: config.itemDateSize,
-                                        color: config.itemDateColor),
-                                  )
-                                ],
-                              );
-                            },
-                          )),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                if (_isGroupConversation &&
-                                    (messageInfo.senderName?.isNotEmpty ==
-                                        true))
-                                  Padding(
-                                    padding: const EdgeInsets.only(right: 70),
-                                    child: Text(
-                                      messageInfo.senderName!,
-                                      overflow: TextOverflow.ellipsis,
-                                      maxLines: 1,
-                                      textScaler: scaler,
+                                    const SizedBox(width: 6),
+                                    Text(
+                                      conversationInfo.getFormatTime(),
                                       style: TextStyle(
-                                        fontSize: config.itemContentSize,
-                                        color: config.itemTitleColor,
-                                        fontWeight: FontWeight.w500,
-                                        height: 1.3,
+                                          fontSize: config.itemDateSize,
+                                          color: config.itemDateColor),
+                                    )
+                                  ],
+                                );
+                              },
+                            )),
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  if (_isGroupConversation &&
+                                      (messageInfo.senderName?.isNotEmpty ==
+                                          true))
+                                    Padding(
+                                      padding: const EdgeInsets.only(right: 70),
+                                      child: Text(
+                                        messageInfo.senderName!,
+                                        overflow: TextOverflow.ellipsis,
+                                        maxLines: 1,
+                                        textScaler: scaler,
+                                        style: TextStyle(
+                                          fontSize: config.itemContentSize,
+                                          color: config.itemTitleColor,
+                                          fontWeight: FontWeight.w500,
+                                          height: 1.3,
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                Text.rich(
-                                  TextSpan(children: [
-                                    if (messageInfo.isDraft)
-                                      TextSpan(
-                                        text: '${S.of(context).draftPrefix} ',
-                                        style: TextStyle(
-                                          fontSize: config.itemContentSize,
-                                          color: Colors.red,
-                                          height: 1.3,
+                                  Text.rich(
+                                    TextSpan(children: [
+                                      if (messageInfo.isDraft)
+                                        TextSpan(
+                                          text: '${S.of(context).draftPrefix} ',
+                                          style: TextStyle(
+                                            fontSize: config.itemContentSize,
+                                            color: Colors.red,
+                                            height: 1.3,
+                                          ),
                                         ),
-                                      ),
-                                    if (conversationInfo.haveBeenAit &&
-                                        (conversationInfo
-                                                    .conversation.unreadCount ??
-                                                0) >
-                                            0)
-                                      TextSpan(
-                                        text: S.of(context).somebodyAitMe,
-                                        style: TextStyle(
-                                          fontSize: config.itemContentSize,
-                                          color: config.itemAitTextColor,
-                                          height: 1.3,
+                                      if (conversationInfo.haveBeenAit &&
+                                          (conversationInfo.conversation
+                                                      .unreadCount ??
+                                                  0) >
+                                              0)
+                                        TextSpan(
+                                          text: S.of(context).somebodyAitMe,
+                                          style: TextStyle(
+                                            fontSize: config.itemContentSize,
+                                            color: config.itemAitTextColor,
+                                            height: 1.3,
+                                          ),
                                         ),
-                                      ),
-                                    if (effectiveAlertPrefix
-                                            ?.isNotEmpty ==
-                                        true)
-                                      TextSpan(
-                                        text: '$effectiveAlertPrefix ',
-                                        style: const TextStyle(
-                                          fontSize: 16,
-                                          color: Color(0xFFFA5151),
-                                          height: 1.3,
-                                          fontWeight: FontWeight.w500,
+                                      if (effectiveAlertPrefix?.isNotEmpty ==
+                                          true)
+                                        TextSpan(
+                                          text: '$effectiveAlertPrefix ',
+                                          style: const TextStyle(
+                                            fontSize: 16,
+                                            color: Color(0xFFFA5151),
+                                            height: 1.3,
+                                            fontWeight: FontWeight.w500,
+                                          ),
                                         ),
-                                      ),
-                                    ...spans
-                                  ]),
-                                  overflow: TextOverflow.ellipsis,
-                                  maxLines: 1,
-                                  textScaler: scaler,
-                                ),
-                              ],
-                            ),
-                          ),
-                          if (conversationInfo.isMute())
-                            Container(
-                              margin: const EdgeInsets.only(
-                                left: 4,
-                                right: 10,
-                                bottom: 4,
-                              ),
-                              child: Column(
-                                children: [
-                                  CommonSvgPicture.asset(
-                                    'images/ic_mute.svg',
-                                    package: kPackage,
-                                  ),
-                                  SizedBox(
-                                    height: 4,
-                                  ),
-                                  MuteUnreadMessage(
-                                    count: conversationInfo
-                                            .conversation.unreadCount ??
-                                        0,
+                                      ...spans
+                                    ]),
+                                    overflow: TextOverflow.ellipsis,
+                                    maxLines: 1,
+                                    textScaler: scaler,
                                   ),
                                 ],
                               ),
                             ),
-                          if (!conversationInfo.isMute())
-                            Container(
-                              margin: const EdgeInsets.only(
-                                left: 4,
-                                right: 10,
-                                bottom: 4,
+                            if (conversationInfo.isMute())
+                              Container(
+                                margin: const EdgeInsets.only(
+                                  left: 4,
+                                  right: 10,
+                                  bottom: 4,
+                                ),
+                                child: Column(
+                                  children: [
+                                    CommonSvgPicture.asset(
+                                      'images/ic_mute.svg',
+                                      package: kPackage,
+                                    ),
+                                    SizedBox(
+                                      height: 4,
+                                    ),
+                                    MuteUnreadMessage(
+                                      count: conversationInfo
+                                              .conversation.unreadCount ??
+                                          0,
+                                    ),
+                                  ],
+                                ),
                               ),
-                              child: UnreadMessage(
-                                count:
-                                    conversationInfo.conversation.unreadCount ??
-                                        0,
+                            if (!conversationInfo.isMute())
+                              Container(
+                                margin: const EdgeInsets.only(
+                                  left: 4,
+                                  right: 10,
+                                  bottom: 4,
+                                ),
+                                child: UnreadMessage(
+                                  count: conversationInfo
+                                          .conversation.unreadCount ??
+                                      0,
+                                ),
                               ),
-                            ),
-                        ],
-                      ),
-                    ],
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-                // Positioned(
-                //     right: 0,
-                //     top: 10,
-                //     child: Text(
-                //       conversationInfo.getFormatTime(),
-                //       style: TextStyle(
-                //           fontSize: config.itemDateSize,
-                //           color: config.itemDateColor),
-                //     )),
-                // if (conversationInfo.isMute())
-                //   Positioned(
-                //     right: (conversationInfo.conversation.unreadCount ?? 0) > 0
-                //         ? 30
-                //         : 10,
-                //     bottom: 11,
-                //     child: CommonSvgPicture.asset(
-                //       'images/ic_mute.svg',
-                //       package: kPackage,
-                //     ),
-                //   ),
-                // if (conversationInfo.isMute())
-                //   Positioned(
-                //     right: 10,
-                //     bottom: 10,
-                //     child: MuteUnreadMessage(
-                //       count: conversationInfo.conversation.unreadCount ?? 0,
-                //     ),
-                //   ),
-                // if (!conversationInfo.isMute())
-                //   Positioned(
-                //     right: 10,
-                //     bottom: 10,
-                //     child: UnreadMessage(
-                //       count: conversationInfo.conversation.unreadCount ?? 0,
-                //     ),
-                //   ),
-              ],
-            ),
-          );
-      },
-    );
+                  // Positioned(
+                  //     right: 0,
+                  //     top: 10,
+                  //     child: Text(
+                  //       conversationInfo.getFormatTime(),
+                  //       style: TextStyle(
+                  //           fontSize: config.itemDateSize,
+                  //           color: config.itemDateColor),
+                  //     )),
+                  // if (conversationInfo.isMute())
+                  //   Positioned(
+                  //     right: (conversationInfo.conversation.unreadCount ?? 0) > 0
+                  //         ? 30
+                  //         : 10,
+                  //     bottom: 11,
+                  //     child: CommonSvgPicture.asset(
+                  //       'images/ic_mute.svg',
+                  //       package: kPackage,
+                  //     ),
+                  //   ),
+                  // if (conversationInfo.isMute())
+                  //   Positioned(
+                  //     right: 10,
+                  //     bottom: 10,
+                  //     child: MuteUnreadMessage(
+                  //       count: conversationInfo.conversation.unreadCount ?? 0,
+                  //     ),
+                  //   ),
+                  // if (!conversationInfo.isMute())
+                  //   Positioned(
+                  //     right: 10,
+                  //     bottom: 10,
+                  //     child: UnreadMessage(
+                  //       count: conversationInfo.conversation.unreadCount ?? 0,
+                  //     ),
+                  //   ),
+                ],
+              ),
+            );
+          },
+        );
       },
     );
   }
