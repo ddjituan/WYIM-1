@@ -2365,9 +2365,7 @@ class ChatViewModel extends ChangeNotifier {
       }
       value.data!.serverExtension =
           jsonEncode({ChatMessage.keyImageType: typeToSend});
-      if (trimmedCaption.isNotEmpty) {
-        value.data!.text = trimmedCaption;
-      }
+      value.data!.text = _outgoingImageText(trimmedCaption);
       _writeOriginalImagePath(value.data!, trimmedPath);
       final realClientId = value.data!.messageClientId;
       if (placeholderClientId != null &&
@@ -2449,6 +2447,37 @@ class ChatViewModel extends ChangeNotifier {
     return clientId.startsWith(_localOutgoingImagePrefix);
   }
 
+  String _outgoingImageText(String? caption) {
+    final trimmed = caption?.trim() ?? '';
+    if (trimmed.isNotEmpty) {
+      return trimmed;
+    }
+    return S.of().chatMessageBriefImage;
+  }
+
+  /// SDK 未填写说明时会把附件 JSON 留在 text 上，这里改回「[图片]」。
+  void _restoreDefaultImageText(NIMMessage message, {String? fallback}) {
+    if (message.messageType != NIMMessageType.image) {
+      return;
+    }
+    final text = message.text?.trim() ?? '';
+    final raw = message.attachment?.raw?.trim() ?? '';
+    final isAttachmentBody = text.isNotEmpty && raw.isNotEmpty && text == raw;
+    if (!isAttachmentBody && text.isNotEmpty) {
+      return;
+    }
+    final fallbackText = fallback?.trim() ?? '';
+    if (fallbackText.isNotEmpty &&
+        !isDefaultImageCaptionText(
+          fallbackText,
+          attachment: message.attachment,
+        )) {
+      message.text = fallbackText;
+      return;
+    }
+    message.text = S.of().chatMessageBriefImage;
+  }
+
   /// 压缩完成前先用原图占位上屏，避免等 WebP 转换才出气泡。
   /// 只构造本地气泡，不调用 SDK createImageMessage，避免 native 文件句柄/上传队列被占位消息污染。
   String? _insertOutgoingImagePlaceholder({
@@ -2486,10 +2515,7 @@ class ChatViewModel extends ChangeNotifier {
         message.serverExtension =
             jsonEncode({ChatMessage.keyImageType: imageType});
       }
-      final trimmedCaption = caption?.trim() ?? '';
-      if (trimmedCaption.isNotEmpty) {
-        message.text = trimmedCaption;
-      }
+      message.text = _outgoingImageText(caption);
       _writeOriginalImagePath(message, path);
       _insertMessages([ChatMessage(message, replyMsg: replyMsg)], toEnd: false);
       _scrollToEnd?.call();
@@ -2556,6 +2582,8 @@ class ChatViewModel extends ChangeNotifier {
     if (placeholderCaption != null &&
         imageMessageCaption(realMessage) == null) {
       realMessage.text = placeholder.nimMessage.text;
+    } else {
+      _restoreDefaultImageText(realMessage, fallback: placeholder.nimMessage.text);
     }
     _messageList[pos] =
         ChatMessage(realMessage, replyMsg: placeholder.replyMsg);
@@ -3405,6 +3433,10 @@ class ChatViewModel extends ChangeNotifier {
         nimMessage.messageClientId == element.nimMessage.messageClientId);
     if (pos >= 0) {
       _logI('update nim message at $pos');
+      _restoreDefaultImageText(
+        nimMessage,
+        fallback: _messageList[pos].nimMessage.text,
+      );
       //如果列表中的附件已经是完成状态，而更新的文件是传输状态，则不更新
       if (!(_messageList[pos].nimMessage.attachmentUploadState ==
               NIMMessageAttachmentUploadState.succeed &&
