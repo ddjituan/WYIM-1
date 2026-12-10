@@ -44,6 +44,10 @@ bool isDefaultImageCaptionText(
   if (value.isEmpty || kDefaultImageMessageTexts.contains(value)) {
     return true;
   }
+  final raw = attachment?.raw?.trim() ?? '';
+  if (raw.isNotEmpty && value == raw) {
+    return true;
+  }
   if (attachment is! NIMMessageImageAttachment) {
     return false;
   }
