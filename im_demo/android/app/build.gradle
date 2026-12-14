@@ -6,6 +6,7 @@ plugins {
     id "com.android.application"
     id "kotlin-android"
     id "dev.flutter.flutter-gradle-plugin"
+    id "com.google.gms.google-services"
 }
 
 def localProperties = new Properties()
@@ -47,7 +48,7 @@ android {
 
     buildToolsVersion "36.0.0"
 
-    namespace 'com.huitong.chat'
+    namespace 'com.huixiangjia.chat'
 
     sourceSets {
         main.java.srcDirs += 'src/main/kotlin'
@@ -75,7 +76,7 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId "com.huitong.chat"
+        applicationId "com.huixiangjia.chat"
         minSdkVersion 24
         targetSdkVersion flutter.targetSdkVersion
         versionCode flutterVersionCode.toInteger()
@@ -156,5 +157,7 @@ dependencies {
     // implementation "com.huawei.agconnect:agconnect-core:1.7.2.300"
     implementation 'com.netease.yunxin.kit:alog:1.1.1'
     implementation 'com.netease.nimlib:basesdk:10.10.14'
+    implementation platform('com.google.firebase:firebase-bom:33.5.1')
+    implementation 'com.google.firebase:firebase-messaging'
     coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.4'
 }

@@ -14,7 +14,7 @@ import 'package:netease_common_ui/base/default_language.dart';
 
 class IMDemoConfig {
   //云信IM appKey
-  static const AppKey = '987249a59a9bec5da792b144291f2cef'; // 1
+  static const AppKey = '019b15b801340582667e5ad74a08a449'; // 1
 
   //高德Android Key
   static const AMapAndroid = 'your amap android key';
@@ -83,7 +83,7 @@ class NIMSDKOptionsConfig {
         shouldSyncStickTopSessionInfos: true,
         enableTeamMessageReadReceipt: true,
         sdkRootDir: '${directory.path}/NIMFlutter',
-        apnsCername: 'mlios',
+        apnsCername: 'hxjios',
         pkCername: '',
         shouldConsiderRevokedMessageUnreadCount: true,
         shouldSyncUnreadCount: true,
@@ -123,19 +123,20 @@ class NIMSDKOptionsConfig {
     final config = await ConfigRepo.getStatusBarNotificationConfig();
     if (config == null) {
       return NIMStatusBarNotificationConfig(
-        notificationEntranceClassName: 'com.huitong.chat.MainActivity',
+        notificationEntranceClassName: 'com.huixiangjia.chat.MainActivity',
         notificationExtraType: NIMNotificationExtraType.jsonArrStr,
         notificationFoldStyle: NIMNotificationFoldStyle.expand,
       );
     } else {
       if (config.notificationFoldStyle != NIMNotificationFoldStyle.expand) {
         return NIMStatusBarNotificationConfig(
-          notificationEntranceClassName: 'com.huitong.chat.MainActivity',
+          notificationEntranceClassName: 'com.huixiangjia.chat.MainActivity',
           notificationExtraType: NIMNotificationExtraType.jsonArrStr,
           notificationFoldStyle: NIMNotificationFoldStyle.expand,
         );
       }
-      config.notificationEntranceClassName = 'com.huitong.chat.MainActivity';
+      config.notificationEntranceClassName =
+          'com.huixiangjia.chat.MainActivity';
       config.notificationExtraType = NIMNotificationExtraType.jsonArrStr;
       return config;
     }
@@ -144,13 +145,14 @@ class NIMSDKOptionsConfig {
   static NIMMixPushConfig? _buildMixPushConfig() {
     //todo Android推送配置，请这是自己的信息
     return NIMMixPushConfig(
+        // fcmCertificateName: 'vinigiftfcm',
         // // xiaomi
         // xmAppId: 'xmAppId',
         // xmAppKey: 'xmAppKey',
         // xmCertificateName: 'xmCertificateName',
         // // huawei
         // hwAppId: '116583155',
-        // hwCertificateName: 'com.huitong.chat.hw',
+        // hwCertificateName: 'com.huixiangjia.chat.hw',
         // // meizu
         // mzAppId: 'mzAppId',
         // mzAppKey: 'mzAppKey',

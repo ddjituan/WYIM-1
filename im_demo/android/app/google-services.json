@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "504738181264",
+    "project_id": "vinigift",
+    "storage_bucket": "vinigift.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:504738181264:android:64f0859621b740d94c2815",
+        "android_client_info": {
+          "package_name": "com.huixiangjia.chat"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDO1QFZ3ultcSYhz781vq6TiLLglcyL0Oc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
