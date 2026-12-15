@@ -83,7 +83,7 @@ class NIMSDKOptionsConfig {
         shouldSyncStickTopSessionInfos: true,
         enableTeamMessageReadReceipt: true,
         sdkRootDir: '${directory.path}/NIMFlutter',
-        apnsCername: 'mhios',
+        apnsCername: 'mkios',
         pkCername: '',
         shouldConsiderRevokedMessageUnreadCount: true,
         shouldSyncUnreadCount: true,
@@ -103,11 +103,11 @@ class NIMSDKOptionsConfig {
       final macHome = Platform.environment['HOME'];
       final sdkRootDir = Platform.isWindows
           ? (windowsLocalAppData != null && windowsLocalAppData.isNotEmpty
-              ? '$windowsLocalAppData${Platform.pathSeparator}${Global.dirName}${Platform.pathSeparator}${Global.dirName}-$appKey'
-              : null)
+                ? '$windowsLocalAppData${Platform.pathSeparator}${Global.dirName}${Platform.pathSeparator}${Global.dirName}-$appKey'
+                : null)
           : (macHome != null && macHome.isNotEmpty
-              ? '$macHome/Library/Application Support/${Global.dirName}-$appKey'
-              : null);
+                ? '$macHome/Library/Application Support/${Global.dirName}-$appKey'
+                : null);
       options = NIMPCSDKOptions(
         appKey: appKey,
         basicOption: basicOption,
@@ -119,23 +119,23 @@ class NIMSDKOptionsConfig {
   }
 
   static Future<NIMStatusBarNotificationConfig>
-      loadStatusBarNotificationConfig() async {
+  loadStatusBarNotificationConfig() async {
     final config = await ConfigRepo.getStatusBarNotificationConfig();
     if (config == null) {
       return NIMStatusBarNotificationConfig(
-        notificationEntranceClassName: 'com.mihui.chat.MainActivity',
+        notificationEntranceClassName: 'com.mike.chat.MainActivity',
         notificationExtraType: NIMNotificationExtraType.jsonArrStr,
         notificationFoldStyle: NIMNotificationFoldStyle.expand,
       );
     } else {
       if (config.notificationFoldStyle != NIMNotificationFoldStyle.expand) {
         return NIMStatusBarNotificationConfig(
-          notificationEntranceClassName: 'com.mihui.chat.MainActivity',
+          notificationEntranceClassName: 'com.mike.chat.MainActivity',
           notificationExtraType: NIMNotificationExtraType.jsonArrStr,
           notificationFoldStyle: NIMNotificationFoldStyle.expand,
         );
       }
-      config.notificationEntranceClassName = 'com.mihui.chat.MainActivity';
+      config.notificationEntranceClassName = 'com.mike.chat.MainActivity';
       config.notificationExtraType = NIMNotificationExtraType.jsonArrStr;
       return config;
     }
@@ -144,24 +144,24 @@ class NIMSDKOptionsConfig {
   static NIMMixPushConfig? _buildMixPushConfig() {
     //todo Android推送配置，请这是自己的信息
     return NIMMixPushConfig(
-        // // xiaomi
-        // xmAppId: 'xmAppId',
-        // xmAppKey: 'xmAppKey',
-        // xmCertificateName: 'xmCertificateName',
-        // // huawei
-        // hwAppId: '116583155',
-        // hwCertificateName: 'com.mihui.chat.hw',
-        // // meizu
-        // mzAppId: 'mzAppId',
-        // mzAppKey: 'mzAppKey',
-        // mzCertificateName: 'mzCertificateName',
-        // // vivo
-        // vivoCertificateName: 'vivoCertificateName',
-        // // oppo
-        // oppoAppId: 'oppoAppId',
-        // oppoAppKey: 'oppoAppKey',
-        // oppoAppSecret: 'oppoAppSecret',
-        // oppoCertificateName: 'oppoCertificateName',
-        );
+      // // xiaomi
+      // xmAppId: 'xmAppId',
+      // xmAppKey: 'xmAppKey',
+      // xmCertificateName: 'xmCertificateName',
+      // // huawei
+      // hwAppId: '116583155',
+      // hwCertificateName: 'com.mike.chat.hw',
+      // // meizu
+      // mzAppId: 'mzAppId',
+      // mzAppKey: 'mzAppKey',
+      // mzCertificateName: 'mzCertificateName',
+      // // vivo
+      // vivoCertificateName: 'vivoCertificateName',
+      // // oppo
+      // oppoAppId: 'oppoAppId',
+      // oppoAppKey: 'oppoAppKey',
+      // oppoAppSecret: 'oppoAppSecret',
+      // oppoCertificateName: 'oppoCertificateName',
+    );
   }
 }

@@ -64,11 +64,7 @@ void _logStartupInfo(String message) {
   LogUtils.instance.i(_startupTag, message);
 }
 
-void _logStartupError(
-  String message, [
-  Object? error,
-  StackTrace? stackTrace,
-]) {
+void _logStartupError(String message, [Object? error, StackTrace? stackTrace]) {
   LogUtils.instance.e(_startupTag, message, error, stackTrace);
 }
 
@@ -105,7 +101,10 @@ Future<bool> _isRectVisibleOnAnyDisplay(Rect rect) async {
     return false;
   } catch (e, stack) {
     _logStartupError(
-        'Display probe failed, treat rect as off-screen', e, stack);
+      'Display probe failed, treat rect as off-screen',
+      e,
+      stack,
+    );
     return false;
   }
 }
@@ -367,10 +366,9 @@ void main(List<String> args) {
           DesktopLayoutPreferences.instance.quickAccountPanelExpanded =
               desktopState?.quickAccountPanelExpanded ?? true;
           const initialSize = _desktopDefaultWindowSize;
-          await windowManager.setMinimumSize(const Size(
-            DesktopLayoutPreferences.desktopMinWindowWidth,
-            620,
-          ));
+          await windowManager.setMinimumSize(
+            const Size(DesktopLayoutPreferences.desktopMinWindowWidth, 620),
+          );
           final savedRect = desktopState?.windowRect;
           var restoredOnScreen = false;
           if (savedRect != null) {
@@ -387,9 +385,7 @@ void main(List<String> args) {
               await windowManager.setBounds(restoredRect);
               restoredOnScreen = true;
             } else {
-              _logStartupInfo(
-                'Saved rect off-screen, ignore: $restoredRect',
-              );
+              _logStartupInfo('Saved rect off-screen, ignore: $restoredRect');
             }
           }
           if (!restoredOnScreen) {
@@ -398,7 +394,7 @@ void main(List<String> args) {
             await windowManager.center();
           }
           if (Platform.isWindows) {
-            await windowManager.setTitle('米惠');
+            await windowManager.setTitle('米刻');
           }
           _logStartupInfo('Calling windowManager.show');
           await windowManager.show();
@@ -456,7 +452,7 @@ class _MainAppState extends State<MainApp> with TrayListener {
       await _ensureWindowOnScreen(stage: 'tray_or_notification');
       await windowManager.focus();
       if (Platform.isWindows) {
-        await windowManager.setTitle('米惠');
+        await windowManager.setTitle('米刻');
       }
     } catch (e, stack) {
       _logStartupError('_showAndFocusMainWindow failed', e, stack);
@@ -509,7 +505,7 @@ class _MainAppState extends State<MainApp> with TrayListener {
         accId: IMKitRouter.getArgumentFormMap<String>(context, 'accId')!,
         fromP2PChat:
             IMKitRouter.getArgumentFormMap<bool>(context, 'fromP2PChat') ??
-                false,
+            false,
       ),
       cover: true,
     );
@@ -549,8 +545,8 @@ class _MainAppState extends State<MainApp> with TrayListener {
     };
     AIUserManager.instance.aiTranslateLanguagesProvider =
         (List<NIMAIUser> users) {
-      return ["简体中文", "English", "Tiếng Việt"];
-    };
+          return ["简体中文", "English", "Tiếng Việt"];
+        };
   }
 
   Uint8List? _deviceToken;
@@ -580,8 +576,8 @@ class _MainAppState extends State<MainApp> with TrayListener {
   }
 
   String _resolveSystemLanguage() {
-    final systemCode =
-        PlatformDispatcher.instance.locale.languageCode.toLowerCase();
+    final systemCode = PlatformDispatcher.instance.locale.languageCode
+        .toLowerCase();
     if (systemCode == 'zh' || systemCode == 'vi') {
       return systemCode;
     }
@@ -627,7 +623,8 @@ class _MainAppState extends State<MainApp> with TrayListener {
       final rect = await windowManager.getBounds();
       if (_isLikelyInvalidDesktopRect(rect)) {
         print(
-            '[Window State] Ignoring invalid rect from window_manager: $rect');
+          '[Window State] Ignoring invalid rect from window_manager: $rect',
+        );
         return;
       }
       if (!await _isRectVisibleOnAnyDisplay(rect)) {
@@ -688,8 +685,9 @@ class _MainAppState extends State<MainApp> with TrayListener {
           );
         } else if (event.state == NIMDataSyncState.nimDataSyncStateInSyncing) {
           Global.startDataSync = true;
-          Global.conversationTitleNotifier.value =
-              S.of(context).homeConversationStatusSynchronizing;
+          Global.conversationTitleNotifier.value = S
+              .of(context)
+              .homeConversationStatusSynchronizing;
         }
       }
     });

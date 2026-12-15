@@ -139,16 +139,17 @@ class ServiceDataBundle {
         })
         .whereType<QuickAccount>()
         .toList();
-    final groups = (json['groups'] as List? ?? <dynamic>[])
-        .map((e) {
-          if (e is Map<String, dynamic>) {
-            return QuickAccountGroup.fromJson(Map<String, dynamic>.from(e));
-          }
-          return null;
-        })
-        .whereType<QuickAccountGroup>()
-        .toList()
-      ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
+    final groups =
+        (json['groups'] as List? ?? <dynamic>[])
+            .map((e) {
+              if (e is Map<String, dynamic>) {
+                return QuickAccountGroup.fromJson(Map<String, dynamic>.from(e));
+              }
+              return null;
+            })
+            .whereType<QuickAccountGroup>()
+            .toList()
+          ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
     return ServiceDataBundle(
       service: service,
       fileName: fileName,
@@ -176,18 +177,19 @@ class ServiceDataBundle {
           })
           .whereType<QuickAccount>()
           .toList();
-      final groups = (json['groups'] as List? ?? <dynamic>[])
-          .map((e) {
-            if (e is Map<String, dynamic>) {
-              return QuickAccountGroup.fromJson(
-                Map<String, dynamic>.from(e),
-              );
-            }
-            return null;
-          })
-          .whereType<QuickAccountGroup>()
-          .toList()
-        ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
+      final groups =
+          (json['groups'] as List? ?? <dynamic>[])
+              .map((e) {
+                if (e is Map<String, dynamic>) {
+                  return QuickAccountGroup.fromJson(
+                    Map<String, dynamic>.from(e),
+                  );
+                }
+                return null;
+              })
+              .whereType<QuickAccountGroup>()
+              .toList()
+            ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
       return ServiceDataBundle(
         service: service,
         fileName: fileName,
@@ -202,7 +204,7 @@ class ServiceDataBundle {
 
 class ServiceRepository {
   static const String _fileExtension = '.json';
-  static const String _builtInRemark = '米惠';
+  static const String _builtInRemark = '米刻';
   static const String _builtInAppKey = '1b4542bfab4f2f384146db2364e5da1d';
   static const String _serviceListFile = 'service.json';
   static bool enableBuiltInService = true;
@@ -389,7 +391,8 @@ class ServiceRepository {
     var entries = <ServiceEntry>[];
     var changed = false;
 
-    final sourceFile = await serviceFile.exists() &&
+    final sourceFile =
+        await serviceFile.exists() &&
             serviceFile.statSync().type != FileSystemEntityType.notFound
         ? serviceFile
         : legacyServiceFile;
@@ -399,8 +402,9 @@ class ServiceRepository {
         final raw = await sourceFile.readAsString();
         if (raw.trim().isNotEmpty) {
           final decoded = jsonDecode(raw);
-          final list =
-              decoded is Map<String, dynamic> ? decoded['services'] : decoded;
+          final list = decoded is Map<String, dynamic>
+              ? decoded['services']
+              : decoded;
           if (list is List) {
             entries = list
                 .map(
@@ -612,12 +616,12 @@ class ServiceRepository {
     final currentId = shouldBeDefault
         ? config.id
         : entries
-            .firstWhere(
-              (element) => element.service.isDefault,
-              orElse: () => entries.first,
-            )
-            .service
-            .id;
+              .firstWhere(
+                (element) => element.service.isDefault,
+                orElse: () => entries.first,
+              )
+              .service
+              .id;
 
     for (var i = 0; i < entries.length; i++) {
       final entry = entries[i];

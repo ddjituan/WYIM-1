@@ -4,7 +4,7 @@
  * found in the LICENSE file.
  */
 
-package com.mihui.chat
+package com.mike.chat
 
 import android.util.Log
 import com.netease.nimlib.sdk.NIMClient
