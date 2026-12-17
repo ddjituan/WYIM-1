@@ -3,6 +3,7 @@
 // found in the LICENSE file.
 
 import 'package:collection/collection.dart';
+import 'package:common/common.dart';
 import 'package:flutter/foundation.dart';
 import 'package:netease_common_ui/utils/text_search.dart';
 import 'package:nim_chatkit/chatkit_utils.dart';
@@ -12,7 +13,10 @@ import 'package:nim_chatkit/repo/contact_repo.dart';
 import 'package:nim_chatkit/repo/conversation_repo.dart';
 import 'package:nim_chatkit/repo/team_repo.dart';
 import 'package:nim_chatkit/repo/chat_message_repo.dart';
+import 'package:nim_chatkit/service_locator.dart';
+import 'package:nim_chatkit/services/login/im_login_service.dart';
 import 'package:nim_core_v2/nim_core.dart';
+import 'package:nim_teamkit_ui/utils/team_extension_utils.dart';
 
 import '../model/forward/forward_selected_beam.dart';
 
@@ -71,7 +75,7 @@ class ChatForwardViewModel extends ChangeNotifier {
     if (selected.type == NIMConversationType.team) {
       final team = teamList
           .firstWhereOrNull((element) => element.teamId == selected.sessionId);
-      selected.count = team?.memberCount;
+      selected.count = displayTeamMemberCount(team);
     }
     selectedList.add(selected);
     notifyListeners();
@@ -119,10 +123,28 @@ class ChatForwardViewModel extends ChangeNotifier {
     final targetId = ChatKitUtils.getConversationTargetId(conversationId);
     final team =
         teamList.firstWhereOrNull((element) => element.teamId == targetId);
-    if (team != null) {
-      return team.memberCount;
+    return displayTeamMemberCount(team);
+  }
+
+  /// 转发列表展示的群人数。
+  /// [Global.showTeamSettingsMembersCount] 为 false 时仅内部号展示；
+  /// 展示值为真实人数加上群扩展里的虚拟人数。
+  int? displayTeamMemberCount(NIMTeam? team) {
+    if (team == null) {
+      return null;
     }
-    return null;
+    if (!Global.shouldShowTeamSettingsMembersCount(
+        getIt<IMLoginService>().userInfo?.gender)) {
+      return null;
+    }
+    final int virtualMemberCount = (readTeamExtensionInt(
+              team.serverExtension,
+              kTeamExtensionVirtualMemberCount,
+            ) ??
+            0)
+        .clamp(0, 99999)
+        .toInt();
+    return team.memberCount + virtualMemberCount;
   }
 
   ///搜索联系人

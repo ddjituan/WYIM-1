@@ -810,7 +810,7 @@ class _ChatForwardPageState extends State<ChatForwardPage>
           final team = teams[index];
           final name = team.data.name;
           final teamId = team.data.teamId;
-          final count = team.data.memberCount;
+          final count = model.displayTeamMemberCount(team.data);
           final selected = model.selectedList.indexWhere((e) =>
                   e.sessionId == teamId &&
                   e.type == NIMConversationType.team) >=
@@ -868,7 +868,7 @@ class _ChatForwardPageState extends State<ChatForwardPage>
                                   color: CommonColors.color_337eff),
                               hitInfo: team.searchInfo),
                         ),
-                        if (count > 0) ...[
+                        if (count != null && count > 0) ...[
                           const SizedBox(width: 4),
                           Text(
                             '($count)',
