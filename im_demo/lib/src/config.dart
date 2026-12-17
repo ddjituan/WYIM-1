@@ -14,7 +14,7 @@ import 'package:netease_common_ui/base/default_language.dart';
 
 class IMDemoConfig {
   //云信IM appKey
-  static const AppKey = '987249a59a9bec5da792b144291f2cef'; // 1
+  static const AppKey = 'fedb93a1a15243e433ba3d6a06136924'; // 1
 
   //高德Android Key
   static const AMapAndroid = 'your amap android key';
@@ -83,7 +83,7 @@ class NIMSDKOptionsConfig {
         shouldSyncStickTopSessionInfos: true,
         enableTeamMessageReadReceipt: true,
         sdkRootDir: '${directory.path}/NIMFlutter',
-        apnsCername: 'hxjios',
+        apnsCername: 'ztios',
         pkCername: '',
         shouldConsiderRevokedMessageUnreadCount: true,
         shouldSyncUnreadCount: true,
@@ -103,11 +103,11 @@ class NIMSDKOptionsConfig {
       final macHome = Platform.environment['HOME'];
       final sdkRootDir = Platform.isWindows
           ? (windowsLocalAppData != null && windowsLocalAppData.isNotEmpty
-                ? '$windowsLocalAppData${Platform.pathSeparator}${Global.dirName}${Platform.pathSeparator}${Global.dirName}-$appKey'
-                : null)
+              ? '$windowsLocalAppData${Platform.pathSeparator}${Global.dirName}${Platform.pathSeparator}${Global.dirName}-$appKey'
+              : null)
           : (macHome != null && macHome.isNotEmpty
-                ? '$macHome/Library/Application Support/${Global.dirName}-$appKey'
-                : null);
+              ? '$macHome/Library/Application Support/${Global.dirName}-$appKey'
+              : null);
       options = NIMPCSDKOptions(
         appKey: appKey,
         basicOption: basicOption,
@@ -119,24 +119,23 @@ class NIMSDKOptionsConfig {
   }
 
   static Future<NIMStatusBarNotificationConfig>
-  loadStatusBarNotificationConfig() async {
+      loadStatusBarNotificationConfig() async {
     final config = await ConfigRepo.getStatusBarNotificationConfig();
     if (config == null) {
       return NIMStatusBarNotificationConfig(
-        notificationEntranceClassName: 'com.huixiangjia.chat.MainActivity',
+        notificationEntranceClassName: 'com.zhita.chat.MainActivity',
         notificationExtraType: NIMNotificationExtraType.jsonArrStr,
         notificationFoldStyle: NIMNotificationFoldStyle.expand,
       );
     } else {
       if (config.notificationFoldStyle != NIMNotificationFoldStyle.expand) {
         return NIMStatusBarNotificationConfig(
-          notificationEntranceClassName: 'com.huixiangjia.chat.MainActivity',
+          notificationEntranceClassName: 'com.zhita.chat.MainActivity',
           notificationExtraType: NIMNotificationExtraType.jsonArrStr,
           notificationFoldStyle: NIMNotificationFoldStyle.expand,
         );
       }
-      config.notificationEntranceClassName =
-          'com.huixiangjia.chat.MainActivity';
+      config.notificationEntranceClassName = 'com.zhita.chat.MainActivity';
       config.notificationExtraType = NIMNotificationExtraType.jsonArrStr;
       return config;
     }
@@ -152,7 +151,7 @@ class NIMSDKOptionsConfig {
       // xmCertificateName: 'xmCertificateName',
       // // huawei
       // hwAppId: '116583155',
-      // hwCertificateName: 'com.huixiangjia.chat.hw',
+      // hwCertificateName: 'com.zhita.chat.hw',
       // // meizu
       // mzAppId: 'mzAppId',
       // mzAppKey: 'mzAppKey',
