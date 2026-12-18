@@ -1,7 +1,7 @@
 {
   "@@locale": "en",
-  "appName": "ZH职汇",
-  "yunxinName": "ZH职汇",
+  "appName": "G   Y   I   N   C",
+  "yunxinName": "G   Y   I   N   C",
   "yunxinDesc": "Stable instant messaging service",
   "welcomeButton": "register/login",
   "message": "message",
@@ -600,7 +600,7 @@
   ,"trayMenuShow": "Show App"
   ,"trayMenuExit": "Exit"
   ,"errorUnknown": "Unknown error"
-  ,"homeWindowsTitleFallback": "ZH职汇"
+  ,"homeWindowsTitleFallback": "G   Y   I   N   C"
   ,"homeQuickAccountPanelLabel": "Switch account"
   ,"quickAccountEmptyTitle": "No accounts added yet"
   ,"quickAccountEmptySubtitle": "Accounts will be saved after login, or click the + in the top right to add quickly."

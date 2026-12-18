@@ -13,10 +13,10 @@ class DemoKitClientLocalizationsVi extends DemoKitClientLocalizations {
   DemoKitClientLocalizationsVi([String locale = 'vi']) : super(locale);
 
   @override
-  String get appName => 'ZH职汇';
+  String get appName => 'G   Y   I   N   C';
 
   @override
-  String get yunxinName => 'ZH职汇';
+  String get yunxinName => 'G   Y   I   N   C';
 
   @override
   String get yunxinDesc => 'Dịch vụ đám mây IM cực kỳ ổn định';
@@ -108,7 +108,7 @@ class DemoKitClientLocalizationsVi extends DemoKitClientLocalizations {
   String get walletBalanceLogTypeUnknown => 'Chi tiết số dư';
 
   @override
-  String get mineAbout => 'Giới thiệu ZH职汇';
+  String get mineAbout => 'Giới thiệu G   Y   I   N   C';
 
   @override
   String get mineSetting => 'Cài đặt';
@@ -1502,7 +1502,7 @@ class DemoKitClientLocalizationsVi extends DemoKitClientLocalizations {
   String get errorUnknown => 'Lỗi không xác định';
 
   @override
-  String get homeWindowsTitleFallback => 'ZH职汇';
+  String get homeWindowsTitleFallback => 'G   Y   I   N   C';
 
   @override
   String get homeQuickAccountPanelLabel => 'Chuyển đổi tài khoản';
