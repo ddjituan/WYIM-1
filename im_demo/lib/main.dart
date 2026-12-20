@@ -394,7 +394,7 @@ void main(List<String> args) {
             await windowManager.center();
           }
           if (Platform.isWindows) {
-            await windowManager.setTitle('米刻');
+            await windowManager.setTitle('四方信');
           }
           _logStartupInfo('Calling windowManager.show');
           await windowManager.show();
@@ -452,7 +452,7 @@ class _MainAppState extends State<MainApp> with TrayListener {
       await _ensureWindowOnScreen(stage: 'tray_or_notification');
       await windowManager.focus();
       if (Platform.isWindows) {
-        await windowManager.setTitle('米刻');
+        await windowManager.setTitle('四方信');
       }
     } catch (e, stack) {
       _logStartupError('_showAndFocusMainWindow failed', e, stack);
@@ -505,7 +505,7 @@ class _MainAppState extends State<MainApp> with TrayListener {
         accId: IMKitRouter.getArgumentFormMap<String>(context, 'accId')!,
         fromP2PChat:
             IMKitRouter.getArgumentFormMap<bool>(context, 'fromP2PChat') ??
-            false,
+                false,
       ),
       cover: true,
     );
@@ -545,8 +545,8 @@ class _MainAppState extends State<MainApp> with TrayListener {
     };
     AIUserManager.instance.aiTranslateLanguagesProvider =
         (List<NIMAIUser> users) {
-          return ["简体中文", "English", "Tiếng Việt"];
-        };
+      return ["简体中文", "English", "Tiếng Việt"];
+    };
   }
 
   Uint8List? _deviceToken;
@@ -576,8 +576,8 @@ class _MainAppState extends State<MainApp> with TrayListener {
   }
 
   String _resolveSystemLanguage() {
-    final systemCode = PlatformDispatcher.instance.locale.languageCode
-        .toLowerCase();
+    final systemCode =
+        PlatformDispatcher.instance.locale.languageCode.toLowerCase();
     if (systemCode == 'zh' || systemCode == 'vi') {
       return systemCode;
     }
@@ -685,9 +685,8 @@ class _MainAppState extends State<MainApp> with TrayListener {
           );
         } else if (event.state == NIMDataSyncState.nimDataSyncStateInSyncing) {
           Global.startDataSync = true;
-          Global.conversationTitleNotifier.value = S
-              .of(context)
-              .homeConversationStatusSynchronizing;
+          Global.conversationTitleNotifier.value =
+              S.of(context).homeConversationStatusSynchronizing;
         }
       }
     });

@@ -13,10 +13,10 @@ class DemoKitClientLocalizationsVi extends DemoKitClientLocalizations {
   DemoKitClientLocalizationsVi([String locale = 'vi']) : super(locale);
 
   @override
-  String get appName => '米刻';
+  String get appName => '四方信';
 
   @override
-  String get yunxinName => '米刻';
+  String get yunxinName => '四方信';
 
   @override
   String get yunxinDesc => 'Dịch vụ đám mây IM cực kỳ ổn định';
@@ -108,7 +108,7 @@ class DemoKitClientLocalizationsVi extends DemoKitClientLocalizations {
   String get walletBalanceLogTypeUnknown => 'Chi tiết số dư';
 
   @override
-  String get mineAbout => 'Giới thiệu 米刻';
+  String get mineAbout => 'Giới thiệu 四方信';
 
   @override
   String get mineSetting => 'Cài đặt';
@@ -1488,11 +1488,7 @@ class DemoKitClientLocalizationsVi extends DemoKitClientLocalizations {
 
   @override
   String homeTrayTooltip(
-    String service,
-    String account,
-    String remark,
-    String nickname,
-  ) {
+      String service, String account, String remark, String nickname) {
     return 'Máy chủ:  $service\nTài khoản:  $account\nGhi chú:  $remark\nBiệt danh:  $nickname';
   }
 
@@ -1506,7 +1502,7 @@ class DemoKitClientLocalizationsVi extends DemoKitClientLocalizations {
   String get errorUnknown => 'Lỗi không xác định';
 
   @override
-  String get homeWindowsTitleFallback => '米刻';
+  String get homeWindowsTitleFallback => '四方信';
 
   @override
   String get homeQuickAccountPanelLabel => 'Chuyển đổi tài khoản';

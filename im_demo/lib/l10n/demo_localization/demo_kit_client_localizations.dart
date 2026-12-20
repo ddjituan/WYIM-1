@@ -68,15 +68,13 @@ import 'demo_kit_client_localizations_zh.dart';
 /// property.
 abstract class DemoKitClientLocalizations {
   DemoKitClientLocalizations(String locale)
-    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+      : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
   static DemoKitClientLocalizations? of(BuildContext context) {
     return Localizations.of<DemoKitClientLocalizations>(
-      context,
-      DemoKitClientLocalizations,
-    );
+        context, DemoKitClientLocalizations);
   }
 
   static const LocalizationsDelegate<DemoKitClientLocalizations> delegate =
@@ -94,29 +92,29 @@ abstract class DemoKitClientLocalizations {
   /// of delegates is preferred or required.
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
-        delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-      ];
+    delegate,
+    GlobalMaterialLocalizations.delegate,
+    GlobalCupertinoLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
+  ];
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
     Locale('en'),
     Locale('vi'),
-    Locale('zh'),
+    Locale('zh')
   ];
 
   /// No description provided for @appName.
   ///
   /// In en, this message translates to:
-  /// **'米刻'**
+  /// **'四方信'**
   String get appName;
 
   /// No description provided for @yunxinName.
   ///
   /// In en, this message translates to:
-  /// **'米刻'**
+  /// **'四方信'**
   String get yunxinName;
 
   /// No description provided for @yunxinDesc.
@@ -2818,11 +2816,7 @@ abstract class DemoKitClientLocalizations {
   /// In en, this message translates to:
   /// **'Server:  {service}\nAccount:  {account}\nRemark:  {remark}\nNickname:  {nickname}'**
   String homeTrayTooltip(
-    String service,
-    String account,
-    String remark,
-    String nickname,
-  );
+      String service, String account, String remark, String nickname);
 
   /// No description provided for @trayMenuShow.
   ///
@@ -2845,7 +2839,7 @@ abstract class DemoKitClientLocalizations {
   /// No description provided for @homeWindowsTitleFallback.
   ///
   /// In en, this message translates to:
-  /// **'米刻'**
+  /// **'四方信'**
   String get homeWindowsTitleFallback;
 
   /// No description provided for @homeQuickAccountPanelLabel.
@@ -3300,8 +3294,7 @@ class _DemoKitClientLocalizationsDelegate
   @override
   Future<DemoKitClientLocalizations> load(Locale locale) {
     return SynchronousFuture<DemoKitClientLocalizations>(
-      lookupDemoKitClientLocalizations(locale),
-    );
+        lookupDemoKitClientLocalizations(locale));
   }
 
   @override
@@ -3324,9 +3317,8 @@ DemoKitClientLocalizations lookupDemoKitClientLocalizations(Locale locale) {
   }
 
   throw FlutterError(
-    'DemoKitClientLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
-    'an issue with the localizations generation tool. Please file an issue '
-    'on GitHub with a reproducible sample app and the gen-l10n configuration '
-    'that was used.',
-  );
+      'DemoKitClientLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+      'an issue with the localizations generation tool. Please file an issue '
+      'on GitHub with a reproducible sample app and the gen-l10n configuration '
+      'that was used.');
 }
