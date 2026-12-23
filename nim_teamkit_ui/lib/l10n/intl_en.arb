@@ -59,7 +59,7 @@
   "teamNoOperatePermission": "No operate permission",
   "teamManagerEmpty": "No manager",
   "teamMemberRemoveContent": "This member will leave this team after remove",
-  "teamRemoveRecent50Messages": "Recall all messages from this person",
+  "teamRemoveRecent50Messages": "Recall this person's last 10 messages",
   "teamMemberRemoveFailed": "Remove failed",
   "teamManagerManagers": "Manager managers",
   "teamMemberSelect": "Select member",

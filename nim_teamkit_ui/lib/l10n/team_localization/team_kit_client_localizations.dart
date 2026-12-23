@@ -420,7 +420,7 @@ abstract class TeamKitClientLocalizations {
   /// No description provided for @teamRemoveRecent50Messages.
   ///
   /// In en, this message translates to:
-  /// **'Also delete this member\'s latest 50 messages'**
+  /// **'Recall this person's last 10 messages'**
   String get teamRemoveRecent50Messages;
 
   /// No description provided for @teamMemberRemoveFailed.

@@ -525,13 +525,13 @@ class ChatKitClientLocalizationsZh extends ChatKitClientLocalizations {
   String get chatAvatarDeleteAllMessages => '删除此人所有发言';
 
   @override
-  String get chatAvatarRevokeAllMessages => '撤回此人所有发言';
+  String get chatAvatarRevokeAllMessages => '撤回此人最近10条发言';
 
   @override
   String get chatAvatarDeleteAllMessagesConfirm => '确定删除此人在本群的全部发言？';
 
   @override
-  String get chatAvatarRevokeAllMessagesConfirm => '确定撤回此人在本群的全部发言？';
+  String get chatAvatarRevokeAllMessagesConfirm => '确定撤回此人在本群最近10条发言？';
 
   @override
   String get chatAvatarMemberMessagesProcessing => '正在处理发言...';
