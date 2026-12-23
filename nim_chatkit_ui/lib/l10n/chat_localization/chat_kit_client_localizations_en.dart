@@ -536,7 +536,7 @@ class ChatKitClientLocalizationsEn extends ChatKitClientLocalizations {
 
   @override
   String get chatAvatarRevokeAllMessages =>
-      'Recall all messages from this person';
+      'Recall this person\'s last 10 messages';
 
   @override
   String get chatAvatarDeleteAllMessagesConfirm =>
@@ -544,7 +544,7 @@ class ChatKitClientLocalizationsEn extends ChatKitClientLocalizations {
 
   @override
   String get chatAvatarRevokeAllMessagesConfirm =>
-      'Recall all messages this person sent in this group?';
+      'Recall this person\'s last 10 messages in this group?';
 
   @override
   String get chatAvatarMemberMessagesProcessing => 'Processing messages...';

@@ -177,7 +177,7 @@ class TeamKitClientLocalizationsEn extends TeamKitClientLocalizations {
 
   @override
   String get teamRemoveRecent50Messages =>
-      'Recall all messages from this person';
+      'Recall this person\'s last 10 messages';
 
   @override
   String get teamMemberRemoveFailed => 'Remove failed';
