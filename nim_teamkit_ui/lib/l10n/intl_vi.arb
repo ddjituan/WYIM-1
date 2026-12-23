@@ -59,7 +59,7 @@
   "teamNoOperatePermission": "Bạn không có quyền操作",
   "teamManagerEmpty": "Chưa có quản trị viên",
   "teamMemberRemoveContent": "Xóa sẽ khiến thành viên rời nhóm",
-  "teamRemoveRecent50Messages": "Thu hồi toàn bộ tin nhắn của người này",
+  "teamRemoveRecent50Messages": "Thu hồi 10 tin nhắn gần nhất của người này",
   "teamMemberRemoveFailed": "Xóa thất bại",
   "teamManagerManagers": "Quản lý quản trị viên",
   "teamMemberSelect": "Chọn thành viên",

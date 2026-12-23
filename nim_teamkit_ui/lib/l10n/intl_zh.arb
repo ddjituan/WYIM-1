@@ -59,7 +59,7 @@
   "teamNoOperatePermission": "您暂无操作权限",
   "teamManagerEmpty": "暂无群管理人员",
   "teamMemberRemoveContent": "移除后该成员将离开当前群组",
-  "teamRemoveRecent50Messages": "撤回此人所有发言",
+  "teamRemoveRecent50Messages": "撤回此人最近10条发言",
   "teamMemberRemoveFailed": "移除失败",
   "teamManagerManagers": "管理管理员",
   "teamMemberSelect": "人员选择",

@@ -961,7 +961,7 @@ abstract class ChatKitClientLocalizations {
   /// No description provided for @chatAvatarRevokeAllMessages.
   ///
   /// In en, this message translates to:
-  /// **'Recall all messages from this person'**
+  /// **'Recall this person's last 10 messages'**
   String get chatAvatarRevokeAllMessages;
 
   /// No description provided for @chatAvatarDeleteAllMessagesConfirm.
@@ -973,7 +973,7 @@ abstract class ChatKitClientLocalizations {
   /// No description provided for @chatAvatarRevokeAllMessagesConfirm.
   ///
   /// In en, this message translates to:
-  /// **'Recall all messages this person sent in this group?'**
+  /// **'Recall this person's last 10 messages in this group?'**
   String get chatAvatarRevokeAllMessagesConfirm;
 
   /// No description provided for @chatAvatarMemberMessagesProcessing.
