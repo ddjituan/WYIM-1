@@ -538,7 +538,7 @@ class ChatKitClientLocalizationsVi extends ChatKitClientLocalizations {
 
   @override
   String get chatAvatarRevokeAllMessages =>
-      'Thu hồi toàn bộ tin nhắn của người này';
+      'Thu hồi 10 tin nhắn gần nhất của người này';
 
   @override
   String get chatAvatarDeleteAllMessagesConfirm =>
@@ -546,7 +546,7 @@ class ChatKitClientLocalizationsVi extends ChatKitClientLocalizations {
 
   @override
   String get chatAvatarRevokeAllMessagesConfirm =>
-      'Thu hồi toàn bộ tin nhắn người này đã gửi trong nhóm?';
+      'Thu hồi 10 tin nhắn gần nhất người này đã gửi trong nhóm?';
 
   @override
   String get chatAvatarMemberMessagesProcessing => 'Đang xử lý tin nhắn...';
