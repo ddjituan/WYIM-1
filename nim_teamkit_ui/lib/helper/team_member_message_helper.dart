@@ -53,6 +53,9 @@ class TeamMemberMessageHelper {
   /// 云端检索单页上限，同时不超过批量删除的单次条数。
   static const int _pageSize = 50;
 
+  /// 撤回成员发言时只处理最近这么多条，避免全量撤回过慢。
+  static const int recentRevokeCount = 10;
+
   /// 目标账号不在群中。
   static const int teamMemberNotExist = 109404;
 
@@ -166,6 +169,7 @@ class TeamMemberMessageHelper {
           teamId: teamId,
           teamType: teamType,
           senderAccountId: accountId,
+          maxCount: recentRevokeCount,
           revokeOnly: true,
           revokeMessage: revokeMessage,
         );
@@ -177,6 +181,7 @@ class TeamMemberMessageHelper {
   /// 处理某个成员在本群的发言。
   ///
   /// [maxCount] 为空时翻页处理全部发言；有值时只处理最近的这么多条。
+  /// 撤回场景默认传入 [recentRevokeCount]。
   /// [revokeOnly] 为 true 时只撤回。否则先删除，单条删除失败再撤回该条。
   static Future<TeamMemberMessagePurgeResult> purgeSenderMessages({
     required String teamId,

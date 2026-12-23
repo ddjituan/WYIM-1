@@ -171,7 +171,7 @@ class TeamKitClientLocalizationsZh extends TeamKitClientLocalizations {
   String get teamMemberRemoveContent => '移除后该成员将离开当前群组';
 
   @override
-  String get teamRemoveRecent50Messages => '撤回此人所有发言';
+  String get teamRemoveRecent50Messages => '撤回此人最近10条发言';
 
   @override
   String get teamMemberRemoveFailed => '移除失败';
