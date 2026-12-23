@@ -1939,6 +1939,7 @@ class ChatKitMessageItemState extends State<ChatKitMessageItem>
         teamId: teamId,
         teamType: _currentTeamType(),
         senderAccountId: accountId,
+        maxCount: TeamMemberMessageHelper.recentRevokeCount,
         revokeOnly: true,
         revokeMessage: (message) async {
           final viewModel = chatViewModel;
