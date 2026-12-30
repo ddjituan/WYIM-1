@@ -14,7 +14,9 @@ import 'package:nim_chatkit/services/login/im_login_service.dart';
 import 'package:nim_chatkit/services/message/nim_chat_cache.dart';
 import 'package:nim_chatkit/services/team/team_provider.dart';
 import 'package:nim_core_v2/nim_core.dart';
+import 'package:nim_chatkit/chatkit_utils.dart';
 import 'package:nim_chatkit/repo/team_repo.dart';
+import 'package:nim_conversationkit_ui/service/pin_manager.dart';
 import 'package:nim_teamkit_ui/helper/team_member_message_helper.dart';
 import 'package:nim_teamkit_ui/utils/team_extension_utils.dart';
 
@@ -368,15 +370,20 @@ class TeamSettingViewModel extends ChangeNotifier {
       return;
     }
 
+    final conversationId =
+        ChatKitUtils.conversationId(teamId, NIMConversationType.team);
+    if (conversationId == null || conversationId.isEmpty) {
+      return;
+    }
     if (stick) {
-      TeamRepo.addStickTop(teamId).then((value) {
+      PinManager.instance.pin(conversationId).then((value) {
         if (!value.isSuccess) {
           isStick = false;
           notifyListeners();
         }
       });
     } else {
-      TeamRepo.removeStickTop(teamId).then((value) {
+      PinManager.instance.unpin(conversationId).then((value) {
         if (!value.isSuccess) {
           isStick = true;
           notifyListeners();

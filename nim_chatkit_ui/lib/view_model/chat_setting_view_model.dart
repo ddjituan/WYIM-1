@@ -12,6 +12,7 @@ import 'package:nim_chatkit/manager/ai_user_manager.dart';
 import 'package:nim_chatkit/repo/chat_message_repo.dart';
 import 'package:nim_chatkit/repo/contact_repo.dart';
 import 'package:nim_chatkit/repo/conversation_repo.dart';
+import 'package:nim_conversationkit_ui/service/pin_manager.dart';
 import 'package:nim_core_v2/nim_core.dart';
 
 class ChatSettingViewModel extends ChangeNotifier {
@@ -106,16 +107,14 @@ class ChatSettingViewModel extends ChangeNotifier {
 
   void setStick(bool value) {
     if (value) {
-      // 调用Conversation 添加置顶
-      ConversationRepo.addStickTop(conversationId).then((result) {
+      PinManager.instance.pin(conversationId).then((result) {
         if (!result.isSuccess) {
           _isStick = false;
           notifyListeners();
         }
       });
     } else {
-      // 调用Conversation 移除置顶
-      ConversationRepo.removeStickTop(conversationId).then((result) {
+      PinManager.instance.unpin(conversationId).then((result) {
         if (!result.isSuccess) {
           _isStick = true;
           notifyListeners();
