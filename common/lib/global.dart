@@ -22,7 +22,7 @@ class Global {
   static ConversationViewModel? conversationViewModel;
 
   static bool isOut = false;
-  static bool enableNormalRevoke = false;
+  static bool enableNormalRevoke = true;
   static bool enableVoiceToText = true;
 
   /// 为 false 时隐藏消息翻译按钮、译文展示、自动翻译及相关设置项。
@@ -31,7 +31,7 @@ class Global {
   static bool enableMoneyFeatures = true;
 
   /// 为 false 时隐藏会员等级展示（昵称前缀、等级样式及「角色等级」入口）。
-  static bool enableMemberLevelFuture = true;
+  static bool enableMemberLevelFuture = false;
 
   static NIMServerConfig? get serverConfig => isOut
       ? NIMServerConfig(
