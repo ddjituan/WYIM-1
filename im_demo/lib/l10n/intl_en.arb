@@ -1,7 +1,7 @@
 {
   "@@locale": "en",
-  "appName": "ZH职汇",
-  "yunxinName": "ZH职汇",
+  "appName": "予禾",
+  "yunxinName": "予禾",
   "yunxinDesc": "Stable instant messaging service",
   "welcomeButton": "register/login",
   "message": "message",
@@ -600,7 +600,7 @@
   ,"trayMenuShow": "Show App"
   ,"trayMenuExit": "Exit"
   ,"errorUnknown": "Unknown error"
-  ,"homeWindowsTitleFallback": "ZH职汇"
+  ,"homeWindowsTitleFallback": "予禾"
   ,"homeQuickAccountPanelLabel": "Switch account"
   ,"quickAccountEmptyTitle": "No accounts added yet"
   ,"quickAccountEmptySubtitle": "Accounts will be saved after login, or click the + in the top right to add quickly."

@@ -399,7 +399,7 @@ void main(List<String> args) {
             await windowManager.center();
           }
           if (Platform.isWindows) {
-            await windowManager.setTitle('ZH职汇');
+            await windowManager.setTitle('予禾');
           }
           _logStartupInfo('Calling windowManager.show');
           await windowManager.show();
@@ -457,7 +457,7 @@ class _MainAppState extends State<MainApp> with TrayListener {
       await _ensureWindowOnScreen(stage: 'tray_or_notification');
       await windowManager.focus();
       if (Platform.isWindows) {
-        await windowManager.setTitle('ZH职汇');
+        await windowManager.setTitle('予禾');
       }
     } catch (e, stack) {
       _logStartupError('_showAndFocusMainWindow failed', e, stack);
