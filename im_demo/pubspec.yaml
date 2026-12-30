@@ -47,7 +47,7 @@ dependencies:
 #  地理位置消息支持
   # nim_chatkit_location:
   #   path: ../nim_chatkit_location
-  nim_core_v2: ^10.9.90
+  nim_core_v2: ^10.10.0
   yunxin_alog: ^2.0.6
   permission_handler: ^11.0.1
   nim_chatkit:
@@ -84,7 +84,7 @@ dependencies:
   path_provider: ^2.1.5
   # fvp: ^0.35.1 
 dependency_overrides:
-  # nim_core_v2: ^10.9.90
+  # nim_core_v2: ^10.10.0
   shared_preferences_android: 2.4.23
   nim_core_v2_windows: 10.10.10
   intl: 0.19.0
