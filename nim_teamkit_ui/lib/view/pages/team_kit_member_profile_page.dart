@@ -18,6 +18,7 @@ import 'package:netease_common_ui/widgets/update_text_info_page.dart';
 import 'package:nim_chatkit/chatkit_utils.dart';
 import 'package:nim_chatkit/model/team_models.dart';
 import 'package:nim_chatkit/repo/conversation_repo.dart';
+import 'package:nim_conversationkit_ui/service/pin_manager.dart';
 import 'package:nim_chatkit/repo/contact_repo.dart';
 import 'package:nim_chatkit/repo/team_repo.dart';
 import 'package:nim_teamkit_ui/helper/team_member_message_helper.dart';
@@ -1379,8 +1380,8 @@ class _TeamKitMemberProfilePageState extends State<TeamKitMemberProfilePage> {
       return;
     }
     final result = value
-        ? await ConversationRepo.addStickTop(_conversationId!)
-        : await ConversationRepo.removeStickTop(_conversationId!);
+        ? await PinManager.instance.pin(_conversationId!)
+        : await PinManager.instance.unpin(_conversationId!);
     if (!mounted) {
       return;
     }

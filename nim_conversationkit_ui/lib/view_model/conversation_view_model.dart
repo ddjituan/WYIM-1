@@ -24,6 +24,7 @@ import 'package:nim_chatkit/repo/conversation_repo.dart';
 import 'package:nim_chatkit_ui/helper/team_profile_cloud_refresh.dart';
 import 'package:nim_conversationkit_ui/conversation_kit_client.dart';
 import 'package:nim_conversationkit_ui/service/ait/ait_server.dart';
+import 'package:nim_conversationkit_ui/service/pin_manager.dart';
 import 'package:nim_core_v2/nim_core.dart';
 import 'package:common/utils/log_utils.dart';
 import 'package:nim_chatkit/repo/contact_repo.dart';
@@ -117,6 +118,7 @@ class ConversationViewModel extends ChangeNotifier {
   set conversationList(List<ConversationInfo> value) {
     Global.conversationList = value;
     _conversationList = value;
+    _hydratePinWeights(value);
     _sortConversationList();
     notifyListeners();
   }
@@ -159,10 +161,16 @@ class ConversationViewModel extends ChangeNotifier {
       }
 
       if (stickTopA && stickTopB) {
+        final weightA = PinManager.instance.getWeight(a.getConversationId());
+        final weightB = PinManager.instance.getWeight(b.getConversationId());
+        if (weightA != weightB) {
+          return weightB.compareTo(weightA);
+        }
         final targetCompare = a.targetId.compareTo(b.targetId);
         if (targetCompare != 0) {
           return targetCompare;
         }
+        return a.getConversationId().compareTo(b.getConversationId());
       }
 
       final orderA = a.conversation.sortOrder ?? 0;
@@ -411,6 +419,7 @@ class ConversationViewModel extends ChangeNotifier {
     _pendingModifiedLastMessageByConversation.clear();
     Global.conversationList = _conversationList;
     _lastUnreadCount = null;
+    PinManager.instance.clear();
     notifyListeners();
     queryConversationList(force: true);
     if (IMKitClient.enableAi) {
@@ -541,13 +550,23 @@ class ConversationViewModel extends ChangeNotifier {
     _pendingModifiedLastMessageByConversation.clear();
     Global.conversationList = _conversationList;
     _lastUnreadCount = null;
+    PinManager.instance.clear();
     notifyListeners();
   }
 
   _init() {
     _logI('init -->> ');
     _boundAccountId = _resolveActiveAccountId();
+    PinManager.instance.start();
+    unawaited(PinManager.instance.ensureReady());
     unawaited(TeamProfileCloudRefresh.instance.onAppOpen());
+    subscriptions.add(PinManager.instance.onChanged.listen((_) {
+      if (!_shouldHandleAccountScopedEvent()) {
+        return;
+      }
+      _sortConversationList();
+      _notifyListenersPostFrame();
+    }));
     subscriptions.add(
       NimCore.instance.loginService.onLoginStatus.listen(_handleLoginStatus),
     );
@@ -562,6 +581,7 @@ class ConversationViewModel extends ChangeNotifier {
         return;
       }
       queryConversationList();
+      unawaited(_calibratePinWeights());
     }));
 
     // 主数据同步完成（包含 P2P 数据，iOS 不包含群信息）
@@ -592,6 +612,7 @@ class ConversationViewModel extends ChangeNotifier {
       if (Platform.isIOS) {
         queryConversationList();
       }
+      unawaited(_calibratePinWeights());
     }));
 
     // ios 端处理会话信息不更新的问题
@@ -629,6 +650,7 @@ class ConversationViewModel extends ChangeNotifier {
         _applyDisplayNamesForUserIds(userIds, markResolved: true);
         _scheduleContactDisplayRefresh();
         unawaited(_syncDisplayNamesByUserIds(userIds));
+        unawaited(_calibratePinWeights());
       }));
     }
     // }
@@ -654,16 +676,22 @@ class ConversationViewModel extends ChangeNotifier {
       _logI('onConversationChanged ${event.length}');
       List<ConversationInfo>? result = convertConversationInfo(event);
       if (result != null) {
-        final pendingUpdates = <Future>[];
+        var needsSort = false;
         for (var conversationInfo in result) {
-          pendingUpdates.add(_updateItem(conversationInfo, notify: false));
+          needsSort = await _updateItem(
+                conversationInfo,
+                notify: false,
+                sort: false,
+              ) ||
+              needsSort;
           _logI(
               'changeObserver:onSuccess:update ${conversationInfo.getConversationId()}');
-          // }
         }
-        await Future.wait(pendingUpdates);
         if (!_shouldHandleAccountScopedEvent()) {
           return;
+        }
+        if (needsSort) {
+          _sortConversationList();
         }
         _notifyListenersPostFrame();
         doUnreadCallback();
@@ -742,9 +770,20 @@ class ConversationViewModel extends ChangeNotifier {
         return;
       }
 
+      var needsSort = false;
       for (final cid in conversationIds) {
-        final updated = await refreshConversationById(cid, notify: false);
-        changed = changed || updated;
+        final updated = await refreshConversationById(
+          cid,
+          notify: false,
+          sort: false,
+        );
+        if (updated) {
+          changed = true;
+          needsSort = true;
+        }
+      }
+      if (needsSort) {
+        _sortConversationList();
       }
       if (changed && _shouldHandleAccountScopedEvent()) {
         _notifyListenersPostFrame();
@@ -820,15 +859,6 @@ class ConversationViewModel extends ChangeNotifier {
     }
   }
 
-  int _searchComparatorIndex(ConversationInfo data) {
-    for (int i = 0; i < _conversationList.length; ++i) {
-      if (_priorityAwareCompare(data, _conversationList[i]) < 0) {
-        return i;
-      }
-    }
-    return _conversationList.length;
-  }
-
   ///是否合法的群
   ///如果最后一条消息是群退出，解散，被踢的消息，则非法
   Future<bool> _isValidConversation(NIMConversation conversation) async {
@@ -863,87 +893,102 @@ class ConversationViewModel extends ChangeNotifier {
     return true;
   }
 
-  _addItem(ConversationInfo conversationInfo, {bool notify = true}) async {
-    if (!_shouldHandleAccountScopedEvent()) {
-      return;
-    }
-    int index = _conversationList
-        .indexWhere((element) => element.isSame(conversationInfo));
-    if (index > -1) {
-      if (conversationInfo.getConversationType() == NIMConversationType.team) {
-        bool haveBeenAit = _conversationList[index].haveBeenAit;
-        if ((conversationInfo.conversation.unreadCount ?? 0) <= 0) {
-          AitServer.instance
-              .clearAitMessage(conversationInfo.getConversationId());
-          haveBeenAit = false;
-        }
-        if (haveBeenAit) {
-          conversationInfo.haveBeenAit = true;
-        }
-      }
-      _conversationList.removeAt(index);
-      int insertIndex = _searchComparatorIndex(conversationInfo);
-      _logI(
-          'additem insertIndex:$insertIndex unread:${conversationInfo.conversation.unreadCount} haveBeenAit:${conversationInfo.haveBeenAit}');
-      _conversationList.insert(insertIndex, conversationInfo);
-    } else {
-      int insertIndex = _searchComparatorIndex(conversationInfo);
-      _conversationList.insert(insertIndex, conversationInfo);
-    }
-    _sortConversationList();
-    if (notify) {
-      notifyListeners();
-    }
+  Future<bool> _addItem(ConversationInfo conversationInfo,
+      {bool notify = true}) async {
+    return _updateItem(conversationInfo, notify: notify);
   }
 
-  _updateItem(ConversationInfo conversationInfo, {bool notify = true}) async {
+  /// 更新会话数据。返回是否需要重新排序。
+  /// 置顶会话在置顶状态和权重都没变时原地替换，避免新消息把列表整表重排。
+  Future<bool> _updateItem(
+    ConversationInfo conversationInfo, {
+    bool notify = true,
+    bool sort = true,
+  }) async {
     if (!_shouldHandleAccountScopedEvent()) {
-      return;
+      return false;
     }
+    PinManager.instance.hydrateConversation(conversationInfo.conversation);
     int index = _conversationList
         .indexWhere((element) => element.isSame(conversationInfo));
+    var needsSort = false;
     if (index > -1) {
-      if (conversationInfo.getConversationType() == NIMConversationType.team) {
-        bool haveBeenAit = _conversationList[index].haveBeenAit;
-        if ((conversationInfo.conversation.unreadCount ?? 0) <= 0) {
-          AitServer.instance
-              .clearAitMessage(conversationInfo.getConversationId());
-          haveBeenAit = false;
-        }
-        if (haveBeenAit) {
-          conversationInfo.haveBeenAit = true;
-        }
-      }
-      if (conversationInfo.getConversationType() == NIMConversationType.p2p) {
-        conversationInfo.isOnline = _conversationList[index].isOnline;
-      }
-      _conversationList.removeAt(index);
-      int insertIndex = _searchComparatorIndex(conversationInfo);
+      final previous = _conversationList[index];
+      _preserveConversationUiState(conversationInfo, previous);
+      _conversationList[index] = conversationInfo;
+      needsSort = !_canKeepConversationPosition(previous, conversationInfo);
       _logI(
-          'insertIndex:$insertIndex unread:${conversationInfo.conversation.unreadCount} haveBeenAit:${conversationInfo.haveBeenAit}');
-      _conversationList.insert(insertIndex, conversationInfo);
+          'updateIndex:$index keepPosition:${!needsSort} unread:${conversationInfo.conversation.unreadCount} haveBeenAit:${conversationInfo.haveBeenAit}');
     } else {
       bool isValid = true;
       if (Platform.isIOS) {
         final conversationUpdated = await ConversationRepo.getConversation(
             conversationInfo.conversation.conversationId);
         if (!_shouldHandleAccountScopedEvent()) {
-          return;
+          return false;
         }
         isValid = conversationUpdated.data != null;
       }
       if (isValid) {
-        int insertIndex = _searchComparatorIndex(conversationInfo);
-        _conversationList.insert(insertIndex, conversationInfo);
+        _conversationList.add(conversationInfo);
+        needsSort = true;
         if (conversationInfo.getConversationType() == NIMConversationType.p2p) {
           subscribeP2PUserStatus([conversationInfo]);
         }
       }
     }
-    _sortConversationList();
+    if (sort && needsSort) {
+      _sortConversationList();
+    }
     if (notify) {
       notifyListeners();
     }
+    return needsSort;
+  }
+
+  void _preserveConversationUiState(
+    ConversationInfo conversationInfo,
+    ConversationInfo previous,
+  ) {
+    if (conversationInfo.getConversationType() == NIMConversationType.team) {
+      bool haveBeenAit = previous.haveBeenAit;
+      if ((conversationInfo.conversation.unreadCount ?? 0) <= 0) {
+        AitServer.instance
+            .clearAitMessage(conversationInfo.getConversationId());
+        haveBeenAit = false;
+      }
+      if (haveBeenAit) {
+        conversationInfo.haveBeenAit = true;
+      }
+    }
+    if (conversationInfo.getConversationType() == NIMConversationType.p2p) {
+      conversationInfo.isOnline = previous.isOnline;
+    }
+    conversationInfo.cacheDisplayName(previous.getName());
+  }
+
+  bool _canKeepConversationPosition(
+    ConversationInfo previous,
+    ConversationInfo next,
+  ) {
+    if (!previous.isStickTop() || !next.isStickTop()) {
+      return false;
+    }
+    return PinManager.instance.getWeight(previous.getConversationId()) ==
+        PinManager.instance.getWeight(next.getConversationId());
+  }
+
+  Future<void> _calibratePinWeights() async {
+    if (!_shouldHandleAccountScopedEvent()) {
+      return;
+    }
+    await PinManager.instance.calibrateFromCloud();
+  }
+
+  void _hydratePinWeights(Iterable<ConversationInfo> conversations) {
+    PinManager.instance.hydrateConversations(
+      conversations.map((info) => info.conversation),
+    );
   }
 
   _deleteItem(List<String> idList, {bool notify = true}) {
@@ -1040,6 +1085,8 @@ class ConversationViewModel extends ChangeNotifier {
             }
           }
         }
+        _hydratePinWeights(resultList);
+        unawaited(PinManager.instance.ensureReady());
         _sortConversationList();
         _primeConversationDisplayNames(resultList);
         subscribeP2PUserStatus(resultList);
@@ -1110,6 +1157,7 @@ class ConversationViewModel extends ChangeNotifier {
           }
           _conversationList.addAll(resultList);
           Global.conversationList = _conversationList;
+          _hydratePinWeights(resultList);
           _sortConversationList();
           _primeConversationDisplayNames(resultList);
           subscribeP2PUserStatus(resultList);
@@ -1221,14 +1269,20 @@ class ConversationViewModel extends ChangeNotifier {
 
   void addStickTop(ConversationInfo info) async {
     if (await haveConnectivity()) {
-      ConversationRepo.addStickTop(info.getConversationId());
+      await PinManager.instance.pin(info.getConversationId());
     }
   }
 
   void removeStick(ConversationInfo info) async {
     if (await haveConnectivity()) {
-      ConversationRepo.removeStickTop(info.getConversationId());
+      await PinManager.instance.unpin(info.getConversationId());
     }
+  }
+
+  Future<void> reorderPinnedConversations(
+    List<String> conversationIdsInDisplayOrder,
+  ) async {
+    await PinManager.instance.reorderPinned(conversationIdsInDisplayOrder);
   }
 
   void clearUnreadForConversation(String conversationId) {
@@ -1347,6 +1401,7 @@ class ConversationViewModel extends ChangeNotifier {
   Future<bool> refreshConversationById(
     String conversationId, {
     bool notify = true,
+    bool sort = true,
   }) async {
     if (conversationId.isEmpty || !_shouldHandleAccountScopedEvent()) {
       return false;
@@ -1360,7 +1415,7 @@ class ConversationViewModel extends ChangeNotifier {
       return false;
     }
     _applyPendingModifiedLastMessage(data);
-    await _updateItem(ConversationInfo(data), notify: notify);
+    await _updateItem(ConversationInfo(data), notify: notify, sort: sort);
     return true;
   }
 
