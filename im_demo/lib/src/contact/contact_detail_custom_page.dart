@@ -19,6 +19,7 @@ import 'package:nim_chatkit/model/contact_info.dart';
 import 'package:nim_chatkit/repo/chat_message_repo.dart';
 import 'package:nim_chatkit/repo/contact_repo.dart';
 import 'package:nim_chatkit/repo/conversation_repo.dart';
+import 'package:nim_conversationkit_ui/service/pin_manager.dart';
 import 'package:nim_chatkit/router/imkit_router.dart';
 import 'package:nim_chatkit/router/imkit_router_constants.dart';
 import 'package:nim_chatkit/router/imkit_router_factory.dart';
@@ -251,8 +252,8 @@ class _ContactDetailCustomPageState extends State<ContactDetailCustomPage> {
     }
 
     final result = value
-        ? await ConversationRepo.addStickTop(_conversationId!)
-        : await ConversationRepo.removeStickTop(_conversationId!);
+        ? await PinManager.instance.pin(_conversationId!)
+        : await PinManager.instance.unpin(_conversationId!);
     if (!result.isSuccess) {
       setState(() {
         _stickTop = previous;
