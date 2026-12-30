@@ -27,7 +27,7 @@ class PinManager {
 
   final Map<String, int> _weights = {};
   final Map<String, int> _pendingPersistWeight = {};
-  final Map<String, Future<void>> _persistChains = {};
+  final Map<String, Future<void>> _opChains = {};
   final Map<String, int> _cloudRetryCount = {};
   final StreamController<void> _changedController =
       StreamController<void>.broadcast();
@@ -38,6 +38,7 @@ class PinManager {
   String? _boundAccountId;
   Future<void>? _readyFuture;
   Future<void>? _calibrateFuture;
+  Future<void>? _flushFuture;
   Timer? _calibrateTimer;
   Timer? _retryTimer;
   bool _calibrateFriends = false;
@@ -46,6 +47,8 @@ class PinManager {
   Stream<void> get onChanged => _changedController.stream;
 
   int getWeight(String conversationId) => _weights[conversationId] ?? 0;
+
+  bool get hasPendingSync => _pendingPersistWeight.isNotEmpty;
 
   void start() {
     if (_started) {
@@ -69,10 +72,11 @@ class PinManager {
     _boundAccountId = null;
     _weights.clear();
     _pendingPersistWeight.clear();
-    _persistChains.clear();
+    _opChains.clear();
     _cloudRetryCount.clear();
     _readyFuture = null;
     _calibrateFuture = null;
+    _flushFuture = null;
     _calibrateFriends = false;
     _calibrateTeams = false;
     _calibrateTimer?.cancel();
@@ -117,62 +121,16 @@ class PinManager {
     return _readyFuture ??= _ensureReadyInternal();
   }
 
-  Future<NIMResult<void>> pin(String conversationId) async {
-    if (conversationId.isEmpty) {
-      return NIMResult.failure(message: 'conversationId is empty');
-    }
-    final token = _captureToken();
-    await ensureReady();
-    if (!_isCurrent(token)) {
-      return NIMResult.failure(message: 'account switched');
-    }
-    final previousWeight = getWeight(conversationId);
-    final next = _nextWeight();
-    setWeight(conversationId, next);
-    _notifyChanged();
-
-    final stickResult = await ConversationRepo.addStickTop(conversationId);
-    if (!_isCurrent(token)) {
-      return NIMResult.failure(message: 'account switched');
-    }
-    if (!stickResult.isSuccess) {
-      setWeight(conversationId, previousWeight);
-      _notifyChanged();
-      return stickResult;
-    }
-
-    _schedulePersist(conversationId, next);
-    return stickResult;
+  Future<NIMResult<void>> pin(String conversationId) {
+    return _enqueueOp(conversationId, () => _pinInternal(conversationId));
   }
 
-  Future<NIMResult<void>> unpin(String conversationId) async {
-    if (conversationId.isEmpty) {
-      return NIMResult.failure(message: 'conversationId is empty');
-    }
-    final token = _captureToken();
-    await ensureReady();
-    if (!_isCurrent(token)) {
-      return NIMResult.failure(message: 'account switched');
-    }
-    final previousWeight = getWeight(conversationId);
-    setWeight(conversationId, 0);
-    _notifyChanged();
-
-    final stickResult = await ConversationRepo.removeStickTop(conversationId);
-    if (!_isCurrent(token)) {
-      return NIMResult.failure(message: 'account switched');
-    }
-    if (!stickResult.isSuccess) {
-      setWeight(conversationId, previousWeight);
-      _notifyChanged();
-      return stickResult;
-    }
-
-    _schedulePersist(conversationId, 0);
-    return stickResult;
+  Future<NIMResult<void>> unpin(String conversationId) {
+    return _enqueueOp(conversationId, () => _unpinInternal(conversationId));
   }
 
   /// 按当前展示顺序重写置顶权重，index 0 权重最大。
+  /// 调用方必须传入完整置顶列表，避免和未传入会话发生权重冲突。
   Future<void> reorderPinned(List<String> conversationIdsInDisplayOrder) async {
     if (conversationIdsInDisplayOrder.isEmpty) {
       return;
@@ -183,12 +141,39 @@ class PinManager {
       return;
     }
     var weight = conversationIdsInDisplayOrder.length * step;
+    final tasks = <Future<void>>[];
     for (final conversationId in conversationIdsInDisplayOrder) {
-      setWeight(conversationId, weight);
-      _schedulePersist(conversationId, weight);
+      final nextWeight = weight;
+      tasks.add(_enqueueOp(conversationId, () async {
+        if (!_isCurrent(token)) {
+          return;
+        }
+        setWeight(conversationId, nextWeight);
+        _pendingPersistWeight[conversationId] = nextWeight;
+        final localOk =
+            await _persistLocalWeight(conversationId, nextWeight, token);
+        if (!_isCurrent(token)) {
+          return;
+        }
+        final cloudOk =
+            await _persistCloudWeight(conversationId, nextWeight, token);
+        if (localOk && cloudOk) {
+          _pendingPersistWeight.remove(conversationId);
+          _cloudRetryCount.remove(conversationId);
+        } else {
+          _scheduleRetry(conversationId);
+        }
+      }));
       weight -= step;
     }
     _notifyChanged();
+    await Future.wait(tasks);
+  }
+
+  Future<void> flushPendingWeights() {
+    return _flushFuture ??= _flushPendingWeightsInternal().whenComplete(() {
+      _flushFuture = null;
+    });
   }
 
   Future<void> calibrateFromCloud() {
@@ -228,6 +213,151 @@ class PinManager {
     }
   }
 
+  Future<NIMResult<void>> _pinInternal(String conversationId) async {
+    if (conversationId.isEmpty) {
+      return NIMResult.failure(message: 'conversationId is empty');
+    }
+    final token = _captureToken();
+    await ensureReady();
+    if (!_isCurrent(token)) {
+      return NIMResult.failure(message: 'account switched');
+    }
+    final previousWeight = getWeight(conversationId);
+    final next = _nextWeight();
+    setWeight(conversationId, next);
+    _notifyChanged();
+
+    final stickResult = await ConversationRepo.addStickTop(conversationId);
+    if (!_isCurrent(token)) {
+      return NIMResult.failure(message: 'account switched');
+    }
+    if (!stickResult.isSuccess) {
+      setWeight(conversationId, previousWeight);
+      _notifyChanged();
+      return stickResult;
+    }
+
+    _pendingPersistWeight[conversationId] = next;
+    _cloudRetryCount[conversationId] = 0;
+    final localOk = await _persistLocalWeight(conversationId, next, token);
+    if (!_isCurrent(token)) {
+      return NIMResult.failure(message: 'account switched');
+    }
+    if (!localOk) {
+      _scheduleRetry(conversationId);
+      return stickResult;
+    }
+    await _persistCloudAndTrack(conversationId, next, token);
+    return stickResult;
+  }
+
+  Future<NIMResult<void>> _unpinInternal(String conversationId) async {
+    if (conversationId.isEmpty) {
+      return NIMResult.failure(message: 'conversationId is empty');
+    }
+    final token = _captureToken();
+    await ensureReady();
+    if (!_isCurrent(token)) {
+      return NIMResult.failure(message: 'account switched');
+    }
+    final previousWeight = getWeight(conversationId);
+    setWeight(conversationId, 0);
+    _notifyChanged();
+
+    final stickResult = await ConversationRepo.removeStickTop(conversationId);
+    if (!_isCurrent(token)) {
+      return NIMResult.failure(message: 'account switched');
+    }
+    if (!stickResult.isSuccess) {
+      setWeight(conversationId, previousWeight);
+      _notifyChanged();
+      return stickResult;
+    }
+
+    _pendingPersistWeight[conversationId] = 0;
+    _cloudRetryCount[conversationId] = 0;
+    final localOk = await _persistLocalWeight(conversationId, 0, token);
+    if (!_isCurrent(token)) {
+      return NIMResult.failure(message: 'account switched');
+    }
+    if (!localOk) {
+      _scheduleRetry(conversationId);
+      return stickResult;
+    }
+    await _persistCloudAndTrack(conversationId, 0, token);
+    return stickResult;
+  }
+
+  Future<T> _enqueueOp<T>(String conversationId, Future<T> Function() task) {
+    final previous = _opChains[conversationId] ?? Future.value();
+    final completer = Completer<T>();
+    _opChains[conversationId] = previous.catchError((_) {}).then((_) async {
+      try {
+        completer.complete(await task());
+      } catch (error, stackTrace) {
+        completer.completeError(error, stackTrace);
+      }
+    });
+    return completer.future;
+  }
+
+  Future<void> _persistCloudAndTrack(
+    String conversationId,
+    int weight,
+    _PinOpToken token,
+  ) async {
+    final cloudOk = await _persistCloudWeight(conversationId, weight, token);
+    if (!_isCurrent(token)) {
+      return;
+    }
+    if (_pendingPersistWeight[conversationId] != weight) {
+      return;
+    }
+    if (cloudOk) {
+      _pendingPersistWeight.remove(conversationId);
+      _cloudRetryCount.remove(conversationId);
+      return;
+    }
+    _scheduleRetry(conversationId);
+  }
+
+  Future<void> _flushPendingWeightsInternal() async {
+    final token = _captureToken();
+    if (!_isCurrent(token) || _pendingPersistWeight.isEmpty) {
+      return;
+    }
+    final pending = Map<String, int>.from(_pendingPersistWeight);
+    for (final entry in pending.entries) {
+      await _enqueueOp(entry.key, () async {
+        if (!_isCurrent(token)) {
+          return;
+        }
+        if (_pendingPersistWeight[entry.key] != entry.value) {
+          return;
+        }
+        final localOk =
+            await _persistLocalWeight(entry.key, entry.value, token);
+        if (!_isCurrent(token)) {
+          return;
+        }
+        final cloudOk =
+            await _persistCloudWeight(entry.key, entry.value, token);
+        if (!_isCurrent(token)) {
+          return;
+        }
+        if (_pendingPersistWeight[entry.key] != entry.value) {
+          return;
+        }
+        if (localOk && cloudOk) {
+          _pendingPersistWeight.remove(entry.key);
+          _cloudRetryCount.remove(entry.key);
+        } else {
+          _logW('flush pending pin weight failed: ${entry.key}');
+        }
+      });
+    }
+  }
+
   Future<void> _ensureReadyInternal() async {
     final token = _captureToken();
     final stickTopList = await _getStickTopConversationList();
@@ -235,6 +365,7 @@ class PinManager {
       return;
     }
     hydrateConversations(stickTopList);
+    unawaited(flushPendingWeights());
   }
 
   Future<void> _runScheduledCalibrate() {
@@ -245,6 +376,7 @@ class PinManager {
 
   Future<void> _calibrateFromCloudInternal() async {
     await ensureReady();
+    await flushPendingWeights();
     final token = _captureToken();
     if (!_isCurrent(token)) {
       return;
@@ -374,7 +506,7 @@ class PinManager {
     if (conversationId == null || conversationId.isEmpty) {
       return false;
     }
-    final cloudWeight = readPinWeight(friend.serverExtension);
+    final cloudWeight = readRemotePinWeight(friend.serverExtension);
     if (cloudWeight == null) {
       return false;
     }
@@ -408,7 +540,7 @@ class PinManager {
     if (resolvedConversationId == null || resolvedConversationId.isEmpty) {
       return false;
     }
-    final cloudWeight = readPinWeight(member.serverExtension);
+    final cloudWeight = readRemotePinWeight(member.serverExtension);
     if (cloudWeight == null) {
       return false;
     }
@@ -460,49 +592,6 @@ class PinManager {
     return true;
   }
 
-  void _schedulePersist(
-    String conversationId,
-    int weight, {
-    bool resetRetry = true,
-  }) {
-    _pendingPersistWeight[conversationId] = weight;
-    if (resetRetry) {
-      _cloudRetryCount[conversationId] = 0;
-    }
-    final previous = _persistChains[conversationId] ?? Future.value();
-    _persistChains[conversationId] = previous.catchError((_) {}).then((_) {
-      return _flushPersist(conversationId);
-    });
-  }
-
-  Future<void> _flushPersist(String conversationId) async {
-    if (!_pendingPersistWeight.containsKey(conversationId)) {
-      return;
-    }
-    final token = _captureToken();
-    if (!_isCurrent(token)) {
-      return;
-    }
-    final weight = _pendingPersistWeight[conversationId]!;
-    final localOk = await _persistLocalWeight(conversationId, weight, token);
-    if (!_isCurrent(token)) {
-      return;
-    }
-    final cloudOk = await _persistCloudWeight(conversationId, weight, token);
-    if (!_isCurrent(token)) {
-      return;
-    }
-    if (_pendingPersistWeight[conversationId] != weight) {
-      return;
-    }
-    if (localOk && cloudOk) {
-      _pendingPersistWeight.remove(conversationId);
-      _cloudRetryCount.remove(conversationId);
-      return;
-    }
-    _scheduleRetry(conversationId);
-  }
-
   void _scheduleRetry(String conversationId) {
     final retryCount = (_cloudRetryCount[conversationId] ?? 0) + 1;
     _cloudRetryCount[conversationId] = retryCount;
@@ -512,10 +601,7 @@ class PinManager {
     }
     _retryTimer?.cancel();
     _retryTimer = Timer(Duration(milliseconds: 400 * retryCount), () {
-      final pending = Map<String, int>.from(_pendingPersistWeight);
-      for (final entry in pending.entries) {
-        _schedulePersist(entry.key, entry.value, resetRetry: false);
-      }
+      unawaited(flushPendingWeights());
     });
   }
 
@@ -632,7 +718,22 @@ class PinManager {
     }
     final friends = friendResult.data ?? const <NIMFriend>[];
     if (friends.isEmpty) {
-      return true;
+      final checkResult =
+          await NimCore.instance.friendService.checkFriend([accountId]);
+      if (!_isCurrent(token)) {
+        return false;
+      }
+      if (!checkResult.isSuccess) {
+        _logW(
+            'check friend failed before pin write: $accountId ${checkResult.errorDetails}');
+        return false;
+      }
+      final isFriend = checkResult.data?[accountId] == true;
+      if (!isFriend) {
+        return true;
+      }
+      _logW('friend exists but profile missing, keep pending: $accountId');
+      return false;
     }
     final merged = mergePinWeight(friends.first.serverExtension, weight);
     if (merged == null) {
@@ -777,7 +878,26 @@ class PinManager {
     if (map == null || !map.containsKey(pinField)) {
       return null;
     }
-    final value = map[pinField];
+    return _parsePinValue(map[pinField]);
+  }
+
+  /// 云端明确资料更新：合法 JSON 但没有 pin 时视为 0，兼容旧版本删除字段。
+  /// 空字段或解析失败返回 null，避免误清本地权重。
+  static int? readRemotePinWeight(String? raw) {
+    if (raw == null || raw.trim().isEmpty) {
+      return null;
+    }
+    final map = decodeExtension(raw);
+    if (map == null) {
+      return null;
+    }
+    if (!map.containsKey(pinField)) {
+      return 0;
+    }
+    return _parsePinValue(map[pinField]) ?? 0;
+  }
+
+  static int? _parsePinValue(dynamic value) {
     if (value is int) {
       return value;
     }
