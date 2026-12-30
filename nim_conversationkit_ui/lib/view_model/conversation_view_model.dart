@@ -612,7 +612,7 @@ class ConversationViewModel extends ChangeNotifier {
       if (Platform.isIOS) {
         queryConversationList();
       }
-      unawaited(_calibratePinWeights());
+      unawaited(_calibrateTeamPinWeights());
     }));
 
     // ios 端处理会话信息不更新的问题
@@ -650,7 +650,7 @@ class ConversationViewModel extends ChangeNotifier {
         _applyDisplayNamesForUserIds(userIds, markResolved: true);
         _scheduleContactDisplayRefresh();
         unawaited(_syncDisplayNamesByUserIds(userIds));
-        unawaited(_calibratePinWeights());
+        unawaited(_calibrateFriendPinWeights());
       }));
     }
     // }
@@ -908,7 +908,10 @@ class ConversationViewModel extends ChangeNotifier {
     if (!_shouldHandleAccountScopedEvent()) {
       return false;
     }
+    final conversationId = conversationInfo.getConversationId();
+    final oldWeight = PinManager.instance.getWeight(conversationId);
     PinManager.instance.hydrateConversation(conversationInfo.conversation);
+    final newWeight = PinManager.instance.getWeight(conversationId);
     int index = _conversationList
         .indexWhere((element) => element.isSame(conversationInfo));
     var needsSort = false;
@@ -916,7 +919,12 @@ class ConversationViewModel extends ChangeNotifier {
       final previous = _conversationList[index];
       _preserveConversationUiState(conversationInfo, previous);
       _conversationList[index] = conversationInfo;
-      needsSort = !_canKeepConversationPosition(previous, conversationInfo);
+      needsSort = !_canKeepConversationPosition(
+        previous,
+        conversationInfo,
+        oldWeight,
+        newWeight,
+      );
       _logI(
           'updateIndex:$index keepPosition:${!needsSort} unread:${conversationInfo.conversation.unreadCount} haveBeenAit:${conversationInfo.haveBeenAit}');
     } else {
@@ -970,12 +978,13 @@ class ConversationViewModel extends ChangeNotifier {
   bool _canKeepConversationPosition(
     ConversationInfo previous,
     ConversationInfo next,
+    int oldWeight,
+    int newWeight,
   ) {
     if (!previous.isStickTop() || !next.isStickTop()) {
       return false;
     }
-    return PinManager.instance.getWeight(previous.getConversationId()) ==
-        PinManager.instance.getWeight(next.getConversationId());
+    return oldWeight == newWeight;
   }
 
   Future<void> _calibratePinWeights() async {
@@ -983,6 +992,20 @@ class ConversationViewModel extends ChangeNotifier {
       return;
     }
     await PinManager.instance.calibrateFromCloud();
+  }
+
+  Future<void> _calibrateFriendPinWeights() async {
+    if (!_shouldHandleAccountScopedEvent()) {
+      return;
+    }
+    await PinManager.instance.calibrateFriends();
+  }
+
+  Future<void> _calibrateTeamPinWeights() async {
+    if (!_shouldHandleAccountScopedEvent()) {
+      return;
+    }
+    await PinManager.instance.calibrateTeams();
   }
 
   void _hydratePinWeights(Iterable<ConversationInfo> conversations) {
