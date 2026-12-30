@@ -129,6 +129,26 @@ if(EXISTS "${_MK_PLUGIN_SYMLINK}")
   endif()
 endif()
 
+# nim_core_v2_windows 10.10.10: setAddApplicationReadEx passes EncodableMap by
+# value into getFriendAddApplication(const EncodableMap*), which MSVC rejects
+# with C2664. Re-apply the pointer fix after pub get restores the package.
+set(_NIM_FRIEND_CPP
+    "${CMAKE_CURRENT_SOURCE_DIR}/flutter/ephemeral/.plugin_symlinks/nim_core_v2_windows/windows/src/common/services/FLTFriendService.cpp")
+if(EXISTS "${_NIM_FRIEND_CPP}")
+  file(READ "${_NIM_FRIEND_CPP}" _nim_friend_cpp)
+  set(_nim_friend_bad
+      "    application = getFriendAddApplication(\n        std::get<flutter::EncodableMap>(iter->second));")
+  set(_nim_friend_good
+      "    auto params = std::get<flutter::EncodableMap>(iter->second);\n    application = getFriendAddApplication(&params);")
+  string(FIND "${_nim_friend_cpp}" "${_nim_friend_bad}" _nim_friend_bad_pos)
+  if(NOT _nim_friend_bad_pos EQUAL -1)
+    string(REPLACE "${_nim_friend_bad}" "${_nim_friend_good}"
+                   _nim_friend_cpp "${_nim_friend_cpp}")
+    file(WRITE "${_NIM_FRIEND_CPP}" "${_nim_friend_cpp}")
+    message(STATUS "Patched nim_core_v2_windows FLTFriendService.cpp C2664")
+  endif()
+endif()
+
 # Generated plugin build rules, which manage building the plugins and adding
 # them to the application.
 include(flutter/generated_plugins.cmake)
