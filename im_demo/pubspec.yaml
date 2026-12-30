@@ -47,7 +47,7 @@ dependencies:
 #  地理位置消息支持
   # nim_chatkit_location:
   #   path: ../nim_chatkit_location
-  nim_core_v2: ^10.9.90
+  nim_core_v2: ^10.10.0
   # nim_core_v2_macos:
   #   path: ./local_plugins/nim_core_v2_macos
   yunxin_alog: ^2.0.6
@@ -87,7 +87,7 @@ dependencies:
   bugly_pro_flutter: 0.4.21
   # fvp: ^0.35.1 
 dependency_overrides:
-  # nim_core_v2: ^10.9.90
+  # nim_core_v2: ^10.10.0
   shared_preferences_android: 2.4.23
   nim_core_v2_windows: 10.10.10
   # nim_core_v2_macos:
