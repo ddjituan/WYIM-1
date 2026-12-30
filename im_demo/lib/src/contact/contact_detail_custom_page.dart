@@ -61,6 +61,7 @@ class _ContactDetailCustomPageState extends State<ContactDetailCustomPage> {
 
   bool? _notifyEnabled;
   bool _stickTop = false;
+  bool _stickTopProcessing = false;
   String? _conversationId;
   bool _settingsLoaded = false;
 
@@ -236,16 +237,21 @@ class _ContactDetailCustomPageState extends State<ContactDetailCustomPage> {
   }
 
   Future<void> _handleStickChanged(bool value) async {
+    if (_stickTopProcessing) {
+      return;
+    }
     if (_conversationId == null) {
       ChatToast.toast(S.of(context).contactNoConversation);
       return;
     }
     final previous = _stickTop;
     setState(() {
+      _stickTopProcessing = true;
       _stickTop = value;
     });
     if (!await haveConnectivity()) {
       setState(() {
+        _stickTopProcessing = false;
         _stickTop = previous;
       });
       return;
@@ -254,6 +260,9 @@ class _ContactDetailCustomPageState extends State<ContactDetailCustomPage> {
     final result = value
         ? await PinManager.instance.pin(_conversationId!)
         : await PinManager.instance.unpin(_conversationId!);
+    if (!mounted) {
+      return;
+    }
     if (!result.isSuccess) {
       setState(() {
         _stickTop = previous;
@@ -263,6 +272,9 @@ class _ContactDetailCustomPageState extends State<ContactDetailCustomPage> {
         locale: CommonUIDefaultLanguage.commonDefaultLanguage,
       ));
     }
+    setState(() {
+      _stickTopProcessing = false;
+    });
   }
 
   Future<void> _toggleBlackList(ContactInfo contact, bool value) async {
