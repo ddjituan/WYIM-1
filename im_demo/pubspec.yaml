@@ -86,7 +86,7 @@ dependencies:
 dependency_overrides:
   # nim_core_v2: ^10.10.0
   shared_preferences_android: 2.4.23
-  nim_core_v2_windows: 10.10.0
+  nim_core_v2_windows: 10.10.10
   intl: 0.19.0
   # image 4.10 需要 ^4.0.9；覆盖 lottie_tgs 的 archive ^3 约束
   archive: 4.0.9
