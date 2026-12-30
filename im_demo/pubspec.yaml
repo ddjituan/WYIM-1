@@ -89,7 +89,7 @@ dependencies:
 dependency_overrides:
   # nim_core_v2: ^10.9.90
   shared_preferences_android: 2.4.23
-  nim_core_v2_windows: 10.9.6
+  nim_core_v2_windows: 10.10.10
   # nim_core_v2_macos:
   #   path: ./local_plugins/nim_core_v2_macos
   intl: 0.19.0
