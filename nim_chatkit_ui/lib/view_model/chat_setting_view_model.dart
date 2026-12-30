@@ -24,6 +24,7 @@ class ChatSettingViewModel extends ChangeNotifier {
   bool _isNotify = false;
   // 消息置顶是否开启
   bool _isStick = false;
+  bool _stickProcessing = false;
   // AI数字人PIN置顶信息KEY
   bool _isPin = false;
   // 是否为配置的置顶AI数字人
@@ -106,12 +107,18 @@ class ChatSettingViewModel extends ChangeNotifier {
   }
 
   void setStick(bool value) {
+    if (_stickProcessing) {
+      return;
+    }
+    _stickProcessing = true;
     if (value) {
       PinManager.instance.pin(conversationId).then((result) {
         if (!result.isSuccess) {
           _isStick = false;
           notifyListeners();
         }
+      }).whenComplete(() {
+        _stickProcessing = false;
       });
     } else {
       PinManager.instance.unpin(conversationId).then((result) {
@@ -119,6 +126,8 @@ class ChatSettingViewModel extends ChangeNotifier {
           _isStick = true;
           notifyListeners();
         }
+      }).whenComplete(() {
+        _stickProcessing = false;
       });
     }
     notifyListeners();

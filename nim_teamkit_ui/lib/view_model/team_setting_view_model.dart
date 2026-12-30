@@ -36,6 +36,7 @@ class TeamSettingViewModel extends ChangeNotifier {
   bool muteAdmin = false;
   //置顶
   bool isStick = false;
+  bool _stickProcessing = false;
   //禁言
   bool muteAllMember = false;
   //邀请
@@ -366,6 +367,9 @@ class TeamSettingViewModel extends ChangeNotifier {
   }
 
   Future<void> configStick(String teamId, bool stick) async {
+    if (_stickProcessing) {
+      return;
+    }
     if (!(await haveConnectivity())) {
       return;
     }
@@ -375,12 +379,15 @@ class TeamSettingViewModel extends ChangeNotifier {
     if (conversationId == null || conversationId.isEmpty) {
       return;
     }
+    _stickProcessing = true;
     if (stick) {
       PinManager.instance.pin(conversationId).then((value) {
         if (!value.isSuccess) {
           isStick = false;
           notifyListeners();
         }
+      }).whenComplete(() {
+        _stickProcessing = false;
       });
     } else {
       PinManager.instance.unpin(conversationId).then((value) {
@@ -388,6 +395,8 @@ class TeamSettingViewModel extends ChangeNotifier {
           isStick = true;
           notifyListeners();
         }
+      }).whenComplete(() {
+        _stickProcessing = false;
       });
     }
     isStick = stick;

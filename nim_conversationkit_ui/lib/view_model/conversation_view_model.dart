@@ -559,6 +559,7 @@ class ConversationViewModel extends ChangeNotifier {
     _boundAccountId = _resolveActiveAccountId();
     PinManager.instance.start();
     unawaited(PinManager.instance.ensureReady());
+    unawaited(PinManager.instance.flushPendingWeights());
     unawaited(TeamProfileCloudRefresh.instance.onAppOpen());
     subscriptions.add(PinManager.instance.onChanged.listen((_) {
       if (!_shouldHandleAccountScopedEvent()) {
@@ -581,6 +582,7 @@ class ConversationViewModel extends ChangeNotifier {
         return;
       }
       queryConversationList();
+      unawaited(PinManager.instance.flushPendingWeights());
       unawaited(_calibratePinWeights());
     }));
 
@@ -1110,6 +1112,7 @@ class ConversationViewModel extends ChangeNotifier {
         }
         _hydratePinWeights(resultList);
         unawaited(PinManager.instance.ensureReady());
+        unawaited(PinManager.instance.flushPendingWeights());
         _sortConversationList();
         _primeConversationDisplayNames(resultList);
         subscribeP2PUserStatus(resultList);
