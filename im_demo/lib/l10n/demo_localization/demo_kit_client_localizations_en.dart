@@ -1242,6 +1242,9 @@ class DemoKitClientLocalizationsEn extends DemoKitClientLocalizations {
   String get conversationUnpin => 'Unpin chat';
 
   @override
+  String get conversationReorderPins => 'Reorder pins';
+
+  @override
   String get conversationEditRemark => 'Edit remark';
 
   @override
