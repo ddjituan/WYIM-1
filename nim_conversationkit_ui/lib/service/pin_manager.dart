@@ -31,26 +31,36 @@ class PinManager {
 
   final Map<String, int> _weights = {};
   final Map<String, int> _pendingPersistWeight = {};
-  final Map<String, _ConfirmedStickTop> _confirmedStickTop = {};
+  final Map<String, bool> _confirmedStickTop = {};
   final Map<String, Future<void>> _opChains = {};
   final Map<String, Future<void>> _diskChains = {};
+  final Map<String, Timer> _checks = {};
+  final Map<String, Timer> _retries = {};
+  final Map<String, Timer> _recentRanks = {};
+  final Map<String, int> _deferredRemote = {};
   final Map<String, int> _cloudRetryCount = {};
   final StreamController<void> _changedController =
       StreamController<void>.broadcast();
+  final StreamController<PinChange> _appliedController =
+      StreamController<PinChange>.broadcast();
   final List<StreamSubscription<dynamic>> _subscriptions = [];
 
   bool _started = false;
+  bool _diskHealthy = true;
   int _generation = 0;
   String? _boundAccountId;
   Future<void>? _readyFuture;
   Future<void>? _calibrateFuture;
   Future<void>? _flushFuture;
   Timer? _calibrateTimer;
-  Timer? _retryTimer;
   bool _calibrateFriends = false;
   bool _calibrateTeams = false;
 
   Stream<void> get onChanged => _changedController.stream;
+
+  Stream<PinChange> get onApplied => _appliedController.stream;
+
+  int get generation => _generation;
 
   int getWeight(String conversationId) => _weights[conversationId] ?? 0;
 
@@ -80,50 +90,112 @@ class PinManager {
     _boundAccountId = null;
     _weights.clear();
     _pendingPersistWeight.clear();
+    for (final timer in [
+      ..._checks.values,
+      ..._retries.values,
+      ..._recentRanks.values,
+    ]) {
+      timer.cancel();
+    }
+    _checks.clear();
+    _retries.clear();
+    _recentRanks.clear();
+    _deferredRemote.clear();
     _confirmedStickTop.clear();
     _opChains.clear();
     _cloudRetryCount.clear();
+    _diskHealthy = true;
     _readyFuture = null;
     _calibrateFuture = null;
     _flushFuture = null;
     _calibrateFriends = false;
     _calibrateTeams = false;
     _calibrateTimer?.cancel();
-    _retryTimer?.cancel();
     if (accountId != null && accountId.isNotEmpty) {
       unawaited(_savePendingSnapshot(accountId, snapshot));
     }
     _notifyChanged();
   }
 
+  void _publish(String conversationId, bool pinned) {
+    if (!_appliedController.isClosed) {
+      _appliedController.add(PinChange(_generation, conversationId, pinned));
+    }
+    _notifyChanged();
+  }
+
   void markConfirmedStickTop(String conversationId, bool stickTop) {
-    _confirmedStickTop[conversationId] = _ConfirmedStickTop(
-      stickTop,
-      DateTime.now().add(const Duration(seconds: 4)),
-    );
+    _confirmedStickTop[conversationId] = stickTop;
+    _publish(conversationId, stickTop);
+    final token = _captureToken();
+    _checks.remove(conversationId)?.cancel();
+    void check(int attempt) {
+      late final Timer timer;
+      timer = Timer(Duration(milliseconds: const [650, 1200, 2400][attempt]),
+          () async {
+        if (!_isCurrent(token) || _checks[conversationId] != timer) {
+          return;
+        }
+        NIMConversation? row;
+        try {
+          final result = await ConversationRepo.getConversation(conversationId)
+              .timeout(const Duration(seconds: 4));
+          if (result.isSuccess) {
+            row = result.data;
+          }
+        } catch (error) {
+          _logW('verify pin failed: $error');
+        }
+        if (!_isCurrent(token) || _checks[conversationId] != timer) {
+          return;
+        }
+        if (row?.stickTop != stickTop && attempt < 2) {
+          check(attempt + 1);
+          return;
+        }
+        _checks.remove(conversationId);
+        _confirmedStickTop.remove(conversationId);
+        if (row?.stickTop != stickTop) {
+          _logW('pin verification unresolved: $conversationId');
+          if (row != null) {
+            hydrateConversation(row);
+            _publish(conversationId, row.stickTop);
+          }
+        }
+        _resumeRemote(conversationId);
+      });
+      _checks[conversationId] = timer;
+    }
+
+    check(0);
   }
 
   /// 若回调里的 stickTop 与刚确认的本地状态冲突，先保住本地结果并返回 true。
-  /// 确认窗口内即使读到一致值也不立刻解除，避免随后旧快照把状态改回去。
   bool applyConfirmedStickTop(NIMConversation conversation) {
     final confirmed = _confirmedStickTop[conversation.conversationId];
-    if (confirmed == null) {
+    if (confirmed == null || confirmed == conversation.stickTop) {
       return false;
     }
-    if (DateTime.now().isAfter(confirmed.until)) {
-      _confirmedStickTop.remove(conversation.conversationId);
-      return false;
-    }
-    if (conversation.stickTop == confirmed.stickTop) {
-      return false;
-    }
-    conversation.stickTop = confirmed.stickTop;
+    conversation.stickTop = confirmed;
     return true;
+  }
+
+  void _holdRank(String conversationId) {
+    _recentRanks.remove(conversationId)?.cancel();
+    _recentRanks[conversationId] = Timer(const Duration(seconds: 2), () {
+      _recentRanks.remove(conversationId);
+      _resumeRemote(conversationId);
+    });
   }
 
   /// 从会话对象恢复权重。列表查询和会话变更时调用，不额外访问好友/群成员。
   void hydrateConversation(NIMConversation conversation) {
+    applyConfirmedStickTop(conversation);
     final conversationId = conversation.conversationId;
+    if (_confirmedStickTop.containsKey(conversationId) ||
+        _recentRanks.containsKey(conversationId)) {
+      return;
+    }
     if (_pendingPersistWeight.containsKey(conversationId)) {
       final pending = _pendingPersistWeight[conversationId] ?? 0;
       if (pending <= 0) {
@@ -190,138 +262,159 @@ class PinManager {
 
   /// 按当前展示顺序提交置顶权重。只写入权重确有变化的会话。
   /// 调用方必须传入完整置顶列表，避免和未传入会话发生权重冲突。
-  Future<bool> reorderPinned(List<String> conversationIdsInDisplayOrder) async {
-    if (conversationIdsInDisplayOrder.isEmpty) {
-      return true;
+  Future<bool> reorderPinned(
+    List<String> conversationIdsInDisplayOrder, {
+    String? movedId,
+  }) async {
+    return (await saveOrder(conversationIdsInDisplayOrder, movedId: movedId)) !=
+        PinSave.failed;
+  }
+
+  Future<PinSave> saveOrder(List<String> ids, {String? movedId}) async {
+    if (ids.isEmpty) {
+      return PinSave.saved;
     }
     final token = _captureToken();
-    await ensureReady();
-    if (!_isCurrent(token)) {
-      return false;
-    }
-    final nextWeights = buildReorderWeights(conversationIdsInDisplayOrder);
-    if (nextWeights == null) {
-      return false;
-    }
-    final changedIds = <String>[];
-    nextWeights.forEach((conversationId, nextWeight) {
-      if (getWeight(conversationId) != nextWeight) {
-        changedIds.add(conversationId);
-        setWeight(conversationId, nextWeight);
-        _pendingPersistWeight[conversationId] = nextWeight;
+    final order = List<String>.unmodifiable(ids);
+    return _enqueueOp('order', () async {
+      await ensureReady();
+      if (!_isCurrent(token) ||
+          !_diskHealthy ||
+          order.toSet().length != order.length ||
+          order.any((id) => !_ownsConversation(id, token))) {
+        return PinSave.failed;
       }
+      final currentResult = await getStickTopConversationList();
+      if (!_isCurrent(token) || !currentResult.isSuccess) {
+        return PinSave.failed;
+      }
+      final current = currentResult.data ?? const <NIMConversation>[];
+      if (current.length != order.length ||
+          !order
+              .toSet()
+              .containsAll(current.map((row) => row.conversationId))) {
+        return PinSave.failed;
+      }
+      final ranks = buildReorderWeights(order, movedId: movedId);
+      final delta = Map<String, int>.from(ranks)
+        ..removeWhere((id, rank) => getWeight(id) == rank);
+      if (delta.isEmpty) {
+        return order.any(_pendingPersistWeight.containsKey)
+            ? PinSave.pending
+            : PinSave.saved;
+      }
+      final before = Map<String, int>.from(_pendingPersistWeight);
+      _pendingPersistWeight.addAll(delta);
+      final written = await _savePendingToDisk(token.accountId);
+      if (!_isCurrent(token)) {
+        return PinSave.failed;
+      }
+      if (!written) {
+        _pendingPersistWeight
+          ..clear()
+          ..addAll(before);
+        return PinSave.failed;
+      }
+      delta.forEach((id, rank) {
+        _cancelRetry(id);
+        setWeight(id, rank);
+        _holdRank(id);
+      });
+      _notifyChanged();
+      await _drainWeights(token, delta);
+      if (!_isCurrent(token)) {
+        return PinSave.failed;
+      }
+      return order.any(_pendingPersistWeight.containsKey)
+          ? PinSave.pending
+          : PinSave.saved;
     });
-    if (changedIds.isEmpty) {
+  }
+
+  Map<String, int> buildReorderWeights(List<String> ids, {String? movedId}) {
+    final ranks = {for (final id in ids) id: getWeight(id)};
+    bool descending() {
+      var prev = rankCap + 1;
+      for (final id in ids) {
+        final rank = ranks[id]!;
+        if (rank <= 0 || rank >= prev) {
+          return false;
+        }
+        prev = rank;
+      }
       return true;
     }
-    await _savePendingToDisk(token.accountId);
-    _notifyChanged();
 
-    const concurrency = 4;
-    var localFailed = false;
-    for (var i = 0; i < changedIds.length; i += concurrency) {
-      if (!_isCurrent(token)) {
-        return false;
+    if (ids.isEmpty || descending()) {
+      return ranks;
+    }
+    final candidates = <int>{if (movedId != null) ids.indexOf(movedId)};
+    for (var i = 1; i < ids.length; i++) {
+      if (ranks[ids[i - 1]]! <= ranks[ids[i]]!) {
+        candidates.addAll([i - 1, i]);
+        break;
       }
-      final end = (i + concurrency < changedIds.length)
-          ? i + concurrency
-          : changedIds.length;
-      final chunk = changedIds.sublist(i, end);
-      await Future.wait(chunk.map((conversationId) {
-        return _enqueueOp(conversationId, () async {
-          if (!_isCurrent(token)) {
-            return;
-          }
-          final nextWeight = nextWeights[conversationId]!;
-          final localOk =
-              await _persistLocalWeight(conversationId, nextWeight, token);
-          if (!_isCurrent(token)) {
-            return;
-          }
-          if (!localOk) {
-            localFailed = true;
-          }
-          final cloudOk =
-              await _persistCloudWeight(conversationId, nextWeight, token);
-          if (localOk && cloudOk) {
-            _pendingPersistWeight.remove(conversationId);
-            _cloudRetryCount.remove(conversationId);
-          } else {
-            _scheduleRetry(conversationId);
-          }
-        });
-      }));
     }
-    await _savePendingToDisk(token.accountId);
-    return !localFailed && _isCurrent(token);
-  }
+    for (final i in candidates) {
+      if (i < 0) {
+        continue;
+      }
+      final next = rankBetween(
+        i == 0 ? null : ranks[ids[i - 1]],
+        i + 1 == ids.length ? null : ranks[ids[i + 1]],
+      );
+      if (next == null) {
+        continue;
+      }
+      final old = ranks[ids[i]]!;
+      ranks[ids[i]] = next;
+      if (descending()) {
+        return ranks;
+      }
+      ranks[ids[i]] = old;
+    }
 
-  Map<String, int>? buildReorderWeights(List<String> orderedIds) {
-    if (orderedIds.isEmpty) {
-      return <String, int>{};
+    var left = 0;
+    var right = ids.length - 1;
+    while (left < right &&
+        ranks[ids[left]]! > ranks[ids[left + 1]]! &&
+        ranks[ids[left]]! <= rankCap) {
+      left++;
     }
-    final current = <int>[
-      for (final id in orderedIds) getWeight(id),
-    ];
-    final needsFullRewrite = current.any((weight) => weight <= 0) ||
-        current.toSet().length != current.length;
-    if (!needsFullRewrite) {
-      var unchanged = true;
-      for (var i = 0; i < orderedIds.length - 1; i++) {
-        if (current[i] <= current[i + 1]) {
-          unchanged = false;
-          break;
+    while (right > left &&
+        ranks[ids[right]]! > 0 &&
+        ranks[ids[right - 1]]! > ranks[ids[right]]!) {
+      right--;
+    }
+    while (true) {
+      final low = right + 1 < ids.length ? ranks[ids[right + 1]]! : 0;
+      final high = left == 0
+          ? min(rankCap, low + (right - left + 2) * step)
+          : ranks[ids[left - 1]]!;
+      final gap = (high - low) ~/ (right - left + 2);
+      if (low >= 0 && high <= rankCap && gap > 0) {
+        for (var i = left; i <= right; i++) {
+          ranks[ids[i]] = low + (right - i + 1) * gap;
+        }
+        if (descending()) {
+          return ranks;
         }
       }
-      if (unchanged) {
-        return {
-          for (var i = 0; i < orderedIds.length; i++) orderedIds[i]: current[i],
-        };
-      }
-
-      final movedId = _findSingleMovedId(orderedIds);
-      if (movedId != null) {
-        final index = orderedIds.indexOf(movedId);
-        final above = index == 0 ? null : getWeight(orderedIds[index - 1]);
-        final below = index == orderedIds.length - 1
-            ? null
-            : getWeight(orderedIds[index + 1]);
-        final ranked = rankBetween(above, below);
-        if (ranked != null) {
-          return {
-            for (final id in orderedIds)
-              id: id == movedId ? ranked : getWeight(id),
-          };
+      if (left == 0 && right == ids.length - 1) {
+        var cursor = (ids.length + 1) * step;
+        for (final id in ids) {
+          ranks[id] = cursor;
+          cursor -= step;
         }
+        return ranks;
+      }
+      if (left > 0) {
+        left--;
+      }
+      if (right + 1 < ids.length) {
+        right++;
       }
     }
-
-    final assigned = <String, int>{};
-    var cursor = (orderedIds.length + 1) * step;
-    for (final id in orderedIds) {
-      assigned[id] = cursor;
-      cursor -= step;
-    }
-    return assigned;
-  }
-
-  String? _findSingleMovedId(List<String> orderedIds) {
-    final currentOrder = List<String>.from(orderedIds)
-      ..sort((a, b) => getWeight(b).compareTo(getWeight(a)));
-    String? moved;
-    var matches = 0;
-    for (final id in orderedIds) {
-      final withoutMoved = List<String>.from(orderedIds)..remove(id);
-      final withoutCurrent = List<String>.from(currentOrder)..remove(id);
-      if (withoutMoved.join(',') == withoutCurrent.join(',')) {
-        moved ??= id;
-        matches++;
-      }
-    }
-    if (matches == 1 || matches == 2) {
-      return moved;
-    }
-    return null;
   }
 
   static int? rankBetween(int? above, int? below) {
@@ -389,7 +482,9 @@ class PinManager {
       return NIMResult.failure(message: 'conversationId is empty');
     }
     await ensureReady();
-    if (!_isCurrent(token) || !_ownsConversation(conversationId, token)) {
+    if (!_isCurrent(token) ||
+        !_ownsConversation(conversationId, token) ||
+        !_diskHealthy) {
       return NIMResult.failure(message: 'account switched');
     }
     final previousWeight = getWeight(conversationId);
@@ -431,7 +526,9 @@ class PinManager {
       return NIMResult.failure(message: 'conversationId is empty');
     }
     await ensureReady();
-    if (!_isCurrent(token) || !_ownsConversation(conversationId, token)) {
+    if (!_isCurrent(token) ||
+        !_ownsConversation(conversationId, token) ||
+        !_diskHealthy) {
       return NIMResult.failure(message: 'account switched');
     }
     final previousWeight = getWeight(conversationId);
@@ -497,11 +594,59 @@ class PinManager {
     }
     if (cloudOk) {
       _pendingPersistWeight.remove(conversationId);
-      _cloudRetryCount.remove(conversationId);
+      _cancelRetry(conversationId);
       await _savePendingToDisk(token.accountId);
+      _resumeRemote(conversationId);
       return;
     }
     _scheduleRetry(conversationId);
+  }
+
+  Future<void> _drainWeights(
+    _PinOpToken token,
+    Map<String, int> batch,
+  ) async {
+    final entries = batch.entries.toList();
+    for (var i = 0; i < entries.length; i += 4) {
+      if (!_isCurrent(token)) {
+        return;
+      }
+      await Future.wait(entries.skip(i).take(4).map((entry) {
+        return _enqueueOp(entry.key, () async {
+          if (!_isCurrent(token) ||
+              _pendingPersistWeight[entry.key] != entry.value) {
+            return;
+          }
+          final localOk =
+              await _persistLocalWeight(entry.key, entry.value, token);
+          if (!_isCurrent(token)) {
+            return;
+          }
+          final cloudOk =
+              await _persistCloudWeight(entry.key, entry.value, token);
+          if (!_isCurrent(token)) {
+            return;
+          }
+          if (_pendingPersistWeight[entry.key] != entry.value) {
+            return;
+          }
+          if (localOk && cloudOk) {
+            _pendingPersistWeight.remove(entry.key);
+            _cancelRetry(entry.key);
+          } else {
+            _scheduleRetry(entry.key);
+          }
+        });
+      }));
+    }
+    if (_isCurrent(token)) {
+      await _savePendingToDisk(token.accountId);
+    }
+  }
+
+  void _cancelRetry(String conversationId) {
+    _retries.remove(conversationId)?.cancel();
+    _cloudRetryCount.remove(conversationId);
   }
 
   Future<void> _flushPendingWeightsInternal() async {
@@ -758,59 +903,102 @@ class PinManager {
     required bool notify,
   }) async {
     final token = _captureToken();
-    if (!_isCurrent(token)) {
-      return false;
-    }
-    if (_pendingPersistWeight.containsKey(conversationId)) {
-      return false;
-    }
-    final current = getWeight(conversationId);
-    if (cloudWeight <= 0) {
-      if (current == 0) {
+    return _enqueueOp(conversationId, () async {
+      if (!_isCurrent(token) || !_ownsConversation(conversationId, token)) {
         return false;
       }
-      setWeight(conversationId, 0);
-      await _persistLocalWeight(conversationId, 0, token);
-      if (!_isCurrent(token)) {
+      await ensureReady();
+      if (!_isCurrent(token) || !_diskHealthy) {
         return false;
       }
-      if (notify) {
-        _notifyChanged();
+      if (_pendingPersistWeight.containsKey(conversationId) ||
+          _confirmedStickTop.containsKey(conversationId) ||
+          _recentRanks.containsKey(conversationId)) {
+        _deferredRemote[conversationId] = cloudWeight;
+        return false;
       }
-      return true;
+      try {
+        final current = await ConversationRepo.getConversation(conversationId);
+        if (!_isCurrent(token) || !current.isSuccess || current.data == null) {
+          return false;
+        }
+        final row = current.data!;
+        final pinned = cloudWeight > 0;
+        final nativeChanged = row.stickTop != pinned;
+        if (!nativeChanged &&
+            getWeight(conversationId) == cloudWeight &&
+            readPinWeight(row.localExtension) == cloudWeight) {
+          return false;
+        }
+        if (nativeChanged) {
+          final result = pinned
+              ? await ConversationRepo.addStickTop(conversationId)
+              : await ConversationRepo.removeStickTop(conversationId);
+          if (!_isCurrent(token) || !result.isSuccess) {
+            return false;
+          }
+        }
+        setWeight(conversationId, cloudWeight);
+        _holdRank(conversationId);
+        if (nativeChanged) {
+          markConfirmedStickTop(conversationId, pinned);
+        }
+        if (readPinWeight(row.localExtension) != cloudWeight) {
+          final ok =
+              await _persistLocalWeight(conversationId, cloudWeight, token);
+          if (!ok && _isCurrent(token)) {
+            _logW('remote rank local write failed: $conversationId');
+          }
+        }
+        if (!_isCurrent(token)) {
+          return false;
+        }
+        if (notify) {
+          _notifyChanged();
+        }
+        return true;
+      } catch (error) {
+        _logW('remote pin error: $error');
+        return false;
+      }
+    });
+  }
+
+  void _resumeRemote(String conversationId) {
+    if (_confirmedStickTop.containsKey(conversationId) ||
+        _recentRanks.containsKey(conversationId) ||
+        _pendingPersistWeight.containsKey(conversationId)) {
+      return;
     }
-    if (current == cloudWeight) {
-      return false;
+    final deferred = _deferredRemote.remove(conversationId);
+    if (deferred != null && deferred != getWeight(conversationId)) {
+      unawaited(_applyRemoteWeight(conversationId, deferred, notify: true));
     }
-    setWeight(conversationId, cloudWeight);
-    await _persistLocalWeight(conversationId, cloudWeight, token);
-    if (!_isCurrent(token)) {
-      return false;
-    }
-    if (notify) {
-      _notifyChanged();
-    }
-    return true;
   }
 
   void _scheduleRetry(String conversationId) {
+    final token = _captureToken();
     final retryCount = (_cloudRetryCount[conversationId] ?? 0) + 1;
     _cloudRetryCount[conversationId] = retryCount;
+    _retries.remove(conversationId)?.cancel();
     if (retryCount > _maxCloudRetry) {
       _logW('persist pin weight failed after retries: $conversationId');
       unawaited(_savePendingToDisk(_boundAccountId));
-      _retryTimer?.cancel();
-      _retryTimer = Timer(const Duration(seconds: 15), () {
-        unawaited(flushPendingWeights());
-      });
       return;
     }
     const delays = <int>[1000, 3000, 10000];
     final delayMs = delays[(retryCount - 1).clamp(0, delays.length - 1)] +
         Random().nextInt(250);
-    _retryTimer?.cancel();
-    _retryTimer = Timer(Duration(milliseconds: delayMs), () {
-      unawaited(flushPendingWeights());
+    _retries[conversationId] = Timer(Duration(milliseconds: delayMs), () {
+      _retries.remove(conversationId);
+      if (!_isCurrent(token) ||
+          _cloudRetryCount[conversationId] != retryCount) {
+        return;
+      }
+      final rank = _pendingPersistWeight[conversationId];
+      if (rank != null) {
+        unawaited(_drainWeights(token, {conversationId: rank}));
+      }
     });
   }
 
@@ -1071,32 +1259,32 @@ class PinManager {
     return File('${dir.path}/pin_pending_$accountId.json');
   }
 
-  Future<void> _savePendingToDisk(String? accountId) {
+  Future<bool> _savePendingToDisk(String? accountId) {
     return _savePendingSnapshot(
       accountId,
       Map<String, int>.from(_pendingPersistWeight),
     );
   }
 
-  Future<void> _savePendingSnapshot(
+  Future<bool> _savePendingSnapshot(
     String? accountId,
     Map<String, int> snapshot,
   ) {
     if (accountId == null || accountId.isEmpty) {
-      return Future.value();
+      return Future.value(false);
     }
     final previous = _diskChains[accountId] ?? Future.value();
     final next = previous.catchError((_) {}).then((_) async {
       try {
         final file = await _pendingFile(accountId);
         if (file == null) {
-          return;
+          return false;
         }
         if (snapshot.isEmpty) {
           if (await file.exists()) {
             await file.delete();
           }
-          return;
+          return true;
         }
         final tmp = File('${file.path}.tmp');
         await tmp.writeAsString(jsonEncode(snapshot), flush: true);
@@ -1104,24 +1292,33 @@ class PinManager {
           await file.delete();
         }
         await tmp.rename(file.path);
+        return true;
       } catch (error) {
         _logW('save pending pin weights failed: $error');
+        return false;
       }
     });
-    _diskChains[accountId] = next;
+    _diskChains[accountId] = next.then((_) {});
     return next;
   }
 
   Future<void> _restorePendingFromDisk(String? accountId) async {
     final token = _captureToken();
     try {
+      final pendingWrite = accountId == null ? null : _diskChains[accountId];
+      if (pendingWrite != null) {
+        await pendingWrite;
+      }
+      if (!_isCurrent(token) || token.accountId != accountId) {
+        return;
+      }
       final file = await _pendingFile(accountId);
       if (file == null || !await file.exists()) {
         return;
       }
       final decoded = jsonDecode(await file.readAsString());
       if (decoded is! Map) {
-        return;
+        throw const FormatException('bad pin queue');
       }
       if (!_isCurrent(token) || token.accountId != accountId) {
         return;
@@ -1131,6 +1328,8 @@ class PinManager {
         final weight = value is int ? value : int.tryParse('$value');
         if (conversationId.isEmpty ||
             weight == null ||
+            weight < 0 ||
+            weight > rankCap ||
             !_ownsConversation(conversationId, token)) {
           return;
         }
@@ -1138,6 +1337,9 @@ class PinManager {
         setWeight(conversationId, weight);
       });
     } catch (error) {
+      if (_isCurrent(token)) {
+        _diskHealthy = false;
+      }
       _logW('restore pending pin weights failed: $error');
     }
   }
@@ -1242,9 +1444,12 @@ class _PinOpToken {
   final String? accountId;
 }
 
-class _ConfirmedStickTop {
-  const _ConfirmedStickTop(this.stickTop, this.until);
+enum PinSave { failed, pending, saved }
 
-  final bool stickTop;
-  final DateTime until;
+class PinChange {
+  const PinChange(this.generation, this.id, this.pinned);
+
+  final int generation;
+  final String id;
+  final bool pinned;
 }
