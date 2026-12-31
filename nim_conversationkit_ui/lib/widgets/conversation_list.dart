@@ -424,7 +424,9 @@ class _ConversationListState extends BaseState<ConversationList> {
                 slivers: [
                   SliverReorderableList(
                     itemCount: pinned.length,
-                    onReorder: viewModel.movePinnedConversation,
+                    onReorder: viewModel.isPinReorderSaving
+                        ? (_, __) {}
+                        : viewModel.movePinnedConversation,
                     itemBuilder: (context, index) {
                       final info = pinned[index];
                       return Material(
@@ -498,6 +500,9 @@ class _ConversationListState extends BaseState<ConversationList> {
     BuildContext context,
     ConversationViewModel viewModel,
   ) async {
+    if (viewModel.isPinReorderSaving) {
+      return;
+    }
     final ok = await viewModel.commitPinReorder();
     if (!ok && context.mounted) {
       ChatToast.toast(S.of(context).pinReorderFailed);
