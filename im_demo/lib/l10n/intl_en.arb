@@ -477,6 +477,7 @@
   ,"switchAccountRemoveConfirm": "Remove this account?"
   ,"conversationPin": "Pin chat"
   ,"conversationUnpin": "Unpin chat"
+  ,"conversationReorderPins": "Reorder pins"
   ,"conversationEditRemark": "Edit remark"
   ,"conversationRemarkInputHint": "Enter remark"
   ,"conversationMute": "Mute notifications"
