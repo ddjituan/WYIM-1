@@ -368,6 +368,8 @@ class _ConversationListState extends BaseState<ConversationList> {
     List<ConversationInfo> conversationList,
   ) {
     final pinned = conversationList.where((info) => info.isStickTop()).toList();
+    final displayed =
+        pinned.map((info) => info.getConversationId()).toList(growable: false);
     final others =
         conversationList.where((info) => !info.isStickTop()).toList();
     return CallbackShortcuts(
@@ -424,9 +426,11 @@ class _ConversationListState extends BaseState<ConversationList> {
                 slivers: [
                   SliverReorderableList(
                     itemCount: pinned.length,
-                    onReorder: viewModel.isPinReorderSaving
-                        ? (_, __) {}
-                        : viewModel.movePinnedConversation,
+                    onReorder: (from, to) => viewModel.movePinnedConversation(
+                      from,
+                      to,
+                      displayed: displayed,
+                    ),
                     itemBuilder: (context, index) {
                       final info = pinned[index];
                       return Material(
@@ -449,6 +453,7 @@ class _ConversationListState extends BaseState<ConversationList> {
                                 ),
                               ),
                               ReorderableDragStartListener(
+                                enabled: !viewModel.isPinReorderSaving,
                                 index: index,
                                 child: const SizedBox(
                                   width: 48,
@@ -500,12 +505,17 @@ class _ConversationListState extends BaseState<ConversationList> {
     BuildContext context,
     ConversationViewModel viewModel,
   ) async {
-    if (viewModel.isPinReorderSaving) {
+    if (viewModel.isPinReorderSaving || !viewModel.isPinReorderEditing) {
       return;
     }
     final ok = await viewModel.commitPinReorder();
-    if (!ok && context.mounted) {
+    if (!context.mounted) {
+      return;
+    }
+    if (!ok && viewModel.isPinReorderEditing) {
       ChatToast.toast(S.of(context).pinReorderFailed);
+    } else if (ok && viewModel.pinOrderPending) {
+      ChatToast.toast(S.of(context).pinReorderPending);
     }
   }
 }

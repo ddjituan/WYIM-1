@@ -156,5 +156,8 @@ class ConversationKitClientLocalizationsZh
   String get pinReorderDone => '完成';
 
   @override
+  String get pinReorderPending => '排序已保存到本机，等待同步';
+
+  @override
   String get pinReorderFailed => '排序保存失败，请稍后重试';
 }

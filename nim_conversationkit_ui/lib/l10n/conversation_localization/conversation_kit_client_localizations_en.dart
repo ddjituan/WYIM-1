@@ -157,5 +157,8 @@ class ConversationKitClientLocalizationsEn
   String get pinReorderDone => 'Done';
 
   @override
+  String get pinReorderPending => 'Order saved locally. Sync pending.';
+
+  @override
   String get pinReorderFailed => 'Failed to save pin order';
 }
