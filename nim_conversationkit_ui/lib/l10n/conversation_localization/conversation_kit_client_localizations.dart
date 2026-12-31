@@ -373,6 +373,8 @@ abstract class ConversationKitClientLocalizations {
 
   String get pinReorderDone;
 
+  String get pinReorderPending;
+
   String get pinReorderFailed;
 }
 
