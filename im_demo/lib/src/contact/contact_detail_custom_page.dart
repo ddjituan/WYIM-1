@@ -264,20 +264,24 @@ class _ContactDetailCustomPageState extends State<ContactDetailCustomPage> {
       return;
     }
     if (!result.isSuccess) {
-      setState(() {
-        _stickTop = previous;
-      });
       ChatToast.toast(ErrorCode.message(
         result.code,
         locale: CommonUIDefaultLanguage.commonDefaultLanguage,
       ));
-    } else {
-      await Global.conversationViewModel?.refreshConversationById(
-        _conversationId!,
-        notify: true,
-        sort: true,
-      );
     }
+    await Global.conversationViewModel?.refreshConversationById(
+      _conversationId!,
+      notify: true,
+      sort: true,
+    );
+    final latest = await ConversationRepo.getConversation(_conversationId!);
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _stickTop =
+          latest.data?.stickTop ?? (result.isSuccess ? value : previous);
+    });
     setState(() {
       _stickTopProcessing = false;
     });
