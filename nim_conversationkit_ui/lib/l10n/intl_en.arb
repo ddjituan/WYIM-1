@@ -57,5 +57,8 @@
   "chatMessageBriefAudioCall": "[Voice Call]",
   "draftPrefix": "[Draft]",
   "stickerMessageType": "[贴纸表情]",
-  "nameCardMessageType": "[名片]"
+  "nameCardMessageType": "[名片]",
+  "pinReorderTitle": "Reorder pins",
+  "pinReorderDone": "Done",
+  "pinReorderFailed": "Failed to save pin order"
 }

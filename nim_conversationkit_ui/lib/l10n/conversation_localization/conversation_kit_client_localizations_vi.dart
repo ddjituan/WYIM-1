@@ -149,4 +149,13 @@ class ConversationKitClientLocalizationsVi
 
   @override
   String get nameCardMessageType => '[Danh thiếp]';
+
+  @override
+  String get pinReorderTitle => 'Sắp xếp ghim';
+
+  @override
+  String get pinReorderDone => 'Xong';
+
+  @override
+  String get pinReorderFailed => 'Không lưu được thứ tự ghim';
 }

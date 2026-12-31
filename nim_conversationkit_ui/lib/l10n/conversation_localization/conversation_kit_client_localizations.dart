@@ -368,6 +368,12 @@ abstract class ConversationKitClientLocalizations {
   /// In en, this message translates to:
   /// **'[名片]'**
   String get nameCardMessageType;
+
+  String get pinReorderTitle;
+
+  String get pinReorderDone;
+
+  String get pinReorderFailed;
 }
 
 class _ConversationKitClientLocalizationsDelegate
