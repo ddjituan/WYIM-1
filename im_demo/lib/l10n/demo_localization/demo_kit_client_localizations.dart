@@ -2349,6 +2349,8 @@ abstract class DemoKitClientLocalizations {
   /// **'Unpin chat'**
   String get conversationUnpin;
 
+  String get conversationReorderPins;
+
   /// No description provided for @conversationEditRemark.
   ///
   /// In en, this message translates to:
