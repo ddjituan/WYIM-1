@@ -68,7 +68,7 @@ class Global {
   // static String pushLanguage = 'en';
   // static String pushLanguage = 'vi';
   static String dirName = "laicaiIM";
-  static bool useInviteCode = true;
+  static bool useInviteCode = false;
 
   /// 为 true 时所有账号在群设置展示成员人数；为 false 时仅内部号展示。
   static bool showTeamSettingsMembersCount = true;
