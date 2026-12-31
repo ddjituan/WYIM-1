@@ -1353,6 +1353,11 @@ class ConversationViewModel extends ChangeNotifier {
     if (!result.isSuccess) {
       _logI(
           'setConversationPinned failed cid=$conversationId pinned=$pinned code=${result.code}');
+      await refreshConversationById(
+        conversationId,
+        notify: true,
+        sort: true,
+      );
       return false;
     }
     _applyLocalStickTop(conversationId, pinned);
@@ -1400,6 +1405,7 @@ class ConversationViewModel extends ChangeNotifier {
     if (stickTopList.length < 2) {
       return false;
     }
+    PinManager.instance.hydrateConversations(stickTopList);
     final infos = stickTopList.map(ConversationInfo.new).toList()
       ..sort(_priorityAwareCompare);
     _pinReorderInfos
@@ -1490,6 +1496,7 @@ class ConversationViewModel extends ChangeNotifier {
         return false;
       }
       final latest = latestResult.data ?? const <NIMConversation>[];
+      PinManager.instance.hydrateConversations(latest);
       final latestIds = latest.map((item) => item.conversationId).toSet();
       final draft = _pinReorderDraft.where(latestIds.contains).toList();
       final newcomers = latest
@@ -1526,8 +1533,11 @@ class ConversationViewModel extends ChangeNotifier {
       _sortConversationList();
       notifyListeners();
       return true;
+    } catch (error) {
+      _logI('commitPinReorder failed: $error');
+      return false;
     } finally {
-      if (_pinReorderSaving) {
+      if (epoch == _pinReorderEpoch && _pinReorderSaving) {
         _pinReorderSaving = false;
         if (!_disposed) {
           notifyListeners();
