@@ -117,8 +117,12 @@ class ConversationViewModel extends ChangeNotifier {
   final Map<String, NIMMessage> _pendingModifiedLastMessageByConversation = {};
   bool _pinReorderEditing = false;
   bool _pinReorderSaving = false;
+  int _pinReorderEpoch = 0;
   List<String> _pinReorderDraft = [];
   List<String> _pinReorderInitial = [];
+  final Map<String, ConversationInfo> _pinReorderInfos = {};
+  final Set<String> _stickTopVerifyInFlight = {};
+  final Map<String, int> _stickTopVerifyCount = {};
 
   bool get isPinReorderEditing => _pinReorderEditing;
   bool get isPinReorderSaving => _pinReorderSaving;
@@ -918,6 +922,7 @@ class ConversationViewModel extends ChangeNotifier {
     ConversationInfo conversationInfo, {
     bool notify = true,
     bool sort = true,
+    bool fromVerify = false,
   }) async {
     if (!_shouldHandleAccountScopedEvent()) {
       return false;
@@ -925,8 +930,8 @@ class ConversationViewModel extends ChangeNotifier {
     final conversationId = conversationInfo.getConversationId();
     final staleStickTop = PinManager.instance
         .applyConfirmedStickTop(conversationInfo.conversation);
-    if (staleStickTop) {
-      unawaited(refreshConversationById(conversationId, notify: true));
+    if (staleStickTop && !fromVerify) {
+      _scheduleStickTopVerify(conversationId);
     }
     final oldWeight = PinManager.instance.getWeight(conversationId);
     PinManager.instance.hydrateConversation(conversationInfo.conversation);
@@ -967,10 +972,24 @@ class ConversationViewModel extends ChangeNotifier {
     if (sort && needsSort) {
       _sortConversationList();
     }
+    _syncPinReorderDraftAfterUpdate(conversationInfo);
     if (notify) {
       notifyListeners();
     }
     return needsSort;
+  }
+
+  void _syncPinReorderDraftAfterUpdate(ConversationInfo conversationInfo) {
+    if (!_pinReorderEditing || _pinReorderSaving) {
+      return;
+    }
+    final conversationId = conversationInfo.getConversationId();
+    if (!conversationInfo.isStickTop()) {
+      _pinReorderDraft.remove(conversationId);
+      _pinReorderInfos.remove(conversationId);
+      return;
+    }
+    _pinReorderInfos[conversationId] = conversationInfo;
   }
 
   void _preserveConversationUiState(
@@ -1203,6 +1222,9 @@ class ConversationViewModel extends ChangeNotifier {
           }
           _conversationList.addAll(resultList);
           Global.conversationList = _conversationList;
+          for (final info in resultList) {
+            PinManager.instance.applyConfirmedStickTop(info.conversation);
+          }
           _hydratePinWeights(resultList);
           _sortConversationList();
           _primeConversationDisplayNames(resultList);
@@ -1331,9 +1353,43 @@ class ConversationViewModel extends ChangeNotifier {
           'setConversationPinned failed cid=$conversationId pinned=$pinned code=${result.code}');
       return false;
     }
+    _stickTopVerifyCount.remove(conversationId);
     _applyLocalStickTop(conversationId, pinned);
-    await refreshConversationById(conversationId, notify: true, sort: true);
+    await refreshConversationById(
+      conversationId,
+      notify: true,
+      sort: true,
+      fromVerify: true,
+    );
     return true;
+  }
+
+  void _scheduleStickTopVerify(String conversationId) {
+    if (_stickTopVerifyInFlight.contains(conversationId)) {
+      return;
+    }
+    final count = _stickTopVerifyCount[conversationId] ?? 0;
+    if (count >= 3) {
+      _logI('stickTop verify reached limit cid=$conversationId');
+      return;
+    }
+    _stickTopVerifyInFlight.add(conversationId);
+    _stickTopVerifyCount[conversationId] = count + 1;
+    Future<void>.delayed(Duration(milliseconds: 300 * (count + 1)), () async {
+      try {
+        if (!_shouldHandleAccountScopedEvent()) {
+          return;
+        }
+        await refreshConversationById(
+          conversationId,
+          notify: true,
+          sort: true,
+          fromVerify: true,
+        );
+      } finally {
+        _stickTopVerifyInFlight.remove(conversationId);
+      }
+    });
   }
 
   void _applyLocalStickTop(String conversationId, bool pinned) {
@@ -1360,45 +1416,64 @@ class ConversationViewModel extends ChangeNotifier {
     if (!_shouldHandleAccountScopedEvent()) {
       return false;
     }
-    final stickTopList =
+    final stickTopResult =
         await PinManager.instance.getStickTopConversationList();
     if (!_shouldHandleAccountScopedEvent()) {
       return false;
     }
+    if (!stickTopResult.isSuccess) {
+      return false;
+    }
+    final stickTopList = stickTopResult.data ?? const <NIMConversation>[];
     if (stickTopList.length < 2) {
       return false;
     }
     final infos = stickTopList.map(ConversationInfo.new).toList()
       ..sort(_priorityAwareCompare);
+    _pinReorderInfos
+      ..clear()
+      ..addEntries(
+          infos.map((info) => MapEntry(info.getConversationId(), info)));
     _pinReorderInitial =
         infos.map((info) => info.getConversationId()).toList(growable: false);
     _pinReorderDraft = List<String>.from(_pinReorderInitial);
+    _pinReorderEpoch++;
     _pinReorderEditing = true;
     notifyListeners();
     return true;
   }
 
   void movePinnedConversation(int oldIndex, int newIndex) {
-    if (!_pinReorderEditing) {
+    if (!_pinReorderEditing || _pinReorderSaving) {
       return;
     }
-    if (oldIndex < 0 || oldIndex >= _pinReorderDraft.length) {
+    final visible = _visiblePinnedDraftIds();
+    if (oldIndex < 0 || oldIndex >= visible.length) {
       return;
     }
     var targetIndex = newIndex;
     if (oldIndex < targetIndex) {
       targetIndex -= 1;
     }
-    if (targetIndex < 0 || targetIndex >= _pinReorderDraft.length) {
+    if (targetIndex < 0 || targetIndex >= visible.length) {
       return;
     }
-    final moved = _pinReorderDraft.removeAt(oldIndex);
-    _pinReorderDraft.insert(targetIndex, moved);
+    final movedId = visible[oldIndex];
+    final targetId = visible[targetIndex];
+    _pinReorderDraft.remove(movedId);
+    final insertAt = _pinReorderDraft.indexOf(targetId);
+    if (insertAt < 0) {
+      _pinReorderDraft.add(movedId);
+    } else if (oldIndex < targetIndex) {
+      _pinReorderDraft.insert(insertAt + 1, movedId);
+    } else {
+      _pinReorderDraft.insert(insertAt, movedId);
+    }
     notifyListeners();
   }
 
   void cancelPinReorder() {
-    if (!_pinReorderEditing) {
+    if (!_pinReorderEditing || _pinReorderSaving) {
       return;
     }
     _resetPinReorderState();
@@ -1412,44 +1487,68 @@ class ConversationViewModel extends ChangeNotifier {
     if (!_shouldHandleAccountScopedEvent()) {
       return false;
     }
-    final latest = await PinManager.instance.getStickTopConversationList();
-    if (!_shouldHandleAccountScopedEvent()) {
-      return false;
-    }
-    final latestIds = latest.map((item) => item.conversationId).toSet();
-    final draft = _pinReorderDraft.where(latestIds.contains).toList();
-    for (final conversation in latest) {
-      if (!draft.contains(conversation.conversationId)) {
-        draft.insert(0, conversation.conversationId);
+    _pinReorderSaving = true;
+    final epoch = _pinReorderEpoch;
+    notifyListeners();
+    try {
+      final latestResult =
+          await PinManager.instance.getStickTopConversationList();
+      if (!_shouldHandleAccountScopedEvent() || epoch != _pinReorderEpoch) {
+        return false;
+      }
+      if (!latestResult.isSuccess) {
+        return false;
+      }
+      final latest = latestResult.data ?? const <NIMConversation>[];
+      final latestIds = latest.map((item) => item.conversationId).toSet();
+      final draft = _pinReorderDraft.where(latestIds.contains).toList();
+      final newcomers = latest
+          .where((item) => !draft.contains(item.conversationId))
+          .map(ConversationInfo.new)
+          .toList()
+        ..sort(_priorityAwareCompare);
+      draft.insertAll(
+        0,
+        newcomers.map((info) => info.getConversationId()),
+      );
+      if (draft.length < 2) {
+        _resetPinReorderState();
+        notifyListeners();
+        return true;
+      }
+      final unchanged = draft.length == _pinReorderInitial.length &&
+          List.generate(draft.length, (i) => draft[i] == _pinReorderInitial[i])
+              .every((same) => same);
+      if (unchanged) {
+        _resetPinReorderState();
+        notifyListeners();
+        return true;
+      }
+      final ok = await PinManager.instance.reorderPinned(draft);
+      if (ok && epoch == _pinReorderEpoch) {
+        _resetPinReorderState();
+        _sortConversationList();
+      }
+      notifyListeners();
+      return ok;
+    } finally {
+      if (_pinReorderSaving) {
+        _pinReorderSaving = false;
+        notifyListeners();
       }
     }
-    if (draft.length < 2) {
-      _resetPinReorderState();
-      notifyListeners();
-      return true;
-    }
-    final unchanged = draft.length == _pinReorderInitial.length &&
-        List.generate(draft.length, (i) => draft[i] == _pinReorderInitial[i])
-            .every((same) => same);
-    if (unchanged) {
-      _resetPinReorderState();
-      notifyListeners();
-      return true;
-    }
-    _pinReorderSaving = true;
-    notifyListeners();
-    final ok = await PinManager.instance.reorderPinned(draft);
-    _pinReorderSaving = false;
-    if (ok) {
-      _resetPinReorderState();
-      _sortConversationList();
-    }
-    notifyListeners();
-    return ok;
+  }
+
+  List<String> _visiblePinnedDraftIds() {
+    return _buildPinReorderDisplayList()
+        .where((info) => info.isStickTop())
+        .map((info) => info.getConversationId())
+        .toList(growable: false);
   }
 
   List<ConversationInfo> _buildPinReorderDisplayList() {
     final byId = <String, ConversationInfo>{
+      ..._pinReorderInfos,
       for (final info in _conversationList) info.getConversationId(): info,
     };
     final pinned = <ConversationInfo>[];
@@ -1470,6 +1569,7 @@ class ConversationViewModel extends ChangeNotifier {
     _pinReorderSaving = false;
     _pinReorderDraft = [];
     _pinReorderInitial = [];
+    _pinReorderInfos.clear();
   }
 
   void clearUnreadForConversation(String conversationId) {
@@ -1589,6 +1689,7 @@ class ConversationViewModel extends ChangeNotifier {
     String conversationId, {
     bool notify = true,
     bool sort = true,
+    bool fromVerify = false,
   }) async {
     if (conversationId.isEmpty || !_shouldHandleAccountScopedEvent()) {
       return false;
@@ -1602,7 +1703,12 @@ class ConversationViewModel extends ChangeNotifier {
       return false;
     }
     _applyPendingModifiedLastMessage(data);
-    await _updateItem(ConversationInfo(data), notify: notify, sort: sort);
+    await _updateItem(
+      ConversationInfo(data),
+      notify: notify,
+      sort: sort,
+      fromVerify: fromVerify,
+    );
     return true;
   }
 
