@@ -60,5 +60,6 @@
 	"nameCardMessageType": "[Danh thiếp]",
 	"pinReorderTitle": "Sắp xếp ghim",
 	"pinReorderDone": "Xong",
+	"pinReorderPending": "Đã lưu thứ tự trên thiết bị. Đang chờ đồng bộ.",
 	"pinReorderFailed": "Không lưu được thứ tự ghim"
 }
