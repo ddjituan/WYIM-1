@@ -1241,6 +1241,9 @@ class DemoKitClientLocalizationsVi extends DemoKitClientLocalizations {
   String get conversationUnpin => 'Bỏ ghim trò chuyện';
 
   @override
+  String get conversationReorderPins => 'Sắp xếp ghim';
+
+  @override
   String get conversationEditRemark => 'Sửa ghi chú';
 
   @override

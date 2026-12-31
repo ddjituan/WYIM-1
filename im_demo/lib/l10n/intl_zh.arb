@@ -446,6 +446,7 @@
   "otherSettingsUploadLogs": "上传日志",
   "conversationPin": "置顶聊天",
   "conversationUnpin": "取消置顶",
+  "conversationReorderPins": "整理置顶",
   "conversationEditRemark": "修改备注",
   "conversationRemarkInputHint": "请输入备注",
   "conversationMute": "消息免打扰",
