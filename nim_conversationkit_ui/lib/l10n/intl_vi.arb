@@ -57,5 +57,8 @@
 	"chatMessageBriefAudioCall": "[Cuộc gọi thoại]",
 	"draftPrefix": "[Bản nháp]",
 	"stickerMessageType": "[Nhãn dán]",
-	"nameCardMessageType": "[Danh thiếp]"
+	"nameCardMessageType": "[Danh thiếp]",
+	"pinReorderTitle": "Sắp xếp ghim",
+	"pinReorderDone": "Xong",
+	"pinReorderFailed": "Không lưu được thứ tự ghim"
 }

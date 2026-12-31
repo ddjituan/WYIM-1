@@ -446,6 +446,7 @@
   "otherSettingsUploadLogs": "Tải lên nhật ký",
   "conversationPin": "Ghim trò chuyện",
   "conversationUnpin": "Bỏ ghim trò chuyện",
+  "conversationReorderPins": "Sắp xếp ghim",
   "conversationEditRemark": "Sửa ghi chú",
   "conversationRemarkInputHint": "Nhập ghi chú",
   "conversationMute": "Tắt thông báo",

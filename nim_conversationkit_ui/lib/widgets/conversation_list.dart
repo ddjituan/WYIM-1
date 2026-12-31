@@ -3,8 +3,10 @@
 // found in the LICENSE file.
 
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:netease_common_ui/base/base_state.dart';
@@ -132,11 +134,13 @@ class _ConversationListState extends BaseState<ConversationList> {
 
   @override
   Widget build(BuildContext context) {
-    List<ConversationInfo> conversationList =
-        context.watch<ConversationViewModel>().conversationList;
-    List<NIMAIUser> aiUserList =
-        context.watch<ConversationViewModel>().topAIUserList;
+    final viewModel = context.watch<ConversationViewModel>();
+    List<ConversationInfo> conversationList = viewModel.conversationList;
+    List<NIMAIUser> aiUserList = viewModel.topAIUserList;
     var indexPos = aiUserList.length > 0 ? 1 : 0;
+    if (viewModel.isPinReorderEditing) {
+      return _buildPinReorderBody(context, viewModel, conversationList);
+    }
     return Stack(
       children: [
         SlidableAutoCloseBehavior(
@@ -286,6 +290,15 @@ class _ConversationListState extends BaseState<ConversationList> {
                 index: index,
               ),
         onLongPress: () {
+          final viewModel = context.read<ConversationViewModel>();
+          final isDesktop =
+              Platform.isWindows || Platform.isMacOS || Platform.isLinux;
+          if (isDesktop &&
+              conversationInfo.isStickTop() &&
+              viewModel.pinnedConversationCount >= 2) {
+            unawaited(viewModel.beginPinReorder());
+            return;
+          }
           if (widget.config.itemLongClick != null &&
               widget.config.itemLongClick!(conversationInfo, index)) {
             return;
@@ -309,19 +322,17 @@ class _ConversationListState extends BaseState<ConversationList> {
         motion: const ScrollMotion(),
         children: [
           SlidableAction(
-            onPressed: (context) {
+            onPressed: (context) async {
               //提前判断网络
               if (!checkNetwork()) {
                 return;
               }
-              if (conversationInfo.isStickTop()) {
-                context
-                    .read<ConversationViewModel>()
-                    .removeStick(conversationInfo);
-              } else {
-                context
-                    .read<ConversationViewModel>()
-                    .addStickTop(conversationInfo);
+              final viewModel = context.read<ConversationViewModel>();
+              final success = conversationInfo.isStickTop()
+                  ? await viewModel.removeStick(conversationInfo)
+                  : await viewModel.addStickTop(conversationInfo);
+              if (!success && context.mounted) {
+                ChatToast.toast(S.of(context).conversationNetworkErrorTip);
               }
             },
             backgroundColor: CommonColors.color_337eff,
@@ -349,5 +360,147 @@ class _ConversationListState extends BaseState<ConversationList> {
         ],
       ),
     );
+  }
+
+  Widget _buildPinReorderBody(
+    BuildContext context,
+    ConversationViewModel viewModel,
+    List<ConversationInfo> conversationList,
+  ) {
+    final pinned = conversationList.where((info) => info.isStickTop()).toList();
+    final others =
+        conversationList.where((info) => !info.isStickTop()).toList();
+    return CallbackShortcuts(
+      bindings: {
+        const SingleActivator(LogicalKeyboardKey.escape):
+            viewModel.cancelPinReorder,
+        const SingleActivator(LogicalKeyboardKey.enter): () {
+          unawaited(_commitPinReorder(context, viewModel));
+        },
+      },
+      child: Focus(
+        autofocus: true,
+        child: Column(
+          children: [
+            Container(
+              height: 48,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                border: Border(
+                  bottom: BorderSide(color: Color(0xFFE9EFF5)),
+                ),
+              ),
+              child: Row(
+                children: [
+                  TextButton(
+                    onPressed: viewModel.isPinReorderSaving
+                        ? null
+                        : viewModel.cancelPinReorder,
+                    child: Text(S.of(context).cancelTitle),
+                  ),
+                  Expanded(
+                    child: Text(
+                      S.of(context).pinReorderTitle,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: viewModel.isPinReorderSaving
+                        ? null
+                        : () => _commitPinReorder(context, viewModel),
+                    child: Text(S.of(context).pinReorderDone),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: CustomScrollView(
+                controller: _scrollController,
+                slivers: [
+                  SliverReorderableList(
+                    itemCount: pinned.length,
+                    onReorder: viewModel.movePinnedConversation,
+                    itemBuilder: (context, index) {
+                      final info = pinned[index];
+                      return Material(
+                        key: ValueKey(info.getConversationId()),
+                        color: Colors.white,
+                        child: SizedBox(
+                          height: conversationItemHeight,
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: IgnorePointer(
+                                  child: widget.config.customItemBuilder != null
+                                      ? widget.config.customItemBuilder!(
+                                          info, index)
+                                      : ConversationItem(
+                                          conversationInfo: info,
+                                          config: widget.config,
+                                          index: index,
+                                        ),
+                                ),
+                              ),
+                              ReorderableDragStartListener(
+                                index: index,
+                                child: const SizedBox(
+                                  width: 48,
+                                  height: 48,
+                                  child: Icon(Icons.drag_handle,
+                                      color: Color(0xFF999999)),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                  SliverList(
+                    delegate: SliverChildBuilderDelegate(
+                      (context, index) {
+                        final info = others[index];
+                        return Opacity(
+                          opacity: 0.45,
+                          child: IgnorePointer(
+                            child: SizedBox(
+                              height: conversationItemHeight,
+                              child: widget.config.customItemBuilder != null
+                                  ? widget.config.customItemBuilder!(
+                                      info, pinned.length + index)
+                                  : ConversationItem(
+                                      conversationInfo: info,
+                                      config: widget.config,
+                                      index: pinned.length + index,
+                                    ),
+                            ),
+                          ),
+                        );
+                      },
+                      childCount: others.length,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _commitPinReorder(
+    BuildContext context,
+    ConversationViewModel viewModel,
+  ) async {
+    final ok = await viewModel.commitPinReorder();
+    if (!ok && context.mounted) {
+      ChatToast.toast(S.of(context).pinReorderFailed);
+    }
   }
 }
