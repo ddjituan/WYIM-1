@@ -1169,6 +1169,9 @@ class DemoKitClientLocalizationsZh extends DemoKitClientLocalizations {
   String get conversationUnpin => '取消置顶';
 
   @override
+  String get conversationReorderPins => '整理置顶';
+
+  @override
   String get conversationEditRemark => '修改备注';
 
   @override
