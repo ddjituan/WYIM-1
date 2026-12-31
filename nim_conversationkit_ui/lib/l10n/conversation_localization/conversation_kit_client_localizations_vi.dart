@@ -157,5 +157,9 @@ class ConversationKitClientLocalizationsVi
   String get pinReorderDone => 'Xong';
 
   @override
+  String get pinReorderPending =>
+      'Đã lưu thứ tự trên thiết bị. Đang chờ đồng bộ.';
+
+  @override
   String get pinReorderFailed => 'Không lưu được thứ tự ghim';
 }

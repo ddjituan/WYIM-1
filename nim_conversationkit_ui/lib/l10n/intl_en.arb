@@ -60,5 +60,6 @@
   "nameCardMessageType": "[名片]",
   "pinReorderTitle": "Reorder pins",
   "pinReorderDone": "Done",
+  "pinReorderPending": "Order saved locally. Sync pending.",
   "pinReorderFailed": "Failed to save pin order"
 }
