@@ -1393,6 +1393,12 @@ class _TeamKitMemberProfilePageState extends State<TeamKitMemberProfilePage> {
         result.code,
         locale: CommonUIDefaultLanguage.commonDefaultLanguage,
       ));
+    } else {
+      await Global.conversationViewModel?.refreshConversationById(
+        _conversationId!,
+        notify: true,
+        sort: true,
+      );
     }
     setState(() {
       _stickTopProcessing = false;
