@@ -491,6 +491,11 @@ class DesktopConversationPageState extends State<DesktopConversationPage> {
                 : S.of(menuContext).conversationPin,
           ),
         ),
+        if (isPinned && viewModel.pinnedConversationCount >= 2)
+          PopupMenuItem<_DesktopConversationMenuAction>(
+            value: _DesktopConversationMenuAction.reorderPins,
+            child: Text(S.of(menuContext).conversationReorderPins),
+          ),
         if (isP2P)
           PopupMenuItem<_DesktopConversationMenuAction>(
             enabled: isP2P,
@@ -519,11 +524,15 @@ class DesktopConversationPageState extends State<DesktopConversationPage> {
 
     switch (action) {
       case _DesktopConversationMenuAction.togglePin:
-        if (info.isStickTop()) {
-          viewModel.removeStick(info);
-        } else {
-          viewModel.addStickTop(info);
+        final success = info.isStickTop()
+            ? await viewModel.removeStick(info)
+            : await viewModel.addStickTop(info);
+        if (!success && mounted) {
+          ChatToast.toast(S.of(context).networkUnavailableToast);
         }
+        break;
+      case _DesktopConversationMenuAction.reorderPins:
+        await viewModel.beginPinReorder();
         break;
       case _DesktopConversationMenuAction.editRemark:
         await _modifyRemark(info, viewModel);
@@ -957,6 +966,7 @@ class _PinnedCornerBadgePainter extends CustomPainter {
 
 enum _DesktopConversationMenuAction {
   togglePin,
+  reorderPins,
   editRemark,
   toggleMute,
   delete

@@ -148,4 +148,13 @@ class ConversationKitClientLocalizationsZh
 
   @override
   String get nameCardMessageType => '[名片]';
+
+  @override
+  String get pinReorderTitle => '整理置顶';
+
+  @override
+  String get pinReorderDone => '完成';
+
+  @override
+  String get pinReorderFailed => '排序保存失败，请稍后重试';
 }
