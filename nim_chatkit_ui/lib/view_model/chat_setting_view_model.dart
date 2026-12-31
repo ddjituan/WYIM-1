@@ -121,9 +121,10 @@ class ChatSettingViewModel extends ChangeNotifier {
             (result) => result.isSuccess,
           );
     }
-    task.then((success) {
+    task.then((success) async {
       if (!success) {
-        _isStick = !value;
+        final latest = await ConversationRepo.getConversation(conversationId);
+        _isStick = latest.data?.stickTop ?? !value;
         notifyListeners();
       }
     }).whenComplete(() {
