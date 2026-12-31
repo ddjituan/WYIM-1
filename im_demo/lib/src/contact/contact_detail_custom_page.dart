@@ -271,6 +271,12 @@ class _ContactDetailCustomPageState extends State<ContactDetailCustomPage> {
         result.code,
         locale: CommonUIDefaultLanguage.commonDefaultLanguage,
       ));
+    } else {
+      await Global.conversationViewModel?.refreshConversationById(
+        _conversationId!,
+        notify: true,
+        sort: true,
+      );
     }
     setState(() {
       _stickTopProcessing = false;
