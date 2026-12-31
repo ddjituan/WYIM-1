@@ -149,4 +149,13 @@ class ConversationKitClientLocalizationsEn
 
   @override
   String get nameCardMessageType => '[名片]';
+
+  @override
+  String get pinReorderTitle => 'Reorder pins';
+
+  @override
+  String get pinReorderDone => 'Done';
+
+  @override
+  String get pinReorderFailed => 'Failed to save pin order';
 }
