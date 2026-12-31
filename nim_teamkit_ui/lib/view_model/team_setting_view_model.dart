@@ -15,6 +15,7 @@ import 'package:nim_chatkit/services/message/nim_chat_cache.dart';
 import 'package:nim_chatkit/services/team/team_provider.dart';
 import 'package:nim_core_v2/nim_core.dart';
 import 'package:nim_chatkit/chatkit_utils.dart';
+import 'package:nim_chatkit/repo/conversation_repo.dart';
 import 'package:nim_chatkit/repo/team_repo.dart';
 import 'package:nim_conversationkit_ui/service/pin_manager.dart';
 import 'package:nim_teamkit_ui/helper/team_member_message_helper.dart';
@@ -389,9 +390,10 @@ class TeamSettingViewModel extends ChangeNotifier {
             (result) => result.isSuccess,
           );
     }
-    task.then((success) {
+    task.then((success) async {
       if (!success) {
-        isStick = !stick;
+        final latest = await ConversationRepo.getConversation(conversationId);
+        isStick = latest.data?.stickTop ?? !stick;
         notifyListeners();
       }
     }).whenComplete(() {
