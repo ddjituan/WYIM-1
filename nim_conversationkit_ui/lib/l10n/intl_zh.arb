@@ -60,5 +60,6 @@
   "nameCardMessageType": "[名片]",
   "pinReorderTitle": "整理置顶",
   "pinReorderDone": "完成",
+  "pinReorderPending": "排序已保存到本机，等待同步",
   "pinReorderFailed": "排序保存失败，请稍后重试"
 }
