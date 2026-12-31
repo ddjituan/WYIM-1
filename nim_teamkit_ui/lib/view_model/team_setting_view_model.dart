@@ -380,25 +380,23 @@ class TeamSettingViewModel extends ChangeNotifier {
       return;
     }
     _stickProcessing = true;
-    if (stick) {
-      PinManager.instance.pin(conversationId).then((value) {
-        if (!value.isSuccess) {
-          isStick = false;
-          notifyListeners();
-        }
-      }).whenComplete(() {
-        _stickProcessing = false;
-      });
+    Future<bool> task;
+    final viewModel = Global.conversationViewModel;
+    if (viewModel != null) {
+      task = viewModel.setConversationPinned(conversationId, stick);
     } else {
-      PinManager.instance.unpin(conversationId).then((value) {
-        if (!value.isSuccess) {
-          isStick = true;
-          notifyListeners();
-        }
-      }).whenComplete(() {
-        _stickProcessing = false;
-      });
+      task = PinManager.instance.setPinned(conversationId, stick).then(
+            (result) => result.isSuccess,
+          );
     }
+    task.then((success) {
+      if (!success) {
+        isStick = !stick;
+        notifyListeners();
+      }
+    }).whenComplete(() {
+      _stickProcessing = false;
+    });
     isStick = stick;
     notifyListeners();
   }
