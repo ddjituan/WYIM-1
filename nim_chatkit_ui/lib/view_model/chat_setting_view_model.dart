@@ -4,6 +4,7 @@
 
 import 'dart:async';
 
+import 'package:common/global.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:netease_common/netease_common.dart';
 import 'package:nim_chatkit/chatkit_utils.dart';
@@ -111,25 +112,23 @@ class ChatSettingViewModel extends ChangeNotifier {
       return;
     }
     _stickProcessing = true;
-    if (value) {
-      PinManager.instance.pin(conversationId).then((result) {
-        if (!result.isSuccess) {
-          _isStick = false;
-          notifyListeners();
-        }
-      }).whenComplete(() {
-        _stickProcessing = false;
-      });
+    Future<bool> task;
+    final viewModel = Global.conversationViewModel;
+    if (viewModel != null) {
+      task = viewModel.setConversationPinned(conversationId, value);
     } else {
-      PinManager.instance.unpin(conversationId).then((result) {
-        if (!result.isSuccess) {
-          _isStick = true;
-          notifyListeners();
-        }
-      }).whenComplete(() {
-        _stickProcessing = false;
-      });
+      task = PinManager.instance.setPinned(conversationId, value).then(
+            (result) => result.isSuccess,
+          );
     }
+    task.then((success) {
+      if (!success) {
+        _isStick = !value;
+        notifyListeners();
+      }
+    }).whenComplete(() {
+      _stickProcessing = false;
+    });
     notifyListeners();
     _isStick = value;
   }
